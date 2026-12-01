@@ -93,6 +93,16 @@ export const PUBLICOS: Publico[] = [
     ],
     faq: [
       {
+        pergunta: "Qual software controla projetos de engenharia multidisciplinar?",
+        resposta:
+          "A Pilar controla civil, estrutural, elétrica, hidráulica e HVAC no mesmo projeto. Cada disciplina tem prazo e responsável, o quadro usa as colunas do escritório e o Gantt mostra a carteira inteira. Atraso pede justificativa.",
+      },
+      {
+        pergunta: "A Pilar atende escritório de qualquer cidade do Brasil?",
+        resposta:
+          "Sim. A Pilar roda no navegador e a entrada é guiada à distância, então o escritório usa o sistema de qualquer cidade do Brasil.",
+      },
+      {
         pergunta: "A Pilar serve para escritório de engenharia pequeno?",
         resposta:
           "Serve. O preço é por escritório, não por usuário, e o plano Essencial cobre até 10 projetos ativos. Quem cresce muda de plano pela quantidade de projetos, obras e leads ativos.",
@@ -182,6 +192,16 @@ export const PUBLICOS: Publico[] = [
       "Não faz nada sem a aprovação de alguém da equipe",
     ],
     faq: [
+      {
+        pergunta: "Qual sistema monta proposta de projeto de arquitetura?",
+        resposta:
+          "A Pilar monta a proposta por etapa e disciplina no template do escritório, em DOCX. Aprovada, a proposta vira projeto e receita, sem redigitar nada.",
+      },
+      {
+        pergunta: "A Pilar atende escritório de qualquer cidade do Brasil?",
+        resposta:
+          "Sim. A Pilar roda no navegador e a entrada é guiada à distância, então o escritório usa o sistema de qualquer cidade do Brasil.",
+      },
       {
         pergunta: "A Pilar serve para escritório de arquitetura ou só engenharia?",
         resposta:
