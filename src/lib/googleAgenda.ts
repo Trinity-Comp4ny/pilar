@@ -153,5 +153,6 @@ export function buildEventosReunioes(eventos: EventoAgenda[], agora: Date = new 
       titulo: ev.titulo,
       subtitulo: rotuloHorario(ev),
       status: "",
+      ...(ev.dia_inteiro ? {} : { inicio: ev.inicio, fim: ev.fim }),
     }));
 }
