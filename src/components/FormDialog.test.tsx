@@ -33,6 +33,15 @@ describe("FormDialog", () => {
     expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
   });
 
+  it.each([{ isPending: true }, { submitDisabled: true }])("bloqueia submit direto com %o", (props) => {
+    const { onSubmit } = setup(props);
+    const form = screen.getByLabelText("nome").closest("form")!;
+
+    fireEvent.submit(form);
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("aceita rótulos e variante custom", () => {
     setup({ submitLabel: "Excluir", submitVariant: "destructive" });
     expect(screen.getByRole("button", { name: "Excluir" })).toBeInTheDocument();
