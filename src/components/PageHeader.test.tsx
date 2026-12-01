@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { Plus, Download, Pencil, Settings } from "lucide-react";
 import { PageHeader } from "./PageHeader";
 
 // O header depende de contexto de sidebar e permissões; nos testes, mocka os dois.
@@ -131,6 +132,35 @@ describe("PageHeader", () => {
     const btn = screen.getByRole("button", { name: "Novo projeto" });
     expect(btn).toBeDisabled();
     expect(getButtonPropsMock).toHaveBeenCalledWith("projetos", "edit");
+  });
+
+  it("mantém uma ação primária e leva ações secundárias excedentes para Mais ações", async () => {
+    const user = userEvent.setup();
+    const exportar = vi.fn();
+    const editar = vi.fn();
+    const configurar = vi.fn();
+    renderAt(
+      "/projetos",
+      <PageHeader
+        title="Projetos"
+        meta="12 registros"
+        primaryAction={{ label: "Novo projeto", icon: Plus, onClick: vi.fn() }}
+        acoes={[
+          { label: "Exportar", icon: Download, onClick: exportar, destaque: true },
+          { label: "Editar", icon: Pencil, onClick: editar },
+          { label: "Configurar", icon: Settings, onClick: configurar },
+        ]}
+      />
+    );
+    expect(screen.getByText("12 registros")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Novo projeto" })).toHaveClass("bg-brand");
+    expect(screen.getByRole("button", { name: "Exportar" })).not.toHaveClass("bg-brand");
+    expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Configurar" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Configurar" }));
+    expect(configurar).toHaveBeenCalledOnce();
   });
 
   it("ação primária sem feature dispara onClick", async () => {
