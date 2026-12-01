@@ -80,14 +80,14 @@ export function gerarFornecedores(n) {
 }
 
 /** Tabelas com dado; qualquer outra responde vazio (200, []). */
-export function tabelas(nLeads) {
+export function tabelas(nLeads = 12, nFornecedores = 12) {
   const leads = gerarLeads(nLeads);
   return {
     leads_safe: leads,
     leads,
     lead_etapas: etapas,
     profiles: [profile],
-    fornecedores: gerarFornecedores(12),
+    fornecedores: gerarFornecedores(nFornecedores),
     fornecedor_categorias: CATEGORIAS_FORNECEDOR.map((nome, i) => ({ id: `cat${i}`, nome })),
     pilar_subscriptions: [{ empresa_id: EMPRESA, status: "active", plano: "pro" }],
   };
