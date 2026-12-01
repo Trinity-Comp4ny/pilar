@@ -116,7 +116,11 @@ describe("PrecosEmpresa", () => {
     expect(mutate).toHaveBeenCalledTimes(1);
     const [vars] = mutate.mock.calls[0] as [{ id: string; ajuste: Record<string, unknown> }];
     expect(vars.id).toBe("ac12");
-    expect(vars.ajuste).toMatchObject({ valor_unitario: 2600, observacao: "Tabela do fornecedor", atualizado_por: "u-1" });
+    expect(vars.ajuste).toMatchObject({
+      valor_unitario: 2600,
+      observacao: "Tabela do fornecedor",
+      atualizado_por: "u-1",
+    });
     expect(typeof vars.ajuste.atualizado_em).toBe("string");
   });
 

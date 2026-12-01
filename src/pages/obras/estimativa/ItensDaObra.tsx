@@ -215,7 +215,9 @@ function LinhaDoItem({
 function Resumo({ resultado }: { resultado: ResultadoEstimativa | null }) {
   if (!resultado) return null;
   // Fundação e os itens que toda obra tem (urbanização, ligações, legalização) não são escolha da pessoa.
-  const itens = resultado.adicionais.filter((a) => !["fundacao", "urbanizacao", "ligacoes", "legalizacao"].includes(a.id));
+  const itens = resultado.adicionais.filter(
+    (a) => !["fundacao", "urbanizacao", "ligacoes", "legalizacao"].includes(a.id)
+  );
   const semPreco = itens.filter((a) => a.aDefinir).length;
   const verificavel = resultado.origens?.verificavelPct;
   return (

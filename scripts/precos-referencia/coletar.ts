@@ -264,7 +264,11 @@ function abasDoZip(zip: Uint8Array, mes: MesBase): AbaSinapi[] {
       `O zip deveria ter uma planilha SINAPI_Referência_${mes.slice(0, 4)}_${mes.slice(5, 7)}.xlsx e tem ${nomes.length}.`
     );
   }
-  const livro = XLSX.read(conteudo[nomes[0]], { type: "array", sheets: ["ISD", "ICD", "CSD", "CCD"], cellFormula: true });
+  const livro = XLSX.read(conteudo[nomes[0]], {
+    type: "array",
+    sheets: ["ISD", "ICD", "CSD", "CCD"],
+    cellFormula: true,
+  });
   return ["ISD", "ICD", "CSD", "CCD"].flatMap((aba) => {
     const folha = livro.Sheets[aba];
     if (!folha) return [];
