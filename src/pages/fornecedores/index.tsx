@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, Truck, Link2, Download } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -74,6 +74,8 @@ export default function Fornecedores() {
   const [emailError, setEmailError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const deletingRef = useRef(false);
   const [toDelete, setToDelete] = useState<{ id: string; nome: string } | null>(null);
 
   const fetchFornecedores = useCallback(async () => {
@@ -254,37 +256,42 @@ export default function Fornecedores() {
   };
 
   const handleDeleteConfirm = async () => {
-    if (!toDelete) return;
+    if (!toDelete || deletingRef.current) return;
     const id = toDelete.id;
-    // Soft delete (a RLS já esconde deleted_at da lista), com "Desfazer" no toast
-    // como cliente/lead — o delete é recuperável (ACH-FOR-01).
-    // Via RPC: a policy de SELECT esconde deletado, então UPDATE direto leva 42501.
-    const error = await softDelete("fornecedores", id);
-    if (error) {
+    deletingRef.current = true;
+    setIsDeleting(true);
+    try {
+      // Soft delete via RPC: a policy de SELECT esconde registros excluídos.
+      const error = await softDelete("fornecedores", id);
+      if (error) throw error;
+
+      toast.success("Fornecedor excluído", {
+        action: {
+          label: "Desfazer",
+          onClick: async () => {
+            const restoreError = await restaurar("fornecedores", id);
+            if (restoreError) {
+              toast.error("Não foi possível restaurar o fornecedor", {
+                description: getSafeErrorMessage(restoreError, "Tente de novo em instantes."),
+              });
+            } else {
+              toast.success("Fornecedor restaurado");
+              void fetchFornecedores();
+            }
+          },
+        },
+      });
+      setConfirmDeleteOpen(false);
+      setToDelete(null);
+      void fetchFornecedores();
+    } catch (error) {
       toast.error("Não foi possível excluir o fornecedor", {
         description: getSafeErrorMessage(error, "Tente de novo em instantes."),
       });
-      return;
+    } finally {
+      deletingRef.current = false;
+      setIsDeleting(false);
     }
-    toast.success("Fornecedor excluído", {
-      action: {
-        label: "Desfazer",
-        onClick: async () => {
-          const restoreError = await restaurar("fornecedores", id);
-          if (restoreError)
-            toast.error("Não foi possível restaurar o fornecedor", {
-              description: getSafeErrorMessage(restoreError, "Tente de novo em instantes."),
-            });
-          else {
-            toast.success("Fornecedor restaurado");
-            fetchFornecedores();
-          }
-        },
-      },
-    });
-    setConfirmDeleteOpen(false);
-    setToDelete(null);
-    fetchFornecedores();
   };
 
   // BUG-A7-2: filter by nome, CNPJ (digits or formatted) and email
@@ -594,8 +601,14 @@ export default function Fornecedores() {
 
       <ConfirmDialog
         open={confirmDeleteOpen}
-        onOpenChange={setConfirmDeleteOpen}
+        onOpenChange={(open) => {
+          if (deletingRef.current) return;
+          setConfirmDeleteOpen(open);
+          if (!open) setToDelete(null);
+        }}
         onConfirm={handleDeleteConfirm}
+        loading={isDeleting}
+        closeOnConfirm={false}
         title={toDelete ? `Excluir o fornecedor ${toDelete.nome}?` : "Excluir fornecedor?"}
         description="O fornecedor sai das listagens e o histórico de despesas é preservado."
         confirmText="Excluir"
