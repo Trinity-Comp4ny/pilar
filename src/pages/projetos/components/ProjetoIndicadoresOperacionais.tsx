@@ -13,10 +13,9 @@ export interface IndicadoresProjetoProps {
   tarefas?: TarefaItem[];
   atrasadas?: number;
   internas: number;
-  cliente?: number;
   disciplinas: ProjetoDisciplinaDB[];
   financeiro?: { margem: number | null; meta: number | null };
-  abrir: (destino: "cronograma" | "tarefas" | "atrasadas" | "revisoes" | "disciplinas" | "pagamentos") => void;
+  abrir: (destino: "cronograma" | "tarefas" | "atrasadas" | "disciplinas" | "pagamentos") => void;
 }
 
 export function ProjetoIndicadoresOperacionais({
@@ -25,7 +24,6 @@ export function ProjetoIndicadoresOperacionais({
   tarefas,
   atrasadas,
   internas,
-  cliente,
   disciplinas,
   financeiro,
   abrir,
@@ -93,14 +91,9 @@ export function ProjetoIndicadoresOperacionais({
           <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("atrasadas")}>
             Tarefas em atraso · {atrasadas ?? "—"}
           </Button>
-          <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("revisoes")}>
-            Revisões internas · {internas} abertas
+          <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("disciplinas")}>
+            Revisões abertas nas disciplinas · {internas} abertas
           </Button>
-          {cliente !== undefined && (
-            <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("revisoes")}>
-              Aguardando cliente · {cliente}
-            </Button>
-          )}
         </CardContent>
       </Card>
       <Card>

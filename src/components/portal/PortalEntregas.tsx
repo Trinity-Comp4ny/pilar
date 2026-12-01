@@ -65,10 +65,6 @@ export function EntregasContent({
   mostrarOrigem,
   apenasPendentes,
   vazioTexto,
-  apenasRevisoes,
-  onPublicarRevisao,
-  onCriarTarefa,
-  acoesEntrega,
 }: {
   projetoId?: string;
   obraId?: string;
@@ -78,10 +74,6 @@ export function EntregasContent({
   /** Só o que aguarda resposta (Início e visão geral); sem nada, mostra `vazioTexto` ou não mostra nada. */
   apenasPendentes?: boolean;
   vazioTexto?: string;
-  apenasRevisoes?: boolean;
-  onPublicarRevisao?: (entrega: Entrega) => void;
-  onCriarTarefa?: (entrega: Entrega) => void;
-  acoesEntrega?: (entrega: Entrega) => React.ReactNode;
 }) {
   const [entregas, setEntregas] = useState<Entrega[]>([]);
   const [loading, setLoading] = useState(true);
@@ -211,23 +203,18 @@ export function EntregasContent({
     );
   }
 
-  const visiveis = apenasRevisoes ? entregas.filter((e) => e.numero_revisao != null) : entregas;
-  if (visiveis.length === 0) {
+  if (entregas.length === 0) {
     return (
       <Card>
         <CardContent className="p-0">
-          <EmptyState
-            icon={FileText}
-            title={apenasRevisoes ? "Nenhuma revisão publicada" : "Nenhuma solicitação no momento"}
-          />
+          <EmptyState icon={FileText} title="Nenhuma solicitação no momento" />
         </CardContent>
       </Card>
     );
   }
 
-  const pendentes = visiveis.filter((e) => e.status === "pendente");
-  const concluidos = apenasPendentes ? [] : visiveis.filter((e) => e.status !== "pendente");
-  const substituidas = new Set(entregas.map((e) => e.revisao_anterior_id).filter(Boolean));
+  const pendentes = entregas.filter((e) => e.status === "pendente");
+  const concluidos = apenasPendentes ? [] : entregas.filter((e) => e.status !== "pendente");
 
   return (
     <div className="space-y-6">
@@ -257,7 +244,6 @@ export function EntregasContent({
                 }}
                 onAprovar={() => handleAprovar(e.id)}
                 onSolicitar={() => handleSolicitarRevisao(e.id)}
-                acoes={acoesEntrega?.(e)}
                 saving={saving}
                 readOnly={readOnly}
                 mostrarOrigem={mostrarOrigem}
@@ -282,25 +268,6 @@ export function EntregasContent({
                 onCancelRevisao={() => undefined}
                 onAprovar={() => undefined}
                 onSolicitar={() => undefined}
-                acoes={
-                  <>
-                    {readOnly && !substituidas.has(e.id) && (
-                      <div className="flex flex-wrap gap-2">
-                        {e.status === "revisao_solicitada" && onCriarTarefa && (
-                          <Button variant="outline" size="sm" onClick={() => onCriarTarefa(e)}>
-                            Criar tarefa de ajuste
-                          </Button>
-                        )}
-                        {onPublicarRevisao && e.numero_revisao != null && (
-                          <Button variant="outline" size="sm" onClick={() => onPublicarRevisao(e)}>
-                            Publicar nova versão
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                    {acoesEntrega?.(e)}
-                  </>
-                }
                 saving={false}
                 readOnly={readOnly}
                 mostrarOrigem={mostrarOrigem}
@@ -325,10 +292,8 @@ function EntregaCard({
   saving,
   readOnly,
   mostrarOrigem,
-  acoes,
 }: {
   entrega: Entrega;
-  acoes?: React.ReactNode;
   isResponding: boolean;
   resposta: string;
   setResposta: (v: string) => void;
@@ -448,7 +413,6 @@ function EntregaCard({
             )}
           </div>
         )}
-        {acoes}
       </CardContent>
     </Card>
   );

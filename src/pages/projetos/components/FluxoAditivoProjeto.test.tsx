@@ -6,7 +6,6 @@ import { AprovarAditivoProjeto, NovoAditivoProjeto } from "@/components/AditivoP
 import { useResumoAditivos } from "@/hooks/useAditivosProjeto";
 import { ProjetoHistoricoTab } from "./ProjetoHistoricoTab";
 import { RegistrosProjeto } from "./RegistrosProjeto";
-import { ProjetoRevisoesTab } from "./ProjetoRevisoesTab";
 
 const { rpc, from, toast } = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -36,29 +35,6 @@ vi.mock("@/components/portal/EntregaFormDialog", () => ({
       Confirmar entrega
     </button>
   ),
-}));
-vi.mock("@/components/portal/PortalEntregas", () => ({
-  EntregasContent: ({
-    acoesEntrega,
-    onPublicarRevisao,
-  }: {
-    acoesEntrega?: (entrega: object) => ReactNode;
-    onPublicarRevisao?: (entrega: object) => void;
-  }) => {
-    const entrega = {
-      id: "entrega-1",
-      titulo: "Planta revisada",
-      descricao: "Descrição",
-      resposta_cliente: "Pedido de ampliação",
-      projeto_disciplina_id: "d1",
-    };
-    return (
-      <>
-        {acoesEntrega?.(entrega)}
-        <button onClick={() => onPublicarRevisao?.(entrega)}>Revisar planta</button>
-      </>
-    );
-  },
 }));
 
 const disciplinas = [{ id: "d1", nome: "Estruturas" }];
@@ -332,32 +308,6 @@ describe("Fluxo de aditivos e histórico", () => {
     clicar("Salvar");
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível registrar a atividade."));
     clicar("Cancelar");
-  });
-
-  it("vincula revisão, abre aditivo existente e invalida a revisão publicada", async () => {
-    const abrir = vi.fn();
-    const invalidar = vi.spyOn(queryClient, "invalidateQueries");
-    render(
-      <ProjetoRevisoesTab
-        projetoId="p1"
-        revisoesInternas={2}
-        abrirDisciplinas={vi.fn()}
-        podeCriarAditivo
-        abrirAditivos={abrir}
-      />,
-      { wrapper }
-    );
-    fireEvent.click(await screen.findByRole("button", { name: "Aditivo · Já registrado" }));
-    expect(abrir).toHaveBeenCalledWith("ad1");
-    clicar("Criar aditivo");
-    expect(screen.getByLabelText("Descrição")).toHaveValue("Planta revisada");
-    expect(screen.getByLabelText("Motivo")).toHaveValue("Pedido de ampliação");
-    clicar("Cancelar");
-    clicar("Publicar revisão");
-    clicar("Confirmar entrega");
-    clicar("Revisar planta");
-    clicar("Confirmar entrega");
-    expect(invalidar).toHaveBeenCalledWith({ queryKey: ["projeto-timeline", "p1"] });
   });
 
   it("filtra o histórico e carrega a próxima página", async () => {
