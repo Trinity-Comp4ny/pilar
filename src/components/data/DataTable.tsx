@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -20,7 +20,7 @@ import type { DataSourceResult } from "@/types/dataSource";
 
 // O clique de um campo, botão, link ou portal não é um clique na linha.
 // Centraliza o mesmo comportamento para tabela desktop e card mobile.
-function cliqueAbreLinha(event: React.MouseEvent<HTMLElement>): boolean {
+function cliqueAbreLinha(event: MouseEvent<HTMLElement>): boolean {
   if (event.defaultPrevented || !(event.target instanceof Element)) return false;
   if (!event.currentTarget.contains(event.target)) return false;
   const controle = event.target.closest(
