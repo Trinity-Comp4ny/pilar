@@ -6,8 +6,6 @@ import { useMinhaPessoa } from "@/hooks/useMinhaPessoa";
 import { formatDateLocal } from "@/lib/businessDays";
 import { ProjetoTarefasTab, type NovaTarefaProjeto } from "./ProjetoTarefasTab";
 import { tarefaAtrasada } from "../lib/tarefaAtrasada";
-import { ProjetoRevisoesTab } from "./ProjetoRevisoesTab";
-import { useRevisoesPendentes } from "../hooks/useRevisoesPendentes";
 import { atribuicaoDisciplina } from "../lib/atribuicaoDisciplina";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { lazy, Suspense, useState, useEffect, type ReactNode } from "react";
@@ -17,7 +15,6 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
   Layers,
   ListTodo,
-  FileCheck,
   LayoutDashboard,
   DollarSign,
   ScrollText,
@@ -93,7 +90,6 @@ const PROJETO_TABS: SectionTab[] = [
   { id: "visao-geral", label: "Visão geral", icon: LayoutDashboard },
   { id: "disciplinas", label: "Disciplinas", icon: Layers },
   { id: "tarefas", label: "Tarefas", icon: ListTodo },
-  { id: "revisoes", label: "Revisões", icon: FileCheck },
   { id: "atividades", label: "Atividades", icon: MessageSquare },
   { id: "arquivos", label: "Arquivos", icon: FolderOpen },
   { id: "cliente", label: "Cliente", icon: Send },
@@ -133,7 +129,6 @@ export function ProjetoDetailTabs({
   const { isAdmin, can } = usePermissions();
   const { data: minhaPessoa } = useMinhaPessoa();
   const tarefasProjeto = useTarefas(null, projeto.id);
-  const { data: entregas } = useRevisoesPendentes(projeto.id);
   const [aditivoDestacado, setAditivoDestacado] = useState<string>();
   const [novaTarefa, setNovaTarefa] = useState<NovaTarefaProjeto | null>(null);
   const [apenasAtrasadas, setApenasAtrasadas] = useState(false);
@@ -165,7 +160,7 @@ export function ProjetoDetailTabs({
     const h = hash.replace("#", "");
     if (h === "cronograma") return { tab: "disciplinas", view: "gantt" };
     if (h === "disciplinas") return { tab: "disciplinas", view: null };
-    if (h === "tarefas" || h === "revisoes") return { tab: h, view: null };
+    if (h === "tarefas") return { tab: h, view: null };
     if (h === "pagamentos") return { tab: "pagamentos", view: null };
     if (h === "escopo") return { tab: "escopo", view: null };
     if (h === "historico") return { tab: "historico", view: null };
@@ -387,7 +382,6 @@ export function ProjetoDetailTabs({
                   disciplinas={disciplinasLegacy}
                   progresso={progresso}
                   detalhes={detalhes}
-                  entregas={entregas}
                   proximasAcoes={
                     tarefas && (
                       <div className="space-y-2">
@@ -415,7 +409,6 @@ export function ProjetoDetailTabs({
                         tarefas={tarefas}
                         atrasadas={atrasadas}
                         internas={internasAbertas}
-                        cliente={entregas?.pendentes}
                         disciplinas={dbDisciplinas}
                         financeiro={financeiro}
                         abrir={abrirIndicador}
@@ -516,32 +509,6 @@ export function ProjetoDetailTabs({
                   tarefasProjeto.isError
                     ? () => {
                         void tarefasProjeto.refetch();
-                      }
-                    : undefined
-                }
-              />
-            )}
-          </TabsContent>
-
-          <TabsContent value="revisoes">
-            {activeTab === "revisoes" && (
-              <ProjetoRevisoesTab
-                projetoId={projeto.id}
-                revisoesInternas={internasAbertas}
-                podeCriarAditivo={canEdit && can("financeiro")}
-                abrirAditivos={abrirAditivos}
-                abrirDisciplinas={() => handleTabChange("disciplinas")}
-                criarTarefa={
-                  isAdmin || minhaPessoa
-                    ? (entrega) => {
-                        setApenasAtrasadas(false);
-                        setNovaTarefa({
-                          disciplinaId: entrega.projeto_disciplina_id ?? undefined,
-                          entregaId: entrega.id,
-                          titulo: `Ajustar ${entrega.titulo}`,
-                          descricao: entrega.resposta_cliente ?? undefined,
-                        });
-                        handleTabChange("tarefas");
                       }
                     : undefined
                 }
