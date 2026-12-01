@@ -167,6 +167,7 @@ export function resumoDosItens(ficha: Ficha): string[] {
         linhas.push(
           `${n.toLocaleString("pt-BR")} ${item.unidade === "kWp" ? "kWp de energia solar" : `× ${item.nome.toLowerCase()}`}`
         );
+      else if (item.controle === "metros") linhas.push(`${item.nome.toLowerCase()}, ${n.toLocaleString("pt-BR")} m²`);
       else linhas.push(item.nome.toLowerCase());
     }
   }
