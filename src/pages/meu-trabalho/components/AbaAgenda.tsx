@@ -314,12 +314,12 @@ export function AbaAgenda({
   );
 
   return (
-    <div className="space-y-3">
+    <div className="flex h-full min-h-0 flex-col gap-3">
       {/* Navegação do calendário: na barra de filtros da página quando há onde pôr, em vez de
           uma segunda linha de controles acima da agenda (auditoria de espaço, 2026-11). */}
       {toolbarSlot ? createPortal(navegacao, toolbarSlot) : navegacao}
 
-      <div className="flex gap-4 rounded-lg border bg-white overflow-hidden min-h-[480px]">
+      <div className="flex min-h-[480px] flex-1 gap-4 overflow-hidden rounded-lg border bg-white">
         <CalendarioSidebar
           selecionado={cursor}
           diasComEvento={diasComEvento}
@@ -328,18 +328,22 @@ export function AbaAgenda({
           visiveis={visiveis}
           onToggleCamada={toggle}
         />
-        <div className="flex-1 min-w-0 p-4 space-y-4 overflow-y-auto">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
           <CalendarioLegenda camadas={camadas} />
           {view === "mes" && (
-            <MesView
-              cursor={cursor}
-              eventosPorDia={eventosPorDia}
-              onEventoClick={abrirEvento}
-              renderNovoNoDia={renderNovoNoDia}
-            />
+            <div className="min-h-[420px] flex-1">
+              <MesView
+                cursor={cursor}
+                eventosPorDia={eventosPorDia}
+                onEventoClick={abrirEvento}
+                renderNovoNoDia={renderNovoNoDia}
+              />
+            </div>
           )}
           {view === "semana" && (
-            <SemanaView cursor={cursor} eventosPorDia={eventosPorDia} onEventoClick={abrirEvento} />
+            <div className="min-h-[420px] flex-1">
+              <SemanaView cursor={cursor} eventosPorDia={eventosPorDia} onEventoClick={abrirEvento} />
+            </div>
           )}
           {view === "agenda" && (
             <AgendaView

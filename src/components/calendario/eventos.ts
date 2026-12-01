@@ -22,6 +22,9 @@ export interface PrazoEvento {
   status: string;
   /** Projeto de origem, quando houver (navegação de projeto/disciplina). */
   projetoId?: string;
+  /** Reunião com hora marcada: início e fim em ISO. Sem isto o evento é de dia inteiro. */
+  inicio?: string;
+  fim?: string;
 }
 
 /** Estado de visibilidade das camadas (toggles "Meus calendários"). */

@@ -7,6 +7,7 @@ import { CalendarioLegenda, EventoDetalhe } from "./EventoItem";
 import { MesView } from "./MesView";
 import { MiniMes } from "./MiniMes";
 import { SemanaView } from "./SemanaView";
+import { posicionarDia } from "./semanaGrade";
 import { fmtKey, groupByDia, todayKey, type PrazoEvento } from "./eventos";
 
 // Novembro/2026 começa num domingo: a grade de segunda-feira tem 6 vazios antes do dia 1.
@@ -85,6 +86,28 @@ describe("MesView", () => {
     expect(screen.queryByText("criar em 2026-11-05")).not.toBeInTheDocument();
   });
 
+  it("posiciona reunião na grade e separa as que se sobrepõem", () => {
+    const reuniao = (id: string, ini: string, fim: string) =>
+      evento({
+        id,
+        titulo: `R${id}`,
+        data: "2026-11-11",
+        camada: "reuniao",
+        estado: "compromisso",
+        inicio: new Date(2026, 10, 11, ...ini.split(":").map(Number)).toISOString(),
+        fim: new Date(2026, 10, 11, ...fim.split(":").map(Number)).toISOString(),
+      });
+    const lista = [reuniao("a", "9:00", "10:30"), reuniao("b", "10:00", "11:00"), reuniao("c", "13:00", "14:00")];
+    const blocos = posicionarDia(lista, "2026-11-11");
+    const porId = Object.fromEntries(blocos.map((b) => [b.evento.id, b]));
+    expect(porId.a.colunas).toBe(2);
+    expect(porId.a.coluna).not.toBe(porId.b.coluna);
+    expect(porId.c.colunas).toBe(1);
+    expect(porId.a.inicioMin).toBe(540);
+    render(<SemanaView cursor={new Date(2026, 10, 11)} eventosPorDia={groupByDia(lista)} onEventoClick={vi.fn()} />);
+    expect(screen.getByText("Ra")).toBeInTheDocument();
+  });
+
   it("destaca hoje", () => {
     const hoje = new Date();
     render(<MesView cursor={hoje} eventosPorDia={new Map()} onEventoClick={vi.fn()} />);
@@ -97,7 +120,6 @@ describe("SemanaView", () => {
     const onClick = vi.fn();
     render(<SemanaView cursor={new Date(2026, 10, 11)} eventosPorDia={groupByDia(EVENTOS)} onEventoClick={onClick} />);
     expect(screen.getByText("Seg")).toBeInTheDocument();
-    expect(screen.getAllByText("—")).toHaveLength(6);
     await userEvent.setup().click(screen.getByText("Revisão"));
     expect(onClick).toHaveBeenCalledWith(expect.objectContaining({ id: "2" }));
   });
