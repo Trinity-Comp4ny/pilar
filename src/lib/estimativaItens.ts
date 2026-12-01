@@ -90,6 +90,8 @@ export interface LinhaAdicional {
   unidade: string | null;
   valorUnitarioCents: number | null;
   origem: OrigemLinha;
+  /** Só na composição: quanto do valor são insumos com preço do SINAPI (o resto é referência da Pilar). */
+  insumosCents?: number;
 }
 
 export interface ContextoLinha {
@@ -104,11 +106,33 @@ export interface ContextoLinha {
 const UNIDADE_INVARIAVEL = new Set(["kWp", "m²", "un"]);
 const ITENS_DE_CLIMATIZACAO = ["ac9", "ac12", "ac18", "ac24", "ac36"] as const;
 
+/** m² de móvel planejado da obra: soma dos ambientes da ficha vezes o m² de cada um no nível escolhido. */
+function m2DeAmbientes(
+  ambientes: NonNullable<Extract<Adicional, { tipo: "por_composicao" }>["ambientes"]>,
+  ficha: Ficha
+): number {
+  const nivel = ficha.marcenaria === "basica" ? "basica" : "completa";
+  const unidades: Record<string, number> = {
+    cozinha: 1,
+    suites: ficha.suites,
+    quartos_comuns: Math.max(0, ficha.quartos - ficha.suites),
+    banheiros: ficha.banheiros,
+    lavabo: ficha.lavabo,
+    sala: 1,
+    servico: 1,
+  };
+  return ambientes.reduce((t, a) => t + (unidades[a.campo] ?? 0) * a.m2[nivel], 0);
+}
+
 /** Quantidade do item na ficha. null = o item não se aplica a esta obra; 0 = aplica, mas falta a medida. */
 function quantidadeDoItem(id: AdicionalId, ficha: Ficha): number | null {
   const residencial = ficha.tipo === "residencial";
   switch (id) {
     case "fundacao":
+      return Math.max(1, ficha.area / Math.max(1, ficha.pavimentos));
+    case "urbanizacao":
+    case "ligacoes":
+    case "legalizacao":
       return 1;
     case "piscina":
       return residencial && ficha.piscina > 0 ? ficha.piscina : null;
@@ -160,9 +184,9 @@ export function linhaDoAdicional(
   if (quantidade === null) return null;
 
   let rotulo = a.rotulo;
-  if (a.tipo === "por_m2") rotulo = `${a.rotulo} (${formatarNumero(quantidade)} m²)`;
+  if (a.tipo === "por_m2" || (a.tipo === "por_composicao" && id === "piscina")) rotulo = `${a.rotulo} (${formatarNumero(quantidade)} m²)`;
   if (a.tipo === "por_m2_arrimo" && quantidade > 0) rotulo = `${a.rotulo} (${formatarNumero(quantidade)} m²)`;
-  if (a.tipo === "percentual_base_por_nivel")
+  if (a.tipo === "percentual_base_por_nivel" || a.tipo === "por_m2_obra_por_nivel" || (a.tipo === "por_composicao" && a.base === "ambientes_m2"))
     rotulo = `${a.rotulo} ${ficha.marcenaria === "basica" ? "básica" : "completa"}`;
   if (a.unidade && (quantidade !== 1 || a.unidade === "kWp")) {
     const u = UNIDADE_INVARIAVEL.has(a.unidade) || quantidade === 1 ? a.unidade : `${a.unidade}s`;
@@ -172,6 +196,7 @@ export function linhaDoAdicional(
   let cents: number | null = null;
   let valorUnitarioCents: number | null = null;
   let origem: OrigemLinha = { tipo: "a_definir" };
+  let insumosCents: number | undefined;
   const comValorUnitario = (vu: number) => {
     valorUnitarioCents = centavos(vu);
     cents = quantidade > 0 ? centavos(vu * quantidade) : null;
@@ -193,7 +218,7 @@ export function linhaDoAdicional(
       uf: sinapi.uf,
       mesBase: sinapi.mes_base,
       regime: sinapi.regime,
-      nivel: sinapi.origem === "C" ? "coletado" : "derivado",
+      nivel: sinapi.origem === "C" ? "coletado" : sinapi.origem === "CC" ? "composicao" : "derivado",
       descricao: sinapi.descricao,
       unidade: sinapi.unidade,
       valorUnitario: sinapi.valor,
@@ -210,8 +235,16 @@ export function linhaDoAdicional(
         cents = centavos(quantidade * a.valor);
         break;
       case "por_padrao":
-        cents = centavos(a.valores[padrao]);
+        // Sem valor próprio do luxo, vale o do alto vezes 1,8 (arredondado), para o item não sumir do total.
+        cents = centavos(a.valores[padrao] ?? a.valores.alto * 1.8);
         break;
+      case "por_m2_obra_por_nivel": {
+        const nivel = ficha.marcenaria === "basica" ? "basica" : "completa";
+        const porM2 = a.valores[nivel] * (a.fator_padrao?.[padrao] ?? 1);
+        valorUnitarioCents = centavos(porM2);
+        cents = centavos(ficha.area * porM2);
+        break;
+      }
       case "percentual_base_por_nivel": {
         const nivel = ficha.marcenaria === "basica" ? "basica" : "completa";
         cents = Math.round((baseCents * a.valores[nivel]) / 100);
@@ -229,11 +262,51 @@ export function linhaDoAdicional(
         valorUnitarioCents = centavos(a.valor);
         cents = quantidade > 0 ? centavos(quantidade * a.valor) : null;
         break;
+      case "por_composicao": {
+        const unidadesDaBase =
+          a.base === "projecao_m2"
+            ? ficha.area / Math.max(1, ficha.pavimentos)
+            : a.base === "quantidade"
+              ? quantidade
+              : a.base === "ambientes_m2"
+                ? m2DeAmbientes(a.ambientes ?? [], ficha)
+                : 1;
+        const usados: Extract<OrigemLinha, { tipo: "composicao" }>["insumos"] = [];
+        let materiais = 0;
+        let mesBase = "";
+        for (const i of a.insumos) {
+          const p = precoSinapi(ctx.precosSinapi, i.codigo, ficha.uf, ctx.regime);
+          if (!p) break;
+          usados.push({
+            codigo: i.codigo,
+            rotulo: i.rotulo,
+            unidade: i.unidade,
+            quantidade: i.qtd * unidadesDaBase,
+            valorUnitario: p.valor,
+          });
+          materiais += i.qtd * p.valor;
+          if (p.mes_base > mesBase) mesBase = p.mes_base;
+        }
+        if (usados.length === a.insumos.length) {
+          const mat = centavos(materiais * unidadesDaBase);
+          const fixo = a.fixo_por_padrao?.[padrao] ?? 0;
+          const cubM2 = ficha.area > 0 ? baseCents / 100 / ficha.area : 0;
+          const construcao = (a.m2_cub_por_padrao?.[padrao] ?? 0) * cubM2;
+          cents =
+            Math.round((Math.round(mat * (1 + a.acrescimo_pct / 100)) + centavos(fixo) + centavos(construcao)) * (a.fator_padrao?.[padrao] ?? 1));
+          insumosCents = mat;
+          origem = { tipo: "composicao", uf: ficha.uf, mesBase, regime: ctx.regime, insumos: usados };
+        } else {
+          // Falta preço de algum insumo na UF: não monta composição pela metade.
+          cents = centavos(a.referencia_por_base * unidadesDaBase * (a.fator_padrao?.[padrao] ?? 1));
+        }
+        break;
+      }
       case "a_definir":
         cents = null;
         break;
     }
-    if (cents !== null) origem = emp.ajustado ? { tipo: "empresa" } : { tipo: "referencia_pilar" };
+    if (cents !== null && origem.tipo !== "composicao") origem = emp.ajustado ? { tipo: "empresa" } : { tipo: "referencia_pilar" };
   }
   if (cents === null) origem = { tipo: "a_definir" };
 
@@ -248,6 +321,7 @@ export function linhaDoAdicional(
     unidade: a.unidade ?? null,
     valorUnitarioCents: cents === null ? null : valorUnitarioCents,
     origem,
+    ...(insumosCents !== undefined ? { insumosCents } : {}),
   };
 }
 

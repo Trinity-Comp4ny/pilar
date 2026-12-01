@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  codigoDaFormula,
+  interpretarComposicoes,
   codigosDoCatalogo,
   interpretarSinapi,
   resumirSinapi,
@@ -54,6 +56,33 @@ const SPLIT_12: CelulaBruta[] = [
 ];
 const AQUECEDOR: CelulaBruta[] = ["MATERIAL", 34469, "AQUECEDOR SOLAR 1000 L", "UN", "C", "", 10530.81, 11000];
 const OUTRO: CelulaBruta[] = ["MATERIAL", 11270, "ABRACADEIRA", "UN", "CR", 2.22, 2.04, 2.4];
+
+describe("interpretarSinapi: guardar todos os insumos", () => {
+  const RUIM: CelulaBruta[] = ["MATERIAL", 99001, "ITEM COM ORIGEM ESTRANHA", "UN", "XX", 1, 2, 3];
+  const PRECO_RUIM: CelulaBruta[] = ["MATERIAL", 99002, "ITEM COM PREÇO RUIM", "UN", "C", "abc", 5, 6];
+
+  it("com guardarTodos, o insumo fora do catálogo também entra", () => {
+    const abas = [aba("ISD", [SPLIT_12, OUTRO]), aba("ICD", [SPLIT_12, OUTRO])];
+    expect(interpretarSinapi(abas, CATALOGO).linhas.some((l) => l.codigo === 11270)).toBe(false);
+    const r = interpretarSinapi(abas, CATALOGO, { guardarTodos: true });
+    expect(r.erroGeral).toBeNull();
+    expect(r.linhas.filter((l) => l.codigo === 11270)).toHaveLength(6);
+  });
+
+  it("linha estranha de insumo fora do catálogo é descartada sem travar o mês", () => {
+    const abas = [aba("ISD", [SPLIT_12, RUIM, PRECO_RUIM]), aba("ICD", [SPLIT_12])];
+    const r = interpretarSinapi(abas, CATALOGO, { guardarTodos: true });
+    expect(r.erros).toEqual([]);
+    expect(r.linhas.some((l) => l.codigo === 99001)).toBe(false);
+    expect(r.linhas.filter((l) => l.codigo === 99002).map((l) => l.uf)).toEqual(["SP", "TO"]);
+  });
+
+  it("o código do catálogo continua com erro rigoroso", () => {
+    const quebrado: CelulaBruta[] = ["MATERIAL", 42425, "SPLIT", "UN", "XX", 1, 2, 3];
+    const r = interpretarSinapi([aba("ISD", [quebrado]), aba("ICD", [SPLIT_12])], CATALOGO, { guardarTodos: true });
+    expect(r.erros.length).toBeGreaterThan(0);
+  });
+});
 
 describe("interpretarSinapi", () => {
   it("guarda só os códigos do catálogo, por UF com preço, e ignora preço em branco", () => {
@@ -214,5 +243,47 @@ describe("resumirSinapi", () => {
       ["2026-08-01", "onerado", 1, 1, 1],
     ]);
     expect(r[1].ultimaImportacao).toBe("2026-10-10T11:00:00Z");
+  });
+});
+
+describe("composições do SINAPI (abas CSD e CCD)", () => {
+  const CAT = new Map([[103247, { id: "ac12", rotulo: "Ar-condicionado 12.000 BTU" }]]);
+  const aba = (nome: "CSD" | "CCD", linhas: unknown[][]) => ({
+    nome,
+    celulas: [
+      ["SINAPI - Sistema Nacional de Pesquisa de Custos e Índices da Construção Civil"],
+      [`RELATÓRIO DE CUSTOS DE COMPOSIÇÕES - ENCARGOS SOCIAIS ${nome === "CSD" ? "SEM" : "COM"} DESONERAÇÃO`],
+      ["Mês de Referência:", "10/2026"],
+      ["Data de emissão:", "12/11/2026", null, "(…)", "AC", null, "SP"],
+      [],
+      ["Grupo", "Código da\nComposição", "Descrição", "Unidade", "Custo (R$)", "%AS", "Custo (R$)", "%AS"],
+      ...linhas,
+    ],
+  });
+  const linha = (codigo: number, ac: unknown, sp: unknown) => ["Instalações", codigo, "SPLIT 12000 BTU", "UN", ac, 0, sp, 0];
+
+  it("lê o código da fórmula HYPERLINK", () => {
+    expect(codigoDaFormula('HYPERLINK("#"&CELL("address",OFFSET(Analítico!$B$1,MATCH(104658,Analítico!$B:$B,0)-1,3)),104658)')).toBe(104658);
+    expect(codigoDaFormula(undefined)).toBeNull();
+  });
+
+  it("guarda só as composições do catálogo, por UF, com origem CC", () => {
+    const r = interpretarComposicoes([aba("CSD", [linha(103247, 2800.5, 2516.7), linha(999999, 5, 5)])], CAT);
+    expect(r.erroGeral).toBeNull();
+    expect(r.mesBase).toBe("2026-10-01");
+    expect(r.linhas).toHaveLength(2);
+    expect(r.linhas[1]).toMatchObject({ codigo: 103247, uf: "SP", regime: "onerado", valor: 2516.7, origem: "CC" });
+  });
+
+  it("custo em branco ou zerado deixa a UF sem preço", () => {
+    const r = interpretarComposicoes([aba("CCD", [linha(103247, null, 0)])], CAT);
+    expect(r.linhas).toHaveLength(0);
+    expect(r.erros).toEqual([]);
+  });
+
+  it("recusa aba com título de outro relatório", () => {
+    const a = aba("CSD", []);
+    a.celulas[1] = ["RELATÓRIO DE PREÇOS DE INSUMOS - ENCARGOS SOCIAIS SEM DESONERAÇÃO"];
+    expect(interpretarComposicoes([a], CAT).erroGeral).toMatch(/não é o relatório de custos de composições/);
   });
 });

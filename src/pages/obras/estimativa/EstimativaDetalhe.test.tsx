@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { calcularEstimativa } from "@/lib/estimativaObra";
 import { FICHA_SOBRADO, insumosProntos, resultadoDoSobrado } from "@/test/estimativaFixtures";
 import type { PrecoSinapi } from "@/schemas/estimativaObra";
 import type { EstimativaCompleta, Insumos, VersaoEstimativa } from "./hooks";
@@ -255,7 +256,7 @@ describe("EstimativaDetalhe", () => {
 
 describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
   const split12: PrecoSinapi = {
-    codigo: 42425,
+    codigo: 103247,
     uf: "SP",
     regime: "onerado",
     mes_base: "2026-09-01",
@@ -272,8 +273,12 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
   };
 
   const comItens = () => {
-    estimativa = { ...criarEstimativa(), ficha: { ...FICHA_SOBRADO, itens: { ac12: 2, fv: 8 } } };
-    insumos = { ...insumosProntos(), precosSinapi: [split12] };
+    estimativa = { ...criarEstimativa(), ficha: { ...FICHA_SOBRADO, itens: { ac12: 2 } } };
+    insumos = {
+      ...insumosProntos(),
+      precosSinapi: [split12],
+      ajustes: { adicionais: { piscina: { valor_unitario: 2500, atualizado_em: "2026-10-21T10:00:00Z" } } },
+    };
   };
 
   it("mostra a origem de cada linha e o resumo de quanto tem fonte verificável", () => {
@@ -284,10 +289,10 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
     expect(
       screen.getByRole("button", { name: /Origem do preço de ar-condicionado split 12\.000 btu.*SINAPI/i })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /Origem do preço de piscina.*Provisória/i }).length).toBeGreaterThan(
+    expect(screen.getAllByRole("button", { name: /Origem do preço de piscina.*Empresa/i }).length).toBeGreaterThan(
       0
     );
-    expect(screen.getByRole("button", { name: /Origem do preço de energia solar.*A definir/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Origem do preço de instalação dos aparelhos.*A definir/i })).toBeInTheDocument();
   });
 
   it("o resumo dos avisos abre o Informar valor do primeiro item sem valor", async () => {
@@ -297,7 +302,7 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
     const avisos = screen.getByRole("region", { name: "Avisos da estimativa" });
     await user.click(within(avisos).getByRole("button", { name: "Informar valores" }));
     const dialogo = await screen.findByRole("dialog");
-    expect(within(dialogo).getAllByText(/instalação dos aparelhos de ar-condicionado/i).length).toBeGreaterThan(0);
+    expect(within(dialogo).getAllByText(/fundação/i).length).toBeGreaterThan(0);
   });
 
   it("clicar na origem SINAPI abre o código, a UF, o mês e o regime", async () => {
@@ -306,7 +311,7 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
     abrir();
     await user.click(screen.getByRole("button", { name: /Origem do preço de ar-condicionado split 12\.000 btu/i }));
     const dialogo = await screen.findByRole("dialog");
-    expect(within(dialogo).getByText("42425 (insumo)")).toBeInTheDocument();
+    expect(within(dialogo).getByText("103247 (insumo)")).toBeInTheDocument();
     expect(within(dialogo).getByText("SP · set/2026")).toBeInTheDocument();
     expect(within(dialogo).getByText("sem desoneração")).toBeInTheDocument();
     expect(within(dialogo).getByText(/Derivado de preços coletados/)).toBeInTheDocument();
@@ -325,27 +330,27 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
     comItens();
     const user = userEvent.setup();
     abrir();
-    await user.click(botaoInformar("Energia solar fotovoltaica (8 kWp)"));
+    await user.click(botaoInformar("Instalação dos aparelhos de ar-condicionado (2 pontos)"));
     const dialogo = await screen.findByRole("dialog");
-    await user.type(within(dialogo).getByLabelText(/Valor \(por kWp\)/), "520000");
+    await user.type(within(dialogo).getByLabelText(/Valor \(por ponto\)/), "520000");
     await user.type(within(dialogo).getByLabelText(/Nota/), "Orçamento do integrador");
     await user.click(within(dialogo).getByRole("button", { name: "Usar este valor" }));
 
     expect(
-      await screen.findByRole("button", { name: /Origem do preço de energia solar.*Você informou/i })
+      await screen.findByRole("button", { name: /Origem do preço de instalação dos aparelhos.*Você informou/i })
     ).toBeInTheDocument();
     await waitFor(() => expect(atualizar).toHaveBeenCalledTimes(1), { timeout: 3000 });
     const [salvo] = atualizar.mock.calls[0] as [
       { premissas: { valores: Record<string, { valor_unitario: number; nota?: string }> } },
     ];
-    expect(salvo.premissas.valores.fv).toEqual({ valor_unitario: 5200, nota: "Orçamento do integrador" });
+    expect(salvo.premissas.valores.acinst).toEqual({ valor_unitario: 5200, nota: "Orçamento do integrador" });
   });
 
   it("valor zerado não passa e diz o motivo", async () => {
     comItens();
     const user = userEvent.setup();
     abrir();
-    await user.click(botaoInformar("Energia solar fotovoltaica (8 kWp)"));
+    await user.click(botaoInformar("Instalação dos aparelhos de ar-condicionado (2 pontos)"));
     const dialogo = await screen.findByRole("dialog");
     await user.click(within(dialogo).getByRole("button", { name: "Usar este valor" }));
     expect(within(dialogo).getByText("Informe um valor maior que zero")).toBeInTheDocument();
@@ -376,9 +381,18 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
   });
 
   it("resultado salvo antes da origem abre sem o resumo e com as linhas como provisórias", () => {
-    estimativa = { ...criarEstimativa(), resultado: { ...resultadoDoSobrado(), origens: undefined } };
+    const i = insumosProntos();
+    const saida = calcularEstimativa({
+      ficha: FICHA_SOBRADO,
+      cub: i.cub,
+      parametros: i.parametros,
+      ajustes: { adicionais: { piscina: { valor_unitario: 2500 } } },
+      parametrosValidados: false,
+    });
+    if (!saida.ok) throw new Error(saida.mensagem);
+    estimativa = { ...criarEstimativa(), resultado: { ...saida.resultado, origens: undefined } };
     abrir();
-    expect(screen.getAllByRole("button", { name: /Origem do preço de piscina.*Provisória/i }).length).toBeGreaterThan(
+    expect(screen.getAllByRole("button", { name: /Origem do preço de piscina.*(Provisória|A definir)/i }).length).toBeGreaterThan(
       0
     );
   });
@@ -387,7 +401,7 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
     comItens();
     const user = userEvent.setup();
     abrir();
-    await user.click(screen.getAllByRole("button", { name: /Origem do preço de piscina.*Provisória/i })[0]);
+    await user.click(screen.getAllByRole("button", { name: /Origem do preço de piscina.*Empresa/i })[0]);
     const dialogo = await screen.findByRole("dialog");
     await user.click(within(dialogo).getByRole("button", { name: "Abrir a tabela de preços" }));
     expect(navegar).toHaveBeenCalledWith("/obras/estimativas/precos");

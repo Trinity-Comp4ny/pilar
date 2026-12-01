@@ -10,6 +10,7 @@ import { FAIXA_PROVISORIA_PADRAO, linhaDoAdicional, mesclarAjustes, type Context
 import {
   ADICIONAIS_IDS,
   PADROES,
+  PADROES_CUB,
   SUBTIPOS,
   ajustesEmpresaSchema,
   cubLinhaSchema,
@@ -141,9 +142,19 @@ export function rotuloRegime(regime: Regime): string {
 /** Padrões que têm tabela de CUB para o subtipo no regime (o assistente desliga os demais). */
 export function padroesDisponiveis(cub: CubLinha[], cubCodigo: string, regime: Regime = "onerado"): Padrao[] {
   const linhas = cub.filter((l) => l.subtipo === cubCodigo && l.regime === regime);
-  if (linhas.some((l) => l.padrao === "unico")) return [...PADROES];
-  return PADROES.filter((p) => linhas.some((l) => l.padrao === p));
+  if (linhas.some((l) => l.padrao === "unico")) return [...PADROES_CUB];
+  return PADROES_CUB.filter((p) => linhas.some((l) => l.padrao === padraoDoCub(p)));
 }
+
+/** Fator do luxo sobre o CUB alto, quando os parâmetros não trazem um. */
+/** Pontos percentuais a mais na faixa do luxo: o fator sobre o CUB alto ainda não foi calibrado. */
+export const FAIXA_EXTRA_LUXO = 4;
+export const FATOR_LUXO_PADRAO = 1.9;
+/** Horas por m² do luxo quando os parâmetros não trazem; acima do alto (acabamento e marcenaria pedem mais mão de obra). */
+export const PRODUTIVIDADE_LUXO_PADRAO = 52;
+
+/** Padrão cujo CUB vale para a obra: o luxo parte do alto. */
+export const padraoDoCub = (p: Padrao): (typeof PADROES_CUB)[number] => (p === "luxo" ? "alto" : p);
 
 const brl0 = (n: number) => `R$ ${n.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`;
 
@@ -155,17 +166,21 @@ export function descreverAdicional(a: Adicional): string {
         ? `${formatarNumero(a.valor)}% da base (${formatarNumero(a.valor_industrial)}% em galpão)`
         : `${formatarNumero(a.valor)}% da base`;
     case "por_m2":
-      return `${brl0(a.valor)} por m²`;
+      return `${brl0(a.valor)} por ${a.unidade ?? "m²"}`;
     case "por_padrao":
       return `${brl0(a.valores.baixo)} no baixo, ${brl0(a.valores.normal)} no normal, ${brl0(a.valores.alto)} no alto`;
     case "percentual_base_por_nivel":
       return `${formatarNumero(a.valores.basica)}% da base na básica, ${formatarNumero(a.valores.completa)}% na completa`;
     case "por_m2_area_livre":
       return `${brl0(a.valor)} por m² de área livre`;
+    case "por_m2_obra_por_nivel":
+      return `${brl0(a.valores.basica)} por m² na básica, ${brl0(a.valores.completa)} por m² na completa (padrão alto)`;
     case "valor_fixo":
       return brl0(a.valor);
     case "por_m2_arrimo":
       return `${brl0(a.valor)} por m² de muro de arrimo`;
+    case "por_composicao":
+      return `composição de ${a.insumos.length} insumos do SINAPI${a.acrescimo_pct > 0 ? `, mais ${formatarNumero(a.acrescimo_pct)}% de mão de obra e perdas` : ""}`;
     case "a_definir":
       return a.sinapi ? `a definir, ou preço do SINAPI (insumo ${a.sinapi.codigo})` : "a definir";
   }
@@ -324,7 +339,7 @@ export function calcularEstimativa(entrada: EntradaCalculo): SaidaCalculo {
   const subtipo = SUBTIPOS[ficha.tipo][ficha.subtipo];
 
   const regime: Regime = entrada.premissas?.regime ?? "onerado";
-  const escolha = escolherCub(entrada.cub, ficha.uf, subtipo.cub, padrao, regime);
+  const escolha = escolherCub(entrada.cub, ficha.uf, subtipo.cub, padraoDoCub(padrao), regime);
   if ("erro" in escolha) {
     if (escolha.erro === "regime_indisponivel") {
       return {
@@ -355,6 +370,7 @@ export function calcularEstimativa(entrada: EntradaCalculo): SaidaCalculo {
   const faixaEscolhida = entrada.premissas?.faixa ?? parametros.faixa_padrao;
   const faixaPct =
     faixaEscolhida +
+    (padrao === "luxo" ? FAIXA_EXTRA_LUXO : 0) +
     (mesAntigo ? parametros.faixa_extra_mes_antigo : 0) +
     (origem === "uf_vizinha" ? parametros.faixa_extra_uf_vizinha : 0);
 
@@ -371,8 +387,43 @@ export function calcularEstimativa(entrada: EntradaCalculo): SaidaCalculo {
     });
   }
 
-  // Base do CUB
-  const baseCents = centavos(ficha.area * linha.valor_m2);
+  // Valor do m² da base: o CUB do padrão; no luxo, o CUB alto vezes o fator (referência da Pilar, sem tabela pública)
+  const ehLuxo = padrao === "luxo";
+  const fatorLuxo = parametros.fator_sobre_alto?.luxo ?? FATOR_LUXO_PADRAO;
+  const valorM2Cub = ehLuxo ? Math.round(linha.valor_m2 * fatorLuxo * 100) / 100 : linha.valor_m2;
+  if (ehLuxo) {
+    avisos.push({
+      codigo: "padrao_luxo",
+      mensagem: `O padrão luxo não tem tabela do CUB. A base parte do CUB alto vezes ${formatarNumero(fatorLuxo)}, uma referência da Pilar ainda por calibrar com obras reais, e a faixa ficou ${formatarNumero(FAIXA_EXTRA_LUXO)} pontos percentuais mais larga. Informe a mão de obra e os valores dos itens para estreitar.`,
+    });
+  }
+
+  // Natureza do custo da base. Com mão de obra informada, ela passa a valer o que a pessoa digitou e o resto
+  // da base se reparte pelas proporções dos demais.
+  const nb0 = parametros.natureza_base;
+  const maoReferenciaM2 = Math.round(valorM2Cub * nb0.mao_de_obra) / 100;
+  const maoPropriaM2 = entrada.premissas?.mao_de_obra_m2;
+  const maoM2 = maoPropriaM2 ?? maoReferenciaM2;
+  const valorM2 = maoPropriaM2 === undefined ? valorM2Cub : valorM2Cub - maoReferenciaM2 + maoPropriaM2;
+  if (maoPropriaM2 !== undefined) {
+    avisos.push({
+      codigo: "mao_de_obra_propria",
+      mensagem: `Mão de obra de R$ ${formatarNumero(maoPropriaM2)} por m², informada por você, no lugar de R$ ${formatarNumero(maoReferenciaM2)} (a fatia de mão de obra do CUB).`,
+    });
+  }
+  const baseCents = centavos(ficha.area * valorM2);
+  const nb = (() => {
+    if (maoPropriaM2 === undefined || valorM2 <= 0) return nb0;
+    const resto = nb0.material + nb0.equipamentos + nb0.despesas;
+    const maoPct = Math.min(100, (maoPropriaM2 / valorM2) * 100);
+    const k = resto > 0 ? (100 - maoPct) / resto : 0;
+    return {
+      material: nb0.material * k,
+      mao_de_obra: maoPct,
+      equipamentos: nb0.equipamentos * k,
+      despesas: nb0.despesas * k,
+    };
+  })();
   const etapasCents = distribuir(
     baseCents,
     parametros.etapas.map((e) => e.percentual)
@@ -406,7 +457,13 @@ export function calcularEstimativa(entrada: EntradaCalculo): SaidaCalculo {
   // Origem do preço: quanto do total tem fonte verificável e quanto é referência provisória
   const porOrigem = { sinapi: 0, empresa: 0, usuario: 0, referencia_pilar: 0 };
   for (const l of linhasAdicionais) {
-    if (l.cents !== null && l.origem.tipo !== "a_definir") porOrigem[l.origem.tipo] += l.cents;
+    if (l.cents === null || l.origem.tipo === "a_definir") continue;
+    if (l.origem.tipo === "composicao") {
+      // Os insumos têm preço do SINAPI; mão de obra, perdas e equipamentos são referência da Pilar.
+      const doSinapi = Math.min(l.cents, l.insumosCents ?? 0);
+      porOrigem.sinapi += doSinapi;
+      porOrigem.referencia_pilar += l.cents - doSinapi;
+    } else porOrigem[l.origem.tipo] += l.cents;
   }
   const subtotalParaOrigem = baseCents + adicionaisCents;
   const provisoriaPct = (porOrigem.referencia_pilar / subtotalParaOrigem) * 100;
@@ -426,14 +483,14 @@ export function calcularEstimativa(entrada: EntradaCalculo): SaidaCalculo {
 
   // Totais
   const subtotalCents = baseCents + adicionaisCents;
-  const taxaCents = Math.round((subtotalCents * admPct) / 100);
-  const provavelCents = subtotalCents + taxaCents;
+  const contingenciaCents = Math.round((subtotalCents * (parametros.contingencia_pct ?? 0)) / 100);
+  const taxaCents = Math.round(((subtotalCents + contingenciaCents) * admPct) / 100);
+  const provavelCents = subtotalCents + contingenciaCents + taxaCents;
   const faixaFinal = faixaPct + faixaExtra;
   const minimoCents = Math.round((provavelCents * (100 - faixaFinal)) / 100);
   const maximoCents = Math.round((provavelCents * (100 + faixaFinal)) / 100);
 
   // Natureza do custo
-  const nb = parametros.natureza_base;
   const [baseMaterial, baseMao, baseEquip, baseDesp] = distribuir(baseCents, [
     nb.material,
     nb.mao_de_obra,
@@ -449,12 +506,19 @@ export function calcularEstimativa(entrada: EntradaCalculo): SaidaCalculo {
     { id: "mao_de_obra", rotulo: "Mão de obra", valor: reais(baseMao + adicMao) },
     { id: "equipamentos", rotulo: "Equipamentos", valor: reais(baseEquip) },
     { id: "despesas", rotulo: "Despesas da obra", valor: reais(baseDesp) },
+    ...(contingenciaCents > 0
+      ? [{ id: "contingencia", rotulo: "Reserva para imprevistos", valor: reais(contingenciaCents) }]
+      : []),
     { id: "administracao", rotulo: "Taxa de administração", valor: reais(taxaCents) },
   ];
 
   // Prazo
   const horasPorM2 =
-    ficha.tipo === "industrial" ? parametros.produtividade_h_m2.industrial : parametros.produtividade_h_m2[padrao];
+    ficha.tipo === "industrial"
+      ? parametros.produtividade_h_m2.industrial
+      : padrao === "luxo"
+        ? (parametros.produtividade_h_m2.luxo ?? PRODUTIVIDADE_LUXO_PADRAO)
+        : parametros.produtividade_h_m2[padrao];
   const horas = ficha.area * horasPorM2;
   const meses = Math.max(4, Math.ceil(horas / (equipe * parametros.horas_mes_por_pessoa) + 1));
 
@@ -474,7 +538,7 @@ export function calcularEstimativa(entrada: EntradaCalculo): SaidaCalculo {
     .filter((x) => x.etapas.length > 0 || x.bruto > 0);
 
   const taxaPorFase = distribuir(
-    taxaCents,
+    taxaCents + contingenciaCents,
     fasesBase.map((x) => x.bruto)
   );
 
@@ -539,20 +603,22 @@ export function calcularEstimativa(entrada: EntradaCalculo): SaidaCalculo {
       maximo: reais(maximoCents),
       faixaPct: faixaFinal,
       porM2: Math.round(provavelCents / ficha.area) / 100,
+      maoDeObraM2: { valor: maoM2, referencia: maoReferenciaM2, propria: maoPropriaM2 !== undefined },
       base: reais(baseCents),
       subtotal: reais(subtotalCents),
+      contingencia: reais(contingenciaCents),
       taxaAdministracao: reais(taxaCents),
       admPct,
       area: ficha.area,
       padrao,
       subtipoNome: subtipo.nome,
       fonte: {
-        texto: `CUB ${subtipo.cub}${sufixoPadrao} · ${linha.uf} · ${rotuloMesBase(linha.mes_base)} · ${rotuloRegime(regime)}`,
+        texto: `CUB ${subtipo.cub}${sufixoPadrao}${ehLuxo ? ` × ${formatarNumero(fatorLuxo)} (luxo)` : ""} · ${linha.uf} · ${rotuloMesBase(linha.mes_base)} · ${rotuloRegime(regime)}`,
         uf: linha.uf,
         cubCodigo: subtipo.cub,
         padrao: linha.padrao,
         mesBase: linha.mes_base,
-        valorM2: linha.valor_m2,
+        valorM2,
         origem,
         mesAntigo,
         regime,

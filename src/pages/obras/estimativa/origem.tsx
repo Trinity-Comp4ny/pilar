@@ -114,7 +114,7 @@ function detalheDoItem(a: Adicional): Detalhe {
         ...base,
         chip: "sinapi",
         linhas: [
-          ["Código SINAPI", <b key="c">{o.codigo} (insumo)</b>],
+          ["Código SINAPI", <b key="c">{o.codigo} ({o.nivel === "composicao" ? "composição" : "insumo"})</b>],
           [
             "Descrição",
             <span key="d" className="text-xs">
@@ -128,6 +128,22 @@ function detalheDoItem(a: Adicional): Detalhe {
           ["Quantidade", `${quantidade}${a.unidade ? ` ${a.unidade}` : ""}`],
         ],
         nota: "O SINAPI traz preço de insumo de linha corrente, sem instalação e sem administração. Se o seu equipamento for de linha superior, informe o valor.",
+      };
+    case "composicao":
+      return {
+        ...base,
+        chip: "composicao",
+        linhas: [
+          ["UF e mês", `${o.uf} · ${rotuloMesBase(o.mesBase)}`],
+          ["Regime", rotuloRegime(o.regime)],
+          ...o.insumos.map(
+            (i): [string, ReactNode] => [
+              `SINAPI ${i.codigo}`,
+              `${i.rotulo}: ${i.quantidade.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ${i.unidade.toLowerCase()} × ${reais2(i.valorUnitario)}`,
+            ]
+          ),
+        ],
+        nota: "Os preços dos insumos são do SINAPI. As quantidades por m², a mão de obra e os equipamentos são referência da Pilar: informe o seu valor para trocar.",
       };
     case "empresa":
       return {
