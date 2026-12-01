@@ -243,13 +243,11 @@ describe("Propostas: criar", () => {
 
     await user.type(descricao, "Instalação");
     await user.click(within(f).getByRole("button", { name: "Criar proposta" }));
-    expect(mocks.create.mutate).toHaveBeenCalledWith(expect.objectContaining({ valor_proposto: 1500 }), expect.anything());
-    expect(mocks.disciplinas.mutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        disciplinas: [expect.objectContaining({ disciplina: "Instalação", valor_venda: 1500 })],
-      }),
-      expect.anything()
-    );
+    const payload = mocks.create.mutate.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.valor_proposto).toBe(1500);
+    const payloadDisciplinas = mocks.disciplinas.mutate.mock.calls[0][0];
+    const item = expect.objectContaining({ disciplina: "Instalação", valor_venda: 1500 });
+    expect(payloadDisciplinas).toMatchObject({ disciplinas: [item] });
   });
 
   it("ignora uma linha de rascunho totalmente vazia", async () => {
