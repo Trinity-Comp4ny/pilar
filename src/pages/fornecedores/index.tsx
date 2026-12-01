@@ -61,7 +61,6 @@ export default function Fornecedores() {
 
   const [catalogo, setCatalogo] = useState<string[]>([]);
   const [categoriasFiltro, setCategoriasFiltro] = useState<string[]>([]);
-  const [novaCategoria, setNovaCategoria] = useState("");
   const [exportarOpen, setExportarOpen] = useState(false);
   const [fornecedores, setFornecedores] = useState<Fornecedor[]>([]);
   const [loadError, setLoadError] = useState(false);
@@ -132,7 +131,6 @@ export default function Fornecedores() {
 
   const resetForm = () => {
     setForm(EMPTY_FORM);
-    setNovaCategoria("");
     setCurrentId(null);
     setIsEditMode(false);
     setCnpjError("");
@@ -146,7 +144,6 @@ export default function Fornecedores() {
 
   const handleEditClick = (f: Fornecedor, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setNovaCategoria("");
     setForm({
       nome: f.nome,
       cnpj: f.cnpj ? formatCNPJ(f.cnpj) : "",
@@ -326,14 +323,13 @@ export default function Fornecedores() {
   }, [catalogo, fornecedores, form.categorias]);
   const opcoesCategoria = categorias.map((categoria) => ({ value: categoria, label: categoria }));
 
-  function adicionarCategoria() {
-    const nome = novaCategoria.trim().replace(/\s+/g, " ");
+  function adicionarCategoria(valor: string) {
+    const nome = valor.trim().replace(/\s+/g, " ");
     if (!nome) return;
     const categoria = categorias.find((item) => chaveCategoria(item) === chaveCategoria(nome)) ?? nome;
     setForm((prev) =>
       prev.categorias.includes(categoria) ? prev : { ...prev, categorias: [...prev.categorias, categoria] }
     );
-    setNovaCategoria("");
   }
 
   const columns: ColumnDef<Fornecedor>[] = [
@@ -571,6 +567,7 @@ export default function Fornecedores() {
             options={opcoesCategoria}
             selected={form.categorias}
             onChange={(categorias) => setForm((prev) => ({ ...prev, categorias }))}
+            create={{ label: "Criar categoria", onCreate: adicionarCategoria, maxLength: 80 }}
           />
           {!!form.categorias.length && (
             <div className="flex flex-wrap gap-1">
@@ -581,29 +578,6 @@ export default function Fornecedores() {
               ))}
             </div>
           )}
-          <Label htmlFor="fornecedor-nova-categoria">Nova categoria</Label>
-          <div className="flex gap-2">
-            <Input
-              id="fornecedor-nova-categoria"
-              maxLength={80}
-              value={novaCategoria}
-              onChange={(e) => setNovaCategoria(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  adicionarCategoria();
-                }
-              }}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!novaCategoria.trim()}
-              onClick={adicionarCategoria}
-            >
-              Adicionar
-            </Button>
-          </div>
         </div>
       </FormDialog>
 
