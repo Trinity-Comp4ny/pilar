@@ -28,3 +28,15 @@ Dado de cliente real não entra: o repo é público.
 
 Com o servidor de pé, Playwright abre `http://localhost:8081/<rota>` sem interceptar
 nada. Ver `docs/design/ANTES_DEPOIS_PR.md`.
+
+
+## Piloto de Fornecedores
+
+A rota `/gestao/fornecedores` recebe 12 fornecedores ficticios no seed. O helper
+`gerarFornecedores(n)` serve para cenarios adicionais de captura. Para um
+comparativo valido, injete exatamente as mesmas respostas ficticias na base e na
+branch (por harness de Playwright ou seed local de captura), mesmo quando a base
+nao possuia esses registros. Nao compare vazio no antes com dados no depois.
+O mock atual nao simula paginacao de servidor nem escrita; para 500 registros
+em lista paginada use interceptacao que respeite range/limit/offset ou o ambiente
+local completo. Nao use a captura como teste de RLS ou de gravacao.
