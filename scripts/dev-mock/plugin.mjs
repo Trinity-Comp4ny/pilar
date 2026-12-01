@@ -36,7 +36,14 @@ export function supabaseMock() {
         if (url.pathname.startsWith("/auth/v1/user")) return send(200, session.user);
         if (url.pathname.startsWith("/auth/v1/")) return send(200, session);
         if (url.pathname.endsWith("/rpc/get_google_agenda_status"))
-          return send(200, [{ conectado: true, google_email: "dev@local.test", erro: null, lembrete_minutos: 10 }]);
+          return send(200, [{ conectado: true, google_email: "dev@local.test", erro: null, lembrete_minutos: 10, compartilhamento: "ocupado" }]);
+        if (url.pathname.endsWith("/rpc/listar_agendas_colegas"))
+          return send(200, [
+            { usuario_id: "col-ana", nome: "Ana Souza", compartilhamento: "detalhes" },
+            { usuario_id: "col-bruno", nome: "Bruno Lima", compartilhamento: "ocupado" },
+          ]);
+        if (url.pathname.endsWith("/rpc/eventos_agenda_colegas"))
+          return send(200, tabelas(nLeads).agenda_colegas ?? []);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
         const tabela = url.pathname.split("/").pop() ?? "";

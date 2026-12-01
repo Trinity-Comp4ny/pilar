@@ -21,6 +21,9 @@ import {
 import {
   type AgendaDaConta,
   OPCOES_AVISO,
+  OPCOES_COMPARTILHAMENTO,
+  type CompartilhamentoAgenda,
+  definirCompartilhamento,
   conectarGoogleAgenda,
   definirAgendaVisivel,
   definirAvisoPadrao,
@@ -41,7 +44,7 @@ export function IntegracoesPanel() {
   );
 }
 
-/** Google Agenda: pessoal. Cada um conecta a própria conta; ninguém vê a agenda do outro. */
+/** Google Agenda: pessoal. Cada um conecta a própria conta e escolhe quem da empresa vê a sua agenda. */
 function AgendaCard() {
   const queryClient = useQueryClient();
   const { data: status, isLoading, isError } = useStatusAgenda();
@@ -83,6 +86,20 @@ function AgendaCard() {
     }
   };
 
+  const [salvandoModo, setSalvandoModo] = useState(false);
+  const mudarModo = async (valor: string) => {
+    setSalvandoModo(true);
+    try {
+      await definirCompartilhamento(valor as CompartilhamentoAgenda);
+      await queryClient.invalidateQueries({ queryKey: CHAVE_STATUS_AGENDA });
+      toast.success("Quem vê a sua agenda foi atualizado");
+    } catch (e) {
+      toast.error("Não foi possível salvar", { description: getSafeErrorMessage(e, "Tente de novo.") });
+    } finally {
+      setSalvandoModo(false);
+    }
+  };
+
   const conectar = async () => {
     setConectando(true);
     try {
@@ -118,8 +135,8 @@ function AgendaCard() {
             <p className="text-sm font-medium text-ink">Google Agenda</p>
             <p className="text-sm text-muted-foreground">
               Suas reuniões aparecem na Agenda de Tarefas, junto dos prazos. Você cria, edita e exclui reuniões ali
-              mesmo, com sala do Meet e convite aos convidados, e a Pilar avisa antes de cada uma. A conexão é sua: a
-              equipe não vê a sua agenda.
+              mesmo, com sala do Meet e convite aos convidados, e a Pilar avisa antes de cada uma. A conexão é sua e
+              você escolhe quem da empresa vê a sua agenda.
             </p>
           </div>
         </div>
@@ -182,6 +199,25 @@ function AgendaCard() {
                 </p>
               </div>
             )}
+            <div className="max-w-xs space-y-1.5">
+              <Label>Quem da empresa vê a minha agenda</Label>
+              <Select value={status.compartilhamento} onValueChange={mudarModo} disabled={salvandoModo}>
+                <SelectTrigger className="h-9" aria-label="Quem da empresa vê a minha agenda">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {OPCOES_COMPARTILHAMENTO.map((o) => (
+                    <SelectItem key={o.valor} value={o.valor}>
+                      {o.rotulo}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                {OPCOES_COMPARTILHAMENTO.find((o) => o.valor === status.compartilhamento)?.ajuda} Descrição, convidados
+                e links nunca aparecem.
+              </p>
+            </div>
             <div className="max-w-xs space-y-1.5">
               <Label>Avisar antes das reuniões</Label>
               <Select

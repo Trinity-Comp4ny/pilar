@@ -12,6 +12,8 @@ interface CalendarioSidebarProps {
   camadas: CamadaId[];
   visiveis: CamadasVisiveis;
   onToggleCamada: (id: CamadaId, valor: boolean) => void;
+  /** Agendas de colegas (seletor + lista), abaixo de "Meus calendários". */
+  equipe?: ReactNode;
   /** Filtros extras da tela (ex.: projeto, responsável), renderizados abaixo. */
   children?: ReactNode;
 }
@@ -38,6 +40,7 @@ export function CalendarioSidebar({
   camadas,
   visiveis,
   onToggleCamada,
+  equipe,
   children,
 }: CalendarioSidebarProps) {
   return (
@@ -52,6 +55,8 @@ export function CalendarioSidebar({
           <CamadaToggle key={id} id={id} checked={visiveis[id] !== false} onChange={(v) => onToggleCamada(id, v)} />
         ))}
       </div>
+
+      {equipe}
 
       {children && (
         <div className="space-y-2">

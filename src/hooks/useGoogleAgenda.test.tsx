@@ -58,6 +58,7 @@ describe("useStatusAgenda", () => {
       sincronizadoEm: "2026-11-12T10:05:00Z",
       reconectar: false,
       lembreteMinutos: 30,
+      compartilhamento: "ocupado",
     });
   });
 

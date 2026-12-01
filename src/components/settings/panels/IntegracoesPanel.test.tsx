@@ -35,6 +35,12 @@ vi.mock("@/hooks/useGoogleAgenda", () => ({
   useAgendasDaConta: () => ({ data: h.agendas }),
 }));
 vi.mock("@/lib/googleAgenda", () => ({
+  OPCOES_COMPARTILHAMENTO: [
+    { valor: "ninguem", rotulo: "Ninguém" },
+    { valor: "ocupado", rotulo: "Só ocupado" },
+    { valor: "detalhes", rotulo: "Detalhes" },
+  ],
+  definirCompartilhamento: vi.fn(),
   OPCOES_AVISO: [
     { valor: 10, rotulo: "10 minutos antes" },
     { valor: 30, rotulo: "30 minutos antes" },

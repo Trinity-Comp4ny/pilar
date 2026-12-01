@@ -123,7 +123,7 @@ export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewP
                     title={`${b.evento.titulo} · ${hh(b.evento.inicio!)}–${hh(b.evento.fim!)}`}
                     className={cn(
                       "absolute overflow-hidden rounded border-l-2 px-1.5 py-0.5 text-left text-2xs leading-tight transition-opacity hover:opacity-80",
-                      ESTADO_CHIP[b.evento.estado]
+                      b.evento.colega ? b.evento.colega.classe : ESTADO_CHIP[b.evento.estado]
                     )}
                     style={{
                       top: topoDoMinuto(b.inicioMin),

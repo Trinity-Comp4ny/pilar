@@ -91,7 +91,19 @@ export function tabelas(nLeads) {
     reuniao(6, 3, 16, 0, 17, 0, "Fechamento semanal"),
     reuniao(7, 4, 8, 0, 8, 0, "Feriado da empresa", { dia_inteiro: true }),
   ];
+  const colega = (i, uid, dia, h1, h2, titulo) => {
+    const ini = new Date(seg); ini.setDate(ini.getDate() + dia); ini.setHours(h1, 0);
+    const fim = new Date(seg); fim.setDate(fim.getDate() + dia); fim.setHours(h2, 0);
+    return { id: `col${i}`, usuario_id: uid, titulo, inicio: ini.toISOString(), fim: fim.toISOString(), dia_inteiro: false };
+  };
+  const agenda_colegas = [
+    colega(1, "col-ana", 0, 14, 15, "Reunião Vila Nova"),
+    colega(2, "col-ana", 2, 15, 16, "Revisão de orçamento"),
+    colega(3, "col-bruno", 1, 10, 12, "Ocupado"),
+    colega(4, "col-bruno", 3, 9, 10, "Ocupado"),
+  ];
   return {
+    agenda_colegas,
     agenda_eventos_google: agenda,
     google_agenda_calendarios: [{ id: "c1", calendario_id: "cal1", nome: "Principal", cor: null, principal: true, pode_editar: true, visivel: true }],
     projetos_safe: [projeto],
