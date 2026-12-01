@@ -65,16 +65,29 @@ describe("MultiSelectFilter", () => {
     expect(screen.getByText("Responsável (2)")).toBeInTheDocument();
   });
 
-  it("limpar por clique ou teclado zera a seleção", () => {
+  it("limpar por clique ou teclado zera a seleção sem abrir o filtro", async () => {
     const onChange = vi.fn();
+    const user = userEvent.setup();
     render(<MultiSelectFilter label="Status" options={OPCOES} selected={["a"]} onChange={onChange} />);
-    const limpar = screen.getByRole("button", { name: "Limpar" });
-    fireEvent.keyDown(limpar, { key: "a" });
+    const gatilho = screen.getByRole("button", { name: "Status: Ana" });
+    const limpar = screen.getByRole("button", { name: "Limpar filtro Status" });
+    expect(gatilho).not.toContainElement(limpar);
+    limpar.focus();
+    await user.keyboard("a");
     expect(onChange).not.toHaveBeenCalled();
-    fireEvent.keyDown(limpar, { key: "Enter" });
-    fireEvent.keyDown(limpar, { key: " " });
-    fireEvent.click(limpar);
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    await user.click(limpar);
     expect(onChange).toHaveBeenCalledTimes(3);
+    expect(onChange).toHaveBeenCalledWith([]);
+    expect(gatilho).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("preserva seleção cujo rótulo não está mais no catálogo e permite limpar", () => {
+    const onChange = vi.fn();
+    render(<MultiSelectFilter label="Status" options={OPCOES} selected={["antigo"]} onChange={onChange} />);
+    expect(screen.getByRole("button", { name: "Status: Indisponível" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Limpar filtro Status" }));
     expect(onChange).toHaveBeenCalledWith([]);
   });
 });
