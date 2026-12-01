@@ -155,6 +155,23 @@ describe("DataTable", () => {
       expect(onRowClick).not.toHaveBeenCalled();
     });
 
+    it("clique em botão interno não abre a linha", () => {
+      const onRowClick = vi.fn();
+      const onAction = vi.fn();
+      const comBotao: ColumnDef<Row>[] = [
+        ...columns,
+        { key: "acao", header: "Ação", cell: () => <button onClick={onAction}>Mais</button> },
+      ];
+      render(<DataTable columns={comBotao} data={{ rows }} rowKey={(r) => r.id} onRowClick={onRowClick} />);
+
+      fireEvent.click(screen.getAllByRole("button", { name: "Mais" })[0]);
+      expect(onAction).toHaveBeenCalledOnce();
+      expect(onRowClick).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByText("Bravo"));
+      expect(onRowClick).toHaveBeenCalledWith(rows[0]);
+    });
+
     it("sem onRowClick a linha não vira focável", () => {
       render(<DataTable columns={columns} data={{ rows }} rowKey={(r) => r.id} />);
       const linha = within(screen.getByRole("table")).getAllByRole("row")[1];
