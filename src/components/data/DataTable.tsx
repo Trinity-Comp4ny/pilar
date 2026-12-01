@@ -18,6 +18,17 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DataSourceResult } from "@/types/dataSource";
 
+// O clique de um campo, botão, link ou portal não é um clique na linha.
+// Centraliza o mesmo comportamento para tabela desktop e card mobile.
+function cliqueAbreLinha(event: React.MouseEvent<HTMLElement>): boolean {
+  if (event.defaultPrevented || !(event.target instanceof Element)) return false;
+  if (!event.currentTarget.contains(event.target)) return false;
+  const controle = event.target.closest(
+    'button, a[href], input, textarea, select, label, [contenteditable="true"], [role="button"], [role="menuitem"], [role="checkbox"], [role="combobox"], [role="switch"]'
+  );
+  return !controle || controle === event.currentTarget;
+}
+
 export interface ColumnDef<T> {
   /** Chave única da coluna (usada para ordenação e React key). */
   key: string;
@@ -354,7 +365,13 @@ export function DataTable<T>({
         <Fragment key={row.id}>
           <TableRow
             data-state={row.getIsSelected() ? "selected" : undefined}
-            onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+            onClick={
+              onRowClick
+                ? (event) => {
+                    if (cliqueAbreLinha(event)) onRowClick(row.original);
+                  }
+                : undefined
+            }
             // Linha clicável é alcançável por teclado. Só reage quando o foco está na própria
             // linha: Enter num botão interno continua sendo do botão.
             tabIndex={onRowClick ? 0 : undefined}
@@ -363,7 +380,7 @@ export function DataTable<T>({
             onKeyDown={
               onRowClick
                 ? (e) => {
-                    if (e.target !== e.currentTarget) return;
+                    if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.isComposing) return;
                     if (e.key !== "Enter" && e.key !== " ") return;
                     e.preventDefault();
                     onRowClick(row.original);
@@ -471,14 +488,20 @@ export function DataTable<T>({
           return (
             <div key={row.id} className="overflow-hidden rounded-2xl border bg-card">
               <div
-                onClick={onRowClick ? () => onRowClick(r) : undefined}
+                onClick={
+                  onRowClick
+                    ? (event) => {
+                        if (cliqueAbreLinha(event)) onRowClick(r);
+                      }
+                    : undefined
+                }
                 tabIndex={onRowClick ? 0 : undefined}
                 role={onRowClick ? "button" : undefined}
                 aria-label={rowLabel?.(r)}
                 onKeyDown={
                   onRowClick
                     ? (e) => {
-                        if (e.target !== e.currentTarget) return;
+                        if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.isComposing) return;
                         if (e.key !== "Enter" && e.key !== " ") return;
                         e.preventDefault();
                         onRowClick(r);
