@@ -80,12 +80,7 @@ export function MultiSelectFilter({
       </FilterTrigger>
       <PopoverContent className="w-[260px] p-0" align={align}>
         <Command>
-          <CommandInput
-            placeholder={placeholder}
-            value={busca}
-            onValueChange={setBusca}
-            className="h-9"
-          />
+          <CommandInput placeholder={placeholder} value={busca} onValueChange={setBusca} className="h-9" />
           <CommandList>
             <CommandEmpty>Nenhum resultado</CommandEmpty>
             <CommandGroup>
