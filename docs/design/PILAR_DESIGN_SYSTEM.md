@@ -348,7 +348,7 @@ Preservar ADR 0008, SPEC 124 / ADR 0059 e SPEC 134. O prototipo de novembro e re
 ### Contratos do piloto
 
 - PilarPage encaminha metadado e acoes tipadas ao PageHeader. Desktop: ate duas acoes secundarias tipadas e menu Mais acoes para excedentes; mobile: menu com todas. Com primaryAction, as acoes tipadas nao competem pelo verde. Slots legados migram por impacto, nao em massa.
-- FilterSelect e MultiSelectFilter usam FilterTrigger: gatilho e limpeza sao botoes irmaos; limpar devolve foco ao gatilho, nao abre o painel. Opcao removida do catalogo continua visivel como Indisponivel e pode ser limpa. Filtros frequentes continuam visiveis; avancados usam FilterPopover. Nao criar uma segunda barra de datas.
+- FilterSelect e MultiSelectFilter usam FilterTrigger: gatilho e limpeza sao botoes irmaos; limpar devolve foco ao gatilho, nao abre o painel. Opcao removida do catalogo continua visivel como Indisponivel e pode ser limpa. Filtros frequentes continuam visiveis; avancados usam FilterPopover. FiltroPeriodo aceita label semantico (Vencimento, Competencia ou Criacao) para nao confundir datas. Nao criar uma segunda barra de datas.
 - DataTable nao navega quando a acao parte de botao, link, campo ou portal dentro da linha. KPICard nao dispara acao durante loading nem transforma campo editavel em botao. Preservar densidades e estados.
 - FormDialog protege o envio quando pendente ou desabilitado, inclusive submit por teclado. MultiSelectFilter aceita create opcional para cadastros simples: busca, opcao de criar, normalizacao, limite, deduplicacao e rascunho local. O chamador continua dono da persistencia. Fluxos complexos ficam em pagina propria.
 - Fornecedores usa PilarPage, FilterBar, DataTable, FormDialog e ConfirmDialog. O carregamento, erro e vazio sao estados distintos. Leads continua como piloto de indicadores e quadro.
@@ -356,3 +356,8 @@ Preservar ADR 0008, SPEC 124 / ADR 0059 e SPEC 134. O prototipo de novembro e re
 ### Validacao obrigatoria antes de integrar
 
 Executar testes unitarios, lint, typecheck e build; roteiro de acessibilidade com teclado e foco; capturar antes/depois de Leads, Fornecedores e demais telas afetadas pelas primitivas em 1440px e mobile 390px. Usar a mesma base ficticia nos dois lados, cenarios vazio, 5/50/500 registros e notebook 1280x720/1366x768. Mock visual nao comprova persistencia. Teste de varredura protege a adocao das primitivas pelo piloto; nao e certificacao de que toda tela legada migrou.
+
+
+### Escolha de superficie
+
+Pagina para entidades com jornada e historico proprios (Lead, Projeto, Fluxo, Proposta); painel lateral para leitura e acao contextual curta; modal sm/md/lg para formulario autocontido; cadastro simples inline. Nao introduzir Sheet paralelo ao existente nem trocar largura global sem piloto. O painel de 520px do prototipo fica como referencia a validar em notebook e mobile. Nenhum cadastro complexo deve perder o rascunho ao abrir outra superficie.
