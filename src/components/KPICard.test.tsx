@@ -33,6 +33,22 @@ describe("KPICard", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it("não aciona indicador enquanto carrega", async () => {
+    const onClick = vi.fn();
+    render(<KPICard label="Vencido" value={0} onClick={onClick} loading />);
+    await userEvent.click(screen.getByText("Vencido"));
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("não transforma campo editável do indicador em botão aninhado", async () => {
+    const onClick = vi.fn();
+    render(<KPICard label="Meta" value={0} onClick={onClick} valueSlot={<input aria-label="Valor da meta" />} />);
+    await userEvent.click(screen.getByRole("textbox", { name: "Valor da meta" }));
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("valor que não cabe corta com reticências e mantém o valor completo no title", () => {
     render(<KPICard label="A receber" value={1234567.89} icon={DollarSign} />);
     const valor = screen.getByText(/R\$/);
