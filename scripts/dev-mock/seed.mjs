@@ -66,7 +66,15 @@ export const session = {
 /** Tabelas com dado; qualquer outra responde vazio (200, []). */
 export function tabelas(nLeads) {
   const leads = gerarLeads(nLeads);
+  const PROJ = "00000000-0000-0000-0000-000000000401";
+  const projeto = { id: PROJ, empresa_id: EMPRESA, codigo_projeto: "PRJ-001", nome: "Edifício Seed", status: "Em andamento",
+    prioridade: "Média", data_inicio: "2026-10-01", data_previsao: "2027-02-28", valor_contrato: 120000, observacao: "" };
+  const disc = (i, nome, status) => ({ id: `d${i}`, projeto_id: PROJ, empresa_id: EMPRESA, nome, status, ordem: i,
+    data_inicio: "2026-10-01", data_fim: "2027-01-31", peso: 1, deleted_at: null });
   return {
+    projetos_safe: [projeto],
+    projetos: [projeto],
+    projeto_disciplinas: [disc(1, "Estrutural", "Em andamento"), disc(2, "Hidráulico", "A iniciar")],
     leads_safe: leads,
     leads,
     lead_etapas: etapas,
