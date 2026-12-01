@@ -7,7 +7,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(9);
+SELECT plan(8);
 
 INSERT INTO public.empresas (id, nome, owner_id, onboarding_completed)
 VALUES ('a1650000-0000-0000-0000-0000000000a1', 'Empresa Colegas A', NULL, TRUE),
