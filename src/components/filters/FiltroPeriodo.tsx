@@ -16,6 +16,8 @@ interface FiltroPeriodoProps {
   from: Date | undefined;
   to: Date | undefined;
   onChange: (from: Date | undefined, to: Date | undefined) => void;
+  /** Semantica do periodo, por exemplo Vencimento, Competencia ou Criacao. */
+  label?: string;
   /** Presets exibidos, na ordem. Default: todos, incluindo "Todo o período". */
   presets?: PeriodoPreset[];
   /** Slot no rodapé do popover (ex.: toggle Diário/Mensal da Visão Geral). */
@@ -50,6 +52,7 @@ export function FiltroPeriodo({
   from,
   to,
   onChange,
+  label,
   presets = DEFAULT_PRESETS,
   footer,
   align = "end",
@@ -79,6 +82,7 @@ export function FiltroPeriodo({
         ? `${format(from, "dd/MM/yy")} – ${format(to, "dd/MM/yy")}`
         : "Personalizado"
       : labelForPreset(preset);
+  const textoGatilho = label ? `${label}: ${triggerLabel}` : triggerLabel;
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -108,8 +112,8 @@ export function FiltroPeriodo({
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button variant="outline" className={filterTriggerClass(active, className)}>
-          <CalendarDays size={14} className={cn(!active && "text-black/50")} />
-          {triggerLabel}
+          <CalendarDays size={14} aria-hidden className={cn(!active && "text-muted-foreground")} />
+          <span className="truncate">{textoGatilho}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align={align} className="w-auto p-0">
