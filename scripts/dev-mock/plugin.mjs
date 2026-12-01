@@ -35,6 +35,8 @@ export function supabaseMock() {
 
         if (url.pathname.startsWith("/auth/v1/user")) return send(200, session.user);
         if (url.pathname.startsWith("/auth/v1/")) return send(200, session);
+        if (url.pathname.endsWith("/rpc/get_google_agenda_status"))
+          return send(200, [{ conectado: true, google_email: "dev@local.test", erro: null, lembrete_minutos: 10 }]);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
         const tabela = url.pathname.split("/").pop() ?? "";

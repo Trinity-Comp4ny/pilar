@@ -71,7 +71,29 @@ export function tabelas(nLeads) {
     prioridade: "Média", data_inicio: "2026-10-01", data_previsao: "2027-02-28", valor_contrato: 120000, observacao: "" };
   const disc = (i, nome, status) => ({ id: `d${i}`, projeto_id: PROJ, empresa_id: EMPRESA, nome, status, ordem: i,
     data_inicio: "2026-10-01", data_fim: "2027-01-31", peso: 1, deleted_at: null });
+  // Reuniões da semana corrente (segunda = 0), para ver a agenda com dado.
+  const seg = new Date();
+  seg.setHours(0, 0, 0, 0);
+  seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
+  const reuniao = (i, dia, h1, m1, h2, m2, titulo, extra = {}) => {
+    const ini = new Date(seg); ini.setDate(ini.getDate() + dia); ini.setHours(h1, m1);
+    const fim = new Date(seg); fim.setDate(fim.getDate() + dia); fim.setHours(h2, m2);
+    return { id: `ag${i}`, calendario_id: "cal1", titulo, inicio: ini.toISOString(), fim: fim.toISOString(),
+      dia_inteiro: false, local: null, descricao: null, convidados: [], link_reuniao: null, link_google: null,
+      pode_editar: true, lembrete_minutos: null, ...extra };
+  };
+  const agenda = [
+    reuniao(1, 0, 9, 0, 10, 0, "Alinhamento da equipe"),
+    reuniao(2, 0, 9, 30, 11, 0, "Reunião com cliente Vila Nova"),
+    reuniao(3, 1, 14, 0, 15, 30, "Revisão de projeto estrutural"),
+    reuniao(4, 2, 10, 0, 10, 45, "Visita técnica"),
+    reuniao(5, 2, 10, 0, 12, 0, "Kickoff Residencial Alfa"),
+    reuniao(6, 3, 16, 0, 17, 0, "Fechamento semanal"),
+    reuniao(7, 4, 8, 0, 8, 0, "Feriado da empresa", { dia_inteiro: true }),
+  ];
   return {
+    agenda_eventos_google: agenda,
+    google_agenda_calendarios: [{ id: "c1", calendario_id: "cal1", nome: "Principal", cor: null, principal: true, pode_editar: true, visivel: true }],
     projetos_safe: [projeto],
     projetos: [projeto],
     projeto_disciplinas: [disc(1, "Estrutural", "Em andamento"), disc(2, "Hidráulico", "A iniciar")],
