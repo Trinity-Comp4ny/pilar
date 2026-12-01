@@ -146,6 +146,46 @@ describe("AppSidebar", () => {
     expect(screen.getByTestId("sino")).toBeInTheDocument();
   });
 
+  it("recolhe grupos inativos e mantém o grupo da página atual expandido", async () => {
+    const user = userEvent.setup();
+    const comercial = {
+      label: "Comercial",
+      entries: [
+        {
+          item: { title: "Leads", url: "/gestao/leads", icon: Settings },
+          nav: { disabled: false, title: "" },
+        },
+      ],
+    };
+    const grupos = [...(h.nav.moduleGroups as ReturnType<typeof navPadrao>["moduleGroups"]), comercial];
+    h.nav = navPadrao({ moduleGroups: grupos });
+    const { rerender } = renderSidebar("/gestao/tarefas");
+
+    const empresa = screen.getByRole("button", { name: "Empresa" });
+    expect(empresa).toBeDisabled();
+    expect(empresa).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Tarefas" })).toHaveAttribute("aria-current", "page");
+
+    const grupo = screen.getByRole("button", { name: "Comercial" });
+    await user.click(grupo);
+    expect(grupo).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Leads" })).not.toBeInTheDocument();
+
+    await user.click(grupo);
+    expect(screen.getByRole("link", { name: "Leads" })).toBeInTheDocument();
+    await user.click(grupo);
+
+    h.nav = navPadrao({ currentPath: "/gestao/leads", moduleGroups: grupos });
+    rerender(
+      <MemoryRouter initialEntries={["/gestao/tarefas"]}>
+        <AppSidebar />
+      </MemoryRouter>
+    );
+    expect(grupo).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Leads" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Tarefas" })).not.toHaveAttribute("aria-current");
+  });
+
   it("tela larga: selecionar módulo com painel recolhido reabre o painel", async () => {
     h.sidebar.state = "collapsed";
     vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600);
