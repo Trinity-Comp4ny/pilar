@@ -26,6 +26,11 @@ coleta. Os códigos do catálogo seguem com validação rígida (um erro neles t
 linha estiver limpa; linha estranha é descartada sem travar. Insumo fora do catálogo guarda os últimos 24 meses (histórico para comparar preço mês a mês); os do
 catálogo ficam para sempre. A importação manual da aba SINAPI continua só com o catálogo.
 
+Desde nov/2026 a Caixa responde 403 aos runners do GitHub, até para mês já publicado. O robô registra a recusa no
+resumo, deixa um aviso e segue sem falhar (com `SINAPI_MES` forçado à mão, falha). Quem avisa é a conferência de
+atraso do dia 15; até lá, ou até o download sair de um endereço que a Caixa aceite, o SINAPI entra pela importação
+manual abaixo.
+
 ### CUB: de onde vem cada UF
 
 Situação conferida pela sondagem contra os sites reais em 2026-11-10 (job "Sondar fontes reais" do PR #786):

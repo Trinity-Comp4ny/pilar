@@ -206,6 +206,17 @@ async function buscar(url: string, tempo = 180_000): Promise<Response> {
   throw new RedirecionamentoDemais();
 }
 
+/**
+ * A Caixa respondeu 403. Desde nov/2026 o site recusa os runners do GitHub, inclusive para mês já publicado
+ * (a sondagem do PR #1113 levou 403 no zip de outubro, que já estava no ar). Não é "ainda não publicado" nem
+ * arquivo quebrado: é a fonte fora do alcance daqui.
+ */
+class CaixaRecusou extends Error {
+  constructor(nome: string) {
+    super(`Download de ${nome} respondeu 403: a Caixa recusou o pedido.`);
+  }
+}
+
 /** Lê a página da Caixa atrás dos links. Página fora do ar não impede a coleta: sobra o endereço direto. */
 async function linksDaPagina(paginaUrl: string): Promise<Map<MesBase, ArquivoSinapi>> {
   try {
@@ -244,6 +255,10 @@ async function baixarZip(arquivo: ArquivoSinapi): Promise<Uint8Array | null> {
   if (r.status === 404) {
     await r.body?.cancel();
     return null;
+  }
+  if (r.status === 403) {
+    await r.body?.cancel();
+    throw new CaixaRecusou(arquivo.nome);
   }
   if (!r.ok) throw new Error(`Download de ${arquivo.nome} respondeu ${r.status}.`);
   if ((r.headers.get("content-type") ?? "").includes("text/html")) {
@@ -310,7 +325,19 @@ async function coletarSinapi(db: Banco): Promise<void> {
 
   for (const mes of meses) {
     const arquivo = arquivoDoMes(mes, achados, base);
-    const zip = await baixarZip(arquivo);
+    let zip: Uint8Array | null;
+    try {
+      zip = await baixarZip(arquivo);
+    } catch (e) {
+      // Mês forçado à mão: quem disparou quer ver a falha. No cron, a recusa não derruba o job todo dia; o
+      // `conferir` abre a issue quando o mês passa do prazo sem chegar.
+      if (!(e instanceof CaixaRecusou) || forcado) throw e;
+      resumo(
+        `- ${arquivo.nome}: a Caixa recusou o download (403). Nada gravado; o alerta de atraso avisa se o mês não chegar.`
+      );
+      console.warn(`::warning::${e.message} O mês segue pendente.`);
+      continue;
+    }
     if (!zip) {
       resumo(`- ${arquivo.nome}: ainda não publicado.`);
       continue;
