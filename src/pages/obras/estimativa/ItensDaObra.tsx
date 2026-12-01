@@ -183,6 +183,7 @@ function LinhaDoItem({
               {origem.texto}
             </div>
           )}
+          {item.ajuda && <p className="mt-1 text-xs text-ink-soft">{item.ajuda}</p>}
           {item.controle === "relevo" && (
             <p className="mt-1 text-xs text-ink-soft">Soma o muro de arrimo e deixa terraplenagem a definir.</p>
           )}
@@ -254,7 +255,11 @@ export function ItensDaObra({ ficha, atualizar, erros, insumos, premissas, resul
         ))}
       </div>
       {GRUPOS.map((g) => {
-        const itens = g.itens.filter((i) => !i.so || residencial);
+        const itens = g.itens.filter(
+          (i) =>
+            (!i.so || residencial) &&
+            (!i.padroes || i.padroes.includes(ficha.padrao) || quantidadeNaFicha(i, ficha) > 0)
+        );
         if (itens.length === 0) return null;
         return (
           <section
