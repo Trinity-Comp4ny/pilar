@@ -37,6 +37,10 @@ on:
         description: "Ler e conferir sem gravar"
         type: boolean
         default: true
+      sinapi_download_base:
+        description: "Só para teste: endereço alternativo dos zips do SINAPI (a Caixa bloqueia o GitHub). Vazio = Caixa."
+        required: false
+        default: ""
       alvo:
         description: "Onde o SINAPI grava. Vazio = staging e produção."
         type: choice
@@ -81,6 +85,7 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       SINAPI_MES: ${{ inputs.mes }}
+      SINAPI_DOWNLOAD_BASE: ${{ inputs.sinapi_download_base }}
       DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -108,7 +113,7 @@ jobs:
 
   cub:
     name: CUB (${{ matrix.alvo }})
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && inputs.alvo != 'staging'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -158,7 +163,7 @@ jobs:
   conferir:
     name: Conferir atraso (${{ matrix.alvo }})
     needs: [sinapi, cub]
-    if: always() && github.event_name != 'pull_request'
+    if: always() && github.event_name != 'pull_request' && inputs.alvo != 'staging'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
