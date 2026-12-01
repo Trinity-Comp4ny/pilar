@@ -52,7 +52,7 @@ export function FilterTrigger({
             onClear?.();
             triggerRef.current?.focus();
           }}
-          className="absolute right-0.5 top-1/2 -translate-y-1/2 rounded-full hover:bg-brand/20"
+          className="absolute right-0.5 top-1/2 -translate-y-1/2 rounded-full"
         >
           <X className="h-3.5 w-3.5" aria-hidden />
         </Button>
