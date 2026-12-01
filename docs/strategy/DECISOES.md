@@ -11,6 +11,19 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-01 · Agenda da equipe com reuniões do Google, cobrança por etapa e wizard em 3 passos
+
+**Decisão:** (1) **todos da empresa** podem ver a agenda dos colegas **inclusive as reuniões do Google**, como no Google
+Agenda (adicionar pessoa, cor por pessoa, mostrar/ocultar), para saber se o colega (ou o chefe) está livre. Ao conectar o
+Google, cada pessoa escolhe quem vê a sua agenda: ninguém, só ocupado, ou detalhes (padrão "só ocupado"). (2) Projeto ganha cobrança **por etapa**: cada etapa tem
+percentual (soma 100%, valor calculado), prazo limite e, ao concluir, data de conclusão que gera o recebimento; sem
+modelo pronto tipo "40/60". Cobrança por parcelas segue como está. (3) Prazos ficam no passo 1 do wizard (3 passos:
+Identificação e prazos, Financeiro, Disciplinas). (4) Etapa sem data fica em "A receber sem data" até liberar.
+
+Contexto: demo com prospect (escritório de 5 pessoas). Supera o wizard de 3 passos com "Escopo & Prazo" misturado.
+
+---
+
 ## 2026-11-27 · Medição de uso no app por legítimo interesse, um aceite só no cadastro
 
 **Decisão:** o cadastro (e o primeiro acesso) tem **um único aceite**: Termos de Uso e Política de Privacidade.
