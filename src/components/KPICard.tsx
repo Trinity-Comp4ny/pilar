@@ -82,7 +82,7 @@ export function KPICard({
       onKeyDown={
         interactive
           ? (e) => {
-              if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.isComposing) return;
+              if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.nativeEvent.isComposing) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 onClick?.();
