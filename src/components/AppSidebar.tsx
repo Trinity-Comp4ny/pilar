@@ -1,6 +1,7 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Home,
+  ChevronDown,
   ShieldCheck,
   Zap,
   LogOut,
@@ -73,6 +74,7 @@ export function AppSidebar() {
   } = useModuleNav();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [gruposRecolhidos, setGruposRecolhidos] = useState<Set<string>>(() => new Set());
 
   const isUserRouteActive = currentPath.startsWith("/admin") || isSettingsOpen;
 
@@ -177,10 +179,10 @@ export function AppSidebar() {
     }
 
     return (
-      <NavLink
+      <Link
         key={item.title}
         to={item.url}
-        end={false}
+        aria-current={isActive ? "page" : undefined}
         className={cn(
           "flex items-center gap-3 px-3 py-2 rounded-full text-sm transition-all duration-200",
           isActive ? "bg-brand text-black/80 font-medium" : "text-black/70 hover:bg-brand/30"
@@ -198,7 +200,7 @@ export function AppSidebar() {
             Em breve
           </span>
         )}
-      </NavLink>
+      </Link>
     );
   };
 
@@ -481,16 +483,50 @@ export function AppSidebar() {
           aria-label={`Menu de ${MODULES[activeModule].label}`}
           className="flex-1 space-y-3 overflow-y-auto px-3 pb-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          {moduleGroups.map((group, i) => (
-            <div key={group.label ?? `grupo-${i}`} className="space-y-1">
-              {group.label && (
-                <p className="px-3 pt-1 text-[10px] font-medium uppercase tracking-wider text-black/35">
-                  {group.label}
-                </p>
-              )}
-              {group.entries.map(({ item, nav }) => renderItem(item, nav))}
-            </div>
-          ))}
+          {moduleGroups.map((group, i) => {
+            const chave = `${activeModule}:${group.label ?? i}`;
+            const id = `nav-grupo-${activeModule}-${i}`;
+            const contemAtual = group.entries.some(({ item, nav }) => {
+              const [path, query] = item.url.split("?");
+              const view = query ? new URLSearchParams(query).get("view") : null;
+              return !nav.disabled && isItemActive(path, view);
+            });
+            // Um grupo com a página atual fica sempre expandido. Os demais
+            // preservam a preferência enquanto o usuário navega pelos módulos.
+            const recolhido = !!group.label && gruposRecolhidos.has(chave) && !contemAtual;
+            return (
+              <div key={chave} className="space-y-1">
+                {group.label && (
+                  <button
+                    type="button"
+                    aria-expanded={!recolhido}
+                    aria-controls={id}
+                    disabled={contemAtual}
+                    title={contemAtual ? "Grupo da página atual" : undefined}
+                    onClick={() => {
+                      setGruposRecolhidos((anterior) => {
+                        const next = new Set(anterior);
+                        if (recolhido) next.delete(chave);
+                        else next.add(chave);
+                        return next;
+                      });
+                    }}
+                    className="flex w-full items-center justify-between rounded-md px-3 pt-1 text-2xs font-medium uppercase tracking-wider text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {group.label}
+                    <ChevronDown
+                      size={12}
+                      aria-hidden
+                      className={cn("transition-transform motion-reduce:transition-none", recolhido && "-rotate-90")}
+                    />
+                  </button>
+                )}
+                <div id={id} hidden={recolhido} className="space-y-1">
+                  {group.entries.map(({ item, nav }) => renderItem(item, nav))}
+                </div>
+              </div>
+            );
+          })}
         </nav>
       )}
     </div>
