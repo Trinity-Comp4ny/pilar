@@ -95,6 +95,13 @@ describe("MultiSelectFilter", () => {
 });
 
 describe("FiltroPeriodo", () => {
+  it("distingue a semantica do periodo sem alterar o preset", () => {
+    const r = rangeForPreset("mes-atual");
+    render(<FiltroPeriodo from={r.from} to={r.to} onChange={vi.fn()} label="Vencimento" />);
+    const nome = `Vencimento: ${labelForPreset("mes-atual")}`;
+    expect(screen.getByRole("button", { name: nome })).toBeInTheDocument();
+  });
+
   it("aplica preset e fecha", async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
