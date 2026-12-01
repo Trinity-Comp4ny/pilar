@@ -2,7 +2,6 @@ import { ProjetoIndicadoresOperacionais, type IndicadoresProjetoProps } from "./
 import { Button } from "@/components/ui/button";
 import { useTarefas } from "@/hooks/tarefas/useTarefas";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useMinhaPessoa } from "@/hooks/useMinhaPessoa";
 import { formatDateLocal } from "@/lib/businessDays";
 import { ProjetoTarefasTab, type NovaTarefaProjeto } from "./ProjetoTarefasTab";
 import { tarefaAtrasada } from "../lib/tarefaAtrasada";
@@ -126,8 +125,7 @@ export function ProjetoDetailTabs({
   handleRemoveResponsavel,
 }: ProjetoDetailTabsProps) {
   const { profile } = useAuth();
-  const { isAdmin, can } = usePermissions();
-  const { data: minhaPessoa } = useMinhaPessoa();
+  const { can } = usePermissions();
   const tarefasProjeto = useTarefas(null, projeto.id);
   const [aditivoDestacado, setAditivoDestacado] = useState<string>();
   const [novaTarefa, setNovaTarefa] = useState<NovaTarefaProjeto | null>(null);
