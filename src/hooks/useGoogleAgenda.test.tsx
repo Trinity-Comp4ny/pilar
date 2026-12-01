@@ -19,7 +19,13 @@ vi.mock("@/integrations/supabase/client", async () => {
   return { supabase: { from: chain.from, rpc: h.rpc } };
 });
 
-import { useAgendasDaConta, useEventosAgenda, useStatusAgenda } from "./useGoogleAgenda";
+import {
+  useAgendasColegas,
+  useAgendasDaConta,
+  useEventosAgenda,
+  useEventosColegas,
+  useStatusAgenda,
+} from "./useGoogleAgenda";
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -125,5 +131,37 @@ describe("useAgendasDaConta", () => {
     h.resolve.mockReturnValue({ data: null, error: new Error("x") });
     const { result } = renderHook(() => useAgendasDaConta(true), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+});
+
+describe("agenda dos colegas", () => {
+  it("lista os colegas que compartilham, 'detalhes' ou 'ocupado'", async () => {
+    h.rpc.mockResolvedValue({
+      data: [
+        { usuario_id: "u1", nome: "Ana", compartilhamento: "detalhes" },
+        { usuario_id: "u2", nome: "Bia", compartilhamento: "ocupado" },
+      ],
+    });
+    const { result } = renderHook(() => useAgendasColegas(), { wrapper });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    expect(h.rpc).toHaveBeenCalledWith("listar_agendas_colegas");
+    expect(result.current.data).toEqual([
+      { usuarioId: "u1", nome: "Ana", compartilhamento: "detalhes" },
+      { usuarioId: "u2", nome: "Bia", compartilhamento: "ocupado" },
+    ]);
+  });
+
+  it("busca as reuniões só quando há colegas escolhidos", async () => {
+    h.rpc.mockResolvedValue({
+      data: [{ id: "e1", usuario_id: "u1", titulo: "Ocupado", inicio: "a", fim: "b", dia_inteiro: false }],
+    });
+    const vazio = renderHook(() => useEventosColegas([], "a", "b"), { wrapper });
+    expect(vazio.result.current.fetchStatus).toBe("idle");
+    const { result } = renderHook(() => useEventosColegas(["u1"], "a", "b"), { wrapper });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    expect(h.rpc).toHaveBeenCalledWith("eventos_agenda_colegas", { p_usuario_ids: ["u1"], p_inicio: "a", p_fim: "b" });
+    expect(result.current.data).toEqual([
+      { id: "e1", usuarioId: "u1", titulo: "Ocupado", inicio: "a", fim: "b", diaInteiro: false },
+    ]);
   });
 });

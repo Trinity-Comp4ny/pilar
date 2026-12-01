@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
   conectarAgenda: vi.fn(),
   desconectarAgenda: vi.fn(),
   definirAviso: vi.fn(),
+  definirModo: vi.fn(),
   agendas: [] as unknown[],
   definirAgenda: vi.fn(),
   sincronizar: vi.fn(),
@@ -40,7 +41,7 @@ vi.mock("@/lib/googleAgenda", () => ({
     { valor: "ocupado", rotulo: "Só ocupado" },
     { valor: "detalhes", rotulo: "Detalhes" },
   ],
-  definirCompartilhamento: vi.fn(),
+  definirCompartilhamento: h.definirModo,
   OPCOES_AVISO: [
     { valor: 10, rotulo: "10 minutos antes" },
     { valor: 30, rotulo: "30 minutos antes" },
@@ -79,6 +80,7 @@ beforeEach(() => {
   h.conectarAgenda.mockResolvedValue(undefined);
   h.desconectarAgenda.mockResolvedValue({ ok: true });
   h.definirAviso.mockResolvedValue(undefined);
+  h.definirModo.mockResolvedValue(undefined);
   h.agendas = [];
   h.definirAgenda.mockResolvedValue(undefined);
   h.sincronizar.mockResolvedValue({ ok: true, eventos: 3 });
@@ -168,6 +170,28 @@ describe("IntegracoesPanel: Google Agenda", () => {
     await user.click(await screen.findByRole("option", { name: "Não avisar" }));
     await waitFor(() => expect(h.definirAviso).toHaveBeenCalledWith(null));
     expect(h.toast.success).toHaveBeenCalledWith("Aviso das reuniões atualizado");
+  });
+
+  it("escolhe quem da empresa vê a agenda (padrão: só ocupado)", async () => {
+    h.agenda = {
+      data: {
+        conectado: true,
+        reconectar: false,
+        email: "ana@vrz.com",
+        sincronizadoEm: null,
+        lembreteMinutos: 10,
+        compartilhamento: "ocupado",
+      },
+      isLoading: false,
+      isError: false,
+    };
+    const user = abrir();
+    const seletor = screen.getByRole("combobox", { name: "Quem da empresa vê a minha agenda" });
+    expect(seletor).toHaveTextContent("Só ocupado");
+    await user.click(seletor);
+    await user.click(await screen.findByRole("option", { name: "Detalhes" }));
+    await waitFor(() => expect(h.definirModo).toHaveBeenCalledWith("detalhes"));
+    expect(h.toast.success).toHaveBeenCalledWith("Quem vê a sua agenda foi atualizado");
   });
 });
 
