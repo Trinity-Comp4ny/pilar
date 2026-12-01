@@ -66,6 +66,28 @@ describe("DataTable no celular (SPEC 134)", () => {
     expect(onRowClick).toHaveBeenCalledWith(rows[0]);
   });
 
+  it("botão de ação do card não aciona a navegação da linha", () => {
+    const onRowClick = vi.fn();
+    const onAction = vi.fn();
+    const colunas: ColumnDef<Row>[] = [
+      ...comPapeis.filter((c) => c.mobile !== "trailing"),
+      {
+        key: "acoes",
+        header: "Ações",
+        mobile: "trailing",
+        cell: () => <button onClick={onAction}>Mais</button>,
+      },
+    ];
+    render(<DataTable columns={colunas} data={{ rows }} rowKey={(r) => r.id} onRowClick={onRowClick} />);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Mais" })[0]);
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("Alvorada"));
+    expect(onRowClick).toHaveBeenCalledWith(rows[0]);
+  });
+
   it("sem coluna com papel mobile a tabela continua igual", () => {
     render(<DataTable columns={semPapeis} data={{ rows }} rowKey={(r) => r.id} />);
     expect(screen.getByRole("table")).toBeTruthy();
