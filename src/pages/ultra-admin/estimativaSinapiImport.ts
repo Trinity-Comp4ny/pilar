@@ -317,14 +317,17 @@ export function interpretarComposicoes(
     const regime = ABAS_DE_COMPOSICAO[aba.nome];
     const titulo = normalizar(aba.celulas[1]?.[0]);
     if (!titulo.includes("RELATORIO DE CUSTOS DE COMPOSICOES") || !titulo.includes(TEXTO_DO_REGIME[regime])) {
-      return falha(`A aba ${aba.nome} não é o relatório de custos de composições ${regime === "onerado" ? "sem" : "com"} desoneração.`);
+      return falha(
+        `A aba ${aba.nome} não é o relatório de custos de composições ${regime === "onerado" ? "sem" : "com"} desoneração.`
+      );
     }
     const mesBase = lerMes(aba.celulas);
     if (!mesBase) return falha(`Não achei o mês de referência (MM/AAAA) na aba ${aba.nome}.`);
     meses.add(mesBase);
     let cab = -1;
     for (let i = 0; i < Math.min(aba.celulas.length, LINHAS_PARA_ACHAR_CABECALHO); i++) {
-      if (normalizar(aba.celulas[i][0]) === "GRUPO" && normalizar(aba.celulas[i][1]) === "CODIGO DA COMPOSICAO") cab = i;
+      if (normalizar(aba.celulas[i][0]) === "GRUPO" && normalizar(aba.celulas[i][1]) === "CODIGO DA COMPOSICAO")
+        cab = i;
     }
     if (cab < 0) return falha(`Não achei o cabeçalho "Código da Composição" na aba ${aba.nome}.`);
     const colunasUf: { indice: number; uf: Uf }[] = [];
@@ -332,7 +335,8 @@ export function interpretarComposicoes(
     for (let i = PRIMEIRA_COLUNA_DE_COMPOSICAO; i < siglas.length; i++) {
       const sigla = normalizar(siglas[i]);
       if (!sigla) continue;
-      if (!(UFS as readonly string[]).includes(sigla)) return falha(`A coluna ${i + 1} da aba ${aba.nome} (${String(siglas[i])}) não é uma UF válida.`);
+      if (!(UFS as readonly string[]).includes(sigla))
+        return falha(`A coluna ${i + 1} da aba ${aba.nome} (${String(siglas[i])}) não é uma UF válida.`);
       colunasUf.push({ indice: i, uf: sigla as Uf });
     }
     if (colunasUf.length === 0) return falha(`A aba ${aba.nome} não tem colunas de UF.`);
@@ -357,10 +361,23 @@ export function interpretarComposicoes(
         if (typeof bruto !== "number") continue;
         if (!Number.isFinite(bruto) || bruto <= 0) continue;
         if (bruto >= PRECO_MAXIMO) {
-          erros.push({ aba: aba.nome, linha: i + 1, mensagem: `Custo inválido da composição ${codigo} em ${uf}: "${bruto}".` });
+          erros.push({
+            aba: aba.nome,
+            linha: i + 1,
+            mensagem: `Custo inválido da composição ${codigo} em ${uf}: "${bruto}".`,
+          });
           continue;
         }
-        linhas.push({ codigo, uf, regime, mes_base: mesBase, valor: Math.round(bruto * 100) / 100, origem: "CC", descricao: descricao.slice(0, 300), unidade: unidade.slice(0, 20) });
+        linhas.push({
+          codigo,
+          uf,
+          regime,
+          mes_base: mesBase,
+          valor: Math.round(bruto * 100) / 100,
+          origem: "CC",
+          descricao: descricao.slice(0, 300),
+          unidade: unidade.slice(0, 20),
+        });
       }
     }
   }

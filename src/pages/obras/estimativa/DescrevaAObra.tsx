@@ -249,8 +249,8 @@ function Leitura({
       <div className="mt-3 rounded-xl border border-dashed p-4">
         <p className="text-sm font-semibold text-ink">Não reconheci nenhum item da lista</p>
         <p className="mb-3 mt-1 text-sm text-ink-soft">
-          O texto não cita nada que o CUB não cubra (ar-condicionado, piscina, paisagismo,
-          ou marcenaria). Descreva assim:
+          O texto não cita nada que o CUB não cubra (ar-condicionado, piscina, paisagismo, ou marcenaria). Descreva
+          assim:
         </p>
         <div className="flex flex-wrap gap-2">
           {EXEMPLOS.map((e) => (

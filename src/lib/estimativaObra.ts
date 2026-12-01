@@ -9,7 +9,6 @@ import { centavos, reais, somar, formatarNumero } from "./estimativaAritmetica";
 import { FAIXA_PROVISORIA_PADRAO, linhaDoAdicional, mesclarAjustes, type ContextoLinha } from "./estimativaItens";
 import {
   ADICIONAIS_IDS,
-  PADROES,
   PADROES_CUB,
   SUBTIPOS,
   ajustesEmpresaSchema,

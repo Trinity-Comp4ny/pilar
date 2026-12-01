@@ -184,9 +184,14 @@ export function linhaDoAdicional(
   if (quantidade === null) return null;
 
   let rotulo = a.rotulo;
-  if (a.tipo === "por_m2" || (a.tipo === "por_composicao" && id === "piscina")) rotulo = `${a.rotulo} (${formatarNumero(quantidade)} m²)`;
+  if (a.tipo === "por_m2" || (a.tipo === "por_composicao" && id === "piscina"))
+    rotulo = `${a.rotulo} (${formatarNumero(quantidade)} m²)`;
   if (a.tipo === "por_m2_arrimo" && quantidade > 0) rotulo = `${a.rotulo} (${formatarNumero(quantidade)} m²)`;
-  if (a.tipo === "percentual_base_por_nivel" || a.tipo === "por_m2_obra_por_nivel" || (a.tipo === "por_composicao" && a.base === "ambientes_m2"))
+  if (
+    a.tipo === "percentual_base_por_nivel" ||
+    a.tipo === "por_m2_obra_por_nivel" ||
+    (a.tipo === "por_composicao" && a.base === "ambientes_m2")
+  )
     rotulo = `${a.rotulo} ${ficha.marcenaria === "basica" ? "básica" : "completa"}`;
   if (a.unidade && (quantidade !== 1 || a.unidade === "kWp")) {
     const u = UNIDADE_INVARIAVEL.has(a.unidade) || quantidade === 1 ? a.unidade : `${a.unidade}s`;
@@ -292,8 +297,10 @@ export function linhaDoAdicional(
           const fixo = a.fixo_por_padrao?.[padrao] ?? 0;
           const cubM2 = ficha.area > 0 ? baseCents / 100 / ficha.area : 0;
           const construcao = (a.m2_cub_por_padrao?.[padrao] ?? 0) * cubM2;
-          cents =
-            Math.round((Math.round(mat * (1 + a.acrescimo_pct / 100)) + centavos(fixo) + centavos(construcao)) * (a.fator_padrao?.[padrao] ?? 1));
+          cents = Math.round(
+            (Math.round(mat * (1 + a.acrescimo_pct / 100)) + centavos(fixo) + centavos(construcao)) *
+              (a.fator_padrao?.[padrao] ?? 1)
+          );
           insumosCents = mat;
           origem = { tipo: "composicao", uf: ficha.uf, mesBase, regime: ctx.regime, insumos: usados };
         } else {
@@ -306,7 +313,8 @@ export function linhaDoAdicional(
         cents = null;
         break;
     }
-    if (cents !== null && origem.tipo !== "composicao") origem = emp.ajustado ? { tipo: "empresa" } : { tipo: "referencia_pilar" };
+    if (cents !== null && origem.tipo !== "composicao")
+      origem = emp.ajustado ? { tipo: "empresa" } : { tipo: "referencia_pilar" };
   }
   if (cents === null) origem = { tipo: "a_definir" };
 

@@ -289,10 +289,10 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
     expect(
       screen.getByRole("button", { name: /Origem do preço de ar-condicionado split 12\.000 btu.*SINAPI/i })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /Origem do preço de piscina.*Empresa/i }).length).toBeGreaterThan(
-      0
-    );
-    expect(screen.getByRole("button", { name: /Origem do preço de instalação dos aparelhos.*A definir/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Origem do preço de piscina.*Empresa/i }).length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("button", { name: /Origem do preço de instalação dos aparelhos.*A definir/i })
+    ).toBeInTheDocument();
   });
 
   it("o resumo dos avisos abre o Informar valor do primeiro item sem valor", async () => {
@@ -392,9 +392,9 @@ describe("EstimativaDetalhe: origem do preço (SPEC 137)", () => {
     if (!saida.ok) throw new Error(saida.mensagem);
     estimativa = { ...criarEstimativa(), resultado: { ...saida.resultado, origens: undefined } };
     abrir();
-    expect(screen.getAllByRole("button", { name: /Origem do preço de piscina.*(Provisória|A definir)/i }).length).toBeGreaterThan(
-      0
-    );
+    expect(
+      screen.getAllByRole("button", { name: /Origem do preço de piscina.*(Provisória|A definir)/i }).length
+    ).toBeGreaterThan(0);
   });
 
   it("origem empresa ou provisória oferece abrir a tabela de preços da empresa", async () => {

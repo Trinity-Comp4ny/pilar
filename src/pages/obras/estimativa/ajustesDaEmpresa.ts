@@ -52,7 +52,11 @@ export function unidadeDoPreco(a: Adicional): string {
     case "valor_fixo":
       return "unidade";
     case "por_composicao":
-      return a.base === "projecao_m2" ? "m² de projeção" : a.base === "quantidade" || a.base === "ambientes_m2" ? "m²" : "conjunto";
+      return a.base === "projecao_m2"
+        ? "m² de projeção"
+        : a.base === "quantidade" || a.base === "ambientes_m2"
+          ? "m²"
+          : "conjunto";
     case "a_definir":
       return a.unidade === "un" ? "unidade" : (a.unidade ?? "item");
   }
@@ -161,7 +165,9 @@ export function erroDoAjuste(a: Adicional, ajuste: Ajuste): string | null {
     tipo: a.tipo,
     fase: a.fase,
   });
-  return mesclado.success ? null : "Confira os valores: o percentual passa do limite ou o dinheiro não pode ser negativo";
+  return mesclado.success
+    ? null
+    : "Confira os valores: o percentual passa do limite ou o dinheiro não pode ser negativo";
 }
 
 /** Itens da tabela, na ordem do catálogo. Fica de fora o que o CUB já cobre e o que os parâmetros ainda não têm. */

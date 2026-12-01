@@ -260,10 +260,23 @@ describe("composições do SINAPI (abas CSD e CCD)", () => {
       ...linhas,
     ],
   });
-  const linha = (codigo: number, ac: unknown, sp: unknown) => ["Instalações", codigo, "SPLIT 12000 BTU", "UN", ac, 0, sp, 0];
+  const linha = (codigo: number, ac: unknown, sp: unknown) => [
+    "Instalações",
+    codigo,
+    "SPLIT 12000 BTU",
+    "UN",
+    ac,
+    0,
+    sp,
+    0,
+  ];
 
   it("lê o código da fórmula HYPERLINK", () => {
-    expect(codigoDaFormula('HYPERLINK("#"&CELL("address",OFFSET(Analítico!$B$1,MATCH(104658,Analítico!$B:$B,0)-1,3)),104658)')).toBe(104658);
+    expect(
+      codigoDaFormula(
+        'HYPERLINK("#"&CELL("address",OFFSET(Analítico!$B$1,MATCH(104658,Analítico!$B:$B,0)-1,3)),104658)'
+      )
+    ).toBe(104658);
     expect(codigoDaFormula(undefined)).toBeNull();
   });
 

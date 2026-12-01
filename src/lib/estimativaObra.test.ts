@@ -114,7 +114,14 @@ const AJUSTES_EMPRESA = {
  */
 function parametrosComReferencia() {
   const p = structuredClone(parametros);
-  p.adicionais.fundacao = { rotulo: "Fundação", tipo: "por_m2", valor: 400, unidade: "m²", fase: "fund", servicos: [] } as never;
+  p.adicionais.fundacao = {
+    rotulo: "Fundação",
+    tipo: "por_m2",
+    valor: 400,
+    unidade: "m²",
+    fase: "fund",
+    servicos: [],
+  } as never;
   p.adicionais.piscina = { ...p.adicionais.piscina, tipo: "por_m2", valor: 2500, unidade: "m²" } as never;
   p.adicionais.gourmet = { ...p.adicionais.gourmet, tipo: "valor_fixo", valor: 45000 } as never;
   p.adicionais.marcenaria = { ...p.adicionais.marcenaria, tipo: "valor_fixo", valor: 150000 } as never;
@@ -151,6 +158,7 @@ describe("seed dos parâmetros", () => {
 describe("descreverAdicional", () => {
   it("diz como cada adicional do seed é cobrado", () => {
     const a = parametros.adicionais;
+    if (!a.ac12) throw new Error("Seed sem ac12");
     expect(descreverAdicional(a.fundacao)).toBe("a definir");
     expect(descreverAdicional(a.piscina)).toBe("a definir");
     expect(descreverAdicional(a.marcenaria)).toBe("a definir");
@@ -169,7 +177,9 @@ describe("descreverAdicional", () => {
     };
     const com = { ...parametros.adicionais.fundacao, ...base, acrescimo_pct: 90 };
     const sem = { ...com, acrescimo_pct: 0 };
-    expect(descreverAdicional(com as never)).toBe("composição de 1 insumos do SINAPI, mais 90% de mão de obra e perdas");
+    expect(descreverAdicional(com as never)).toBe(
+      "composição de 1 insumos do SINAPI, mais 90% de mão de obra e perdas"
+    );
     expect(descreverAdicional(sem as never)).toBe("composição de 1 insumos do SINAPI");
   });
 });
@@ -351,7 +361,16 @@ describe("calcularEstimativa: adicionais", () => {
     expect(por("marcenaria").rotulo).toBe("Marcenaria");
     // Com o valor da empresa, a piscina vale m² × preço; o paisagismo, a área livre (terreno - projeção 320 / 2) × SINAPI 98504.
     const precos = [
-      { codigo: 98504, uf: "SP", regime: "onerado", mes_base: "2026-09-01", valor: 18.2, origem: "CR", descricao: "Grama", unidade: "M2" },
+      {
+        codigo: 98504,
+        uf: "SP",
+        regime: "onerado",
+        mes_base: "2026-09-01",
+        valor: 18.2,
+        origem: "CR",
+        descricao: "Grama",
+        unidade: "M2",
+      },
     ] as PrecoSinapi[];
     const priced = calcular({ ficha: completo, ajustes: AJUSTES_EMPRESA, precosSinapi: precos });
     const pp = (id: string) => priced.adicionais.find((a) => a.id === id)!;
@@ -414,7 +433,10 @@ describe("calcularEstimativa: adicionais", () => {
 
   it("ajuste da empresa troca o valor de referência", () => {
     const base = calcular({ ficha: completo, ajustes: AJUSTES_EMPRESA });
-    const ajustado = calcular({ ficha: completo, ajustes: { adicionais: { ...AJUSTES_EMPRESA.adicionais, piscina: { valor_unitario: 3000 } } } });
+    const ajustado = calcular({
+      ficha: completo,
+      ajustes: { adicionais: { ...AJUSTES_EMPRESA.adicionais, piscina: { valor_unitario: 3000 } } },
+    });
     expect(ajustado.adicionais.find((a) => a.id === "piscina")!.valor).toBe(32 * 3000);
     expect(ajustado.provavel).toBeGreaterThan(base.provavel);
   });
@@ -452,7 +474,9 @@ describe("calcularEstimativa: escolha do CUB", () => {
     const r = calcular({ ficha: { ...sobrado, uf: "ES" } });
     expect(r.fonte.uf).toBe("RJ");
     expect(r.fonte.origem).toBe("uf_vizinha");
-    expect(r.faixaPct).toBe(parametros.faixa_padrao + parametros.faixa_extra_mes_antigo + parametros.faixa_extra_uf_vizinha);
+    expect(r.faixaPct).toBe(
+      parametros.faixa_padrao + parametros.faixa_extra_mes_antigo + parametros.faixa_extra_uf_vizinha
+    );
     const codigos = r.avisos.map((a) => a.codigo);
     expect(codigos).toContain("uf_vizinha");
     expect(codigos).toContain("mes_antigo");
@@ -719,7 +743,11 @@ describe("calcularEstimativa: terreno inclinado (BEZ-68)", () => {
   it("terreno inclinado lista arrimo e terraplenagem a definir, sem somar valor", () => {
     const r = calcular({ ficha: { ...sobrado, topografia: "inclinado", arrimo: 80 } });
     expect(ids(r)).toEqual(["fundacao", "arrimo", "terraplenagem"]);
-    expect(r.adicionais.filter((a) => a.aDefinir && ids(r).includes(a.id)).map((a) => a.id)).toEqual(["fundacao", "arrimo", "terraplenagem"]);
+    expect(r.adicionais.filter((a) => a.aDefinir && ids(r).includes(a.id)).map((a) => a.id)).toEqual([
+      "fundacao",
+      "arrimo",
+      "terraplenagem",
+    ]);
     expect(r.provavel).toBe(plano().provavel);
   });
 

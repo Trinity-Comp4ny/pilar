@@ -75,6 +75,7 @@ function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
 const NIVEL_SINAPI = {
   coletado: "Coletado em pesquisa de preço no mês",
   derivado: "Derivado de preços coletados em outros estados e meses (coeficiente de representatividade)",
+  composicao: "Custo de composição do SINAPI (fornecimento e instalação), coletado no mês",
 } as const;
 
 interface Detalhe {
@@ -114,7 +115,12 @@ function detalheDoItem(a: Adicional): Detalhe {
         ...base,
         chip: "sinapi",
         linhas: [
-          ["Código SINAPI", <b key="c">{o.codigo} ({o.nivel === "composicao" ? "composição" : "insumo"})</b>],
+          [
+            "Código SINAPI",
+            <b key="c">
+              {o.codigo} ({o.nivel === "composicao" ? "composição" : "insumo"})
+            </b>,
+          ],
           [
             "Descrição",
             <span key="d" className="text-xs">
@@ -136,12 +142,10 @@ function detalheDoItem(a: Adicional): Detalhe {
         linhas: [
           ["UF e mês", `${o.uf} · ${rotuloMesBase(o.mesBase)}`],
           ["Regime", rotuloRegime(o.regime)],
-          ...o.insumos.map(
-            (i): [string, ReactNode] => [
-              `SINAPI ${i.codigo}`,
-              `${i.rotulo}: ${i.quantidade.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ${i.unidade.toLowerCase()} × ${reais2(i.valorUnitario)}`,
-            ]
-          ),
+          ...o.insumos.map((i): [string, ReactNode] => [
+            `SINAPI ${i.codigo}`,
+            `${i.rotulo}: ${i.quantidade.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ${i.unidade.toLowerCase()} × ${reais2(i.valorUnitario)}`,
+          ]),
         ],
         nota: "Os preços dos insumos são do SINAPI. As quantidades por m², a mão de obra e os equipamentos são referência da Pilar: informe o seu valor para trocar.",
       };
