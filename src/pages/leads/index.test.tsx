@@ -374,13 +374,31 @@ describe("Leads: editar e excluir", () => {
 
     const detalhe = await abrirDetalheDaAna(user);
     await user.click(within(detalhe).getByRole("button", { name: "Excluir" }));
-    const confirm = screen.getByRole("alertdialog");
-    expect(within(confirm).getByText(/Ana Lima/)).toBeInTheDocument();
+    const confirm = screen.getByRole("alertdialog", { name: "Excluir o lead Ana Lima?" });
+    expect(within(confirm).getByText(/Você pode desfazer/)).toBeInTheDocument();
     expect(mocks.deleteLead.mutate).not.toHaveBeenCalled();
 
     await user.click(within(confirm).getByRole("button", { name: "Excluir" }));
 
     expect(mocks.deleteLead.mutate).toHaveBeenCalledWith("l1", expect.anything());
+  });
+
+  it("mantém o lead identificado na confirmação quando a exclusão falha e permite tentar novamente", async () => {
+    const user = userEvent.setup();
+    falharNoServidor(mocks.deleteLead);
+    abrir();
+
+    const detalhe = await abrirDetalheDaAna(user);
+    await user.click(within(detalhe).getByRole("button", { name: "Excluir" }));
+    const confirm = screen.getByRole("alertdialog", { name: "Excluir o lead Ana Lima?" });
+    await user.click(within(confirm).getByRole("button", { name: "Excluir" }));
+
+    expect(mocks.deleteLead.mutate).toHaveBeenCalledTimes(1);
+    expect(confirm).toBeInTheDocument();
+
+    await user.click(within(confirm).getByRole("button", { name: "Excluir" }));
+    expect(mocks.deleteLead.mutate).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("cancelar a exclusão não exclui", async () => {

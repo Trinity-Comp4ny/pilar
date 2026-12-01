@@ -435,7 +435,7 @@ export default function Leads() {
   };
 
   const handleDeleteConfirm = () => {
-    if (!leadToDelete) return;
+    if (!leadToDelete || deleteLead.isPending) return;
     deleteLead.mutate(leadToDelete.id, {
       onSuccess: () => {
         setIsDetailOpen(false);
@@ -786,9 +786,10 @@ export default function Leads() {
         open={!!leadToDelete}
         onOpenChange={(open) => !open && setLeadToDelete(null)}
         onConfirm={handleDeleteConfirm}
-        title="Excluir lead"
-        itemName={leadToDelete?.nome}
+        title={leadToDelete ? `Excluir o lead ${leadToDelete.nome}?` : "Excluir lead?"}
         description="O lead sai do pipeline. Você pode desfazer logo após excluir."
+        loading={deleteLead.isPending}
+        closeOnConfirm={false}
         confirmText="Excluir"
         cancelText="Cancelar"
       />
