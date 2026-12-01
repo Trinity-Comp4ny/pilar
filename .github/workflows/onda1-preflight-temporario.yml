@@ -1,0 +1,49 @@
+name: Onda 1 - preflight isolado
+
+on:
+  push:
+    branches: ["codex/onda1-validacao-visual"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onda1-preflight
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Typecheck, testes e capturas reais
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          persist-credentials: false
+      - uses: ./.github/actions/setup-deps
+      - name: Buscar somente as refs de verificacao
+        run: |
+          git fetch --depth=1 --filter=blob:none origin staging codex/onda1-01-componentes-piloto codex/onda1-19-navegacao-grupos codex/onda1-06-eventos-primarios
+          for sha in 309df74ef4244def5191bb1f6656c3ad854bc031 3c8a02ed459422ac6ff517a68c2b25dbb6eb6848 53e44333045408208dfa4445bcc6f29daed9de05 b898262d7d8411fcb03f1b43ab4193fb9dfb0bd5; do git cat-file -e "$sha^{commit}"; done
+      - name: Validar fixture
+        run: node --test scripts/dev-mock/pagination.node-check.mjs
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Testes dos componentes e pilotos
+        run: |
+          npx vitest run src/components/ConfirmDialog.test.tsx src/components/FormDialog.test.tsx src/components/KPICard.test.tsx src/components/PageHeader.test.tsx src/components/data/DataTable.test.tsx src/components/data/DataTable.mobile.test.tsx src/components/filters/FilterBar.test.tsx src/components/filters/filtros.test.tsx src/components/navegacaoPadrao.test.ts src/pages/leads/index.test.tsx src/pages/fornecedores/index.test.tsx
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Capturar Fundacao
+        run: node scripts/dev-mock/capturar-onda1.mjs --base 309df74ef4244def5191bb1f6656c3ad854bc031 --head 3c8a02ed459422ac6ff517a68c2b25dbb6eb6848 --fixture 3c8a02ed459422ac6ff517a68c2b25dbb6eb6848 --suite fundacao --saida /tmp/onda1-evidencias/fundacao
+      - name: Capturar Navegacao
+        run: node scripts/dev-mock/capturar-onda1.mjs --base 309df74ef4244def5191bb1f6656c3ad854bc031 --head 53e44333045408208dfa4445bcc6f29daed9de05 --fixture 3c8a02ed459422ac6ff517a68c2b25dbb6eb6848 --suite navegacao --saida /tmp/onda1-evidencias/navegacao
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: onda1-antes-depois
+          path: /tmp/onda1-evidencias/
+          if-no-files-found: warn
+          retention-days: 3
