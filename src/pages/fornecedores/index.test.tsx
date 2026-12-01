@@ -244,6 +244,13 @@ describe("Fornecedores: editar e excluir", () => {
       expect(toastError).toHaveBeenCalledWith("Não foi possível excluir o fornecedor", expect.anything())
     );
     expect(toastSuccess).not.toHaveBeenCalled();
+    const confirmacao = screen.getByRole("alertdialog", { name: "Excluir o fornecedor Concreto Forte?" });
+    expect(confirmacao).toBeInTheDocument();
+
+    supabaseFake.respondRpc("rpc_soft_delete", { data: null });
+    await user.click(within(confirmacao).getByRole("button", { name: "Excluir" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(supabaseFake.rpcCalls.filter((call) => call.fn === "rpc_soft_delete")).toHaveLength(2);
   });
 });
 
