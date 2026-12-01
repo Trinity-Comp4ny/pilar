@@ -102,10 +102,12 @@ function Controle({
       <div className="w-36">
         <CampoNumero
           id={`item-${item.id}`}
-          valor={ficha.piscina}
-          onChange={(n) => atualizar("piscina", n)}
+          valor={quantidade}
+          onChange={(n) =>
+            item.id === "piscina" ? atualizar("piscina", n) : atualizar("itens", itensSemZero(ficha.itens, item.id, n))
+          }
           sufixo="m²"
-          erro={erros.piscina}
+          erro={item.id === "piscina" ? erros.piscina : undefined}
         />
       </div>
     );
@@ -212,7 +214,8 @@ function LinhaDoItem({
 /** Resumo do que já entrou e de quanto tem fonte, para a pessoa ver o efeito das escolhas antes de continuar. */
 function Resumo({ resultado }: { resultado: ResultadoEstimativa | null }) {
   if (!resultado) return null;
-  const itens = resultado.adicionais.filter((a) => a.id !== "fundacao");
+  // Fundação e os itens que toda obra tem (urbanização, ligações, legalização) não são escolha da pessoa.
+  const itens = resultado.adicionais.filter((a) => !["fundacao", "urbanizacao", "ligacoes", "legalizacao"].includes(a.id));
   const semPreco = itens.filter((a) => a.aDefinir).length;
   const verificavel = resultado.origens?.verificavelPct;
   return (

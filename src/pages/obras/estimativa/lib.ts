@@ -27,6 +27,10 @@ export const PADRAO_INFO: Record<Padrao, { nome: string; exemplo: string }> = {
     exemplo: "Porcelanato, esquadria de alumínio de linha média, metais cromados. É o padrão normal do CUB",
   },
   alto: { nome: "Alto", exemplo: "Porcelanato de grande formato, esquadria com vidro duplo, automação" },
+  luxo: {
+    nome: "Luxo",
+    exemplo: "Pedras naturais e importados, esquadrias de grande vão, automação completa, marcenaria sob medida",
+  },
 };
 
 export const UF_NOME: Record<Uf, string> = {

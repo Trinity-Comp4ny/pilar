@@ -412,6 +412,17 @@ export type Insumos =
       validado: boolean;
     };
 
+/** Códigos do SINAPI que o motor consulta: itens do catálogo e insumos das composições. */
+function codigosUsadosNoMotor(p: Parametros): number[] {
+  const codigos = new Set<number>();
+  for (const a of Object.values(p.adicionais)) {
+    if (!a) continue;
+    if (a.sinapi) codigos.add(a.sinapi.codigo);
+    if (a.tipo === "por_composicao") for (const i of a.insumos) codigos.add(i.codigo);
+  }
+  return [...codigos].sort((x, y) => x - y);
+}
+
 /** Tudo que o motor precisa além da ficha: CUB, parâmetros, ajustes da empresa e preços do SINAPI. Um erro em qualquer parte vira um erro só, com a causa. */
 export function useInsumosDaEstimativa(): Insumos {
   const cub = useQuery({
@@ -434,16 +445,33 @@ export function useInsumosDaEstimativa(): Insumos {
 
   const ajustes = useAjustesDaEmpresa();
 
+  // A tabela do SINAPI guarda todos os insumos (5 mil por mês); o motor só precisa dos que o catálogo e as
+  // composições citam, dos últimos meses.
+  const codigosSinapi = parametros.data ? codigosUsadosNoMotor(parametros.data.parametros) : null;
   const precosSinapi = useQuery({
-    queryKey: ["estimativa-precos-sinapi"],
+    queryKey: ["estimativa-precos-sinapi", codigosSinapi],
+    enabled: codigosSinapi !== null,
     queryFn: async (): Promise<PrecoSinapi[]> => {
-      const { data, error } = await supabase
-        .from("sinapi_precos_insumo")
-        .select("codigo, uf, regime, mes_base, valor, origem, descricao, unidade")
-        .order("mes_base", { ascending: false })
-        .limit(10_000);
-      if (error) throw error;
-      const lido = lerPrecosSinapi(data ?? []);
+      const desde = new Date();
+      desde.setMonth(desde.getMonth() - 4);
+      const linhas: unknown[] = [];
+      // O PostgREST devolve no máximo 1.000 linhas por pedido: lê em páginas.
+      for (let de = 0; de < 50_000; de += 1000) {
+        const { data, error } = await supabase
+          .from("sinapi_precos_insumo")
+          .select("codigo, uf, regime, mes_base, valor, origem, descricao, unidade")
+          .in("codigo", codigosSinapi ?? [])
+          .gte("mes_base", `${desde.getFullYear()}-${String(desde.getMonth() + 1).padStart(2, "0")}-01`)
+          .order("mes_base", { ascending: false })
+          .order("codigo")
+          .order("uf")
+          .order("regime")
+          .range(de, de + 999);
+        if (error) throw error;
+        linhas.push(...(data ?? []));
+        if ((data?.length ?? 0) < 1000) break;
+      }
+      const lido = lerPrecosSinapi(linhas);
       if (!lido.ok) throw new Error(lido.mensagem);
       return lido.valor;
     },

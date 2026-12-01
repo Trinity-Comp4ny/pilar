@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { avisosCoerencia, rotuloPadrao, type SaidaCalculo } from "@/lib/estimativaObra";
 import {
-  PADROES,
+  PADROES_CUB,
   SUBTIPOS,
   UFS,
   type Ficha,
@@ -136,7 +136,7 @@ export function PassoTipo({
           Padrão de acabamento
         </p>
         <div role="radiogroup" aria-labelledby="padrao-rotulo" className="grid gap-3 sm:grid-cols-3">
-          {PADROES.map((p) => {
+          {PADROES_CUB.map((p) => {
             const livre = disponiveis.includes(p);
             return (
               <Opcao

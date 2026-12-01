@@ -74,6 +74,34 @@ export const GRUPOS: GrupoDoCatalogo[] = [
       { id: "subsolo", nome: "Subsolo", controle: "alternar" },
     ],
   },
+  {
+    titulo: "Terreno e preparo",
+    nota: "Sem tabela de preço: você informa o valor depois, e o serviço já entra no cronograma.",
+    itens: [
+      { id: "demolicao", nome: "Demolição e limpeza do terreno", controle: "metros", unidade: "m²", porUnidade: "m²" },
+      { id: "sondagem", nome: "Sondagem e topografia", controle: "alternar" },
+    ],
+  },
+  {
+    titulo: "Instalações especiais",
+    nota: "Sem tabela de preço: você informa o valor depois, e o serviço já entra no cronograma.",
+    itens: [
+      { id: "spda", nome: "SPDA (para-raios) e aterramento", controle: "alternar" },
+      { id: "cftv", nome: "CFTV, alarme e interfone", controle: "alternar" },
+      { id: "gerador", nome: "Gerador de energia", controle: "alternar" },
+      { id: "gas", nome: "Central de gás", controle: "alternar" },
+      { id: "cisterna", nome: "Cisterna e reuso de água", controle: "alternar" },
+      { id: "pci", nome: "Prevenção e combate a incêndio", controle: "alternar" },
+    ],
+  },
+  {
+    titulo: "Lazer e áreas externas",
+    nota: "Sem tabela de preço: você informa o valor depois, e o serviço já entra no cronograma.",
+    itens: [
+      { id: "churrasqueira", nome: "Churrasqueira e lareira", controle: "alternar" },
+      { id: "quadra", nome: "Quadra, playground ou deck", controle: "metros", unidade: "m²", porUnidade: "m²" },
+    ],
+  },
 ];
 
 type ItensFicha = Ficha["itens"];

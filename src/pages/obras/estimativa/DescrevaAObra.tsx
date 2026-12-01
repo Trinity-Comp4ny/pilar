@@ -29,9 +29,9 @@ import { FalhaDaIa, useInterpretarObra, useSaldoDeTokens } from "./useDescreverO
 type InsumosProntos = Extract<Insumos, { estado: "ok" }>;
 
 const CATALOGO = new Map<AdicionalId, ItemDoCatalogo>(GRUPOS.flatMap((g) => g.itens.map((i) => [i.id, i] as const)));
-const EXEMPLOS = ["6 splits de 12.000 BTU e aquecedor solar", "Piscina de 8 x 4 m, área gourmet e elevador"];
+const EXEMPLOS = ["6 splits de 12.000 BTU e aquecedor solar", "Piscina de 8 x 4 m e paisagismo"];
 const PLACEHOLDER =
-  "Ex.: 6 splits de 12.000 BTU e 2 de 18.000, aquecedor solar, painel fotovoltaico de 10 kWp, automação, piscina de 20 m², terreno inclinado com 60 m² de muro de arrimo";
+  "Ex.: 6 splits de 12.000 BTU e 2 de 18.000, aquecedor solar, painel fotovoltaico de 10 kWp, automação, piscina de 20 m²";
 
 type Estado =
   | { tipo: "parado" }
@@ -249,8 +249,8 @@ function Leitura({
       <div className="mt-3 rounded-xl border border-dashed p-4">
         <p className="text-sm font-semibold text-ink">Não reconheci nenhum item da lista</p>
         <p className="mb-3 mt-1 text-sm text-ink-soft">
-          O texto não cita nada que o CUB não cubra (ar-condicionado, aquecedor solar, energia solar, automação,
-          piscina, gourmet, paisagismo, elevador, subsolo, marcenaria ou terreno inclinado). Descreva assim:
+          O texto não cita nada que o CUB não cubra (ar-condicionado, piscina, paisagismo,
+          ou marcenaria). Descreva assim:
         </p>
         <div className="flex flex-wrap gap-2">
           {EXEMPLOS.map((e) => (

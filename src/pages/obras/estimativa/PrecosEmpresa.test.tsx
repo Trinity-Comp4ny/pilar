@@ -76,70 +76,65 @@ describe("PrecosEmpresa", () => {
   it("lista os itens com a referência e 'usa a referência' enquanto a empresa não definiu valor", () => {
     abrir();
     expect(screen.getByRole("heading", { level: 1, name: "Tabela de preços" })).toBeInTheDocument();
-    const piscina = linhaDe("Piscina");
-    expect(piscina.getByText("Provisória")).toBeInTheDocument();
-    expect(piscina.getByText("R$ 2.500 por m²")).toBeInTheDocument();
-    expect(piscina.getByText("usa a referência")).toBeInTheDocument();
+    const fundacao = linhaDe("Fundação");
+    expect(fundacao.getByText("usa a referência")).toBeInTheDocument();
     const split = linhaDe("Ar-condicionado split 12.000 BTU");
     expect(split.getByText("SINAPI")).toBeInTheDocument();
-    expect(split.getByText(/insumo 42425/)).toBeInTheDocument();
-    const fv = linhaDe("Energia solar fotovoltaica");
+    expect(split.getByText(/insumo 103247/)).toBeInTheDocument();
+    const fv = linhaDe("Instalação dos aparelhos de ar-condicionado");
     expect(fv.getByText("A definir")).toBeInTheDocument();
   });
 
   it("mostra o valor da empresa com quando e quem mudou", () => {
     ajustes = {
       adicionais: {
-        piscina: { valor: 3000, atualizado_em: "2026-10-21T13:00:00Z", atualizado_por: "u-9" },
-        ac12: { valor_unitario: 2600 },
+        ac12: { valor_unitario: 2600, atualizado_em: "2026-10-21T13:00:00Z", atualizado_por: "u-9" },
       },
     };
     abrir();
-    const piscina = linhaDe("Piscina");
-    expect(piscina.getByText("R$ 3.000 por m²")).toBeInTheDocument();
-    expect(piscina.getByText("ajustado")).toBeInTheDocument();
-    expect(piscina.getByText(/Maria Silva/)).toBeInTheDocument();
-    expect(linhaDe("Ar-condicionado split 12.000 BTU").getByText("R$ 2.600 por unidade")).toBeInTheDocument();
+    const split = linhaDe("Ar-condicionado split 12.000 BTU");
+    expect(split.getByText("R$ 2.600 por unidade")).toBeInTheDocument();
+    expect(split.getByText("ajustado")).toBeInTheDocument();
+    expect(split.getByText(/Maria Silva/)).toBeInTheDocument();
   });
 
   it("ajuste só com registro não aparece como valor da empresa", () => {
-    ajustes = { adicionais: { piscina: { observacao: "x", atualizado_em: "2026-10-21T13:00:00Z" } } };
+    ajustes = { adicionais: { fundacao: { observacao: "x", atualizado_em: "2026-10-21T13:00:00Z" } } };
     abrir();
-    expect(linhaDe("Piscina").getByText("usa a referência")).toBeInTheDocument();
+    expect(linhaDe("Fundação").getByText("usa a referência")).toBeInTheDocument();
   });
 
-  it("admin define o valor por m² e grava com o registro de quem mudou", async () => {
+  it("admin define o valor e grava com o registro de quem mudou", async () => {
     const user = userEvent.setup();
     abrir();
-    await acaoDe(user, "Piscina", "Definir valor");
+    await acaoDe(user, "Ar-condicionado split 12.000 BTU", "Definir valor");
     const dialogo = await screen.findByRole("dialog");
-    expect(within(dialogo).getByText(/Referência da Pilar: R\$\s2\.500,00/)).toBeInTheDocument();
-    await user.type(within(dialogo).getByLabelText("Valor por m²"), "300000");
+    await user.type(within(dialogo).getByLabelText("Valor por unidade"), "260000");
     await user.type(within(dialogo).getByLabelText(/Observação/), "Tabela do fornecedor");
     await user.click(within(dialogo).getByRole("button", { name: "Salvar valor" }));
 
     expect(mutate).toHaveBeenCalledTimes(1);
     const [vars] = mutate.mock.calls[0] as [{ id: string; ajuste: Record<string, unknown> }];
-    expect(vars.id).toBe("piscina");
-    expect(vars.ajuste).toMatchObject({ valor: 3000, observacao: "Tabela do fornecedor", atualizado_por: "u-1" });
+    expect(vars.id).toBe("ac12");
+    expect(vars.ajuste).toMatchObject({ valor_unitario: 2600, observacao: "Tabela do fornecedor", atualizado_por: "u-1" });
     expect(typeof vars.ajuste.atualizado_em).toBe("string");
   });
 
-  it("percentual acima de 100 mostra o motivo e não grava", async () => {
+  it("valor zero mostra o motivo e não grava", async () => {
     const user = userEvent.setup();
     abrir();
     await acaoDe(user, "Fundação", "Definir valor");
     const dialogo = await screen.findByRole("dialog");
-    await user.type(within(dialogo).getByLabelText("Percentual da base"), "120");
+    await user.type(within(dialogo).getByLabelText("Valor por m²"), "0");
     await user.click(within(dialogo).getByRole("button", { name: "Salvar valor" }));
-    expect(within(dialogo).getByRole("alert")).toHaveTextContent(/Confira os valores/);
+    expect(within(dialogo).getByRole("alert")).toHaveTextContent("Informe um valor maior que zero");
     expect(mutate).not.toHaveBeenCalled();
   });
 
   it("sem preencher nada, pede pelo menos um valor", async () => {
     const user = userEvent.setup();
     abrir();
-    await acaoDe(user, "Piscina", "Definir valor");
+    await acaoDe(user, "Fundação", "Definir valor");
     const dialogo = await screen.findByRole("dialog");
     await user.click(within(dialogo).getByRole("button", { name: "Salvar valor" }));
     expect(within(dialogo).getByRole("alert")).toHaveTextContent("Informe pelo menos um valor");
@@ -149,34 +144,34 @@ describe("PrecosEmpresa", () => {
   it("item a definir grava o valor por unidade", async () => {
     const user = userEvent.setup();
     abrir();
-    await acaoDe(user, "Energia solar fotovoltaica", "Definir valor");
+    await acaoDe(user, "Instalação dos aparelhos de ar-condicionado", "Definir valor");
     const dialogo = await screen.findByRole("dialog");
-    await user.type(within(dialogo).getByLabelText("Valor por kWp"), "520000");
+    await user.type(within(dialogo).getByLabelText("Valor por ponto"), "520000");
     await user.click(within(dialogo).getByRole("button", { name: "Salvar valor" }));
     const [vars] = mutate.mock.calls[0] as [{ id: string; ajuste: Record<string, unknown> }];
-    expect(vars.id).toBe("fv");
+    expect(vars.id).toBe("acinst");
     expect(vars.ajuste.valor_unitario).toBe(5200);
   });
 
   it("voltar à referência pede confirmação e tira o ajuste", async () => {
-    ajustes = { adicionais: { piscina: { valor: 3000 } } };
+    ajustes = { adicionais: { ac12: { valor_unitario: 2600 } } };
     const user = userEvent.setup();
     abrir();
-    await acaoDe(user, "Piscina", "Voltar à referência");
+    await acaoDe(user, "Ar-condicionado split 12.000 BTU", "Voltar à referência");
     expect(mutate).not.toHaveBeenCalled();
     const dialogo = await screen.findByRole("alertdialog");
     await user.click(within(dialogo).getByRole("button", { name: "Voltar à referência" }));
-    expect(mutate).toHaveBeenCalledWith({ id: "piscina", ajuste: null }, expect.anything());
+    expect(mutate).toHaveBeenCalledWith({ id: "ac12", ajuste: null }, expect.anything());
   });
 
   it("quem não é admin lê a tabela, sem botões, e vê por que", () => {
     isAdmin = false;
-    ajustes = { adicionais: { piscina: { valor: 3000 } } };
+    ajustes = { adicionais: { ac12: { valor_unitario: 2600 } } };
     abrir();
     expect(screen.getByText(/Só quem administra a empresa muda estes valores/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Definir valor" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
-    expect(linhaDe("Piscina").getByText("R$ 3.000 por m²")).toBeInTheDocument();
+    expect(linhaDe("Ar-condicionado split 12.000 BTU").getByText("R$ 2.600 por unidade")).toBeInTheDocument();
   });
 
   it("falha ao carregar mostra o motivo", () => {

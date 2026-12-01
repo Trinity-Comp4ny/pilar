@@ -318,6 +318,13 @@ export default function EstimativaDetalhe() {
                   onPremissa={(campo, valor) =>
                     comEdicao((a) => ({ ...a, premissas: { ...a.premissas, [campo]: valor } }))
                   }
+                  maoDeObra={calculo.resultado.maoDeObraM2}
+                  onMaoDeObra={(valor) =>
+                    comEdicao((a) => {
+                      const { mao_de_obra_m2: _antiga, ...resto } = a.premissas;
+                      return { ...a, premissas: valor === null ? resto : { ...resto, mao_de_obra_m2: valor } };
+                    })
+                  }
                   versoes={versoes.data ?? []}
                   carregandoVersoes={versoes.isLoading}
                   onSalvarVersao={() => setVersaoAberta(true)}

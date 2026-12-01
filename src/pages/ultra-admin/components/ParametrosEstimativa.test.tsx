@@ -45,9 +45,9 @@ describe("ParametrosEstimativa", () => {
     expect(screen.getByText(/Parâmetros em validação/)).toBeInTheDocument();
     expect(screen.getByText(/PDF e o anexo à proposta ficam desligados/)).toBeInTheDocument();
     expect(screen.getByText("Estrutura")).toBeInTheDocument();
-    expect(screen.getByText("18%")).toBeInTheDocument();
+    expect(screen.getByText("16%")).toBeInTheDocument();
     expect(screen.getByText("100%")).toBeInTheDocument();
-    expect(screen.getByText("R$ 2.500 por m²")).toBeInTheDocument();
+    expect(screen.getAllByText("a definir").length).toBeGreaterThan(0);
   });
 
   it("validar pede confirmação antes de gravar", async () => {

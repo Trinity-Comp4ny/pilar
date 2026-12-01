@@ -20,6 +20,12 @@ direto `Downloads/sinapi-relatorios-mensais/SINAPI-AAAA-MM-formato-xlsx.zip`), t
 Retificação (`_Retificacao01.zip`) de mês já gravado é lida de novo. Formato fora do esperado não grava nada e abre
 "Cron falhando: SINAPI automático (alvo)"; aí vale a importação manual abaixo.
 
+**Todos os insumos, não só o catálogo (01/12/2026):** o robô grava os mais de 4 mil insumos da planilha, não só
+os códigos que o motor usa, para a Pilar montar composições novas (fundação, pedras, grama, MDF) sem esperar outra
+coleta. Os códigos do catálogo seguem com validação rígida (um erro neles trava o mês). Os demais entram só se a
+linha estiver limpa; linha estranha é descartada sem travar. Insumo fora do catálogo guarda os últimos 24 meses (histórico para comparar preço mês a mês); os do
+catálogo ficam para sempre. A importação manual da aba SINAPI continua só com o catálogo.
+
 ### CUB: de onde vem cada UF
 
 Situação conferida pela sondagem contra os sites reais em 2026-11-10 (job "Sondar fontes reais" do PR #786):

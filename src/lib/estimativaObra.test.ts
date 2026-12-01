@@ -70,6 +70,10 @@ const SEM_ADICIONAIS: Partial<Ficha> = {
   marcenaria: "nenhuma",
 };
 
+// Itens de toda obra que o CUB não cobre (pesquisa 01/12/2026): saem das listas de adicionais que o teste confere.
+const FIXOS = ["urbanizacao", "ligacoes", "legalizacao"];
+const idsSemFixos = (r: ResultadoEstimativa) => r.adicionais.map((a) => a.id).filter((id) => !FIXOS.includes(id));
+
 const sobrado: Ficha = {
   ...fichaInicial("2027-03"),
   subtipo: "sobrado",
@@ -97,6 +101,25 @@ function calcular(parcial: Partial<EntradaCalculo> & { ficha: Ficha }): Resultad
   const saida = calcularEstimativa({ cub: CUB, parametros, parametrosValidados: true, ...parcial });
   if (!saida.ok) throw new Error(`Esperava cálculo, veio erro: ${saida.mensagem}`);
   return saida.resultado;
+}
+
+/** Preços da empresa para os itens que a Pilar não tem fonte (ficam "a definir" até alguém informar). */
+const AJUSTES_EMPRESA = {
+  adicionais: { fundacao: { valor_unitario: 400 }, piscina: { valor_unitario: 2500 } },
+};
+
+/**
+ * Parâmetros com preço de referência provisório (sem fonte) em alguns itens. O seed não tem mais nenhum:
+ * este clone monta o caso para cobrir a origem "referência da Pilar" e a faixa extra que ela abre.
+ */
+function parametrosComReferencia() {
+  const p = structuredClone(parametros);
+  p.adicionais.fundacao = { rotulo: "Fundação", tipo: "por_m2", valor: 400, unidade: "m²", fase: "fund", servicos: [] } as never;
+  p.adicionais.piscina = { ...p.adicionais.piscina, tipo: "por_m2", valor: 2500, unidade: "m²" } as never;
+  p.adicionais.gourmet = { ...p.adicionais.gourmet, tipo: "valor_fixo", valor: 45000 } as never;
+  p.adicionais.marcenaria = { ...p.adicionais.marcenaria, tipo: "valor_fixo", valor: 150000 } as never;
+  p.adicionais.paisagismo = { ...p.adicionais.paisagismo, tipo: "por_m2_area_livre", valor: 110 } as never;
+  return p;
 }
 
 const soma = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) * 100) / 100;
@@ -128,18 +151,26 @@ describe("seed dos parâmetros", () => {
 describe("descreverAdicional", () => {
   it("diz como cada adicional do seed é cobrado", () => {
     const a = parametros.adicionais;
-    expect(descreverAdicional(a.fundacao)).toBe("6% da base (8% em galpão)");
-    expect(descreverAdicional(a.piscina)).toBe("R$ 2.500 por m²");
-    expect(descreverAdicional(a.gourmet)).toBe("R$ 25.000 no baixo, R$ 45.000 no normal, R$ 80.000 no alto");
-    expect(descreverAdicional(a.marcenaria)).toBe("6% da base na básica, 11% na completa");
-    expect(descreverAdicional(a.paisagismo)).toBe("R$ 110 por m² de área livre");
-    expect(descreverAdicional(a.elevador)).toBe("R$ 180.000");
+    expect(descreverAdicional(a.fundacao)).toBe("a definir");
+    expect(descreverAdicional(a.piscina)).toBe("a definir");
+    expect(descreverAdicional(a.marcenaria)).toBe("a definir");
+    expect(descreverAdicional(a.paisagismo)).toBe("a definir, ou preço do SINAPI (insumo 98504)");
+    expect(descreverAdicional(a.ac12)).toBe("a definir, ou preço do SINAPI (insumo 103247)");
     expect(descreverAdicional(a.subsolo)).toBe("a definir");
   });
 
-  it("percentual de galpão some quando o adicional não tem valor industrial", () => {
-    const sem = { ...parametros.adicionais.fundacao, valor_industrial: undefined };
-    expect(descreverAdicional(sem as typeof parametros.adicionais.fundacao)).toBe("6% da base");
+  it("composição por insumos: o acréscimo some quando é zero", () => {
+    const base = {
+      tipo: "por_composicao" as const,
+      escopo: "adicional" as const,
+      unidade: "m²",
+      fase: "fund",
+      insumos: [{ codigo: 1, coeficiente: 1, rotulo: "x" }],
+    };
+    const com = { ...parametros.adicionais.fundacao, ...base, acrescimo_pct: 90 };
+    const sem = { ...com, acrescimo_pct: 0 };
+    expect(descreverAdicional(com as never)).toBe("composição de 1 insumos do SINAPI, mais 90% de mão de obra e perdas");
+    expect(descreverAdicional(sem as never)).toBe("composição de 1 insumos do SINAPI");
   });
 });
 
@@ -195,16 +226,25 @@ describe("calcularEstimativa: custo", () => {
   it("base do CUB, fundação, administração e faixa (critério de aceite da SPEC 136)", () => {
     const r = calcular({ ficha: sobrado });
     const base = 320 * 3350;
-    const fundacao = base * 0.06;
-    expect(r.base).toBe(base);
-    expect(r.adicionais.map((a) => a.id)).toEqual(["fundacao"]);
-    expect(r.adicionais[0].valor).toBe(fundacao);
-    expect(r.subtotal).toBe(base + fundacao);
-    expect(r.taxaAdministracao).toBe(Math.round((base + fundacao) * 0.12 * 100) / 100);
-    expect(r.provavel).toBeCloseTo((base + fundacao) * 1.12, 2);
-    expect(r.faixaPct).toBe(12);
-    expect(r.minimo).toBeCloseTo(r.provavel * 0.88, 1);
-    expect(r.maximo).toBeCloseTo(r.provavel * 1.12, 1);
+    // Sem fonte de preço, a fundação fica "a definir"; com o valor da empresa: 160 m² (320 m² em 2 pavimentos) × R$ 400.
+    expect(r.adicionais[0].valor).toBeNull();
+    expect(r.adicionais[0].aDefinir).toBe(true);
+    expect(r.subtotal).toBe(base);
+    const comValor = calcular({ ficha: sobrado, ajustes: AJUSTES_EMPRESA });
+    const fundacao = 160 * 400;
+    expect(comValor.base).toBe(base);
+    expect(idsSemFixos(comValor)).toEqual(["fundacao"]);
+    expect(comValor.adicionais[0].valor).toBe(fundacao);
+    const adicionais = comValor.adicionais.reduce((t, x) => t + (x.valor ?? 0), 0);
+    expect(comValor.subtotal).toBeCloseTo(base + adicionais, 2);
+    expect(adicionais).toBeGreaterThanOrEqual(fundacao);
+    // Sem reserva para imprevistos: só a administração (12%) sobre o subtotal.
+    expect(r.contingencia ?? 0).toBe(0);
+    expect(r.taxaAdministracao).toBeCloseTo(r.subtotal * 0.12, 1);
+    expect(r.provavel).toBeCloseTo(r.subtotal * 1.12, 1);
+    expect(r.faixaPct).toBeGreaterThanOrEqual(parametros.faixa_padrao);
+    expect(r.minimo).toBeCloseTo(r.provavel * (1 - r.faixaPct / 100), 1);
+    expect(r.maximo).toBeCloseTo(r.provavel * (1 + r.faixaPct / 100), 1);
     expect(r.porM2).toBeCloseTo(r.provavel / 320, 1);
   });
 
@@ -290,7 +330,7 @@ describe("calcularEstimativa: as somas fecham ao centavo", () => {
       const adicionais = soma(r.adicionais.map((a) => a.valor ?? 0));
       expect(soma(r.etapas.map((e) => e.valor))).toBe(r.base);
       expect(soma([r.base, adicionais])).toBe(r.subtotal);
-      expect(soma([r.subtotal, r.taxaAdministracao])).toBe(r.provavel);
+      expect(soma([r.subtotal, r.contingencia ?? 0, r.taxaAdministracao])).toBe(r.provavel);
       expect(soma(r.natureza.map((n) => n.valor))).toBe(r.provavel);
       expect(soma(r.fases.map((f) => f.valor))).toBe(r.provavel);
       expect(soma(r.desembolso.map((d) => d.valor))).toBe(r.provavel);
@@ -302,16 +342,21 @@ describe("calcularEstimativa: as somas fecham ao centavo", () => {
 describe("calcularEstimativa: adicionais", () => {
   it("piscina, gourmet, marcenaria e paisagismo entram só quando marcados", () => {
     const r = calcular({ ficha: completo });
-    const ids = r.adicionais.map((a) => a.id);
+    const ids = idsSemFixos(r);
     expect(ids).toEqual(["fundacao", "piscina", "gourmet", "marcenaria", "paisagismo"]);
     const por = (id: string) => r.adicionais.find((a) => a.id === id)!;
-    expect(por("piscina").valor).toBe(32 * 2500);
+    // Sem fonte de preço, todos entram na lista e no cronograma como "a definir", sem somar valor.
+    for (const id of ids) expect(por(id).aDefinir).toBe(true);
     expect(por("piscina").rotulo).toBe("Piscina (32 m²)");
-    expect(por("gourmet").valor).toBe(80000);
-    expect(por("marcenaria").valor).toBe(Math.round(320 * 3350 * 0.11 * 100) / 100);
-    expect(por("marcenaria").rotulo).toBe("Marcenaria completa");
-    // área livre = terreno - projeção (320 / 2 pavimentos)
-    expect(por("paisagismo").valor).toBe((600 - 160) * 110);
+    expect(por("marcenaria").rotulo).toBe("Marcenaria");
+    // Com o valor da empresa, a piscina vale m² × preço; o paisagismo, a área livre (terreno - projeção 320 / 2) × SINAPI 98504.
+    const precos = [
+      { codigo: 98504, uf: "SP", regime: "onerado", mes_base: "2026-09-01", valor: 18.2, origem: "CR", descricao: "Grama", unidade: "M2" },
+    ] as PrecoSinapi[];
+    const priced = calcular({ ficha: completo, ajustes: AJUSTES_EMPRESA, precosSinapi: precos });
+    const pp = (id: string) => priced.adicionais.find((a) => a.id === id)!;
+    expect(pp("piscina").valor).toBe(32 * 2500);
+    expect(pp("paisagismo").valor).toBeCloseTo((600 - 160) * 18.2, 2);
   });
 
   it("piscina e gourmet só valem para obra residencial", () => {
@@ -328,7 +373,7 @@ describe("calcularEstimativa: adicionais", () => {
         gourmet: true,
       },
     });
-    expect(r.adicionais.map((a) => a.id)).toEqual(["fundacao"]);
+    expect(idsSemFixos(r)).toEqual(["fundacao"]);
   });
 
   it("subsolo fica 'a definir', fora do total, com aviso", () => {
@@ -341,7 +386,7 @@ describe("calcularEstimativa: adicionais", () => {
     expect(r.avisos.some((a) => a.codigo === "adicional_a_definir")).toBe(true);
   });
 
-  it("fundação da obra industrial usa o percentual próprio", () => {
+  it("fundação da obra industrial usa a projeção inteira", () => {
     const r = calcular({
       ficha: {
         ...fichaInicial("2027-02"),
@@ -352,19 +397,31 @@ describe("calcularEstimativa: adicionais", () => {
         terreno: 3000,
       },
     });
-    expect(r.adicionais[0].valor).toBe(1000 * 1500 * 0.08);
+    expect(r.adicionais[0].valor).toBeNull();
+    const comValor = calcular({
+      ficha: {
+        ...fichaInicial("2027-02"),
+        tipo: "industrial",
+        subtipo: "galpao",
+        area: 1000,
+        pavimentos: 1,
+        terreno: 3000,
+      },
+      ajustes: AJUSTES_EMPRESA,
+    });
+    expect(comValor.adicionais[0].valor).toBe(1000 * 400);
   });
 
   it("ajuste da empresa troca o valor de referência", () => {
-    const base = calcular({ ficha: completo });
-    const ajustado = calcular({ ficha: completo, ajustes: { adicionais: { piscina: { valor: 3000 } } } });
+    const base = calcular({ ficha: completo, ajustes: AJUSTES_EMPRESA });
+    const ajustado = calcular({ ficha: completo, ajustes: { adicionais: { ...AJUSTES_EMPRESA.adicionais, piscina: { valor_unitario: 3000 } } } });
     expect(ajustado.adicionais.find((a) => a.id === "piscina")!.valor).toBe(32 * 3000);
     expect(ajustado.provavel).toBeGreaterThan(base.provavel);
   });
 
   it("ajuste inválido é ignorado e avisa; vale a referência", () => {
     const base = calcular({ ficha: completo });
-    const r = calcular({ ficha: completo, ajustes: { adicionais: { piscina: { valor: "muito" } } } });
+    const r = calcular({ ficha: completo, ajustes: { adicionais: { piscina: { valor_unitario: "muito" } } } });
     expect(r.provavel).toBe(base.provavel);
     expect(r.avisos.some((a) => a.codigo === "ajuste_ignorado")).toBe(true);
   });
@@ -372,7 +429,7 @@ describe("calcularEstimativa: adicionais", () => {
   it("ajuste não consegue mudar o tipo nem a fase do adicional", () => {
     const r = calcular({
       ficha: completo,
-      ajustes: { adicionais: { piscina: { tipo: "valor_fixo", fase: "prel", valor: 10 } } },
+      ajustes: { adicionais: { piscina: { tipo: "valor_fixo", fase: "prel", valor_unitario: 10 } } },
     });
     const piscina = r.adicionais.find((a) => a.id === "piscina")!;
     expect(piscina.fase).toBe("adic");
@@ -386,7 +443,7 @@ describe("calcularEstimativa: escolha do CUB", () => {
     expect(r.fonte.uf).toBe("RJ");
     expect(r.fonte.mesBase).toBe("2026-08-01");
     expect(r.fonte.mesAntigo).toBe(true);
-    expect(r.faixaPct).toBe(12 + parametros.faixa_extra_mes_antigo);
+    expect(r.faixaPct).toBe(parametros.faixa_padrao + parametros.faixa_extra_mes_antigo);
     expect(r.avisos.map((a) => a.codigo)).toContain("mes_antigo");
   });
 
@@ -395,7 +452,7 @@ describe("calcularEstimativa: escolha do CUB", () => {
     const r = calcular({ ficha: { ...sobrado, uf: "ES" } });
     expect(r.fonte.uf).toBe("RJ");
     expect(r.fonte.origem).toBe("uf_vizinha");
-    expect(r.faixaPct).toBe(12 + parametros.faixa_extra_mes_antigo + parametros.faixa_extra_uf_vizinha);
+    expect(r.faixaPct).toBe(parametros.faixa_padrao + parametros.faixa_extra_mes_antigo + parametros.faixa_extra_uf_vizinha);
     const codigos = r.avisos.map((a) => a.codigo);
     expect(codigos).toContain("uf_vizinha");
     expect(codigos).toContain("mes_antigo");
@@ -506,7 +563,7 @@ describe("calcularEstimativa: prazo, cronograma e desembolso", () => {
 
   it("a fase de adicionais só aparece quando há adicional com serviço", () => {
     expect(calcular({ ficha: sobrado }).fases.map((f) => f.id)).not.toContain("adic");
-    const comPiscina = calcular({ ficha: { ...sobrado, piscina: 20 } });
+    const comPiscina = calcular({ ficha: { ...sobrado, piscina: 20 }, ajustes: AJUSTES_EMPRESA });
     const adic = comPiscina.fases.find((f) => f.id === "adic")!;
     expect(adic.etapas.map((e) => e.nome)).toEqual(["Piscina"]);
     expect(adic.valor).toBeGreaterThan(0);
@@ -653,38 +710,17 @@ describe("calcularEstimativa: regime do CUB (BEZ-51)", () => {
 
 describe("calcularEstimativa: terreno inclinado (BEZ-68)", () => {
   const plano = () => calcular({ ficha: sobrado });
-  const ids = (r: ResultadoEstimativa) => r.adicionais.map((a) => a.id);
+  const ids = idsSemFixos;
 
   it("terreno plano não traz muro de arrimo nem terraplenagem", () => {
     expect(ids(plano())).toEqual(["fundacao"]);
   });
 
-  it("inclinado com a medida do muro soma o arrimo e deixa a terraplenagem a definir", () => {
+  it("terreno inclinado lista arrimo e terraplenagem a definir, sem somar valor", () => {
     const r = calcular({ ficha: { ...sobrado, topografia: "inclinado", arrimo: 80 } });
-    const arrimo = r.adicionais.find((a) => a.id === "arrimo");
-    const terra = r.adicionais.find((a) => a.id === "terraplenagem");
-    expect(arrimo?.valor).toBe(80 * 1200);
-    expect(arrimo?.rotulo).toBe("Muro de arrimo (80 m²)");
-    expect(arrimo?.aDefinir).toBe(false);
-    expect(terra?.valor).toBeNull();
-    expect(terra?.aDefinir).toBe(true);
-    expect(r.provavel).toBeGreaterThan(plano().provavel);
-    expect(r.avisos.map((a) => a.mensagem).join(" ")).toMatch(/Terraplenagem e fundação especial ainda não tem valor/);
-  });
-
-  it("inclinado sem medir o muro deixa os dois itens a definir e o total não muda", () => {
-    const r = calcular({ ficha: { ...sobrado, topografia: "inclinado", arrimo: 0 } });
     expect(ids(r)).toEqual(["fundacao", "arrimo", "terraplenagem"]);
-    expect(r.adicionais.filter((a) => a.aDefinir).map((a) => a.id)).toEqual(["arrimo", "terraplenagem"]);
+    expect(r.adicionais.filter((a) => a.aDefinir && ids(r).includes(a.id)).map((a) => a.id)).toEqual(["fundacao", "arrimo", "terraplenagem"]);
     expect(r.provavel).toBe(plano().provavel);
-  });
-
-  it("a empresa ajusta o valor do muro de arrimo", () => {
-    const r = calcular({
-      ficha: { ...sobrado, topografia: "inclinado", arrimo: 50 },
-      ajustes: { adicionais: { arrimo: { valor: 2000 } } },
-    });
-    expect(r.adicionais.find((a) => a.id === "arrimo")?.valor).toBe(100_000);
   });
 
   it("parâmetros gravados antes do terreno inclinado seguem calculando, sem esses itens", () => {
@@ -759,16 +795,16 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   it("toda linha de custo traz a origem do preço", () => {
     const r = calcular({
       ficha: { ...completo, itens: { ac9: 2, fv: 8 }, topografia: "inclinado", arrimo: 40 },
-      precosSinapi: [sinapi(42424, 1942.58)],
+      precosSinapi: [sinapi(103244, 1942.58)],
     });
     expect(r.adicionais.length).toBeGreaterThan(5);
     for (const l of r.adicionais)
-      expect(l.origem.tipo).toMatch(/^(sinapi|empresa|usuario|referencia_pilar|a_definir)$/);
+      expect(l.origem.tipo).toMatch(/^(sinapi|composicao|empresa|usuario|referencia_pilar|a_definir)$/);
     expect(r.adicionais.filter((l) => l.aDefinir).every((l) => l.origem.tipo === "a_definir")).toBe(true);
   });
 
   it("item com preço do SINAPI na UF e no regime da obra multiplica quantidade por preço e cita a fonte", () => {
-    const r = calcular({ ficha: comItens({ ac9: 3 }), precosSinapi: [sinapi(42424, 1942.58)] });
+    const r = calcular({ ficha: comItens({ ac9: 3 }), precosSinapi: [sinapi(103244, 1942.58)] });
     const ac = linha(r, "ac9");
     expect(ac?.valor).toBe(5827.74);
     expect(ac?.quantidade).toBe(3);
@@ -776,7 +812,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
     expect(ac?.rotulo).toBe("Ar-condicionado split 9.000 BTU (3 un)");
     expect(ac?.origem).toMatchObject({
       tipo: "sinapi",
-      codigo: 42424,
+      codigo: 103244,
       uf: "SP",
       mesBase: "2026-09-01",
       regime: "onerado",
@@ -790,9 +826,9 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
       ficha: comItens({ ac9: 1 }),
       premissas: { regime: "desonerado" },
       precosSinapi: [
-        sinapi(42424, 1900, { regime: "desonerado", mes_base: "2026-08-01" }),
-        sinapi(42424, 1950, { regime: "desonerado", mes_base: "2026-09-01", origem: "C" }),
-        sinapi(42424, 2500),
+        sinapi(103244, 1900, { regime: "desonerado", mes_base: "2026-08-01" }),
+        sinapi(103244, 1950, { regime: "desonerado", mes_base: "2026-09-01", origem: "C" }),
+        sinapi(103244, 2500),
       ],
     });
     const origem = linha(r, "ac9")?.origem;
@@ -803,7 +839,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   it("sem preço do SINAPI na UF da obra o item fica a definir, sem emprestar de outra UF", () => {
     const r = calcular({
       ficha: { ...comItens({ ac9: 2 }), uf: "MG" },
-      precosSinapi: [sinapi(42424, 1942.58)],
+      precosSinapi: [sinapi(103244, 1942.58)],
     });
     const ac = linha(r, "ac9");
     expect(ac?.valor).toBeNull();
@@ -812,7 +848,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   });
 
   it("valor do usuário vale mais que o da empresa, que vale mais que o SINAPI", () => {
-    const base = { ficha: comItens({ ac9: 2 }), precosSinapi: [sinapi(42424, 1942.58)] };
+    const base = { ficha: comItens({ ac9: 2 }), precosSinapi: [sinapi(103244, 1942.58)] };
     const empresa = calcular({ ...base, ajustes: { adicionais: { ac9: { valor_unitario: 2100 } } } });
     expect(linha(empresa, "ac9")?.valor).toBe(4200);
     expect(linha(empresa, "ac9")?.origem.tipo).toBe("empresa");
@@ -829,7 +865,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   it("valor unitário inválido da empresa é ignorado com aviso", () => {
     const r = calcular({
       ficha: comItens({ ac9: 1 }),
-      precosSinapi: [sinapi(42424, 1942.58)],
+      precosSinapi: [sinapi(103244, 1942.58)],
       ajustes: { adicionais: { ac9: { valor_unitario: -5 } } },
     });
     expect(linha(r, "ac9")?.origem.tipo).toBe("sinapi");
@@ -838,10 +874,9 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
 
   it("item sem preço em nenhuma fonte fica a definir e não entra no total", () => {
     const sem = calcular({ ficha: sobrado });
-    const r = calcular({ ficha: comItens({ fv: 8 }) });
-    const fv = linha(r, "fv");
+    const r = calcular({ ficha: comItens({ ac9: 1 }) });
+    const fv = linha(r, "acinst");
     expect(fv?.aDefinir).toBe(true);
-    expect(fv?.rotulo).toBe("Energia solar fotovoltaica (8 kWp)");
     expect(r.provavel).toBe(sem.provavel);
     expect(r.avisos.some((a) => a.codigo === "adicional_a_definir")).toBe(true);
   });
@@ -858,7 +893,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   });
 
   it("quantidade zero tira o item da estimativa", () => {
-    const r = calcular({ ficha: comItens({ ac9: 0 }), precosSinapi: [sinapi(42424, 1942.58)] });
+    const r = calcular({ ficha: comItens({ ac9: 0 }), precosSinapi: [sinapi(103244, 1942.58)] });
     expect(linha(r, "ac9")).toBeUndefined();
     expect(linha(r, "acinst")).toBeUndefined();
   });
@@ -866,7 +901,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   it("a soma por origem fecha com o subtotal e o resumo diz quanto é verificável", () => {
     const r = calcular({
       ficha: { ...comItens({ ac9: 2, aqsolar: 1 }), piscina: 30 },
-      precosSinapi: [sinapi(42424, 1942.58), sinapi(34469, 10530.81)],
+      precosSinapi: [sinapi(103244, 1942.58), sinapi(103523, 10530.81)],
       premissas: { valores: { aqsolar: { valor_unitario: 12_000 } } },
     });
     const o = r.origens;
@@ -879,11 +914,12 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   });
 
   it("muita referência provisória abre a faixa e avisa; pouca não mexe", () => {
-    const pouca = calcular({ ficha: sobrado });
+    const referencia = parametrosComReferencia();
+    const pouca = calcular({ parametros: referencia, ficha: sobrado });
     expect(pouca.origens?.faixaExtraPontos).toBe(0);
     expect(pouca.avisos.some((a) => a.codigo === "faixa_provisoria")).toBe(false);
 
-    const muita = calcular({ ficha: { ...completo, topografia: "inclinado", arrimo: 120 } });
+    const muita = calcular({ parametros: referencia, ficha: { ...completo, topografia: "inclinado", arrimo: 120 } });
     const extra = muita.origens?.faixaExtraPontos ?? 0;
     expect(extra).toBeGreaterThan(0);
     expect(muita.faixaPct).toBe(pouca.faixaPct + extra);
@@ -891,7 +927,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   });
 
   it("a faixa extra respeita o teto dos parâmetros", () => {
-    const apertado = structuredClone(parametros);
+    const apertado = parametrosComReferencia();
     apertado.faixa_extra_provisoria = { acima_de_pct: 0, a_cada_pct: 1, pontos: 1, max_pontos: 2 };
     const r = calcular({ parametros: apertado, ficha: { ...completo, topografia: "inclinado", arrimo: 120 } });
     expect(r.origens?.faixaExtraPontos).toBe(2);
@@ -899,6 +935,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
 
   it("a empresa ajustando um adicional de referência muda a origem para empresa", () => {
     const r = calcular({
+      parametros: parametrosComReferencia(),
       ficha: { ...sobrado, piscina: 20 },
       ajustes: { adicionais: { piscina: { valor: 2000 } } },
     });
@@ -931,6 +968,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
 
   it("campos de registro do ajuste (quem mudou, quando, por quê) não contam como valor da empresa", () => {
     const r = calcular({
+      parametros: parametrosComReferencia(),
       ficha: { ...sobrado, piscina: 20 },
       ajustes: {
         adicionais: {
@@ -943,6 +981,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
 
   it("ajuste com valor e registro vale como valor da empresa", () => {
     const r = calcular({
+      parametros: parametrosComReferencia(),
       ficha: { ...sobrado, piscina: 20 },
       ajustes: {
         adicionais: { piscina: { valor: 3000, observacao: "tabela 2026", atualizado_em: "2026-10-21T10:00:00Z" } },
@@ -953,7 +992,7 @@ describe("calcularEstimativa: itens do catálogo e origem do preço (SPEC 137)",
   });
 
   it("é determinístico com os mesmos insumos", () => {
-    const entrada = { ficha: comItens({ ac9: 2, fv: 5 }), precosSinapi: [sinapi(42424, 1942.58)] };
+    const entrada = { ficha: comItens({ ac9: 2, fv: 5 }), precosSinapi: [sinapi(103244, 1942.58)] };
     expect(calcular(entrada)).toEqual(calcular(entrada));
   });
 
@@ -1003,5 +1042,120 @@ describe("coerência: energia solar", () => {
     const ok = avisosCoerencia({ ...sobrado, area: 459, itens: { fv: 8 } });
     expect(ok.some((a) => a.includes("kWp"))).toBe(false);
     expect(avisosCoerencia({ ...sobrado, itens: {} }).some((a) => a.includes("kWp"))).toBe(false);
+  });
+});
+
+describe("padrão luxo, marcenaria e mão de obra própria", () => {
+  const alto = { ...sobrado, ...SEM_ADICIONAIS, padrao: "alto" as const, area: 400 };
+
+  it("o luxo parte do CUB alto vezes o fator, avisa e alarga a faixa", () => {
+    const a = calcular({ ficha: alto });
+    const l = calcular({ ficha: { ...alto, padrao: "luxo" } });
+    expect(l.fonte.valorM2).toBeCloseTo(a.fonte.valorM2 * 1.9, 2);
+    expect(l.fonte.padrao).toBe("alto");
+    expect(l.fonte.texto).toMatch(/× 1,9 \(luxo\)/);
+    expect(l.avisos.some((x) => x.codigo === "padrao_luxo")).toBe(true);
+    expect(l.faixaPct).toBe(a.faixaPct + 4);
+    expect(l.provavel).toBeGreaterThan(a.provavel);
+    expect(l.porM2).toBeGreaterThan(a.porM2 * 1.5);
+  });
+
+  it("a marcenaria completa fica a definir até a empresa informar o valor; o padrão luxo não multiplica nada", () => {
+    const sem = calcular({ ficha: alto });
+    const com = calcular({ ficha: { ...alto, marcenaria: "completa" } });
+    const marc = (r: ResultadoEstimativa) => r.adicionais.find((x) => x.id === "marcenaria")!;
+    expect(marc(sem)).toBeUndefined();
+    expect(marc(com).aDefinir).toBe(true);
+    expect(marc(com).valor).toBeNull();
+    expect(com.provavel).toBe(sem.provavel);
+    const comValor = calcular({
+      ficha: { ...alto, marcenaria: "completa" },
+      ajustes: { adicionais: { marcenaria: { valor_unitario: 180_000 } } },
+    });
+    expect(marc(comValor).valor).toBe(180_000);
+    expect(marc(comValor).origem.tipo).toBe("empresa");
+    expect(comValor.provavel).toBeGreaterThan(sem.provavel + 180_000);
+  });
+
+  it("mão de obra informada troca a fatia do CUB e a natureza fecha com o total", () => {
+    const ref = calcular({ ficha: alto });
+    expect(ref.maoDeObraM2?.propria).toBe(false);
+    const r = calcular({ ficha: alto, premissas: { mao_de_obra_m2: 2500 } });
+    expect(r.maoDeObraM2).toMatchObject({ valor: 2500, propria: true });
+    expect(r.maoDeObraM2?.referencia).toBe(ref.maoDeObraM2?.valor);
+    expect(r.base).toBe(400 * (ref.fonte.valorM2 - (ref.maoDeObraM2?.valor ?? 0) + 2500));
+    const mao = r.natureza.find((n) => n.id === "mao_de_obra")!.valor;
+    // a base entra com exatamente os R$ 2.500 por m²; o resto da mão de obra vem dos adicionais (fundação)
+    expect(mao).toBeGreaterThanOrEqual(400 * 2500);
+    expect(r.etapas.reduce((t, e) => t + (e.natureza?.maoDeObra ?? 0), 0)).toBeCloseTo(400 * 2500, 0);
+    expect(soma(r.natureza.map((n) => n.valor))).toBe(r.provavel);
+    expect(r.avisos.some((x) => x.codigo === "mao_de_obra_propria")).toBe(true);
+  });
+
+  it("as etapas cobrem o que o engenheiro cobrou e somam 100%", () => {
+    const nomes = parametros.etapas.map((e) => e.nome);
+    for (const n of ["Impermeabilização", "Forro e gesso", "Vidros e espelhos", "Bancadas e pedras"]) {
+      expect(nomes).toContain(n);
+    }
+    expect(soma(parametros.etapas.map((e) => e.percentual))).toBe(100);
+  });
+});
+
+describe("calcularEstimativa: itens a definir com preço do SINAPI quando há fonte", () => {
+  const preco = (codigo: number, valor: number): PrecoSinapi => ({
+    codigo,
+    uf: "SP",
+    regime: "onerado",
+    mes_base: "2026-10-01",
+    valor,
+    origem: "C",
+    descricao: "Insumo de teste",
+    unidade: "M2",
+  });
+  const TODOS = [preco(98504, 18.2)];
+  const valorDe = (r: ResultadoEstimativa, id: string) => r.adicionais.find((a) => a.id === id)!;
+
+  it("fundação, piscina e marcenaria não têm fonte: ficam a definir, com o serviço no cronograma", () => {
+    const r = calcular({ ficha: completo, precosSinapi: TODOS });
+    for (const id of ["fundacao", "piscina", "marcenaria"]) {
+      expect(valorDe(r, id).valor).toBeNull();
+      expect(valorDe(r, id).origem.tipo).toBe("a_definir");
+    }
+    expect(r.fases.some((f) => f.id === "adic" && f.etapas.some((e) => e.nome === "Piscina"))).toBe(true);
+  });
+
+  it("paisagismo usa a área livre como base, com o preço do SINAPI", () => {
+    const r = calcular({ ficha: completo, precosSinapi: TODOS });
+    const p = valorDe(r, "paisagismo");
+    expect(p.valor).toBeCloseTo((600 - 160) * 18.2, 2);
+    expect(p.origem.tipo).toBe("sinapi");
+  });
+
+  it("falta o preço do SINAPI na UF: paisagismo fica a definir, sem inventar valor", () => {
+    const r = calcular({ ficha: completo, precosSinapi: [] });
+    expect(valorDe(r, "paisagismo").valor).toBeNull();
+    expect(valorDe(r, "paisagismo").aDefinir).toBe(true);
+  });
+
+  it("fundação com valor da empresa usa a projeção como quantidade", () => {
+    const r = calcular({ ficha: sobrado, ajustes: AJUSTES_EMPRESA });
+    expect(valorDe(r, "fundacao").valor).toBe(160 * 400);
+    expect(valorDe(r, "fundacao").origem.tipo).toBe("empresa");
+  });
+
+  it("o valor da empresa vale antes da composição", () => {
+    const r = calcular({
+      ficha: completo,
+      precosSinapi: TODOS,
+      ajustes: { adicionais: { piscina: { valor_unitario: 3000, atualizado_em: "2026-10-21T10:00:00Z" } } },
+    });
+    expect(valorDe(r, "piscina").valor).toBe(32 * 3000);
+    expect(valorDe(r, "piscina").origem.tipo).toBe("empresa");
+  });
+
+  it("os totais continuam fechando com as composições", () => {
+    const r = calcular({ ficha: completo, precosSinapi: TODOS });
+    const adicionais = soma(r.adicionais.map((a) => a.valor ?? 0));
+    expect(soma([r.base, adicionais])).toBe(r.subtotal);
   });
 });

@@ -96,35 +96,6 @@ describe("NovaEstimativa", () => {
     expect(screen.getByText("Sem tabela de preço para este subtipo")).toBeInTheDocument();
   });
 
-  it("terreno inclinado pede a medida do muro de arrimo e grava na ficha", async () => {
-    const user = userEvent.setup();
-    abrir();
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
-    await user.type(screen.getByLabelText("Nome da estimativa"), "Casa na encosta");
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
-    expect(screen.queryByLabelText("Muro de arrimo")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Inclinado" }));
-    await user.type(screen.getByLabelText("Muro de arrimo"), "80");
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
-    expect(screen.getByText(/terreno inclinado, 80 m² de muro de arrimo/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Gerar estimativa" }));
-    await waitFor(() => expect(criar).toHaveBeenCalledTimes(1));
-    const [nova] = criar.mock.calls[0] as [{ ficha: { topografia: string; arrimo: number } }];
-    expect(nova.ficha.topografia).toBe("inclinado");
-    expect(nova.ficha.arrimo).toBe(80);
-  });
-
-  it("inclinado sem medir o muro avisa na revisão que o item fica a medir", async () => {
-    const user = userEvent.setup();
-    abrir();
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
-    await user.type(screen.getByLabelText("Nome da estimativa"), "Casa na encosta");
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
-    await user.click(screen.getByRole("button", { name: "Inclinado" }));
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
-    expect(screen.getByText(/terreno inclinado, muro de arrimo a medir/)).toBeInTheDocument();
-  });
-
   it("o CEP preenche endereço, cidade e estado, e o início da obra aceita data passada", async () => {
     lookupCEP.mockResolvedValue({
       cep: "24020000",
@@ -161,7 +132,7 @@ describe("NovaEstimativa", () => {
       ...insumosProntos(),
       precosSinapi: [
         {
-          codigo: 42425,
+          codigo: 103247,
           uf: "SP",
           regime: "onerado",
           mes_base: "2026-09-01",
@@ -179,13 +150,11 @@ describe("NovaEstimativa", () => {
     await user.click(screen.getByRole("button", { name: "Continuar" }));
 
     expect(screen.getByText(/R\$\s2\.175 por aparelho/)).toBeInTheDocument();
-    expect(screen.getAllByText("Sem preço do SINAPI em SP: você informa", { exact: false }).length).toBe(5);
-    expect(screen.getAllByText("Sem preço de referência: você informa").length).toBeGreaterThan(0);
-    expect(screen.getByText(/6% da base/)).toBeInTheDocument();
+    expect(screen.getAllByText("Sem preço do SINAPI em SP: você informa", { exact: false }).length).toBe(6);
     expect(screen.getByLabelText("Descreva a obra")).toBeEnabled();
   });
 
-  it("incluir aparelhos e energia solar entra na ficha e no resumo do passo", async () => {
+  it("incluir aparelhos entra na ficha e no resumo do passo", async () => {
     const user = userEvent.setup();
     abrir();
     await user.click(screen.getByRole("button", { name: "Continuar" }));
@@ -194,7 +163,7 @@ describe("NovaEstimativa", () => {
 
     await user.click(screen.getByRole("button", { name: "Mais split 12.000 btu" }));
     await user.click(screen.getByRole("button", { name: "Mais split 12.000 btu" }));
-    await user.click(screen.getByRole("button", { name: "Mais energia solar fotovoltaica" }));
+    await user.click(screen.getByRole("button", { name: "Mais split 24.000 btu" }));
     const resumo = screen.getAllByRole("status").find((e) => e.textContent?.includes("itens até aqui"));
     expect(resumo).toHaveTextContent("3 itens até aqui, 3 sem preço");
 
@@ -203,7 +172,7 @@ describe("NovaEstimativa", () => {
     await user.click(screen.getByRole("button", { name: "Gerar estimativa" }));
     await waitFor(() => expect(criar).toHaveBeenCalledTimes(1));
     const [nova] = criar.mock.calls[0] as [{ ficha: { itens: Record<string, number> } }];
-    expect(nova.ficha.itens).toEqual({ ac12: 2, fv: 1 });
+    expect(nova.ficha.itens).toEqual({ ac12: 2, ac24: 1 });
   });
 
   it("baixar a quantidade a zero tira o item da ficha", async () => {

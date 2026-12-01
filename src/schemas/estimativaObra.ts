@@ -37,7 +37,10 @@ export type Uf = (typeof UFS)[number];
 const TIPOS_OBRA = ["residencial", "comercial", "industrial"] as const;
 export type TipoObra = (typeof TIPOS_OBRA)[number];
 
-export const PADROES = ["baixo", "normal", "alto"] as const;
+/** Padrões que têm tabela de CUB. */
+export const PADROES_CUB = ["baixo", "normal", "alto"] as const;
+/** Padrões da obra. O luxo não tem CUB próprio: parte do CUB alto vezes um fator dos parâmetros. */
+export const PADROES = [...PADROES_CUB, "luxo"] as const;
 const TOPOGRAFIAS = ["plano", "inclinado"] as const;
 export type Padrao = (typeof PADROES)[number];
 
@@ -131,6 +134,8 @@ export const premissasSchema = z.object({
   adm: z.number().min(0).max(40).optional(),
   faixa: z.number().min(1).max(50).optional(),
   equipe: z.number().int().min(1).max(200).optional(),
+  /** Mão de obra em R$ por m² construído. Ausente = a fatia de mão de obra do CUB do padrão. */
+  mao_de_obra_m2: z.number().positive().max(100_000).optional(),
   /** Versão do CUB. Ausente = onerado (sem desoneração), a mais conservadora. */
   regime: z.enum(REGIMES).optional(),
   /** Valor unitário informado pelo usuário por item do catálogo (vale só nesta estimativa). */
@@ -147,7 +152,7 @@ export type Premissas = z.infer<typeof premissasSchema>;
 export const cubLinhaSchema = z.object({
   uf: z.enum(UFS),
   subtipo: z.string().min(1),
-  padrao: z.enum([...PADROES, "unico"]),
+  padrao: z.enum([...PADROES_CUB, "unico"]),
   mes_base: z.string().regex(/^\d{4}-\d{2}-01$/),
   valor_m2: z.number().positive(),
   regime: z.enum(REGIMES).default("onerado"),
@@ -183,7 +188,27 @@ export const adicionalSchema = z.discriminatedUnion("tipo", [
   z.object({
     ...adicionalBase,
     tipo: z.literal("por_padrao"),
-    valores: z.object({ baixo: z.number().min(0), normal: z.number().min(0), alto: z.number().min(0) }),
+    valores: z.object({
+      baixo: z.number().min(0),
+      normal: z.number().min(0),
+      alto: z.number().min(0),
+      luxo: z.number().min(0).optional(),
+    }),
+  }),
+  // Valor por m² construído em dois níveis (marcenaria). `valores` é o preço no padrão alto; `fator_padrao` escala
+  // para os outros padrões e é só da Pilar. Ausente = 1.
+  z.object({
+    ...adicionalBase,
+    tipo: z.literal("por_m2_obra_por_nivel"),
+    valores: z.object({ basica: z.number().min(0), completa: z.number().min(0) }),
+    fator_padrao: z
+      .object({
+        baixo: z.number().positive(),
+        normal: z.number().positive(),
+        alto: z.number().positive(),
+        luxo: z.number().positive(),
+      })
+      .optional(),
   }),
   z.object({
     ...adicionalBase,
@@ -194,6 +219,70 @@ export const adicionalSchema = z.discriminatedUnion("tipo", [
   z.object({ ...adicionalBase, tipo: z.literal("valor_fixo"), valor: z.number().min(0) }),
   z.object({ ...adicionalBase, tipo: z.literal("por_m2_arrimo"), valor: z.number().min(0) }),
   z.object({ ...adicionalBase, tipo: z.literal("a_definir") }),
+  // Composição por escopo (fundação, piscina, paisagismo, gourmet): quantidades de insumos da Pilar vezes o preço do
+  // SINAPI na UF e no regime da obra, mais o acréscimo de mão de obra e perdas. Falta preço de um insumo: vale
+  // `referencia_por_base` e a origem diz isso.
+  z.object({
+    ...adicionalBase,
+    tipo: z.literal("por_composicao"),
+    /** Unidade em que as quantidades dos insumos estão: m² da projeção da obra, a quantidade do item ou um conjunto. */
+    base: z.enum(["projecao_m2", "quantidade", "unico", "ambientes_m2"]),
+    /**
+     * Só em `ambientes_m2` (marcenaria): m² de móvel por unidade de cada ambiente da ficha e por nível. A base da
+     * composição passa a ser a soma desses m².
+     */
+    ambientes: z
+      .array(
+        z.object({
+          rotulo: z.string().min(1),
+          campo: z.enum(["cozinha", "suites", "quartos_comuns", "banheiros", "lavabo", "sala", "servico"]),
+          m2: z.object({ basica: z.number().min(0), completa: z.number().min(0) }),
+        })
+      )
+      .optional(),
+    /** Fator sobre o total da composição por padrão (marcenaria: o luxo usa ferragem e acabamento melhores). */
+    fator_padrao: z
+      .object({
+        baixo: z.number().positive(),
+        normal: z.number().positive(),
+        alto: z.number().positive(),
+        luxo: z.number().positive(),
+      })
+      .optional(),
+    insumos: z
+      .array(
+        z.object({
+          codigo: z.number().int().positive(),
+          rotulo: z.string().min(1),
+          unidade: z.string().min(1),
+          /** Quantidade do insumo por unidade da base. */
+          qtd: z.number().min(0),
+        })
+      )
+      .min(1),
+    /** Mão de obra, equipamento e perda que os insumos não trazem, em % do custo dos insumos. */
+    acrescimo_pct: z.number().min(0).max(300),
+    /** R$ de equipamento e acabamento sem preço público (churrasqueira, bomba, filtro), por padrão. */
+    fixo_por_padrao: z
+      .object({
+        baixo: z.number().min(0),
+        normal: z.number().min(0),
+        alto: z.number().min(0),
+        luxo: z.number().min(0),
+      })
+      .optional(),
+    /** m² equivalentes de construção por padrão, vezes o m² do CUB da obra (área gourmet). */
+    m2_cub_por_padrao: z
+      .object({
+        baixo: z.number().min(0),
+        normal: z.number().min(0),
+        alto: z.number().min(0),
+        luxo: z.number().min(0),
+      })
+      .optional(),
+    /** R$ por unidade da base quando falta preço do SINAPI. */
+    referencia_por_base: z.number().min(0),
+  }),
 ]);
 export type Adicional = z.infer<typeof adicionalSchema>;
 
@@ -217,6 +306,21 @@ export const ADICIONAIS_IDS = [
   "aqsolar",
   "fv",
   "automacao",
+  // Itens que toda obra tem e o CUB não cobre (pesquisa 01/12/2026): urbanização externa, ligações e legalização.
+  "urbanizacao",
+  "ligacoes",
+  "legalizacao",
+  // Mapeamento completo da obra: serviços sem preço de fonte, sempre "a definir".
+  "demolicao",
+  "sondagem",
+  "spda",
+  "cftv",
+  "gerador",
+  "gas",
+  "cisterna",
+  "pci",
+  "churrasqueira",
+  "quadra",
 ] as const;
 export type AdicionalId = (typeof ADICIONAIS_IDS)[number];
 
@@ -227,6 +331,8 @@ export const parametrosSchema = z
     versao: z.literal(1),
     adm_padrao: z.number().min(0).max(40),
     faixa_padrao: z.number().min(1).max(50),
+    /** Reserva para imprevistos, % do subtotal. Ausente = 0 (parâmetros antigos). */
+    contingencia_pct: z.number().min(0).max(30).optional(),
     equipe_padrao: z.number().int().min(1).max(200),
     horas_mes_por_pessoa: z.number().positive().max(744),
     faixa_extra_mes_antigo: z.number().min(0).max(30),
@@ -235,8 +341,11 @@ export const parametrosSchema = z
       baixo: z.number().positive(),
       normal: z.number().positive(),
       alto: z.number().positive(),
+      luxo: z.number().positive().optional(),
       industrial: z.number().positive(),
     }),
+    /** Quanto o luxo custa a mais que o CUB alto, em vezes. Ausente = padrão do motor. */
+    fator_sobre_alto: z.object({ luxo: z.number().min(1).max(5) }).optional(),
     natureza_base: z.object({
       material: percentual,
       mao_de_obra: percentual,
@@ -268,10 +377,10 @@ export const parametrosSchema = z
     adicionais: z.object({
       fundacao: adicionalSchema,
       piscina: adicionalSchema,
-      gourmet: adicionalSchema,
+      gourmet: adicionalSchema.optional(),
       marcenaria: adicionalSchema,
       paisagismo: adicionalSchema,
-      elevador: adicionalSchema,
+      elevador: adicionalSchema.optional(),
       subsolo: adicionalSchema,
       // Terreno inclinado (BEZ-68). Opcionais: parâmetros gravados antes disso continuam válidos.
       arrimo: adicionalSchema.optional(),
@@ -286,6 +395,20 @@ export const parametrosSchema = z
       aqsolar: adicionalSchema.optional(),
       fv: adicionalSchema.optional(),
       automacao: adicionalSchema.optional(),
+      // Itens de toda obra que o CUB não cobre (pesquisa 01/12/2026).
+      urbanizacao: adicionalSchema.optional(),
+      ligacoes: adicionalSchema.optional(),
+      legalizacao: adicionalSchema.optional(),
+      demolicao: adicionalSchema.optional(),
+      sondagem: adicionalSchema.optional(),
+      spda: adicionalSchema.optional(),
+      cftv: adicionalSchema.optional(),
+      gerador: adicionalSchema.optional(),
+      gas: adicionalSchema.optional(),
+      cisterna: adicionalSchema.optional(),
+      pci: adicionalSchema.optional(),
+      churrasqueira: adicionalSchema.optional(),
+      quadra: adicionalSchema.optional(),
     }),
     /** Faixa mais larga quando muito do total é referência provisória (SPEC 137). Ausente = padrão do motor. */
     faixa_extra_provisoria: z
@@ -350,6 +473,8 @@ const CODIGOS_AVISO = [
   "parametros_nao_validados",
   "coerencia",
   "faixa_provisoria",
+  "padrao_luxo",
+  "mao_de_obra_propria",
 ] as const;
 
 /** Origem do preço de uma linha de custo (ADR 0064). Toda linha tem uma. */
@@ -360,10 +485,26 @@ const origemLinhaSchema = z.discriminatedUnion("tipo", [
     uf: z.enum(UFS),
     mesBase: z.string(),
     regime: z.enum(REGIMES),
-    nivel: z.enum(["coletado", "derivado"]),
+    nivel: z.enum(["coletado", "derivado", "composicao"]),
     descricao: z.string(),
     unidade: z.string(),
     valorUnitario: z.number(),
+  }),
+  z.object({
+    tipo: z.literal("composicao"),
+    uf: z.enum(UFS),
+    mesBase: z.string(),
+    regime: z.enum(REGIMES),
+    /** Insumos do SINAPI usados, com a quantidade e o preço unitário. */
+    insumos: z.array(
+      z.object({
+        codigo: z.number().int(),
+        rotulo: z.string(),
+        unidade: z.string(),
+        quantidade: z.number(),
+        valorUnitario: z.number(),
+      })
+    ),
   }),
   z.object({ tipo: z.literal("empresa") }),
   z.object({ tipo: z.literal("usuario"), nota: z.string().optional() }),
@@ -380,7 +521,8 @@ export const precoSinapiSchema = z.object({
   mes_base: z.string().regex(/^\d{4}-\d{2}-01$/),
   valor: z.number().positive(),
   /** C = coletado em pesquisa de preço; CR = derivado de um coletado. */
-  origem: z.enum(["C", "CR"]),
+  // C/CR: insumo; CC: custo de composição do SINAPI (serviço pronto, com mão de obra e encargos).
+  origem: z.enum(["C", "CR", "CC"]),
   descricao: z.string(),
   unidade: z.string(),
 });
@@ -393,8 +535,12 @@ export const resultadoSchema = z.object({
   maximo: z.number(),
   faixaPct: z.number(),
   porM2: z.number(),
+  /** Mão de obra por m² construído: a usada, a do CUB do padrão e se foi a pessoa que informou. Ausente em resultado antigo. */
+  maoDeObraM2: z.object({ valor: z.number(), referencia: z.number(), propria: z.boolean() }).optional(),
   base: z.number(),
   subtotal: z.number(),
+  /** Reserva para imprevistos. Ausente em resultado salvo antes dela. */
+  contingencia: z.number().optional(),
   taxaAdministracao: z.number(),
   admPct: z.number(),
   area: z.number(),
@@ -404,7 +550,7 @@ export const resultadoSchema = z.object({
     texto: z.string(),
     uf: z.enum(UFS),
     cubCodigo: z.string(),
-    padrao: z.enum([...PADROES, "unico"]),
+    padrao: z.enum([...PADROES_CUB, "unico"]),
     mesBase: z.string(),
     valorM2: z.number(),
     origem: z.enum(["uf", "uf_vizinha"]),

@@ -22,7 +22,13 @@ import * as XLSX from "xlsx";
 import { getDocumentProxy } from "unpdf";
 import { lerParametros } from "@/lib/estimativaObra";
 import { UFS, type Regime, type Uf } from "@/schemas/estimativaObra";
-import { codigosDoCatalogo, interpretarSinapi, type AbaSinapi } from "@/pages/ultra-admin/estimativaSinapiImport";
+import {
+  celulasDeComposicao,
+  codigosDoCatalogo,
+  interpretarComposicoes,
+  interpretarSinapi,
+  type AbaSinapi,
+} from "@/pages/ultra-admin/estimativaSinapiImport";
 import {
   acharZipsSinapi,
   arquivoDoMes,
@@ -258,10 +264,11 @@ function abasDoZip(zip: Uint8Array, mes: MesBase): AbaSinapi[] {
       `O zip deveria ter uma planilha SINAPI_Referência_${mes.slice(0, 4)}_${mes.slice(5, 7)}.xlsx e tem ${nomes.length}.`
     );
   }
-  const livro = XLSX.read(conteudo[nomes[0]], { type: "array", sheets: ["ISD", "ICD"] });
-  return ["ISD", "ICD"].flatMap((aba) => {
+  const livro = XLSX.read(conteudo[nomes[0]], { type: "array", sheets: ["ISD", "ICD", "CSD", "CCD"], cellFormula: true });
+  return ["ISD", "ICD", "CSD", "CCD"].flatMap((aba) => {
     const folha = livro.Sheets[aba];
     if (!folha) return [];
+    if (aba === "CSD" || aba === "CCD") return [{ nome: aba, celulas: celulasDeComposicao(folha, XLSX.utils) }];
     return [{ nome: aba, celulas: XLSX.utils.sheet_to_json<unknown[]>(folha, { header: 1, raw: true, defval: "" }) }];
   });
 }
@@ -304,7 +311,12 @@ async function coletarSinapi(db: Banco): Promise<void> {
       resumo(`- ${arquivo.nome}: ainda não publicado.`);
       continue;
     }
-    const resultado = interpretarSinapi(abasDoZip(zip, mes), catalogo);
+    const abas = abasDoZip(zip, mes);
+    const resultado = interpretarSinapi(abas, catalogo, { guardarTodos: true });
+    const composicoes = interpretarComposicoes(abas, catalogo);
+    if (composicoes.erroGeral) throw new Error(`${arquivo.nome}: ${composicoes.erroGeral}`);
+    resultado.erros.push(...composicoes.erros);
+    resultado.linhas.push(...composicoes.linhas);
     if (resultado.erroGeral) throw new Error(`${arquivo.nome}: ${resultado.erroGeral}`);
     if (resultado.erros.length > 0) {
       const primeiros = resultado.erros.slice(0, 10).map((e) => `aba ${e.aba}, linha ${e.linha}: ${e.mensagem}`);
@@ -318,7 +330,7 @@ async function coletarSinapi(db: Banco): Promise<void> {
     if (resultado.regimes.length < 2) {
       throw new Error(`${arquivo.nome} só tem o regime ${resultado.regimes.join(", ")}. Nada gravado.`);
     }
-    if (!dryRun) await db.gravarSinapi(resultado.linhas, fonteDaColeta(arquivo));
+    if (!dryRun) await db.gravarSinapi(resultado.linhas, fonteDaColeta(arquivo), [...catalogo.keys()]);
     resumo(
       `- ${arquivo.nome}: ${resultado.linhas.length} preços ${dryRun ? "lidos" : "gravados"}` +
         (resultado.semPreco.length

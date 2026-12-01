@@ -367,6 +367,7 @@ export function CustoTab({ resultado: r, onOrigem, onInformar }: CustoTabProps) 
           {[
             ["Adicionais", adicionaisTotal],
             ["Subtotal da obra", r.subtotal],
+            ...(r.contingencia ? [["Reserva para imprevistos", r.contingencia]] : []),
             [`Taxa de administração (${formatPercent(r.admPct, 0)})`, r.taxaAdministracao],
           ].map(([rotulo, valor]) => (
             <div key={rotulo as string} className="flex justify-between gap-4">

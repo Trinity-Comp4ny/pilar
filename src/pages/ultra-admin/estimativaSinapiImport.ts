@@ -9,6 +9,7 @@
 // "Mês de Referência" (linha 3, coluna B, MM/AAAA), cabeçalho com "Código do Insumo" e as UFs a partir da
 // coluna F, e uma linha por insumo: classificação, código, descrição, unidade, origem (C ou CR) e o preço por
 // UF. Preço em branco quer dizer que não houve coleta mínima naquela UF no mês.
+import type { WorkSheet, utils as XLSXUtils } from "xlsx";
 import { UFS, type Regime, type Uf } from "@/schemas/estimativaObra";
 
 export type CelulaBruta = unknown;
@@ -30,7 +31,7 @@ export interface LinhaSinapiLida {
   regime: Regime;
   mes_base: string;
   valor: number;
-  origem: "C" | "CR";
+  origem: "C" | "CR" | "CC";
   descricao: string;
   unidade: string;
 }
@@ -114,7 +115,7 @@ interface LeituraDaAba {
   erroGeral: string | null;
 }
 
-function lerAba(aba: AbaSinapi, catalogo: Map<number, ItemDoCatalogo>): LeituraDaAba {
+function lerAba(aba: AbaSinapi, catalogo: Map<number, ItemDoCatalogo>, guardarTodos: boolean): LeituraDaAba {
   const regime = ABAS[aba.nome];
   const vazio = (erroGeral: string): LeituraDaAba => ({
     linhas: [],
@@ -159,9 +160,15 @@ function lerAba(aba: AbaSinapi, catalogo: Map<number, ItemDoCatalogo>): LeituraD
   for (let i = cab + 1; i < aba.celulas.length; i++) {
     const celulas = aba.celulas[i];
     const codigo = Number(celulas[1]);
-    if (!Number.isInteger(codigo) || codigo <= 0 || !catalogo.has(codigo)) continue;
+    if (!Number.isInteger(codigo) || codigo <= 0) continue;
+    const doCatalogo = catalogo.has(codigo);
+    if (!doCatalogo && !guardarTodos) continue;
     const numero = i + 1;
-    const erro = (mensagem: string) => erros.push({ aba: aba.nome, linha: numero, mensagem });
+    // Insumo fora do catálogo é guardado só quando a linha está limpa: uma linha estranha dele é descartada em
+    // silêncio, para não travar a importação do mês inteiro. Erro só vale para os códigos que o motor usa.
+    const erro = (mensagem: string) => {
+      if (doCatalogo) erros.push({ aba: aba.nome, linha: numero, mensagem });
+    };
     if (jaLidos.has(codigo)) {
       erro(`O código ${codigo} aparece mais de uma vez.`);
       continue;
@@ -201,16 +208,21 @@ function lerAba(aba: AbaSinapi, catalogo: Map<number, ItemDoCatalogo>): LeituraD
         unidade: unidade.slice(0, 20),
       });
     }
-    achados.set(codigo, comPreco);
+    if (doCatalogo) achados.set(codigo, comPreco);
   }
   return { linhas, erros, mesBase, achados, erroGeral: null };
 }
 
 /**
- * Interpreta as abas do relatório. `catalogo` diz quais códigos guardar (os do catálogo da estimativa): o
- * resto do SINAPI, que passa de 4 mil insumos, não entra no banco.
+ * Interpreta as abas do relatório. `catalogo` diz quais códigos o motor usa e valida com rigor. Com
+ * `guardarTodos`, os demais insumos (mais de 4 mil) também entram, para a Pilar poder montar composições
+ * novas sem esperar outra importação; esses só precisam estar com a linha limpa.
  */
-export function interpretarSinapi(abas: AbaSinapi[], catalogo: Map<number, ItemDoCatalogo>): ResultadoSinapi {
+export function interpretarSinapi(
+  abas: AbaSinapi[],
+  catalogo: Map<number, ItemDoCatalogo>,
+  opcoes: { guardarTodos?: boolean } = {}
+): ResultadoSinapi {
   const vazio = (erroGeral: string): ResultadoSinapi => ({
     mesBase: null,
     linhas: [],
@@ -226,7 +238,7 @@ export function interpretarSinapi(abas: AbaSinapi[], catalogo: Map<number, ItemD
   }
   if (catalogo.size === 0) return vazio("O catálogo da estimativa não tem nenhum item com código do SINAPI.");
 
-  const resultados = lidas.map((a) => ({ aba: a, ...lerAba(a, catalogo) }));
+  const resultados = lidas.map((a) => ({ aba: a, ...lerAba(a, catalogo, opcoes.guardarTodos === true) }));
   const falha = resultados.find((r) => r.erroGeral);
   if (falha) return vazio(falha.erroGeral as string);
 
@@ -254,6 +266,106 @@ export function interpretarSinapi(abas: AbaSinapi[], catalogo: Map<number, ItemD
       .map(([codigo, item]) => ({ codigo, rotulo: item.rotulo })),
     erroGeral: null,
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Composições: abas CSD (sem desoneração) e CCD (com desoneração) do mesmo arquivo. Cada linha é um serviço
+// pronto (ex.: "ar-condicionado split 12.000 BTU, fornecimento e instalação"), com o custo por UF já somando
+// material, mão de obra e encargos. Layout conferido no arquivo de out/2026: grupo, código, descrição e unidade
+// nas colunas A a D, e a partir da E um par por UF ("Custo (R$)" e "%AS"), com a sigla da UF no cabeçalho.
+// O código da composição fica numa fórmula HYPERLINK (o valor da célula é 0): quem lê a planilha troca a
+// coluna B pelo código com `codigoDaFormula` antes de chamar `interpretarComposicoes`.
+// ---------------------------------------------------------------------------------------------------------
+const ABAS_DE_COMPOSICAO: Record<string, Regime> = { CSD: "onerado", CCD: "desonerado" };
+const PRIMEIRA_COLUNA_DE_COMPOSICAO = 4;
+
+/** Código da composição que a fórmula `HYPERLINK("#"&CELL(...),104658)` carrega, ou null. */
+export function codigoDaFormula(formula: string | undefined): number | null {
+  const m = /,\s*(\d+)\s*\)\s*$/.exec(formula ?? "");
+  return m ? Number(m[1]) : null;
+}
+
+/** Células da aba de composições com a coluna B (código) trocada pelo número que a fórmula carrega. */
+export function celulasDeComposicao(
+  folha: WorkSheet,
+  utils: Pick<typeof XLSXUtils, "sheet_to_json" | "encode_cell">
+): CelulaBruta[][] {
+  const linhas = utils.sheet_to_json<unknown[]>(folha, { header: 1, raw: true, defval: "" });
+  return linhas.map((linha, r) => {
+    const f = (folha[utils.encode_cell({ r, c: 1 })] as { f?: string } | undefined)?.f;
+    const codigo = codigoDaFormula(f);
+    return codigo === null ? linha : [linha[0], codigo, ...linha.slice(2)];
+  });
+}
+
+/**
+ * Preços das composições do catálogo. Só entram os códigos que o catálogo cita (composição é serviço, não há
+ * por que guardar as 10 mil). Custo em branco ou zerado quer dizer que algum insumo da composição não teve
+ * preço na UF: a UF fica sem preço, e o item cai em "a definir" até a Caixa publicar.
+ */
+export function interpretarComposicoes(
+  abas: AbaSinapi[],
+  catalogo: Map<number, ItemDoCatalogo>
+): { linhas: LinhaSinapiLida[]; erros: ErroSinapi[]; mesBase: string | null; erroGeral: string | null } {
+  const falha = (erroGeral: string) => ({ linhas: [], erros: [], mesBase: null, erroGeral });
+  const lidas = abas.filter((a) => a.nome in ABAS_DE_COMPOSICAO);
+  if (lidas.length === 0) return { linhas: [], erros: [], mesBase: null, erroGeral: null };
+  const linhas: LinhaSinapiLida[] = [];
+  const erros: ErroSinapi[] = [];
+  const meses = new Set<string>();
+  for (const aba of lidas) {
+    const regime = ABAS_DE_COMPOSICAO[aba.nome];
+    const titulo = normalizar(aba.celulas[1]?.[0]);
+    if (!titulo.includes("RELATORIO DE CUSTOS DE COMPOSICOES") || !titulo.includes(TEXTO_DO_REGIME[regime])) {
+      return falha(`A aba ${aba.nome} não é o relatório de custos de composições ${regime === "onerado" ? "sem" : "com"} desoneração.`);
+    }
+    const mesBase = lerMes(aba.celulas);
+    if (!mesBase) return falha(`Não achei o mês de referência (MM/AAAA) na aba ${aba.nome}.`);
+    meses.add(mesBase);
+    let cab = -1;
+    for (let i = 0; i < Math.min(aba.celulas.length, LINHAS_PARA_ACHAR_CABECALHO); i++) {
+      if (normalizar(aba.celulas[i][0]) === "GRUPO" && normalizar(aba.celulas[i][1]) === "CODIGO DA COMPOSICAO") cab = i;
+    }
+    if (cab < 0) return falha(`Não achei o cabeçalho "Código da Composição" na aba ${aba.nome}.`);
+    const colunasUf: { indice: number; uf: Uf }[] = [];
+    const siglas = aba.celulas[3] ?? [];
+    for (let i = PRIMEIRA_COLUNA_DE_COMPOSICAO; i < siglas.length; i++) {
+      const sigla = normalizar(siglas[i]);
+      if (!sigla) continue;
+      if (!(UFS as readonly string[]).includes(sigla)) return falha(`A coluna ${i + 1} da aba ${aba.nome} (${String(siglas[i])}) não é uma UF válida.`);
+      colunasUf.push({ indice: i, uf: sigla as Uf });
+    }
+    if (colunasUf.length === 0) return falha(`A aba ${aba.nome} não tem colunas de UF.`);
+    const jaLidos = new Set<number>();
+    for (let i = cab + 1; i < aba.celulas.length; i++) {
+      const celulas = aba.celulas[i];
+      const codigo = Number(celulas[1]);
+      if (!Number.isInteger(codigo) || codigo <= 0 || !catalogo.has(codigo)) continue;
+      if (jaLidos.has(codigo)) {
+        erros.push({ aba: aba.nome, linha: i + 1, mensagem: `A composição ${codigo} aparece mais de uma vez.` });
+        continue;
+      }
+      jaLidos.add(codigo);
+      const descricao = String(celulas[2] ?? "").trim();
+      const unidade = String(celulas[3] ?? "").trim();
+      if (!descricao || !unidade) {
+        erros.push({ aba: aba.nome, linha: i + 1, mensagem: `A composição ${codigo} está sem descrição ou unidade.` });
+        continue;
+      }
+      for (const { indice, uf } of colunasUf) {
+        const bruto = celulas[indice];
+        if (typeof bruto !== "number") continue;
+        if (!Number.isFinite(bruto) || bruto <= 0) continue;
+        if (bruto >= PRECO_MAXIMO) {
+          erros.push({ aba: aba.nome, linha: i + 1, mensagem: `Custo inválido da composição ${codigo} em ${uf}: "${bruto}".` });
+          continue;
+        }
+        linhas.push({ codigo, uf, regime, mes_base: mesBase, valor: Math.round(bruto * 100) / 100, origem: "CC", descricao: descricao.slice(0, 300), unidade: unidade.slice(0, 20) });
+      }
+    }
+  }
+  if (meses.size > 1) return falha("As abas CSD e CCD são de meses diferentes. Envie o arquivo de um mês só.");
+  return { linhas, erros, mesBase: [...meses][0] ?? null, erroGeral: null };
 }
 
 /** Códigos do SINAPI que o catálogo usa, a partir dos parâmetros do motor. */

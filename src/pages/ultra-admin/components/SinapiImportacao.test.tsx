@@ -65,7 +65,7 @@ function planilha(insumos: CelulaBruta[][], mes = "09/2026"): AbaSinapi[] {
   ];
 }
 
-const SPLIT_12: CelulaBruta[] = ["MATERIAL", 42425, "AR-CONDICIONADO SPLIT 12000 BTU/H", "UN", "CR", 2400.5, 2175.13];
+const SPLIT_12: CelulaBruta[] = ["MATERIAL", 103247, "AR-CONDICIONADO SPLIT 12000 BTU/H", "UN", "CR", 2400.5, 2175.13];
 
 const arquivoQualquer = () => new File(["x"], "SINAPI_Referência_2026_09.xlsx");
 
@@ -100,8 +100,8 @@ describe("SinapiImportacao", () => {
     await waitFor(() => expect(gravarSinapi).toHaveBeenCalledTimes(1));
     const [linhas, fonte] = gravarSinapi.mock.calls[0] as [{ codigo: number; uf: string; valor: number }[], string];
     expect(linhas.map((l) => [l.codigo, l.uf, l.valor])).toEqual([
-      [42425, "AC", 2400.5],
-      [42425, "SP", 2175.13],
+      [103247, "AC", 2400.5],
+      [103247, "SP", 2175.13],
     ]);
     expect(fonte).toBe("SINAPI set/2026 (SINAPI_Referência_2026_09.xlsx)");
   });
@@ -117,7 +117,7 @@ describe("SinapiImportacao", () => {
   });
 
   it("preço inválido aponta aba e linha e trava a importação", async () => {
-    abas = planilha([["MATERIAL", 42425, "AR-CONDICIONADO", "UN", "CR", -5, 2175.13]]);
+    abas = planilha([["MATERIAL", 103247, "AR-CONDICIONADO", "UN", "CR", -5, 2175.13]]);
     const user = userEvent.setup();
     render(<SinapiImportacao />);
     await user.upload(screen.getByLabelText("Relatório do SINAPI"), arquivoQualquer());
@@ -138,19 +138,19 @@ describe("SinapiImportacao", () => {
 
   it("mês já importado avisa que importar de novo corrige os preços", async () => {
     gravadas = [
-      { codigo: 42425, uf: "SP", regime: "onerado", mes_base: "2026-09-01", created_at: "2026-10-10T10:00:00Z" },
+      { codigo: 103247, uf: "SP", regime: "onerado", mes_base: "2026-09-01", created_at: "2026-10-10T10:00:00Z" },
     ];
     const user = userEvent.setup();
     render(<SinapiImportacao />);
-    expect(screen.getByText("1 de 6")).toBeInTheDocument();
+    expect(screen.getByText("1 de 7")).toBeInTheDocument();
     await user.upload(screen.getByLabelText("Relatório do SINAPI"), arquivoQualquer());
     expect(await screen.findByText(/já foi importado/)).toBeInTheDocument();
   });
 
   it("lista os meses já importados", () => {
     gravadas = [
-      { codigo: 42425, uf: "SP", regime: "onerado", mes_base: "2026-09-01", created_at: "2026-10-10T10:00:00Z" },
-      { codigo: 42425, uf: "RJ", regime: "desonerado", mes_base: "2026-09-01", created_at: "2026-10-10T10:00:00Z" },
+      { codigo: 103247, uf: "SP", regime: "onerado", mes_base: "2026-09-01", created_at: "2026-10-10T10:00:00Z" },
+      { codigo: 103247, uf: "RJ", regime: "desonerado", mes_base: "2026-09-01", created_at: "2026-10-10T10:00:00Z" },
     ];
     render(<SinapiImportacao />);
     expect(screen.getByRole("heading", { name: "Meses importados" })).toBeInTheDocument();
