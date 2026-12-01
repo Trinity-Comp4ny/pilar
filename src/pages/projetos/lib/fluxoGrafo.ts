@@ -75,28 +75,52 @@ export function resolverDependencias(nos: readonly NoDependenciasFluxo[]): Recor
     porColuna.set(n.coluna, [...(porColuna.get(n.coluna) ?? []), n.key]);
   }
 
-  return Object.fromEntries(
-    nos.map((n) => {
-      const explicitas = (n.dependeDe ?? []).filter((k) => keys.has(k) && k !== n.key);
-      const idx = colunas.indexOf(n.coluna);
-      if (explicitas.length > 0) return [n.key, explicitas];
-      const anteriores = idx > 0 ? (porColuna.get(colunas[idx - 1]) ?? []) : [];
-      return [n.key, anteriores];
-    })
-  );
+  const deps = new Map<string, string[]>();
+  for (const n of nos) {
+    const explicitas = (n.dependeDe ?? []).filter((k) => keys.has(k) && k !== n.key);
+    if (explicitas.length > 0) {
+      deps.set(n.key, explicitas);
+      continue;
+    }
+    const idx = colunas.indexOf(n.coluna);
+    const anteriores = idx > 0 ? (porColuna.get(colunas[idx - 1]) ?? []) : [];
+    deps.set(n.key, anteriores);
+  }
+  return Object.fromEntries(deps);
 }
 
 type ProblemaNo = "chave_vazia" | "chave_duplicada" | "coluna_invalida";
 type ProblemaAresta = "dependencia_inexistente" | "autodependencia" | "dependencia_duplicada";
 
-export type ProblemaDependenciaFluxo =
-  | { tipo: ProblemaNo; key: string }
-  | { tipo: ProblemaAresta; key: string; dependencia: string }
-  | { tipo: "ciclo"; bloqueadas: string[] };
+interface ProblemaNoFluxo {
+  tipo: ProblemaNo;
+  key: string;
+}
 
-export type ValidacaoDependenciasFluxo =
-  | { valido: true; ordemTopologica: string[] }
-  | { valido: false; problemas: ProblemaDependenciaFluxo[] };
+interface ProblemaArestaFluxo {
+  tipo: ProblemaAresta;
+  key: string;
+  dependencia: string;
+}
+
+interface ProblemaCicloFluxo {
+  tipo: "ciclo";
+  bloqueadas: string[];
+}
+
+export type ProblemaDependenciaFluxo = ProblemaNoFluxo | ProblemaArestaFluxo | ProblemaCicloFluxo;
+
+interface DependenciasValidas {
+  valido: true;
+  ordemTopologica: string[];
+}
+
+interface DependenciasInvalidas {
+  valido: false;
+  problemas: ProblemaDependenciaFluxo[];
+}
+
+export type ValidacaoDependenciasFluxo = DependenciasValidas | DependenciasInvalidas;
 
 /**
  * Validação estrita para o editor de Fluxos e a linha de base de propostas.
@@ -265,11 +289,12 @@ export function projetarFluxo(nos: NoFluxo[], hoje: string): ProjecaoFluxo {
   const porNo: Record<string, ProjecaoNo> = {};
   for (const [key, { determinante: _determinante, ...p }] of Object.entries(resultado)) porNo[key] = p;
 
-  return {
+  const projecao: ProjecaoFluxo = {
     porNo,
     conclusaoEstimada: fimDoFluxo?.fimEstimado,
     caminhoCritico: caminho,
     semData: nos.filter((n) => n.status !== "concluido" && !n.dataPrevisao).length,
-    ...(!validacao.valido ? { problemasDependencia: validacao.problemas } : {}),
   };
+  if (!validacao.valido) projecao.problemasDependencia = validacao.problemas;
+  return projecao;
 }
