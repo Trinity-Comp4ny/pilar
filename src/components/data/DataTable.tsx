@@ -380,7 +380,9 @@ export function DataTable<T>({
             onKeyDown={
               onRowClick
                 ? (e) => {
-                    if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.nativeEvent.isComposing) return;
+                    if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.nativeEvent.isComposing) {
+                      return;
+                    }
                     if (e.key !== "Enter" && e.key !== " ") return;
                     e.preventDefault();
                     onRowClick(row.original);
@@ -501,7 +503,9 @@ export function DataTable<T>({
                 onKeyDown={
                   onRowClick
                     ? (e) => {
-                        if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.nativeEvent.isComposing) return;
+                        if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.nativeEvent.isComposing) {
+                          return;
+                        }
                         if (e.key !== "Enter" && e.key !== " ") return;
                         e.preventDefault();
                         onRowClick(r);
