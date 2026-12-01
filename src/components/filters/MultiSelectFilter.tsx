@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Plus } from "lucide-react";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,8 @@ interface Props {
   placeholder?: string;
   className?: string;
   align?: "start" | "center" | "end";
+  /** Criação de cadastro simples em rascunho; o chamador decide quando gravar. */
+  create?: { label: string; onCreate: (nome: string) => void; maxLength?: number };
 }
 
 export function MultiSelectFilter({
@@ -28,8 +30,17 @@ export function MultiSelectFilter({
   placeholder = "Buscar…",
   className,
   align = "start",
+  create,
 }: Props) {
   const [open, setOpen] = useState(false);
+  const [busca, setBusca] = useState("");
+  const termo = busca.trim().replace(/\s+/g, " ");
+  const normalizar = (s: string) => s.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
+  const podeCriar =
+    !!create &&
+    termo.length > 0 &&
+    termo.length <= (create.maxLength ?? 80) &&
+    !options.some((o) => normalizar(o.label) === normalizar(termo));
 
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const selectedLabels = useMemo(
@@ -50,7 +61,13 @@ export function MultiSelectFilter({
       : `${label} (${selected.length})`;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setBusca("");
+      }}
+    >
       <FilterTrigger
         active={hasSelection}
         label={label}
@@ -63,7 +80,12 @@ export function MultiSelectFilter({
       </FilterTrigger>
       <PopoverContent className="w-[260px] p-0" align={align}>
         <Command>
-          <CommandInput placeholder={placeholder} className="h-9" />
+          <CommandInput
+            placeholder={placeholder}
+            value={busca}
+            onValueChange={setBusca}
+            className="h-9"
+          />
           <CommandList>
             <CommandEmpty>Nenhum resultado</CommandEmpty>
             <CommandGroup>
@@ -89,6 +111,22 @@ export function MultiSelectFilter({
                   </CommandItem>
                 );
               })}
+              {podeCriar && create && (
+                <CommandItem
+                  value={`__novo__:${termo}`}
+                  keywords={[termo]}
+                  onSelect={() => {
+                    create.onCreate(termo);
+                    setBusca("");
+                  }}
+                  className="cursor-pointer"
+                >
+                  <Plus className="mr-2 h-4 w-4 shrink-0" aria-hidden />
+                  <span className="min-w-0 break-words">
+                    {create.label}: {termo}
+                  </span>
+                </CommandItem>
+              )}
             </CommandGroup>
           </CommandList>
         </Command>
