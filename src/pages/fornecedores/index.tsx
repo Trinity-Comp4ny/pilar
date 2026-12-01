@@ -596,8 +596,7 @@ export default function Fornecedores() {
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
         onConfirm={handleDeleteConfirm}
-        title="Excluir fornecedor"
-        itemName={toDelete?.nome}
+        title={toDelete ? `Excluir o fornecedor ${toDelete.nome}?` : "Excluir fornecedor?"}
         description="O fornecedor sai das listagens e o histórico de despesas é preservado."
         confirmText="Excluir"
         cancelText="Cancelar"
