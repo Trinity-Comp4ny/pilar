@@ -69,7 +69,7 @@ export function KPICard({
   return (
     <Card
       className={cn(
-        "@container rounded-2xl border border-black/5 bg-white w-full",
+        "@container rounded-2xl border border-border-subtle bg-surface-card w-full",
         density === "compact" ? "p-3" : "p-4",
         interactive &&
           "cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
