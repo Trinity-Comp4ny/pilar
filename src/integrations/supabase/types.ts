@@ -3465,6 +3465,7 @@ export type Database = {
       }
       google_agenda_conexoes: {
         Row: {
+          compartilhamento: string
           created_at: string
           empresa_id: string
           erro: string | null
@@ -3476,6 +3477,7 @@ export type Database = {
           usuario_id: string
         }
         Insert: {
+          compartilhamento?: string
           created_at?: string
           empresa_id: string
           erro?: string | null
@@ -3487,6 +3489,7 @@ export type Database = {
           usuario_id: string
         }
         Update: {
+          compartilhamento?: string
           created_at?: string
           empresa_id?: string
           erro?: string | null
@@ -11704,6 +11707,17 @@ export type Database = {
         Returns: boolean
       }
       empresas_origem_do_canal: { Args: { p_canal: string }; Returns: string }
+      eventos_agenda_colegas: {
+        Args: { p_fim: string; p_inicio: string; p_usuario_ids: string[] }
+        Returns: {
+          dia_inteiro: boolean
+          fim: string
+          id: string
+          inicio: string
+          titulo: string
+          usuario_id: string
+        }[]
+      }
       excluir_empresa_retencao: {
         Args: { p_empresa_id: string; p_motivo: string }
         Returns: undefined
@@ -11820,6 +11834,7 @@ export type Database = {
       get_google_agenda_status: {
         Args: never
         Returns: {
+          compartilhamento: string
           conectado: boolean
           conectado_em: string
           erro: string
@@ -12020,6 +12035,14 @@ export type Database = {
       }
       limpar_registros_acesso: { Args: never; Returns: number }
       limpar_transcricoes_reuniao: { Args: never; Returns: number }
+      listar_agendas_colegas: {
+        Args: never
+        Returns: {
+          compartilhamento: string
+          nome: string
+          usuario_id: string
+        }[]
+      }
       listar_clientes_paginado: {
         Args: {
           p_com_projeto?: boolean
@@ -12937,6 +12960,10 @@ export type Database = {
       }
       set_google_agenda_calendario_visivel: {
         Args: { p_id: string; p_visivel: boolean }
+        Returns: undefined
+      }
+      set_google_agenda_compartilhamento: {
+        Args: { p_modo: string }
         Returns: undefined
       }
       set_google_agenda_lembrete: {

@@ -13,7 +13,10 @@ export function EventoChip({ evento }: { evento: PrazoEvento }) {
   return (
     <div
       title={`${ESTADO_LABEL[evento.estado]} · ${camada.label}`}
-      className={cn("flex items-center gap-1 text-2xs px-1.5 py-0.5 rounded border-l-2", ESTADO_CHIP[evento.estado])}
+      className={cn(
+        "flex items-center gap-1 text-2xs px-1.5 py-0.5 rounded border-l-2",
+        evento.colega ? evento.colega.classe : ESTADO_CHIP[evento.estado]
+      )}
     >
       <span aria-hidden className="font-semibold">
         {ESTADO_SIMBOLO[evento.estado]}

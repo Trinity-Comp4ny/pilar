@@ -115,6 +115,20 @@ export async function definirAvisoPadrao(minutos: number | null): Promise<void> 
   if (error) throw error;
 }
 
+export type CompartilhamentoAgenda = "ninguem" | "ocupado" | "detalhes";
+
+export const OPCOES_COMPARTILHAMENTO: { valor: CompartilhamentoAgenda; rotulo: string; ajuda: string }[] = [
+  { valor: "ocupado", rotulo: "Só ocupado ou livre", ajuda: "Os colegas veem o horário, sem título." },
+  { valor: "detalhes", rotulo: "Horário e título", ajuda: "Os colegas veem o horário e o título das reuniões." },
+  { valor: "ninguem", rotulo: "Ninguém", ajuda: "Sua agenda não aparece para os colegas." },
+];
+
+/** Quem da empresa vê a minha agenda. */
+export async function definirCompartilhamento(modo: CompartilhamentoAgenda): Promise<void> {
+  const { error } = await supabase.rpc("set_google_agenda_compartilhamento", { p_modo: modo });
+  if (error) throw error;
+}
+
 export const desconectarAgenda = () =>
   invocar<{ ok: true }>("google-calendar", { acao: "desconectar" }, "Não foi possível desconectar.");
 
