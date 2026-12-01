@@ -9,7 +9,7 @@ npm run dev:mock      # http://localhost:8081
 ```
 
 - Login automático como `dev@local.test` (admin, onboarding completo, assinatura ativa).
-- Volume de leads pela URL: `/gestao/leads?leads=0` (vazio), `?leads=12` (padrão), `?leads=500`.
+- Volume de leads e fornecedores pela URL: `?leads=0`, `?fornecedores=5`, `?fornecedores=50`, `?fornecedores=500` (padrão 12, máximo 1000).
 - Tabela sem seed responde `200 []`, então a tela abre vazia em vez de quebrar.
 
 ## O que NÃO cobre
@@ -32,11 +32,6 @@ nada. Ver `docs/design/ANTES_DEPOIS_PR.md`.
 
 ## Piloto de Fornecedores
 
-A rota `/gestao/fornecedores` recebe 12 fornecedores ficticios no seed. O helper
-`gerarFornecedores(n)` serve para cenarios adicionais de captura. Para um
-comparativo valido, injete exatamente as mesmas respostas ficticias na base e na
-branch (por harness de Playwright ou seed local de captura), mesmo quando a base
-nao possuia esses registros. Nao compare vazio no antes com dados no depois.
-O mock atual nao simula paginacao de servidor nem escrita; para 500 registros
-em lista paginada use interceptacao que respeite range/limit/offset ou o ambiente
-local completo. Nao use a captura como teste de RLS ou de gravacao.
+A rota `/gestao/fornecedores` recebe fornecedores fictícios. O mock respeita `offset`, `limit` e o cabeçalho `Range` usado nas listas paginadas, sem simular RLS, filtros ou escrita. Para capturas, configure o volume antes de navegar, com `GET /__mock/__cfg?__fornecedores=500&__leads=12`.
+
+Use o mesmo mock/seed nas worktrees da base e da branch (somente os arquivos `scripts/dev-mock/plugin.mjs` e `seed.mjs`, copiados localmente para a base temporária). Assim, muda a implementação real da interface, não os dados. Não commite essa cópia na base nem use o mock como teste de persistência.
