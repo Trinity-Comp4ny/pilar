@@ -30,8 +30,10 @@ interface ConfirmDialogProps {
   confirmText?: string;
   cancelText?: string;
   variant?: "default" | "destructive";
-  /** Trava os botões e mostra spinner no confirmar durante a ação. */
+  /** Trava os botões e o fechamento pelo diálogo durante a ação. */
   loading?: boolean;
+  /** False mantém o diálogo aberto até o chamador confirmar o sucesso da operação. */
+  closeOnConfirm?: boolean;
 }
 
 export function ConfirmDialog({
@@ -45,9 +47,10 @@ export function ConfirmDialog({
   cancelText = "Cancelar",
   variant = "destructive",
   loading = false,
+  closeOnConfirm = true,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={(next) => !loading && onOpenChange(next)}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -65,8 +68,15 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={loading}>{cancelText}</AlertDialogCancel>
           <AlertDialogAction
-            onClick={onConfirm}
+            onClick={(event) => {
+              // O Radix fecha por padrão ao clicar em Action. Operações que
+              // aguardam o servidor precisam preservar o contexto até o sucesso.
+              if (loading || !closeOnConfirm) event.preventDefault();
+              if (!loading) onConfirm();
+            }}
             disabled={loading}
+            aria-busy={loading || undefined}
+            aria-label={loading ? confirmText : undefined}
             // Cor vem da variant do Button (token), nunca de paleta crua.
             className={cn(variant === "destructive" && buttonVariants({ variant: "destructive" }))}
           >
