@@ -26,6 +26,8 @@ import { isSingleKeyShortcutBlocked } from "@/lib/teclado";
  */
 interface PageHeaderProps {
   title: string;
+  /** Contagem ou status curto, ao lado do titulo quando houver espaco. */
+  meta?: React.ReactNode;
   /**
    * Trilha de ancestrais clicáveis (spec 006). Renderiza `Ancestral › title` na
    * mesma linha; o `title` continua sendo a folha (página atual). Cada item usa
@@ -47,7 +49,8 @@ interface PageHeaderProps {
    * Ações secundárias como dados: botões contornados no desktop e um menu "⋯" no
    * celular, onde vários botões com texto não cabem ao lado do título (o "Portal do
    * cliente" do projeto ficava fora da tela sem como alcançar, feedback do dono 12/11).
-   * `destaque` pinta o botão com a marca no desktop (ex.: "Retomar projeto").
+   * Desktop: ate duas acoes visiveis; excedentes vao para Mais acoes.
+   * `destaque` usa a marca apenas se nao houver primaryAction.
    */
   acoes?: Array<{ label: string; icon: LucideIcon; onClick: () => void; destaque?: boolean }>;
   /** Ação primária. Com `feature`, aplica getButtonProps(feature, "edit"). */
@@ -61,7 +64,16 @@ interface PageHeaderProps {
   };
 }
 
-export function PageHeader({ title, breadcrumbs, children, search, center, acoes, primaryAction }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  meta,
+  breadcrumbs,
+  children,
+  search,
+  center,
+  acoes,
+  primaryAction,
+}: PageHeaderProps) {
   const { isMobile } = useSidebar();
   const { getButtonProps } = usePermissions();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -104,6 +116,9 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
 
   const PrimaryIcon = primaryAction?.icon;
   const gate = primaryAction?.feature ? getButtonProps(primaryAction.feature, "edit") : undefined;
+  const acoesVisiveis = isMobile ? [] : (acoes ?? []).slice(0, 2);
+  const acoesOverflow = isMobile ? (acoes ?? []) : (acoes ?? []).slice(2);
+  const indiceDestaque = primaryAction ? -1 : acoesVisiveis.findIndex((acao) => acao.destaque);
 
   // Busca expandida em mobile: cobre a linha toda (título e ações somem), com
   // botão de voltar à esquerda. Fecha a busca ao voltar e limpa o valor.
@@ -196,6 +211,10 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         </div>
       )}
 
+      {meta !== undefined && meta !== null && (
+        <div className="hidden shrink-0 text-xs text-muted-foreground tabular-nums lg:block">{meta}</div>
+      )}
+
       {/* Busca controlada pela página. Em mobile vira só um botão-ícone que abre
           o overlay full-width acima (achado da auditoria: um input de ~144px
           sempre visível não dava espaço real pra digitar). Em desktop segue
@@ -243,36 +262,34 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         {/* Central de ajuda (SPEC 154): "?" com o artigo da tela, quando existe. */}
         <AjudaDaTela />
         {children}
-        {acoes && acoes.length > 0 && isMobile && (
+        {acoesVisiveis.map(({ label, icon: Icon, onClick }, indice) => (
+          <Button
+            key={label}
+            variant={indice === indiceDestaque ? "brand" : "outline"}
+            onClick={onClick}
+            className="h-9 rounded-full text-sm"
+          >
+            <Icon className="mr-1.5 h-3.5 w-3.5" />
+            {label}
+          </Button>
+        ))}
+        {acoesOverflow.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" className="h-9 w-9 shrink-0 rounded-full" aria-label="Mais ações">
-                <MoreHorizontal className="h-4 w-4" />
+                <MoreHorizontal className="h-4 w-4" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-52">
-              {acoes.map(({ label, icon: Icon, onClick }) => (
+              {acoesOverflow.map(({ label, icon: Icon, onClick }) => (
                 <DropdownMenuItem key={label} onClick={onClick} className="gap-2.5 py-2.5 text-[15px]">
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" aria-hidden />
                   {label}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        {acoes &&
-          !isMobile &&
-          acoes.map(({ label, icon: Icon, onClick, destaque }) => (
-            <Button
-              key={label}
-              variant={destaque ? "brand" : "outline"}
-              onClick={onClick}
-              className="h-9 rounded-full text-sm"
-            >
-              <Icon className="mr-1.5 h-3.5 w-3.5" />
-              {label}
-            </Button>
-          ))}
         {/* Celular (SPEC 134): a ação principal vira o botão flutuante (MobileFab). */}
         {primaryAction && isMobile && (
           <MobileFab
