@@ -28,7 +28,7 @@ interface FormDialogProps {
   title: React.ReactNode;
   description?: React.ReactNode;
   size?: keyof typeof SIZE;
-  /** Disparado no submit do form (o preventDefault já é aplicado). */
+  /** Disparado no submit válido; o formulário respeita isPending e submitDisabled. */
   onSubmit: () => void;
   submitLabel?: string;
   cancelLabel?: string;
@@ -68,6 +68,7 @@ export function FormDialog({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (isPending || submitDisabled) return;
             onSubmit();
           }}
           // min-w-0: o DialogContent é grid; sem isso um filho largo (tabela, grafo) estoura o modal.
