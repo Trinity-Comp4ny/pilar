@@ -6,12 +6,11 @@ import { Button } from "@/components/ui/button";
 import { RowActions } from "@/components/data/RowActions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormDialog } from "@/components/FormDialog";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
-import { PageLayout } from "@/components/PageLayout";
-import { PageHeader } from "@/components/PageHeader";
+import { PilarPage } from "@/components/PilarPage";
 import { MultiSelectFilter } from "@/components/filters/MultiSelectFilter";
-import { FilterBar } from "@/components/filters/FilterBar";
+import { FilterBar, FilterClear } from "@/components/filters/FilterBar";
 import { Badge } from "@/components/ui/badge";
 import type { LinhaFornecedor } from "./exportarFornecedores";
 import { ExportarFornecedoresDialog } from "./ExportarFornecedoresDialog";
@@ -27,7 +26,6 @@ import { isValidCNPJ } from "@/lib/brasilApi";
 import { ReconciliarDialog } from "./ReconciliarDialog";
 import { softDelete, restaurar } from "@/lib/softDelete";
 
-import { BusyMark } from "@/components/motion/BusyMark";
 import { CONTAINER_TELA_DADOS } from "@/lib/shellLayout";
 
 interface Fornecedor extends LinhaFornecedor {
@@ -67,6 +65,7 @@ export default function Fornecedores() {
   const [exportarOpen, setExportarOpen] = useState(false);
   const [fornecedores, setFornecedores] = useState<Fornecedor[]>([]);
   const [loadError, setLoadError] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -79,6 +78,8 @@ export default function Fornecedores() {
   const [toDelete, setToDelete] = useState<{ id: string; nome: string } | null>(null);
 
   const fetchFornecedores = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(false);
     const pagina = 500;
     const fornecedoresCarregados: Fornecedor[] = [];
     let offset = 0;
@@ -91,6 +92,7 @@ export default function Fornecedores() {
         .range(offset, offset + pagina - 1);
       if (error) {
         setLoadError(true);
+        setIsLoading(false);
         toast.error("Não foi possível carregar os fornecedores", {
           description: getSafeErrorMessage(error, "Atualize a página em instantes."),
         });
@@ -112,6 +114,7 @@ export default function Fornecedores() {
     }
     setLoadError(false);
     setFornecedores(fornecedoresCarregados);
+    setIsLoading(false);
   }, []);
 
   useEffect(() => {
@@ -193,7 +196,7 @@ export default function Fornecedores() {
   };
 
   const handleSave = async () => {
-    if (!validateForm()) return;
+    if (isSaving || !validateForm()) return;
 
     setIsSaving(true);
     try {
@@ -432,7 +435,24 @@ export default function Fornecedores() {
   );
 
   return (
-    <PageLayout
+    <PilarPage
+      title="Fornecedores"
+      search={{ value: searchTerm, onChange: setSearchTerm, placeholder: "Buscar fornecedores" }}
+      primaryAction={{
+        label: "Novo fornecedor",
+        onClick: handleOpenNew,
+        icon: Plus,
+        feature: "obras",
+        dataTour: "onb-novo-fornecedor",
+      }}
+      acoes={canEdit ? [{ label: "Reconciliar", icon: Link2, onClick: () => setReconciliarOpen(true) }] : undefined}
+      actions={
+        searchTerm.trim() !== "" && (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {filtered.length} de {fornecedores.length}
+          </span>
+        )
+      }
       className="md:overflow-y-hidden"
       containerClassName={CONTAINER_TELA_DADOS}
       toolbar={
@@ -443,207 +463,150 @@ export default function Fornecedores() {
             selected={categoriasFiltro}
             onChange={setCategoriasFiltro}
           />
+          <FilterClear count={categoriasFiltro.length ? 1 : 0} onClick={() => setCategoriasFiltro([])} />
           <Button
             variant="outline"
             size="sm"
-            disabled={!filtered.length || loadError}
+            disabled={isLoading || !filtered.length || loadError}
             onClick={() => setExportarOpen(true)}
           >
             <Download className="h-4 w-4" /> Exportar lista
           </Button>
         </FilterBar>
       }
-      header={
-        <PageHeader
-          title="Fornecedores"
-          search={{ value: searchTerm, onChange: setSearchTerm, placeholder: "Buscar fornecedores" }}
-          primaryAction={{
-            label: "Novo fornecedor",
-            onClick: handleOpenNew,
-            icon: Plus,
-            feature: "obras",
-            dataTour: "onb-novo-fornecedor",
-          }}
-          children={
-            <>
-              {/* Sem linha de barra só para a contagem (a lista não tem filtro além da busca):
-                  ela aparece aqui quando a busca recorta (auditoria de espaço, 2026-11). */}
-              {searchTerm.trim() !== "" && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {filtered.length} de {fornecedores.length}
-                </span>
-              )}
-              {canEdit && (
-                <Button variant="outline" size="sm" onClick={() => setReconciliarOpen(true)}>
-                  <Link2 className="mr-1.5 h-4 w-4" />
-                  Reconciliar
-                </Button>
-              )}
-              <Dialog
-                open={isDialogOpen}
-                onOpenChange={(open) => {
-                  setIsDialogOpen(open);
-                  if (!open) resetForm();
-                }}
-              >
-                <DialogContent className="sm:max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>{isEditMode ? "Editar fornecedor" : "Novo fornecedor"}</DialogTitle>
-                    <DialogDescription>
-                      {isEditMode ? "Atualize os dados do fornecedor" : "Cadastre um novo fornecedor"}
-                    </DialogDescription>
-                  </DialogHeader>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSave();
-                    }}
-                    className="space-y-3 pt-2"
-                  >
-                    <div className="space-y-1.5">
-                      <Label htmlFor="nome" className="text-xs">
-                        Nome / Razão Social *
-                      </Label>
-                      <Input
-                        id="nome"
-                        value={form.nome}
-                        onChange={(e) => setForm({ ...form, nome: e.target.value })}
-                        placeholder="Razão social ou nome fantasia"
-                        required
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="cnpj" className="text-xs">
-                        CNPJ
-                      </Label>
-                      <Input
-                        id="cnpj"
-                        value={form.cnpj}
-                        onChange={(e) => handleCnpjChange(e.target.value)}
-                        placeholder="00.000.000/0000-00"
-                        aria-invalid={!!cnpjError}
-                        aria-describedby={cnpjError ? "fornecedor-cnpj-error" : undefined}
-                        className={cnpjError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
-                      />
-                      {cnpjError && (
-                        <p id="fornecedor-cnpj-error" role="alert" className="text-xs text-danger-mid">
-                          {cnpjError}
-                        </p>
-                      )}
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="contato" className="text-xs">
-                          Contato
-                        </Label>
-                        <Input
-                          id="contato"
-                          value={form.contato}
-                          onChange={(e) => setForm({ ...form, contato: e.target.value })}
-                          placeholder="Nome do contato"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="telefone" className="text-xs">
-                          Telefone
-                        </Label>
-                        <Input
-                          id="telefone"
-                          value={form.telefone}
-                          onChange={(e) => handleTelefoneChange(e.target.value)}
-                          placeholder="(00) 00000-0000"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="email" className="text-xs">
-                        Email
-                      </Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        value={form.email}
-                        onChange={(e) => {
-                          setForm({ ...form, email: e.target.value });
-                          if (emailError) setEmailError("");
-                        }}
-                        placeholder="email@exemplo.com"
-                        aria-invalid={!!emailError}
-                        aria-describedby={emailError ? "fornecedor-email-error" : undefined}
-                        className={emailError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
-                      />
-                      {emailError && (
-                        <p id="fornecedor-email-error" role="alert" className="text-xs text-danger-mid">
-                          {emailError}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <MultiSelectFilter
-                        label="Categorias"
-                        options={opcoesCategoria}
-                        selected={form.categorias}
-                        onChange={(categorias) => setForm((prev) => ({ ...prev, categorias }))}
-                      />
-                      {!!form.categorias.length && (
-                        <div className="flex flex-wrap gap-1">
-                          {form.categorias.map((categoria) => (
-                            <Badge key={categoria} variant="secondary">
-                              {categoria}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-                      <Label htmlFor="fornecedor-nova-categoria">Nova categoria</Label>
-                      <div className="flex gap-2">
-                        <Input
-                          id="fornecedor-nova-categoria"
-                          maxLength={80}
-                          value={novaCategoria}
-                          onChange={(e) => setNovaCategoria(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              adicionarCategoria();
-                            }
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          disabled={!novaCategoria.trim()}
-                          onClick={adicionarCategoria}
-                        >
-                          Adicionar
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 pt-2">
-                      <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)} disabled={isSaving}>
-                        Cancelar
-                      </Button>
-                      <div className="flex-1" />
-                      <Button type="submit" variant="brand" disabled={isSaving}>
-                        {isSaving ? (
-                          <>
-                            <BusyMark className="mr-2 h-4 w-4" />
-                            Salvando...
-                          </>
-                        ) : isEditMode ? (
-                          "Atualizar"
-                        ) : (
-                          "Salvar"
-                        )}
-                      </Button>
-                    </div>
-                  </form>
-                </DialogContent>
-              </Dialog>
-            </>
-          }
-        />
-      }
     >
+      <FormDialog
+        open={isDialogOpen}
+        onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) resetForm();
+        }}
+        title={isEditMode ? "Editar fornecedor" : "Novo fornecedor"}
+        description={isEditMode ? "Atualize os dados do fornecedor" : "Cadastre um novo fornecedor"}
+        onSubmit={() => void handleSave()}
+        isPending={isSaving}
+        submitLabel={isEditMode ? "Atualizar" : "Salvar"}
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="nome" className="text-xs">
+            Nome / Razão Social *
+          </Label>
+          <Input
+            id="nome"
+            value={form.nome}
+            onChange={(e) => setForm({ ...form, nome: e.target.value })}
+            placeholder="Razão social ou nome fantasia"
+            required
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="cnpj" className="text-xs">
+            CNPJ
+          </Label>
+          <Input
+            id="cnpj"
+            value={form.cnpj}
+            onChange={(e) => handleCnpjChange(e.target.value)}
+            placeholder="00.000.000/0000-00"
+            aria-invalid={!!cnpjError}
+            aria-describedby={cnpjError ? "fornecedor-cnpj-error" : undefined}
+            className={cnpjError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
+          />
+          {cnpjError && (
+            <p id="fornecedor-cnpj-error" role="alert" className="text-xs text-danger-mid">
+              {cnpjError}
+            </p>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="contato" className="text-xs">
+              Contato
+            </Label>
+            <Input
+              id="contato"
+              value={form.contato}
+              onChange={(e) => setForm({ ...form, contato: e.target.value })}
+              placeholder="Nome do contato"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="telefone" className="text-xs">
+              Telefone
+            </Label>
+            <Input
+              id="telefone"
+              value={form.telefone}
+              onChange={(e) => handleTelefoneChange(e.target.value)}
+              placeholder="(00) 00000-0000"
+            />
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-xs">
+            Email
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            value={form.email}
+            onChange={(e) => {
+              setForm({ ...form, email: e.target.value });
+              if (emailError) setEmailError("");
+            }}
+            placeholder="email@exemplo.com"
+            aria-invalid={!!emailError}
+            aria-describedby={emailError ? "fornecedor-email-error" : undefined}
+            className={emailError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
+          />
+          {emailError && (
+            <p id="fornecedor-email-error" role="alert" className="text-xs text-danger-mid">
+              {emailError}
+            </p>
+          )}
+        </div>
+        <div className="space-y-2">
+          <MultiSelectFilter
+            label="Categorias"
+            options={opcoesCategoria}
+            selected={form.categorias}
+            onChange={(categorias) => setForm((prev) => ({ ...prev, categorias }))}
+          />
+          {!!form.categorias.length && (
+            <div className="flex flex-wrap gap-1">
+              {form.categorias.map((categoria) => (
+                <Badge key={categoria} variant="secondary">
+                  {categoria}
+                </Badge>
+              ))}
+            </div>
+          )}
+          <Label htmlFor="fornecedor-nova-categoria">Nova categoria</Label>
+          <div className="flex gap-2">
+            <Input
+              id="fornecedor-nova-categoria"
+              maxLength={80}
+              value={novaCategoria}
+              onChange={(e) => setNovaCategoria(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  adicionarCategoria();
+                }
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!novaCategoria.trim()}
+              onClick={adicionarCategoria}
+            >
+              Adicionar
+            </Button>
+          </div>
+        </div>
+      </FormDialog>
+
       <Card className="rounded-2xl border border-black/5 bg-white w-full flex flex-col flex-1 min-h-0 overflow-hidden max-md:border-0 max-md:bg-transparent max-md:shadow-none">
         <CardContent className="flex-1 min-h-0 flex flex-col p-0 pb-2">
           {/* O main está com overflow-y-hidden (página de altura fixa), então o
@@ -651,10 +614,11 @@ export default function Fornecedores() {
           <div className="overflow-x-auto overflow-y-auto w-full flex-1 min-h-0">
             <DataTable
               columns={columns}
-              data={{ rows: filtered }}
+              data={{ rows: filtered, isPending: isLoading, error: loadError ? new Error("Falha ao carregar") : null }}
               rowKey={(f) => f.id}
               onRowClick={(f) => navigate(`/gestao/fornecedores/${f.id}`)}
               emptyState={emptyState}
+              errorState={loadError ? emptyState : undefined}
             />
           </div>
         </CardContent>
@@ -680,6 +644,6 @@ export default function Fornecedores() {
         />
       )}
       <ReconciliarDialog open={reconciliarOpen} onOpenChange={setReconciliarOpen} />
-    </PageLayout>
+    </PilarPage>
   );
 }
