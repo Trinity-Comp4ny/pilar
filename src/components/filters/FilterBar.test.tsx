@@ -22,6 +22,19 @@ describe("FilterSelect", () => {
     const gatilho = screen.getByRole("button", { name: "Status: Pago" });
     expect(gatilho).toHaveTextContent("Status: Pago");
     expect(gatilho).toHaveClass("bg-brand", "text-ink");
+    const limpar = screen.getByRole("button", { name: "Limpar filtro Status" });
+    expect(gatilho).not.toContainElement(limpar);
+    fireEvent.click(limpar);
+    expect(onChange).toHaveBeenCalledWith("todos");
+    expect(gatilho).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("FilterSelect com opção indisponível", () => {
+  it("não esconde um filtro ativo que saiu do catálogo", () => {
+    const onChange = vi.fn();
+    render(<FilterSelect label="Status" value="antigo" emptyValue="todos" onChange={onChange} options={OPCOES} />);
+    expect(screen.getByRole("button", { name: "Status: Indisponível" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Limpar filtro Status" }));
     expect(onChange).toHaveBeenCalledWith("todos");
   });
