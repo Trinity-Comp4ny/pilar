@@ -100,6 +100,26 @@ describe("Fornecedores: criar", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("cria categoria no próprio formulário sem gravar antes de salvar", async () => {
+    const user = userEvent.setup();
+    abrir();
+    await screen.findByText("Concreto Forte");
+    await user.click(novo());
+    const f = form();
+    await user.type(within(f).getByLabelText(/Nome/), "Fornecedor de teste");
+    await user.click(within(f).getByRole("button", { name: "Categorias" }));
+    await user.type(await screen.findByRole("combobox"), "  Pintura  ");
+    await user.click(await screen.findByText("Criar categoria: Pintura"));
+
+    expect(inserts()).toHaveLength(0);
+    expect(within(f).getByLabelText(/Nome/)).toHaveValue("Fornecedor de teste");
+    await user.keyboard("{Escape}");
+    await user.click(within(f).getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => expect(inserts()).toHaveLength(1));
+    expect(inserts()[0].payload).toMatchObject({ nome: "Fornecedor de teste", categorias: ["Pintura"] });
+  });
+
   it("sem nome não grava", async () => {
     const user = userEvent.setup();
     abrir();
