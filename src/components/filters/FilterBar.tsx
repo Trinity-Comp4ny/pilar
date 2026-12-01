@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { filterTriggerClass } from "./filterStyles";
+import { FilterTrigger } from "./FilterTrigger";
 
 /**
  * Peças da toolbar de filtros (SPEC 124 / ADR 0059). Toda tela com filtro monta
@@ -100,11 +101,11 @@ export function FilterSelect({
 }: FilterSelectProps) {
   const [open, setOpen] = useState(false);
   const atual = options.find((o) => o.value === value);
-  const ativo = !showValue && emptyValue !== undefined && value !== emptyValue && !!atual;
+  const ativo = !showValue && emptyValue !== undefined && value !== emptyValue;
   const comBusca = searchable ?? options.length > LIMITE_SEM_BUSCA;
   // Com valor à mostra, o nome acessível leva o rótulo e o valor: contém o texto visível
   // (WCAG 2.5.3) e não perde o "Status" que diz o que o botão filtra.
-  const textoVisivel = showValue ? (atual?.label ?? label) : ativo ? `${label}: ${atual.label}` : label;
+  const textoVisivel = showValue ? (atual?.label ?? label) : ativo ? `${label}: ${atual?.label ?? "Indisponível"}` : label;
   const nomeAcessivel = showValue && atual ? `${label}: ${atual.label}` : textoVisivel;
 
   const escolher = (v: string) => {
@@ -112,35 +113,19 @@ export function FilterSelect({
     setOpen(false);
   };
 
-  const limpar = (e: React.SyntheticEvent) => {
-    e.stopPropagation();
-    if (emptyValue !== undefined) onChange(emptyValue);
-  };
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" aria-label={nomeAcessivel} className={filterTriggerClass(ativo, className)}>
-          {Icon && <Icon size={14} aria-hidden className={cn("shrink-0", !ativo && "text-black/50")} />}
-          <span className="truncate">{textoVisivel}</span>
-          {ativo ? (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label={`Limpar filtro ${label}`}
-              onClick={limpar}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") limpar(e);
-              }}
-              className="ml-0.5 cursor-pointer rounded-full p-0.5 hover:bg-brand/20"
-            >
-              <X className="h-3 w-3" />
-            </span>
-          ) : (
-            <ChevronDown className="h-3 w-3 opacity-60" aria-hidden />
-          )}
-        </Button>
-      </PopoverTrigger>
+      <FilterTrigger
+        active={ativo}
+        label={label}
+        accessibleName={nomeAcessivel}
+        onClear={emptyValue === undefined ? undefined : () => escolher(emptyValue)}
+        className={className}
+      >
+        {Icon && <Icon size={14} aria-hidden className={cn("shrink-0", !ativo && "text-muted-foreground")} />}
+        <span className="truncate">{textoVisivel}</span>
+        {!ativo && <ChevronDown className="h-3 w-3 opacity-60" aria-hidden />}
+      </FilterTrigger>
       <PopoverContent align={align} className="w-auto min-w-[200px] p-0">
         {comBusca ? (
           <Command>
@@ -149,7 +134,13 @@ export function FilterSelect({
               <CommandEmpty>Nenhum resultado.</CommandEmpty>
               <CommandGroup>
                 {options.map((o) => (
-                  <CommandItem key={o.value} value={o.label} onSelect={() => escolher(o.value)} className="gap-2">
+                  <CommandItem
+                    key={o.value}
+                    value={o.value}
+                    keywords={[o.label]}
+                    onSelect={() => escolher(o.value)}
+                    className="gap-2"
+                  >
                     <span className="flex-1 truncate">{o.label}</span>
                     {o.value === value && <Check className="h-4 w-4" aria-hidden />}
                   </CommandItem>
