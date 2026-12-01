@@ -56,6 +56,13 @@ updates:
       - dependency-name: pdfjs-dist
         update-types:
           - version-update:semver-major
+      # Sentry 11 (PR #1106 fechada em 2026-12-01): +6 kB gzip na entrada (estoura o budget de
+      # 133 kB), remove `sendDefaultPii` com padrão de coleta mais aberto (exige `dataCollection`
+      # restritivo pela LGPD/ROPA item 14) e troca transaction por span streaming (o
+      # `beforeSendTransaction` de monitoring.ts deixa de rodar). Migração é tarefa própria.
+      - dependency-name: "@sentry/react"
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: chore(deps)
       prefix-development: chore(deps-dev)
