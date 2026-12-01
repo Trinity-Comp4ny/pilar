@@ -29,13 +29,7 @@ interface EntregaFormDialogProps {
   onCreated: () => void;
 }
 
-export function EntregaFormDialog({
-  open,
-  onOpenChange,
-  projetoId,
-  obraId,
-  onCreated,
-}: EntregaFormDialogProps) {
+export function EntregaFormDialog({ open, onOpenChange, projetoId, obraId, onCreated }: EntregaFormDialogProps) {
   const { profile } = useAuth();
   const disciplinas = useProjetoDisciplinas(projetoId);
   const [titulo, setTitulo] = useState("");
