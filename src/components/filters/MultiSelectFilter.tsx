@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Check, ChevronDown } from "lucide-react";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { filterTriggerClass } from "./filterStyles";
+import { FilterTrigger } from "./FilterTrigger";
 
 export interface MultiSelectOption {
   value: string;
@@ -34,18 +33,13 @@ export function MultiSelectFilter({
 
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const selectedLabels = useMemo(
-    () => options.filter((o) => selectedSet.has(o.value)).map((o) => o.label),
-    [options, selectedSet]
+    () => selected.map((value) => options.find((o) => o.value === value)?.label ?? "Indisponível"),
+    [options, selected]
   );
 
   const toggle = (value: string) => {
     if (selectedSet.has(value)) onChange(selected.filter((v) => v !== value));
     else onChange([...selected, value]);
-  };
-
-  const clear = (e: React.SyntheticEvent) => {
-    e.stopPropagation();
-    onChange([]);
   };
 
   const hasSelection = selected.length > 0;
@@ -57,27 +51,16 @@ export function MultiSelectFilter({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button type="button" variant="outline" className={filterTriggerClass(hasSelection, className)}>
-          <span className="truncate">{triggerLabel}</span>
-          {hasSelection ? (
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={clear}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") clear(e);
-              }}
-              className="ml-0.5 rounded-full hover:bg-brand/20 p-0.5 cursor-pointer"
-              aria-label="Limpar"
-            >
-              <X className="h-3 w-3" />
-            </span>
-          ) : (
-            <ChevronDown className="h-3 w-3 opacity-60" />
-          )}
-        </Button>
-      </PopoverTrigger>
+      <FilterTrigger
+        active={hasSelection}
+        label={label}
+        accessibleName={triggerLabel}
+        onClear={() => onChange([])}
+        className={className}
+      >
+        <span className="truncate">{triggerLabel}</span>
+        {!hasSelection && <ChevronDown className="h-3 w-3 opacity-60" aria-hidden />}
+      </FilterTrigger>
       <PopoverContent className="w-[260px] p-0" align={align}>
         <Command>
           <CommandInput placeholder={placeholder} className="h-9" />
@@ -87,7 +70,13 @@ export function MultiSelectFilter({
               {options.map((o) => {
                 const checked = selectedSet.has(o.value);
                 return (
-                  <CommandItem key={o.value} onSelect={() => toggle(o.value)} className="cursor-pointer">
+                  <CommandItem
+                    key={o.value}
+                    value={o.value}
+                    keywords={[o.label]}
+                    onSelect={() => toggle(o.value)}
+                    className="cursor-pointer"
+                  >
                     <div
                       className={cn(
                         "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border",
