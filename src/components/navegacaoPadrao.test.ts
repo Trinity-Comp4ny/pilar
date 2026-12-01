@@ -111,3 +111,14 @@ describe("varredura: abas em pílula cinza (SPEC 124)", () => {
     expect(migrados).toEqual([]);
   });
 });
+
+
+describe("Nova Pilar: piloto de Fornecedores (card 01)", () => {
+  it("usa as primitivas compartilhadas de pagina, filtro, formulario, tabela e confirmacao", () => {
+    const src = ler(join(ROOT, "src/pages/fornecedores/index.tsx"));
+    for (const componente of ["PilarPage", "FilterBar", "FormDialog", "DataTable", "ConfirmDialog"]) {
+      expect(src).toContain(`<${componente}`);
+    }
+    expect(src).not.toMatch(/<(?:PageLayout|PageHeader|DialogContent)[\s>]/);
+  });
+});
