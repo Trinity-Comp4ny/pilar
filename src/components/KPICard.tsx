@@ -64,7 +64,7 @@ export function KPICard({
     </span>
   ) : null;
 
-  const interactive = !!onClick;
+  const interactive = !!onClick && !loading && !valueSlot;
 
   return (
     <Card
@@ -75,15 +75,17 @@ export function KPICard({
           "cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
-      onClick={onClick}
+      onClick={interactive ? onClick : undefined}
+      aria-busy={loading || undefined}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
       onKeyDown={
         interactive
           ? (e) => {
+              if (e.target !== e.currentTarget || e.defaultPrevented || e.repeat || e.isComposing) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onClick();
+                onClick?.();
               }
             }
           : undefined
