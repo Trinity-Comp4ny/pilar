@@ -76,6 +76,8 @@ describe("MultiSelectFilter", () => {
     await user.keyboard("a");
     expect(onChange).not.toHaveBeenCalled();
     await user.keyboard("{Enter}");
+    expect(gatilho).toHaveFocus();
+    limpar.focus();
     await user.keyboard(" ");
     await user.click(limpar);
     expect(onChange).toHaveBeenCalledTimes(3);
