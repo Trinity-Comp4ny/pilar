@@ -5,6 +5,7 @@ import {
   erroDoAjuste,
   itensDaTabela,
   montarAjuste,
+  referenciaDoItem,
   unidadeDoPreco,
   valorDaEmpresa,
   valorDaReferencia,
@@ -88,5 +89,80 @@ describe("itensDaTabela", () => {
     const antigo = structuredClone(parametros);
     delete antigo.adicionais.fv;
     expect(itensDaTabela(antigo).map((i) => i.id)).not.toContain("fv");
+  });
+});
+
+describe("tipos de cobrança que o seed não usa", () => {
+  const base = { rotulo: "Item", fase: "adic", servicos: [] as string[] };
+  const tipos = {
+    percentual_base: { ...base, tipo: "percentual_base", valor: 5 },
+    por_m2: { ...base, tipo: "por_m2", valor: 100, unidade: "m²" },
+    por_m2_area_livre: { ...base, tipo: "por_m2_area_livre", valor: 110 },
+    por_m2_arrimo: { ...base, tipo: "por_m2_arrimo", valor: 900 },
+    valor_fixo: { ...base, tipo: "valor_fixo", valor: 5000 },
+    por_padrao: { ...base, tipo: "por_padrao", valores: { baixo: 1, normal: 2, alto: 3 } },
+    percentual_base_por_nivel: { ...base, tipo: "percentual_base_por_nivel", valores: { basica: 6, completa: 11 } },
+    por_m2_obra_por_nivel: { ...base, tipo: "por_m2_obra_por_nivel", valores: { basica: 10, completa: 20 } },
+    por_composicao: {
+      ...base,
+      tipo: "por_composicao",
+      base: "projecao_m2",
+      insumos: [{ codigo: 1, rotulo: "Insumo", unidade: "un", qtd: 1 }],
+      acrescimo_pct: 50,
+      referencia_por_base: 300,
+    },
+  } as const;
+  const adicional = (nome: keyof typeof tipos) => tipos[nome] as never as Parameters<typeof camposDoItem>[0];
+
+  it("cada tipo pede os campos e a unidade dele", () => {
+    const caminhos = (n: keyof typeof tipos) => camposDoItem(adicional(n)).map((c) => c.caminho);
+    expect(caminhos("percentual_base")).toEqual(["valor"]);
+    expect(caminhos("por_m2")).toEqual(["valor"]);
+    expect(caminhos("por_m2_area_livre")).toEqual(["valor"]);
+    expect(caminhos("por_m2_arrimo")).toEqual(["valor"]);
+    expect(caminhos("valor_fixo")).toEqual(["valor"]);
+    expect(caminhos("por_padrao")).toEqual(["valores.baixo", "valores.normal", "valores.alto", "valores.luxo"]);
+    expect(caminhos("percentual_base_por_nivel")).toEqual(["valores.basica", "valores.completa"]);
+    expect(caminhos("por_m2_obra_por_nivel")).toEqual(["valores.basica", "valores.completa"]);
+    expect(caminhos("por_composicao")).toEqual(["acrescimo_pct", "referencia_por_base"]);
+    expect(unidadeDoPreco(adicional("percentual_base"))).toBe("% da base");
+    expect(unidadeDoPreco(adicional("percentual_base_por_nivel"))).toBe("% da base");
+    expect(unidadeDoPreco(adicional("por_m2_obra_por_nivel"))).toBe("m² construído");
+    expect(unidadeDoPreco(adicional("por_m2"))).toBe("m²");
+    expect(unidadeDoPreco(adicional("por_m2_area_livre"))).toBe("m² de área livre");
+    expect(unidadeDoPreco(adicional("por_m2_arrimo"))).toBe("m² de parede");
+    expect(unidadeDoPreco(adicional("por_padrao"))).toBe("unidade");
+    expect(unidadeDoPreco(adicional("valor_fixo"))).toBe("unidade");
+    expect(unidadeDoPreco(adicional("por_composicao"))).toBe("m² de projeção");
+  });
+
+  it("unidade da composição depende da base", () => {
+    const com = (b: string) => ({ ...tipos.por_composicao, base: b }) as never as Parameters<typeof camposDoItem>[0];
+    expect(unidadeDoPreco(com("quantidade"))).toBe("m²");
+    expect(unidadeDoPreco(com("ambientes_m2"))).toBe("m²");
+    expect(unidadeDoPreco(com("unico"))).toBe("conjunto");
+  });
+
+  it("grupo de valores sai completo, partindo da referência", () => {
+    const a = adicional("por_padrao");
+    const ajuste = montarAjuste(a, { "valores.alto": 9 }, REGISTRO);
+    expect(ajuste.valores).toEqual({ baixo: 1, normal: 2, alto: 9 });
+    const campo = camposDoItem(a)[2];
+    expect(valorDaEmpresa(ajuste, campo)).toBe(9);
+    expect(valorDaReferencia(a, campo)).toBe(3);
+  });
+
+  it("ajuste com percentual acima do limite é recusado e o válido passa", () => {
+    expect(erroDoAjuste(adicional("por_composicao"), { acrescimo_pct: 400 })).toMatch(/Confira os valores/);
+    expect(erroDoAjuste(adicional("por_composicao"), { acrescimo_pct: 40 })).toBeNull();
+  });
+
+  it("a referência diz de onde vem o valor", () => {
+    expect(referenciaDoItem(adicional("por_m2"))).toEqual({ tipo: "referencia_pilar", texto: "R$ 100 por m²" });
+    expect(referenciaDoItem({ ...base, tipo: "a_definir" } as never)).toEqual({
+      tipo: "a_definir",
+      texto: "sem referência",
+    });
+    expect(referenciaDoItem({ ...base, tipo: "a_definir", sinapi: { codigo: 98504 } } as never).tipo).toBe("sinapi");
   });
 });
