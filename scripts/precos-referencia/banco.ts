@@ -64,7 +64,11 @@ export function abrirBanco(url: string) {
       return linha?.fonte ?? null;
     },
 
-    async gravarSinapi(linhas: LinhaSinapiParaGravar[], fonte: string): Promise<void> {
+    async gravarSinapi(
+      linhas: LinhaSinapiParaGravar[],
+      fonte: string,
+      codigosDoCatalogo: number[] = []
+    ): Promise<void> {
       if (linhas.length === 0) return;
       await sql.begin(async (tx) => {
         const valores = linhas.map((l) => ({ ...l, fonte }));
@@ -76,6 +80,12 @@ export function abrirBanco(url: string) {
               valor = EXCLUDED.valor, origem = EXCLUDED.origem, descricao = EXCLUDED.descricao,
               unidade = EXCLUDED.unidade, fonte = EXCLUDED.fonte, created_at = now()`;
         }
+        // Insumo que o motor não usa serve para montar composições e comparar preço mês a mês: guarda 24 meses. Os do
+        // catálogo ficam para sempre (estimativa antiga pode precisar do preço da época).
+        await tx`
+          DELETE FROM public.sinapi_precos_insumo
+          WHERE mes_base < (${linhas[0].mes_base}::date - interval '24 months')
+            AND codigo <> ALL(${codigosDoCatalogo}::int[])`;
       });
     },
 

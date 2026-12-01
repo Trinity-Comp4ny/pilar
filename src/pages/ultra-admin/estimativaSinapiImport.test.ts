@@ -55,6 +55,33 @@ const SPLIT_12: CelulaBruta[] = [
 const AQUECEDOR: CelulaBruta[] = ["MATERIAL", 34469, "AQUECEDOR SOLAR 1000 L", "UN", "C", "", 10530.81, 11000];
 const OUTRO: CelulaBruta[] = ["MATERIAL", 11270, "ABRACADEIRA", "UN", "CR", 2.22, 2.04, 2.4];
 
+describe("interpretarSinapi: guardar todos os insumos", () => {
+  const RUIM: CelulaBruta[] = ["MATERIAL", 99001, "ITEM COM ORIGEM ESTRANHA", "UN", "XX", 1, 2, 3];
+  const PRECO_RUIM: CelulaBruta[] = ["MATERIAL", 99002, "ITEM COM PREÇO RUIM", "UN", "C", "abc", 5, 6];
+
+  it("com guardarTodos, o insumo fora do catálogo também entra", () => {
+    const abas = [aba("ISD", [SPLIT_12, OUTRO]), aba("ICD", [SPLIT_12, OUTRO])];
+    expect(interpretarSinapi(abas, CATALOGO).linhas.some((l) => l.codigo === 11270)).toBe(false);
+    const r = interpretarSinapi(abas, CATALOGO, { guardarTodos: true });
+    expect(r.erroGeral).toBeNull();
+    expect(r.linhas.filter((l) => l.codigo === 11270)).toHaveLength(6);
+  });
+
+  it("linha estranha de insumo fora do catálogo é descartada sem travar o mês", () => {
+    const abas = [aba("ISD", [SPLIT_12, RUIM, PRECO_RUIM]), aba("ICD", [SPLIT_12])];
+    const r = interpretarSinapi(abas, CATALOGO, { guardarTodos: true });
+    expect(r.erros).toEqual([]);
+    expect(r.linhas.some((l) => l.codigo === 99001)).toBe(false);
+    expect(r.linhas.filter((l) => l.codigo === 99002).map((l) => l.uf)).toEqual(["SP", "TO"]);
+  });
+
+  it("o código do catálogo continua com erro rigoroso", () => {
+    const quebrado: CelulaBruta[] = ["MATERIAL", 42425, "SPLIT", "UN", "XX", 1, 2, 3];
+    const r = interpretarSinapi([aba("ISD", [quebrado]), aba("ICD", [SPLIT_12])], CATALOGO, { guardarTodos: true });
+    expect(r.erros.length).toBeGreaterThan(0);
+  });
+});
+
 describe("interpretarSinapi", () => {
   it("guarda só os códigos do catálogo, por UF com preço, e ignora preço em branco", () => {
     const r = interpretarSinapi([aba("ISD", [SPLIT_12, AQUECEDOR, OUTRO])], CATALOGO);

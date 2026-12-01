@@ -114,7 +114,7 @@ interface LeituraDaAba {
   erroGeral: string | null;
 }
 
-function lerAba(aba: AbaSinapi, catalogo: Map<number, ItemDoCatalogo>): LeituraDaAba {
+function lerAba(aba: AbaSinapi, catalogo: Map<number, ItemDoCatalogo>, guardarTodos: boolean): LeituraDaAba {
   const regime = ABAS[aba.nome];
   const vazio = (erroGeral: string): LeituraDaAba => ({
     linhas: [],
@@ -159,9 +159,15 @@ function lerAba(aba: AbaSinapi, catalogo: Map<number, ItemDoCatalogo>): LeituraD
   for (let i = cab + 1; i < aba.celulas.length; i++) {
     const celulas = aba.celulas[i];
     const codigo = Number(celulas[1]);
-    if (!Number.isInteger(codigo) || codigo <= 0 || !catalogo.has(codigo)) continue;
+    if (!Number.isInteger(codigo) || codigo <= 0) continue;
+    const doCatalogo = catalogo.has(codigo);
+    if (!doCatalogo && !guardarTodos) continue;
     const numero = i + 1;
-    const erro = (mensagem: string) => erros.push({ aba: aba.nome, linha: numero, mensagem });
+    // Insumo fora do catálogo é guardado só quando a linha está limpa: uma linha estranha dele é descartada em
+    // silêncio, para não travar a importação do mês inteiro. Erro só vale para os códigos que o motor usa.
+    const erro = (mensagem: string) => {
+      if (doCatalogo) erros.push({ aba: aba.nome, linha: numero, mensagem });
+    };
     if (jaLidos.has(codigo)) {
       erro(`O código ${codigo} aparece mais de uma vez.`);
       continue;
@@ -201,16 +207,21 @@ function lerAba(aba: AbaSinapi, catalogo: Map<number, ItemDoCatalogo>): LeituraD
         unidade: unidade.slice(0, 20),
       });
     }
-    achados.set(codigo, comPreco);
+    if (doCatalogo) achados.set(codigo, comPreco);
   }
   return { linhas, erros, mesBase, achados, erroGeral: null };
 }
 
 /**
- * Interpreta as abas do relatório. `catalogo` diz quais códigos guardar (os do catálogo da estimativa): o
- * resto do SINAPI, que passa de 4 mil insumos, não entra no banco.
+ * Interpreta as abas do relatório. `catalogo` diz quais códigos o motor usa e valida com rigor. Com
+ * `guardarTodos`, os demais insumos (mais de 4 mil) também entram, para a Pilar poder montar composições
+ * novas sem esperar outra importação; esses só precisam estar com a linha limpa.
  */
-export function interpretarSinapi(abas: AbaSinapi[], catalogo: Map<number, ItemDoCatalogo>): ResultadoSinapi {
+export function interpretarSinapi(
+  abas: AbaSinapi[],
+  catalogo: Map<number, ItemDoCatalogo>,
+  opcoes: { guardarTodos?: boolean } = {}
+): ResultadoSinapi {
   const vazio = (erroGeral: string): ResultadoSinapi => ({
     mesBase: null,
     linhas: [],
@@ -226,7 +237,7 @@ export function interpretarSinapi(abas: AbaSinapi[], catalogo: Map<number, ItemD
   }
   if (catalogo.size === 0) return vazio("O catálogo da estimativa não tem nenhum item com código do SINAPI.");
 
-  const resultados = lidas.map((a) => ({ aba: a, ...lerAba(a, catalogo) }));
+  const resultados = lidas.map((a) => ({ aba: a, ...lerAba(a, catalogo, opcoes.guardarTodos === true) }));
   const falha = resultados.find((r) => r.erroGeral);
   if (falha) return vazio(falha.erroGeral as string);
 

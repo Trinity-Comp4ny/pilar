@@ -304,7 +304,7 @@ async function coletarSinapi(db: Banco): Promise<void> {
       resumo(`- ${arquivo.nome}: ainda não publicado.`);
       continue;
     }
-    const resultado = interpretarSinapi(abasDoZip(zip, mes), catalogo);
+    const resultado = interpretarSinapi(abasDoZip(zip, mes), catalogo, { guardarTodos: true });
     if (resultado.erroGeral) throw new Error(`${arquivo.nome}: ${resultado.erroGeral}`);
     if (resultado.erros.length > 0) {
       const primeiros = resultado.erros.slice(0, 10).map((e) => `aba ${e.aba}, linha ${e.linha}: ${e.mensagem}`);
@@ -318,7 +318,7 @@ async function coletarSinapi(db: Banco): Promise<void> {
     if (resultado.regimes.length < 2) {
       throw new Error(`${arquivo.nome} só tem o regime ${resultado.regimes.join(", ")}. Nada gravado.`);
     }
-    if (!dryRun) await db.gravarSinapi(resultado.linhas, fonteDaColeta(arquivo));
+    if (!dryRun) await db.gravarSinapi(resultado.linhas, fonteDaColeta(arquivo), [...catalogo.keys()]);
     resumo(
       `- ${arquivo.nome}: ${resultado.linhas.length} preços ${dryRun ? "lidos" : "gravados"}` +
         (resultado.semPreco.length

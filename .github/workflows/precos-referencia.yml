@@ -37,6 +37,11 @@ on:
         description: "Ler e conferir sem gravar"
         type: boolean
         default: true
+      alvo:
+        description: "Onde o SINAPI grava. Vazio = staging e produção."
+        type: choice
+        options: ["", staging]
+        default: ""
 
 permissions:
   contents: read
@@ -71,11 +76,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - alvo: staging
-            environment: Staging
-          - alvo: producao
-            environment: production-automation
+        include: ${{ fromJSON(inputs.alvo == 'staging' && '[{"alvo":"staging","environment":"Staging"}]' || '[{"alvo":"staging","environment":"Staging"},{"alvo":"producao","environment":"production-automation"}]') }}
     environment: ${{ matrix.environment }}
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
