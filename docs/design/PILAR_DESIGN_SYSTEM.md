@@ -195,10 +195,12 @@ As duas já existem e estão em produção (`src/components/PilarPage.tsx`, `src
 ```ts
 interface PilarPageProps {
   title: string;
+  meta?: React.ReactNode;
   breadcrumbs?: Array<{ label: string; to?: string; onClick?: () => void }>;
   search?: { value: string; onChange: (v: string) => void; placeholder?: string };
   primaryAction?: { label: string; onClick: () => void; icon?: LucideIcon; feature?: Feature };
-  actions?: React.ReactNode; // ações secundárias (children do PageHeader)
+  acoes?: Array<{ label: string; icon: LucideIcon; onClick: () => void; destaque?: boolean }>;
+  actions?: React.ReactNode; // slot legado, preferir acoes para botoes
   sidebar?: React.ReactNode;
   className?: string;
   containerClassName?: string;
@@ -233,7 +235,8 @@ interface FormDialogProps {
   submitLabel?: string; // default "Salvar"
   cancelLabel?: string; // default "Cancelar"
   submitVariant?: "brand" | "destructive"; // default "brand"
-  isPending?: boolean; // trava botões + spinner
+  isPending?: boolean; // trava botões, submit e fechamento pelo modal
+  submitDisabled?: boolean; // bloqueia inclusive submit por teclado
   children: React.ReactNode; // corpo do formulário
 }
 ```
@@ -329,3 +332,27 @@ O ADR 0008 fecha o escopo. Ficam de fora: DataTable genérico além do que exist
 | 9   | Criar `/dev/ui` + visual regression no Playwright existente            | pendente |
 
 Manter esta tabela viva conforme os itens fecham.
+
+
+## 13. Fundacao incremental da Nova Pilar (card 01)
+
+Preservar ADR 0008, SPEC 124 / ADR 0059 e SPEC 134. O prototipo de novembro e referencia de intencao; os tokens e as decisoes vigentes prevalecem ate a validacao do comparativo real. Nao trocar identidade, escala global ou paleta sem aprovar amostras.
+
+### Regua de partida (sem redefinir tokens globais)
+
+- Cabecalho existente de 56px; toolbar de filtro com controles de 36px e padding vertical existente. Margens da pagina vem de PageLayout, nao do componente de negocio.
+- Button: default 40px, sm 36px, xs 32px, lg 44px; nao criar mais um tamanho local. No celular, avaliar areas de toque de 44px ou mais antes de compactar.
+- Hierarquia existente: titulo de pagina text-base, corpo text-sm, rotulo text-xs; variantes semanticas e escala responsiva do KPICard. Nao forcar altura fixa que corte valor ou texto.
+- Verde de marca para acao primaria, texto escuro sobre fundo de marca; filtro ativo continua verde como estado conforme ADR 0059. Tons de resultado e erro sao tokens semanticos. A proposta de nova escala 12/13/14/16/20/24 e alturas 36/32/28 exige comparativo e decisao especifica antes de mudar globalmente.
+
+### Contratos do piloto
+
+- PilarPage encaminha metadado e acoes tipadas ao PageHeader. Desktop: ate duas acoes secundarias tipadas e menu Mais acoes para excedentes; mobile: menu com todas. Com primaryAction, as acoes tipadas nao competem pelo verde. Slots legados migram por impacto, nao em massa.
+- FilterSelect e MultiSelectFilter usam FilterTrigger: gatilho e limpeza sao botoes irmaos; limpar devolve foco ao gatilho, nao abre o painel. Opcao removida do catalogo continua visivel como Indisponivel e pode ser limpa. Filtros frequentes continuam visiveis; avancados usam FilterPopover. Nao criar uma segunda barra de datas.
+- DataTable nao navega quando a acao parte de botao, link, campo ou portal dentro da linha. KPICard nao dispara acao durante loading nem transforma campo editavel em botao. Preservar densidades e estados.
+- FormDialog protege o envio quando pendente ou desabilitado, inclusive submit por teclado. MultiSelectFilter aceita create opcional para cadastros simples: busca, opcao de criar, normalizacao, limite, deduplicacao e rascunho local. O chamador continua dono da persistencia. Fluxos complexos ficam em pagina propria.
+- Fornecedores usa PilarPage, FilterBar, DataTable, FormDialog e ConfirmDialog. O carregamento, erro e vazio sao estados distintos. Leads continua como piloto de indicadores e quadro.
+
+### Validacao obrigatoria antes de integrar
+
+Executar testes unitarios, lint, typecheck e build; roteiro de acessibilidade com teclado e foco; capturar antes/depois de Leads, Fornecedores e demais telas afetadas pelas primitivas em 1440px e mobile 390px. Usar a mesma base ficticia nos dois lados, cenarios vazio, 5/50/500 registros e notebook 1280x720/1366x768. Mock visual nao comprova persistencia. Teste de varredura protege a adocao das primitivas pelo piloto; nao e certificacao de que toda tela legada migrou.
