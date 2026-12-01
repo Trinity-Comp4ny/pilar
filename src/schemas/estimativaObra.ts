@@ -321,6 +321,9 @@ export const ADICIONAIS_IDS = [
   "pci",
   "churrasqueira",
   "quadra",
+  "lareira",
+  "playground",
+  "deck",
 ] as const;
 export type AdicionalId = (typeof ADICIONAIS_IDS)[number];
 
@@ -409,6 +412,9 @@ export const parametrosSchema = z
       pci: adicionalSchema.optional(),
       churrasqueira: adicionalSchema.optional(),
       quadra: adicionalSchema.optional(),
+      lareira: adicionalSchema.optional(),
+      playground: adicionalSchema.optional(),
+      deck: adicionalSchema.optional(),
     }),
     /** Faixa mais larga quando muito do total é referência provisória (SPEC 137). Ausente = padrão do motor. */
     faixa_extra_provisoria: z

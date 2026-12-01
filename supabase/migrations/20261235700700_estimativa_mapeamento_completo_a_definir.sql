@@ -100,10 +100,10 @@ FROM (SELECT $json$
   ]
  },
  "churrasqueira": {
-  "rotulo": "Churrasqueira e lareira",
+  "rotulo": "Churrasqueira",
   "tipo": "a_definir",
   "unidade": "un",
-  "nota": "valor por unidade instalada",
+  "nota": "valor por churrasqueira instalada",
   "fase": "adic",
   "servicos": [
    "Estrutura e coifa",
@@ -111,15 +111,48 @@ FROM (SELECT $json$
   ]
  },
  "quadra": {
-  "rotulo": "Quadra, playground ou deck",
+  "rotulo": "Quadra esportiva",
   "tipo": "a_definir",
   "unidade": "m²",
-  "nota": "valor por m² de área esportiva ou de lazer externa",
+  "nota": "valor por m² de quadra",
   "fase": "adic",
   "servicos": [
    "Base e contrapiso",
-   "Piso e acabamento",
+   "Piso e demarcação",
+   "Alambrado e equipamentos"
+  ]
+ },
+ "lareira": {
+  "rotulo": "Lareira",
+  "tipo": "a_definir",
+  "unidade": "un",
+  "nota": "valor por lareira instalada",
+  "fase": "adic",
+  "servicos": [
+   "Estrutura e chaminé",
+   "Revestimento"
+  ]
+ },
+ "playground": {
+  "rotulo": "Playground",
+  "tipo": "a_definir",
+  "unidade": "m²",
+  "nota": "valor por m² de área de playground",
+  "fase": "adic",
+  "servicos": [
+   "Base e piso",
    "Equipamentos"
+  ]
+ },
+ "deck": {
+  "rotulo": "Deck",
+  "tipo": "a_definir",
+  "unidade": "m²",
+  "nota": "valor por m² de deck",
+  "fase": "adic",
+  "servicos": [
+   "Estrutura",
+   "Piso do deck"
   ]
  }
 }
