@@ -63,6 +63,22 @@ export const session = {
   },
 };
 
+const CATEGORIAS_FORNECEDOR = ["Pisos e revestimentos", "Concreto", "Iluminação", "Móveis planejados"];
+
+/** Registros ficticios estaveis para o piloto de Fornecedores; sem dados pessoais. */
+export function gerarFornecedores(n) {
+  return Array.from({ length: n }, (_, i) => ({
+    id: `f${i}`,
+    nome: `Fornecedor Seed ${String(i + 1).padStart(2, "0")}`,
+    empresa_id: EMPRESA,
+    cnpj: null,
+    contato: null,
+    email: `fornecedor${i}@seed.test`,
+    telefone: null,
+    categorias: i % 5 === 0 ? [] : [CATEGORIAS_FORNECEDOR[i % CATEGORIAS_FORNECEDOR.length]],
+  }));
+}
+
 /** Tabelas com dado; qualquer outra responde vazio (200, []). */
 export function tabelas(nLeads) {
   const leads = gerarLeads(nLeads);
@@ -71,6 +87,8 @@ export function tabelas(nLeads) {
     leads,
     lead_etapas: etapas,
     profiles: [profile],
+    fornecedores: gerarFornecedores(12),
+    fornecedor_categorias: CATEGORIAS_FORNECEDOR.map((nome, i) => ({ id: `cat${i}`, nome })),
     pilar_subscriptions: [{ empresa_id: EMPRESA, status: "active", plano: "pro" }],
   };
 }
