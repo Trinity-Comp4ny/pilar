@@ -442,13 +442,7 @@ export default function Fornecedores() {
         dataTour: "onb-novo-fornecedor",
       }}
       acoes={canEdit ? [{ label: "Reconciliar", icon: Link2, onClick: () => setReconciliarOpen(true) }] : undefined}
-      actions={
-        searchTerm.trim() !== "" && (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {filtered.length} de {fornecedores.length}
-          </span>
-        )
-      }
+      meta={searchTerm.trim() !== "" ? `${filtered.length} de ${fornecedores.length}` : undefined}
       className="md:overflow-y-hidden"
       containerClassName={CONTAINER_TELA_DADOS}
       toolbar={
