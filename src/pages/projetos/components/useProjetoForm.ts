@@ -26,6 +26,8 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useFormPersist, clearFormPersist } from "@/pages/projetos/hooks/useFormPersist";
 import { parseCapacidadeError, type CapacidadeErro } from "@/lib/capacidade";
 import { gerarParcelasDoProjeto, parcelasDoForm } from "../lib/parcelasDoForm";
+import { salvarMarcosCobranca } from "../hooks/useMarcosCobranca";
+import { erroDosMarcos, novoMarco, type MarcoRascunho } from "../lib/marcosCobranca";
 import { geocodificarProjeto } from "../lib/geocodificarProjeto";
 import { dataDaPlaca, placaStatusDe, type PlacaStatus } from "@/lib/placa";
 
@@ -153,6 +155,9 @@ export function useProjetoForm({
   const initialSnapshotRef = useRef<string>("");
 
   const [formData, setFormData] = useState(EMPTY_FORM);
+  // Cobrança: por parcelas (como sempre) ou por etapa com percentual. Só no cadastro.
+  const [tipoCobranca, setTipoCobranca] = useState<"parcelas" | "etapas">("parcelas");
+  const [marcos, setMarcos] = useState<MarcoRascunho[]>(() => [novoMarco("", "100")]);
   const [projetosDisciplinas, setProjetosDisciplinas] = useState<DisciplinaResponsavel[]>([]);
   const fluxoAplicadoRef = useRef<string | null>(null);
   const [tempDisciplina, setTempDisciplina] = useState<Partial<DisciplinaResponsavel>>(EMPTY_TEMP_DISCIPLINA);
@@ -223,6 +228,8 @@ export function useProjetoForm({
       initialSnapshotRef.current = JSON.stringify({ form: nextForm, disc: hydrated });
     } else {
       setFormData(EMPTY_FORM);
+      setTipoCobranca("parcelas");
+      setMarcos([novoMarco("", "100")]);
       setProjetosDisciplinas([]);
       initialSnapshotRef.current = JSON.stringify({ form: EMPTY_FORM, disc: [] });
     }
@@ -531,6 +538,21 @@ export function useProjetoForm({
       return;
     }
 
+    const porEtapa = !isEditMode && tipoCobranca === "etapas";
+    if (porEtapa) {
+      const erroMarcos = erroDosMarcos(marcos);
+      if (erroMarcos) {
+        toast.error("Revise a cobrança por etapa", { description: erroMarcos });
+        return;
+      }
+      if (!formData.cliente_id) {
+        toast.error("Escolha o cliente do projeto", {
+          description: "Os títulos de cada etapa entram no financeiro com o cliente.",
+        });
+        return;
+      }
+    }
+
     // Safety net: se o usuário preencheu disciplina temp mas esqueceu de clicar
     // em "Incluir na lista", inclui automaticamente antes de salvar.
     let finalDisciplinas = projetosDisciplinas;
@@ -726,7 +748,17 @@ export function useProjetoForm({
 
         if (newProjetoId && fluxoAplicadoRef.current && projetosDisciplinas.length > 0)
           await vincularProjetoAoFluxo(newProjetoId as string, fluxoAplicadoRef.current).catch(() => undefined);
-        if (newProjetoId && parcelas.geraParcelas) await gerarParcelasDoProjeto(newProjetoId as string, parcelas);
+        if (newProjetoId && !porEtapa && parcelas.geraParcelas)
+          await gerarParcelasDoProjeto(newProjetoId as string, parcelas);
+        if (newProjetoId && porEtapa) {
+          try {
+            await salvarMarcosCobranca(newProjetoId as string, marcos);
+          } catch {
+            toast.error("Projeto salvo, mas as etapas de cobrança não foram gravadas", {
+              description: "Cadastre as etapas de novo pela aba de pagamentos.",
+            });
+          }
+        }
 
         toast.success("Projeto cadastrado", { description: "Novo projeto foi adicionado com sucesso" });
         clearFormPersist(PROJETO_DRAFT_KEY);
@@ -789,6 +821,10 @@ export function useProjetoForm({
     isFetchingCep,
     formData,
     isDirty,
+    tipoCobranca,
+    setTipoCobranca,
+    marcos,
+    setMarcos,
     handleInputChange,
     fetchCep,
     capacidadeErro,

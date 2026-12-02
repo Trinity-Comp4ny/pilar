@@ -7832,6 +7832,80 @@ export type Database = {
           },
         ]
       }
+      projeto_marcos_cobranca: {
+        Row: {
+          created_at: string
+          data_conclusao: string | null
+          dias_para_pagar: number
+          empresa_id: string
+          id: string
+          nome: string
+          ordem: number
+          percentual: number
+          prazo_limite: string | null
+          projeto_id: string
+          receita_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data_conclusao?: string | null
+          dias_para_pagar?: number
+          empresa_id: string
+          id?: string
+          nome: string
+          ordem: number
+          percentual: number
+          prazo_limite?: string | null
+          projeto_id: string
+          receita_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data_conclusao?: string | null
+          dias_para_pagar?: number
+          empresa_id?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          percentual?: number
+          prazo_limite?: string | null
+          projeto_id?: string
+          receita_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projeto_marcos_cobranca_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_marcos_cobranca_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_marcos_cobranca_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_marcos_cobranca_receita_id_fkey"
+            columns: ["receita_id"]
+            isOneToOne: false
+            referencedRelation: "receitas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projeto_orcamento_fases: {
         Row: {
           created_at: string | null
@@ -12605,6 +12679,10 @@ export type Database = {
         Args: { p_ano: number; p_mes: number }
         Returns: number
       }
+      rpc_concluir_marco_cobranca: {
+        Args: { p_data?: string; p_marco_id: string }
+        Returns: string
+      }
       rpc_concluir_revisao: {
         Args: { p_concluida_em?: string; p_revisao_id: string }
         Returns: undefined
@@ -12919,6 +12997,10 @@ export type Database = {
       rpc_revogar_convite_cotacao: {
         Args: { p_convite_id: string }
         Returns: undefined
+      }
+      rpc_salvar_marcos_cobranca: {
+        Args: { p_marcos: Json; p_projeto_id: string }
+        Returns: number
       }
       rpc_salvar_proposta_disciplinas: {
         Args: { p_disciplinas: Json; p_proposta_id: string }
