@@ -46,7 +46,7 @@ export function ObraDespesasAgrupadas({
   });
 
   return (
-    <Card className="rounded-2xl border border-black/5 bg-white">
+    <Card className="h-full rounded-2xl border border-black/5 bg-white">
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -59,30 +59,36 @@ export function ObraDespesasAgrupadas({
           Curva ABC:{" "}
           {resumo.map((r) => `${r.classe} ${r.qtd} ${r.qtd === 1 ? "item" : "itens"} (${r.pct}%)`).join(" · ")}
         </p>
-        <ul className="divide-y divide-black/5">
-          {abc.map((g) => (
-            <li key={g.chave} className="flex items-center gap-3 py-2 text-sm">
-              <span
-                title={`Classe ${g.classe}: ${g.acumuladoPct}% do gasto acumulado`}
-                className={cn(
-                  "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-3xs font-semibold",
-                  COR_CLASSE[g.classe]
-                )}
-              >
-                {g.classe}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-ink">{g.rotulo}</p>
-                <p className="text-xs text-muted-foreground">
+        <ul className="space-y-3">
+          {abc.map((g) => {
+            const pct = total > 0 ? (g.total / total) * 100 : 0;
+            return (
+              <li key={g.chave} className="text-sm">
+                <div className="flex items-center gap-3">
+                  <span
+                    title={`Classe ${g.classe}: ${g.acumuladoPct}% do gasto acumulado`}
+                    className={cn(
+                      "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-3xs font-semibold",
+                      COR_CLASSE[g.classe]
+                    )}
+                  >
+                    {g.classe}
+                  </span>
+                  <p className="min-w-0 flex-1 truncate text-ink">{g.rotulo}</p>
+                  <span className="shrink-0 tabular-nums text-ink">{formatCurrency(g.total)}</span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(pct, 2)}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
                   {g.lancamentos} {g.lancamentos === 1 ? "lançamento" : "lançamentos"}
                   {g.quantidade != null &&
                     ` · ${g.quantidade.toLocaleString("pt-BR")}${g.unidade ? ` ${g.unidade}` : ""}`}
-                  {total > 0 && ` · ${Math.round((g.total / total) * 100)}%`}
+                  {total > 0 && ` · ${Math.round(pct)}%`}
                 </p>
-              </div>
-              <span className="tabular-nums text-ink">{formatCurrency(g.total)}</span>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       </CardContent>
     </Card>

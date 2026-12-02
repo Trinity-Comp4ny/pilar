@@ -16,7 +16,6 @@ import { useResumoCustoObras } from "@/pages/obras/hooks/useResumoCustoObras";
 import { useObras, useUpdateObra, type ObraResumo } from "@/pages/obras/hooks/useObras";
 import { EscolherInicioObraDialog } from "./components/EscolherInicioObraDialog";
 import { ObraFormDialog } from "./components/ObraFormDialog";
-import { FilaCotacoesPendentes } from "./components/FilaCotacoesPendentes";
 import { ObrasQuadro } from "./components/ObrasQuadro";
 import { FluxosObraDialog } from "./components/FluxosObraDialog";
 import { Button } from "@/components/ui/button";
@@ -136,8 +135,6 @@ export default function ObrasPage() {
           />
         </div>
       </CollapsibleKpiSection>
-
-      <FilaCotacoesPendentes />
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
