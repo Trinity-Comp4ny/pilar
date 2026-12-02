@@ -67,6 +67,7 @@ const linhas = [
     data_inicio: "2026-01-10",
     data_previsao: "2026-12-20",
     cliente_id: "c-1",
+    placa_status: "nao_instalada",
   },
   {
     id: "p-2",
@@ -82,6 +83,7 @@ const linhas = [
     data_inicio: null,
     data_previsao: null,
     cliente_id: null,
+    placa_status: "nao_instalada",
   },
   {
     id: "p-3",

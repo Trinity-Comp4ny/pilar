@@ -28,12 +28,14 @@ L.Icon.Default.mergeOptions({
 
 // Projeto = círculo; obra = quadrado arredondado. O selo no canto mostra a situação da placa.
 const markerHtml = (color: string, tipo: TipoMapa, placa: PlacaStatus) => {
-  const selo = PLACA_SELO[placa];
+  const selo = placa === "sem_placa" ? null : PLACA_SELO[placa];
   const raio = tipo === "obra" ? "6px" : "50%";
   return (
     `<div style="position:relative;width:24px;height:24px;">` +
     `<div style="background:${color};width:24px;height:24px;border-radius:${raio};border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);box-sizing:border-box;"></div>` +
-    `<span style="position:absolute;top:-7px;right:-9px;width:14px;height:14px;border-radius:50%;background:${selo.cor};color:white;font-size:9px;font-weight:700;line-height:14px;text-align:center;border:1.5px solid white;">${selo.simbolo}</span>` +
+    (selo
+      ? `<span style="position:absolute;top:-7px;right:-9px;width:14px;height:14px;border-radius:50%;background:${selo.cor};color:white;font-size:9px;font-weight:700;line-height:14px;text-align:center;border:1.5px solid white;">${selo.simbolo}</span>`
+      : "") +
     `</div>`
   );
 };
@@ -142,7 +144,9 @@ export default function MapCanvas({ filtrados, tileKey, selectedProjeto, mapRef,
                   {projeto.tipo === "obra" ? "Obra · " : ""}
                   {STATUS_SYMBOLS[projeto.status] ?? ""} {projeto.status}
                 </span>
-                <span className="text-2xs text-muted-foreground">Placa: {PLACA_LABEL[projeto.placa_status]}</span>
+                {projeto.placa_status !== "sem_placa" && (
+                  <span className="text-2xs text-muted-foreground">Placa: {PLACA_LABEL[projeto.placa_status]}</span>
+                )}
               </span>
             </Tooltip>
           </Marker>

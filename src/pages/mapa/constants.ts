@@ -53,7 +53,7 @@ export const OBRA_STATUS_NO_MAPA: Record<string, ProjectStatus> = {
 };
 
 // Selo da placa no marcador: símbolo além da cor (WCAG 1.4.1).
-export const PLACA_SELO: Record<PlacaStatus, { simbolo: string; cor: string }> = {
+export const PLACA_SELO: Record<Exclude<PlacaStatus, "sem_placa">, { simbolo: string; cor: string }> = {
   instalada: { simbolo: "✓", cor: "hsl(var(--status-done))" },
   retirada: { simbolo: "↩", cor: "hsl(var(--status-unknown))" },
   nao_instalada: { simbolo: "!", cor: "hsl(var(--status-review))" },
