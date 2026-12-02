@@ -43,6 +43,7 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { statusBadgeClasses } from "@/lib/status";
 
 import { ReadingRing } from "@/components/motion/ReadingRing";
+import { MarcosCobrancaLista } from "./MarcosCobrancaLista";
 
 interface PagamentosTabProps {
   projetoId: string;
@@ -143,6 +144,7 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
   return (
     <Card>
       <CardContent className="p-4 space-y-4">
+        <MarcosCobrancaLista projetoId={projetoId} contrato={resumo?.totalContrato ?? 0} canEdit={canEdit} />
         {/* Cards de resumo */}
         {resumo && (
           <>
