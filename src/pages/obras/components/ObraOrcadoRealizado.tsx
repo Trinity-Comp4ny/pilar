@@ -10,7 +10,7 @@ import { achatarOrcado, type LinhaOrcado, type OrcadoRealizado } from "@/lib/orc
 import { NIVEL_COR, NIVEL_NOME } from "./cronograma/estado";
 
 const COLUNAS =
-  "grid grid-cols-[minmax(0,1fr)_96px_96px_88px] items-center gap-2 md:grid-cols-[minmax(0,1fr)_120px_120px_120px]";
+  "grid grid-cols-[minmax(0,1fr)_84px_84px] items-center gap-2 md:grid-cols-[minmax(0,1fr)_120px_120px_120px]";
 
 /** Previsto editável: só grava ao sair do campo e quando o valor mudou. */
 function PrevistoCampo({
@@ -110,7 +110,10 @@ function Linha({
       />
       <span className="text-right text-xs tabular-nums text-ink">{formatCurrency(linha.realizado)}</span>
       <span
-        className={cn("text-right text-xs tabular-nums", estourou ? "text-danger-strong" : "text-muted-foreground")}
+        className={cn(
+          "hidden text-right text-xs tabular-nums md:block",
+          estourou ? "text-danger-strong" : "text-muted-foreground"
+        )}
       >
         {linha.previsto > 0 && linha.realizado > 0
           ? `${desvio.valor >= 0 ? "+" : ""}${formatCurrency(desvio.valor)}`
@@ -167,7 +170,7 @@ export function ObraOrcadoRealizadoCard({
           <span className="pl-7">Fase / etapa / serviço</span>
           <span className="text-right">Previsto</span>
           <span className="text-right">Realizado</span>
-          <span className="text-right">Desvio</span>
+          <span className="hidden text-right md:block">Desvio</span>
         </div>
         {linhas.map((l) => (
           <Linha
@@ -184,7 +187,7 @@ export function ObraOrcadoRealizadoCard({
             <span className="pl-7 text-muted-foreground">Sem fase, etapa ou serviço</span>
             <span className="text-right text-muted-foreground">—</span>
             <span className="text-right tabular-nums text-ink">{formatCurrency(dados.semEtapa)}</span>
-            <span />
+            <span className="hidden md:block" />
           </div>
         )}
         <div className={cn(COLUNAS, "bg-muted/20 px-3 py-2.5 text-sm font-semibold")}>
@@ -193,7 +196,7 @@ export function ObraOrcadoRealizadoCard({
           <span className="text-right text-xs tabular-nums">{formatCurrency(dados.totalRealizado)}</span>
           <span
             className={cn(
-              "text-right text-xs tabular-nums",
+              "hidden text-right text-xs tabular-nums md:block",
               dados.totalPrevisto > 0 && desvioTotal.valor > 0 ? "text-danger-strong" : "text-muted-foreground"
             )}
           >

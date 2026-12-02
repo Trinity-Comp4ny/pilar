@@ -72,9 +72,9 @@ function Kpi({ rotulo, valor }: { rotulo: string; valor: string }) {
 
 interface Props {
   obraId: string;
-  /** Volta para a conta da obra, onde o orçado é preenchido. */
-  onIrParaConta: () => void;
-  /** Abre a aba Cronograma; ausente quando a pessoa não tem acesso a ela. */
+  /** Leva ao lugar onde o orçado é preenchido; ausente quando o orçado fica na própria tela. */
+  onIrParaConta?: () => void;
+  /** Abre o cronograma (lista); ausente quando a pessoa não tem acesso a ele. */
   onIrParaCronograma?: () => void;
   /** Pode ajustar o planejamento à mão (mesma regra de editar a obra). */
   canEdit?: boolean;
@@ -172,8 +172,12 @@ export function ObraFisicoFinanceiro({
       <EmptyState
         icon={CalendarRange}
         title="Preencha o orçado para planejar o desembolso"
-        description="O físico-financeiro reparte o previsto de cada fase, etapa e serviço pelos meses do cronograma. Informe o previsto na conta da obra."
-        action={{ label: "Ir para a conta da obra", onClick: onIrParaConta, variant: "brand" }}
+        description={`O físico-financeiro reparte o previsto de cada fase, etapa e serviço pelos meses do cronograma. Informe o previsto ${
+          onIrParaConta ? "na conta da obra" : "na tabela acima"
+        }.`}
+        action={
+          onIrParaConta ? { label: "Ir para a conta da obra", onClick: onIrParaConta, variant: "brand" } : undefined
+        }
       />
     );
   }
