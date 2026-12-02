@@ -83,7 +83,7 @@ describe("ProjetoFormDialog", () => {
     proximo();
     expect(screen.getByText("Informe o nome do projeto")).toBeInTheDocument();
     expect(screen.getByLabelText("Nome do Projeto *")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText("Cliente e localização")).toBeInTheDocument();
+    expect(screen.getByText("Cliente, localização e prazos")).toBeInTheDocument();
   });
 
   it("nome só com espaços também é recusado", () => {
@@ -104,7 +104,7 @@ describe("ProjetoFormDialog", () => {
     const { onOpenChange, onSaved } = montar();
     fireEvent.change(screen.getByLabelText("Nome do Projeto *"), { target: { value: "Residência Seed" } });
     proximo();
-    expect(screen.getByText("Valor, parcelas e datas")).toBeInTheDocument();
+    expect(screen.getByText("Valor e parcelas")).toBeInTheDocument();
     proximo();
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
 

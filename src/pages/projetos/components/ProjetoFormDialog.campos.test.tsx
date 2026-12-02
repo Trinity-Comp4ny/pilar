@@ -205,14 +205,18 @@ describe("ProjetoFormDialog: passo 1", () => {
 });
 
 describe("ProjetoFormDialog: passo 2", () => {
-  it("valor, parcelas, dia de pagamento, datas, prazo e observação", () => {
+  it("valor, parcelas e dia de pagamento", () => {
     montar();
     proximo();
-    expect(screen.getByText("Valor, parcelas e datas")).toBeInTheDocument();
+    expect(screen.getByText("Valor e parcelas")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Parcelas"), { target: { value: "3" } });
     expect(handleInputChange).toHaveBeenCalledWith("parcelas", "3");
     fireEvent.change(screen.getByLabelText("Dia fixo de pagamento (opcional)"), { target: { value: "10" } });
     expect(handleInputChange).toHaveBeenCalledWith("dia_pagamento", "10");
+  });
+
+  it("início, prazo, previsão, final real e observação ficam no passo 1", () => {
+    montar();
     fireEvent.change(screen.getByLabelText("Prazo (dias úteis)"), { target: { value: "30" } });
     expect(handleInputChange).toHaveBeenCalledWith("prazo_dias_uteis", "30");
     fireEvent.change(screen.getByTestId("dataInicio"), { target: { value: "2026-04-01" } });
@@ -223,11 +227,6 @@ describe("ProjetoFormDialog: passo 2", () => {
     expect(handleInputChange).toHaveBeenCalledWith("data_final", "2026-06-01");
     fireEvent.change(screen.getByLabelText("Observação Geral"), { target: { value: "Obs" } });
     expect(handleInputChange).toHaveBeenCalledWith("observacao", "Obs");
-    fireEvent.change(screen.getByLabelText("Valor (R$)"), { target: { value: "1500" } });
-    expect(handleInputChange).toHaveBeenCalledWith("valor_contrato", expect.any(String));
-
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
-    expect(screen.getByText("Cliente e localização")).toBeInTheDocument();
   });
 
   it("sem financeiro esconde o bloco de valor", () => {
@@ -294,7 +293,7 @@ describe("ProjetoFormDialog: edição e fallbacks", () => {
     montar({ editProjeto: projeto });
     expect(screen.getByText("Editar projeto")).toBeInTheDocument();
     expect(screen.queryByText("Criar a partir de template")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Escopo & Prazo/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Financeiro/ }));
     expect(screen.queryByLabelText("Dia fixo de pagamento (opcional)")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Disciplinas/ }));
     fireEvent.click(screen.getByRole("button", { name: "Atualizar" }));
@@ -306,16 +305,16 @@ describe("ProjetoFormDialog: edição e fallbacks", () => {
     montar();
     proximo();
     expect(screen.getByText("Informe o nome do projeto")).toBeInTheDocument();
-    expect(screen.getByText("Cliente e localização")).toBeInTheDocument();
+    expect(screen.getByText("Cliente, localização e prazos")).toBeInTheDocument();
   });
 
   it("criação: avança e volta pelo stepper", () => {
     montar();
     proximo();
-    fireEvent.click(screen.getByRole("button", { name: /Escopo & Prazo/ }));
-    expect(screen.getByText("Valor, parcelas e datas")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Financeiro/ }));
+    expect(screen.getByText("Valor e parcelas")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Identificação/ }));
-    expect(screen.getByText("Cliente e localização")).toBeInTheDocument();
+    expect(screen.getByText("Cliente, localização e prazos")).toBeInTheDocument();
   });
 
   it("salvar no passo 3 sem nome volta para o passo 1 com o erro", () => {
@@ -328,7 +327,7 @@ describe("ProjetoFormDialog: edição e fallbacks", () => {
     proximo();
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(handleSubmit).not.toHaveBeenCalled();
-    expect(screen.getByText("Cliente e localização")).toBeInTheDocument();
+    expect(screen.getByText("Cliente, localização e prazos")).toBeInTheDocument();
     expect(screen.getByText("Informe o nome do projeto")).toBeInTheDocument();
   });
 
