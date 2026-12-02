@@ -7,7 +7,7 @@ import { test, expect } from "./fixtures";
  *
  * O ProjetoFormDialog é um wizard de 3 passos:
  *   Passo 1 — Identificação: código, nome, cliente (obrigatórios)
- *   Passo 2 — Escopo & Prazo
+ *   Passo 2 — Financeiro (prazos agora no passo 1)
  *   Passo 3 — Disciplinas
  *
  * Como rodar localmente:

@@ -54,8 +54,8 @@ interface ProjetoFormDialogProps {
 type Step = 1 | 2 | 3;
 
 const STEPS: { id: Step; label: string; icon: typeof FileText; desc: string }[] = [
-  { id: 1, label: "Identificação", icon: FileText, desc: "Cliente e localização" },
-  { id: 2, label: "Escopo & Prazo", icon: Calendar, desc: "Valor, parcelas e datas" },
+  { id: 1, label: "Identificação e prazos", icon: FileText, desc: "Cliente, localização e prazos" },
+  { id: 2, label: "Financeiro", icon: DollarSign, desc: "Valor e parcelas" },
   { id: 3, label: "Disciplinas", icon: Layers, desc: "Equipe e responsabilidades" },
 ];
 
@@ -440,67 +440,6 @@ export function ProjetoFormDialog({
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* STEP 2 — Escopo & Prazo */}
-            {step === 2 && (
-              <div className="space-y-5">
-                {/* Sem acesso a financeiro a escrita é bloqueada no banco mesmo (projetos_safe
-                    não revoga a tabela base, mas RLS/coluna nega); esconder evita o erro
-                    confuso de salvar um campo que a UI nunca deveria ter oferecido. */}
-                {podeVerValor && (
-                  <div className="space-y-3">
-                    <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
-                      <DollarSign size={12} /> Financeiro
-                    </Label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="valorTotal" className="text-xs">
-                          Valor (R$)
-                        </Label>
-                        <MoneyInput
-                          id="valorTotal"
-                          value={form.formData.valor_contrato}
-                          onChange={(v) => form.handleInputChange("valor_contrato", v)}
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="parcelas" className="text-xs">
-                          Parcelas
-                        </Label>
-                        <Input
-                          id="parcelas"
-                          type="number"
-                          min="1"
-                          value={form.formData.parcelas}
-                          onChange={(e) => form.handleInputChange("parcelas", e.target.value)}
-                          placeholder="1"
-                        />
-                      </div>
-                    </div>
-                    {!form.isEditMode && (
-                      <div className="space-y-1.5">
-                        <Label htmlFor="diaPagamento" className="text-xs">
-                          Dia fixo de pagamento (opcional)
-                        </Label>
-                        <Input
-                          id="diaPagamento"
-                          type="number"
-                          min="1"
-                          max="31"
-                          value={form.formData.dia_pagamento}
-                          onChange={(e) => form.handleInputChange("dia_pagamento", e.target.value)}
-                          placeholder="Ex: 25"
-                        />
-                        <p className="text-3xs text-muted-foreground">
-                          Gera parcelas automáticas vencendo neste dia de cada mês. Pula fim de semana.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 <div className="space-y-3 pt-3 border-t">
                   <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
                     <Calendar size={12} /> Prazos
@@ -571,6 +510,71 @@ export function ProjetoFormDialog({
                     rows={3}
                   />
                 </div>
+              </div>
+            )}
+
+            {/* STEP 2 — Financeiro */}
+            {step === 2 && (
+              <div className="space-y-5">
+                {!podeVerValor && (
+                  <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                    Os valores do projeto ficam com quem tem acesso ao Financeiro. Siga para as disciplinas.
+                  </p>
+                )}
+                {/* Sem acesso a financeiro a escrita é bloqueada no banco mesmo (projetos_safe
+                    não revoga a tabela base, mas RLS/coluna nega); esconder evita o erro
+                    confuso de salvar um campo que a UI nunca deveria ter oferecido. */}
+                {podeVerValor && (
+                  <div className="space-y-3">
+                    <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                      <DollarSign size={12} /> Financeiro
+                    </Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="valorTotal" className="text-xs">
+                          Valor (R$)
+                        </Label>
+                        <MoneyInput
+                          id="valorTotal"
+                          value={form.formData.valor_contrato}
+                          onChange={(v) => form.handleInputChange("valor_contrato", v)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="parcelas" className="text-xs">
+                          Parcelas
+                        </Label>
+                        <Input
+                          id="parcelas"
+                          type="number"
+                          min="1"
+                          value={form.formData.parcelas}
+                          onChange={(e) => form.handleInputChange("parcelas", e.target.value)}
+                          placeholder="1"
+                        />
+                      </div>
+                    </div>
+                    {!form.isEditMode && (
+                      <div className="space-y-1.5">
+                        <Label htmlFor="diaPagamento" className="text-xs">
+                          Dia fixo de pagamento (opcional)
+                        </Label>
+                        <Input
+                          id="diaPagamento"
+                          type="number"
+                          min="1"
+                          max="31"
+                          value={form.formData.dia_pagamento}
+                          onChange={(e) => form.handleInputChange("dia_pagamento", e.target.value)}
+                          placeholder="Ex: 25"
+                        />
+                        <p className="text-3xs text-muted-foreground">
+                          Gera parcelas automáticas vencendo neste dia de cada mês. Pula fim de semana.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
