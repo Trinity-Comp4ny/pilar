@@ -12,7 +12,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-import { salvarMarcosCobranca, useConcluirMarco, useMarcosCobranca } from "./useMarcosCobranca";
+import { salvarMarcosCobranca, useConcluirMarco, useMarcosCobranca, useSalvarMarcos } from "./useMarcosCobranca";
 import { novoMarco } from "../lib/marcosCobranca";
 
 function montar<T>(hook: () => T) {
@@ -81,6 +81,22 @@ describe("useConcluirMarco", () => {
     await expect(act(() => result.current.mutateAsync({ marcoId: "m1", data: "2026-12-02" }))).rejects.toThrow(
       "falhou"
     );
+    expect(invalidar).not.toHaveBeenCalled();
+  });
+});
+
+describe("useSalvarMarcos", () => {
+  it("salva as etapas e atualiza a lista e os pagamentos", async () => {
+    const { result, invalidar } = montar(() => useSalvarMarcos("p1"));
+    await act(() => result.current.mutateAsync([novoMarco("Entrega", "100")]));
+    expect(mockRpc).toHaveBeenCalledWith("rpc_salvar_marcos_cobranca", expect.objectContaining({ p_projeto_id: "p1" }));
+    expect(invalidar).toHaveBeenCalledTimes(2);
+  });
+
+  it("erro da RPC rejeita sem invalidar", async () => {
+    mockRpc.mockResolvedValue({ error: new Error("concluídas") });
+    const { result, invalidar } = montar(() => useSalvarMarcos("p1"));
+    await expect(act(() => result.current.mutateAsync([novoMarco("A", "100")]))).rejects.toThrow("concluídas");
     expect(invalidar).not.toHaveBeenCalled();
   });
 });
