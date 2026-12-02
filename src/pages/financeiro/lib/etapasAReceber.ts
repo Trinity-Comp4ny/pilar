@@ -1,6 +1,6 @@
 // Etapas de cobrança por etapa ainda não concluídas, vistas pelo Financeiro.
 // Concluída vira receita (lançamento) e não entra aqui, para não contar duas vezes.
-import { situacaoDoMarco, valorDoMarco } from "@/pages/projetos/lib/marcosCobranca";
+import { situacaoDoMarco, valorDoMarco } from "@/lib/marcosCobrancaCalculo";
 import type { PendenciaMes } from "../hooks/usePendenciasMensais";
 
 export interface LinhaMarco {
@@ -15,7 +15,7 @@ export interface LinhaMarco {
   valor_contrato: number;
 }
 
-export type SituacaoEtapa = "prevista" | "sem_data";
+type SituacaoEtapa = "prevista" | "sem_data";
 
 export interface EtapaAReceber {
   id: string;
