@@ -102,7 +102,27 @@ export function tabelas(nLeads) {
     colega(3, "col-bruno", 1, 10, 12, "Ocupado"),
     colega(4, "col-bruno", 3, 9, 10, "Ocupado"),
   ];
+  // Cobrança por etapa: uma concluída (já é receita), duas previstas e uma sem data. O embed vem aninhado.
+  const pj = { nome: projeto.nome, valor_contrato: projeto.valor_contrato };
+  const mes = (n, dia) => {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+  };
+  const marco = (i, nome, percentual, prazo_limite, data_conclusao) => ({ id: `mc${i}`, ordem: i, nome, percentual,
+    prazo_limite, data_conclusao, projeto_id: PROJ, dias_para_pagar: 5, receita_id: null, projetos_safe: pj });
+  const projeto_marcos_cobranca = [
+    marco(1, "Estudo preliminar", 20, mes(-1, 10), mes(-1, 8)),
+    marco(2, "Projeto executivo", 40, mes(0, 28), null),
+    marco(3, "Compatibilização", 30, mes(1, 15), null),
+    marco(4, "Acompanhamento de obra", 10, null, null),
+  ];
   return {
+    projeto_marcos_cobranca,
+    lancamentos: [
+      { id: "lc1", tipo: "receita", valor: 26000, data_vencimento: mes(0, 20), status: "Pendente" },
+      { id: "lc2", tipo: "despesa", valor: 9000, data_vencimento: mes(0, 18), status: "Pendente" },
+      { id: "lc3", tipo: "despesa", valor: 9000, data_vencimento: mes(1, 18), status: "Pendente" },
+    ],
     agenda_colegas,
     agenda_eventos_google: agenda,
     google_agenda_calendarios: [{ id: "c1", calendario_id: "cal1", nome: "Principal", cor: null, principal: true, pode_editar: true, visivel: true }],
