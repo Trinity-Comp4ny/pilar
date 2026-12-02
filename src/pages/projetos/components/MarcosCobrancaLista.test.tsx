@@ -4,12 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   marcos: [] as unknown[],
   concluir: vi.fn(),
+  salvar: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 vi.mock("../hooks/useMarcosCobranca", () => ({
   useMarcosCobranca: () => ({ data: h.marcos }),
   useConcluirMarco: () => ({ mutateAsync: h.concluir, isPending: false }),
+  useSalvarMarcos: () => ({ mutateAsync: h.salvar, isPending: false }),
 }));
 vi.mock("sonner", () => ({ toast: h.toast }));
 
@@ -30,6 +32,7 @@ const marco = (extra: Record<string, unknown>) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   h.concluir.mockResolvedValue(undefined);
+  h.salvar.mockResolvedValue(undefined);
 });
 
 describe("MarcosCobrancaLista", () => {
@@ -80,5 +83,28 @@ describe("MarcosCobrancaLista", () => {
     fireEvent.click(botoes[botoes.length - 1]);
     await waitFor(() => expect(h.toast.error).toHaveBeenCalled());
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("edita e salva as etapas quando nenhuma foi concluída", async () => {
+    h.marcos = [marco({ percentual: 40 }), marco({ id: "b", ordem: 2, nome: "Entrega", percentual: 60 })];
+    render(<MarcosCobrancaLista projetoId="p1" contrato={1000} canEdit />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar etapas" }));
+    fireEvent.change(screen.getByLabelText("Etapa 1"), { target: { value: "Sinal" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar etapas" }));
+    await waitFor(() => expect(h.salvar).toHaveBeenCalled());
+    expect(h.salvar.mock.calls[0][0][0]).toMatchObject({ nome: "Sinal", percentual: "40" });
+  });
+
+  it("com etapa concluída a edição fica bloqueada e explica", () => {
+    h.marcos = [marco({ data_conclusao: "2026-12-01" }), marco({ id: "b", ordem: 2, percentual: 60 })];
+    render(<MarcosCobrancaLista projetoId="p1" contrato={1000} canEdit />);
+    expect(screen.getByRole("button", { name: "Editar etapas" })).toBeDisabled();
+    expect(screen.getByText(/depois que uma foi concluída/)).toBeInTheDocument();
+  });
+
+  it("quem não edita não vê Editar etapas", () => {
+    h.marcos = [marco({})];
+    render(<MarcosCobrancaLista projetoId="p1" contrato={1000} canEdit={false} />);
+    expect(screen.queryByRole("button", { name: "Editar etapas" })).toBeNull();
   });
 });
