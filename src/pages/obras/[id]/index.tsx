@@ -265,11 +265,7 @@ export default function ObraDetalhePage() {
         )}
         {showConta && (
           <TabsContent value="conta">
-            <ObraContaTab
-              obra={obra}
-              canEdit={canEdit}
-              onIrParaCronograma={showCronograma ? () => setTab("cronograma") : undefined}
-            />
+            <ObraContaTab obra={obra} canEdit={canEdit} />
           </TabsContent>
         )}
         {(showConta || showDiario) && (

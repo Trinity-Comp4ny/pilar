@@ -40,7 +40,6 @@ import { ObraCotacoesTab } from "./ObraCotacoesTab";
 import { ObraAcessosTab } from "./ObraAcessosTab";
 import { ObraTimelineTab } from "./ObraTimelineTab";
 import { ObraCurvaS } from "./ObraCurvaS";
-import { FilaCotacoesPendentes } from "./FilaCotacoesPendentes";
 import { ObraDesembolsoChart } from "./ObraDesembolsoChart";
 
 function wrapper() {
@@ -405,32 +404,6 @@ describe("ObraCurvaS", () => {
     const { container } = renderiza(<ObraCurvaS obraId="obra-1" />);
     await waitFor(() => expect(container.querySelector(".recharts-wrapper")).not.toBeNull());
     expect(screen.queryByText(/Defina prazo nas tarefas/)).not.toBeInTheDocument();
-  });
-});
-
-describe("FilaCotacoesPendentes", () => {
-  it("sem pendências não renderiza nada", async () => {
-    const { container } = renderiza(<FilaCotacoesPendentes />);
-    await waitFor(() => expect(fake.chamadas.length).toBeGreaterThan(0));
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("mostra até 5, marca atrasadas e linka para a aba de cotações", async () => {
-    const pend = Array.from({ length: 7 }, (_, i) => ({
-      id: `c-${i}`,
-      obra_id: `o-${i}`,
-      descricao: `Item ${i}`,
-      prazo_necessidade: i === 0 ? "2020-01-01" : null,
-      created_at: `2026-01-0${i + 1}`,
-      obras: { nome: `Obra ${i}` },
-    }));
-    responderComTabelas({ obra_cotacao: pend });
-    renderiza(<FilaCotacoesPendentes />);
-    expect(await screen.findByText("Cotações aguardando decisão")).toBeInTheDocument();
-    expect(screen.getByText(/atrasada há/)).toBeInTheDocument();
-    expect(screen.getAllByText("sem prazo")).toHaveLength(4);
-    expect(screen.getByRole("link", { name: /Item 0/ })).toHaveAttribute("href", "/obras/o-0?tab=cotacoes");
-    expect(screen.getByRole("link", { name: /\+2 · ver todas/ })).toHaveAttribute("href", "/obras/o-5?tab=cotacoes");
   });
 });
 
