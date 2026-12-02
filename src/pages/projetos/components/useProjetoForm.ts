@@ -57,7 +57,7 @@ const EMPTY_FORM = {
   prioridade: PROJECT_PRIORITY.MEDIA as ProjectPriority,
   prazo_dias_uteis: "",
   dia_pagamento: "",
-  placa_status: "nao_instalada" as PlacaStatus,
+  placa_status: "sem_placa" as PlacaStatus,
 };
 
 function composeLocalizacao(form: typeof EMPTY_FORM): string {
@@ -768,14 +768,13 @@ export function useProjetoForm({
       const projetoSalvoId = isEditMode && editProjeto ? editProjeto.id : novoProjetoId;
       const placaAnterior = placaStatusDe((editProjeto as { placa_status?: string | null } | null)?.placa_status);
       const placaNova = placaStatusDe(formData.placa_status);
-      if (projetoSalvoId && (!isEditMode || placaNova !== placaAnterior)) {
-        if (placaNova !== "nao_instalada" || isEditMode) {
-          const { error: placaErro } = await supabase
-            .from("projetos")
-            .update({ placa_status: placaNova, placa_data: dataDaPlaca(placaNova) })
-            .eq("id", projetoSalvoId);
-          if (placaErro) toast.warning("Projeto salvo, mas a placa não foi gravada", { description: "Tente de novo." });
-        }
+      // No cadastro a placa não é perguntada: o banco já grava "Não haverá placa". Só a edição muda.
+      if (projetoSalvoId && isEditMode && placaNova !== placaAnterior) {
+        const { error: placaErro } = await supabase
+          .from("projetos")
+          .update({ placa_status: placaNova, placa_data: dataDaPlaca(placaNova) })
+          .eq("id", projetoSalvoId);
+        if (placaErro) toast.warning("Projeto salvo, mas a placa não foi gravada", { description: "Tente de novo." });
       }
 
       onOpenChange(false);

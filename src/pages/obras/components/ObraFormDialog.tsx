@@ -52,7 +52,7 @@ const schema = z
     data_inicio_prevista: z.string(),
     data_fim_prevista: z.string(),
     observacoes: z.string(),
-    placa_status: z.enum(["nao_instalada", "instalada", "retirada"]),
+    placa_status: z.enum(["sem_placa", "nao_instalada", "instalada", "retirada"]),
   })
   .superRefine((d, ctx) => {
     if (d.data_inicio_prevista && d.data_fim_prevista && d.data_fim_prevista < d.data_inicio_prevista) {
@@ -74,7 +74,7 @@ const VAZIO: FormData = {
   data_inicio_prevista: "",
   data_fim_prevista: "",
   observacoes: "",
-  placa_status: "nao_instalada",
+  placa_status: "sem_placa",
 };
 
 type Local = { cidade: string; localizacao: string; latitude: number | null; longitude: number | null };
