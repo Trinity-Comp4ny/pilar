@@ -351,14 +351,16 @@ export function ProjetoFormDialog({
                       placeholder="0.00"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="placa_status">Placa</Label>
-                    <PlacaSelect
-                      id="placa_status"
-                      value={form.formData.placa_status}
-                      onChange={(v) => form.handleInputChange("placa_status", v)}
-                    />
-                  </div>
+                  {form.isEditMode && (
+                    <div className="space-y-2">
+                      <Label htmlFor="placa_status">Placa</Label>
+                      <PlacaSelect
+                        id="placa_status"
+                        value={form.formData.placa_status}
+                        onChange={(v) => form.handleInputChange("placa_status", v)}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-3 p-3 bg-muted/30 rounded-lg border">
