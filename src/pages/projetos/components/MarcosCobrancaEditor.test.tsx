@@ -36,4 +36,13 @@ describe("MarcosCobrancaEditor", () => {
     render(<MarcosCobrancaEditor marcos={[novoMarco("Única", "100")]} onChange={vi.fn()} contrato={500} />);
     expect(screen.queryByRole("button", { name: /Remover etapa/ })).toBeNull();
   });
+
+  it("edita percentual e dias para pagar", () => {
+    const onChange = vi.fn();
+    render(<MarcosCobrancaEditor marcos={[novoMarco("Entrada", "100")]} onChange={onChange} contrato={1000} />);
+    fireEvent.change(screen.getByDisplayValue("100"), { target: { value: "50" } });
+    expect(onChange.mock.calls[0][0][0].percentual).toBe("50");
+    fireEvent.change(screen.getByDisplayValue("5"), { target: { value: "10" } });
+    expect(onChange.mock.calls[1][0][0].dias_para_pagar).toBe("10");
+  });
 });
