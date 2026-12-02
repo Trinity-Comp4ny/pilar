@@ -82,7 +82,7 @@ describe("SinapiImportacao", () => {
     render(<SinapiImportacao />);
     expect(screen.getByText("Nenhum SINAPI importado")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Escolher o relatório" })).toBeInTheDocument();
-    expect(screen.getByText(/SINAPI_Referência_AAAA_MM\.xlsx/)).toBeInTheDocument();
+    expect(screen.getByText(/SINAPI-AAAA-MM-formato-xlsx/)).toBeInTheDocument();
   });
 
   it("mostra a prévia com mês, regime e cobertura, e grava ao importar", async () => {

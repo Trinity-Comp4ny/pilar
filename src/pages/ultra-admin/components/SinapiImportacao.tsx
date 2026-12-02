@@ -13,6 +13,7 @@ import { toDataSourceResult } from "@/types/dataSource";
 import { gravarSinapi, lerAbasSinapi, useParametrosEstimativa, useSinapiGravado } from "../estimativaAdmin";
 import {
   codigosDoCatalogo,
+  interpretarComposicoes,
   interpretarSinapi,
   resumirSinapi,
   type CoberturaDoCodigo,
@@ -94,7 +95,18 @@ export function SinapiImportacao() {
     ? Math.max(...resumos.filter((r) => r.mesBase === maisRecente).map((r) => r.codigos))
     : 0;
 
-  const resultado = useMemo(() => (arquivo ? interpretarSinapi(arquivo.abas, catalogo) : null), [arquivo, catalogo]);
+  const resultado = useMemo(() => {
+    if (!arquivo) return null;
+    const insumos = interpretarSinapi(arquivo.abas, catalogo);
+    const composicoes = interpretarComposicoes(arquivo.abas, catalogo);
+    // Composição é parte do mês: erro dela também trava a gravação, como o robô faz.
+    return {
+      ...insumos,
+      erroGeral: insumos.erroGeral ?? composicoes.erroGeral,
+      erros: [...insumos.erros, ...composicoes.erros],
+      linhas: [...insumos.linhas, ...composicoes.linhas],
+    };
+  }, [arquivo, catalogo]);
   const jaImportado = resultado?.mesBase
     ? resumos.filter((r) => r.mesBase === resultado.mesBase && resultado.regimes.includes(r.regime))
     : [];
@@ -158,7 +170,7 @@ export function SinapiImportacao() {
       <input
         ref={entrada}
         type="file"
-        accept=".xlsx"
+        accept=".xlsx,.zip"
         className="sr-only"
         aria-label="Relatório do SINAPI"
         onChange={(e) => void escolherArquivo(e.target.files?.[0])}
@@ -174,7 +186,8 @@ export function SinapiImportacao() {
             action={{ label: "Escolher o relatório", onClick: () => entrada.current?.click(), variant: "brand" }}
           >
             <p className="mt-3 text-xs text-ink-soft">
-              Arquivo SINAPI_Referência_AAAA_MM.xlsx, de dentro do zip que a Caixa publica perto do dia 9.
+              O zip SINAPI-AAAA-MM-formato-xlsx que a Caixa publica perto do dia 9, ou a planilha SINAPI_Referência de
+              dentro dele.
             </p>
           </EmptyState>
         </div>
@@ -186,7 +199,7 @@ export function SinapiImportacao() {
                 Importar o SINAPI de um mês
               </h2>
               <p className="max-w-xl text-sm text-ink-soft">
-                O mês e o regime vêm das abas ISD (sem desoneração) e ICD (com desoneração). Só os preços dos itens do
+                O mês e o regime vêm das abas ISD e ICD (insumos) e CSD e CCD (composições). Só os preços dos itens do
                 catálogo são guardados.
               </p>
             </div>
