@@ -1,9 +1,17 @@
 import { CalendarRange } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatusBadge } from "@/components/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { TONE_BADGE, type StatusTone } from "@/lib/status";
+import { cn } from "@/lib/utils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDateDisplay } from "@/lib/dateUtils";
 import type { EtapaAReceber } from "../lib/etapasAReceber";
+
+// Fora do registry de status de propósito: o registry fica no chunk de entrada, que está colado no teto do bundle.
+const SITUACAO: Record<EtapaAReceber["situacao"], { label: string; tone: StatusTone }> = {
+  prevista: { label: "Prevista", tone: "info" },
+  sem_data: { label: "A receber sem data", tone: "warning" },
+};
 
 /** Etapas de cobrança por etapa que ainda não viraram receita: prevista (prazo limite) e a receber sem data. */
 export function EtapasAReceberCard({ etapas }: { etapas: EtapaAReceber[] }) {
@@ -33,7 +41,9 @@ export function EtapasAReceberCard({ etapas }: { etapas: EtapaAReceber[] }) {
                   {e.data ? ` · até ${formatDateDisplay(e.data)}` : ""}
                 </p>
               </div>
-              <StatusBadge domain="etapa_cobranca" status={e.situacao} />
+              <Badge variant="outline" className={cn("border-transparent", TONE_BADGE[SITUACAO[e.situacao].tone])}>
+                {SITUACAO[e.situacao].label}
+              </Badge>
               <p className="text-sm font-semibold text-ink-soft text-right shrink-0 w-24">{formatCurrency(e.valor)}</p>
             </div>
           ))}

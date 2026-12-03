@@ -74,16 +74,11 @@ export type StatusDomain =
   | "novidade"
   | "ops_agente"
   | "saude_cliente"
-  | "disciplina_fluxo"
-  | "etapa_cobranca";
+  | "disciplina_fluxo";
 
 type StatusDef = { label: string; tone: StatusTone };
 
 export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = {
-  etapa_cobranca: {
-    prevista: { label: "Prevista", tone: "info" },
-    sem_data: { label: "A receber sem data", tone: "warning" },
-  },
   projeto: {
     Planejamento: { label: "Planejamento", tone: "warning" },
     "Em andamento": { label: "Em andamento", tone: "info" },
