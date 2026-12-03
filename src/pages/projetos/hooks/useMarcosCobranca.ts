@@ -45,3 +45,15 @@ export function useConcluirMarco(projetoId: string | undefined) {
     },
   });
 }
+
+/** Edição das etapas já cadastradas: regrava o conjunto e atualiza a aba Pagamentos. */
+export function useSalvarMarcos(projetoId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (marcos: MarcoRascunho[]) => salvarMarcosCobranca(projetoId!, marcos),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: chaveMarcos(projetoId) });
+      queryClient.invalidateQueries({ queryKey: ["pagamentos-projeto"] });
+    },
+  });
+}

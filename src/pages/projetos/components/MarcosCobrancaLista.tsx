@@ -7,8 +7,16 @@ import { Label } from "@/components/ui/label";
 import { FormDialog } from "@/components/FormDialog";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import { useConcluirMarco, useMarcosCobranca } from "../hooks/useMarcosCobranca";
-import { SITUACAO_MARCO_LABEL, situacaoDoMarco, valorDoMarco, type MarcoCobranca } from "../lib/marcosCobranca";
+import { useConcluirMarco, useMarcosCobranca, useSalvarMarcos } from "../hooks/useMarcosCobranca";
+import {
+  erroDosMarcos,
+  SITUACAO_MARCO_LABEL,
+  situacaoDoMarco,
+  valorDoMarco,
+  type MarcoCobranca,
+  type MarcoRascunho,
+} from "../lib/marcosCobranca";
+import { MarcosCobrancaEditor } from "./MarcosCobrancaEditor";
 
 interface Props {
   projetoId: string;
@@ -29,9 +37,32 @@ export function MarcosCobrancaLista({ projetoId, contrato, canEdit }: Props) {
   const { data: marcos = [] } = useMarcosCobranca(projetoId);
   const concluir = useConcluirMarco(projetoId);
   const [alvo, setAlvo] = useState<MarcoCobranca | null>(null);
+  const salvar = useSalvarMarcos(projetoId);
   const [data, setData] = useState(hojeISO());
+  const [rascunho, setRascunho] = useState<MarcoRascunho[] | null>(null);
 
   if (marcos.length === 0) return null;
+  const temConcluida = marcos.some((m) => !!m.data_conclusao);
+  const abrirEdicao = () =>
+    setRascunho(
+      marcos.map((m) => ({
+        chave: m.id,
+        nome: m.nome,
+        percentual: String(m.percentual),
+        prazo_limite: m.prazo_limite ?? "",
+        dias_para_pagar: String(m.dias_para_pagar),
+      }))
+    );
+  const salvarEdicao = async () => {
+    if (!rascunho) return;
+    try {
+      await salvar.mutateAsync(rascunho);
+      toast.success("Etapas atualizadas");
+      setRascunho(null);
+    } catch (e) {
+      toast.error("Não foi possível salvar as etapas", { description: getSafeErrorMessage(e, "Tente de novo.") });
+    }
+  };
   const percentuais = marcos.map((m) => m.percentual);
 
   const confirmar = async () => {
@@ -49,7 +80,19 @@ export function MarcosCobrancaLista({ projetoId, contrato, canEdit }: Props) {
 
   return (
     <section className="space-y-2" aria-label="Cobrança por etapa">
-      <h3 className="text-sm font-semibold">Cobrança por etapa</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold">Cobrança por etapa</h3>
+        {canEdit && (
+          <Button size="sm" variant="outline" onClick={abrirEdicao} disabled={temConcluida}>
+            Editar etapas
+          </Button>
+        )}
+      </div>
+      {canEdit && temConcluida && (
+        <p className="text-xs text-muted-foreground">
+          Não dá para editar as etapas depois que uma foi concluída: o título a receber dela já foi gerado.
+        </p>
+      )}
       <ul className="divide-y rounded-lg border">
         {marcos.map((m, i) => {
           const situacao = situacaoDoMarco(m);
@@ -89,6 +132,20 @@ export function MarcosCobrancaLista({ projetoId, contrato, canEdit }: Props) {
           );
         })}
       </ul>
+
+      <FormDialog
+        open={!!rascunho}
+        onOpenChange={(o) => !o && setRascunho(null)}
+        title="Editar etapas de cobrança"
+        description="Ajuste nomes, percentuais e prazos. A soma precisa fechar 100%."
+        size="lg"
+        submitLabel="Salvar etapas"
+        isPending={salvar.isPending}
+        submitDisabled={!rascunho || !!erroDosMarcos(rascunho)}
+        onSubmit={salvarEdicao}
+      >
+        {rascunho && <MarcosCobrancaEditor marcos={rascunho} onChange={setRascunho} contrato={contrato} />}
+      </FormDialog>
 
       <FormDialog
         open={!!alvo}

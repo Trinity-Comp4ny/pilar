@@ -108,6 +108,11 @@ export function tabelas(nLeads) {
     google_agenda_calendarios: [{ id: "c1", calendario_id: "cal1", nome: "Principal", cor: null, principal: true, pode_editar: true, visivel: true }],
     projetos_safe: [projeto],
     projetos: [projeto],
+    projeto_marcos_cobranca: [
+      { id: "mc1", projeto_id: PROJ, empresa_id: EMPRESA, ordem: 1, nome: "Entrada", percentual: 30, prazo_limite: "2026-12-15", dias_para_pagar: 5, data_conclusao: null, receita_id: null },
+      { id: "mc2", projeto_id: PROJ, empresa_id: EMPRESA, ordem: 2, nome: "Estudo preliminar", percentual: 40, prazo_limite: "2027-01-20", dias_para_pagar: 5, data_conclusao: null, receita_id: null },
+      { id: "mc3", projeto_id: PROJ, empresa_id: EMPRESA, ordem: 3, nome: "Entrega final", percentual: 30, prazo_limite: null, dias_para_pagar: 10, data_conclusao: null, receita_id: null },
+    ],
     projeto_disciplinas: [disc(1, "Estrutural", "Em andamento"), disc(2, "Hidráulico", "A iniciar")],
     leads_safe: leads,
     leads,
