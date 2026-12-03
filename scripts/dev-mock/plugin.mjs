@@ -44,6 +44,13 @@ export function supabaseMock() {
           ]);
         if (url.pathname.endsWith("/rpc/eventos_agenda_colegas"))
           return send(200, tabelas(nLeads).agenda_colegas ?? []);
+        const rpc = url.pathname.split("/rpc/")[1];
+        if (rpc === "get_finance_stats")
+          return send(200, { receitas_total: 84000, despesas_total: 52000, receitas_total_geral: 84000, despesas_total_geral: 52000,
+            receitas_prev_total: 70000, despesas_prev_total: 50000, a_receber_total: 26000, a_receber_count: 3,
+            a_pagar_total: 18000, a_pagar_count: 4, top_receitas: [], top_despesas: [] });
+        if (rpc === "get_finance_chart_mensal" || rpc === "get_finance_chart_periodo" || rpc === "get_finance_categorias")
+          return send(200, []);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
         const tabela = url.pathname.split("/").pop() ?? "";

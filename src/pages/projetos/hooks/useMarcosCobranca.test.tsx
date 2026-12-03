@@ -68,11 +68,12 @@ describe("salvarMarcosCobranca", () => {
 });
 
 describe("useConcluirMarco", () => {
-  it("conclui e atualiza etapas, pagamentos e receitas", async () => {
+  it("conclui e atualiza etapas, pagamentos, receitas e o Financeiro", async () => {
     const { result, invalidar } = montar(() => useConcluirMarco("p1"));
     await act(() => result.current.mutateAsync({ marcoId: "m1", data: "2026-12-02" }));
     expect(mockRpc).toHaveBeenCalledWith("rpc_concluir_marco_cobranca", { p_marco_id: "m1", p_data: "2026-12-02" });
-    expect(invalidar).toHaveBeenCalledTimes(3);
+    expect(invalidar).toHaveBeenCalledTimes(4);
+    expect(invalidar).toHaveBeenCalledWith({ queryKey: ["financeiro-etapas-a-receber"] });
   });
 
   it("erro da RPC rejeita sem invalidar", async () => {

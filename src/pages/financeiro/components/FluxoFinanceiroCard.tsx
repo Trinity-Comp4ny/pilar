@@ -57,7 +57,7 @@ export function FluxoFinanceiroCard({
   const hasChartData = chartData.some((item) => item.receitas > 0 || item.despesas > 0);
   const hasDailyData = chartDataDiario.some((item) => item.receitas > 0 || item.despesas > 0);
   const hasMargemData = margemMensal.some((d) => d.margem !== 0);
-  const hasPendencias = pendencias.some((p) => p.aReceber > 0 || p.aPagar > 0);
+  const hasPendencias = pendencias.some((p) => p.aReceber > 0 || p.aPagar > 0 || (p.previstas ?? 0) > 0);
   const setChartView = onChartViewChange;
 
   return (
@@ -74,7 +74,7 @@ export function FluxoFinanceiroCard({
               : chartView === "performance"
                 ? "Receitas e despesas acumuladas ao longo do período"
                 : chartView === "pendencias"
-                  ? "A receber e a pagar por mês de vencimento (pendentes e atrasados)"
+                  ? "A receber e a pagar por mês de vencimento (pendentes e atrasados), mais as etapas previstas pelo prazo limite"
                   : "Margem líquida por mês: (receitas − despesas) ÷ receitas"}
           </CardDescription>
         </div>
@@ -157,6 +157,13 @@ export function FluxoFinanceiroCard({
                     dataKey="aReceber"
                     name="A receber"
                     fill="hsl(var(--chart-success))"
+                    radius={[4, 4, 0, 0]}
+                    barSize={20}
+                  />
+                  <Bar
+                    dataKey="previstas"
+                    name="Etapas previstas"
+                    fill="hsl(var(--chart-neutral))"
                     radius={[4, 4, 0, 0]}
                     barSize={20}
                   />

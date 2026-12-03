@@ -42,6 +42,7 @@ export function useConcluirMarco(projetoId: string | undefined) {
       queryClient.invalidateQueries({ queryKey: chaveMarcos(projetoId) });
       queryClient.invalidateQueries({ queryKey: ["pagamentos-projeto"] });
       queryClient.invalidateQueries({ queryKey: ["receitas"] });
+      queryClient.invalidateQueries({ queryKey: ["financeiro-etapas-a-receber"] });
     },
   });
 }
