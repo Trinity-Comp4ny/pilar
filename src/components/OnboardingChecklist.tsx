@@ -26,10 +26,12 @@ export function OnboardingChecklist() {
   const { hasEmpresa, loading, sections, doneSteps, totalSteps, percent, allDone } = useOnboardingProgress();
   const { state, dismiss, setCompleted } = useOnboardingState();
 
-  const [aberto, setOpen] = useState(true);
+  // null = automático: aberto, a não ser que haja aviso no canto (aí vira pílula para os dois
+  // caberem). Clique da pessoa (abrir ou minimizar) vale por cima, com ou sem aviso.
+  const [escolha, setEscolha] = useState<boolean | null>(null);
   const temAviso = useTemAvisoNoCanto();
-  // Com aviso na tela, o checklist vira pílula para os dois caberem no canto.
-  const open = aberto && !temAviso;
+  const open = escolha ?? !temAviso;
+  const setOpen = (v: boolean) => setEscolha(v);
   // Só a primeira seção com passo pendente vem aberta: a lista inteira passava da altura da tela.
   // O que a pessoa abrir ou fechar à mão vale por cima disso.
   const [manual, setManual] = useState<Map<OnboardingPilar, boolean>>(new Map());
@@ -89,7 +91,12 @@ export function OnboardingChecklist() {
 
   return (
     <div className="pointer-events-auto w-[360px] max-w-[calc(100vw-2rem)]">
-      <Card className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-brand/30 shadow-elegant">
+      <Card
+        className={cn(
+          "overflow-y-auto border-brand/30 shadow-elegant",
+          temAviso ? "max-h-[50dvh]" : "max-h-[calc(100dvh-2rem)]"
+        )}
+      >
         <CardContent className="space-y-3 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">

@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { OnboardingChecklist } from "./OnboardingChecklist";
 
 const h = vi.hoisted(() => ({
+  temAviso: false,
   navigate: vi.fn(),
   isAdmin: true,
   progress: {} as Record<string, unknown>,
@@ -12,6 +13,7 @@ const h = vi.hoisted(() => ({
   setCompleted: vi.fn(),
 }));
 
+vi.mock("@/lib/avisosCanto", () => ({ useTemAvisoNoCanto: () => h.temAviso }));
 vi.mock("react-router-dom", () => ({ useNavigate: () => h.navigate }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: h.isAdmin }) }));
 vi.mock("@/hooks/useOnboardingProgress", () => ({ useOnboardingProgress: () => h.progress }));
@@ -141,6 +143,16 @@ describe("OnboardingChecklist", () => {
     expect(pilula).toHaveTextContent("2/3");
     await user.click(pilula);
     expect(screen.getByRole("button", { name: "Dispensar" })).toBeInTheDocument();
+  });
+
+  it("com aviso no canto vira pílula, e o clique abre mesmo assim", async () => {
+    h.temAviso = true;
+    const user = userEvent.setup();
+    render(<OnboardingChecklist />);
+    const pilula = screen.getByRole("button", { name: /Primeiros passos/ });
+    await user.click(pilula);
+    expect(screen.getByRole("button", { name: "Dispensar" })).toBeInTheDocument();
+    h.temAviso = false;
   });
 
   it("dispensar grava no banco", async () => {

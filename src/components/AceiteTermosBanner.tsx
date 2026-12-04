@@ -86,9 +86,9 @@ export function AceiteTermosBanner({ modo = "ambos" }: { modo?: ModoAceiteTermos
       });
       if (error) throw new Error("Não foi possível registrar o aceite. Tente de novo.");
     },
+    // Fecha na hora: o cartão some com o próprio clique, sem esperar a releitura nem toast.
     onSuccess: () => {
-      toast.success("Aceite registrado. Obrigado.");
-      queryClient.invalidateQueries({ queryKey: ["aceite-termos", user?.id] });
+      queryClient.setQueryData(["aceite-termos", user?.id], TERMS_VERSION);
     },
     onError: (e: Error) => toast.error(e.message),
   });
