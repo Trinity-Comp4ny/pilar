@@ -25,7 +25,7 @@ export function CTASection() {
 
           <div className="relative">
             <h2 className="text-[58px] max-[1100px]:text-[44px] max-[850px]:text-[30px] max-[420px]:text-[26px] font-medium tracking-[-0.035em] leading-[1.06] text-ink mb-5 max-w-[24ch] mx-auto text-balance">
-              Gestão de projetos e obras, <span className="italic">com agentes de IA.</span>
+              Veja a Pilar aplicada <span className="italic">à sua empresa.</span>
             </h2>
 
             <m.p

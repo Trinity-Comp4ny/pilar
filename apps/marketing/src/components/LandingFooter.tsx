@@ -27,7 +27,7 @@ const COLUNAS: { titulo: string; links: { label: string; to: string }[] }[] = [
       { label: "Planos", to: "/planos" },
     ],
   },
-  { titulo: "Para quem", links: PUBLICOS_LINKS.map((l) => ({ label: l.rotulo, to: l.to })) },
+  { titulo: "Soluções", links: PUBLICOS_LINKS.map((l) => ({ label: l.rotulo, to: l.to })) },
   {
     titulo: "Conteúdo",
     links: RECURSOS_NAV.map((l) => ({ label: l.rotulo, to: l.to })),
@@ -87,7 +87,7 @@ export function LandingFooter() {
           <div className="col-span-2 md:col-span-1">
             <Logo size="sm" className="text-ink mb-5" />
             <p className="text-[13.5px] text-ink/80 max-w-xs leading-relaxed">
-              Gestão de projetos e obras, com agentes de IA. A IA prepara o trabalho, você confere e aprova.
+              Gestão para quem entrega projetos e obras.
             </p>
             <ul className="flex items-center gap-2 mt-5">
               {REDES_SOCIAIS.map((rede) => (

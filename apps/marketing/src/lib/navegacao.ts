@@ -171,30 +171,29 @@ export interface GrupoPublico {
  */
 export const PUBLICOS_NAV: GrupoPublico[] = [
   {
-    grupo: "Escritórios de projeto",
+    grupo: "Escritórios de projetos",
     links: [
       { rotulo: "Engenharia", resumo: "Civil, estrutural e MEP, com prazo por disciplina.", to: "/engenharia" },
       { rotulo: "Arquitetura", resumo: "Do briefing à obra, com o cliente por dentro.", to: "/arquitetura" },
     ],
   },
   {
-    grupo: "Obra",
+    grupo: "Obras e reformas",
     links: [
       {
         rotulo: "Gestão e execução de obra",
         resumo: "Diário, compras, aportes e prestação de contas.",
         to: "/gestao-de-obra",
       },
+      { rotulo: "Obras por administração", resumo: "Despesas, comprovantes e prestação de contas.", to: "/gestao-de-obra#prestacao-de-contas" },
     ],
   },
   {
-    grupo: "Sob medida",
+    grupo: "Negócios sob medida",
     links: [
-      {
-        rotulo: "Marcenaria, planejados e marmoraria",
-        resumo: "Do orçamento à instalação, com parcela e prazo.",
-        to: "/sob-medida",
-      },
+      { rotulo: "Marmorarias", resumo: "Orçamento, medição e instalação.", to: "/sob-medida#marmorarias" },
+      { rotulo: "Marcenarias", resumo: "Etapas do pedido e prazos de montagem.", to: "/sob-medida#marcenarias" },
+      { rotulo: "Móveis planejados", resumo: "Propostas, montagem e recebimentos.", to: "/sob-medida#moveis-planejados" },
     ],
   },
 ];

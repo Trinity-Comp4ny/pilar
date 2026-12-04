@@ -53,8 +53,8 @@ export function AgentsSection() {
         <div className="max-w-2xl mb-14">
           <TextReveal
             as="h2"
-            text="A IA prepara. O sistema confere. Você aprova."
-            highlight="Você aprova."
+            text="Um lançamento, pronto para conferir."
+            highlight="pronto para conferir."
             highlightClassName="italic text-white/45"
             className="text-[52px] max-[1100px]:text-[42px] max-[850px]:text-[29px] max-[420px]:text-[25px] font-medium text-white leading-[1.08] tracking-[-0.035em]"
           />

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, X } from "lucide-react";
 import { trackCta } from "../analytics";
+import { LandingTour } from "../components/LandingTour";
 import { CTASection } from "../components/CTASection";
 import { HeroBackdrop } from "../components/hero/HeroBackdrop";
 import { InicioAssistidoSection } from "../components/InicioAssistidoSection";
@@ -62,6 +63,8 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
           </Reveal>
         </div>
       </section>
+
+      <LandingTour publico={slug} />
 
       <section className="bg-paper px-5 py-16 md:px-10 md:py-20">
         <div className="mx-auto max-w-6xl">

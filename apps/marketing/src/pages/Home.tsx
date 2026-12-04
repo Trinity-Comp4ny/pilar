@@ -1,39 +1,46 @@
 import { usePageMeta } from "../lib/seo";
 import { HeroSection } from "../components/HeroSection";
-import { StatementSection } from "../components/StatementSection";
+import { CampoECliente, LandingTour, SolucoesSection } from "../components/LandingTour";
+import { Link } from "react-router-dom";
 import { BentoSection } from "../components/BentoSection";
 import { AgentsSection } from "../components/AgentsSection";
 import { PricingSection } from "../components/PricingSection";
 import { CTASection } from "../components/CTASection";
 
-/**
- * Ordem da home, no arranjo da referência: hero, tese em texto grande, bento
- * dos módulos, os agentes, preço e o fecho. As dúvidas ficam em /faq.
- *
- * Campo e Portal deixaram de ter seção própria: viraram cartões do bento, e
- * repetir os dois logo abaixo só alongava a página dizendo a mesma coisa duas
- * vezes. Quem quiser o detalhe entra em /obra.
- */
 export function Home() {
   // Restaura as metas do index.html ao voltar de outra rota (SPA: a última
   // página visitada teria deixado as dela penduradas no head).
   usePageMeta({
-    titulo: "Pilar: gestão de projetos e obras com agentes de IA",
+    titulo: "Pilar | Software de gestão de projetos e obras",
     descricao:
-      "Gestão de projetos e obras com agentes de IA: proposta, projeto, obra e financeiro conectados, com a aprovação da equipe.",
+      "Organize propostas, coordene equipes e acompanhe prazos, custos e recebimentos de projetos, obras e entregas sob medida com a Pilar.",
     caminho: "/",
-    ogTitulo: "Pilar | Gestão de projetos e obras, com agentes de IA",
+    ogTitulo: "Gestão para quem entrega projetos e obras.",
     ogDescricao:
-      "Proposta, projeto, obra e financeiro conectados, com agentes de IA que preparam o trabalho e esperam a aprovação da equipe.",
+      "Propostas, equipe, prazos e financeiro de cada trabalho em um só lugar.",
   });
 
   return (
     <>
       <HeroSection />
-      <StatementSection />
+      <SolucoesSection />
+      <LandingTour />
       <BentoSection />
+      <CampoECliente />
       <AgentsSection />
       <PricingSection />
+      <section className="mx-auto max-w-4xl px-5 py-16">
+        <h2 className="mb-5 text-3xl font-medium text-ink">Perguntas antes de começar</h2>
+        <details className="border-b border-paper-border py-4">
+          <summary className="cursor-pointer font-medium text-ink">Posso usar a Pilar só para projetos?</summary>
+          <p className="mt-2 text-ink-soft">Sim. Você pode organizar propostas, etapas, responsáveis e financeiro mesmo quando sua equipe entrega apenas o projeto.</p>
+        </details>
+        <details className="border-b border-paper-border py-4">
+          <summary className="cursor-pointer font-medium text-ink">Como acompanho uma instalação?</summary>
+          <p className="mt-2 text-ink-soft">Organize medição e instalação como etapas do trabalho, com prazo e responsável.</p>
+        </details>
+        <Link to="/faq" className="mt-4 inline-block text-ink underline">Ver todas as perguntas</Link>
+      </section>
       <CTASection />
     </>
   );
