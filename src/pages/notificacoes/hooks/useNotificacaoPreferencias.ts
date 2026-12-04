@@ -15,7 +15,7 @@ export function useNotificacaoPreferencias() {
     queryFn: async (): Promise<NotificacaoPreferencia[]> => {
       const { data, error } = await supabase
         .from("notificacao_preferencias")
-        .select("id, user_id, empresa_id, categoria, in_app, email, created_at, updated_at");
+        .select("id, user_id, empresa_id, categoria, in_app, email, push, created_at, updated_at");
       if (error) throw error;
       return data ?? [];
     },
@@ -62,6 +62,28 @@ export function useSetPreferenciaEmail() {
         .from("notificacao_preferencias")
         .upsert(
           { user_id: user.id, empresa_id: profile.empresa_id, categoria, email },
+          { onConflict: "user_id,categoria" }
+        );
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+/**
+ * Liga/desliga uma categoria na notificação do sistema (Web Push). Mesmo
+ * desenho do e-mail: só a coluna `push` muda e NULL nunca é gravado aqui.
+ */
+export function useSetPreferenciaPush() {
+  const queryClient = useQueryClient();
+  const { user, profile } = useAuth();
+  return useMutation({
+    mutationFn: async ({ categoria, push }: { categoria: CategoriaNotificacao; push: boolean }) => {
+      if (!user?.id || !profile?.empresa_id) throw new Error("Sessão sem empresa definida.");
+      const { error } = await supabase
+        .from("notificacao_preferencias")
+        .upsert(
+          { user_id: user.id, empresa_id: profile.empresa_id, categoria, push },
           { onConflict: "user_id,categoria" }
         );
       if (error) throw error;

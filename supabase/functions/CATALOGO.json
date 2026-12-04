@@ -128,6 +128,10 @@
     "descricao": "Conector MCP da Pilar para ChatGPT, Claude e outros clientes: OAuth 2.1 pelo Supabase Auth e seis ferramentas só de leitura (projetos, propostas, leads, clientes, resumo financeiro) com o token e a RLS do usuário (SPEC 151).",
     "chamada_externa": "clientes MCP (ChatGPT, Claude) com token OAuth do usuário"
   },
+  "notificacoes-push": {
+    "dominio": "jobs",
+    "descricao": "Leva a notificação da central para a notificação do sistema no computador e no celular (Web Push), chamada pelo gatilho de notificacoes."
+  },
   "notificacoes-email-cron": {
     "dominio": "jobs",
     "descricao": "Cron: manda por e-mail o que está na central de notificações e ninguém leu."

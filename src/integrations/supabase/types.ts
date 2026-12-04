@@ -4302,6 +4302,7 @@ export type Database = {
           empresa_id: string
           id: string
           in_app: boolean
+          push: boolean | null
           updated_at: string
           user_id: string
         }
@@ -4312,6 +4313,7 @@ export type Database = {
           empresa_id: string
           id?: string
           in_app?: boolean
+          push?: boolean | null
           updated_at?: string
           user_id: string
         }
@@ -4322,6 +4324,7 @@ export type Database = {
           empresa_id?: string
           id?: string
           in_app?: boolean
+          push?: boolean | null
           updated_at?: string
           user_id?: string
         }
@@ -8957,6 +8960,64 @@ export type Database = {
         }
         Relationships: []
       }
+      push_inscricoes: {
+        Row: {
+          aparelho: string | null
+          auth: string
+          created_at: string
+          empresa_id: string
+          endpoint: string
+          id: string
+          p256dh: string
+          ultimo_envio: string | null
+          user_id: string
+        }
+        Insert: {
+          aparelho?: string | null
+          auth: string
+          created_at?: string
+          empresa_id: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          ultimo_envio?: string | null
+          user_id: string
+        }
+        Update: {
+          aparelho?: string | null
+          auth?: string
+          created_at?: string
+          empresa_id?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          ultimo_envio?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_inscricoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_inscricoes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_inscricoes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       rate_limit_attempts: {
         Row: {
           created_at: string
@@ -12169,6 +12230,14 @@ export type Database = {
       notificacao_email_padrao: {
         Args: { p_categoria: string }
         Returns: boolean
+      }
+      notificacao_push_padrao: {
+        Args: { p_categoria: string }
+        Returns: boolean
+      }
+      notificacoes_elegiveis_push: {
+        Args: { p_ids: string[] }
+        Returns: string[]
       }
       notificacoes_email_disparar: {
         Args: { p_modo: string }
