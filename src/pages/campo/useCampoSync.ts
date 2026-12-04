@@ -141,7 +141,7 @@ export function useCampoSync() {
         analytics.track("campo_fila_sincronizada", { dias: resumo.enviados, registros: registros.enviados });
       }
     },
-    [queryClient],
+    [queryClient]
   );
 
   const sincronizar = useCallback(async () => {
@@ -171,7 +171,7 @@ export function useCampoSync() {
       // O envio segue depois de a tela fechar; o registro já está seguro no aparelho.
       void sincronizar();
     },
-    [atualizarContagem, sincronizar],
+    [atualizarContagem, sincronizar]
   );
 
   const descartarRegistro = useCallback(
@@ -179,7 +179,7 @@ export function useCampoSync() {
       await filaRegistroDb.remover(id);
       await atualizarContagem();
     },
-    [atualizarContagem],
+    [atualizarContagem]
   );
 
   useEffect(() => {
