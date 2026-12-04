@@ -1,3 +1,6 @@
+import { limitarOuResponder } from "../_shared/db-rate-limit.ts";
+import { fetchComTempo } from "../_shared/http.ts";
+import { segment } from "./segment.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   authenticateUser,
@@ -20,7 +23,7 @@ const site = Deno.env.get("APP_URL") ?? "https://app.pilarsoft.com.br";
 type Tokens = { access_token: string; refresh_token: string; expires_in: number };
 
 async function exchange(params: Record<string, string>): Promise<Tokens> {
-  const res = await fetch(api + "/authentication/v2/token", {
+  const res = await fetchComTempo(api + "/authentication/v2/token", {
     method: "POST",
     headers: { Authorization: "Basic " + btoa(client + ":" + secret) },
     body: new URLSearchParams(params),
@@ -29,19 +32,6 @@ async function exchange(params: Record<string, string>): Promise<Tokens> {
   const t = await res.json();
   if (!t.access_token || !t.refresh_token || !(t.expires_in > 0)) throw new Error("token");
   return t;
-}
-
-function segment(value: unknown) {
-  if (
-    typeof value !== "string" ||
-    !value ||
-    value.length > 1024 ||
-    /[/\\?#]/.test(value) ||
-    value === "." ||
-    value === ".."
-  )
-    throw new Error("id");
-  return encodeURIComponent(value);
 }
 
 Deno.serve(
@@ -85,6 +75,13 @@ Deno.serve(
     if (req.method !== "POST") return safeErrorResponse(405, "Método inválido", req);
     const auth = await authenticateUser(req);
     if (auth.error) return auth.error;
+    const limite = await limitarOuResponder(svc, req, {
+      bucket: "autodesk",
+      key: auth.user.id,
+      max: 120,
+      windowSeconds: 60,
+    });
+    if (limite) return limite;
     const denied = recusarAppExterno(req);
     if (denied) return denied;
     const { data: profile } = await auth.supabase.from("profiles").select("empresa_id").eq("id", auth.user.id).single();
@@ -153,7 +150,10 @@ Deno.serve(
         if (next.origin !== api || next.pathname !== path) return safeErrorResponse(400, "Página inválida", req);
         url.search = next.search;
       }
-      const res = await fetch(url, { headers: { Authorization: "Bearer " + t.access_token }, redirect: "error" });
+      const res = await fetchComTempo(url, {
+        headers: { Authorization: "Bearer " + t.access_token },
+        redirect: "error",
+      });
       if (!res.ok)
         return safeErrorResponse(400, "Confira o acesso ao projeto na Autodesk ou reconecte sua conta.", req);
       const result = await res.json();
