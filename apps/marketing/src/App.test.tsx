@@ -28,7 +28,7 @@ const tituloDaPagina = () => screen.findByRole("heading", { level: 1 }, { timeou
 
 describe("roteamento da landing", () => {
   const rotas: [string, RegExp][] = [
-    ["/", /Gestão de projetos e obras, com agentes de IA/],
+    ["/", /Gestão para quem entrega projetos e obras/],
     ...MODULOS.map((m): [string, RegExp] => [`/${m.slug}`, new RegExp(m.seo.h1)]),
     ...COMPARATIVOS.map((c): [string, RegExp] => [`/vs/${c.slug}`, new RegExp(c.seo.h1)]),
     ["/engenharia", /Software de gestão para escritório de engenharia/],

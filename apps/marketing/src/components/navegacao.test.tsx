@@ -103,84 +103,43 @@ describe("LandingHeader", () => {
     confereDestinos(container);
   });
 
-  it("lista os cinco módulos (desktop e celular) e Planos", () => {
+  it("lista módulos, planos e demonstração", () => {
     const { container } = renderNaRota(<LandingHeader />);
-    for (const m of MODULOS) {
-      // Título da coluna no desktop e linha no celular (Campo tem ainda o link do recurso).
-      expect(container.querySelectorAll(`a[href="/${m.slug}"]`).length).toBeGreaterThanOrEqual(2);
-    }
-    // Link "Planos" e botão "Ver planos", no desktop e no celular.
-    expect(container.querySelectorAll('a[href="/planos"]')).toHaveLength(4);
+    for (const modulo of MODULOS) expect(container.querySelector(`a[href="/${modulo.slug}"]`)).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Planos" })).toHaveAttribute("href", "/planos");
+    expect(screen.getByRole("link", { name: "Agendar demonstração" })).toHaveAttribute("href", DEMO_PATH);
   });
 
-  it("deslogado: Entrar vai para o login e o botão principal para os planos", () => {
-    const { container } = renderNaRota(<LandingHeader />);
-    for (const a of screen.getAllByRole("link", { name: "Entrar" })) {
-      expect(a).toHaveAttribute("href", `${APP_URL}/login`);
-    }
-    const verPlanos = screen.getAllByRole("link", { name: /Ver planos/ });
-    expect(verPlanos).toHaveLength(2);
-    for (const a of verPlanos) expect(a).toHaveAttribute("href", "/planos");
-    // O header fica só com Entrar e Ver planos (2026-11-24): a demonstração mora na hero e nas chamadas.
-    expect(links(container).filter((a) => a.getAttribute("href") === DEMO_PATH)).toHaveLength(0);
-    expect(screen.queryByRole("link", { name: /demonstração/i })).not.toBeInTheDocument();
-  });
-
-  it("com o hint de login, o rótulo continua Entrar e o destino pula o login", () => {
+  it("Entrar leva ao login ou ao início conforme o cookie", () => {
+    renderNaRota(<LandingHeader />);
+    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", `${APP_URL}/login`);
+    cleanup();
     document.cookie = "pilar_logged_hint=1; path=/";
     renderNaRota(<LandingHeader />);
-    expect(screen.queryByRole("link", { name: /Abrir Pilar/ })).not.toBeInTheDocument();
-    const entrar = screen.getAllByRole("link", { name: "Entrar" });
-    expect(entrar).toHaveLength(2);
-    for (const a of entrar) expect(a).toHaveAttribute("href", `${APP_URL}/inicio`);
-    expect(screen.getAllByRole("link", { name: /Ver planos/ })).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", `${APP_URL}/inicio`);
   });
 
-  it("hero e fecho usam o mesmo par de botões: Ver planos e Agendar demonstração", () => {
-    for (const ui of [<HeroSection />, <CTASection />]) {
-      renderNaRota(ui);
-      expect(screen.queryByRole("link", { name: /Entrar|Abrir Pilar/ })).not.toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /Ver planos/ })).toHaveAttribute("href", "/planos");
-      expect(screen.getByRole("link", { name: /Agendar demonstração/ })).toHaveAttribute("href", DEMO_PATH);
-      cleanup();
-    }
+  it("o hero abre o passeio e o fecho oferece agendamento", () => {
+    renderNaRota(<HeroSection />);
+    expect(screen.getByRole("link", { name: "Ver a Pilar em ação" })).toHaveAttribute("href", "#demonstracao");
+    expect(screen.getByRole("link", { name: "Ver planos" })).toHaveAttribute("href", "/planos");
+    cleanup();
+    renderNaRota(<CTASection />);
+    expect(screen.getByRole("link", { name: /Agendar demonstração/ })).toHaveAttribute("href", DEMO_PATH);
   });
 
-  it("o menu Produto abre pelo teclado e fecha com Esc", async () => {
+  it("o menu Soluções abre pelo teclado e devolve o foco com Escape", async () => {
     renderNaRota(<LandingHeader />);
-    const produto = screen.getByRole("button", { name: /Funcionalidades/ });
-    expect(produto).toHaveAttribute("aria-expanded", "false");
-
-    produto.focus();
+    const solucoes = screen.getByRole("button", { name: "Soluções" });
+    solucoes.focus();
     await userEvent.keyboard("{Enter}");
-    expect(produto).toHaveAttribute("aria-expanded", "true");
-
+    expect(solucoes).toHaveAttribute("aria-expanded", "true");
+    const marmorarias = screen.getByRole("link", { name: /Marmorarias/ });
+    expect(marmorarias).toHaveAttribute("href", "/sob-medida#marmorarias");
+    marmorarias.focus();
     await userEvent.keyboard("{Escape}");
-    expect(produto).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("o menu Produto abre no hover e fecha depois do atraso ao sair", async () => {
-    vi.useFakeTimers();
-    try {
-      renderNaRota(<LandingHeader />);
-      const produto = screen.getByRole("button", { name: /Funcionalidades/ });
-      const area = produto;
-
-      act(() => {
-        area.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, relatedTarget: document.body }));
-      });
-      expect(produto).toHaveAttribute("aria-expanded", "true");
-
-      act(() => {
-        area.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }));
-      });
-      // O painel espera o mouse atravessar o vão antes de fechar.
-      expect(produto).toHaveAttribute("aria-expanded", "true");
-      act(() => void vi.advanceTimersByTime(200));
-      expect(produto).toHaveAttribute("aria-expanded", "false");
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(solucoes).toHaveAttribute("aria-expanded", "false");
+    expect(solucoes).toHaveFocus();
   });
 
   it("o menu do celular abre e fecha pelo botão", async () => {
@@ -243,13 +202,12 @@ describe("LandingFooter", () => {
 
   it("assina com a tagline da marca", () => {
     renderNaRota(<LandingFooter />);
-    expect(screen.getByText(/Gestão de projetos e obras, com agentes de IA\./)).toBeInTheDocument();
+    expect(screen.getByText(/Gestão para quem entrega projetos e obras\./)).toBeInTheDocument();
   });
 });
 
 describe("CTAs para a demonstração em toda página", () => {
   const paginas: [string, ReactElement, string][] = [
-    ["hero", <HeroSection />, "/"],
     ["fecho (CTASection)", <CTASection />, "/"],
     ["home inteira", <Home />, "/"],
     ["/planos", <Planos />, "/planos"],
@@ -271,7 +229,7 @@ describe("CTAs para a demonstração em toda página", () => {
     confereDemos(container, 1);
   });
 
-  it("na hero, o botão principal leva aos planos e o secundário à demonstração", async () => {
+  it("na hero, os cliques em planos e no passeio são medidos", async () => {
     renderNaRota(<HeroSection />);
     const verPlanos = screen.getByRole("link", { name: /Ver planos/ });
     expect(verPlanos).toHaveAttribute("href", "/planos");
@@ -279,10 +237,10 @@ describe("CTAs para a demonstração em toda página", () => {
     await userEvent.click(verPlanos);
     expect(trackCta).toHaveBeenCalledWith("ver_planos", "hero");
 
-    const demo = screen.getByRole("link", { name: /Agendar demonstração/ });
+    const demo = screen.getByRole("link", { name: "Ver a Pilar em ação" });
     demo.addEventListener("click", (e) => e.preventDefault());
     await userEvent.click(demo);
-    expect(trackCta).toHaveBeenCalledWith("agende_demo", "hero");
+    expect(trackCta).toHaveBeenCalledWith("abrir_tour", "hero");
   });
 
   it("os links para o app (Entrar) continuam na mesma aba", () => {

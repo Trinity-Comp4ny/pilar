@@ -106,9 +106,9 @@ describe("copy da landing", () => {
     expect(achados, motivo).toEqual([]);
   });
 
-  it("a tagline da marca aparece na home e no fecho", () => {
+  it("a home apresenta a tagline e o conteúdo explica a IA", () => {
     const tudo = trechos.map((t) => t.texto).join("\n");
-    expect(tudo).toContain("Gestão de projetos e obras, com agentes de IA");
+    expect(tudo).toContain("Gestão para quem entrega");
     expect(tudo).not.toMatch(/num fluxo só/);
     expect(tudo).toContain("A IA prepara");
   });
