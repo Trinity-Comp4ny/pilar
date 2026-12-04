@@ -62,7 +62,7 @@ export default function CampoHome() {
   } = useRegistrosCampo(account.account_id);
   const registros = useMemo(
     () => montarRegistrosView(servidor, locais, account.nome),
-    [servidor, locais, account.nome]
+    [servidor, locais, account.nome],
   );
   const dias = useMemo(() => agruparPorDia(registros), [registros]);
 
@@ -83,7 +83,7 @@ export default function CampoHome() {
     try {
       const blob = await comprimirFoto(file);
       await registrar(
-        novoItemDeRegistro({ data: dataLocalIso(), fotos: [{ blob, contentType: "image/jpeg" }], aceiteAudio: false })
+        novoItemDeRegistro({ data: dataLocalIso(), fotos: [{ blob, contentType: "image/jpeg" }], aceiteAudio: false }),
       );
     } catch {
       toast.error("Não deu para usar essa foto", { description: "Tire outra." });
@@ -139,11 +139,17 @@ export default function CampoHome() {
         {pendentes > 0 && (
           <div className="flex items-center gap-3 rounded-2xl border border-warning-soft bg-warning-soft/40 px-4 py-3">
             <CloudOff className="h-5 w-5 shrink-0 text-warning-strong" />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1" role="status">
               <p className="text-sm font-medium text-ink">
-                {pendentes} {pendentes === 1 ? "item aguardando" : "itens aguardando"} envio
+                {sincronizando
+                  ? "Enviando registros…"
+                  : `${pendentes} ${pendentes === 1 ? "item salvo" : "itens salvos"} no aparelho`}
               </p>
-              <p className="text-xs text-muted-foreground">Salvo no aparelho. Envia sozinho com internet.</p>
+              <p className="text-xs text-muted-foreground">
+                {sincronizando
+                  ? "Os registros ficam no aparelho até o envio terminar."
+                  : "Você pode tentar agora ou voltar ao app com internet."}
+              </p>
             </div>
             <Button
               variant="outline"
@@ -232,7 +238,7 @@ export default function CampoHome() {
                     onResponderEfetivo={(id, quantidade) =>
                       responderEfetivo.mutate(
                         { registroId: id, quantidade },
-                        { onError: () => toast.error("Não deu para salvar", { description: "Tente de novo." }) }
+                        { onError: () => toast.error("Não deu para salvar", { description: "Tente de novo." }) },
                       )
                     }
                     onDescartar={(chave) => void descartarRegistro(chave)}
