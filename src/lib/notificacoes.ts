@@ -158,9 +158,17 @@ export function toneNotificacao(n: { categoria: string; severidade: string; refe
 }
 
 /** Rota interna para abrir o item referenciado. Usa `link`; sem ele, não navega. */
-export function resolveLink(n: { link?: string | null }): string | null {
+export function resolveLink(n: {
+  link?: string | null;
+  tipo?: string | null;
+  referencia_id?: string | null;
+}): string | null {
   const link = n.link?.trim();
-  return link ? link : null;
+  if (!link) return null;
+  if (n.tipo === "cotacao_respondida" && n.referencia_id && /^\/obras\/[^/?#]+\?tab=cotacoes$/.test(link)) {
+    return link + "&cotacao=" + encodeURIComponent(n.referencia_id);
+  }
+  return link;
 }
 
 /** "agora", "5min", "3h", "2d" — tempo relativo curto. `agora` injetável p/ teste. */
