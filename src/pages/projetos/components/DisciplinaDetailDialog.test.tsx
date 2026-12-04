@@ -7,6 +7,7 @@ import type { DisciplinaResponsavel } from "@/types/projetos";
 // com menção, observação pré-save, excluir com confirmação e a disciplina ainda não salva.
 
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
+vi.mock("@/components/settings/Autodesk", () => ({ AutodeskDisciplina: () => null }));
 vi.mock("@/hooks/useComentarioAutoria", () => ({
   useComentarioAutoria: () => ({ autorId: "u-eu", podeExcluir: () => false }),
 }));
