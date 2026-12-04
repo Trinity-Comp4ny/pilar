@@ -56,7 +56,7 @@ export function CancelDialog({ open, onOpenChange, current }: CancelDialogProps)
             description: getSafeErrorMessage(err, "Tente de novo em instantes."),
           });
         },
-      },
+      }
     );
   };
 
