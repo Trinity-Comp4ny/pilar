@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
+import { PermissaoNegadaError } from "@/lib/push";
 import { CHAVE_ADIADO_PUSH, ESPERA_MS, AvisoAtivarPush } from "./AvisoAtivarPush";
 import type { EstadoPush } from "@/hooks/usePushNotificacoes";
 
@@ -8,6 +9,7 @@ const h = vi.hoisted(() => ({
   mutate: vi.fn(),
   openSettings: vi.fn(),
   outroAviso: false,
+  toast: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 
 vi.mock("@/hooks/usePushNotificacoes", () => ({
@@ -16,7 +18,7 @@ vi.mock("@/hooks/usePushNotificacoes", () => ({
 }));
 vi.mock("@/contexts/SettingsModalContext", () => ({ useSettingsModal: () => ({ openSettings: h.openSettings }) }));
 vi.mock("@/lib/avisosCanto", () => ({ useTemAvisoNoCanto: () => h.outroAviso, useRegistrarAviso: () => undefined }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: h.toast }));
 
 const pronto: EstadoPush = { suporte: "suportado", permissao: "default", endpoint: null, ativo: false };
 
@@ -33,6 +35,7 @@ beforeEach(() => {
   h.estado = pronto;
   h.mutate.mockReset();
   h.outroAviso = false;
+  vi.clearAllMocks();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -50,6 +53,31 @@ describe("AvisoAtivarPush", () => {
     montarEsperar();
     act(() => screen.getByRole("button", { name: "Ativar" }).click());
     expect(h.mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it("ativou: o cartão sai sem toast", () => {
+    h.mutate.mockImplementation((_v, o: { onSuccess: () => void }) => o.onSuccess());
+    montarEsperar();
+    act(() => screen.getByRole("button", { name: "Ativar" }).click());
+    expect(screen.queryByText("Receber avisos fora do Pilar")).toBeNull();
+    expect(h.toast.success).not.toHaveBeenCalled();
+  });
+
+  it("recusou no navegador: sai e adia, sem toast", () => {
+    h.mutate.mockImplementation((_v, o: { onError: (e: Error) => void }) => o.onError(new PermissaoNegadaError()));
+    montarEsperar();
+    act(() => screen.getByRole("button", { name: "Ativar" }).click());
+    expect(screen.queryByText("Receber avisos fora do Pilar")).toBeNull();
+    expect(Number(localStorage.getItem(CHAVE_ADIADO_PUSH))).toBeGreaterThan(0);
+    expect(h.toast.error).not.toHaveBeenCalled();
+  });
+
+  it("erro de verdade vira toast e o cartão fica", () => {
+    h.mutate.mockImplementation((_v, o: { onError: (e: Error) => void }) => o.onError(new Error("rede")));
+    montarEsperar();
+    act(() => screen.getByRole("button", { name: "Ativar" }).click());
+    expect(h.toast.error).toHaveBeenCalled();
+    expect(screen.getByText("Receber avisos fora do Pilar")).toBeInTheDocument();
   });
 
   it("Agora não some e lembra a escolha", () => {

@@ -86,7 +86,9 @@ describe("suportePush", () => {
 
 describe("dadosDaInscricao", () => {
   it("extrai endpoint e chaves da inscrição", () => {
-    const sub = { toJSON: () => ({ endpoint: "https://fcm/x", keys: { p256dh: "k", auth: "a" } }) } as unknown as PushSubscription;
+    const sub = {
+      toJSON: () => ({ endpoint: "https://fcm/x", keys: { p256dh: "k", auth: "a" } }),
+    } as unknown as PushSubscription;
     expect(dadosDaInscricao(sub)).toEqual({ endpoint: "https://fcm/x", p256dh: "k", auth: "a" });
   });
 
