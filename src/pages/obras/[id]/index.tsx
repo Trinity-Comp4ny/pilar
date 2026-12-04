@@ -70,10 +70,15 @@ export default function ObraDetalhePage() {
   const { data: obra, isLoading } = useObra(id);
   usePageTitle(obra?.nome ?? "Obra");
 
-  // Deep link (ex.: fila de cotações pendentes em /obras, spec 064): abre
-  // direto na aba pedida via ?tab=, sem sincronizar de volta na URL depois.
-  const [searchParams] = useSearchParams();
-  const [tab, setTab] = useState(searchParams.get("tab") ?? "timeline");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get("tab") ?? "timeline";
+  const setTab = (value: string) => {
+    if (tab === value) return;
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", value);
+    next.delete("cotacao");
+    setSearchParams(next, { replace: true });
+  };
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const del = useDeleteObra();
