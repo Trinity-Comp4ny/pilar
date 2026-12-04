@@ -11,6 +11,18 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-04 · Notificação do sistema (Web Push) no computador e no celular
+
+**Decisão:** a notificação da central também aparece como **notificação do sistema** (Central de Notificações do
+Mac/Windows, barra do Android, iPhone com o Pilar na Tela de Início), mesmo com o Pilar fechado. A pessoa ativa por
+um convite no canto (nunca na entrada, um aviso por vez, "Agora não" vale 2 semanas) ou em Configurações, Notificações,
+onde liga e desliga por aparelho e escolhe por categoria. Padrão: tudo chega no aparelho menos Tarefas; menção sempre.
+Sem app nativo: Web Push no PWA que já existe.
+
+Contexto: pedido do dono vendo o aviso do ChatGPT ao terminar uma tarefa. iPhone exige a Tela de Início (regra da Apple).
+
+---
+
 ## 2026-12-01 · Agenda da equipe com reuniões do Google, cobrança por etapa e wizard em 3 passos
 
 **Decisão:** (1) **todos da empresa** podem ver a agenda dos colegas **inclusive as reuniões do Google**, como no Google

@@ -74,6 +74,28 @@ describe("Notificações › Preferências", () => {
     expect(upserts()[0].payload).toEqual({ user_id: "u1", empresa_id: "e1", categoria: "tarefa", email: true });
   });
 
+  it("aparelho: tudo ligado por padrão menos tarefa", async () => {
+    renderDialog();
+    expect(await screen.findByRole("switch", { name: "Aparelho: Obras" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Aparelho: Tarefas" })).not.toBeChecked();
+  });
+
+  it("desligar uma categoria no app trava o aparelho dela", async () => {
+    h.resolve.mockImplementation((q) =>
+      q.op === "select" ? { data: [{ categoria: "obra", in_app: false, email: null, push: null }] } : { error: null }
+    );
+    renderDialog();
+    await waitFor(() => expect(screen.getByRole("switch", { name: "Aparelho: Obras" })).toBeDisabled());
+    expect(screen.getByRole("switch", { name: "Aparelho: Obras" })).not.toBeChecked();
+  });
+
+  it("ligar aparelho grava só a coluna push", async () => {
+    renderDialog();
+    await userEvent.setup().click(await screen.findByRole("switch", { name: "Aparelho: Tarefas" }));
+    await waitFor(() => expect(upserts()).toHaveLength(1));
+    expect(upserts()[0].payload).toEqual({ user_id: "u1", empresa_id: "e1", categoria: "tarefa", push: true });
+  });
+
   it("sessão sem empresa não grava nada", async () => {
     h.auth = { user: { id: "u1" }, profile: null };
     renderDialog();
