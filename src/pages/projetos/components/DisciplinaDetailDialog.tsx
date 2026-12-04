@@ -1,3 +1,4 @@
+import { AutodeskDisciplina } from "@/components/settings/Autodesk";
 import { Prop } from "./DisciplinaProp";
 import { DisciplinaResponsaveis } from "./DisciplinaResponsaveis";
 import { useState } from "react";
@@ -600,6 +601,7 @@ function DisciplinaDetailBody({
               </div>
             )}
 
+            {onUpdateLinks && disciplina.id && <AutodeskDisciplina disciplina={disciplina.id} />}
             {onUpdateLinks && (
               <div className="space-y-2 border-t pt-6">
                 <Label className="text-sm font-semibold">Links</Label>
