@@ -924,6 +924,173 @@ export type Database = {
         }
         Relationships: []
       }
+      autodesk_conexoes: {
+        Row: {
+          empresa_id: string
+          expira_em: string
+          tokens: string
+          usuario_id: string
+        }
+        Insert: {
+          empresa_id: string
+          expira_em: string
+          tokens: string
+          usuario_id: string
+        }
+        Update: {
+          empresa_id?: string
+          expira_em?: string
+          tokens?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autodesk_conexoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_conexoes_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_conexoes_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      autodesk_estados: {
+        Row: {
+          empresa_id: string
+          expira_em: string
+          hash: string
+          retorno: string
+          usuario_id: string
+        }
+        Insert: {
+          empresa_id: string
+          expira_em: string
+          hash: string
+          retorno: string
+          usuario_id: string
+        }
+        Update: {
+          empresa_id?: string
+          expira_em?: string
+          hash?: string
+          retorno?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autodesk_estados_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_estados_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_estados_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      autodesk_recursos: {
+        Row: {
+          id: string
+          nome: string
+          projeto_externo: string
+          projeto_id: string
+          recurso_externo: string
+          tipo: string
+          url: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          projeto_externo: string
+          projeto_id: string
+          recurso_externo: string
+          tipo: string
+          url: string
+        }
+        Update: {
+          id?: string
+          nome?: string
+          projeto_externo?: string
+          projeto_id?: string
+          recurso_externo?: string
+          tipo?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autodesk_recursos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_recursos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      autodesk_vinculos: {
+        Row: {
+          disciplina_id: string
+          projeto_id: string
+          recurso_id: string
+        }
+        Insert: {
+          disciplina_id: string
+          projeto_id: string
+          recurso_id: string
+        }
+        Update: {
+          disciplina_id?: string
+          projeto_id?: string
+          recurso_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autodesk_vinculos_projeto_id_disciplina_id_fkey"
+            columns: ["projeto_id", "disciplina_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_disciplinas"
+            referencedColumns: ["projeto_id", "id"]
+          },
+          {
+            foreignKeyName: "autodesk_vinculos_projeto_id_recurso_id_fkey"
+            columns: ["projeto_id", "recurso_id"]
+            isOneToOne: false
+            referencedRelation: "autodesk_recursos"
+            referencedColumns: ["projeto_id", "id"]
+          },
+        ]
+      }
       campo_accounts: {
         Row: {
           aceite_audio_em: string | null
@@ -11509,6 +11676,29 @@ export type Database = {
       audit_log_cleanup: { Args: never; Returns: number }
       audit_log_cleanup_monitored: { Args: never; Returns: undefined }
       audit_logs_archive_old: { Args: never; Returns: number }
+      autodesk_desvincular: {
+        Args: { p_disciplina: string; p_recurso: string }
+        Returns: undefined
+      }
+      autodesk_listar: {
+        Args: { p_disciplina: string }
+        Returns: {
+          id: string
+          nome: string
+          url: string
+        }[]
+      }
+      autodesk_vincular: {
+        Args: {
+          p_disciplina: string
+          p_nome: string
+          p_projeto_externo: string
+          p_recurso: string
+          p_tipo: string
+          p_url: string
+        }
+        Returns: undefined
+      }
       avisar_admin_capacidade: { Args: { p_recurso: string }; Returns: number }
       cadastro_sem_convite_permitido: {
         Args: { p_login: string }
