@@ -62,7 +62,7 @@ export default function CampoHome() {
   } = useRegistrosCampo(account.account_id);
   const registros = useMemo(
     () => montarRegistrosView(servidor, locais, account.nome),
-    [servidor, locais, account.nome],
+    [servidor, locais, account.nome]
   );
   const dias = useMemo(() => agruparPorDia(registros), [registros]);
 
@@ -83,7 +83,7 @@ export default function CampoHome() {
     try {
       const blob = await comprimirFoto(file);
       await registrar(
-        novoItemDeRegistro({ data: dataLocalIso(), fotos: [{ blob, contentType: "image/jpeg" }], aceiteAudio: false }),
+        novoItemDeRegistro({ data: dataLocalIso(), fotos: [{ blob, contentType: "image/jpeg" }], aceiteAudio: false })
       );
     } catch {
       toast.error("Não deu para usar essa foto", { description: "Tire outra." });
@@ -238,7 +238,7 @@ export default function CampoHome() {
                     onResponderEfetivo={(id, quantidade) =>
                       responderEfetivo.mutate(
                         { registroId: id, quantidade },
-                        { onError: () => toast.error("Não deu para salvar", { description: "Tente de novo." }) },
+                        { onError: () => toast.error("Não deu para salvar", { description: "Tente de novo." }) }
                       )
                     }
                     onDescartar={(chave) => void descartarRegistro(chave)}
