@@ -90,6 +90,8 @@ jobs:
       VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
       VITE_POSTHOG_HOST: ${{ vars.VITE_POSTHOG_HOST }}
       VITE_PASSKEY_ENABLED: ${{ vars.VITE_PASSKEY_ENABLED }}
+      # Notificação do sistema (Web Push). Sem ela o app esconde a opção. Um par de chaves por ambiente.
+      VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
       VITE_STATUS_URL: ${{ vars.VITE_STATUS_URL }}
       VITE_MARKETING_APP_URL: ${{ vars.VITE_MARKETING_APP_URL }}
       # Upload de sourcemap só em produção (igual à Vercel). Sem token o plugin pula.
