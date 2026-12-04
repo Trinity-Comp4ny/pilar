@@ -40,7 +40,7 @@ export function CancelDialog({ open, onOpenChange, current }: CancelDialogProps)
         onSuccess: (data) => {
           if (data.refunded) {
             toast.success("Assinatura cancelada e valor estornado", {
-              description: "O estorno aparece na fatura do cartão no prazo da operadora.",
+              description: "O prazo para o valor aparecer depende da forma de pagamento.",
             });
           } else {
             toast.success("Assinatura cancelada", {
@@ -56,7 +56,7 @@ export function CancelDialog({ open, onOpenChange, current }: CancelDialogProps)
             description: getSafeErrorMessage(err, "Tente de novo em instantes."),
           });
         },
-      }
+      },
     );
   };
 
@@ -75,8 +75,8 @@ export function CancelDialog({ open, onOpenChange, current }: CancelDialogProps)
             {dentroDoArrependimento ? (
               <>
                 {" "}
-                Como a primeira cobrança foi há menos de 7 dias, o valor é <strong>estornado integralmente</strong> e o
-                acesso termina agora.
+                A Pilar verifica se a primeira cobrança é elegível ao <strong>estorno integral</strong>. Se o estorno
+                for confirmado, o acesso termina agora.
               </>
             ) : (
               periodEnd && (
