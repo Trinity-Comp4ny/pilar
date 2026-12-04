@@ -251,3 +251,6 @@ verify_jwt = true
 
 [functions.upload-portal-entrega]
 verify_jwt = true
+
+[functions.autodesk]
+verify_jwt = false
