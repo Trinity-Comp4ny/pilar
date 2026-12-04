@@ -189,9 +189,7 @@ describe("CancelDialog", () => {
         current={assinatura({ current_period_start: new Date(Date.now() - 2 * DIA).toISOString() })}
       />
     );
-    expect(screen.getByRole("alertdialog")).toHaveTextContent(
-      /Se o estorno for confirmado, o acesso termina agora\./
-    );
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(/Se o estorno for confirmado, o acesso termina agora\./);
   });
 
   it("cancelar sem estorno avisa até quando o acesso fica e fecha", async () => {
