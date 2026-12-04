@@ -1,5 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -7,30 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
 import { invocar } from "@/lib/googleDrive";
-
-type AutodeskFunctions = {
-  autodesk_vincular: {
-    Args: {
-      p_disciplina: string;
-      p_projeto_externo: string;
-      p_recurso: string;
-      p_tipo: string;
-      p_nome: string;
-      p_url: string;
-    };
-    Returns: undefined;
-  };
-  autodesk_listar: {
-    Args: { p_disciplina: string };
-    Returns: { id: string; nome: string; url: string }[];
-  };
-  autodesk_desvincular: {
-    Args: { p_disciplina: string; p_recurso: string };
-    Returns: undefined;
-  };
-};
-type AutodeskDatabase = Database & { public: { Functions: AutodeskFunctions } };
-const autodeskClient = supabase as unknown as SupabaseClient<AutodeskDatabase>;
 
 const call = <T,>(acao: string, params: Record<string, unknown> = {}) =>
   invocar<T>("autodesk", { acao, ...params }, "Falha na conexão com a Autodesk.");
@@ -93,7 +67,7 @@ export function AutodeskDisciplina({ disciplina }: { disciplina: string }) {
   const links = useQuery({
     queryKey: chave,
     queryFn: async () => {
-      const { data, error } = await autodeskClient.rpc("autodesk_listar", { p_disciplina: disciplina });
+      const { data, error } = await supabase.rpc("autodesk_listar", { p_disciplina: disciplina });
       if (error) throw error;
       return data;
     },
@@ -109,8 +83,8 @@ export function AutodeskDisciplina({ disciplina }: { disciplina: string }) {
     mutationFn: async (item: Item | string) => {
       const result =
         typeof item === "string"
-          ? await autodeskClient.rpc("autodesk_desvincular", { p_disciplina: disciplina, p_recurso: item })
-          : await autodeskClient.rpc("autodesk_vincular", {
+          ? await supabase.rpc("autodesk_desvincular", { p_disciplina: disciplina, p_recurso: item })
+          : await supabase.rpc("autodesk_vincular", {
               p_disciplina: disciplina,
               p_projeto_externo: nivel?.project || item.id,
               p_recurso: item.id,
