@@ -72,3 +72,8 @@ returns void language sql security invoker set search_path='' as $$
 $$;
 revoke all on function public.autodesk_listar(uuid),public.autodesk_desvincular(uuid,uuid) from public,anon;
 grant execute on function public.autodesk_listar(uuid),public.autodesk_desvincular(uuid,uuid) to authenticated;
+
+create index autodesk_conexoes_empresa_idx on public.autodesk_conexoes (empresa_id);
+create index autodesk_estados_empresa_idx on public.autodesk_estados (empresa_id);
+create index autodesk_vinculos_disciplina_idx on public.autodesk_vinculos (projeto_id, disciplina_id);
+create index autodesk_vinculos_recurso_idx on public.autodesk_vinculos (projeto_id, recurso_id);
