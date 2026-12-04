@@ -78,90 +78,505 @@ export const criarPasta = (pastaPaiId: string, nome: string) =>
   );
 
 export const moverParaLixeira = (arquivoId: string) =>
-  invocar<{ ok: true }>("google-drive", { acao: "lixeira", arquivo_id: arquivoId }, "Não foi possível excluir.");
+  invocar<{ ok: true }>("google-dri…8034 tokens truncated…<div className="flex h-full min-h-0 flex-col">
+      {/* Cabeçalho */}
+      <div className="shrink-0 border-b px-4 pt-3 pb-4 md:px-8 md:pt-6">
+        <div className="mb-1.5 flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
+            <Layers className="h-3 w-3" /> {disciplina.codigo || "Disciplina"}
+          </span>
+        </div>
+        <div className="flex items-start justify-between gap-3">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-semibold">{disciplina.disciplina || "Disciplina"}</DialogTitle>
+          </DialogHeader>
+          {onDelete && persistida && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="shrink-0 gap-1.5 text-muted-foreground hover:text-danger-mid"
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 className="h-4 w-4" /> Excluir
+            </Button>
+          )}
+        </div>
+      </div>
 
-/** Baixa o arquivo; documento do Google (sem binário) volta como link para abrir. */
-export async function baixarArquivo(item: ItemDrive): Promise<void> {
-  const r = await invocar<Blob | { abrir?: string }>(
-    "google-drive",
-    { acao: "baixar", arquivo_id: item.id },
-    "Não foi possível baixar o arquivo."
-  );
-  if (!(r instanceof Blob)) {
-    if (r?.abrir) window.open(r.abrir, "_blank", "noopener,noreferrer");
-    return;
-  }
-  const url = URL.createObjectURL(r);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = item.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+      {/* Corpo: principal (redimensionável no desktop, abas no mobile) + atividades */}
+      <ResponsiveDetailPanels
+        className="flex-1 min-h-0"
+        primaryLabel="Detalhes"
+        secondaryLabel="Atividades"
+        primary={
+          <div className="h-full space-y-7 overflow-y-auto px-4 py-4 md:px-8 md:py-6">
+            {/* Propriedades em grade 2 colunas */}
+            <div className="grid max-w-3xl grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
+              <Prop icon={CircleDot} label="Status" className="md:col-span-2">
+                {/* flex-wrap + Select w-full em mobile: o dropdown (224px)
+                    somado aos botões de ação (Pausar/Retomar, Concluir
+                    revisão) não cabia numa linha em 390px e cortava na borda
+                    (achado da auditoria mobile). */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Select
+                    value={estaPausada ? "Pausada" : disciplina.status}
+                    onValueChange={(val) => onUpdateField("status", val)}
+                    disabled={estaPausada}
+                  >
+                    <SelectTrigger className="h-9 w-full min-w-0 shrink-0 sm:w-56">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {disciplinaStatusOptions.map((opt) => (
+                        <SelectItem
+                          key={opt}
+                          value={opt}
+                          disabled={(opt === "Concluído" && checklistIncompleto) || opt === "Pausada"}
+                          title={
+                            opt === "Concluído" && checklistIncompleto
+                              ? "Conclua todos os itens do checklist antes"
+                              : opt === "Pausada"
+                                ? "Use o botão Pausar, ao lado, pra registrar o motivo"
+                                : undefined
+                          }
+                        >
+                          {opt}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {persistida &&
+                    (estaPausada ? (
+                      <Button
+                        type="button"
+                        variant="brand"
+                        size="sm"
+                        className="h-9 shrink-0 gap-1.5"
+                        onClick={confirmarRetomar}
+                        disabled={pausas.retomar.isPending}
+                      >
+                        <Play className="h-3.5 w-3.5" /> Retomar
+                      </Button>
+                    ) : (
+                      disciplina.status === "Em Andamento" && (
+                        <Button
+                          type="button"
+                          variant="brand"
+                          size="sm"
+                          className="h-9 shrink-0 gap-1.5"
+                          onClick={abrirPausar}
+                        >
+                          <Pause className="h-3.5 w-3.5" /> Pausar
+                        </Button>
+                      )
+                    ))}
+                  {persistida &&
+                    disciplina.status !== "Não Iniciado" &&
+                    (revisaoEmAberto ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-9 shrink-0 gap-1.5"
+                        onClick={confirmarConcluirRevisao}
+                        disabled={revisoes.concluir.isPending}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" /> Concluir revisão
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-9 shrink-0 gap-1.5"
+                        onClick={abrirRevisar}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" /> Registrar revisão
+                      </Button>
+                    ))}
+                </div>
+              </Prop>
 
-/**
- * Envia o arquivo: a função abre a sessão retomável e o navegador manda o binário direto
- * para o Google (não passa pela Pilar). XHR por causa do progresso.
- */
-export async function enviarArquivo(
-  pastaId: string,
-  arquivo: File,
-  aoProgredir?: (fracao: number) => void
-): Promise<ItemDrive> {
-  const { upload_url } = await invocar<{ upload_url: string }>(
-    "google-drive",
-    {
-      acao: "iniciar_upload",
-      pasta_id: pastaId,
-      nome: arquivo.name,
-      mime: arquivo.type || "application/octet-stream",
-      tamanho: arquivo.size,
-    },
-    "Não foi possível iniciar o envio."
-  );
-  return new Promise<ItemDrive>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", upload_url);
-    xhr.upload.onprogress = (e) => e.lengthComputable && aoProgredir?.(e.loaded / e.total);
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          resolve(JSON.parse(xhr.responseText) as ItemDrive);
-        } catch {
-          resolve({ id: "", name: arquivo.name, mimeType: arquivo.type });
+              <Prop icon={User} label="Responsáveis">
+                <DisciplinaResponsaveis
+                  value={(disciplina.responsaveis ?? []).map((r) => r.responsavel_id).filter(Boolean)}
+                  pessoas={pessoas}
+                  terceirizada={disciplina.tipo_execucao === "terceirizada"}
+                  onChange={(ids, externa) =>
+                    onUpdateExecucao
+                      ? onUpdateExecucao(
+                          externa ? "terceirizada" : "interna",
+                          disciplina.prestador_nome || "Serviço terceirizado",
+                          ids
+                        )
+                      : onUpdateResponsaveis(ids)
+                  }
+                />
+              </Prop>
+
+              <Prop icon={Flag} label="Prioridade">
+                <Select
+                  value={disciplina.prioridade || PROJECT_PRIORITY.MEDIA}
+                  onValueChange={(val) => onUpdateField("prioridade", val)}
+                >
+                  <SelectTrigger className="h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PRIORITY_OPTIONS.map((p) => (
+                      <SelectItem key={p} value={p}>
+                        <span className="flex items-center gap-1.5">
+                          <span className={`h-2 w-2 rounded-full ${PROJECT_PRIORITY_CONFIG[p].dotColor}`} />
+                          {PROJECT_PRIORITY_CONFIG[p].label}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Prop>
+
+              <Prop icon={Layers} label="Disciplina">
+                <Select value={disciplina.disciplina} onValueChange={(val) => onUpdateField("disciplina", val)}>
+                  <SelectTrigger className="h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {disciplinas.map((d) => (
+                      <SelectItem key={d.id} value={d.nome}>
+                        {d.nome}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Prop>
+
+              {(onUpdateHorasEstimadas || onUpdateHorasRealizadas) && (
+                <Prop icon={Clock} label="Horas" className="md:col-span-2">
+                  <div className="flex flex-wrap items-center gap-6">
+                    {onUpdateHorasEstimadas && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">Estimadas</span>
+                        <HorasMinutosField
+                          value={disciplina.horas_estimadas ?? null}
+                          onChange={(n) => onUpdateHorasEstimadas(n ?? 0)}
+                        />
+                      </div>
+                    )}
+                    {onUpdateHorasRealizadas && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">Reais</span>
+                        <HorasMinutosField
+                          value={disciplina.horas_realizadas ?? null}
+                          onChange={(n) => onUpdateHorasRealizadas(n ?? 0)}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </Prop>
+              )}
+
+              <Prop icon={Calendar} label="Datas" className="md:col-span-2">
+                <div className="grid grid-cols-3 gap-3 max-w-xl">
+                  <DatePicker
+                    value={(disciplina.data_inicio || "").slice(0, 10) || undefined}
+                    onChange={(v) => onUpdateField("data_inicio", v)}
+                    placeholder="Início"
+                    minDate={isoSlice(projetoDataInicio)}
+                    maxDate={earlierOf(disciplina.data_previsao, disciplina.data_final)}
+                  />
+                  <DatePicker
+                    value={(disciplina.data_previsao || "").slice(0, 10) || undefined}
+                    onChange={(v) => onUpdateField("data_previsao", v)}
+                    placeholder="Previsão"
+                    minDate={laterOf(disciplina.data_inicio, projetoDataInicio)}
+                  />
+                  <DatePicker
+                    value={(disciplina.data_final || "").slice(0, 10) || undefined}
+                    onChange={(v) => onUpdateField("data_final", v)}
+                    placeholder="Final"
+                    minDate={laterOf(disciplina.data_inicio, projetoDataInicio)}
+                  />
+                </div>
+              </Prop>
+
+              {onUpdateLabels && (
+                <Prop icon={Tag} label="Etiquetas" className="md:col-span-2">
+                  <LabelsEditor value={disciplina.labels ?? []} onChange={onUpdateLabels} />
+                </Prop>
+              )}
+            </div>
+
+            {persistida && historicoPausas.length > 0 && (
+              <div className="space-y-2 border-t pt-6">
+                <div className="flex items-center justify-between">
+                  <Label className="flex items-center gap-1.5 text-sm font-semibold">
+                    <History className="h-4 w-4" /> Histórico de pausas
+                  </Label>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {diasParados.toFixed(1)} dia(s) parado no total
+                  </span>
+                </div>
+                <ul className="space-y-2">
+                  {historicoPausas.map((p) => (
+                    <li key={p.id} className="rounded-md border bg-muted/30 px-3 py-2 text-sm">
+                      <p className="text-ink">{p.motivo}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Pausado {p.pausado_por_nome ? `por ${p.pausado_por_nome} ` : ""}em{" "}
+                        {formatDateTime(p.pausado_em)}
+                        {p.retomado_em ? (
+                          <>
+                            {" "}
+                            · retomado {p.retomado_por_nome ? `por ${p.retomado_por_nome} ` : ""}em{" "}
+                            {formatDateTime(p.retomado_em)}
+                          </>
+                        ) : (
+                          " · em aberto"
+                        )}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {persistida && historicoRevisoes.length > 0 && (
+              <div className="space-y-2 border-t pt-6">
+                <div className="flex items-center justify-between">
+                  <Label className="flex items-center gap-1.5 text-sm font-semibold">
+                    <RotateCcw className="h-4 w-4" /> Histórico de revisões
+                  </Label>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {historicoRevisoes.length} {historicoRevisoes.length === 1 ? "revisão" : "revisões"}
+                  </span>
+                </div>
+                <ul className="space-y-2">
+                  {historicoRevisoes.map((r) => (
+                    <li key={r.id} className="rounded-md border bg-muted/30 px-3 py-2 text-sm">
+                      <p className="text-ink">{r.motivo}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Registrada {r.registrada_por_nome ? `por ${r.registrada_por_nome} ` : ""}em{" "}
+                        {formatDate(r.solicitada_em)}
+                        {r.concluida_em ? (
+                          <>
+                            {" "}
+                            · concluída {r.concluida_por_nome ? `por ${r.concluida_por_nome} ` : ""}em{" "}
+                            {formatDate(r.concluida_em)}
+                          </>
+                        ) : (
+                          " · em aberto"
+                        )}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {onUpdateDescricao && (
+              <div className="space-y-2 border-t pt-6">
+                <Label className="text-sm font-semibold">Descrição</Label>
+                <Textarea
+                  value={descricao}
+                  onChange={(e) => setDescricao(e.target.value)}
+                  onBlur={salvarDescricao}
+                  rows={5}
+                  placeholder="Detalhes, escopo, o que precisa ser entregue..."
+                />
+              </div>
+            )}
+
+            {persistida && (
+              <div className="space-y-2 border-t pt-6">
+                <Label className="flex items-center gap-2 text-sm font-semibold">
+                  <ListChecks className="h-4 w-4" /> Checklist
+                  {checklistItens.length > 0 && (
+                    <span className="font-normal text-xs text-muted-foreground">
+                      {checklistConcluidos}/{checklistItens.length}
+                    </span>
+                  )}
+                </Label>
+                <div className="max-w-2xl space-y-1">
+                  {checklistItens.map((item) => (
+                    <div key={item.id} className="flex items-center gap-2 rounded px-1 py-1 hover:bg-muted/40">
+                      <Checkbox
+                        checked={item.concluido}
+                        onCheckedChange={(checked) =>
+                          checklist.toggleItem.mutate({ id: item.id, concluido: checked === true })
+                        }
+                      />
+                      <span className={item.concluido ? "text-sm text-muted-foreground line-through" : "text-sm"}>
+                        {item.texto}
+                      </span>
+                      <button
+                        type="button"
+                        className="ml-auto text-muted-foreground hover:text-danger-mid"
+                        onClick={() => checklist.removeItem.mutate(item.id)}
+                        aria-label={`Remover item ${item.texto}`}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  <div className="flex gap-2 pt-1">
+                    <Input
+                      value={novoItemChecklist}
+                      onChange={(e) => setNovoItemChecklist(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key !== "Enter" || !novoItemChecklist.trim()) return;
+                        e.preventDefault();
+                        checklist.addItem.mutate(novoItemChecklist.trim());
+                        setNovoItemChecklist("");
+                      }}
+                      placeholder="Adicionar item…"
+                      className="h-9 text-sm"
+                    />
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="outline"
+                      disabled={!novoItemChecklist.trim()}
+                      onClick={() => {
+                        checklist.addItem.mutate(novoItemChecklist.trim());
+                        setNovoItemChecklist("");
+                      }}
+                      aria-label="Adicionar item ao checklist"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {onUpdateLinks && disciplina.id && <AutodeskDisciplina disciplina={disciplina.id} />}
+            {onUpdateLinks && (
+              <div className="space-y-2 border-t pt-6">
+                <Label className="text-sm font-semibold">Links</Label>
+                <div className="max-w-2xl">
+                  <LinksEditor value={disciplina.links ?? []} onChange={onUpdateLinks} />
+                </div>
+              </div>
+            )}
+          </div>
         }
-      } else reject(new ErroDrive(`O Google Drive recusou o envio de ${arquivo.name}.`));
-    };
-    xhr.onerror = () => reject(new ErroDrive(`Falha de rede ao enviar ${arquivo.name}.`));
-    xhr.send(arquivo);
-  });
-}
+        secondary={
+          <div className="flex h-full min-h-0 flex-col bg-muted/10">
+            <div className="shrink-0 border-b px-5 py-4">
+              <Label className="flex items-center gap-2 text-sm font-semibold">
+                <MessageSquare size={16} /> Atividades
+              </Label>
+            </div>
 
-/** URL de consentimento do Google; `retorno` é a página para onde o Google devolve. */
-export const iniciarConexaoDrive = (retorno: string) =>
-  invocar<{ url: string }>(
-    "google-drive-oauth",
-    { acao: "iniciar", retorno },
-    "Não foi possível abrir o Google para conectar."
+            {temAtividades ? (
+              <>
+                <div className="flex-1 min-h-0 space-y-2 overflow-y-auto px-5 py-4">
+                  <ComentariosLista
+                    comentarios={comentarios}
+                    pessoas={pessoas}
+                    autorNome={autorNome}
+                    destacadoId={comentarioDestacado}
+                    onExcluir={(id) => onUpdateComentarios?.(comentarios.filter((x) => x.id !== id))}
+                    entidade={disciplina.id ? { tipo: "disciplina", id: disciplina.id } : undefined}
+                  />
+                </div>
+                <div className="shrink-0 border-t bg-background/60 p-4">
+                  <AtividadeComposer pessoas={pessoas} onSubmit={adicionarComentario} />
+                </div>
+              </>
+            ) : onAddObservation ? (
+              <div className="p-5">
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Nova observação..."
+                    value={newObservation ?? ""}
+                    onChange={(e) => onNewObservationChange?.(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        onAddObservation();
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="brand"
+                    onClick={onAddObservation}
+                    aria-label="Adicionar observação"
+                  >
+                    <Plus size={16} />
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <p className="p-5 text-xs text-muted-foreground">Salve a disciplina para comentar.</p>
+            )}
+          </div>
+        }
+      />
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir disciplina</AlertDialogTitle>
+            <AlertDialogDescription>
+              A disciplina "{disciplina.disciplina}" e seus dados serão removidos. Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                setConfirmDelete(false);
+                onDelete?.();
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <PausarDialog
+        open={pausarOpen}
+        onOpenChange={setPausarOpen}
+        title="Pausar disciplina"
+        description="Registra o motivo e a data de início da pausa. Fica no histórico até você retomar."
+        dica="O motivo fica no histórico da disciplina."
+        isPending={pausas.pausar.isPending}
+        onConfirmar={confirmarPausar}
+      />
+
+      <FormDialog
+        open={revisarOpen}
+        onOpenChange={setRevisarOpen}
+        title="Registrar revisão"
+        description="Documenta um retrabalho nesta disciplina. Fica no histórico até você concluir."
+        size="sm"
+        onSubmit={confirmarRevisar}
+        submitLabel="Registrar"
+        isPending={revisoes.registrar.isPending}
+        submitDisabled={!motivoRevisao.trim()}
+      >
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="motivo-revisao">Motivo</Label>
+            <Textarea
+              id="motivo-revisao"
+              value={motivoRevisao}
+              onChange={(e) => setMotivoRevisao(e.target.value)}
+              placeholder="Ex.: cliente pediu mudar a posição do pilar P12"
+              rows={3}
+              autoFocus
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Data da solicitação</Label>
+            <DatePicker value={dataRevisao} onChange={setDataRevisao} placeholder="Hoje" />
+          </div>
+        </div>
+      </FormDialog>
+    </div>
   );
-
-export const desconectarDrive = () =>
-  invocar<{ ok: true }>("google-drive-oauth", { acao: "desconectar" }, "Não foi possível desconectar.");
-
-/** Leva o admin ao consentimento do Google; o Google devolve para a página atual. */
-export async function conectarGoogleDrive(
-  retorno = `${window.location.pathname}${window.location.search}${window.location.hash}`
-) {
-  const { url } = await iniciarConexaoDrive(retorno);
-  window.location.assign(url);
-}
-
-/** Lê e tira da URL o `?drive=` (ou `?agenda=`) que o retorno do Google deixa. */
-export function lerRetornoDoDrive(parametro: "drive" | "agenda" = "drive"): "conectado" | "erro" | "negado" | null {
-  const url = new URL(window.location.href);
-  const v = url.searchParams.get(parametro);
-  if (v !== "conectado" && v !== "erro" && v !== "negado") return null;
-  url.searchParams.delete(parametro);
-  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-  return v;
 }
