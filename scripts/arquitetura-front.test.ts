@@ -36,6 +36,7 @@ const CRUZADOS_ACEITOS: Record<string, number> = {
 
 // Genérico por natureza (não sabe de domínio), mesmo usado por um módulo hoje.
 const GENERICOS = new Set([
+  "components/settings/Autodesk.tsx", // Compartilhado entre Configurações e o detalhe da disciplina.
   "components/MargemPropostaBadge.tsx", // SPEC 168: selo da margem prometida, vai ao lead e ao projeto sem leads importar de pages/propostas
   "lib/margemLiquida.ts", // SPEC 168: cálculo puro de margem líquida; Propostas calcula e lib/margemProposta.ts o lê para Leads e Projetos
   "components/billing/TrocarPlano.ts", // ponte para a troca de plano: Admin e o aviso de limite a usam sem importar de pages/billing
