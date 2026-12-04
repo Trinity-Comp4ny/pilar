@@ -39,7 +39,11 @@ async function lerEstado(): Promise<EstadoPush> {
   const sub = await inscricaoAtual();
   if (!sub) return { suporte, permissao: permissaoAtual(), endpoint: null, ativo: false };
   // A RLS só mostra a linha se o aparelho for desta conta (outra conta pode ter ativado neste navegador).
-  const { data, error } = await supabase.from("push_inscricoes").select("id").eq("endpoint", sub.endpoint).maybeSingle();
+  const { data, error } = await supabase
+    .from("push_inscricoes")
+    .select("id")
+    .eq("endpoint", sub.endpoint)
+    .maybeSingle();
   if (error) throw error;
   return { suporte, permissao: permissaoAtual(), endpoint: sub.endpoint, ativo: !!data };
 }
@@ -81,7 +85,11 @@ function useInvalidarPush() {
   }, [queryClient]);
 }
 
-async function gravarAparelho(userId: string, empresaId: string, sub: { endpoint: string; p256dh: string; auth: string }) {
+async function gravarAparelho(
+  userId: string,
+  empresaId: string,
+  sub: { endpoint: string; p256dh: string; auth: string }
+) {
   // INSERT simples: o gatilho do banco tira a linha anterior do mesmo navegador,
   // inclusive de outra conta (computador compartilhado).
   const { error } = await supabase.from("push_inscricoes").insert({
@@ -115,7 +123,9 @@ export function useRemoverAparelhoPush() {
   return useMutation({
     mutationFn: async (aparelho: { id?: string; endpoint: string }) => {
       const consulta = supabase.from("push_inscricoes").delete();
-      const { error } = aparelho.id ? await consulta.eq("id", aparelho.id) : await consulta.eq("endpoint", aparelho.endpoint);
+      const { error } = aparelho.id
+        ? await consulta.eq("id", aparelho.id)
+        : await consulta.eq("endpoint", aparelho.endpoint);
       if (error) throw error;
       const sub = await inscricaoAtual();
       if (sub && sub.endpoint === aparelho.endpoint) await sub.unsubscribe();
@@ -138,7 +148,12 @@ export function usePushMensagensSW() {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
     const aoReceber = async (ev: MessageEvent) => {
       const msg = ev.data as { tipo?: string; url?: string } | null;
-      if (msg?.tipo === "push-abrir" && typeof msg.url === "string" && msg.url.startsWith("/") && !msg.url.startsWith("//")) {
+      if (
+        msg?.tipo === "push-abrir" &&
+        typeof msg.url === "string" &&
+        msg.url.startsWith("/") &&
+        !msg.url.startsWith("//")
+      ) {
         navigate(msg.url);
         return;
       }

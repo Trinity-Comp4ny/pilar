@@ -18,8 +18,7 @@ export function PreferenciasDialog({ open, onOpenChange }: PreferenciasDialogPro
         <DialogHeader>
           <DialogTitle>Preferências de notificação</DialogTitle>
           <DialogDescription>
-            Escolha o que aparece no sino, o que chega por e-mail e o que aparece no seu aparelho. Vale só para
-            você.
+            Escolha o que aparece no sino, o que chega por e-mail e o que aparece no seu aparelho. Vale só para você.
           </DialogDescription>
         </DialogHeader>
 

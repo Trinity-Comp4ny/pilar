@@ -51,8 +51,9 @@ CREATE POLICY push_inscricoes_delete ON public.push_inscricoes
   FOR DELETE TO authenticated
   USING (user_id = (select auth.uid()));
 
--- Sem UPDATE pelo cliente: trocar a chave é apagar e inscrever de novo.
-REVOKE ALL ON public.push_inscricoes FROM anon;
+-- Sem UPDATE pelo cliente: trocar a chave é apagar e inscrever de novo. O Supabase
+-- concede ALL a authenticated por padrão, então revoga antes de dar só o necessário.
+REVOKE ALL ON public.push_inscricoes FROM anon, authenticated;
 GRANT SELECT, INSERT, DELETE ON public.push_inscricoes TO authenticated;
 GRANT ALL ON public.push_inscricoes TO service_role;
 

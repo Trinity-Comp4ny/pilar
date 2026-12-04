@@ -5,14 +5,7 @@ import { createContext, useContext, useState, useCallback, type ReactNode } from
 // área autenticada abre a aba certa com openSettings(secao), inclusive as telas de
 // bloqueio (trial expirado, assinatura suspensa) que rodam fora do Layout.
 export type SettingsSection =
-  | "conta"
-  | "seguranca"
-  | "notificacoes"
-  | "empresa"
-  | "integracoes"
-  | "uso"
-  | "pagamento"
-  | "privacidade";
+  "conta" | "seguranca" | "notificacoes" | "empresa" | "integracoes" | "uso" | "pagamento" | "privacidade";
 
 interface SettingsModalValue {
   isOpen: boolean;

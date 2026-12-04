@@ -70,7 +70,8 @@ export function NotificacoesPanel() {
   };
 
   const motivo = estado.data ? motivoIndisponivel(estado.data) : null;
-  const podeAlternar = estado.data?.suporte === "suportado" && (estado.data.ativo || estado.data.permissao !== "denied");
+  const podeAlternar =
+    estado.data?.suporte === "suportado" && (estado.data.ativo || estado.data.permissao !== "denied");
   const outros = (aparelhos.data ?? []).filter((a) => a.endpoint !== estado.data?.endpoint);
 
   return (
@@ -120,9 +121,7 @@ export function NotificacoesPanel() {
                       <span className="flex min-w-0 items-center gap-2.5 text-sm text-ink">
                         <Icone className="h-4 w-4 shrink-0 text-muted-foreground" />
                         <span className="truncate">{a.aparelho ?? "Navegador"}</span>
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          desde {formatDate(a.created_at)}
-                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">desde {formatDate(a.created_at)}</span>
                       </span>
                       <Button
                         size="xs"

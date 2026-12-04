@@ -73,7 +73,9 @@ export function AvisoAtivarPush() {
           adiar();
           return;
         }
-        toast.error("Não foi possível ativar", { description: getSafeErrorMessage(err, "Tente de novo em instantes.") });
+        toast.error("Não foi possível ativar", {
+          description: getSafeErrorMessage(err, "Tente de novo em instantes."),
+        });
       },
     });
 
