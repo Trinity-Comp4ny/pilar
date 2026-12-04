@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, CheckCheck, Archive, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,11 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setFaviconBadge } from "@/lib/favicon";
 import { SwipeRow } from "@/components/mobile/SwipeRow";
 import { definirBadgeApp } from "@/lib/badgeApp";
-import { PreferenciasDialog } from "@/pages/notificacoes/PreferenciasDialog";
+
+// Só baixa quando a pessoa abre as preferências: fora do carregamento inicial.
+const PreferenciasDialog = lazy(() =>
+  import("@/pages/notificacoes/PreferenciasDialog").then((m) => ({ default: m.PreferenciasDialog }))
+);
 
 interface NotificationInboxProps {
   /**
@@ -318,7 +322,11 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
         </PopoverContent>
       </Popover>
 
-      <PreferenciasDialog open={prefsOpen} onOpenChange={setPrefsOpen} />
+      {prefsOpen && (
+        <Suspense fallback={null}>
+          <PreferenciasDialog open={prefsOpen} onOpenChange={setPrefsOpen} />
+        </Suspense>
+      )}
     </>
   );
 }

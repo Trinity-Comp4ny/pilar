@@ -30,6 +30,14 @@ export function emailPadraoCategoria(categoria: string): boolean {
   return categoria === "financeiro" || categoria === "projeto" || categoria === "disciplina" || categoria === "obra";
 }
 
+/**
+ * Padrão da notificação do sistema (Web Push) quando o usuário nunca escolheu.
+ * Espelho de `public.notificacao_push_padrao()`: tudo menos tarefa.
+ */
+export function pushPadraoCategoria(categoria: string): boolean {
+  return categoria !== "tarefa";
+}
+
 const CATEGORIA_LABEL: Record<CategoriaNotificacao, string> = {
   lead: "Leads",
   tarefa: "Tarefas",

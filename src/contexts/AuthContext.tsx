@@ -167,6 +167,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, fetchProfile]);
 
   const signOut = useCallback(async () => {
+    // Antes do signOut: apagar o aparelho precisa da sessão (RLS). Computador
+    // compartilhado não segue recebendo aviso da conta que saiu.
+    await import("@/lib/push").then((m) => m.desligarPushAoSair()).catch(() => undefined);
     await supabase.auth.signOut();
     // Limpa o cache do react-query para não vazar dados de uma role/sessão
     // para a próxima que logar na mesma aba (bleed observado no QA).

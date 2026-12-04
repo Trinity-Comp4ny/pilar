@@ -207,6 +207,18 @@ test.describe("Telas do app (desktop 1280×720)", () => {
   }
 });
 
+test.describe("Configurações (desktop 1280×720)", () => {
+  // Painel Notificações: notificação do sistema neste aparelho e a grade por canal.
+  // O CI não tem chave VAPID, então a chave fica travada com o aviso de ambiente.
+  test("configuracoes-notificacoes", async ({ page }) => {
+    await abrir(page, "/seguranca");
+    await page.getByRole("navigation", { name: "Seções de configurações" }).getByRole("button", { name: "Notificações" }).click();
+    await expect(page.getByText("Neste aparelho")).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Aparelho: Obras" })).toBeVisible();
+    await expect(page).toHaveScreenshot("configuracoes-notificacoes.png", opcoes(page));
+  });
+});
+
 test.describe("Celular (390×844)", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
