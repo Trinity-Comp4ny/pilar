@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planta da Obra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: ferramenta de obra, precisa como prancha
+   IDEA a prancha de compatibilização: arquitetura em cinza, cada disciplina na sua cor de norma
+   PICTURE a planta sobreposta, grande, com camadas e o alvo do furo
+   COLOUR branco, preto, concreto; azul água fria, vermelho água quente, marrom esgoto, laranja e roxo elétrica
+   TYPE Hanken Grotesk
+   LAYOUT barra de obra e pavimento; planta à esquerda, camadas e veredito à direita; no celular planta e depois painel */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#111,#eee);--mut:light-dark(#62625e,#a3a39d);--line:light-dark(#e2e2de,#2f2f2c);--panel:light-dark(#f4f4f1,#1d1d1b);--arq:light-dark(#9a9a94,#6f6f6a);--hot:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px max(16px,2vw);border-bottom:1px solid var(--line)}
+h1{font-size:22px;line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:700}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--mut);letter-spacing:0}
+.sel{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 12px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:2px solid #2b6cff;outline-offset:2px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.fig{position:relative;min-height:420px;background:var(--bg);touch-action:none;cursor:crosshair}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig .zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.fig .zoom button{width:44px;height:44px;padding:0;font-size:20px}
+.fig .dica{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:4px 8px;border-radius:6px}
+aside{border-left:1px solid var(--line);overflow:auto;padding:14px 16px 24px;background:var(--panel)}
+aside h2{font-size:15px;margin:16px 0 6px}
+aside h2:first-child{margin-top:0}
+.cam{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.cam label{display:contents;cursor:pointer}
+.cam input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.cam .sw{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.cam .v{color:var(--mut);font-size:13px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.ver{border-radius:10px;padding:12px 14px;background:var(--bg);border:1px solid var(--line)}
+.ver b{font-size:18px;display:block;line-height:1.2}
+.ver.ok b{color:#0a7a3a}.ver.cui b{color:#b06a00}.ver.nao b{color:#c21d1d}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0;font-size:14px}.dl dt{color:var(--mut)}.dl dd{margin:0;font-variant-numeric:tabular-nums}
+.ver ul{margin:8px 0 0;padding-left:18px}.ver li{margin:2px 0}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.rad{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rad button{min-height:36px;font-size:14px}
+.fontes{font-size:13px;color:var(--mut);margin:0;padding-left:18px}
+.vazio{padding:40px 20px;color:var(--mut)}
+@media(max-width:760px){#pavs{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scroll-snap-type:x proximity}#pavs button{flex:none;scroll-snap-align:start}main{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto}aside{border-left:0;border-top:1px solid var(--line)}.sel{margin-left:0;width:100%}.sel select{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Planta da Obra<small id="sub">Carregando obras…</small></h1>
+  <div class="sel">
+    <select id="obra" aria-label="Obra"></select>
+    <div class="rad" style="margin:0" role="group" aria-label="Vista"><button id="v2" aria-pressed="true">Planta</button><button id="vm" aria-pressed="false">Maquete 3D</button><button id="v3" aria-pressed="false">Raio-X</button><button id="vi" aria-pressed="false" hidden>Modelo IFC</button></div>
+    <div id="pavs" class="rad" style="margin:0" role="group" aria-label="Pavimento"></div>
+  </div>
+</header>
+<main>
+  <div class="fig" id="fig">
+    <canvas id="cv"></canvas>
+    <div class="zoom"><button id="zi" aria-label="Aproximar">+</button><button id="zo" aria-label="Afastar">−</button><button id="z0" aria-label="Enquadrar">⤢</button></div>
+    <div class="dica" id="dica">Toque na parede para saber se pode furar</div>
+  </div>
+  <aside>
+    <h2>Ambiente</h2>
+    <div class="ver" id="amb"><b>Toque num ambiente</b><p class="note" style="margin:4px 0 0">Nome, área, pé-direito e volume.</p></div>
+    <h2>Posso furar aqui?</h2>
+    <div class="ver" id="ver"><b>Toque num ponto da planta</b><p class="note" style="margin:4px 0 0">O leitor procura tubo, eletroduto, pilar e viga num raio em volta do ponto.</p></div>
+    <div class="rad" role="group" aria-label="Raio da busca"><span class="note" style="margin:0;align-self:center">Raio</span><button data-r="0.15">15 cm</button><button data-r="0.3" aria-pressed="true">30 cm</button><button data-r="0.5">50 cm</button></div>
+    <h2>Camadas</h2>
+    <div class="cam" id="cams"></div>
+    <h2>Cômodos</h2>
+    <div id="coms" class="note" style="margin:0"></div>
+    <h2>De onde veio</h2>
+    <ul class="fontes" id="fontes"></ul>
+    <p class="note">Leitura automática do projeto, não do que foi construído. Antes de furar, confirme no local com detector.</p>
+  </aside>
+</main>
+<script>
+function areaTxt(q){if(q.a)return q.a.toFixed(2).replace('.',',')+' m²';if(q.am)return '≈ '+q.am.toFixed(1).replace('.',',')+' m² (medida)';return ''}
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SIS=[
+ ['arquitetura','Arquitetura','var(--arq)'],['comodos','Nome e área dos cômodos','#111'],
+ ['estrutura','Estrutura (pilar, viga, laje)','#6b6b66'],['telhado','Telhado','#b5651d'],
+ ['água fria','Água fria','#1f6fff'],['água quente','Água quente','#e02424'],['esgoto','Esgoto','#8a5a2b'],['pluvial','Pluvial','#1a9a4a'],
+ ['ventilação','Ventilação','#7fa3a3'],['gás','Gás','#d4a300'],['hidráulica','Hidráulica sem sistema','#9a9a94'],
+ ['eletroduto piso','Eletroduto de piso','#ff7a00'],['eletroduto teto','Eletroduto de teto','#8a3ffc'],['eletroduto','Eletroduto sem indicação','#e0559b'],['fiação','Fiação','#00a3a3'],
+ ['equip','Quadros e peças','#111']];
+const COR=Object.fromEntries(SIS.map(s=>[s[0],s[2]]));
+const ELET=new Set(['eletroduto piso','eletroduto teto','eletroduto','fiação']);
+let AMB=null,LISTA=[],O=null,P=null,on=new Set(SIS.map(s=>s[0])),raio=0.3,alvo=null,view=null;
+const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');
+function corDe(k){const c=COR[k]||'#999';if(!c.startsWith('var'))return c;return getComputedStyle(document.body).getPropertyValue(c.slice(4,-1)).trim()||'#999'}
+// pavimento que abre: o térreo; sem térreo, o que tem mais ambientes lidos (321: condomínio sem andares, só edificações)
+function inicial(){const t=O.pavs.findIndex(p=>p.nome==='térreo');if(t>=0)return t;let m=0;O.pavs.forEach((p,i)=>{if(p.comodos.length>O.pavs[m].comodos.length)m=i});return m}
+async function carregaLista(){
+  try{LISTA=await (await fetch('data/obras.json')).json()}catch(e){$('sub').textContent='Não achei os dados das obras.';return}
+  $('obra').innerHTML=LISTA.map(o=>'<option value="'+esc(o.obra)+'">'+esc(o.obra+' · '+o.nome)+'</option>').join('');
+  let ini=(location.hash||'').slice(1);if(!LISTA.some(o=>o.obra===ini))ini=LISTA[0]&&LISTA[0].obra;
+  if(ini){$('obra').value=ini;abre(ini)}
+}
+async function abre(ob){
+  $('sub').textContent='Carregando '+ob+'…';
+  try{O=await (await fetch('data/'+encodeURIComponent(ob)+'.json')).json()}catch(e){$('sub').textContent='Falhou ao abrir a obra '+ob;return}
+  try{history.replaceState(null,'','#'+ob)}catch(e){}
+  const L=LISTA.find(o=>o.obra===ob);
+  $('sub').textContent=O.nome+' · '+(L?L.discs.join(', '):'');$('vi').hidden=!O.modelo;if(vista==='ifc'&&!O.modelo)setVista('maquete');else if(vista==='ifc')MODELO.liga(O);
+  const ix=O.pavs.map((p,i)=>i),and=ix.filter(i=>!O.pavs[i].outra),out=ix.filter(i=>O.pavs[i].outra);
+  $('pavs').innerHTML=and.map(i=>'<button data-i="'+i+'">'+esc(O.pavs[i].nome)+'</button>').join('')+
+    (out.length?'<select id="outras" aria-label="Outras pranchas"><option value="">Outras pranchas ('+out.length+')</option>'+out.map(i=>'<option value="'+i+'">'+esc(O.pavs[i].nome)+'</option>').join('')+'</select>':'');
+  $('pavs').querySelectorAll('button').forEach(b=>b.onclick=()=>pav(+b.dataset.i));
+  if($('outras'))$('outras').onchange=e=>{if(e.target.value!=='')pav(+e.target.value)};
+  if(O.pavs.length)pav(inicial());else{P=null;desenha()}
+}
+function pav(i){P=O.pavs[i];alvo=null;AMB=null;ficha(null);$('pavs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));if($('outras'))$('outras').value=O.pavs[i].outra?String(i):'';
+  enquadra();camadas();comodos();fontes();veredito();desenha();window.RX3D&&RX3D.atualiza(true);window.MODELO&&MODELO.atualiza()}
+function bounds(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ad=(x,y)=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y};
+  const B=P.base.length?P.base:[];B.forEach(s=>{ad(s[0],s[1]);ad(s[2],s[3])});
+  if(!B.length)P.rotas.forEach(r=>r.p.forEach(q=>ad(q[0],q[1])));
+  return x0<x1?[x0,y0,x1,y1]:[0,0,10,10]}
+function enquadra(){const [x0,y0,x1,y1]=bounds(),W=fig.clientWidth,H=fig.clientHeight,s=Math.min((W-40)/(x1-x0),(H-40)/(y1-y0));
+  view={s,tx:W/2-s*(x0+x1)/2,ty:H/2+s*(y0+y1)/2}}
+const X=x=>view.tx+view.s*x,Y=y=>view.ty-view.s*y;
+function camadas(){const n={};P.rotas.forEach(r=>{n[r.s]=(n[r.s]||0)+1});
+  const tem=k=>k==='arquitetura'?P.base.length:k==='comodos'?P.comodos.length:k==='telhado'?(P.telhado||[]).length:k==='estrutura'?P.pilares.length+P.vigas.length+(P.lajes||[]).length:k==='equip'?P.equip.length:n[k];
+  $('cams').innerHTML=SIS.filter(s=>tem(s[0])).map(s=>{const m=P.metros[s[0]];
+    return '<label><input type="checkbox" data-k="'+esc(s[0])+'" '+(on.has(s[0])?'checked':'')+'><span><i class="sw" style="background:'+s[2]+'"></i>'+esc(s[1])+'</span><span class="v">'+(m?Math.round(m)+' m':s[0]==='estrutura'?P.pilares.length+' pil.':s[0]==='equip'?P.equip.length:s[0]==='comodos'?P.comodos.length:'')+'</span></label>'}).join('')||'<span class="note">Nada lido neste pavimento.</span>';
+  $('cams').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?on.add(c.dataset.k):on.delete(c.dataset.k);desenha();window.RX3D&&RX3D.atualiza(false)})}
+function comodos(){const c=P.comodos,ac=P.acabamentos&&Object.keys(P.acabamentos).length?'<p class="note">Acabamentos no modelo: '+Object.entries(P.acabamentos).map(([k,v])=>esc(k)+' '+v).join(', ')+'</p>':'';
+  $('coms').innerHTML=ac+(c.length?c.slice().sort((a,b)=>(b.a||b.am||0)-(a.a||a.am||0)).map(q=>esc(q.n)+' <span style="white-space:nowrap">'+areaTxt(q)+'</span>').join(' · '):'Sem cômodos lidos neste pavimento.')}
+const m2=v=>v==null?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function ficha(c){AMB=c;const v=$('amb');
+  if(!c){v.className='ver';v.innerHTML='<b>Toque num ambiente</b><p class="note" style="margin:4px 0 0">Nome, área, pé-direito e volume.</p>';desenha();return}
+  const a=c.a||c.am,pd=c.pd||2.8,ifc=P&&P.ifc;
+  const lin=ifc?[['Área',m2(c.a)+' m² (do modelo)']]:[['Área declarada',c.a?m2(c.a)+' m²':'não escrita no projeto'],['Área medida',c.am?'≈ '+m2(c.am)+' m²':'—']];
+  lin.push(['Pé-direito',m2(pd)+' m'+(c.pd?'':' (padrão: o desenho não diz)')],
+    ['Volume',a?m2(a*pd)+' m³':'—']);
+  if(c.per)lin.push(['Perímetro',m2(c.per)+' m']);
+  if(c.err!=null)lin.push(['Conferência',c.err<=.03?'contorno bate com a área escrita':c.err<=.25?'contorno difere '+(c.err*100).toFixed(1).replace('.',',')+'% da área escrita':'contorno não fechou no desenho: vale a área escrita']);
+  v.className='ver';v.innerHTML='<b>'+esc(c.n)+'</b><dl class="dl">'+lin.map(([k,x])=>'<dt>'+k+'</dt><dd>'+x+'</dd>').join('')+'</dl><p class="note" style="margin:6px 0 0">Fonte: '+(ifc?'modelo IFC':'leitura do DWG')+(P?' · '+esc(P.nome):'')+'</p>';
+  desenha()}
+function fontes(){$('fontes').innerHTML=P.fontes.map(f=>'<li>'+esc(f.disc)+': '+esc(f.arquivo.split('/').pop())+'</li>').join('')}
+function tomDe(n){n=(n||'').toUpperCase();return /PISCINA|\bSPA\b/.test(n)?'rgba(80,160,220,.35)':/BANH|LAVAB|WC|LAVAND/.test(n)?'rgba(120,180,200,.25)':/DORM|SU[IÍ]TE|CLOSET/.test(n)?'rgba(200,170,120,.28)':/SALA|ESTAR|GOURMET|JANTAR|COZ/.test(n)?'rgba(230,190,110,.28)':/GARAG|LIVRE|VARANDA|DECK/.test(n)?'rgba(160,160,150,.22)':'rgba(190,180,160,.22)'}
+function desenha(){
+  const dpr=window.devicePixelRatio||1,W=fig.clientWidth,H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(!P||!view){return}
+  const ln=(segs,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();segs.forEach(s=>{ctx.moveTo(X(s[0]),Y(s[1]));ctx.lineTo(X(s[2]),Y(s[3]))});ctx.stroke()};
+  // planta desenhada: cada ambiente é um polígono fechado e pintado (é ele que o toque acha)
+  if(on.has('comodos'))P.comodos.forEach(c=>{if(!(c.poly||[]).length)return;ctx.fillStyle=tomDe(c.n);ctx.beginPath();c.poly.forEach(q=>q.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))));ctx.fill('evenodd')});
+  if(on.has('arquitetura'))ln(P.base,P.desenhado?'#2b2b28':corDe('arquitetura'),P.desenhado?1.3:.7);
+  const pol=(L,c,dash)=>{ctx.strokeStyle=c;ctx.lineWidth=1;ctx.setLineDash(dash||[]);L.forEach(q=>{ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.closePath();ctx.stroke()});ctx.setLineDash([])};
+  if(on.has('telhado'))pol(P.telhado||[],'#b5651d',[10,4]);
+  if(on.has('estrutura'))pol(P.lajes||[],'#b9b9b3',[2,3]);
+  if(on.has('estrutura')){ctx.fillStyle='#6b6b66';P.pilares.forEach(p=>{ctx.beginPath();p.poly.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.closePath();ctx.fill()});
+    ctx.strokeStyle='#6b6b66';ctx.setLineDash([6,4]);ctx.lineWidth=1;P.vigas.forEach(v=>{ctx.beginPath();v.p.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.stroke()});ctx.setLineDash([])}
+  const w=Math.max(1.4,Math.min(3,view.s*0.03));
+  P.rotas.forEach(r=>{if(!on.has(r.s))return;ctx.strokeStyle=corDe(r.s);ctx.lineWidth=w;if(r.s==='eletroduto teto')ctx.setLineDash([7,3,2,3]);else if(r.s==='eletroduto piso')ctx.setLineDash([7,4]);else ctx.setLineDash([]);
+    ctx.beginPath();r.p.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.stroke()});ctx.setLineDash([]);
+  if(on.has('equip'))P.equip.forEach(e=>{const x=X(e.x),y=Y(e.y);if(e.t==='quadro'){ctx.fillStyle='#111';ctx.fillRect(x-7,y-7,14,14);ctx.fillStyle='#ffe600';ctx.fillRect(x-3,y-3,6,6)}
+    else{ctx.fillStyle=corDe(ELET.has(e.s)||e.s==='elétrica'?'eletroduto':(e.s||'hidráulica'));ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill()}});
+  if(AMB&&P.comodos.includes(AMB)){ctx.fillStyle='rgba(255,212,0,.35)';(AMB.poly||[]).forEach(q=>{ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.closePath();ctx.fill()})}
+  if(on.has('comodos')){ctx.textAlign='center';P.comodos.forEach(c=>{const x=X(c.x),y=Y(c.y);if(x<-50||y<-50||x>W+50||y>H+50)return;
+    const f=Math.max(10,Math.min(14,view.s*0.32));ctx.font='600 '+f+'px Hanken Grotesk, sans-serif';const t1=c.n,t2=areaTxt(c);
+    ctx.lineWidth=4;ctx.strokeStyle=getComputedStyle(document.body).backgroundColor;ctx.fillStyle=getComputedStyle(document.body).color;
+    ctx.strokeText(t1,x,y);ctx.fillText(t1,x,y);ctx.font='400 '+(f-1)+'px Hanken Grotesk, sans-serif';ctx.strokeText(t2,x,y+f+1);ctx.fillText(t2,x,y+f+1)})}
+  if(alvo){const x=X(alvo.x),y=Y(alvo.y),r=raio*view.s;ctx.fillStyle='rgba(255,230,0,.28)';ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,Math.max(r,6),0,7);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.moveTo(x,y-9);ctx.lineTo(x,y+9);ctx.stroke()}
+}
+function distSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((px-a[0])*dx+(py-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+function dentro(px,py,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function veredito(){const v=$('ver');if(!alvo||!P){v.className='ver';v.innerHTML='<b>Toque num ponto da planta</b><p class="note" style="margin:4px 0 0">O leitor procura tubo, eletroduto, pilar e viga num raio em volta do ponto.</p>';return}
+  const ach={};const add=(k,d,extra)=>{if(!ach[k]||d<ach[k].d)ach[k]={d,extra}};
+  P.rotas.forEach(r=>{let m=1e9;for(let i=1;i<r.p.length;i++)m=Math.min(m,distSeg(alvo.x,alvo.y,r.p[i-1],r.p[i]));if(m<=raio)add(r.s,m,r.d?'ø'+Math.round(r.d)+' mm desenhado':'')});
+  P.pilares.forEach(p=>{const din=dentro(alvo.x,alvo.y,p.poly);let m=din?0:1e9;if(!din)for(let i=1;i<p.poly.length;i++)m=Math.min(m,distSeg(alvo.x,alvo.y,p.poly[i-1],p.poly[i]));if(m<=raio)add('pilar'+(p.n?' '+p.n:''),m,'')});
+  P.vigas.forEach(vg=>{let m=1e9;for(let i=1;i<vg.p.length;i++)m=Math.min(m,distSeg(alvo.x,alvo.y,vg.p[i-1],vg.p[i]));if(m<=raio)add('viga'+(vg.n?' '+vg.n:''),m,'')});
+  P.equip.forEach(e=>{const m=Math.hypot(e.x-alvo.x,e.y-alvo.y);if(m<=raio)add(e.t,m,'')});
+  const ks=Object.keys(ach).sort((a,b)=>ach[a].d-ach[b].d);const com=P.comodos.find(c=>c.poly.some(pg=>dentro(alvo.x,alvo.y,pg)));
+  const estr=ks.some(k=>/^pilar|^viga/.test(k)),grave=ks.some(k=>/água|esgoto|gás|pluvial|quadro/.test(k)||ELET.has(k)),perto=ks.some(k=>ach[k].d<raio/2);
+  const cls=!ks.length?'ok':(estr||(grave&&perto))?'nao':'cui';
+  const tit={ok:'Livre no projeto',cui:'Cuidado: tem instalação perto',nao:estr?'Não fure: estrutura':'Não fure: instalação passando aqui'}[cls];
+  v.className='ver '+cls;
+  v.innerHTML='<b>'+tit+'</b>'+(com?'<p class="note" style="margin:4px 0 0">'+esc(com.n)+'</p>':'')+(ks.length?'<ul>'+ks.map(k=>'<li>'+esc(k[0].toUpperCase()+k.slice(1))+' a '+Math.round(ach[k].d*100)+' cm'+(ach[k].extra?' · '+esc(ach[k].extra):'')+'</li>').join('')+'</ul>':'<p class="note">Nenhum tubo, eletroduto, pilar ou viga a menos de '+Math.round(raio*100)+' cm nas pranchas lidas deste pavimento.</p>')
+   +(!P.fontes.some(f=>f.disc==='estrutura')?'<p class="note">Este pavimento não tem prancha de estrutura lida: pilar e viga não entram na conta.</p>':'')}
+// interação: arrastar move, pinça e roda dão zoom, toque sem arrastar marca o alvo
+let pts=new Map(),ini=null;
+fig.addEventListener('pointerdown',e=>{fig.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});ini={x:e.offsetX,y:e.offsetY,v:{...view},m:false,d:pts.size===2?dist2():0}});
+fig.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!ini)return;pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+  if(pts.size===2){const d=dist2();if(ini.d){const c=centro(),k=d/ini.d;view.s=ini.v.s*k;view.tx=c.x-(c.x-ini.v.tx)*k;view.ty=c.y-(c.y-ini.v.ty)*k;ini.m=true;desenha()}return}
+  const dx=e.offsetX-ini.x,dy=e.offsetY-ini.y;if(Math.hypot(dx,dy)>5)ini.m=true;if(ini.m){view.tx=ini.v.tx+dx;view.ty=ini.v.ty+dy;desenha()}});
+fig.addEventListener('pointerup',e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(ini&&!ini.m&&p&&view&&(e.target===cv||e.target===fig)){alvo={x:(p.x-view.tx)/view.s,y:(view.ty-p.y)/view.s};veredito();ficha(P.comodos.find(c=>(c.poly||[]).some(pg=>dentro(alvo.x,alvo.y,pg)))||P.comodos.filter(c=>!(c.poly||[]).length&&Math.hypot(c.x-alvo.x,c.y-alvo.y)<1.5).sort((a,b)=>Math.hypot(a.x-alvo.x,a.y-alvo.y)-Math.hypot(b.x-alvo.x,b.y-alvo.y))[0]||null)}if(!pts.size)ini=null});
+function dist2(){const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+function centro(){const [a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function zoom(k,cx,cy){if(!view)return;view.tx=cx-(cx-view.tx)*k;view.ty=cy-(cy-view.ty)*k;view.s*=k;desenha()}
+fig.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,e.offsetX,e.offsetY)},{passive:false});
+$('zi').onclick=()=>zoom(1.3,fig.clientWidth/2,fig.clientHeight/2);$('zo').onclick=()=>zoom(1/1.3,fig.clientWidth/2,fig.clientHeight/2);$('z0').onclick=()=>{if(P){enquadra();desenha()}};
+['zi','zo','z0'].forEach(i=>$(i).addEventListener('pointerdown',e=>e.stopPropagation()));
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{raio=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));veredito();desenha()});
+$('obra').onchange=()=>abre($('obra').value);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==(O&&O.obra)&&LISTA.some(o=>o.obra===h)){$('obra').value=h;abre(h)}});
+const ro=new ResizeObserver(()=>{if(P&&view){desenha()}});ro.observe(fig);
+const nomeSis=k=>(SIS.find(s=>s[0]===k)||[0,k])[1];
+window.RX={st:()=>({O,P,on,raio,amb:AMB}),corDe,esc,areaTxt,nomeSis,ficha};
+let carregando3d=null;
+function carrega(src){return new Promise((ok,erro)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=erro;document.head.appendChild(s)})}
+let vista='planta';
+async function carrega3d(){if(window.THREE&&THREE.OrbitControls)return;
+  carregando3d=carregando3d||(async()=>{await carrega('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js');await carrega('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')})();await carregando3d}
+async function setVista(v){
+  if(v==='ifc'&&!(O&&O.modelo))v='planta';
+  vista=v;[['v2','planta'],['vm','maquete'],['v3','raiox'],['vi','ifc']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===v));
+  const d2=v==='planta';cv.style.visibility=d2?'':'hidden';fig.querySelector('.zoom').style.display=d2?'':'none';$('dica').style.display=d2?'':'none';
+  document.body.dataset.vista=v;
+  if(d2){window.RX3D&&RX3D.desliga();window.MODELO&&MODELO.desliga();desenha();return}
+  $('sub').dataset.t=$('sub').dataset.t||$('sub').textContent;$('sub').textContent='Carregando o 3D…';
+  try{await carrega3d();
+    if(v==='ifc'){if(!window.MODELO){await carrega('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');await carrega('modelo.js')}}
+    else if(!window.RX3D)await carrega('raiox3d.js')}
+  catch(e){$('sub').textContent='Não consegui carregar o 3D.';return}
+  $('sub').textContent=$('sub').dataset.t;delete $('sub').dataset.t;
+  if(v==='ifc'){window.RX3D&&RX3D.desliga();MODELO.liga(O)}else{window.MODELO&&MODELO.desliga();RX3D.liga(v)}}
+$('v2').onclick=()=>setVista('planta');$('vm').onclick=()=>setVista('maquete');$('v3').onclick=()=>setVista('raiox');$('vi').onclick=()=>setVista('ifc');
+carregaLista();
+}
+</script>
+</body>
+</html>
