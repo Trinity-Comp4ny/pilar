@@ -1,3 +1,4 @@
+import { AutodeskCard } from "../Autodesk";
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, FolderOpen, Video } from "lucide-react";
 import { toast } from "sonner";
@@ -40,6 +41,7 @@ export function IntegracoesPanel() {
     <div className="space-y-4">
       <AgendaCard />
       <DriveCard />
+      <AutodeskCard />
     </div>
   );
 }
