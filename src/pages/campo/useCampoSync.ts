@@ -1,4 +1,5 @@
 import { analytics } from "@/lib/analytics";
+import { monitoring } from "@/lib/monitoring";
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -140,20 +141,22 @@ export function useCampoSync() {
         analytics.track("campo_fila_sincronizada", { dias: resumo.enviados, registros: registros.enviados });
       }
     },
-    [queryClient]
+    [queryClient],
   );
 
   const sincronizar = useCallback(async () => {
     const token = getCampoToken();
     if (!token) return;
+    setSincronizando(true);
     if (!sincronizacaoAtual) {
-      setSincronizando(true);
       sincronizacaoAtual = executar(token).finally(() => {
         sincronizacaoAtual = null;
       });
     }
     try {
       await sincronizacaoAtual;
+    } catch (error) {
+      monitoring.captureException(error, { context: "campo-sincronizar-fila" });
     } finally {
       setSincronizando(false);
       await atualizarContagem();
@@ -168,7 +171,7 @@ export function useCampoSync() {
       // O envio segue depois de a tela fechar; o registro já está seguro no aparelho.
       void sincronizar();
     },
-    [atualizarContagem, sincronizar]
+    [atualizarContagem, sincronizar],
   );
 
   const descartarRegistro = useCallback(
@@ -176,15 +179,22 @@ export function useCampoSync() {
       await filaRegistroDb.remover(id);
       await atualizarContagem();
     },
-    [atualizarContagem]
+    [atualizarContagem],
   );
 
   useEffect(() => {
     void atualizarContagem();
     if (navigator.onLine) void sincronizar();
     const aoVoltarRede = () => void sincronizar();
+    const aoVoltarAoApp = () => {
+      if (document.visibilityState === "visible" && navigator.onLine) void sincronizar();
+    };
     window.addEventListener("online", aoVoltarRede);
-    return () => window.removeEventListener("online", aoVoltarRede);
+    document.addEventListener("visibilitychange", aoVoltarAoApp);
+    return () => {
+      window.removeEventListener("online", aoVoltarRede);
+      document.removeEventListener("visibilitychange", aoVoltarAoApp);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
