@@ -320,3 +320,16 @@ Smoke test:
 - [ ] CSP não quebra nenhuma feature em staging
 - [ ] Idle 30 min admin → sessão expira
 - [ ] Reset de senha → revoga todas sessões
+
+### Autodesk (projetos e disciplinas)
+
+Cadastre no Autodesk Platform Services um aplicativo web confidencial com a Data Management API e callback exato
+`https://<referencia-do-supabase>.supabase.co/functions/v1/autodesk` para o ambiente.
+Configure os secrets da Edge Function `AUTODESK_CLIENT_ID`, `AUTODESK_CLIENT_SECRET` e
+`AUTODESK_TOKEN_KEY` (32 bytes aleatórios em base64, estável por ambiente). Confira `APP_URL` antes do deploy.
+Aplique a migração autodesk_disciplinas e publique a função autodesk. O GET público recebe o callback OAuth com estado de uso único.
+Cada pessoa conecta sua conta com escopo data:read. O administrador do hub Autodesk pode precisar habilitar o aplicativo.
+
+Em staging, conecte uma conta com acesso a um projeto de teste, selecione o mesmo modelo em duas disciplinas,
+abra o modelo com uma conta autorizada, desvincule-o de uma disciplina e confira a outra.
+Ao desconectar a conta na Pilar, os vínculos do escritório continuam disponíveis e as credenciais locais são excluídas.
