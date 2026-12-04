@@ -129,6 +129,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
   // Fotos anexadas nesta sessão do formulário, ainda não enviadas (sobem no
   // onSubmit, junto dos outros blocos satélite — o path precisa do rdo.id real).
   const [fotosNovas, setFotosNovas] = useState<FotoLocal[]>([]);
+  const rdoSalvoNestaSessao = useRef<{ id: string; data: string } | null>(null);
   const fotoInputRef = useRef<HTMLInputElement>(null);
 
   // Clima sugerido automaticamente pela previsão do tempo (spec 080): mostra
@@ -145,6 +146,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
     setNovoImpedimento({ descricao: "", tipo: "falta_material" });
     setNovaVisita({ fornecedorId: "", nomeLivre: "", observacao: "" });
     setFotosNovas([]);
+    rdoSalvoNestaSessao.current = null;
     setClimaAuto(false);
     if (rdoInicial) {
       setEditandoId(rdoInicial.id);
@@ -370,32 +372,49 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
       pendencias: d.pendencias.trim() || null,
     };
     try {
-      const rdo = editandoId
-        ? await atualizar.mutateAsync({ id: editandoId, ...payload })
-        : await criar.mutateAsync(payload);
+      if (fotosNovas.length > 0 && !empresaId) {
+        throw new Error("Perfil não carregado. Tente novamente em instantes.");
+      }
+
+      const salvo = rdoSalvoNestaSessao.current;
+      const id = editandoId ?? (salvo?.data === d.data ? salvo.id : undefined);
+      const rdo = id ? await atualizar.mutateAsync({ id, ...payload }) : await criar.mutateAsync(payload);
+      rdoSalvoNestaSessao.current = { id: rdo.id, data: d.data };
 
       const entradas = Object.entries(sel).map(([tarefa_id, s]) => ({
         tarefa_id,
         resultado: s.resultado,
         observacao: s.observacao,
       }));
-      if (fotosNovas.length > 0 && !empresaId) {
-        throw new Error("Perfil não carregado. Tente novamente em instantes.");
-      }
-      await Promise.all([
+      const blocos = await Promise.allSettled([
         salvarTarefas.mutateAsync({ rdoId: rdo.id, obraId, entradas }),
         salvarEfetivo.mutateAsync({ rdoId: rdo.id, obraId, entradas: efetivoLinhas }),
         salvarImpedimentos.mutateAsync({ rdoId: rdo.id, obraId, entradas: impedimentoLinhas }),
         salvarVisitas.mutateAsync({ rdoId: rdo.id, obraId, entradas: visitaLinhas }),
-        ...fotosNovas.map((f) =>
-          uploadFoto.mutateAsync({ empresaId: empresaId!, obraId, rdoId: rdo.id, file: f.file })
-        ),
       ]);
+      const blocoComFalha = blocos.find((resultado) => resultado.status === "rejected");
+      if (blocoComFalha) throw blocoComFalha.reason;
 
       if (rascunho) await vincularRegistros.mutateAsync({ rdoId: rdo.id, registroIds: rascunho.registroIds });
 
-      fotosNovas.forEach((f) => URL.revokeObjectURL(f.preview));
-      setFotosNovas([]);
+      if (empresaId && fotosNovas.length > 0) {
+        const envios = await Promise.allSettled(
+          fotosNovas.map(({ file }) => uploadFoto.mutateAsync({ empresaId, obraId, rdoId: rdo.id, file }))
+        );
+        const pendentes = fotosNovas.filter((foto, indice) => {
+          if (envios[indice].status === "rejected") return true;
+          URL.revokeObjectURL(foto.preview);
+          return false;
+        });
+        setFotosNovas(pendentes);
+
+        if (pendentes.length > 0) {
+          toast.error("Diário salvo com fotos pendentes", {
+            description: "As fotos que falharam continuam no formulário. Clique em Salvar para tentar enviá-las de novo.",
+          });
+          return;
+        }
+      }
       if (!editandoId) analytics.track("rdo_registrado", { fotos: fotosNovas.length });
       toast.success(editandoId ? "Registro atualizado" : "Dia registrado");
       onOpenChange(false);
@@ -407,6 +426,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
   });
 
   const saving =
+    formState.isSubmitting ||
     criar.isPending ||
     atualizar.isPending ||
     salvarTarefas.isPending ||
