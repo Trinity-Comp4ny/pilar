@@ -78,7 +78,7 @@ describe("AutodeskDisciplina", () => {
     const user = montar(<AutodeskDisciplina disciplina="disciplina" />);
     await user.click(screen.getByRole("button", { name: "Vincular da Autodesk" }));
     for (const name of ["Hub", "Projeto", "Pasta", "Próxima página", "Vincular"]) {
-      await user.click(await screen.findByRole("button", { name, exact: true }));
+      await user.click(await screen.findByRole("button", { name }));
     }
     expect(await screen.findByRole("link", { name: "Planta vinculada" })).toHaveAttribute("href", url);
     expect(rpc).toHaveBeenCalledWith(
