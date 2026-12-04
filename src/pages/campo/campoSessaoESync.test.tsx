@@ -97,7 +97,7 @@ describe("CampoLogin", () => {
           <Route path="/campo" element={<p>Home do campo</p>} />
           <Route path="/campo/senha" element={<p>Trocar senha</p>} />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
   }
   const entrar = () => fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
@@ -122,7 +122,7 @@ describe("CampoLogin", () => {
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "errada" } });
     entrar();
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Não foi possível entrar", { description: "Senha incorreta" })
+      expect(toast.error).toHaveBeenCalledWith("Não foi possível entrar", { description: "Senha incorreta" }),
     );
     expect(getCampoToken()).toBeNull();
     expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled();
@@ -279,7 +279,7 @@ describe("useCampoSync", () => {
 
     fake.invoke.mockResolvedValue({ data: { success: true }, error: null });
     fake.rpc.mockImplementation(async (nome: string) =>
-      nome === "campo_salvar_rdo" ? { data: { ok: true, rdo_id: "rdo-1" }, error: null } : { data: null, error: null }
+      nome === "campo_salvar_rdo" ? { data: { ok: true, rdo_id: "rdo-1" }, error: null } : { data: null, error: null },
     );
     definirOnline(true);
     await act(async () => {
@@ -289,13 +289,34 @@ describe("useCampoSync", () => {
     await waitFor(() => expect(result.current.pendentes).toBe(0));
     expect(fake.rpc).toHaveBeenCalledWith(
       "campo_salvar_rdo",
-      expect.objectContaining({ p_token: "tok-1", p_efetivo: 5 })
+      expect.objectContaining({ p_token: "tok-1", p_efetivo: 5 }),
     );
     expect(fake.invoke).toHaveBeenCalledWith("campo-registro-criar", {
       body: expect.objectContaining({ token: "tok-1", client_id: "r-1", texto: "Concretagem da laje" }),
     });
     expect(filas.registros.itens.size).toBe(0);
     expect(filas.dias.itens.size).toBe(0);
+  });
+
+  it("retoma o envio quando o app volta à tela mesmo sem evento online", async () => {
+    definirOnline(false);
+    setCampoToken("tok-1");
+    await filas.registros.salvar(registro("r-1"));
+    const { result } = montar();
+    await waitFor(() => expect(result.current.pendentes).toBe(1));
+
+    const visibilidade = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    try {
+      fake.invoke.mockResolvedValue({ data: { success: true }, error: null });
+      definirOnline(true);
+      await act(async () => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await waitFor(() => expect(result.current.pendentes).toBe(0));
+      expect(fake.invoke).toHaveBeenCalledTimes(1);
+    } finally {
+      visibilidade.mockRestore();
+    }
   });
 
   it("sem sessão não envia nada (volta pelo login antes)", async () => {
@@ -378,7 +399,7 @@ describe("enviarRegistroRemoto", () => {
         texto: undefined,
         aceiteAudio: true,
         audio: { blob: new Blob(["a"]), mimeType: "audio/webm;codecs=opus", duracaoS: 12 },
-      })
+      }),
     );
     const corpo = (fake.invoke.mock.calls[0][1] as { body: Record<string, unknown> }).body;
     expect(corpo.aceite_audio).toBe(true);
@@ -415,7 +436,7 @@ describe("useCampoSync: dia completo", () => {
     fake.rpc.mockImplementation(async (nome: string) =>
       nome === "campo_salvar_rdo"
         ? { data: { ok: true, rdo_id: "rdo-1" }, error: null }
-        : { data: { ok: true }, error: null }
+        : { data: { ok: true }, error: null },
     );
     const { result, invalidate } = montar();
     await act(() => result.current.sincronizar());
@@ -470,7 +491,7 @@ describe("useCampoSync: dia completo", () => {
     fake.rpc.mockImplementation(async (nome: string) =>
       nome === "campo_salvar_rdo"
         ? { data: { ok: true, rdo_id: "rdo-1" }, error: null }
-        : { data: null, error: { message: "rls" } }
+        : { data: null, error: { message: "rls" } },
     );
     const { result, invalidate } = montar();
     await act(() => result.current.sincronizar());
