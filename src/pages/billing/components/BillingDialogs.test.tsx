@@ -178,10 +178,10 @@ describe("CancelDialog", () => {
   it("fora do prazo de arrependimento: promete acesso até o fim do período", () => {
     comQuery(<CancelDialog open onOpenChange={vi.fn()} current={assinatura()} />);
     expect(screen.getByText(/O acesso continua até/)).toBeInTheDocument();
-    expect(screen.queryByText(/estornado integralmente/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/estorno integral/)).not.toBeInTheDocument();
   });
 
-  it("dentro de 7 dias da 1ª cobrança: avisa estorno integral e fim do acesso agora", () => {
+  it("dentro de 7 dias da 1ª cobrança: explica que o fim imediato do acesso depende do estorno", () => {
     comQuery(
       <CancelDialog
         open
@@ -189,7 +189,9 @@ describe("CancelDialog", () => {
         current={assinatura({ current_period_start: new Date(Date.now() - 2 * DIA).toISOString() })}
       />
     );
-    expect(screen.getByText("estornado integralmente")).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      /Se o estorno for confirmado, o acesso termina agora\./
+    );
   });
 
   it("cancelar sem estorno avisa até quando o acesso fica e fecha", async () => {
