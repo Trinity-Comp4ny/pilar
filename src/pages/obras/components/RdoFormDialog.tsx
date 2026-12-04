@@ -166,7 +166,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
     }
     const doDia = vinculos.filter((v) => v.rdo_id === editandoId);
     setSel(
-      Object.fromEntries(doDia.map((v) => [v.tarefa_id, { resultado: v.resultado, observacao: v.observacao ?? "" }]))
+      Object.fromEntries(doDia.map((v) => [v.tarefa_id, { resultado: v.resultado, observacao: v.observacao ?? "" }])),
     );
   }, [open, editandoId, vinculos]);
 
@@ -182,17 +182,17 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
     setEfetivoLinhas(
       efetivoExistente
         .filter((e) => e.rdo_id === editandoId)
-        .map((e) => ({ fornecedor_id: e.fornecedor_id, fornecedor_nome: e.fornecedor_nome, quantidade: e.quantidade }))
+        .map((e) => ({ fornecedor_id: e.fornecedor_id, fornecedor_nome: e.fornecedor_nome, quantidade: e.quantidade })),
     );
     setImpedimentoLinhas(
       impedimentosExistentes
         .filter((i) => i.rdo_id === editandoId)
-        .map((i) => ({ descricao: i.descricao, tipo: i.tipo }))
+        .map((i) => ({ descricao: i.descricao, tipo: i.tipo })),
     );
     setVisitaLinhas(
       visitasExistentes
         .filter((v) => v.rdo_id === editandoId)
-        .map((v) => ({ fornecedor_id: v.fornecedor_id, fornecedor_nome: v.fornecedor_nome, observacao: v.observacao }))
+        .map((v) => ({ fornecedor_id: v.fornecedor_id, fornecedor_nome: v.fornecedor_nome, observacao: v.observacao })),
     );
   }, [open, editandoId, rascunho, efetivoExistente, impedimentosExistentes, visitasExistentes]);
 
@@ -247,7 +247,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
       frentes.map((f) => {
         const pai = f.parent_id ? porId.get(f.parent_id) : undefined;
         return [f.id, f.nivel === "servico" && pai ? `${pai.nome} › ${f.nome}` : f.nome];
-      })
+      }),
     );
   }, [frentes]);
   const servicos = useMemo(() => frentes.filter((f) => f.nivel === "servico"), [frentes]);
@@ -399,7 +399,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
 
       if (empresaId && fotosNovas.length > 0) {
         const envios = await Promise.allSettled(
-          fotosNovas.map(({ file }) => uploadFoto.mutateAsync({ empresaId, obraId, rdoId: rdo.id, file }))
+          fotosNovas.map(({ file }) => uploadFoto.mutateAsync({ empresaId, obraId, rdoId: rdo.id, file })),
         );
         const pendentes = fotosNovas.filter((foto, indice) => {
           if (envios[indice].status === "rejected") return true;
@@ -410,7 +410,8 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
 
         if (pendentes.length > 0) {
           toast.error("Diário salvo com fotos pendentes", {
-            description: "As fotos que falharam continuam no formulário. Clique em Salvar para tentar enviá-las de novo.",
+            description:
+              "As fotos que falharam continuam no formulário. Clique em Salvar para tentar enviá-las de novo.",
           });
           return;
         }
@@ -425,15 +426,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
     }
   });
 
-  const saving =
-    formState.isSubmitting ||
-    criar.isPending ||
-    atualizar.isPending ||
-    salvarTarefas.isPending ||
-    salvarEfetivo.isPending ||
-    salvarImpedimentos.isPending ||
-    salvarVisitas.isPending ||
-    uploadFoto.isPending;
+  const saving = formState.isSubmitting;
 
   return (
     <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
