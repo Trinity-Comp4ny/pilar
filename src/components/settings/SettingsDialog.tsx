@@ -67,6 +67,14 @@ export function SettingsDialog() {
     else toast.error("Não foi possível conectar o Google Agenda", { description: "Tente de novo em Configurações." });
   }, [queryClient]);
 
+  useEffect(() => {
+    const retorno = lerRetornoDoDrive("autodesk");
+    if (!retorno) return;
+    queryClient.invalidateQueries({ queryKey: ["autodesk"] });
+    if (retorno === "conectado") toast.success("Autodesk conectada");
+    else toast.error("A conexão com a Autodesk não foi concluída");
+  }, [queryClient]);
+
   const active = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0];
   const Panel = active.Panel;
 
