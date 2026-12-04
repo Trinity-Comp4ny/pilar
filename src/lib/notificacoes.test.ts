@@ -53,6 +53,14 @@ describe("toneSeveridade", () => {
 });
 
 describe("resolveLink", () => {
+  it("abre a cotação da resposta de fornecedor, inclusive em avisos já gravados", () => {
+    const link = "/obras/obra-1?tab=cotacoes";
+    const aviso = { tipo: "cotacao_respondida", referencia_id: "cotacao-1", link };
+    expect(resolveLink(aviso)).toBe(link + "&cotacao=cotacao-1");
+    expect(resolveLink({ ...aviso, tipo: "outro" })).toBe(link);
+    expect(resolveLink({ ...aviso, link: "https://example.com" })).toBe("https://example.com");
+  });
+
   it("devolve o link quando existe", () => {
     expect(resolveLink({ link: "/projetos/1" })).toBe("/projetos/1");
   });
