@@ -77,6 +77,23 @@ describe("ObraProjetoTab", () => {
     expect(screen.getByText("Não foi possível carregar os arquivos")).toBeInTheDocument();
   });
 
+  it("solta arquivos, recusa repetido e avisa quando o envio ou a remoção falham", async () => {
+    estado.arquivos = [{ ...linha, tamanho_bytes: 6 }];
+    estado.enviar.mockRejectedValue(new Error("rede"));
+    estado.remover.mockRejectedValue(new Error("rede"));
+    tela();
+    const area = screen.getByText("Arraste os arquivos DWG e IFC").parentElement!;
+    fireEvent.dragOver(area);
+    fireEvent.dragLeave(area);
+    fireEvent.drop(area, {
+      dataTransfer: { files: [new File(["AC1032"], "terreo.dwg"), new File(["AC1032"], "novo.dwg")] },
+    });
+    await waitFor(() => expect(estado.enviar).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: "Remover terreo.dwg" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+    await waitFor(() => expect(estado.remover).toHaveBeenCalled());
+  });
+
   it("recusa conteúdo trocado ou cortado", async () => {
     expect(await conteudoRecusado(new File(["AC1032 dados"], "a.dwg"))).toBeNull();
     expect(await conteudoRecusado(new File(["%PDF-1.7"], "a.dwg"))).toMatch("não é de um DWG");
