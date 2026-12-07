@@ -283,6 +283,33 @@ describe("sincronizar projetos com o fluxo", () => {
     expect(result.current.data?.[0].temAlgo).toBe(false);
   });
 
+  it("não move etapa ajustada à mão nem disciplina concluída, e ignora projeto concluído", async () => {
+    const discs = [
+      { id: "d-1", nome: "Elétrica", ordem_etapa: 3, status: "Em Andamento", etapa_manual: true },
+      { id: "d-2", nome: "Hidráulica", ordem_etapa: 3, status: "Concluído", etapa_manual: false },
+      { id: "d-3", nome: "Estrutural", ordem_etapa: 3, status: "Não Iniciado", etapa_manual: false },
+    ];
+    fake.responder((c) => {
+      if (c.tabela === "projetos")
+        return {
+          data: [
+            { id: "p-1", nome: "Aberto", data_inicio: null, status: "Em andamento" },
+            { id: "p-2", nome: "Fechado", data_inicio: null, status: "Concluído" },
+          ],
+          error: null,
+        };
+      if (c.tabela === "projeto_disciplinas") return { data: discs, error: null };
+      return undefined;
+    });
+    const fluxo = discs.map((d) => ({ ordem: 1, nome: d.nome }));
+    const { result } = hook(() => useSincronizacoesDoFluxoProjetos("x-1", fluxo, true));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const [aberto, fechado] = result.current.data!;
+    expect(aberto.plano.encaixadas.map((e) => e.id)).toEqual(["d-3"]);
+    expect(aberto.mantidas).toBe(2);
+    expect(fechado).toMatchObject({ concluido: true, temAlgo: false });
+  });
+
   it("erro ao ler as disciplinas vira erro da query", async () => {
     fake.responder((c) => {
       if (c.tabela === "projetos") return { data: [{ id: "p-1", nome: "R", data_inicio: null }], error: null };
@@ -297,8 +324,8 @@ describe("sincronizar projetos com o fluxo", () => {
     projetosMock.aplicarPlanoFluxoNoProjeto.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("x"));
     const plano = { novas: [], encaixadas: [] };
     const itens = [
-      { projeto: { id: "p-1", nome: "A" }, plano, mudamDeColuna: 0, temAlgo: true },
-      { projeto: { id: "p-2", nome: "B" }, plano, mudamDeColuna: 0, temAlgo: true },
+      { projeto: { id: "p-1", nome: "A" }, plano, mudamDeColuna: 0, mantidas: 0, concluido: false, temAlgo: true },
+      { projeto: { id: "p-2", nome: "B" }, plano, mudamDeColuna: 0, mantidas: 0, concluido: false, temAlgo: true },
     ];
     const { result, invalidar } = hook(() => useAplicarSincronizacoesProjetos());
     let r = { ok: 0, falhas: [] as string[] };

@@ -51,7 +51,7 @@ export function SincronizarFluxoDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={`Atualizar ${tipo} que usam este fluxo?`}
-      description={`Você mudou o fluxo "${nomeFluxo}". Só entra o que falta: o que já está ${tipo === "obras" ? "nas obras" : "nos projetos"} (datas, andamento e edições) não muda.`}
+      description={`Você mudou o fluxo "${nomeFluxo}". ${tipo === "obras" ? "Só entra o que falta: o que já está nas obras (datas, andamento e edições) não muda." : "Datas, andamento, disciplinas concluídas e etapas ajustadas no projeto não mudam."}`}
       size="md"
       submitLabel={marcadas.length > 0 ? `Atualizar ${marcadas.length}` : "Atualizar"}
       cancelLabel="Agora não"

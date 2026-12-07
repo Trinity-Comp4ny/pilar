@@ -8000,6 +8000,7 @@ export type Database = {
           data_fim_real: string | null
           data_inicio: string | null
           descricao: string | null
+          etapa_manual: boolean
           horas_estimadas: number | null
           horas_realizadas: number
           id: string
@@ -8025,6 +8026,7 @@ export type Database = {
           data_fim_real?: string | null
           data_inicio?: string | null
           descricao?: string | null
+          etapa_manual?: boolean
           horas_estimadas?: number | null
           horas_realizadas?: number
           id?: string
@@ -8050,6 +8052,7 @@ export type Database = {
           data_fim_real?: string | null
           data_inicio?: string | null
           descricao?: string | null
+          etapa_manual?: boolean
           horas_estimadas?: number | null
           horas_realizadas?: number
           id?: string
