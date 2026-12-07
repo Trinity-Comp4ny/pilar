@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { GitBranch, LayoutGrid, List, MoreHorizontal, Plus, Settings2 } from "lucide-react";
 import { toast } from "sonner";
@@ -20,7 +21,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { PROJECT_PRIORITY_CONFIG, type ProjectPriority } from "@/constants";
 import { type Projeto, getDeadlineStatus } from "@/types/projetos";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { ProjectDetailDialog } from "@/pages/projetos/components/ProjectDetailDialog";
 import { ProjetoFormDialog } from "@/pages/projetos/components/ProjetoFormDialog";
 import { ManageDisciplinasDialog } from "@/pages/projetos/components/ManageDisciplinasDialog";
 import { FluxoDisciplinasDialog } from "@/pages/projetos/components/FluxoDisciplinasDialog";
@@ -75,6 +75,7 @@ const VISAO_OPCOES: ViewOption<"quadro" | "lista">[] = [
 ];
 
 export default function ProjetosKanban() {
+  const navigate = useNavigate();
   usePageTitle("Projetos");
   const { can } = usePermissions();
   const queryClient = useQueryClient();
@@ -119,8 +120,6 @@ export default function ProjetosKanban() {
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [editingProjeto, setEditingProjeto] = useState<Projeto | null>(null);
   const [isDisciplinasOpen, setIsDisciplinasOpen] = useState(false);
-  const [selectedProjeto, setSelectedProjeto] = useState<Projeto | null>(null);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isFluxosOpen, setIsFluxosOpen] = useState(false);
   const [projetoToDelete, setProjetoToDelete] = useState<{ id: string; nome: string } | null>(null);
   const [editandoEtapa, setEditandoEtapa] = useState<ColunaEditavel | null>(null);
@@ -140,13 +139,11 @@ export default function ProjetosKanban() {
   } = useProjetoStatusMove(projetos, canEdit, etapas);
 
   const handleCardClick = (projeto: Projeto) => {
-    setSelectedProjeto(projeto);
-    setIsDetailOpen(true);
+    navigate(`/projetos/${projeto.id}`);
   };
 
   const handleEditClick = (projeto: Projeto) => {
     setEditingProjeto(projeto);
-    setIsDetailOpen(false);
     setIsFormDialogOpen(true);
   };
 
@@ -208,7 +205,6 @@ export default function ProjetosKanban() {
           },
         },
       });
-      setIsDetailOpen(false);
       queryClient.invalidateQueries({ queryKey: ["projetos"] });
     } else {
       toast.error("Não foi possível excluir o projeto", {
@@ -582,16 +578,6 @@ export default function ProjetosKanban() {
       ) : activeTab === "mapa" ? (
         <MapaTab toolbarSlot={slotDaAba} />
       ) : null}
-
-      <ProjectDetailDialog
-        open={isDetailOpen}
-        onOpenChange={setIsDetailOpen}
-        projeto={selectedProjeto}
-        canEdit={canEdit}
-        onEdit={handleEditClick}
-        onDelete={handleDelete}
-        onProjectUpdated={() => queryClient.invalidateQueries({ queryKey: ["projetos"] })}
-      />
 
       <ProjetoFormDialog
         open={isFormDialogOpen}
