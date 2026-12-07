@@ -211,7 +211,7 @@ describe("Fluxo de aditivos e histórico", () => {
     fireEvent.click(screen.getByLabelText("Distribuir nas próximas parcelas"));
     preencher("Grupo de parcelas do contrato", "g2");
     await screen.findByRole("list", { name: "Prévia das parcelas" });
-    preencher(/Aceite do cliente/, " registro ");
+    preencher(/Registro do aceite do cliente/, " registro ");
     erroConfirmacao = true;
     clicar("Aprovar e registrar cobrança");
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
