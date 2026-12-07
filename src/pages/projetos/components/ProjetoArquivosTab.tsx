@@ -1,3 +1,4 @@
+import { AutodeskDisciplina } from "@/components/settings/Autodesk";
 import { RowActions } from "@/components/data/RowActions";
 import { useRef, useState, type DragEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -78,6 +79,11 @@ export function ProjetoArquivosTab({ projetoId, canEdit }: ProjetoArquivosTabPro
   return (
     <div className="space-y-4">
       <ArquivosDoDrive projetoId={projetoId} canEdit={canEdit} />
+      <Card>
+        <CardContent className="p-4">
+          <AutodeskDisciplina projetoId={projetoId} canEdit={canEdit} />
+        </CardContent>
+      </Card>
       <LinksDoProjeto projetoId={projetoId} canEdit={canEdit} />
     </div>
   );
