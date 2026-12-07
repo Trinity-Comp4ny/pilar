@@ -20,7 +20,7 @@ serve(
     if (req.method !== "POST") return safeErrorResponse(405, "Method not allowed", req);
 
     const auth = await authenticateUser(req);
-    if ("error" in auth) return auth.error;
+    if (auth.error) return auth.error;
     const recusa = recusarAppExterno(req);
     if (recusa) return recusa;
 
