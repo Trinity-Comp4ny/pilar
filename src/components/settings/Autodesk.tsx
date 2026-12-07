@@ -9,22 +9,34 @@ import { invocar } from "@/lib/googleDrive";
 const call = <T,>(acao: string, params: Record<string, unknown> = {}) =>
   invocar<T>("autodesk", { acao, ...params }, "Falha na conexão com a Autodesk.");
 const mensagem = (error: Error) => toast.error(error.message || "Tente novamente.");
-export function AutodeskCard() {
-  const cache = useQueryClient();
-  const status = useQuery({
+const useEstadoAutodesk = () =>
+  useQuery({
     queryKey: ["autodesk", "status"],
     queryFn: () => call<{ configurado: boolean; conectado: boolean }>("status"),
   });
+
+async function conectarAutodesk(disciplina?: string) {
+  const retorno = new URL(window.location.href);
+  if (disciplina) {
+    retorno.searchParams.set("disciplina", disciplina);
+    retorno.hash = "disciplinas";
+  }
+  const { url } = await call<{ url: string }>("iniciar", {
+    retorno: retorno.pathname + retorno.search + retorno.hash,
+  });
+  window.location.assign(url);
+}
+
+export function AutodeskCard() {
+  const cache = useQueryClient();
+  const status = useEstadoAutodesk();
   const action = useMutation({
     mutationFn: async () => {
       if (status.data?.conectado) {
         await call("desconectar");
         await cache.invalidateQueries({ queryKey: ["autodesk"] });
       } else {
-        const { url } = await call<{ url: string }>("iniciar", {
-          retorno: location.pathname + location.search + location.hash,
-        });
-        location.assign(url);
+        await conectarAutodesk();
       }
     },
     onError: mensagem,
@@ -59,39 +71,63 @@ export function AutodeskCard() {
 
 type Item = { id: string; nome: string; tipo: string; url: string };
 type Nivel = { hub?: string; project?: string; folder?: string; page?: string };
-export function AutodeskDisciplina({ disciplina }: { disciplina: string }) {
+type AutodeskVinculosProps =
+  | { disciplina: string; projetoId?: never; canEdit?: boolean }
+  | { disciplina?: never; projetoId: string; canEdit: boolean };
+
+export function AutodeskDisciplina({ disciplina, projetoId, canEdit = true }: AutodeskVinculosProps) {
   const cache = useQueryClient();
+  const status = useEstadoAutodesk();
+  const conectar = useMutation({ mutationFn: () => conectarAutodesk(disciplina), onError: mensagem });
   const [historico, setHistorico] = useState<Nivel[]>([]);
   const nivel = historico[historico.length - 1];
-  const chave = ["autodesk", "vinculos", disciplina];
+  const chave = ["autodesk", "vinculos", projetoId ? "projeto" : "disciplina", projetoId ?? disciplina];
   const links = useQuery({
     queryKey: chave,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("autodesk_listar", { p_disciplina: disciplina });
+      const { data, error } = projetoId
+        ? await supabase
+            .from("autodesk_recursos")
+            .select("id,nome,url")
+            .eq("projeto_id", projetoId)
+            .eq("vinculado_ao_projeto", true)
+            .order("nome")
+            .order("id")
+        : await supabase.rpc("autodesk_listar", { p_disciplina: disciplina! });
       if (error) throw error;
       return data;
     },
   });
   const lista = useQuery({
     queryKey: ["autodesk", "itens", nivel],
-    enabled: !!nivel,
+    enabled: !!nivel && !!status.data?.conectado,
     staleTime: 0,
     gcTime: 0,
     queryFn: () => call<{ itens: Item[]; proxima: string | null }>("listar", nivel),
   });
   const editar = useMutation({
     mutationFn: async (item: Item | string) => {
-      const result =
+      const recurso =
         typeof item === "string"
-          ? await supabase.rpc("autodesk_desvincular", { p_disciplina: disciplina, p_recurso: item })
-          : await supabase.rpc("autodesk_vincular", {
-              p_disciplina: disciplina,
+          ? null
+          : {
               p_projeto_externo: nivel?.project || item.id,
               p_recurso: item.id,
               p_tipo: item.tipo,
               p_nome: item.nome,
               p_url: item.url,
-            });
+            };
+      const result = recurso
+        ? projetoId
+          ? await supabase.rpc("autodesk_vincular_projeto", { p_projeto: projetoId, ...recurso })
+          : await supabase.rpc("autodesk_vincular", { p_disciplina: disciplina!, ...recurso })
+        : projetoId
+          ? await supabase
+              .from("autodesk_recursos")
+              .update({ vinculado_ao_projeto: false })
+              .eq("projeto_id", projetoId)
+              .eq("id", item as string)
+          : await supabase.rpc("autodesk_desvincular", { p_disciplina: disciplina!, p_recurso: item as string });
       if (result.error) throw result.error;
     },
     onSuccess: async () => {
@@ -111,7 +147,9 @@ export function AutodeskDisciplina({ disciplina }: { disciplina: string }) {
   }
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-semibold">Arquivos e projetos Autodesk</h3>
+      <h3 className="text-sm font-semibold">
+        {projetoId ? "Autodesk · projeto inteiro" : "Arquivos e projetos Autodesk"}
+      </h3>
       {links.isError && (
         <Button type="button" variant="ghost" onClick={() => links.refetch()}>
           Recarregar vínculos
@@ -122,21 +160,39 @@ export function AutodeskDisciplina({ disciplina }: { disciplina: string }) {
           <a className="underline" href={link.url} target="_blank" rel="noreferrer">
             {link.nome}
           </a>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={editar.isPending}
-            onClick={() => editar.mutate(link.id)}
-          >
-            Desvincular
-          </Button>
+          {canEdit && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={editar.isPending}
+              onClick={() => editar.mutate(link.id)}
+            >
+              Desvincular
+            </Button>
+          )}
         </div>
       ))}
-      <Button type="button" variant="outline" onClick={() => setHistorico(nivel ? [] : [{}])}>
-        {nivel ? "Fechar seleção" : "Vincular da Autodesk"}
-      </Button>
-      {nivel && (
+      {canEdit &&
+        (status.isError ? (
+          <Button type="button" variant="outline" onClick={() => status.refetch()}>
+            Tentar consultar a conexão novamente
+          </Button>
+        ) : status.data?.conectado ? (
+          <Button type="button" variant="outline" onClick={() => setHistorico(nivel ? [] : [{}])}>
+            {nivel ? "Fechar seleção" : projetoId ? "Vincular ao projeto inteiro" : "Vincular da Autodesk"}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!status.data?.configurado || conectar.isPending}
+            onClick={() => conectar.mutate()}
+          >
+            {status.data && !status.data.configurado ? "Aguardando configuração" : "Conectar Autodesk"}
+          </Button>
+        ))}
+      {canEdit && nivel && status.data?.conectado && (
         <div className="space-y-2">
           {historico.length > 1 && (
             <Button type="button" variant="ghost" onClick={() => setHistorico(historico.slice(0, -1))}>
