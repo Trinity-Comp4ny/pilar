@@ -191,6 +191,7 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     // Ampliação de 13/10: os módulos que tinham só teste de fluxo, sem foto da tela.
     ["obras", "/obras"],
     ["obra-detalhe", "/obras/00000000-0000-0000-0000-000000000a01"],
+    ["obra-projeto", "/obras/00000000-0000-0000-0000-000000000a01?tab=projeto"],
     ["tarefas", "/gestao/tarefas"],
     ["leads", "/gestao/leads"],
     ["cliente-detalhe", "/gestao/clientes/00000000-0000-0000-0000-000000000101"],
@@ -212,7 +213,10 @@ test.describe("Configurações (desktop 1280×720)", () => {
   // O CI não tem chave VAPID, então a chave fica travada com o aviso de ambiente.
   test("configuracoes-notificacoes", async ({ page }) => {
     await abrir(page, "/seguranca");
-    await page.getByRole("navigation", { name: "Seções de configurações" }).getByRole("button", { name: "Notificações" }).click();
+    await page
+      .getByRole("navigation", { name: "Seções de configurações" })
+      .getByRole("button", { name: "Notificações" })
+      .click();
     await expect(page.getByText("Neste aparelho")).toBeVisible();
     await expect(page.getByRole("switch", { name: "Aparelho: Obras" })).toBeVisible();
     await expect(page).toHaveScreenshot("configuracoes-notificacoes.png", opcoes(page));

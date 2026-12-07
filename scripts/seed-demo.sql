@@ -157,6 +157,9 @@ begin
   -- =====================================================================
   -- OBRAS (administração + preço fechado) + frentes, orçamento, conta, RDO
   -- =====================================================================
+  -- SPEC 174: aba Projeto é opt-in; ligada no seed para o teste visual.
+  update public.empresas set features = coalesce(features, '{}'::jsonb) || '{"obras_projeto": true}'::jsonb where id = v_emp;
+
   insert into public.obras (id, empresa_id, projeto_id, nome, status, responsavel_id, modelo_cobranca, taxa_administracao_pct, data_inicio_prevista, data_fim_prevista, data_inicio_real, cidade, localizacao, observacoes, created_by) values
     ('00000000-0000-0000-0000-000000000a01', v_emp, '00000000-0000-0000-0000-000000000401', 'Obra Edifício Horizonte', 'em_andamento', '00000000-0000-0000-0000-000000000505', 'administracao', 12, d - 30, d + 150, d - 25, 'São Paulo', 'Rua das Palmeiras, 500', 'Obra por administração, prestação de contas mensal.', v_usr),
     ('00000000-0000-0000-0000-000000000a02', v_emp, '00000000-0000-0000-0000-000000000403', 'Reforma Parque das Águas', 'concluida', '00000000-0000-0000-0000-000000000505', 'preco_fechado', 0, d - 200, d - 40, d - 195, 'Santo André', 'Av. Central, 1200', 'Reforma concluída dentro do prazo.', v_usr);

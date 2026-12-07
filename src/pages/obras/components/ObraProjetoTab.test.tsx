@@ -1,0 +1,81 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ObraProjetoTab } from "./ObraProjetoTab";
+import { recusaDoArquivo, TAMANHO_MAXIMO } from "@/pages/obras/hooks/useObraProjetoArquivos";
+
+const estado = vi.hoisted(() => ({
+  arquivos: [] as unknown[],
+  isError: false,
+  enviar: vi.fn(),
+  remover: vi.fn(),
+}));
+
+vi.mock("@/pages/obras/hooks/useObraProjetoArquivos", async (original) => ({
+  ...(await original<object>()),
+  useObraProjetoArquivos: () => ({
+    data: estado.arquivos,
+    isLoading: false,
+    isError: estado.isError,
+    refetch: vi.fn(),
+  }),
+  useEnviarArquivo: () => ({ mutateAsync: estado.enviar, isPending: false }),
+  useRemoverArquivo: () => ({ mutateAsync: estado.remover, isPending: false }),
+}));
+
+const tela = (canEdit = true) => render(<ObraProjetoTab obraId="o1" empresaId="e1" canEdit={canEdit} />);
+const linha = {
+  id: "a1",
+  nome: "terreo.dwg",
+  formato: "dwg",
+  tamanho_bytes: 2_000_000,
+  created_at: "2026-12-07T12:00:00Z",
+  status: "revisar",
+  detalhe: null,
+  caminho: "e1/o1/x.dwg",
+};
+
+describe("ObraProjetoTab", () => {
+  beforeEach(() => {
+    estado.arquivos = [];
+    estado.isError = false;
+    estado.enviar.mockReset().mockResolvedValue(undefined);
+    estado.remover.mockReset().mockResolvedValue(undefined);
+  });
+
+  it("envia só DWG e IFC", async () => {
+    tela();
+    expect(screen.getByText("Nenhum arquivo de projeto")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Arquivos de projeto"), {
+      target: { files: [new File(["x"], "foto.png"), new File(["x"], "casa.IFC")] },
+    });
+    await waitFor(() => expect(estado.enviar).toHaveBeenCalledTimes(1));
+    expect(estado.enviar.mock.calls[0][0].name).toBe("casa.IFC");
+  });
+
+  it("mostra o status e remove só depois de confirmar", async () => {
+    estado.arquivos = [linha];
+    tela();
+    expect(screen.getByText("Revisar")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remover terreo.dwg" }));
+    expect(estado.remover).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+    await waitFor(() => expect(estado.remover).toHaveBeenCalledWith(linha));
+  });
+
+  it("sem permissão de edição não envia nem remove", () => {
+    estado.arquivos = [linha];
+    tela(false);
+    expect(screen.queryByText("Escolher arquivos")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Remover/ })).not.toBeInTheDocument();
+  });
+
+  it("mostra o erro de carga", () => {
+    estado.isError = true;
+    tela();
+    expect(screen.getByText("Não foi possível carregar os arquivos")).toBeInTheDocument();
+  });
+
+  it("recusa arquivo acima do limite", () => {
+    expect(recusaDoArquivo({ name: "a.dwg", size: TAMANHO_MAXIMO + 1 } as File)).toBe("Passa de 200 MB.");
+  });
+});

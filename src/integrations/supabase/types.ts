@@ -5348,6 +5348,70 @@ export type Database = {
           },
         ]
       }
+      obra_projeto_arquivo: {
+        Row: {
+          caminho: string
+          created_at: string
+          criado_por: string | null
+          detalhe: string | null
+          empresa_id: string
+          formato: string
+          id: string
+          nome: string
+          obra_id: string
+          status: string
+          tamanho_bytes: number
+        }
+        Insert: {
+          caminho: string
+          created_at?: string
+          criado_por?: string | null
+          detalhe?: string | null
+          empresa_id?: string
+          formato: string
+          id?: string
+          nome: string
+          obra_id: string
+          status?: string
+          tamanho_bytes: number
+        }
+        Update: {
+          caminho?: string
+          created_at?: string
+          criado_por?: string | null
+          detalhe?: string | null
+          empresa_id?: string
+          formato?: string
+          id?: string
+          nome?: string
+          obra_id?: string
+          status?: string
+          tamanho_bytes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_projeto_arquivo_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_arquivo_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_arquivo_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_rdo: {
         Row: {
           atividades: string | null

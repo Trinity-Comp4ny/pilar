@@ -5,6 +5,7 @@ import {
   Boxes,
   CalendarClock,
   ClipboardList,
+  DraftingCompass,
   CloudRain,
   HardHat,
   LayoutList,
@@ -40,6 +41,7 @@ import { SolicitacoesDoCliente } from "@/components/portal/SolicitacoesDoCliente
 import { ObraTimelineTab } from "../components/ObraTimelineTab";
 import { ObraDiarioTab } from "../components/ObraDiarioTab";
 import { ObraCronogramaTab } from "../components/ObraCronogramaTab";
+import { ObraProjetoTab } from "../components/ObraProjetoTab";
 import { ObraTarefasTab } from "../components/ObraTarefasTab";
 import { ObraContaTab } from "../components/ObraContaTab";
 import { ObraCotacoesTab } from "../components/ObraCotacoesTab";
@@ -62,6 +64,7 @@ export default function ObraDetalhePage() {
   const showDiario = can("obras_diario", "view");
   const showCronograma = can("obras_cronograma", "view");
   const showCotacoes = can("obras_cotacoes", "view");
+  const showProjeto = can("obras_projeto", "view");
   const showEstoque = can("obras_estoque", "view");
   // Conta da obra é dinheiro: além do módulo, exige acesso ao financeiro (ADR 0046),
   // mesma regra da RLS de obra_conta_lancamento.
@@ -128,6 +131,7 @@ export default function ObraDetalhePage() {
     { id: "timeline", label: "Visão geral", icon: LayoutList },
     ...(showDiario ? [{ id: "diario", label: "Diário", icon: ClipboardList }] : []),
     ...(showCronograma ? [{ id: "cronograma", label: "Cronograma", icon: CalendarClock }] : []),
+    ...(showProjeto ? [{ id: "projeto", label: "Projeto", icon: DraftingCompass }] : []),
     { id: "tarefas", label: "Tarefas", icon: ListChecks },
     ...(showCotacoes ? [{ id: "cotacoes", label: "Cotações", icon: Scale }] : []),
     ...(showEstoque ? [{ id: "estoque", label: "Estoque", icon: Boxes }] : []),
@@ -253,6 +257,11 @@ export default function ObraDetalhePage() {
               inicioPrevisto={obra.data_inicio_prevista}
               nomeDaObra={obra.nome}
             />
+          </TabsContent>
+        )}
+        {showProjeto && (
+          <TabsContent value="projeto">
+            <ObraProjetoTab obraId={obra.id} empresaId={obra.empresa_id} canEdit={canEdit} />
           </TabsContent>
         )}
         <TabsContent value="tarefas">
