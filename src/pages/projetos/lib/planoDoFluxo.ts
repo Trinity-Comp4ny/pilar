@@ -10,7 +10,7 @@ export interface DisciplinaDoProjeto {
   etapa_manual: boolean;
 }
 
-export interface MudancaDeEtapa {
+interface MudancaDeEtapa {
   id: string;
   nome: string;
   de: number | null;
