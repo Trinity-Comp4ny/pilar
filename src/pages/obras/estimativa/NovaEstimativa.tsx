@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Calculator, Check, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/EmptyState";
@@ -107,6 +107,7 @@ function Assistente({
   idExistente?: string;
 }) {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const [passo, setPasso] = useState<Passo>("tipo");
   const [ficha, setFicha] = useState<Ficha>(inicial.ficha);
   const [nome, setNome] = useState(inicial.nome);
@@ -229,6 +230,18 @@ function Assistente({
   return (
     <PilarPage title={idExistente ? "Editar estimativa" : "Nova estimativa"} breadcrumbs={BREADCRUMB}>
       <div className="mx-auto w-full max-w-3xl">
+        {!idExistente && passo === "tipo" && (
+          <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Como estimar">
+            <Button variant="brand" size="sm" aria-pressed="true">
+              Obra completa
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link to={{ pathname: "/obras/estimativas/escopo/nova", search }}>
+                Por escopo (muro, fundação, reforma)
+              </Link>
+            </Button>
+          </div>
+        )}
         <Passos passo={passo} indice={indice} />
         <h2 className="text-xl font-semibold tracking-tight text-ink">{texto.titulo}</h2>
         <p className="mb-6 mt-1 text-sm text-ink-soft">{texto.apoio}</p>

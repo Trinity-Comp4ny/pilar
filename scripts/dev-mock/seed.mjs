@@ -44,7 +44,32 @@ export const profile = {
   role: "admin",
   is_active: true,
   onboarding_completed: true,
-  empresas: { id: EMPRESA, nome: "Escritório Seed", onboarding_completed: true },
+  empresas: { id: EMPRESA, nome: "Escritório Seed", onboarding_completed: true, features: { obras: true, estimativa_obra: true } },
+};
+
+// Estimativa por escopo (SPEC 176): serviços e custos ilustrativos.
+export const composicoesSinapi = [
+  { codigo: 90001, descricao: "CONCRETO FCK 25 MPA PARA MURO DE ARRIMO, LANÇAMENTO E ADENSAMENTO (EXEMPLO)", unidade: "M3", grupo: "Estrutura", mes_base: "2026-10-01", valor: 712.4 },
+  { codigo: 90002, descricao: "FÔRMA DE MADEIRA PARA MURO DE ARRIMO, MONTAGEM E DESMONTAGEM (EXEMPLO)", unidade: "M2", grupo: "Estrutura", mes_base: "2026-10-01", valor: 118.9 },
+];
+
+const linha = (id, etapa, codigo, descricao, unidade, quantidade, origem, precoSinapi, extra = {}) =>
+  ({ id, etapa, codigo, descricao, unidade, quantidade, origem, precoSinapi, ...extra });
+
+const estimativaDeEscopo = {
+  id: "esc1", nome: "Muro de arrimo (exemplo)", cliente_nome: "Cliente Seed", status: "rascunho", versao_atual: 0,
+  resultado: null, premissas: {}, obra_id: null, created_at: "2026-12-01T12:00:00Z", updated_at: "2026-12-01T12:00:00Z",
+  ficha: {
+    modo: "escopo", uf: "SP", regime: "onerado", bdiPct: 25,
+    descricao: "Muro de arrimo de 40 m de comprimento por 3 m de altura, com drenagem.",
+    linhas: [
+      linha("l1", "Estrutura", 90001, composicoesSinapi[0].descricao, "M3", 62, "calculada", 712.4, { base: "40 m x seção informada" }),
+      linha("l2", "Estrutura", 90002, composicoesSinapi[1].descricao, "M2", 240, "calculada", 118.9, { base: "duas faces: 40 m x 3 m" }),
+      linha("l3", "Estrutura", 90003, "ARMAÇÃO COM AÇO CA-50 (EXEMPLO)", "KG", 5580, "premissa", 14.2, { base: "padrão do escritório: 90 kg/m³" }),
+      linha("l4", "Drenagem", 90004, "DRENO COM TUBO PERFURADO E BRITA (EXEMPLO)", "M", 40, "informada", 121.3),
+      linha("l5", "Terraplenagem", undefined, "Bota-fora do solo escavado", "M3", null, "a_definir", null),
+    ],
+  },
 };
 
 export const session = {
@@ -117,6 +142,7 @@ export function tabelas(nLeads) {
     marco(4, "Acompanhamento de obra", 10, null, null),
   ];
   return {
+    estimativas_obra: [estimativaDeEscopo],
     projeto_marcos_cobranca,
     lancamentos: [
       { id: "lc1", tipo: "receita", valor: 26000, data_vencimento: mes(0, 20), status: "Pendente" },
