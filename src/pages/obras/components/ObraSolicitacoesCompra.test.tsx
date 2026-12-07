@@ -215,11 +215,12 @@ describe("ObraSolicitacoesCompra", () => {
     montar({ status: "aprovado", comCotacao: true, autorizado: true });
     await screen.findByRole("button", { name: "Registrar confirmação do fornecedor" });
     clicar("Registrar confirmação do fornecedor");
-    expect(screen.getByRole("button", { name: "Registrar confirmação", exact: true })).toBeDisabled();
+    const confirmar = within(screen.getByRole("dialog")).getByRole("button", { name: "Registrar confirmação" });
+    expect(confirmar).toBeDisabled();
     preencher("Responsável pelo recebimento", "pessoa-1");
     preencher("Previsão de entrega", "2027-01-18");
     preencher("Referência do fornecedor (opcional)", "PED-32");
-    clicar("Registrar confirmação");
+    fireEvent.click(confirmar);
     await conferirAcao("confirmar_fornecedor", {
       id: "pedido-1",
       responsavel_id: "pessoa-1",
