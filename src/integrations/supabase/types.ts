@@ -13298,6 +13298,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      rpc_obra_solicitacao_compra: {
+        Args: { p_acao: string; p_dados?: Json; p_obra_id: string }
+        Returns: Json
+      }
       rpc_pausar_disciplina: {
         Args: { p_disciplina_id: string; p_motivo: string }
         Returns: string
