@@ -6,6 +6,7 @@ import { conteudoRecusado, recusaDoArquivo, TAMANHO_MAXIMO } from "@/pages/obras
 const estado = vi.hoisted(() => ({
   arquivos: [] as unknown[],
   isError: false,
+  etapas: [] as unknown[],
   enviar: vi.fn(),
   remover: vi.fn(),
 }));
@@ -19,6 +20,7 @@ vi.mock("@/pages/obras/hooks/useObraProjetoArquivos", async (original) => ({
     refetch: vi.fn(),
   }),
   useEnviarArquivo: () => ({ mutateAsync: estado.enviar, isPending: false }),
+  useObraProjetoEtapas: () => ({ data: estado.etapas }),
   useRemoverArquivo: () => ({ mutateAsync: estado.remover, isPending: false }),
 }));
 
@@ -92,6 +94,17 @@ describe("ObraProjetoTab", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remover terreo.dwg" }));
     fireEvent.click(screen.getByRole("button", { name: "Remover" }));
     await waitFor(() => expect(estado.remover).toHaveBeenCalled());
+  });
+
+  it("acompanha a leitura ao vivo e fecha sem interromper", () => {
+    estado.arquivos = [{ ...linha, status: "lendo" }];
+    estado.etapas = [{ id: "e", texto: "Arquitetura lida", detalhe: "2 pavimentos", estado: "alerta" }];
+    tela();
+    fireEvent.click(screen.getByRole("button", { name: "Acompanhar a leitura" }));
+    expect(screen.getByText("Arquitetura lida")).toBeInTheDocument();
+    expect(screen.getByText("Aguardando a leitura")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continuar em segundo plano" }));
+    expect(screen.queryByText("Arquitetura lida")).not.toBeInTheDocument();
   });
 
   it("recusa conteúdo trocado ou cortado", async () => {

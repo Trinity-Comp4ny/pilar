@@ -1,3 +1,4 @@
+import { usePendenciasObras } from "@/hooks/usePendenciasObras";
 import { useMemo, useState } from "react";
 import { GitBranch, HardHat, MapPin, Plus, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -34,6 +35,7 @@ export default function ObrasPage() {
   const iniciarObra = () => (podeEstimar ? setEscolhaOpen(true) : setDialogOpen(true));
   const { data: obras = [], isLoading, isError } = useObras();
   const { data: custos } = useResumoCustoObras();
+  const { data: pendencias } = usePendenciasObras();
   const atualizar = useUpdateObra();
   const mudarStatus = (obra: ObraResumo, status: string) =>
     atualizar.mutate(
@@ -164,6 +166,7 @@ export default function ObrasPage() {
             podeEditar={can("obras", "edit")}
             onMudarStatus={mudarStatus}
             custos={custos}
+            pendencias={pendencias?.porObra}
           />
         </div>
       )}

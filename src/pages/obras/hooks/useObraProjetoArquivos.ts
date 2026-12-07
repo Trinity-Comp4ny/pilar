@@ -1,8 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { PENDENCIAS_PROJETO_KEY } from "@/hooks/usePendenciasObras";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type ProjetoArquivo = Tables<"obra_projeto_arquivo">;
+export type ProjetoEtapa = Tables<"obra_projeto_etapa">;
+
+/** Enquanto houver arquivo nestes status, a tela fica perguntando como está. */
+export const emLeitura = (a: ProjetoArquivo) => a.status === "na_fila" || a.status === "lendo";
 
 export const BUCKET_PROJETO = "obra-projeto";
 /** Mesmo teto do bucket (migration obra_projeto_arquivo). */
@@ -56,6 +61,25 @@ export function useObraProjetoArquivos(obraId: string) {
       if (error) throw error;
       return data ?? [];
     },
+    refetchInterval: (q) => (q.state.data?.some(emLeitura) ? 4000 : false),
+  });
+}
+
+/** Log da leitura, escrito pelo servidor. Só consulta com o modal aberto. */
+export function useObraProjetoEtapas(obraId: string, ativo: boolean) {
+  return useQuery({
+    queryKey: ["obra_projeto_etapa", obraId],
+    enabled: ativo,
+    refetchInterval: 3000,
+    queryFn: async (): Promise<ProjetoEtapa[]> => {
+      const { data, error } = await supabase
+        .from("obra_projeto_etapa")
+        .select("*")
+        .eq("obra_id", obraId)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 }
 
@@ -81,7 +105,10 @@ export function useEnviarArquivo(obraId: string, empresaId: string) {
         throw error;
       }
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: chave(obraId) }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: chave(obraId) });
+      void qc.invalidateQueries({ queryKey: PENDENCIAS_PROJETO_KEY });
+    },
   });
 }
 
@@ -94,6 +121,9 @@ export function useRemoverArquivo(obraId: string) {
       const { error } = await supabase.from("obra_projeto_arquivo").delete().eq("id", id);
       if (error) throw error;
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: chave(obraId) }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: chave(obraId) });
+      void qc.invalidateQueries({ queryKey: PENDENCIAS_PROJETO_KEY });
+    },
   });
 }

@@ -38,6 +38,8 @@ import { useModuleNav } from "@/hooks/useModuleNav";
 import { MODULES, type ModuleId, type ModuleMenuItem } from "@/lib/modules";
 import { PANEL_WIDTH, RAIL_WIDTH, telaEstreitaParaPainel } from "@/lib/shellLayout";
 import { ULTRA_ADMIN_BASE, ULTRA_GRUPOS, ULTRA_SECOES, isUltraAdminPath, ultraSecaoAtiva } from "@/lib/ultraAdminNav";
+import { usePendenciasObras } from "@/hooks/usePendenciasObras";
+import { ContadorPendencias } from "@/components/ContadorPendencias";
 import { useFeedbackNovosCount } from "@/hooks/useFeedbackNovosCount";
 import { useNovidades } from "@/hooks/useNovidades";
 
@@ -89,6 +91,7 @@ export function AppSidebar() {
   const ultraAtiva = onUltra ? ultraSecaoAtiva(currentPath) : null;
   const { data: feedbackNovos = 0 } = useFeedbackNovosCount(isUltraAdmin);
   const { pendentes: novidades } = useNovidades();
+  const { data: pendenciasObras } = usePendenciasObras();
 
   // Painel flutuante: recolhido numa tela estreita, escolher um módulo abre o painel por cima
   // do conteúdo, sem empurrar a página nem mudar a escolha salva. Fecha ao escolher um link
@@ -188,6 +191,7 @@ export function AppSidebar() {
       >
         <Icon size={18} strokeWidth={1.5} className="w-[18px] h-[18px] shrink-0" />
         <span className="tracking-tight flex-1">{item.title}</span>
+        {itemPath === "/obras" && <ContadorPendencias total={pendenciasObras?.total ?? 0} />}
         {item.badge === "novo" && (
           <span className="text-[10px] leading-none font-medium tracking-wide uppercase px-1.5 py-0.5 rounded-full bg-brand text-ink">
             Novo

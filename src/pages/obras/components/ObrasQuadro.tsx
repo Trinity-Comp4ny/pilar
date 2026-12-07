@@ -18,11 +18,13 @@ export function ObrasQuadro({
   podeEditar,
   onMudarStatus,
   custos,
+  pendencias,
 }: {
   obras: ObraResumo[];
   podeEditar: boolean;
   onMudarStatus: (obra: ObraResumo, status: string) => void;
   custos?: ReadonlyMap<string, ResumoCusto>;
+  pendencias?: ReadonlyMap<string, number>;
 }) {
   const onDragEnd = (r: DropResult) => {
     if (!r.destination || r.destination.droppableId === r.source.droppableId) return;
@@ -53,6 +55,7 @@ export function ObrasQuadro({
                       canEdit={podeEditar}
                       onMoveStatus={onMudarStatus}
                       custo={custos?.get(obra.id)}
+                      pendencias={pendencias?.get(obra.id)}
                     />
                   )}
                 </KanbanDraggable>

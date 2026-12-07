@@ -1,3 +1,4 @@
+import { ContadorPendencias } from "@/components/ContadorPendencias";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowRight, ExternalLink, Globe, MapPin } from "lucide-react";
 import { AvatarStack } from "@/components/AvatarStack";
@@ -46,6 +47,7 @@ export function ObraCard({
   canEdit = false,
   onMoveStatus,
   custo,
+  pendencias = 0,
 }: {
   obra: ObraResumo;
   isDragging?: boolean;
@@ -53,6 +55,8 @@ export function ObraCard({
   onMoveStatus?: (obra: ObraResumo, status: string) => void;
   /** Previsto e realizado da obra; sem previsto, o card não mostra a linha de custo. */
   custo?: ResumoCusto;
+  /** Arquivos do projeto que esperam a pessoa (SPEC 174). */
+  pendencias?: number;
 }) {
   const navigate = useNavigate();
   const prazo = prazoDaObra(obra);
@@ -64,6 +68,7 @@ export function ObraCard({
       isDragging={isDragging}
       eyebrow={
         <>
+          <ContadorPendencias total={pendencias} />
           {obra.cidade && (
             <span className="inline-flex min-w-0 items-center gap-1">
               <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />

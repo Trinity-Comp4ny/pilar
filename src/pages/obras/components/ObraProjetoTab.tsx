@@ -7,10 +7,12 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { PageLoader } from "@/components/motion/PageLoader";
 import { StatusBadge } from "@/components/StatusBadge";
+import { LeituraDialog } from "./LeituraDialog";
 import { formatDateTime, formatDecimal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   conteudoRecusado,
+  emLeitura,
   recusaDoArquivo,
   useEnviarArquivo,
   useObraProjetoArquivos,
@@ -28,6 +30,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
   const remover = useRemoverArquivo(obraId);
   const input = useRef<HTMLInputElement>(null);
   const [arrastando, setArrastando] = useState(false);
+  const [verLeitura, setVerLeitura] = useState(false);
   const [aRemover, setARemover] = useState<ProjetoArquivo | null>(null);
 
   // Um por vez: arquivo grande em paralelo derruba conexão de canteiro.
@@ -43,7 +46,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
           continue;
         }
         await enviar.mutateAsync(arquivo);
-        toast.success("Arquivo enviado", { description: arquivo.name });
+        setVerLeitura(true);
       } catch {
         toast.error("Não foi possível enviar", { description: arquivo.name });
       }
@@ -114,6 +117,12 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
         </div>
       )}
 
+      {arquivos.some(emLeitura) && (
+        <Button variant="outline" size="sm" onClick={() => setVerLeitura(true)}>
+          Acompanhar a leitura
+        </Button>
+      )}
+
       {arquivos.length === 0 ? (
         <EmptyState
           icon={FileBox}
@@ -144,6 +153,8 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
           </CardContent>
         </Card>
       )}
+
+      <LeituraDialog open={verLeitura} onOpenChange={setVerLeitura} obraId={obraId} arquivos={arquivos} />
 
       <ConfirmDialog
         open={!!aRemover}
