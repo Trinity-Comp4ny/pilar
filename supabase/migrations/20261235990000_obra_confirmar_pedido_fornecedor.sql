@@ -1,0 +1,225 @@
+BEGIN;
+
+ALTER TABLE pilar_compras.solicitacoes ADD COLUMN confirmacao_fornecedor jsonb;
+
+CREATE OR REPLACE FUNCTION public.rpc_obra_solicitacao_compra(p_obra_id uuid, p_acao text, p_dados jsonb DEFAULT '{}')
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_empresa uuid := public.get_user_empresa_id();
+  v_usuario uuid := auth.uid();
+  v_pedido pilar_compras.solicitacoes%ROWTYPE;
+  v_gestao uuid[];
+  v_proximo text;
+  v_cotacao public.obra_cotacao%ROWTYPE;
+  v_proposta public.obra_cotacao_proposta%ROWTYPE;
+  v_termos jsonb;
+  v_pode_autorizar boolean;
+  v_responsavel_id uuid;
+  v_responsavel_nome text;
+  v_previsao date;
+  v_referencia text;
+  v_motivo text := nullif(btrim(p_dados->>'motivo'), '');
+BEGIN
+  IF v_usuario IS NULL OR v_empresa IS NULL
+    OR NOT COALESCE(public.user_has_feature('obras', 'viewer'), false)
+    OR NOT COALESCE(public.user_has_feature('obras_cotacoes', 'viewer'), false)
+    OR NOT EXISTS (
+      SELECT 1 FROM public.obras o
+      WHERE o.id = p_obra_id AND o.empresa_id = v_empresa AND o.deleted_at IS NULL
+    ) THEN
+    RAISE EXCEPTION 'Obra indisponível ou sem permissão' USING ERRCODE = '42501';
+  END IF;
+
+  v_gestao := public._notif_gestao(v_empresa);
+  v_pode_autorizar := (v_usuario = ANY(v_gestao)) AND COALESCE(public.can_view_financeiro(), false);
+  IF p_acao = 'listar' THEN
+    RETURN jsonb_build_object(
+      'pode_decidir', v_usuario = ANY(v_gestao),
+      'pode_autorizar', v_pode_autorizar,
+      'responsaveis', CASE WHEN COALESCE(public.user_has_feature('obras', 'editor'), false) THEN COALESCE((
+        SELECT jsonb_agg(jsonb_build_object('id', p.id, 'nome', p.nome) ORDER BY p.nome, p.id)
+        FROM public.profiles p
+        WHERE p.empresa_id = v_empresa AND p.desativado_em IS NULL AND nullif(btrim(p.nome), '') IS NOT NULL
+      ), '[]'::jsonb) ELSE '[]'::jsonb END,
+      'pedidos', COALESCE((
+        SELECT jsonb_agg(
+          jsonb_build_object(
+            'id', s.id, 'descricao', s.descricao, 'quantidade', s.quantidade,
+            'unidade', s.unidade, 'necessidade_em', s.necessidade_em, 'status', s.status,
+            'termos_compra', s.termos_compra,
+            'gasto_autorizado_em', s.gasto_autorizado_em,
+            'confirmacao_fornecedor', s.confirmacao_fornecedor,
+            'motivo', (SELECT h.motivo FROM pilar_compras.historico h
+              WHERE h.solicitacao_id = s.id ORDER BY h.id DESC LIMIT 1)
+          ) ORDER BY s.criado_em DESC, s.id)
+        FROM pilar_compras.solicitacoes s WHERE s.empresa_id = v_empresa AND s.obra_id = p_obra_id
+      ), '[]'::jsonb)
+    );
+  END IF;
+
+  IF NOT COALESCE(public.user_has_feature('obras', 'editor'), false) THEN
+    RAISE EXCEPTION 'Sem permissão para editar a obra' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_acao = 'criar' THEN
+    INSERT INTO pilar_compras.solicitacoes (
+      id, empresa_id, obra_id, descricao, quantidade, unidade, necessidade_em, solicitante_id
+    ) VALUES (
+      (p_dados->>'id')::uuid, v_empresa, p_obra_id, btrim(p_dados->>'descricao'),
+      (p_dados->>'quantidade')::numeric, btrim(p_dados->>'unidade'),
+      nullif(p_dados->>'necessidade_em', '')::date, v_usuario
+    ) ON CONFLICT (id) DO NOTHING RETURNING * INTO v_pedido;
+    IF NOT FOUND THEN
+      IF EXISTS (
+        SELECT 1 FROM pilar_compras.solicitacoes
+        WHERE id = (p_dados->>'id')::uuid AND empresa_id = v_empresa
+          AND obra_id = p_obra_id AND solicitante_id = v_usuario
+      ) THEN
+        RETURN jsonb_build_object('ok', true);
+      END IF;
+      RAISE EXCEPTION 'Identificador de solicitação indisponível';
+    END IF;
+  ELSE
+    SELECT * INTO v_pedido FROM pilar_compras.solicitacoes
+    WHERE id = (p_dados->>'id')::uuid AND empresa_id = v_empresa AND obra_id = p_obra_id FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Solicitação indisponível'; END IF;
+
+    IF p_acao = 'confirmar_fornecedor' AND v_pedido.status = 'aprovado' THEN
+      IF v_pedido.gasto_autorizado_em IS NULL OR v_pedido.termos_compra IS NULL THEN
+        RAISE EXCEPTION 'Autorize o gasto antes de confirmar o pedido';
+      END IF;
+      v_responsavel_id := nullif(p_dados->>'responsavel_id', '')::uuid;
+      v_previsao := nullif(p_dados->>'previsao_entrega', '')::date;
+      v_referencia := nullif(btrim(p_dados->>'referencia'), '');
+
+      IF v_pedido.confirmacao_fornecedor IS NOT NULL THEN
+        IF v_pedido.confirmacao_fornecedor->>'responsavel_id' = v_responsavel_id::text
+          AND (v_pedido.confirmacao_fornecedor->>'previsao_entrega')::date = v_previsao
+          AND (v_pedido.confirmacao_fornecedor->>'referencia') IS NOT DISTINCT FROM v_referencia THEN
+          RETURN jsonb_build_object('ok', true);
+        END IF;
+        RAISE EXCEPTION 'O pedido já foi confirmado com o fornecedor';
+      END IF;
+
+      SELECT p.nome INTO v_responsavel_nome FROM public.profiles p
+      WHERE p.id = v_responsavel_id AND p.empresa_id = v_empresa
+        AND p.desativado_em IS NULL AND nullif(btrim(p.nome), '') IS NOT NULL;
+      IF NOT FOUND THEN RAISE EXCEPTION 'Selecione um responsável ativo da empresa'; END IF;
+      IF v_previsao IS NULL OR NOT isfinite(v_previsao) THEN
+        RAISE EXCEPTION 'Informe a previsão de entrega';
+      END IF;
+      IF length(v_referencia) > 120 THEN RAISE EXCEPTION 'A referência aceita até 120 caracteres'; END IF;
+
+      UPDATE pilar_compras.solicitacoes SET confirmacao_fornecedor = jsonb_build_object(
+        'confirmado_em', now(), 'confirmado_por', v_usuario, 'responsavel_id', v_responsavel_id,
+        'responsavel_nome', v_responsavel_nome, 'previsao_entrega', v_previsao, 'referencia', v_referencia
+      ) WHERE id = v_pedido.id;
+      v_proximo := v_pedido.status;
+    ELSIF p_acao IN ('vincular_cotacao', 'autorizar_gasto') AND v_pedido.status = 'aprovado' THEN
+      IF p_acao = 'autorizar_gasto' AND NOT v_pode_autorizar THEN
+        RAISE EXCEPTION 'Sem permissão para autorizar o gasto' USING ERRCODE = '42501';
+      END IF;
+
+      IF v_pedido.gasto_autorizado_em IS NOT NULL THEN
+        IF p_acao = 'autorizar_gasto' AND p_dados->'termos' = v_pedido.termos_compra THEN
+          RETURN jsonb_build_object('ok', true);
+        END IF;
+        RAISE EXCEPTION 'O gasto desta solicitação já foi autorizado';
+      END IF;
+
+      SELECT * INTO v_cotacao FROM public.obra_cotacao
+      WHERE id = (CASE WHEN p_acao = 'vincular_cotacao' THEN p_dados->>'cotacao_id'
+        ELSE v_pedido.termos_compra->>'cotacao_id' END)::uuid
+        AND empresa_id = v_empresa AND obra_id = p_obra_id
+        AND deleted_at IS NULL AND status = 'decidida' AND tipo = 'item'
+      FOR UPDATE;
+      IF NOT FOUND THEN
+        RAISE EXCEPTION 'Escolha uma cotação de item com proposta vencedora nesta obra';
+      END IF;
+
+      SELECT * INTO v_proposta FROM public.obra_cotacao_proposta
+      WHERE id = v_cotacao.proposta_vencedora_id AND cotacao_id = v_cotacao.id
+        AND empresa_id = v_empresa AND deleted_at IS NULL
+      FOR UPDATE;
+      IF NOT FOUND THEN RAISE EXCEPTION 'Proposta vencedora indisponível'; END IF;
+
+      v_termos := jsonb_build_object(
+        'cotacao_id', v_cotacao.id, 'proposta_id', v_proposta.id,
+        'descricao', v_cotacao.descricao, 'quantidade', v_cotacao.quantidade, 'unidade', v_cotacao.unidade,
+        'fornecedor_id', v_proposta.fornecedor_id,
+        'fornecedor', COALESCE(
+          (SELECT f.nome FROM public.fornecedores f WHERE f.id = v_proposta.fornecedor_id
+            AND f.empresa_id = v_empresa AND f.deleted_at IS NULL),
+          v_proposta.fornecedor_nome
+        ),
+        'valor', v_proposta.valor, 'condicao_pagamento', v_proposta.condicao_pagamento,
+        'prazo_entrega_dias', v_proposta.prazo_entrega_dias,
+        'cotacao_atualizada_em', v_cotacao.updated_at, 'proposta_atualizada_em', v_proposta.updated_at
+      );
+      IF v_termos->>'fornecedor' IS NULL OR nullif(btrim(v_termos->>'fornecedor'), '') IS NULL THEN
+        RAISE EXCEPTION 'Informe o fornecedor da proposta vencedora';
+      END IF;
+
+      IF p_acao = 'vincular_cotacao' THEN
+        IF EXISTS (
+          SELECT 1 FROM pilar_compras.solicitacoes
+          WHERE termos_compra->>'cotacao_id' = v_cotacao.id::text AND id <> v_pedido.id
+        ) THEN
+          RAISE EXCEPTION 'A cotação já está vinculada a outra solicitação';
+        END IF;
+        UPDATE pilar_compras.solicitacoes SET termos_compra = v_termos WHERE id = v_pedido.id;
+      ELSE
+        IF v_termos IS DISTINCT FROM v_pedido.termos_compra OR v_termos IS DISTINCT FROM p_dados->'termos' THEN
+          RAISE EXCEPTION 'A cotação mudou. Atualize o vínculo e reveja os termos antes de autorizar.';
+        END IF;
+        UPDATE pilar_compras.solicitacoes SET gasto_autorizado_em = now() WHERE id = v_pedido.id;
+      END IF;
+      v_proximo := v_pedido.status;
+    ELSIF p_acao = 'ajustar' AND v_pedido.status = 'devolvido' THEN
+      UPDATE pilar_compras.solicitacoes SET
+        descricao = btrim(p_dados->>'descricao'),
+        quantidade = (p_dados->>'quantidade')::numeric,
+        unidade = btrim(p_dados->>'unidade'),
+        necessidade_em = nullif(p_dados->>'necessidade_em', '')::date
+      WHERE id = v_pedido.id;
+      v_proximo := 'a_pedir';
+    ELSIF p_acao = 'enviar' AND v_pedido.status = 'a_pedir' THEN
+      IF cardinality(v_gestao) = 0 THEN RAISE EXCEPTION 'A empresa precisa de um aprovador'; END IF;
+      v_proximo := 'aguardando';
+    ELSIF p_acao IN ('aprovar', 'devolver') AND v_pedido.status = 'aguardando' THEN
+      IF NOT (v_usuario = ANY(v_gestao)) THEN
+        RAISE EXCEPTION 'A decisão é reservada à gestão da empresa' USING ERRCODE = '42501';
+      END IF;
+      IF p_acao = 'devolver' AND (v_motivo IS NULL OR length(v_motivo) > 500) THEN
+        RAISE EXCEPTION 'Informe o motivo da devolução (até 500 caracteres)';
+      END IF;
+      v_proximo := CASE WHEN p_acao = 'aprovar' THEN 'aprovado' ELSE 'devolvido' END;
+    ELSE
+      RAISE EXCEPTION 'A solicitação mudou. Atualize a lista antes de continuar.';
+    END IF;
+
+    UPDATE pilar_compras.solicitacoes SET status = v_proximo WHERE id = v_pedido.id;
+  END IF;
+
+  INSERT INTO pilar_compras.historico (solicitacao_id, acao, autor_id, motivo)
+  VALUES (v_pedido.id, p_acao, v_usuario, CASE WHEN p_acao = 'devolver' THEN v_motivo END);
+
+  IF p_acao = 'enviar' THEN
+    PERFORM public.notificar(
+      v_empresa, v_gestao, 'solicitacao_compra_pendente', 'obra', 'medium',
+      'Solicitação de compra para aprovar', v_pedido.descricao,
+      'obra_solicitacao_compra', v_pedido.id, '/obras/' || p_obra_id || '?tab=cotacoes&pedido=' || v_pedido.id
+    );
+  END IF;
+  RETURN jsonb_build_object('ok', true);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.rpc_obra_solicitacao_compra(uuid, text, jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.rpc_obra_solicitacao_compra(uuid, text, jsonb) TO authenticated;
+
+COMMIT;
