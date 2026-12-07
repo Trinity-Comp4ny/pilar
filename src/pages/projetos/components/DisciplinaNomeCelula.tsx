@@ -29,10 +29,15 @@ export function DisciplinaNomeCelula({
       {canEdit ? (
         <Select value={nome} onValueChange={onRename}>
           <SelectTrigger
-            className="h-7 text-xs border-0 bg-transparent hover:bg-muted px-2 -ml-2 font-medium"
+            className={
+              onOpen
+                ? "h-7 w-7 shrink-0 justify-center border-0 bg-transparent p-0 hover:bg-muted [&>[data-radix-select-value]]:hidden"
+                : "h-7 border-0 bg-transparent px-2 -ml-2 text-xs font-medium hover:bg-muted"
+            }
+            title={onOpen ? "Alterar disciplina" : undefined}
             aria-label="Disciplina"
           >
-            <SelectValue className={onOpen ? "sr-only" : undefined} />
+            {onOpen ? null : <SelectValue />}
           </SelectTrigger>
           <SelectContent>
             {nome && !disciplinasCatalog.some((d) => d.nome === nome) && (
