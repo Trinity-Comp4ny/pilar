@@ -8529,6 +8529,7 @@ export type Database = {
           etapa_id: string | null
           exemplo: boolean
           fluxo_id: string | null
+          fluxo_visto_em: string | null
           id: string
           latitude: number | null
           links: Json
@@ -8564,6 +8565,7 @@ export type Database = {
           etapa_id?: string | null
           exemplo?: boolean
           fluxo_id?: string | null
+          fluxo_visto_em?: string | null
           id?: string
           latitude?: number | null
           links?: Json
@@ -8599,6 +8601,7 @@ export type Database = {
           etapa_id?: string | null
           exemplo?: boolean
           fluxo_id?: string | null
+          fluxo_visto_em?: string | null
           id?: string
           latitude?: number | null
           links?: Json

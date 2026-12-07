@@ -11,6 +11,7 @@ import { useRecentes } from "@/hooks/useRecentes";
 import { useProjetoDetail } from "./hooks/useProjetoDetail";
 import { ProjetoDetailHeader } from "./components/ProjetoDetailHeader";
 import { ProjetoDetailInfo } from "./components/ProjetoDetailInfo";
+import { AvisoFluxoAlterado } from "./components/AvisoFluxoAlterado";
 import { ProjetoDetailTabs } from "./components/ProjetoDetailTabs";
 import { ProjetoFormDialog } from "./components/ProjetoFormDialog";
 import { PausarProjetoDialog } from "./components/PausarProjetoDialog";
@@ -143,6 +144,8 @@ export default function ProjetoDetail() {
           <p className="text-muted-foreground">Os prazos ficam congelados até você retomar.</p>
         </div>
       )}
+
+      <AvisoFluxoAlterado projetoId={projeto.id} canEdit={canEdit} />
 
       <ProjetoDetailTabs
         projeto={projeto}
