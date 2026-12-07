@@ -5470,6 +5470,42 @@ export type Database = {
           },
         ]
       }
+      obra_projeto_uso: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          id: string
+          obra_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          id?: string
+          obra_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          obra_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_projeto_uso_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_uso_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_rdo: {
         Row: {
           atividades: string | null
@@ -12692,6 +12728,7 @@ export type Database = {
         Returns: number
       }
       novidades_publicadas: { Args: never; Returns: Json }
+      obra_projeto_bloqueio: { Args: { p_obra_id: string }; Returns: string }
       ops_agente_disparar: { Args: { p_agente_id: string }; Returns: undefined }
       ops_decidir_acao: {
         Args: {
