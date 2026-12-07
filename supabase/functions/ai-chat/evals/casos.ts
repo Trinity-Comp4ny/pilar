@@ -250,6 +250,12 @@ export const CASOS: Caso[] = [
     mensagem: "Convida o cliente Grupo Ômega para o portal",
     esperado: { agente: "comercial", modo: "operacao", operacao: "convidar_portal" },
   },
+  {
+    id: "op-concluir-disciplina",
+    historico: "Usuário: me dá um resumo\nAssistente: Disciplina atrasada: instalações elétricas, há 4 dias.",
+    mensagem: "Instalações elétricas foi concluída",
+    esperado: { agente: "projetos", modo: "operacao", operacao: "concluir_disciplina" },
+  },
 
   // ── Contexto da conversa ─────────────────────────────────────────────────
   {
