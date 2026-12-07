@@ -2,6 +2,7 @@
 
 Variáveis: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, OBRA_ID (opcional; sem ela, a mais antiga da fila).
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -41,6 +42,42 @@ def proxima_obra():
     return None
 
 
+def versao_do_leitor():
+    """Muda quando o código do leitor muda: resultado guardado por código antigo não vale."""
+    h = hashlib.sha1()
+    for nome in sorted(os.listdir(LEITOR)):
+        if nome.endswith('.py'):
+            with open(os.path.join(LEITOR, nome), 'rb') as f:
+                h.update(f.read())
+    return h.hexdigest()[:10]
+
+
+def baixar_guardados(prefixo, pasta):
+    """Traz o que já foi extraído nesta obra, para ler só o arquivo novo."""
+    os.makedirs(pasta, exist_ok=True)
+    try:
+        itens = json.loads(chamar('POST', f'/storage/v1/object/list/{BUCKET}', {'prefix': prefixo, 'limit': 1000}))
+        for item in itens:
+            nome = os.path.basename(item['name'])
+            dados = chamar('GET', f'/storage/v1/object/{BUCKET}/{prefixo}/{nome}')
+            with open(os.path.join(pasta, nome), 'wb') as f:
+                f.write(dados)
+    except Exception:
+        traceback.print_exc()  # sem o guardado só fica mais lento
+    return set(os.listdir(pasta))
+
+
+def guardar(prefixo, pasta, ja_tinha):
+    for nome in set(os.listdir(pasta)) - ja_tinha:
+        if not nome.endswith('.json'):
+            continue
+        try:
+            with open(os.path.join(pasta, nome), 'rb') as f:
+                chamar('POST', f'/storage/v1/object/{BUCKET}/{prefixo}/{nome}', f.read(), {'x-upsert': 'true'})
+        except Exception:
+            traceback.print_exc()
+
+
 def ler(obra_id):
     filtro = f'obra_id=eq.{urllib.parse.quote(obra_id)}'
     novos = tabela('PATCH', 'obra_projeto_arquivo', f'{filtro}&status=eq.na_fila', {'status': 'lendo', 'detalhe': None})
@@ -66,6 +103,9 @@ def ler(obra_id):
             with open(os.path.join(raiz, 'disciplinas.json'), 'w') as f:
                 json.dump({rels[a['id']]: a['disciplina'] for a in arquivos if a.get('disciplina')}, f)
 
+            prefixo = f'{empresa}/{obra_id}/cache/{versao_do_leitor()}'
+            cache = os.path.join(raiz, 'cache')
+            guardados = baixar_guardados(prefixo, cache)
             nomes = {rels[a['id']]: a['nome'] for a in arquivos}
             eventos = []
             env = {**os.environ, 'LEITOR_DADOS': raiz, 'LEITOR_PARALELO': os.environ.get('LEITOR_PARALELO', '4')}
@@ -81,6 +121,7 @@ def ler(obra_id):
                     if d:
                         etapa(**d)
 
+            guardar(prefixo, cache, guardados)  # mesmo se a montagem falhar, a extração não se perde
             resultado = os.path.join(raiz, 'raiox', f'{obra_id}.json')
             if p.returncode or not os.path.exists(resultado):
                 raise RuntimeError('o leitor terminou sem resultado')

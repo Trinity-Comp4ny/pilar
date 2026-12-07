@@ -26,8 +26,14 @@ def log(*a):
 
 
 def chave(path):
-    st = os.stat(path)
-    return hashlib.md5(f'{path}|{st.st_size}|{st.st_mtime}'.encode()).hexdigest()[:12]
+    # pelo conteúdo: o servidor baixa o mesmo arquivo de novo a cada leitura e o resultado guardado tem que valer
+    if path.startswith(CACHE) and path.endswith('.dxf'):
+        return os.path.basename(path)[:-4]  # o dxf já leva o nome do conteúdo do dwg
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        while parte := f.read(1 << 20):
+            h.update(parte)
+    return h.hexdigest()[:16]
 
 
 def dxf_de(dwg):

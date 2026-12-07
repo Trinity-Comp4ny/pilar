@@ -143,17 +143,22 @@ def avaliar(path):
             if T_ is None:return []
             P_=Point(pt);return [F_[int(j)] for j in T_.query(P_) if F_[int(j)].contains(P_)]
         _fc={}
-        def facas(layers,tm=0):
-            ck=(tuple(sorted(layers)),tm)
+        def facas(layers,tm=0,rapida=False):
+            ck=(tuple(sorted(layers)),tm,rapida)
             if ck in _fc:return _fc[ck]
-            _fc[ck]=_facas(layers,tm);return _fc[ck]
-        def _facas(layers,tm=0):
+            _fc[ck]=_facas(layers,tm,rapida);return _fc[ck]
+        def _facas(layers,tm=0,rapida=False):
             L=[l for ly in layers for l in porl.get(ly,[])]
             if not L:return []
             if not tm:return [x for x in polygonize(shapely.set_precision(unary_union(L),0.01/esc)) if 0.05<x.area*esc*esc<600]
             # 334: 72 mil linhas com buffer de vão travou mais de 30 min no polygonize; acima do teto, sem variante de vão
             if len(L)>25000:ev('faces_vao_pulado',linhas=len(L),vao=tm);return []
-            tt=tm/esc;return [x for x in polygonize(unary_union([l.buffer(tt).boundary for l in L])) if 0.3<x.area*esc*esc<600]
+            tt=tm/esc
+            if rapida:
+                # só para comparar camadas: os vãos fechados são os buracos da união, ~15x mais rápido que o polygonize
+                U=shapely.union_all(shapely.buffer(L,tt,quad_segs=2))
+                return [x for x in (shapely.Polygon(r) for q in getattr(U,'geoms',[U]) for r in q.interiors) if 0.3<x.area*esc*esc<600]
+            return [x for x in polygonize(unary_union([l.buffer(tt).boundary for l in L])) if 0.3<x.area*esc*esc<600]
         def preench(z,outras_):
             if not z.interiors:return z
             from shapely.geometry import Polygon
@@ -172,11 +177,14 @@ def avaliar(path):
                     e=abs(c['area']-sc)
                     if best is None or e<best[0]:best=(e,c['area']*esc*esc,c['geom'],'comp')
             return best
-        def pontua(layers):
-            F=facas(layers);F1=facas(layers,0.12);tt=0.12/esc;n=0;_bc={}
-            for i in g:
+        def pontua(layers,passar=-1):
+            # passar: marca a bater; quando nem acertando o resto passa dela, para (o valor devolvido não é usado)
+            F=facas(layers);F1=None;tt=0.12/esc;n=0;_bc={}
+            for k_,i in enumerate(g):
+                if n+len(g)-k_<=passar:break
                 b_=melhor_sala(F,i,g);bestd=abs(b_[1]-S[i]['a'])/S[i]['a'] if b_ else 9
                 if bestd>0.03:
+                    if F1 is None:F1=facas(layers,0.12,True)  # a variante com vão é a conta cara: só quando precisa
                     for pt in ptsd(S[i])[:7]:
                         for z in _dentro(F1,pt):
                             if True:
@@ -198,13 +206,14 @@ def avaliar(path):
             ev('camadas_reuso',grupo=_gi,acertos=_sp,de=len(g),aceito=_sp>=0.8*len(g))
             if _sp>=0.8*len(g):melhor=(_sp,list(_cam_prev));cands=[]
         for ini in cands:
+            if melhor and melhor[0]==len(g):break  # já acertou todos: outra combinação não ganha
             cur=list(ini);sc_=pontua(cur);mel=True;ev('camadas_inicio',grupo=_gi,camadas=len(cur),acertos=sc_)
-            while mel and len(cur)>1 and _tm.time()-_t0<240:
+            while mel and sc_<len(g) and len(cur)>1 and _tm.time()-_t0<240:
                 mel=False
                 for ly in sorted(cur,key=lambda k:-len(porl[k])):
                     if _tm.time()-_t0>240:break
                     if PAREDE.search(ly):continue
-                    tent=[k for k in cur if k!=ly];s2=pontua(tent)
+                    tent=[k for k in cur if k!=ly];s2=pontua(tent,sc_)
                     if s2>sc_:ev('camada_removida',grupo=_gi,camada=ly,acertos=s2,antes=sc_);cur,sc_,mel=tent,s2,True;break
             if melhor is None or sc_>melhor[0]:melhor=(sc_,cur)
         camadas=melhor[1];_cam_prev=list(camadas);ev('camadas',grupo=_gi,rotulos=len(g),escolhidas=camadas,acertos=melhor[0],seg=round(_tm.time()-_t0,1),estourou=_tm.time()-_t0>240)
