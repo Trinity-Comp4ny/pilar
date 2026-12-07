@@ -5,6 +5,7 @@ Roda UMA extração por vez (subprocesso com tempo-limite), grava cada etapa em 
 <LEITOR_DADOS>/raiox/<obra>.json. Retoma de onde parou: extração já feita (cache) não roda de novo.
 """
 import os, sys, json, time, subprocess, hashlib, re, collections
+from concurrent.futures import ThreadPoolExecutor
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from inventario import inventario, RAIZ
@@ -79,11 +80,44 @@ def base_de(tipo, d):
     return d.get('base') or []
 
 
+def adiantar(ob, vig, e, n=None):
+    """Extrai vários arquivos ao mesmo tempo, só para encher o cache: a montagem abaixo segue igual, em ordem."""
+    n = n or int(os.environ.get('LEITOR_PARALELO', '1'))
+    if n < 2:
+        return
+
+    def um(a):
+        cam = os.path.join(RAIZ, 'obras', ob, a['rel'])
+        if a['ext'] == 'ifc':
+            extrair('ifc', cam, TEMPO['ifc'])
+        elif a['tipo'] == 'planta' and a['disc'] not in ('topografia', 'outros'):
+            dx = dxf_de(cam)
+            if not dx:
+                return
+            tipo = {'arquitetura': 'arquitetura', 'estrutura': 'estrutura', 'metálica': 'estrutura'}.get(a['disc'], 'instalacoes')
+            d, st = extrair(tipo, dx, TEMPO.get(a['disc'], 600))
+            if tipo == 'arquitetura' and (st == 'tempo' or (d.get('aviso') and not d.get('plantas'))):
+                extrair('paredes', dx, 900)
+            extrair('titulos', dx, 600)
+        else:
+            return
+        e('lido', arquivo=a['rel'], disc=a['disc'])
+
+    # arquitetura primeiro: é o que o usuário espera ver
+    with ThreadPoolExecutor(n) as pool:
+        for f in [pool.submit(um, a) for a in sorted(vig, key=lambda a: a['disc'] != 'arquitetura')]:
+            try:
+                f.result()
+            except Exception as ex:  # a passada em ordem tenta de novo e registra o erro
+                log(ob, 'adiantar', str(ex)[:200])
+
+
 def obra(ob, arqs):
     ev = []
     def e(etapa, **k):
         k.update(t=time.strftime('%H:%M:%S'), etapa=etapa); ev.append(k); log(ob, etapa, {x: y for x, y in k.items() if x not in ('t', 'etapa')})
     vig = [a for a in arqs if a['vigente']]
+    adiantar(ob, vig, e)
     folhas = []
     for a in vig:
         cam = os.path.join(RAIZ, 'obras', ob, a['rel'])

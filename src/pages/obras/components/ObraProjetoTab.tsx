@@ -8,6 +8,8 @@ import { EmptyState } from "@/components/EmptyState";
 import { PageLoader } from "@/components/motion/PageLoader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeituraDialog } from "./LeituraDialog";
+import { EnvioProjetoDialog, type ArquivoParaEnviar } from "./EnvioProjetoDialog";
+import { disciplinaDoArquivo } from "@/pages/obras/lib/disciplinaDoArquivo";
 import { formatDateTime, formatDecimal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -30,27 +32,38 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
   const remover = useRemoverArquivo(obraId);
   const input = useRef<HTMLInputElement>(null);
   const [arrastando, setArrastando] = useState(false);
+  const [paraEnviar, setParaEnviar] = useState<ArquivoParaEnviar[]>([]);
   const [verLeitura, setVerLeitura] = useState(false);
   const [aRemover, setARemover] = useState<ProjetoArquivo | null>(null);
 
-  // Um por vez: arquivo grande em paralelo derruba conexão de canteiro.
-  const enviarTodos = async (lista: FileList | null) => {
+  // Recusa o que não serve antes de perguntar a disciplina.
+  const escolher = async (lista: FileList | null) => {
+    const aceitos: ArquivoParaEnviar[] = [];
     for (const arquivo of Array.from(lista ?? [])) {
       const repetido = arquivos.some((a) => a.nome === arquivo.name && a.tamanho_bytes === arquivo.size);
+      const recusa =
+        recusaDoArquivo(arquivo) ??
+        (repetido
+          ? "Este arquivo já foi enviado nesta obra."
+          : await conteudoRecusado(arquivo).catch(() => "Não foi possível abrir o arquivo."));
+      if (recusa) toast.error(arquivo.name, { description: recusa });
+      else aceitos.push({ arquivo, disciplina: disciplinaDoArquivo(arquivo.name) });
+    }
+    setParaEnviar(aceitos);
+  };
+
+  // Um por vez: arquivo grande em paralelo derruba conexão de canteiro.
+  const enviarTodos = async () => {
+    for (const { arquivo, disciplina } of paraEnviar) {
+      if (!disciplina) continue;
       try {
-        const recusa =
-          recusaDoArquivo(arquivo) ??
-          (repetido ? "Este arquivo já foi enviado nesta obra." : await conteudoRecusado(arquivo));
-        if (recusa) {
-          toast.error(arquivo.name, { description: recusa });
-          continue;
-        }
-        await enviar.mutateAsync(arquivo);
+        await enviar.mutateAsync({ arquivo, disciplina });
         setVerLeitura(true);
       } catch {
         toast.error("Não foi possível enviar", { description: arquivo.name });
       }
     }
+    setParaEnviar([]);
   };
 
   const confirmarRemocao = async () => {
@@ -87,7 +100,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
           onDrop={(e) => {
             e.preventDefault();
             setArrastando(false);
-            if (!enviar.isPending) void enviarTodos(e.dataTransfer.files);
+            if (!enviar.isPending) void escolher(e.dataTransfer.files);
           }}
           className={cn(
             "flex flex-col items-center gap-2 rounded-2xl border border-dashed bg-card px-4 py-8 text-center",
@@ -110,7 +123,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
             aria-label="Arquivos de projeto"
             className="hidden"
             onChange={(e) => {
-              void enviarTodos(e.target.files);
+              void escolher(e.target.files);
               e.target.value = "";
             }}
           />
@@ -153,6 +166,13 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
           </CardContent>
         </Card>
       )}
+
+      <EnvioProjetoDialog
+        itens={paraEnviar}
+        onChange={setParaEnviar}
+        onEnviar={() => void enviarTodos()}
+        isPending={enviar.isPending}
+      />
 
       <LeituraDialog open={verLeitura} onOpenChange={setVerLeitura} obraId={obraId} arquivos={arquivos} />
 

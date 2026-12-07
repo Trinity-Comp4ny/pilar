@@ -1,0 +1,106 @@
+"""Servidor de leitura (SPEC 174, ADR 0067): pega uma obra com arquivo na fila, lê e grava o resultado.
+
+Variáveis: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, OBRA_ID (opcional; sem ela, a mais antiga da fila).
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+import urllib.request
+
+from leitura import evento, nomes_unicos, passo, situacao
+
+BUCKET = 'obra-projeto'
+LEITOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ferramentas', 'plantas_dwg')
+
+
+def chamar(metodo, caminho, corpo=None, cabecalhos=None):
+    chave = os.environ['SUPABASE_SERVICE_ROLE_KEY']
+    dados = corpo if isinstance(corpo, (bytes, type(None))) else json.dumps(corpo).encode()
+    req = urllib.request.Request(os.environ['SUPABASE_URL'].rstrip('/') + caminho, data=dados, method=metodo,
+                                 headers={'apikey': chave, 'Authorization': f'Bearer {chave}',
+                                          'Content-Type': 'application/json', **(cabecalhos or {})})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return r.read()
+
+
+def tabela(metodo, nome, filtro, corpo=None):
+    resposta = chamar(metodo, f'/rest/v1/{nome}?{filtro}', corpo, {'Prefer': 'return=representation'})
+    return json.loads(resposta or '[]')
+
+
+def proxima_obra():
+    """Obra com arquivo na fila e nenhuma leitura em andamento."""
+    lendo = {a['obra_id'] for a in tabela('GET', 'obra_projeto_arquivo', 'status=eq.lendo&select=obra_id')}
+    for a in tabela('GET', 'obra_projeto_arquivo', 'status=eq.na_fila&select=obra_id&order=created_at'):
+        if a['obra_id'] not in lendo:
+            return a['obra_id']
+    return None
+
+
+def ler(obra_id):
+    filtro = f'obra_id=eq.{urllib.parse.quote(obra_id)}'
+    novos = tabela('PATCH', 'obra_projeto_arquivo', f'{filtro}&status=eq.na_fila', {'status': 'lendo', 'detalhe': None})
+    if not novos:
+        return
+    empresa = novos[0]['empresa_id']
+
+    def etapa(**d):
+        tabela('POST', 'obra_projeto_etapa', '', {'empresa_id': empresa, 'obra_id': obra_id, **d})
+
+    try:
+        tabela('DELETE', 'obra_projeto_etapa', filtro)
+        arquivos = tabela('GET', 'obra_projeto_arquivo', f'{filtro}&order=created_at')
+        # revisão relê a obra inteira: o encaixe é entre os arquivos
+        with tempfile.TemporaryDirectory() as raiz:
+            rels = nomes_unicos(arquivos)
+            for a in arquivos:
+                destino = os.path.join(raiz, 'obras', obra_id, rels[a['id']])
+                os.makedirs(os.path.dirname(destino), exist_ok=True)
+                with open(destino, 'wb') as f:
+                    f.write(chamar('GET', f"/storage/v1/object/{BUCKET}/{urllib.parse.quote(a['caminho'])}"))
+            etapa(texto='Arquivos baixados', estado='ok')
+            with open(os.path.join(raiz, 'disciplinas.json'), 'w') as f:
+                json.dump({rels[a['id']]: a['disciplina'] for a in arquivos if a.get('disciplina')}, f)
+
+            nomes = {rels[a['id']]: a['nome'] for a in arquivos}
+            eventos = []
+            env = {**os.environ, 'LEITOR_DADOS': raiz, 'LEITOR_PARALELO': os.environ.get('LEITOR_PARALELO', '4')}
+            env.pop('SUPABASE_SERVICE_ROLE_KEY')  # o leitor abre arquivo de terceiro: não precisa da chave
+            with subprocess.Popen([sys.executable, 'raiox.py', obra_id], cwd=LEITOR, env=env, text=True,
+                                  stdout=subprocess.PIPE) as p:
+                for linha in p.stdout:
+                    ev = evento(linha)
+                    if not ev:
+                        continue
+                    eventos.append(ev)
+                    d = passo(*ev, nomes)
+                    if d:
+                        etapa(**d)
+
+            resultado = os.path.join(raiz, 'raiox', f'{obra_id}.json')
+            if p.returncode or not os.path.exists(resultado):
+                raise RuntimeError('o leitor terminou sem resultado')
+            with open(resultado, 'rb') as f:
+                chamar('POST', f'/storage/v1/object/{BUCKET}/{empresa}/{obra_id}/leitura.json', f.read(),
+                       {'x-upsert': 'true'})
+            sys.path.insert(0, LEITOR)
+            os.environ['LEITOR_DADOS'] = raiz
+            from inventario import inventario
+            estados = situacao(inventario()[obra_id], eventos)
+            for a in arquivos:
+                status, detalhe = estados[rels[a['id']]]
+                tabela('PATCH', 'obra_projeto_arquivo', f"id=eq.{a['id']}", {'status': status, 'detalhe': detalhe})
+    except Exception:
+        # nada fica em "lendo" para sempre
+        tabela('PATCH', 'obra_projeto_arquivo', f'{filtro}&status=eq.lendo',
+               {'status': 'falhou', 'detalhe': 'A leitura falhou. Envie o arquivo de novo.'})
+        raise
+
+
+if __name__ == '__main__':
+    alvo = os.environ.get('OBRA_ID') or proxima_obra()
+    if alvo:
+        ler(alvo)

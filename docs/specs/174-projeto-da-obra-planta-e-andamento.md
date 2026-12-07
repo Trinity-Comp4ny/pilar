@@ -44,6 +44,8 @@ automático; garantia de que é seguro furar (a planta mostra o projeto, não o 
 11. Velocidade: o servidor lê arquivos e encaixa pranchas em paralelo (4 vCPU, mesmo custo total esperado) e
     entrega a arquitetura antes do resto.
 
+12. A disciplina de cada arquivo é confirmada no envio, já preenchida quando o nome deixa claro.
+
 Não funcionais:
 
 - **Segurança / RLS:** bucket privado e tabelas novas isoladas por `empresa_id`, com a mesma regra de acesso da obra.
