@@ -82,8 +82,17 @@ vi.mock("./AplicarFluxoDialog", () => ({
   AplicarFluxoDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">aplicar-fluxo</div> : null),
 }));
 vi.mock("./DisciplinasTableView", () => ({
-  DisciplinasTableView: ({ onAplicarFluxo }: { onAplicarFluxo?: () => void }) => (
+  DisciplinasTableView: ({
+    onAplicarFluxo,
+    onOpenDisciplina,
+    disciplinasLegacy,
+  }: {
+    onAplicarFluxo?: () => void;
+    onOpenDisciplina: (d: DisciplinaResponsavel) => void;
+    disciplinasLegacy: DisciplinaResponsavel[];
+  }) => (
     <div data-testid="tabela-disciplinas">
+      <button onClick={() => onOpenDisciplina(disciplinasLegacy[0])}>abrir-pela-tabela</button>
       {onAplicarFluxo && <button onClick={onAplicarFluxo}>aplicar-pela-tabela</button>}
     </div>
   ),
@@ -414,6 +423,13 @@ describe("ProjetoDetailTabs", () => {
     dadosDoProjeto();
     fireEvent.click(retry);
     expect(await screen.findByText("Conferir fundações")).toBeInTheDocument();
+  });
+
+  it("abre o detalhe da disciplina pela tabela sem sair da aba", () => {
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: "abrir-pela-tabela" }));
+    expect(screen.getByRole("dialog", { name: "disciplina" })).toHaveTextContent("disciplina:Estrutural");
+    expect(rota.atual).toContain("#disciplinas");
   });
 
   it("abre em Disciplinas/tabela e troca de aba atualiza o hash", async () => {
