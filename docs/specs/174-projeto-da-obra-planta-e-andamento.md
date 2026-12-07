@@ -37,6 +37,13 @@ automático; garantia de que é seguro furar (a planta mostra o projeto, não o 
    às paredes da arquitetura; cliente, endereço ou nome da obra no carimbo divergem. Nunca bloquear sozinho
    (reforma e carimbo desatualizado dão alarme falso). A taxa de acerto dos sinais ainda não foi medida.
 
+9. Leitura ao vivo: o envio abre um modal com as etapas; pode ser fechado e a leitura segue no servidor. Ao
+   terminar o último arquivo, quem enviou recebe aviso no sino.
+10. Número de pendência (padrão do sistema): conta só o que depende da pessoa (arquivo para revisar ou que
+    falhou) e some quando resolvido. Aparece no item do menu e no card da obra. Novidade informativa fica no sino.
+11. Velocidade: o servidor lê arquivos e encaixa pranchas em paralelo (4 vCPU, mesmo custo total esperado) e
+    entrega a arquitetura antes do resto.
+
 Não funcionais:
 
 - **Segurança / RLS:** bucket privado e tabelas novas isoladas por `empresa_id`, com a mesma regra de acesso da obra.

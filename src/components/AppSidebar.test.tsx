@@ -40,6 +40,7 @@ vi.mock("@/contexts/ValoresOcultosContext", () => ({
   useValoresOcultos: () => ({ ocultos: h.ocultos, toggle: h.toggleOcultos }),
 }));
 vi.mock("@/hooks/useEscopos", () => ({ usePendenciasAgentes: () => ({ data: h.pendencias }) }));
+vi.mock("@/hooks/usePendenciasObras", () => ({ usePendenciasObras: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useFeedbackNovosCount", () => ({ useFeedbackNovosCount: () => ({ data: h.feedbackNovos }) }));
 vi.mock("@/hooks/useNovidades", () => ({
   useNovidades: () => ({ pendentes: { comFluxo: [], temDestaque: h.novidadesDestaque } }),

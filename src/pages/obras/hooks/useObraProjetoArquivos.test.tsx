@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   useEnviarArquivo,
   useObraProjetoArquivos,
+  useObraProjetoEtapas,
   useRemoverArquivo,
   type ProjetoArquivo,
 } from "./useObraProjetoArquivos";
@@ -50,6 +51,14 @@ describe("useObraProjetoArquivos", () => {
     await waitFor(() => expect(ok.result.current.data).toEqual([linha]));
     db.lista.mockResolvedValue({ data: null, error: new Error("x") });
     const falha = montar(() => useObraProjetoArquivos("o1"));
+    await waitFor(() => expect(falha.result.current.isError).toBe(true));
+  });
+
+  it("lê as etapas só quando pedido", async () => {
+    const { result } = montar(() => useObraProjetoEtapas("o1", true));
+    await waitFor(() => expect(result.current.data).toEqual([linha]));
+    db.lista.mockResolvedValue({ data: null, error: new Error("x") });
+    const falha = montar(() => useObraProjetoEtapas("o1", true));
     await waitFor(() => expect(falha.result.current.isError).toBe(true));
   });
 

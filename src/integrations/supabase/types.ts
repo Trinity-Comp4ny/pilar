@@ -5419,6 +5419,51 @@ export type Database = {
           },
         ]
       }
+      obra_projeto_etapa: {
+        Row: {
+          created_at: string
+          detalhe: string | null
+          empresa_id: string
+          estado: string
+          id: string
+          obra_id: string
+          texto: string
+        }
+        Insert: {
+          created_at?: string
+          detalhe?: string | null
+          empresa_id: string
+          estado?: string
+          id?: string
+          obra_id: string
+          texto: string
+        }
+        Update: {
+          created_at?: string
+          detalhe?: string | null
+          empresa_id?: string
+          estado?: string
+          id?: string
+          obra_id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_projeto_etapa_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_etapa_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_rdo: {
         Row: {
           atividades: string | null

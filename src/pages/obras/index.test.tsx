@@ -12,6 +12,7 @@ import ObrasPage from "./index";
 
 let podeEstimar = true;
 
+vi.mock("@/hooks/usePendenciasObras", () => ({ usePendenciasObras: () => ({ data: undefined }) }));
 vi.mock("@/hooks/usePermissions", () => ({
   usePermissions: () => ({ can: (f: string) => (f === "estimativa_obra" ? podeEstimar : true) }),
 }));
