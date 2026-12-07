@@ -52,10 +52,10 @@ import {
 type Arvore = NoArvore<ObraFrenteRow, ObraTarefa>;
 
 /** Colunas da lista no desktop; no mobile a linha vira nome + prazo + menu. */
-const GRID = "md:grid md:grid-cols-[minmax(0,1fr)_140px_110px_136px_136px_96px_32px] md:items-center md:gap-2";
+const GRID = "md:grid md:grid-cols-[minmax(220px,1fr)_140px_110px_136px_136px_96px_32px] md:items-center md:gap-2";
 /** Com o financeiro ligado, entram as colunas Orçado e Realizado depois das Etiquetas. */
 const GRID_FIN =
-  "md:grid md:grid-cols-[minmax(0,1fr)_140px_110px_108px_108px_136px_136px_96px_32px] md:items-center md:gap-2";
+  "md:grid md:grid-cols-[minmax(220px,1fr)_140px_110px_108px_108px_136px_136px_96px_32px] md:items-center md:gap-2";
 const gridDe = (comFinanceiro: boolean) => (comFinanceiro ? GRID_FIN : GRID);
 /** Recuo por nível: menor no mobile, senão o nome some em 390px. */
 const SEM_CLIMA = "__nenhum__";
@@ -87,53 +87,56 @@ export function CronogramaLista(props: ListaProps) {
   >(null);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/5 bg-white [--recuo:10px] md:[--recuo:20px]">
-      <div className={cn(gridDe(!!props.financeiro), "hidden border-b bg-muted/30 px-3 py-2")}>
-        {[
-          "Item",
-          "Responsável / prestador",
-          "Etiquetas",
-          ...(props.financeiro ? ["Orçado", "Realizado"] : []),
-          "Início",
-          "Fim",
-          "Avanço",
-          "",
-        ].map((c, i) => (
-          <span key={i} className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {c}
-          </span>
-        ))}
-      </div>
-
-      {fases.map((f) => (
-        <NoBloco key={f.no.id} arvore={f} profundidade={0} {...props} onExcluir={setExcluir} />
-      ))}
-
-      {canEdit &&
-        (adicionando?.parentId === null ? (
-          <NovoItem
-            nivel="fase"
-            profundidade={0}
-            onCriar={(nome) => props.acoes.criarNo("fase", null, nome)}
-            onFechar={() => setAdicionando(null)}
-          />
-        ) : (
-          <BotaoNovo nivel="fase" profundidade={0} onClick={() => setAdicionando({ parentId: null })} />
-        ))}
-
-      {soltas.length > 0 && (
-        <div className="border-t bg-muted/20">
-          <div className="px-3 pb-1 pt-3 text-xs font-semibold text-ink">
-            Sem serviço
-            <span className="ml-2 font-normal text-muted-foreground">
-              tarefas do campo ou de etapas excluídas; mova para um serviço
+    <div className="overflow-x-auto rounded-2xl border border-black/5 bg-white [--recuo:10px] md:[--recuo:20px]">
+      {/* Largura mínima da grade: sem ela a coluna do nome encolhe até zero e o conteúdo vaza para a vizinha. */}
+      <div className={props.financeiro ? "md:min-w-[1180px]" : "md:min-w-[950px]"}>
+        <div className={cn(gridDe(!!props.financeiro), "hidden border-b bg-muted/30 px-3 py-2")}>
+          {[
+            "Item",
+            "Responsável / prestador",
+            "Etiquetas",
+            ...(props.financeiro ? ["Orçado", "Realizado"] : []),
+            "Início",
+            "Fim",
+            "Avanço",
+            "",
+          ].map((c, i) => (
+            <span key={i} className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {c}
             </span>
-          </div>
-          {soltas.map((t) => (
-            <TarefaLinha key={t.id} tarefa={t} profundidade={0} {...props} onExcluir={setExcluir} />
           ))}
         </div>
-      )}
+
+        {fases.map((f) => (
+          <NoBloco key={f.no.id} arvore={f} profundidade={0} {...props} onExcluir={setExcluir} />
+        ))}
+
+        {canEdit &&
+          (adicionando?.parentId === null ? (
+            <NovoItem
+              nivel="fase"
+              profundidade={0}
+              onCriar={(nome) => props.acoes.criarNo("fase", null, nome)}
+              onFechar={() => setAdicionando(null)}
+            />
+          ) : (
+            <BotaoNovo nivel="fase" profundidade={0} onClick={() => setAdicionando({ parentId: null })} />
+          ))}
+
+        {soltas.length > 0 && (
+          <div className="border-t bg-muted/20">
+            <div className="px-3 pb-1 pt-3 text-xs font-semibold text-ink">
+              Sem serviço
+              <span className="ml-2 font-normal text-muted-foreground">
+                tarefas do campo ou de etapas excluídas; mova para um serviço
+              </span>
+            </div>
+            {soltas.map((t) => (
+              <TarefaLinha key={t.id} tarefa={t} profundidade={0} {...props} onExcluir={setExcluir} />
+            ))}
+          </div>
+        )}
+      </div>
 
       <ConfirmDialog
         open={excluir !== null}
