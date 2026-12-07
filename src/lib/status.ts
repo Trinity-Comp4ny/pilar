@@ -61,6 +61,7 @@ export type StatusDomain =
   | "financeiro"
   | "tipo"
   | "obra"
+  | "projeto_arquivo"
   | "estimativa_obra"
   | "cotacao"
   | "cotacao_convite"
@@ -114,6 +115,13 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
   tipo: {
     Receita: { label: "Receita", tone: "positive" },
     Despesa: { label: "Despesa", tone: "danger" },
+  },
+  projeto_arquivo: {
+    na_fila: { label: "Na fila", tone: "neutral" },
+    lendo: { label: "Lendo", tone: "info" },
+    pronto: { label: "Pronto", tone: "positive" },
+    revisar: { label: "Revisar", tone: "warning" },
+    falhou: { label: "Falhou", tone: "danger" },
   },
   obra: {
     planejada: { label: "Planejada", tone: "warning" },
