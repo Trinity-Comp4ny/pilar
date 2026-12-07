@@ -69,6 +69,7 @@ Um ADR documenta uma decisão técnica relevante, seu contexto e consequências.
 | [0060](./adr/0060-agentes-de-operacao-medem-no-pilar-publicam-fora.md)           | Agentes de operação: conteúdo social vive no `post-automation` e o Pilar só recebe agregados (HMAC) e devolve funil por UTM; número do SQL, texto do modelo; autonomia N0 a N3 por tipo de ação, envio externo começa em N1; WhatsApp por `wa.me`                                                                                                  |
 | [0061](./adr/0061-marketing-e-produto-proprio-o-pilar-devolve-o-funil.md)        | Marketing (campanhas, posts, vídeos, analytics, agente) vive na plataforma do `post-automation`; o Pilar só abre por botão e devolve o funil por UTM em `ops-export-funil`; sai o `ops-ingest` da ADR 0060                                                                                                                                         |
 | [0062](./adr/0062-guardar-o-audio-do-registro-de-obra.md) | Guardar o áudio do registro de obra em bucket privado, com retenção de 12 meses, URL assinada só para a empresa e nunca para o cliente do portal; supera a decisão "áudio não persiste" da SPEC 080 |
+| [0067](./adr/0067-leitor-de-projetos-roda-em-cloud-run-jobs.md) | Leitor de projetos (DWG/IFC) roda em Cloud Run Jobs, um job por obra, 1 vCPU e 4 GiB; `dwg2dxf` só no servidor |
 
 ## Catálogo das Edge Functions
 
