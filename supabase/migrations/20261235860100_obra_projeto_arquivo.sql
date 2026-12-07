@@ -20,6 +20,8 @@ CREATE TABLE public.obra_projeto_arquivo (
 CREATE INDEX obra_projeto_arquivo_obra ON public.obra_projeto_arquivo (obra_id, created_at DESC);
 CREATE INDEX obra_projeto_arquivo_empresa ON public.obra_projeto_arquivo (empresa_id);
 
+CREATE INDEX obra_projeto_arquivo_criado_por ON public.obra_projeto_arquivo (criado_por);
+
 ALTER TABLE public.obra_projeto_arquivo ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY obra_projeto_arquivo_select ON public.obra_projeto_arquivo

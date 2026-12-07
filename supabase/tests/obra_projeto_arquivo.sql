@@ -23,8 +23,9 @@ INSERT INTO public.profiles (id, empresa_id, first_name, last_name, email, role,
 ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, empresa_id = EXCLUDED.empresa_id;
 SET LOCAL session_replication_role = 'origin';
 
-INSERT INTO public.obras (id, empresa_id, nome) VALUES
-  ('17400000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000017401', 'Obra A 174');
+INSERT INTO public.obras (id, empresa_id, nome, created_by) VALUES
+  ('17400000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000017401', 'Obra A 174',
+   '17400000-0000-0000-0000-00000000000a');
 
 CREATE OR REPLACE FUNCTION pg_temp.como(p_user uuid) RETURNS void LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);

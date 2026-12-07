@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ObraProjetoTab } from "./ObraProjetoTab";
-import { recusaDoArquivo, TAMANHO_MAXIMO } from "@/pages/obras/hooks/useObraProjetoArquivos";
+import { conteudoRecusado, recusaDoArquivo, TAMANHO_MAXIMO } from "@/pages/obras/hooks/useObraProjetoArquivos";
 
 const estado = vi.hoisted(() => ({
   arquivos: [] as unknown[],
@@ -46,7 +46,9 @@ describe("ObraProjetoTab", () => {
     tela();
     expect(screen.getByText("Nenhum arquivo de projeto")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Arquivos de projeto"), {
-      target: { files: [new File(["x"], "foto.png"), new File(["x"], "casa.IFC")] },
+      target: {
+        files: [new File(["x"], "foto.png"), new File(["ISO-10303-21;\nDATA;\nEND-ISO-10303-21;"], "casa.IFC")],
+      },
     });
     await waitFor(() => expect(estado.enviar).toHaveBeenCalledTimes(1));
     expect(estado.enviar.mock.calls[0][0].name).toBe("casa.IFC");
@@ -73,6 +75,12 @@ describe("ObraProjetoTab", () => {
     estado.isError = true;
     tela();
     expect(screen.getByText("Não foi possível carregar os arquivos")).toBeInTheDocument();
+  });
+
+  it("recusa conteúdo trocado ou cortado", async () => {
+    expect(await conteudoRecusado(new File(["AC1032 dados"], "a.dwg"))).toBeNull();
+    expect(await conteudoRecusado(new File(["%PDF-1.7"], "a.dwg"))).toMatch("não é de um DWG");
+    expect(await conteudoRecusado(new File(["ISO-10303-21;\nDATA;"], "a.ifc"))).toMatch("incompleto");
   });
 
   it("recusa arquivo acima do limite", () => {
