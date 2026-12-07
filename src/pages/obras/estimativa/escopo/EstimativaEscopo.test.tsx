@@ -44,6 +44,11 @@ vi.mock("@/components/PilarPage", () => ({
   ),
 }));
 
+// O Select do Radix usa APIs de ponteiro que o jsdom não tem.
+Element.prototype.scrollIntoView ??= () => {};
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= () => {};
+
 const abrir = (rota: string) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -109,6 +114,49 @@ describe("EstimativaEscopo", () => {
     abrir("/obras/estimativas/escopo/e1");
     await usuario.click(await screen.findByRole("button", { name: /Confirmar/ }));
     expect(screen.queryByRole("button", { name: /Confirmar/ })).not.toBeInTheDocument();
+  });
+
+  it("edita dados, monta item à mão, edita, remove e troca a folha", async () => {
+    const usuario = userEvent.setup();
+    abrir("/obras/estimativas/escopo/nova");
+    await usuario.type(screen.getByLabelText("Cliente"), "Cliente");
+    await usuario.type(screen.getByLabelText("O que será feito"), "Reforma");
+
+    await usuario.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+    await usuario.type(screen.getByLabelText("Buscar no SINAPI"), "muro");
+    await usuario.click(await screen.findByRole("button", { name: /CONCRETO DE MURO/ }));
+    await usuario.click(screen.getByRole("button", { name: "Escrever à mão" }));
+    await usuario.clear(screen.getByLabelText("Serviço"));
+    await usuario.type(screen.getByLabelText("Serviço"), "Limpeza");
+    await usuario.clear(screen.getByLabelText("Unidade"));
+    await usuario.type(screen.getByLabelText("Unidade"), "vb");
+    await usuario.type(screen.getByLabelText("Etapa"), "Serviços");
+    await usuario.type(screen.getByLabelText("Quantidade"), "2");
+    await usuario.type(screen.getByLabelText("Observação sobre a quantidade"), "duas visitas");
+    await usuario.type(screen.getByLabelText("Preço próprio ou cotado (opcional)"), "5000");
+    await usuario.click(screen.getByRole("button", { name: "Adicionar" }));
+    expect(screen.getByText("Limpeza")).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole("button", { name: "Adicionar serviço" }));
+    await usuario.click(screen.getByRole("button", { name: "Serviços" }));
+    await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    await usuario.click(screen.getByRole("button", { name: "Editar Limpeza" }));
+    await usuario.click(screen.getByLabelText("De onde veio a quantidade"));
+    await usuario.click(await screen.findByRole("option", { name: "A definir" }));
+    await usuario.click(screen.getByRole("button", { name: "Salvar", hidden: false }));
+    expect(screen.getByText("Não orçada")).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole("switch"));
+    await usuario.click(screen.getByLabelText("UF"));
+    await usuario.click(await screen.findByRole("option", { name: "AC" }));
+
+    // Sem nome não grava.
+    await usuario.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(banco.gravado).toHaveLength(0);
+
+    await usuario.click(screen.getByRole("button", { name: "Remover Limpeza" }));
+    expect(screen.queryByText("Limpeza")).not.toBeInTheDocument();
   });
 
   it("estimativa inexistente avisa", async () => {
