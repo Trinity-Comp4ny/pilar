@@ -1,0 +1,28 @@
+name: Leitor de projetos (imagem)
+
+# Constrói e confere a imagem do servidor de leitura (SPEC 174, ADR 0067). Não publica nada.
+on:
+  pull_request:
+    paths: ['scripts/leitor-de-projetos/**', '.github/workflows/leitor-imagem.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: scripts/leitor-de-projetos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Construir
+        run: docker build -f servidor/Dockerfile -t leitor-de-projetos .
+      - name: Conversor de DWG e bibliotecas
+        run: |
+          docker run --rm leitor-de-projetos dwg2dxf --version
+          docker run --rm leitor-de-projetos python -c "import ezdxf, ifcopenshell, ifcopenshell.geom, matplotlib, numpy, scipy.ndimage, shapely"
+      - name: Testes do worker
+        run: docker run --rm -w /app/servidor leitor-de-projetos python -m unittest -v
