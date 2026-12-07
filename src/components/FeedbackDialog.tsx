@@ -21,6 +21,7 @@ export type FeedbackDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** Texto que já entra no campo (ex.: a dúvida que o agente não resolveu, SPEC 155). */
   mensagemInicial?: string;
+  tipoInicial?: FeedbackTipo;
 };
 
 /** Espera o modal sumir antes de capturar, senão ele aparece no próprio print. */
@@ -32,7 +33,7 @@ const ESPERA_FECHAR_MODAL_MS = 250;
  * feedback-prints, e avisam o ultra admin no sino. Bug também vai pro Sentry
  * (best-effort) pra ligar ao replay. Sem histórico pro usuário: envia e confirma.
  */
-export function FeedbackDialog({ open, onOpenChange, mensagemInicial }: FeedbackDialogProps) {
+export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicial }: FeedbackDialogProps) {
   const { user, profile } = useAuth();
   const [tipo, setTipo] = useState<FeedbackTipo>("bug");
   const [titulo, setTitulo] = useState("");
@@ -49,6 +50,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial }: Feedback
   if (open !== abertoAntes) {
     setAbertoAntes(open);
     if (open && mensagemInicial) setMensagem(mensagemInicial);
+    if (open && tipoInicial) setTipo(tipoInicial);
   }
 
   const reset = () => {

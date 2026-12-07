@@ -39,6 +39,7 @@ import { FolhaCard } from "./FolhaCard";
 import { SimpleEntityCard } from "./SimpleEntityCard";
 import { AditivoCard } from "./AditivoCard";
 import { AcaoCard } from "./AcaoCard";
+import { SugerirRecurso } from "./SugerirRecurso";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { formatCreditos } from "@/lib/creditos";
@@ -341,6 +342,7 @@ export default function ChatPage() {
                               );
                             })()}
                           <MarkdownResposta>{m.content}</MarkdownResposta>
+                          {m.sugerir && <SugerirRecurso pedido={m.sugerir} />}
                         </div>
                       )}
                     </div>

@@ -42,7 +42,8 @@ export const OPERACOES = [
   "quitar_parcela",
   "pagar_fatura",
   "convidar_portal",
-  "concluir_disciplina",
+  "atualizar",
+  "nao_suportada",
 ] as const;
 
 export const IntentSchema = z.object({

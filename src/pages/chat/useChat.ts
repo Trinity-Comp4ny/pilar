@@ -3,7 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { msgErroChat, extrairMensagemErroIa, extrairMotivoBloqueioTokens } from "./erros";
 import { env } from "@/lib/env";
-import { concluirDisciplina, convidarPortal } from "./acoesDiretas";
+import { convidarPortal } from "./acoesDiretas";
+import { aplicarAtualizacao } from "./atualizacoes";
+import type { ChatResponse } from "./chatResponse";
 import { reportInvokeError } from "@/lib/monitoring";
 import { softDelete, softDeleteGrupo } from "@/lib/softDelete";
 import { STORAGE_KEYS } from "@/constants";
@@ -202,32 +204,12 @@ export type ChatMessage = {
   erro?: boolean;
   draft?: Draft;
   acao?: Acao;
+  /** Pedido que o agente não faz: a tela oferece mandar como sugestão. */
+  sugerir?: string;
 };
 
 /** Saldo de tokens de IA da empresa (dois baldes, spec 075). Vem no payload da edge. */
 export type Saldo = { tokens_plano: number; tokens_comprado: number; tokens_restantes: number };
-
-type ChatResponse =
-  | { sessionId: string; tipo: "resposta"; resposta: string; agentes: AgenteMeta[]; saldo?: Saldo | null }
-  | {
-      sessionId: string;
-      tipo: "draft";
-      runId: string;
-      entidade: Entidade;
-      campos: DraftCampos;
-      custoCreditos: number;
-      agentes: AgenteMeta[];
-      saldo?: Saldo | null;
-    }
-  | {
-      sessionId: string;
-      tipo: "acao";
-      operacao: string;
-      runId: string;
-      custoCreditos: number;
-      agentes: AgenteMeta[];
-      saldo?: Saldo | null;
-    };
 
 const STORAGE_KEY = STORAGE_KEYS.CHAT_SNAPSHOT;
 /** Corta o loading se a edge function travar (evita spinner infinito). */
@@ -361,13 +343,15 @@ async function enviarStream(
           assistantId = id;
           cb.setMessages((prev) => [
             ...prev,
-            { id, role: "assistant", content: payload.resposta, agentes: payload.agentes },
+            { id, role: "assistant", content: payload.resposta, agentes: payload.agentes, sugerir: payload.sugerir },
           ]);
         } else {
           const id = assistantId;
           cb.setMessages((prev) =>
             prev.map((m) =>
-              m.id === id ? { ...m, content: m.content || payload.resposta, agentes: payload.agentes } : m
+              m.id === id
+                ? { ...m, content: m.content || payload.resposta, agentes: payload.agentes, sugerir: payload.sugerir }
+                : m
             )
           );
         }
@@ -527,7 +511,7 @@ export function useChat() {
         } else {
           setMessages((prev) => [
             ...prev,
-            { id: novoId(), role: "assistant", content: res.resposta, agentes: res.agentes },
+            { id: novoId(), role: "assistant", content: res.resposta, agentes: res.agentes, sugerir: res.sugerir },
           ]);
         }
       };
@@ -691,8 +675,8 @@ export function useChat() {
     async (runId: string, operacao: string, payload: Record<string, unknown>) => {
       if (operacao === "convidar_portal") {
         await convidarPortal(runId, payload);
-      } else if (operacao === "concluir_disciplina") {
-        await concluirDisciplina(runId, String(payload.disciplina_id), queryClient);
+      } else if (operacao === "atualizar") {
+        await aplicarAtualizacao(runId, payload, queryClient);
       } else {
         const { error: upErr } = await supabase
           .from("agent_runs")
