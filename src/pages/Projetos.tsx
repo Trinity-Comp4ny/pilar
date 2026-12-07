@@ -1,18 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { GitBranch, LayoutGrid, List, MoreHorizontal, Plus, Settings2 } from "lucide-react";
+import { LayoutGrid, List, Plus, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { DragDropContext } from "@hello-pangea/dnd";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { Can } from "@/components/Can";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -23,7 +17,6 @@ import { type Projeto, getDeadlineStatus } from "@/types/projetos";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ProjetoFormDialog } from "@/pages/projetos/components/ProjetoFormDialog";
 import { ManageDisciplinasDialog } from "@/pages/projetos/components/ManageDisciplinasDialog";
-import { FluxoDisciplinasDialog } from "@/pages/projetos/components/FluxoDisciplinasDialog";
 import { DisciplinasTab } from "@/pages/projetos/components/DisciplinasTab";
 import { CronogramaProjetosTab } from "@/pages/projetos/components/CronogramaProjetosTab";
 import { ProjetosFilterBar, EMPTY_FILTERS, type DeadlineFilter } from "@/pages/projetos/components/ProjetosFilterBar";
@@ -120,7 +113,6 @@ export default function ProjetosKanban() {
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [editingProjeto, setEditingProjeto] = useState<Projeto | null>(null);
   const [isDisciplinasOpen, setIsDisciplinasOpen] = useState(false);
-  const [isFluxosOpen, setIsFluxosOpen] = useState(false);
   const [projetoToDelete, setProjetoToDelete] = useState<{ id: string; nome: string } | null>(null);
   const [editandoEtapa, setEditandoEtapa] = useState<ColunaEditavel | null>(null);
   const [aEtapaExcluir, setAEtapaExcluir] = useState<ProjetoEtapa | null>(null);
@@ -421,49 +413,22 @@ export default function ProjetosKanban() {
             dataTour: "onb-novo-projeto",
           }}
         >
-          {/* Em telas estreitas, "Disciplinas" e "Fluxos" cabendo inline ao lado da busca
-              empurravam "Novo projeto" pra fora do viewport, sem scroll pra alcançar
-              (achado da auditoria mobile, 08/09). Colapsam num único menu "⋯" abaixo de md. */}
           <Can feature="projetos" action="edit">
             {isMobile ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon" className="rounded-full h-9 w-9 shrink-0">
-                    <MoreHorizontal className="h-4 w-4" />
-                    <span className="sr-only">Mais ações</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setIsDisciplinasOpen(true)}>
-                    <Settings2 className="mr-2 h-4 w-4" />
-                    Disciplinas
-                  </DropdownMenuItem>
-                  <DropdownMenuItem data-tour="onb-fluxos" onClick={() => setIsFluxosOpen(true)}>
-                    <GitBranch className="mr-2 h-4 w-4" />
-                    Fluxos
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button
+                variant="outline"
+                size="icon"
+                className="rounded-full h-9 w-9 shrink-0"
+                onClick={() => setIsDisciplinasOpen(true)}
+              >
+                <Settings2 className="h-4 w-4" />
+                <span className="sr-only">Disciplinas</span>
+              </Button>
             ) : (
-              <>
-                <Button
-                  variant="outline"
-                  className="rounded-full text-sm h-9"
-                  onClick={() => setIsDisciplinasOpen(true)}
-                >
-                  <Settings2 className="mr-2 h-4 w-4" />
-                  Disciplinas
-                </Button>
-                <Button
-                  variant="outline"
-                  className="rounded-full text-sm h-9"
-                  data-tour="onb-fluxos"
-                  onClick={() => setIsFluxosOpen(true)}
-                >
-                  <GitBranch className="mr-2 h-4 w-4" />
-                  Fluxos
-                </Button>
-              </>
+              <Button variant="outline" className="rounded-full text-sm h-9" onClick={() => setIsDisciplinasOpen(true)}>
+                <Settings2 className="mr-2 h-4 w-4" />
+                Disciplinas
+              </Button>
             )}
           </Can>
         </PageHeader>
@@ -598,13 +563,6 @@ export default function ProjetosKanban() {
         disciplinas={disciplinas}
         projetos={projetos}
         onDisciplinasChanged={refreshDisciplinas}
-      />
-
-      <FluxoDisciplinasDialog
-        open={isFluxosOpen}
-        onOpenChange={setIsFluxosOpen}
-        disciplinas={disciplinas}
-        pessoas={pessoas}
       />
 
       <PausarProjetoDialog

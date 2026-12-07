@@ -377,9 +377,6 @@ vi.mock("@/pages/projetos/components/ManageDisciplinasDialog", () => ({
       </button>
     ) : null,
 }));
-vi.mock("@/pages/projetos/components/FluxoDisciplinasDialog", () => ({
-  FluxoDisciplinasDialog: ({ open }: { open: boolean }) => (open ? <div>dialogo-fluxos</div> : null),
-}));
 vi.mock("@/pages/projetos/components/PausarProjetoDialog", () => ({ PausarProjetoDialog: () => null }));
 vi.mock("@/pages/projetos/components/RetomarProjetoDialog", () => ({ RetomarProjetoDialog: () => null }));
 vi.mock("@/pages/projetos/components/ProjetoStatusDialogs", () => ({
@@ -624,25 +621,17 @@ describe("Projetos: estados e abas", () => {
 });
 
 describe("Projetos: ações", () => {
-  it("cabeçalho abre Disciplinas e Fluxos; no celular pelo menu", async () => {
+  it("cabeçalho abre Disciplinas, no desktop e no celular", () => {
     const { invalidate } = abrir();
     fireEvent.click(screen.getByRole("button", { name: /Disciplinas/ }));
     fireEvent.click(screen.getByRole("button", { name: "dialogo-disciplinas" }));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["disciplinas"] });
-    fireEvent.click(screen.getByRole("button", { name: /Fluxos/ }));
-    expect(screen.getByText("dialogo-fluxos")).toBeInTheDocument();
   });
 
-  it("no celular as ações ficam no menu '⋯'", async () => {
+  it("no celular o botão de Disciplinas é só o ícone", () => {
     ctx.mobile = true;
-    const userEvent = (await import("@testing-library/user-event")).default;
-    const user = userEvent.setup();
     abrir();
-    await user.click(screen.getByRole("button", { name: "Mais ações" }));
-    await user.click(await screen.findByRole("menuitem", { name: /Fluxos/ }));
-    expect(screen.getByText("dialogo-fluxos")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Mais ações" }));
-    await user.click(await screen.findByRole("menuitem", { name: /Disciplinas/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Disciplinas" }));
     expect(screen.getByRole("button", { name: "dialogo-disciplinas" })).toBeInTheDocument();
   });
 

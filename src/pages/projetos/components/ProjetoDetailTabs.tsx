@@ -480,7 +480,7 @@ export function ProjetoDetailTabs({
                       podeAplicarFluxo
                         ? "Aplique um fluxo para organizar as disciplinas em colunas, com prazos em cascata e checklist. As que já existem mantêm o andamento."
                         : canEdit
-                          ? "Monte um fluxo em Projetos, no botão Fluxos, para aplicar aqui."
+                          ? "Monte um fluxo na tela Fluxos para aplicar aqui."
                           : "Quem edita o projeto pode aplicar um fluxo de disciplinas."
                     }
                     action={

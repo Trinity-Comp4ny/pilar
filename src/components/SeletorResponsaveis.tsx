@@ -28,7 +28,7 @@ interface SeletorResponsaveisProps {
  * Seleção de vários responsáveis: pilha de avatares circulares no gatilho
  * (padrão do design system, ver AvatarStack), toggle na lista ao abrir.
  * Compartilhado entre meu-trabalho (TarefaDialog) e fluxos de disciplinas
- * (TarefasEditor, FluxoDisciplinasDialog) — regra dos 3 usos.
+ * (TarefasEditor, FluxoEditor) — regra dos 3 usos.
  */
 export function SeletorResponsaveis({
   value,

@@ -185,6 +185,7 @@ test.describe("Telas do app (desktop 1280×720)", () => {
   const telas = [
     ["inicio", "/inicio"],
     ["projetos-quadro", "/projetos"],
+    ["fluxos", "/projetos/fluxos"],
     ["projeto-detalhe", "/projetos/00000000-0000-0000-0000-000000000401"],
     // Período "tudo": com o padrão "Este mês", o número de linhas mudaria com o dia.
     ["lancamentos", "/financeiro?tab=lancamentos&fp=tudo"],

@@ -505,7 +505,7 @@ describe("ProjetoDetailTabs", () => {
     localStorage.setItem("pilar-disc-view", "fluxo");
     montar();
     expect(screen.getByText("Este projeto ainda não segue um fluxo")).toBeInTheDocument();
-    expect(screen.getByText(/Monte um fluxo em Projetos/)).toBeInTheDocument();
+    expect(screen.getByText(/Monte um fluxo na tela Fluxos/)).toBeInTheDocument();
   });
 
   it("visão Fluxo sem edição explica quem pode aplicar", () => {

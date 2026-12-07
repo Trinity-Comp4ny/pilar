@@ -34,7 +34,7 @@ Ordenadas por (nº de duplicações × custo de manutenção). Contagens por gre
 
 - `src/pages/leads/components/LeadFormDialog.tsx:323` (`className="flex-1 bg-brand hover:bg-brand/90 text-ink"`)
 - `src/pages/pessoas/components/PessoaFormDialog.tsx:847` e `:856`
-- `src/pages/projetos/components/ProjetoFormDialog.tsx:664`, `QuickAddCard.tsx:120`, `ManageDisciplinasDialog.tsx:89` e `:163`, `FluxoDisciplinasDialog.tsx:463`
+- `src/pages/projetos/components/ProjetoFormDialog.tsx:664`, `QuickAddCard.tsx:120`, `ManageDisciplinasDialog.tsx:89` e `:163`, `fluxos/FluxoEditor.tsx`
 - `src/pages/propostas/index.tsx:1194`, `GerarPropostaDialog.tsx:504` e `:539`, `TemplatesManager.tsx:379`
 - `src/components/PageHeader.tsx:127` (o próprio header padronizado repete a classe com `hover:bg-brand/85`, divergindo do `/90`)
 - `src/components/admin/UsersAccessManager.tsx:102`, `src/pages/metas/tabs/MetasProjetos.tsx:321` e `:348`, MetasPessoais, FolhaDialogs (3x), FinanceItemForm (2x)...
