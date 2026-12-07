@@ -161,8 +161,8 @@ begin
   update public.empresas set features = coalesce(features, '{}'::jsonb) || '{"obras_projeto": true, "estimativa_obra": true}'::jsonb where id = v_emp;
 
   -- estimativa por escopo (SPEC 176), com serviços e custos ilustrativos
-  insert into public.estimativas_obra (id, empresa_id, nome, cliente_nome, ficha) values
-    ('00000000-0000-0000-0000-000000000e01', v_emp, 'Muro de arrimo (exemplo)', 'Construtora Horizonte', '{
+  insert into public.estimativas_obra (id, empresa_id, nome, cliente_nome, created_by, ficha) values
+    ('00000000-0000-0000-0000-000000000e01', v_emp, 'Muro de arrimo (exemplo)', 'Construtora Horizonte', v_usr, '{
       "modo": "escopo", "uf": "SP", "regime": "onerado", "bdiPct": 25,
       "descricao": "Muro de arrimo de 40 m de comprimento por 3 m de altura, com drenagem.",
       "linhas": [
