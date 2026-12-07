@@ -212,7 +212,8 @@ describe("Fluxos", () => {
     expect(payload.disciplinas.find((d: { nome: string }) => d.nome === "Elétrica").ordem).toBe(1);
     expect(payload.disciplinas.find((d: { nome: string }) => d.nome === "Estrutural").ordem).toBe(2);
     expect(toast.success).toHaveBeenCalledWith("Fluxo criado");
-    expect(screen.getByRole("heading", { name: "Fluxos" })).toBeInTheDocument();
+    // A volta para a lista é uma navegação: sob carga ela pinta depois do toast.
+    expect(await screen.findByRole("heading", { name: "Fluxos" })).toBeInTheDocument();
   });
 
   it("mover coluna e remover disciplina renumeram as ordens", async () => {
