@@ -21,7 +21,15 @@ type Props = {
   onCancelar: (runId: string) => Promise<void>;
 };
 
-type Candidato = { id: string; label: string; valor?: number; email?: string };
+type Candidato = {
+  id: string;
+  label: string;
+  valor?: number;
+  email?: string;
+  /** Nome procurado no pedido, quando o rótulo tem mais que o nome. */
+  nome?: string;
+  contexto?: string;
+};
 
 const META: Record<string, { titulo: string; verbo: string; targetKey: string; vazio: string; alvoLabel: string }> = {
   converter_lead: {
@@ -73,7 +81,32 @@ const META: Record<string, { titulo: string; verbo: string; targetKey: string; v
     alvoLabel: "Cliente",
     vazio: "Nenhum cliente cadastrado ainda.",
   },
+  concluir_disciplina: {
+    titulo: "Concluir disciplina",
+    verbo: "Concluir",
+    targetKey: "disciplina_id",
+    alvoLabel: "Disciplina",
+    vazio: "Nenhuma disciplina em aberto.",
+  },
 };
+
+const normalizar = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+/**
+ * Pré-seleção do alvo: só quando o pedido cita exatamente um candidato (pelo nome e, havendo
+ * homônimos, também pelo projeto). Na dúvida fica vazio e a pessoa escolhe.
+ */
+export function alvoCitado(pedido: string, candidatos: Candidato[]): string {
+  const texto = normalizar(pedido);
+  const citados = candidatos.filter((c) => texto.includes(normalizar(c.nome ?? c.label)));
+  if (citados.length === 1) return citados[0].id;
+  const doProjeto = citados.filter((c) => c.contexto && texto.includes(normalizar(c.contexto)));
+  return doProjeto.length === 1 ? doProjeto[0].id : "";
+}
 
 async function fetchCandidatos(op: string): Promise<Candidato[]> {
   if (op === "converter_lead") {
@@ -154,13 +187,27 @@ async function fetchCandidatos(op: string): Promise<Candidato[]> {
       email: c.email ?? undefined,
     }));
   }
+  if (op === "concluir_disciplina") {
+    const { data } = await supabase
+      .from("projeto_disciplinas")
+      .select("id, nome, projetos!inner(nome, deleted_at)")
+      .neq("status", "Concluído")
+      .is("projetos.deleted_at", null)
+      .order("nome");
+    return ((data ?? []) as unknown as { id: string; nome: string; projetos: { nome: string } }[]).map((d) => ({
+      id: d.id,
+      label: `${d.nome} · ${d.projetos.nome}`,
+      nome: d.nome,
+      contexto: d.projetos.nome,
+    }));
+  }
   return [];
 }
 
 export function AcaoCard({ index, acao, onExecutar, onCancelar }: Props) {
   const money = useMoneyMask();
   const meta = META[acao.operacao];
-  const [alvo, setAlvo] = useState("");
+  const [escolhido, setAlvo] = useState("");
   const [contaId, setContaId] = useState("");
   const [email, setEmail] = useState("");
   const [quantidade, setQuantidade] = useState("");
@@ -179,6 +226,16 @@ export function AcaoCard({ index, acao, onExecutar, onCancelar }: Props) {
       return (data ?? []) as { id: string; nome: string }[];
     },
   });
+
+  const pedido = useQuery({
+    queryKey: ["acao-pedido", acao.runId],
+    enabled: acao.status === "pendente" && acao.operacao === "concluir_disciplina",
+    queryFn: async () => {
+      const { data } = await supabase.from("agent_runs").select("input").eq("id", acao.runId).single();
+      return (data?.input as { message?: string } | null)?.message ?? "";
+    },
+  });
+  const alvo = escolhido || alvoCitado(pedido.data ?? "", candidatos.data ?? []);
 
   const precisaConta = acao.operacao === "pagar_fatura";
   const precisaEmail = acao.operacao === "convidar_portal";
