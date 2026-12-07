@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { errorMessage } from "@/lib/errors";
 import type { Json, TablesUpdate } from "@/integrations/supabase/types";
+import { calcularEscopo } from "@/pages/obras/estimativa/escopo/motor";
+import { lerFichaDeEscopo } from "@/schemas/estimativaEscopo";
 import { lerAjustes, lerCub, lerParametros, lerPrecosSinapi } from "@/lib/estimativaObra";
 import type {
   AdicionalId,
@@ -32,6 +34,8 @@ export interface EstimativaResumo {
   versaoAtual: number;
   ficha: Ficha | null;
   resultado: ResultadoEstimativa | null;
+  /** Preenchido quando é uma estimativa por escopo (SPEC 176), que tem tela própria. */
+  escopo?: { uf: string; total: number } | null;
   atualizadoEm: string;
 }
 
@@ -60,6 +64,11 @@ async function empresaDoUsuario(): Promise<string> {
   return data;
 }
 
+function lerResumoDeEscopo(bruto: unknown): EstimativaResumo["escopo"] {
+  const ficha = lerFichaDeEscopo(bruto);
+  return ficha ? { uf: ficha.uf, total: calcularEscopo(ficha.linhas, ficha.bdiPct).total } : null;
+}
+
 export function useEstimativas() {
   return useQuery({
     queryKey: CHAVE,
@@ -82,6 +91,7 @@ export function useEstimativas() {
         versaoAtual: l.versao_atual,
         ficha: lerFichaDoBanco(l.ficha),
         resultado: lerResultadoDoBanco(l.resultado),
+        escopo: lerResumoDeEscopo(l.ficha),
         atualizadoEm: l.updated_at,
       }));
     },
@@ -170,6 +180,7 @@ export function useEstimativa(id: string | undefined) {
         ficha: lerFichaDoBanco(data.ficha),
         premissas: lerPremissasDoBanco(data.premissas),
         resultado: lerResultadoDoBanco(data.resultado),
+        escopo: lerResumoDeEscopo(data.ficha),
         obraId: data.obra_id,
         criadoEm: data.created_at,
         atualizadoEm: data.updated_at,

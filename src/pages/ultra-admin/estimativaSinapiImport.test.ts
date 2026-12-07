@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   codigoDaFormula,
   interpretarComposicoes,
+  interpretarBaseDeComposicoes,
   codigosDoCatalogo,
   interpretarSinapi,
   resumirSinapi,
@@ -298,5 +299,26 @@ describe("composições do SINAPI (abas CSD e CCD)", () => {
     const a = aba("CSD", []);
     a.celulas[1] = ["RELATÓRIO DE PREÇOS DE INSUMOS - ENCARGOS SOCIAIS SEM DESONERAÇÃO"];
     expect(interpretarComposicoes([a], CAT).erroGeral).toMatch(/não é o relatório de custos de composições/);
+  });
+
+  it("monta a base inteira, com custo só nas UFs que têm preço", () => {
+    const r = interpretarBaseDeComposicoes([
+      aba("CSD", [linha(103247, 2800.5, null), linha(999999, 5, 5), linha(999999, 7, 7), linha(0, 1, 1)]),
+    ]);
+    expect(r.erroGeral).toBeNull();
+    expect(r.composicoes.map((c) => c.codigo)).toEqual([103247, 999999]);
+    expect(r.composicoes[0]).toMatchObject({ regime: "onerado", mes_base: "2026-10-01", custos: { AC: 2800.5 } });
+    expect(r.composicoes[0].custos).not.toHaveProperty("SP");
+  });
+
+  it("recusa a base com abas de meses diferentes ou de outro relatório", () => {
+    const outroMes = aba("CCD", [linha(1, 1, 1)]);
+    outroMes.celulas[2] = ["Mês de Referência:", "09/2026"];
+    expect(interpretarBaseDeComposicoes([aba("CSD", [linha(1, 1, 1)]), outroMes]).erroGeral).toMatch(
+      /meses diferentes/
+    );
+    const errada = aba("CSD", []);
+    errada.celulas[1] = ["OUTRO RELATÓRIO"];
+    expect(interpretarBaseDeComposicoes([errada]).erroGeral).toMatch(/não é o relatório/);
   });
 });
