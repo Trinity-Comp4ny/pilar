@@ -41,6 +41,10 @@ interface Solicitacao {
   motivo: string | null;
   termos_compra?: TermosCompra | null;
   gasto_autorizado_em?: string | null;
+  quantidade_recebida?: number;
+  quantidade_pedida?: number;
+  unidade_recebimento?: string;
+  material_recebimento_id?: string | null;
   confirmacao_fornecedor?: {
     responsavel_nome: string;
     previsao_entrega: string;
@@ -48,9 +52,25 @@ interface Solicitacao {
   } | null;
 }
 
+function saldoEntrega(pedido: Solicitacao) {
+  const saldo = (pedido.quantidade_pedida ?? pedido.quantidade) - (pedido.quantidade_recebida ?? 0);
+  return Math.round(saldo * 1000) / 1000;
+}
+
+function situacaoEntrega(pedido: Solicitacao) {
+  const recebido = pedido.quantidade_recebida ?? 0;
+  if (recebido === 0) return "A receber";
+  const unidade = pedido.unidade_recebimento ?? pedido.unidade;
+  const saldo = saldoEntrega(pedido);
+  if (saldo === 0) return `Recebido · ${recebido} ${unidade}`;
+  return `Recebido parcialmente · ${recebido} ${unidade} recebidos · ${saldo} ${unidade} a receber`;
+}
+
 interface Consulta {
   pode_decidir: boolean;
   pode_autorizar?: boolean;
+  pode_receber?: boolean;
+  materiais?: { id: string; nome: string; unidade: string }[];
   responsaveis?: { id: string; nome: string }[];
   pedidos: Solicitacao[];
 }
@@ -97,6 +117,18 @@ export function ObraSolicitacoesCompra({
     previsao_entrega: string;
     referencia: string;
   } | null>(null);
+  const [recebimento, setRecebimento] = useState<{
+    id: string;
+    recebimento_id: string;
+    material_id: string;
+    quantidade: string;
+    data: string;
+    saldo: number;
+    unidade: string;
+  } | null>(null);
+  const materiais = consulta.data?.materiais?.filter(
+    (material) => material.unidade.trim().toLowerCase() === recebimento?.unidade.trim().toLowerCase()
+  );
   const opcoesCotacao = cotacoes.filter(
     (cotacao) =>
       cotacao.tipo === "item" &&
@@ -112,12 +144,14 @@ export function ObraSolicitacoesCompra({
       });
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_data, { acao }) => {
       setForm(null);
       setDevolucao(null);
       setVinculo(null);
       setAutorizacao(null);
       setConfirmacao(null);
+      setRecebimento(null);
+      if (acao === "receber") void qc.invalidateQueries({ queryKey: ["obra_material", obraId] });
       void qc.invalidateQueries({ queryKey });
       toast.success("Solicitação atualizada");
     },
@@ -180,9 +214,10 @@ export function ObraSolicitacoesCompra({
                   </Link>
                   {" · "}
                   {pedido.termos_compra.fornecedor} · {formatCurrency(pedido.termos_compra.valor)}
-                  {pedido.confirmacao_fornecedor ? " · A receber" : pedido.gasto_autorizado_em && " · Gasto autorizado"}
+                  {pedido.gasto_autorizado_em && !pedido.confirmacao_fornecedor && " · Gasto autorizado"}
                 </p>
               )}
+              {pedido.confirmacao_fornecedor && <p className="text-muted-foreground">{situacaoEntrega(pedido)}</p>}
               {pedido.confirmacao_fornecedor && (
                 <p className="text-muted-foreground">
                   Recebimento: {pedido.confirmacao_fornecedor.responsavel_nome} ·{" "}
@@ -214,6 +249,26 @@ export function ObraSolicitacoesCompra({
                   </Button>
                 )}
               </div>
+            )}
+            {canEdit && consulta.data?.pode_receber && pedido.confirmacao_fornecedor && saldoEntrega(pedido) > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={mutacao.isPending}
+                onClick={() =>
+                  setRecebimento({
+                    id: pedido.id,
+                    recebimento_id: crypto.randomUUID(),
+                    material_id: pedido.material_recebimento_id ?? "",
+                    quantidade: "",
+                    data: "",
+                    saldo: saldoEntrega(pedido),
+                    unidade: pedido.unidade_recebimento ?? pedido.unidade,
+                  })
+                }
+              >
+                Registrar recebimento
+              </Button>
             )}
             {canEdit && pedido.gasto_autorizado_em && !pedido.confirmacao_fornecedor && (
               <Button
@@ -378,6 +433,73 @@ export function ObraSolicitacoesCompra({
             maxLength={120}
             value={confirmacao.referencia}
             onChange={(e) => setConfirmacao({ ...confirmacao, referencia: e.target.value })}
+          />
+        </FormDialog>
+      )}
+      {recebimento && (
+        <FormDialog
+          open
+          title="Registrar recebimento"
+          description={`Saldo a receber: ${recebimento.saldo} ${recebimento.unidade}. A quantidade conferida entra no estoque.`}
+          onOpenChange={(open) => !open && setRecebimento(null)}
+          onSubmit={() =>
+            mutacao.mutate({
+              acao: "receber",
+              dados: {
+                id: recebimento.id,
+                recebimento_id: recebimento.recebimento_id,
+                material_id: recebimento.material_id,
+                quantidade: recebimento.quantidade,
+                data: recebimento.data,
+              },
+            })
+          }
+          isPending={mutacao.isPending}
+          submitDisabled={
+            !materiais?.some((material) => material.id === recebimento.material_id) ||
+            !recebimento.data ||
+            !(Number(recebimento.quantidade) > 0 && Number(recebimento.quantidade) <= recebimento.saldo)
+          }
+          submitLabel="Dar entrada no estoque"
+        >
+          <Label htmlFor="recebimento-material">Material no estoque</Label>
+          <select
+            id="recebimento-material"
+            className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+            value={recebimento.material_id}
+            disabled={Boolean(
+              consulta.data?.pedidos.find((pedido) => pedido.id === recebimento.id)?.material_recebimento_id
+            )}
+            onChange={(e) => setRecebimento({ ...recebimento, material_id: e.target.value })}
+          >
+            <option value="">Selecione o material</option>
+            {materiais?.map((material) => (
+              <option key={material.id} value={material.id}>
+                {material.nome}
+              </option>
+            ))}
+          </select>
+          {!materiais?.length && (
+            <p className="text-sm text-muted-foreground">
+              Cadastre na aba Estoque um material com a unidade deste pedido.
+            </p>
+          )}
+          <Label htmlFor="recebimento-quantidade">Quantidade conferida</Label>
+          <Input
+            id="recebimento-quantidade"
+            type="number"
+            min="0.001"
+            step="0.001"
+            max={recebimento.saldo}
+            value={recebimento.quantidade}
+            onChange={(e) => setRecebimento({ ...recebimento, quantidade: e.target.value })}
+          />
+          <Label htmlFor="recebimento-data">Data do recebimento</Label>
+          <Input
+            id="recebimento-data"
+            type="date"
+            value={recebimento.data}
+            onChange={(e) => setRecebimento({ ...recebimento, data: e.target.value })}
           />
         </FormDialog>
       )}
