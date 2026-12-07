@@ -1022,6 +1022,7 @@ export type Database = {
           recurso_externo: string
           tipo: string
           url: string
+          vinculado_ao_projeto: boolean
         }
         Insert: {
           id?: string
@@ -1031,6 +1032,7 @@ export type Database = {
           recurso_externo: string
           tipo: string
           url: string
+          vinculado_ao_projeto?: boolean
         }
         Update: {
           id?: string
@@ -1040,6 +1042,7 @@ export type Database = {
           recurso_externo?: string
           tipo?: string
           url?: string
+          vinculado_ao_projeto?: boolean
         }
         Relationships: [
           {
@@ -8529,6 +8532,7 @@ export type Database = {
           etapa_id: string | null
           exemplo: boolean
           fluxo_id: string | null
+          fluxo_visto_em: string | null
           id: string
           latitude: number | null
           links: Json
@@ -8564,6 +8568,7 @@ export type Database = {
           etapa_id?: string | null
           exemplo?: boolean
           fluxo_id?: string | null
+          fluxo_visto_em?: string | null
           id?: string
           latitude?: number | null
           links?: Json
@@ -8599,6 +8604,7 @@ export type Database = {
           etapa_id?: string | null
           exemplo?: boolean
           fluxo_id?: string | null
+          fluxo_visto_em?: string | null
           id?: string
           latitude?: number | null
           links?: Json
@@ -11821,6 +11827,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      autodesk_vincular_projeto: {
+        Args: {
+          p_nome: string
+          p_projeto: string
+          p_projeto_externo: string
+          p_recurso: string
+          p_tipo: string
+          p_url: string
+        }
+        Returns: undefined
+      }
       avisar_admin_capacidade: { Args: { p_recurso: string }; Returns: number }
       cadastro_sem_convite_permitido: {
         Args: { p_login: string }
@@ -13297,6 +13314,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      rpc_obra_solicitacao_compra: {
+        Args: { p_acao: string; p_dados?: Json; p_obra_id: string }
+        Returns: Json
       }
       rpc_pausar_disciplina: {
         Args: { p_disciplina_id: string; p_motivo: string }

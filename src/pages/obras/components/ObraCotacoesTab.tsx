@@ -19,6 +19,7 @@ import {
 } from "@/pages/obras/hooks/useObraCotacoes";
 import { CotacaoFormDialog } from "./CotacaoFormDialog";
 import { CotacaoDetailDialog } from "./CotacaoDetailDialog";
+import { ObraSolicitacoesCompra } from "./ObraSolicitacoesCompra";
 
 export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: boolean }) {
   const formatCurrency = useMoneyMask();
@@ -45,6 +46,7 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
 
   return (
     <div className="space-y-4">
+      <ObraSolicitacoesCompra obraId={obraId} canEdit={canEdit} />
       {canEdit && cotacoes.length > 0 && (
         <div className="flex justify-end">
           <Button variant="brand" size="sm" onClick={() => setForm({})}>
