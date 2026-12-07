@@ -3,9 +3,8 @@
 // sob RLS, depois da confirmação no card.
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { callGeminiStructured, modeloEmUso } from "../_shared/ai-client.ts";
+import { callGeminiStructured, modeloEmUso, releaseAtual } from "../_shared/ai-client.ts";
 import { z } from "../_shared/schemas.ts";
-import { releaseAtual } from "../_shared/sentry.ts";
 import { comContexto } from "./contexto.ts";
 import { recordAndSaldo, respondFinal } from "./resposta.ts";
 import { FEATURE_KEY } from "./schemas.ts";
