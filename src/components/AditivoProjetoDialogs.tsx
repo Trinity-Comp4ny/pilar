@@ -155,7 +155,12 @@ export function AprovarAditivoProjeto({
     }
     try {
       await confirmar.mutateAsync({ opcoes, previa: previa.data, aceite });
-      toast.success("Aditivo aprovado e cobrança atualizada");
+      toast.success("Aditivo aprovado e cobrança atualizada", {
+        action: {
+          label: "Ver pagamentos",
+          onClick: () => window.location.assign(`/projetos/${projetoId}#pagamentos`),
+        },
+      });
       fechar();
     } catch (error) {
       toast.error(getSafeErrorMessage(error, "Não foi possível aprovar. Confira uma nova prévia."));
