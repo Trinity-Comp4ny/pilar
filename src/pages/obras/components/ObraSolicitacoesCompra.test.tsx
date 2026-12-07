@@ -37,6 +37,7 @@ function montar({
   podeAutorizar = false,
   autorizado = false,
   confirmado = false,
+  recebido = 0,
 }: {
   status?: string;
   canEdit?: boolean;
@@ -46,11 +47,14 @@ function montar({
   podeAutorizar?: boolean;
   autorizado?: boolean;
   confirmado?: boolean;
+  recebido?: number;
 } = {}) {
   rpc.mockResolvedValue({
     data: {
       pode_decidir: podeDecidir,
       pode_autorizar: podeAutorizar,
+      pode_receber: true,
+      materiais: [{ id: "material-1", nome: "Cimento", unidade: "sacos" }],
       responsaveis: [{ id: "pessoa-1", nome: "Ana" }],
       pedidos: [
         {
@@ -59,6 +63,10 @@ function montar({
           motivo,
           termos_compra: comCotacao ? termos : null,
           gasto_autorizado_em: autorizado ? "2026-12-07T15:00:00Z" : null,
+          quantidade_recebida: recebido,
+          quantidade_pedida: 20,
+          unidade_recebimento: "sacos",
+          material_recebimento_id: recebido > 0 ? "material-1" : null,
           confirmacao_fornecedor: confirmado
             ? { responsavel_nome: "Ana", previsao_entrega: "2027-01-18", referencia: "PED-32" }
             : null,
@@ -234,5 +242,39 @@ describe("ObraSolicitacoesCompra", () => {
     expect(await screen.findByText(/A receber/)).toBeInTheDocument();
     expect(screen.getByText(/Recebimento: Ana.*PED-32/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Registrar confirmação do fornecedor" })).not.toBeInTheDocument();
+  });
+
+  it("registra só a quantidade conferida e impede enviar acima do saldo", async () => {
+    montar({ status: "aprovado", comCotacao: true, autorizado: true, confirmado: true, recebido: 10 });
+    await screen.findByText(/Recebido parcialmente.*10 sacos a receber/);
+    clicar("Registrar recebimento");
+    expect(screen.getByLabelText("Material no estoque")).toHaveValue("material-1");
+    expect(screen.getByLabelText("Material no estoque")).toBeDisabled();
+    preencher("Data do recebimento", "2027-01-18");
+    preencher("Quantidade conferida", "11");
+    expect(screen.getByRole("button", { name: "Dar entrada no estoque" })).toBeDisabled();
+    preencher("Quantidade conferida", "6");
+    clicar("Dar entrada no estoque");
+    await conferirAcao("receber", {
+      id: "pedido-1",
+      material_id: "material-1",
+      quantidade: "6",
+      data: "2027-01-18",
+      recebimento_id: expect.any(String),
+    });
+  });
+
+  it("permite escolher o material na primeira entrega", async () => {
+    montar({ status: "aprovado", comCotacao: true, autorizado: true, confirmado: true });
+    await screen.findByRole("button", { name: "Registrar recebimento" });
+    clicar("Registrar recebimento");
+    preencher("Material no estoque", "material-1");
+    expect(screen.getByLabelText("Material no estoque")).toHaveValue("material-1");
+  });
+
+  it("mostra o pedido concluído e oculta nova entrada quando o saldo zera", async () => {
+    montar({ status: "aprovado", comCotacao: true, autorizado: true, confirmado: true, recebido: 20 });
+    expect(await screen.findByText("Recebido · 20 sacos")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Registrar recebimento" })).not.toBeInTheDocument();
   });
 });
