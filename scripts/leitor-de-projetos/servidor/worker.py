@@ -89,6 +89,10 @@ def ler(obra_id):
         tabela('POST', 'obra_projeto_etapa', '', {'empresa_id': empresa, 'obra_id': obra_id, **d})
 
     try:
+        bloqueio = json.loads(chamar('POST', '/rest/v1/rpc/obra_projeto_bloqueio', {'p_obra_id': obra_id}) or 'null')
+        if bloqueio:
+            tabela('PATCH', 'obra_projeto_arquivo', f'{filtro}&status=eq.lendo', {'status': 'falhou', 'detalhe': bloqueio})
+            return
         tabela('DELETE', 'obra_projeto_etapa', filtro)
         arquivos = tabela('GET', 'obra_projeto_arquivo', f'{filtro}&order=created_at')
         # revisão relê a obra inteira: o encaixe é entre os arquivos
@@ -132,6 +136,7 @@ def ler(obra_id):
             os.environ['LEITOR_DADOS'] = raiz
             from inventario import inventario
             estados = situacao(inventario()[obra_id], eventos)
+            tabela('POST', 'obra_projeto_uso', '', {'empresa_id': empresa, 'obra_id': obra_id})  # só conta o que deu certo
             for a in arquivos:
                 status, detalhe = estados[rels[a['id']]]
                 tabela('PATCH', 'obra_projeto_arquivo', f"id=eq.{a['id']}", {'status': status, 'detalhe': detalhe})
