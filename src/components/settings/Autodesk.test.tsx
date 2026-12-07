@@ -4,13 +4,14 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { invocar, rpc, toast } = vi.hoisted(() => ({
+const { invocar, rpc, from, toast } = vi.hoisted(() => ({
   invocar: vi.fn(),
   rpc: vi.fn(),
+  from: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 vi.mock("@/lib/googleDrive", () => ({ invocar }));
-vi.mock("@/lib/supabase", () => ({ supabase: { rpc } }));
+vi.mock("@/lib/supabase", () => ({ supabase: { rpc, from } }));
 vi.mock("sonner", () => ({ toast }));
 
 import { AutodeskCard, AutodeskDisciplina } from "./Autodesk";
@@ -57,6 +58,24 @@ describe("AutodeskCard", () => {
 });
 
 describe("AutodeskDisciplina", () => {
+  it("inicia a conexão com retorno para a disciplina", async () => {
+    invocar
+      .mockResolvedValueOnce({ configurado: true, conectado: false })
+      .mockRejectedValueOnce(new Error("Consentimento indisponível"));
+    const user = montar(<AutodeskDisciplina disciplina="disciplina" />);
+    const conectar = await screen.findByRole("button", { name: "Conectar Autodesk" });
+    await waitFor(() => expect(conectar).toBeEnabled());
+    await user.click(conectar);
+    await waitFor(() =>
+      expect(invocar).toHaveBeenCalledWith(
+        "autodesk",
+        { acao: "iniciar", retorno: "/?disciplina=disciplina#disciplinas" },
+        expect.any(String)
+      )
+    );
+    expect(toast.error).toHaveBeenCalledWith("Consentimento indisponível");
+  });
+
   it("navega nos projetos, pagina, vincula e desvincula um arquivo", async () => {
     const url = "https://acc.autodesk.com/docs/files";
     let vinculado = false;
@@ -67,6 +86,7 @@ describe("AutodeskDisciplina", () => {
     });
     invocar.mockImplementation(
       async (_fn: string, nivel: { hub?: string; project?: string; folder?: string; page?: string }) => {
+        if ("acao" in nivel && nivel.acao === "status") return { configurado: true, conectado: true };
         if (nivel.page) return { itens: [{ id: "planta", nome: "Planta", tipo: "items", url }], proxima: null };
         if (nivel.folder) return { itens: [], proxima: "pagina-2" };
         if (nivel.project) return { itens: [{ id: "pasta", nome: "Pasta", tipo: "folders", url }], proxima: null };
@@ -76,7 +96,7 @@ describe("AutodeskDisciplina", () => {
     );
 
     const user = montar(<AutodeskDisciplina disciplina="disciplina" />);
-    await user.click(screen.getByRole("button", { name: "Vincular da Autodesk" }));
+    await user.click(await screen.findByRole("button", { name: "Vincular da Autodesk" }));
     for (const name of ["Hub", "Projeto", "Pasta", "Próxima página", "Vincular"]) {
       await user.click(await screen.findByRole("button", { name }));
     }
@@ -100,11 +120,48 @@ describe("AutodeskDisciplina", () => {
 
   it("permite tentar recarregar vínculos e indica falha na listagem", async () => {
     rpc.mockResolvedValueOnce({ error: new Error("Falha no vínculo") });
-    invocar.mockRejectedValueOnce(new Error("Conta indisponível"));
+    invocar
+      .mockResolvedValueOnce({ configurado: true, conectado: true })
+      .mockRejectedValueOnce(new Error("Conta indisponível"));
     const user = montar(<AutodeskDisciplina disciplina="disciplina" />);
     await user.click(await screen.findByRole("button", { name: "Recarregar vínculos" }));
-    await user.click(screen.getByRole("button", { name: "Vincular da Autodesk" }));
+    await user.click(await screen.findByRole("button", { name: "Vincular da Autodesk" }));
     expect(await screen.findByText(/Conta indisponível/)).toBeVisible();
     expect(rpc).toHaveBeenCalledTimes(2);
   });
+});
+
+it("vincula o projeto Autodesk sem escolher uma disciplina", async () => {
+  const consulta = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    then: (resolve: (value: { data: []; error: null }) => unknown) => resolve({ data: [], error: null }),
+  };
+  from.mockReturnValue(consulta);
+  invocar
+    .mockResolvedValueOnce({ configurado: true, conectado: true })
+    .mockResolvedValueOnce({ itens: [{ id: "hub", nome: "Hub", tipo: "hubs", url: "" }], proxima: null })
+    .mockResolvedValueOnce({
+      itens: [
+        {
+          id: "b.projeto",
+          nome: "Projeto Autodesk",
+          tipo: "projects",
+          url: "https://acc.autodesk.com/projeto",
+        },
+      ],
+      proxima: null,
+    });
+  const user = montar(<AutodeskDisciplina projetoId="projeto-pilar" canEdit />);
+  await user.click(await screen.findByRole("button", { name: "Vincular ao projeto inteiro" }));
+  await user.click(await screen.findByRole("button", { name: "Hub" }));
+  await user.click(await screen.findByRole("button", { name: "Vincular" }));
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith(
+      "autodesk_vincular_projeto",
+      expect.objectContaining({ p_projeto: "projeto-pilar", p_recurso: "b.projeto" })
+    )
+  );
+  expect(consulta.eq).toHaveBeenCalledWith("vinculado_ao_projeto", true);
 });
