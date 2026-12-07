@@ -1,12 +1,38 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-// Gerenciador de fluxos de disciplinas: lista (vazia e com fluxos), criar com colunas e
+// Telas de Fluxos: lista (vazia e com fluxos), criar com etapas e
 // disciplinas em paralelo, reordenar colunas, duração/responsáveis/tarefas, editar,
 // excluir com confirmação, validações e erro do servidor.
 
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
-vi.mock("./SincronizarProjetosDialog", () => ({ SincronizarProjetosDialog: () => null }));
+vi.mock("@/pages/projetos/components/SincronizarProjetosDialog", () => ({
+  SincronizarProjetosDialog: ({ fluxo, onOpenChange }: { fluxo: unknown; onOpenChange: (v: boolean) => void }) =>
+    fluxo ? <button onClick={() => onOpenChange(false)}>fechar-sincronizacao</button> : null,
+}));
+const permissao = vi.hoisted(() => ({ editar: true }));
+vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: () => permissao.editar }) }));
+vi.mock("@/components/PilarPage", () => ({
+  PilarPage: ({
+    title,
+    primaryAction,
+    children,
+  }: {
+    title: string;
+    primaryAction?: { label: string; onClick: () => void };
+    children: React.ReactNode;
+  }) => (
+    <div>
+      <h1>{title}</h1>
+      {primaryAction && <button onClick={primaryAction.onClick}>{primaryAction.label}</button>}
+      {children}
+    </div>
+  ),
+}));
+vi.mock("@/pages/projetos/hooks/useProjetosData", () => ({
+  useProjetosData: () => ({ disciplinas, pessoas }),
+}));
+vi.mock("./useProjetosPorFluxo", () => ({ useProjetosPorFluxo: () => ({ data: { "f-1": 2 } }) }));
 vi.mock("sonner", () => ({ toast }));
 const fx = vi.hoisted(() => ({ lista: [] as unknown[], criar: vi.fn(), atualizar: vi.fn(), excluir: vi.fn() }));
 vi.mock("@/hooks/useFluxosDisciplinas", () => ({
@@ -47,7 +73,9 @@ window.matchMedia ??= ((query: string) => ({
   removeListener: () => {},
 })) as unknown as typeof window.matchMedia;
 
-import { FluxoDisciplinasDialog } from "./FluxoDisciplinasDialog";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import FluxosPage from "./FluxosPage";
+import FluxoEditorPage from "./FluxoEditorPage";
 
 const disciplinas = [
   { id: "c-1", nome: "Arquitetura" },
@@ -59,10 +87,15 @@ const pessoas = [
   { id: "pes-2", nome: "Bruno" },
 ];
 
-function montar() {
-  const onOpenChange = vi.fn();
-  render(<FluxoDisciplinasDialog open onOpenChange={onOpenChange} disciplinas={disciplinas} pessoas={pessoas} />);
-  return { onOpenChange };
+function montar(url = "/projetos/fluxos") {
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <Routes>
+        <Route path="/projetos/fluxos" element={<FluxosPage />} />
+        <Route path="/projetos/fluxos/:fluxoId" element={<FluxoEditorPage />} />
+      </Routes>
+    </MemoryRouter>
+  );
 }
 
 function escolher(placeholder: string, opcao: string) {
@@ -71,13 +104,14 @@ function escolher(placeholder: string, opcao: string) {
   fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: opcao }));
 }
 
-describe("FluxoDisciplinasDialog", () => {
+describe("Fluxos", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fx.lista = [];
     fx.criar.mockResolvedValue(undefined);
     fx.atualizar.mockResolvedValue(undefined);
     fx.excluir.mockResolvedValue(undefined);
+    permissao.editar = true;
   });
 
   it("sem fluxos mostra o vazio", () => {
@@ -85,33 +119,54 @@ describe("FluxoDisciplinasDialog", () => {
     expect(screen.getByText("Nenhum fluxo criado ainda")).toBeInTheDocument();
   });
 
-  it("lista fluxos com colunas e disciplinas", () => {
+  it("lista fluxos com etapas, prazo e uso", () => {
     fx.lista = [
       {
         id: "f-1",
         nome: "Residencial",
-        descricao: "Casas térreas",
+        descricao: null,
         disciplinas: [
-          { ordem: 1, nome: "Arquitetura" },
-          { ordem: 2, nome: "Estrutural" },
-          { ordem: 2, nome: "Elétrica" },
+          { ordem: 1, nome: "Arquitetura", duracao_dias_uteis: 10 },
+          { ordem: 2, nome: "Estrutural", duracao_dias_uteis: 5 },
+          { ordem: 2, nome: "Elétrica", duracao_dias_uteis: 8 },
         ],
       },
       { id: "f-2", nome: "Simples", descricao: null, disciplinas: [{ ordem: 1, nome: "Arquitetura" }] },
     ];
     montar();
+    expect(screen.getByText("3 disciplinas · 2 etapas")).toBeInTheDocument();
+    expect(screen.getByText("Arquitetura → Estrutural, Elétrica")).toBeInTheDocument();
+    expect(screen.getByText("18 dias úteis")).toBeInTheDocument();
+    expect(screen.getByText("usado em 2 projetos")).toBeInTheDocument();
+    expect(screen.getByText("sem prazo")).toBeInTheDocument();
+    expect(screen.getByText("usado em 0 projetos")).toBeInTheDocument();
+  });
+
+  it("sem permissão de edição não abre o editor nem mostra ações", () => {
+    permissao.editar = false;
+    fx.lista = [{ id: "f-1", nome: "Residencial", descricao: null, disciplinas: [] }];
+    montar("/projetos/fluxos/f-1");
     expect(screen.getByText("Residencial")).toBeInTheDocument();
-    expect(screen.getByText("Casas térreas")).toBeInTheDocument();
-    expect(screen.getByText("2 colunas")).toBeInTheDocument();
-    expect(screen.getByText("3 disciplinas")).toBeInTheDocument();
-    expect(screen.getByText("Estrutural, Elétrica")).toBeInTheDocument();
-    expect(screen.getByText("1 coluna")).toBeInTheDocument();
-    expect(screen.getByText("1 disciplina")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Ações do fluxo/ })).not.toBeInTheDocument();
+  });
+
+  it("duplicar cria uma cópia; erro avisa", async () => {
+    const user = (await import("@testing-library/user-event")).default.setup();
+    fx.lista = [{ id: "f-1", nome: "Residencial", descricao: null, disciplinas: [] }];
+    montar();
+    await user.click(screen.getByRole("button", { name: /Ações do fluxo/ }));
+    await user.click(await screen.findByRole("menuitem", { name: /Duplicar/ }));
+    await waitFor(() =>
+      expect(fx.criar).toHaveBeenCalledWith(expect.objectContaining({ nome: "Residencial (cópia)" }))
+    );
+    fx.criar.mockRejectedValue(new Error("RLS"));
+    await user.click(screen.getByRole("button", { name: /Ações do fluxo/ }));
+    await user.click(await screen.findByRole("menuitem", { name: /Duplicar/ }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao duplicar fluxo"));
   });
 
   it("criar exige nome e ao menos uma disciplina", async () => {
-    montar();
-    fireEvent.click(screen.getByRole("button", { name: /Novo fluxo/ }));
+    montar("/projetos/fluxos/novo");
     fireEvent.click(screen.getByRole("button", { name: "Criar fluxo" }));
     expect(toast.error).toHaveBeenCalledWith("Nome do fluxo é obrigatório");
     fireEvent.change(screen.getByPlaceholderText("Ex: Fluxo Residencial"), { target: { value: "Comercial" } });
@@ -121,13 +176,12 @@ describe("FluxoDisciplinasDialog", () => {
   });
 
   it("monta colunas, paralelas, duração, responsáveis e tarefas e cria", async () => {
-    montar();
-    fireEvent.click(screen.getByRole("button", { name: /Novo fluxo/ }));
+    montar("/projetos/fluxos/novo");
     expect(screen.getByText("Adicione disciplinas para ver o fluxo montado aqui")).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText("Ex: Fluxo Residencial"), { target: { value: "  Comercial " } });
     fireEvent.change(screen.getByPlaceholderText("Opcional"), { target: { value: "Lojas" } });
-    escolher("+ próxima coluna", "Arquitetura");
-    escolher("+ próxima coluna", "Estrutural");
+    escolher("+ próxima etapa", "Arquitetura");
+    escolher("+ próxima etapa", "Estrutural");
     escolher("+ disciplina em paralelo aqui", "Elétrica");
 
     const duracoes = screen.getAllByPlaceholderText("—");
@@ -158,16 +212,15 @@ describe("FluxoDisciplinasDialog", () => {
     expect(payload.disciplinas.find((d: { nome: string }) => d.nome === "Elétrica").ordem).toBe(1);
     expect(payload.disciplinas.find((d: { nome: string }) => d.nome === "Estrutural").ordem).toBe(2);
     expect(toast.success).toHaveBeenCalledWith("Fluxo criado");
-    expect(screen.getByRole("button", { name: /Novo fluxo/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fluxos" })).toBeInTheDocument();
   });
 
   it("mover coluna e remover disciplina renumeram as ordens", async () => {
-    montar();
-    fireEvent.click(screen.getByRole("button", { name: /Novo fluxo/ }));
+    montar("/projetos/fluxos/novo");
     fireEvent.change(screen.getByPlaceholderText("Ex: Fluxo Residencial"), { target: { value: "F" } });
-    escolher("+ próxima coluna", "Arquitetura");
-    escolher("+ próxima coluna", "Estrutural");
-    escolher("+ próxima coluna", "Elétrica");
+    escolher("+ próxima etapa", "Arquitetura");
+    escolher("+ próxima etapa", "Estrutural");
+    escolher("+ próxima etapa", "Elétrica");
     // primeira coluna desce (troca com a segunda)
     const setas = screen.getAllByRole("button").filter((b) => b.querySelector("svg.lucide-arrow-down"));
     fireEvent.click(setas[0]);
@@ -199,57 +252,48 @@ describe("FluxoDisciplinasDialog", () => {
       },
     ];
     montar();
-    const card = screen.getByText("Residencial").closest(".rounded-lg") as HTMLElement;
-    fireEvent.click(within(card).getAllByRole("button")[0]);
-    expect(screen.getByText("Editar fluxo")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Residencial" }));
     expect(screen.getByDisplayValue("Residencial")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
     await waitFor(() =>
       expect(fx.atualizar).toHaveBeenCalledWith(expect.objectContaining({ id: "f-1", nome: "Residencial" }))
     );
     expect(toast.success).toHaveBeenCalledWith("Fluxo atualizado");
+    fireEvent.click(await screen.findByRole("button", { name: "fechar-sincronizacao" }));
+    expect(screen.getByRole("heading", { name: "Fluxos" })).toBeInTheDocument();
   });
 
   it("erro ao salvar mantém o formulário", async () => {
     fx.criar.mockRejectedValue(new Error("RLS"));
-    montar();
-    fireEvent.click(screen.getByRole("button", { name: /Novo fluxo/ }));
+    montar("/projetos/fluxos/novo");
     fireEvent.change(screen.getByPlaceholderText("Ex: Fluxo Residencial"), { target: { value: "F" } });
-    escolher("+ próxima coluna", "Arquitetura");
+    escolher("+ próxima etapa", "Arquitetura");
     fireEvent.click(screen.getByRole("button", { name: "Criar fluxo" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao salvar fluxo"));
-    expect(screen.getByText("Novo fluxo")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Novo fluxo" })).toBeInTheDocument();
   });
 
-  it("voltar e cancelar retornam à lista", () => {
-    montar();
-    fireEvent.click(screen.getByRole("button", { name: /Novo fluxo/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Voltar/ }));
-    expect(screen.getByText("Fluxos de disciplinas")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Novo fluxo/ }));
+  it("cancelar volta à lista", () => {
+    montar("/projetos/fluxos/novo");
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    expect(screen.getByText("Fluxos de disciplinas")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fluxos" })).toBeInTheDocument();
   });
 
   it("excluir pede confirmação; erro avisa", async () => {
+    const user = (await import("@testing-library/user-event")).default.setup();
     fx.lista = [{ id: "f-1", nome: "Residencial", descricao: null, disciplinas: [] }];
     montar();
-    const card = screen.getByText("Residencial").closest(".rounded-lg") as HTMLElement;
-    fireEvent.click(within(card).getAllByRole("button")[1]);
-    fireEvent.click(await screen.findByRole("button", { name: "Excluir" }));
+    const excluir = async () => {
+      await user.click(screen.getByRole("button", { name: /Ações do fluxo/ }));
+      await user.click(await screen.findByRole("menuitem", { name: /Excluir/ }));
+      await user.click(await screen.findByRole("button", { name: "Excluir" }));
+    };
+    await excluir();
     await waitFor(() => expect(fx.excluir).toHaveBeenCalledWith("f-1"));
     expect(toast.success).toHaveBeenCalledWith("Fluxo excluído");
 
     fx.excluir.mockRejectedValue(new Error("em uso"));
-    fireEvent.click(within(card).getAllByRole("button")[1]);
-    fireEvent.click(await screen.findByRole("button", { name: "Excluir" }));
+    await excluir();
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao excluir fluxo"));
-  });
-
-  it("fechar o diálogo volta à lista", () => {
-    const { onOpenChange } = montar();
-    fireEvent.click(screen.getByRole("button", { name: /Novo fluxo/ }));
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

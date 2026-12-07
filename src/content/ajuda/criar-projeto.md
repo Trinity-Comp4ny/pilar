@@ -15,5 +15,5 @@ Proposta aceita vira projeto com **Criar projeto** (ou **Aceitar e criar projeto
 
 ## Bom saber
 
-- O catálogo de disciplinas do escritório fica no botão **Disciplinas**, no topo da tela de projetos. **Fluxos** guarda sequências de disciplinas que se repetem.
+- O catálogo de disciplinas do escritório fica no botão **Disciplinas**, no topo da tela de projetos. A tela **Fluxos**, no menu de Projetos, guarda sequências de disciplinas que se repetem.
 - O bloco de valores só aparece para quem tem acesso a valores financeiros.

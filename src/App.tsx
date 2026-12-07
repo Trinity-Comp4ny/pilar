@@ -105,6 +105,8 @@ const Timesheet = lazy(() => import("./pages/Timesheet"));
 const Chat = lazy(() => import("./pages/chat"));
 const Propostas = lazy(() => import("./pages/propostas"));
 const ProjetoDetail = lazy(() => import("./pages/projetos/ProjetoDetail"));
+const FluxosPage = lazy(() => import("./pages/projetos/fluxos/FluxosPage"));
+const FluxoEditorPage = lazy(() => import("./pages/projetos/fluxos/FluxoEditorPage"));
 const PropostaPublica = lazy(() => import("./pages/propostas/PropostaPublica"));
 const ClienteLogin = lazy(() => import("./pages/cliente/ClienteLogin"));
 const ClienteConvite = lazy(() => import("./pages/cliente/ClienteConvite"));
@@ -396,6 +398,8 @@ const App = () => {
                               path="/projetos/calendario"
                               element={<Navigate to="/projetos/cronograma" replace />}
                             />
+                            <Route path="/projetos/fluxos" element={<FluxosPage />} />
+                            <Route path="/projetos/fluxos/:fluxoId" element={<FluxoEditorPage />} />
                             <Route path="/projetos/:id" element={<ProjetoDetail />} />
                           </Route>
                           <Route element={<FeatureRoute feature="mapa" />}>

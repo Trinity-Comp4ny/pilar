@@ -11,6 +11,12 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-07 · Fluxos ganha página própria; mudança no fluxo nunca altera projeto sozinha
+
+**Decisão:** os fluxos saem do modal e viram a tela `/projetos/fluxos`; o projeto é uma cópia do fluxo e só muda
+quando alguém aceita a atualização. Contexto: pergunta da VRZ sobre etapas diferentes entre projetos. Próximas
+entregas: etapa editável no projeto com aviso de mudança, depois previsto x real. Ver SPEC 175.
+
 ## 2026-12-05 · Acompanhamento de obra sobre o projeto: DWG por ambiente, IFC por elemento
 
 **Decisão:** o acompanhamento de obra (e o RDO) se apoia no projeto lido. Com DWG o controle é por ambiente
