@@ -2,10 +2,22 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { CotacaoComPropostas } from "../hooks/useObraCotacoes";
 import { ObraSolicitacoesCompra } from "./ObraSolicitacoesCompra";
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
+
+const termos = {
+  cotacao_id: "cotacao-1",
+  descricao: "Cimento da fundação",
+  fornecedor: "Fornecedor A",
+  valor: 450,
+  quantidade: 20,
+  unidade: "sacos",
+  condicao_pagamento: "À vista",
+  prazo_entrega_dias: 3,
+};
 
 const base = {
   id: "pedido-1",
@@ -21,16 +33,52 @@ function montar({
   canEdit = true,
   podeDecidir = true,
   motivo = null,
-}: { status?: string; canEdit?: boolean; podeDecidir?: boolean; motivo?: string | null } = {}) {
+  comCotacao = false,
+  podeAutorizar = false,
+  autorizado = false,
+}: {
+  status?: string;
+  canEdit?: boolean;
+  podeDecidir?: boolean;
+  motivo?: string | null;
+  comCotacao?: boolean;
+  podeAutorizar?: boolean;
+  autorizado?: boolean;
+} = {}) {
   rpc.mockResolvedValue({
-    data: { pode_decidir: podeDecidir, pedidos: [{ ...base, status, motivo }] },
+    data: {
+      pode_decidir: podeDecidir,
+      pode_autorizar: podeAutorizar,
+      pedidos: [
+        {
+          ...base,
+          status,
+          motivo,
+          termos_compra: comCotacao ? termos : null,
+          gasto_autorizado_em: autorizado ? "2026-12-07T15:00:00Z" : null,
+        },
+      ],
+    },
     error: null,
   });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={["/obras/obra-1?tab=cotacoes&pedido=pedido-1"]}>
-        <ObraSolicitacoesCompra obraId="obra-1" canEdit={canEdit} />
+        <ObraSolicitacoesCompra
+          obraId="obra-1"
+          canEdit={canEdit}
+          cotacoes={[
+            {
+              id: "cotacao-1",
+              descricao: termos.descricao,
+              tipo: "item",
+              status: "decidida",
+              proposta_vencedora_id: "proposta-1",
+              propostas: [{ id: "proposta-1" }],
+            } as CotacaoComPropostas,
+          ]}
+        />
       </MemoryRouter>
     </QueryClientProvider>
   );
@@ -44,7 +92,7 @@ function preencher(rotulo: string, value: string) {
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value } });
 }
 
-async function conferirAcao(acao: string, dados: Record<string, string>) {
+async function conferirAcao(acao: string, dados: Record<string, unknown>) {
   await waitFor(() =>
     expect(rpc).toHaveBeenCalledWith("rpc_obra_solicitacao_compra", {
       p_obra_id: "obra-1",
@@ -127,5 +175,33 @@ describe("ObraSolicitacoesCompra", () => {
     clicar("Salvar");
     await waitFor(() => expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled());
     expect(screen.getByLabelText("Material ou serviço")).toHaveValue("Areia");
+  });
+
+  it("vincula uma cotação decidida à solicitação aprovada", async () => {
+    montar({ status: "aprovado" });
+    await screen.findByText("Solicitação aprovada", { exact: false });
+    clicar("Vincular cotação");
+    preencher("Cotação com proposta vencedora", "cotacao-1");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Vincular cotação" }));
+    await conferirAcao("vincular_cotacao", { id: "pedido-1", cotacao_id: "cotacao-1" });
+  });
+
+  it("confirma o gasto com a versão dos termos apresentados", async () => {
+    montar({ status: "aprovado", comCotacao: true, podeAutorizar: true });
+    await screen.findByRole("button", { name: "Autorizar gasto" });
+    clicar("Autorizar gasto");
+    expect(within(screen.getByRole("dialog")).getByText("Fornecedor A")).toBeInTheDocument();
+    clicar("Confirmar autorização");
+    await conferirAcao("autorizar_gasto", { id: "pedido-1", termos });
+  });
+
+  it("mantém a cotação visível e impede nova autorização após o gasto aprovado", async () => {
+    montar({ status: "aprovado", comCotacao: true, podeAutorizar: true, autorizado: true });
+    expect(await screen.findByRole("link", { name: termos.descricao })).toHaveAttribute(
+      "href",
+      "/obras/obra-1?tab=cotacoes&cotacao=cotacao-1"
+    );
+    expect(screen.queryByRole("button", { name: "Autorizar gasto" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Atualizar vínculo" })).not.toBeInTheDocument();
   });
 });
