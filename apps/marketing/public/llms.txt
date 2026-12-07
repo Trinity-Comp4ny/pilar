@@ -12,11 +12,11 @@
 
 ## Produto
 
-- [Visão geral](https://www.pilarsoft.com.br/): a home, com os cinco módulos e os agentes de IA
+- [Visão geral](https://www.pilarsoft.com.br/): a home, "Gestão para quem entrega projetos e obras.", com os três tipos de negócio, as funcionalidades, os agentes de IA e os planos
 - [Módulo Gestão](https://www.pilarsoft.com.br/gestao): funil de leads, proposta por disciplina, financeiro, folha e relatórios
 - [Módulo Projetos](https://www.pilarsoft.com.br/projetos): quadro por status, Gantt da carteira, disciplinas com prazo e responsável
 - [Módulo Obra](https://www.pilarsoft.com.br/obra): diário de obra vindo do campo, cotação de material comparada, conta da obra com prestação de contas
-- [Portal do cliente](https://www.pilarsoft.com.br/portal): link só de leitura em que o cliente acompanha andamento, parcelas e prestação de contas
+- [Portal do cliente](https://www.pilarsoft.com.br/portal): plataforma só de leitura em que o cliente acompanha andamento, parcelas e prestação de contas pelo navegador
 - [Pilar Campo](https://www.pilarsoft.com.br/campo): app de celular do canteiro, funciona sem sinal e sem e-mail corporativo
 
 ## Comparações

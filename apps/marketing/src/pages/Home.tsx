@@ -14,12 +14,13 @@ export function Home() {
   // Restaura as metas do index.html ao voltar de outra rota (SPA: a última
   // página visitada teria deixado as dela penduradas no head).
   usePageMeta({
-    titulo: "Pilar | Software de gestão de projetos e obras",
+    titulo: "Pilar | Gestão de projetos e obras com agentes de IA",
     descricao:
-      "Organize propostas, coordene equipes e acompanhe prazos, custos e recebimentos de projetos, obras e entregas sob medida com a Pilar.",
+      "Gestão para engenharia, arquitetura, obra e sob medida: propostas, prazos e financeiro, com agentes de IA que preparam o trabalho para você aprovar.",
     caminho: "/",
     ogTitulo: "Gestão para quem entrega projetos e obras.",
-    ogDescricao: "Propostas, equipe, prazos e financeiro de cada trabalho em um só lugar.",
+    ogDescricao:
+      "Propostas, equipe, prazos e financeiro em um só lugar, com agentes de IA que preparam o trabalho para você aprovar.",
   });
 
   return (
