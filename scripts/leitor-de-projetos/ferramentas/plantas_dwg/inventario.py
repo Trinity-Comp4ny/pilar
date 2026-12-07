@@ -61,6 +61,9 @@ def base_nome(rel):
 
 def inventario():
     obras = {}
+    # escolha de quem enviou (servidor de leitura) vale mais que a pista do nome
+    escolhidas = os.path.join(RAIZ, 'disciplinas.json')
+    escolhidas = json.load(open(escolhidas)) if os.path.exists(escolhidas) else {}
     base = os.path.join(RAIZ, 'obras')
     for ob in sorted(os.listdir(base)):
         if ob == '230':  # só quando o dono pedir, como cliente novo
@@ -71,7 +74,7 @@ def inventario():
                 if not re.search(r'\.(dwg|ifc)$', f, re.I):
                     continue
                 rel = os.path.relpath(os.path.join(dp, f), os.path.join(base, ob))
-                arqs.append(dict(rel=rel, ext=f.rsplit('.', 1)[1].lower(), disc=disciplina(rel), pav=pavimento(rel), tipo=tipo(rel), rev=revisao(rel), chave=base_nome(rel)))
+                arqs.append(dict(rel=rel, ext=f.rsplit('.', 1)[1].lower(), disc=escolhidas.get(rel) or disciplina(rel), pav=pavimento(rel), tipo=tipo(rel), rev=revisao(rel), chave=base_nome(rel)))
         # revisão mais nova por nome-base
         melhor = {}
         for a in arqs:

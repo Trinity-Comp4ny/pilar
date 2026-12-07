@@ -52,8 +52,9 @@ describe("ObraProjetoTab", () => {
         files: [new File(["x"], "foto.png"), new File(["ISO-10303-21;\nDATA;\nEND-ISO-10303-21;"], "casa.IFC")],
       },
     });
-    await waitFor(() => expect(estado.enviar).toHaveBeenCalledTimes(1));
-    expect(estado.enviar.mock.calls[0][0].name).toBe("casa.IFC");
+    // sem pista no nome, a pessoa precisa escolher antes de enviar
+    expect(await screen.findByRole("button", { name: "Enviar" })).toBeDisabled();
+    expect(estado.enviar).not.toHaveBeenCalled();
   });
 
   it("mostra o status e remove só depois de confirmar", async () => {
@@ -88,9 +89,11 @@ describe("ObraProjetoTab", () => {
     fireEvent.dragOver(area);
     fireEvent.dragLeave(area);
     fireEvent.drop(area, {
-      dataTransfer: { files: [new File(["AC1032"], "terreo.dwg"), new File(["AC1032"], "novo.dwg")] },
+      dataTransfer: { files: [new File(["AC1032"], "terreo.dwg"), new File(["AC1032"], "novo-ARQ.dwg")] },
     });
+    fireEvent.click(await screen.findByRole("button", { name: "Enviar" }));
     await waitFor(() => expect(estado.enviar).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Remover terreo.dwg" }));
     fireEvent.click(screen.getByRole("button", { name: "Remover" }));
     await waitFor(() => expect(estado.remover).toHaveBeenCalled());
@@ -105,6 +108,17 @@ describe("ObraProjetoTab", () => {
     expect(screen.getByText("Aguardando a leitura")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continuar em segundo plano" }));
     expect(screen.queryByText("Arquitetura lida")).not.toBeInTheDocument();
+  });
+
+  it("já sugere a disciplina pelo nome e envia com ela", async () => {
+    tela();
+    fireEvent.change(screen.getByLabelText("Arquivos de projeto"), {
+      target: { files: [new File(["AC1032"], "casa-HIDRÁULICO.dwg")] },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Enviar" }));
+    await waitFor(() =>
+      expect(estado.enviar).toHaveBeenCalledWith(expect.objectContaining({ disciplina: "hidráulica" }))
+    );
   });
 
   it("recusa conteúdo trocado ou cortado", async () => {
