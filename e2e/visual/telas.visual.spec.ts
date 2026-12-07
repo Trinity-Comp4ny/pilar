@@ -209,6 +209,30 @@ test.describe("Telas do app (desktop 1280×720)", () => {
   }
 });
 
+test.describe("Aviso de fluxo no projeto", () => {
+  // O seed não liga projeto a fluxo: o vínculo e o fluxo são fixados aqui; as disciplinas são as do seed.
+  test("projeto-aviso-fluxo", async ({ page }) => {
+    await page.route(/rest\/v1\/projetos\?select=fluxo_id/, (route) =>
+      route.fulfill({
+        json: {
+          fluxo_id: "00000000-0000-0000-0000-0000000000f1",
+          fluxo_visto_em: null,
+          status: "Em Andamento",
+          data_inicio: "2026-01-05",
+        },
+      })
+    );
+    await page.route(/rest\/v1\/fluxos_disciplinas\?select=nome/, (route) =>
+      route.fulfill({
+        json: { nome: "Galpão logístico", etapas: [{ ordem: 1, nome: "CFTV + Dados" }], updated_at: "2026-01-05" },
+      })
+    );
+    await abrir(page, "/projetos/00000000-0000-0000-0000-000000000401", { esperarAvisos: true });
+    const aviso = page.getByRole("status").filter({ hasText: "está diferente deste projeto" });
+    await expect(aviso).toHaveScreenshot("projeto-aviso-fluxo.png", opcoes(page));
+  });
+});
+
 test.describe("Configurações (desktop 1280×720)", () => {
   // Painel Notificações: notificação do sistema neste aparelho e a grade por canal.
   // O CI não tem chave VAPID, então a chave fica travada com o aviso de ambiente.

@@ -39,6 +39,7 @@ vi.mock("sonner", () => ({ toast: h.toast }));
 vi.mock("./LinksDoProjeto", () => ({ LinksDoProjeto: () => <section aria-label="Links do projeto" /> }));
 
 import { ProjetoArquivosTab } from "./ProjetoArquivosTab";
+vi.mock("@/components/settings/Autodesk", () => ({ AutodeskDisciplina: () => null }));
 import { ErroDrive, MIME_PASTA } from "@/lib/googleDrive";
 
 const raiz = {

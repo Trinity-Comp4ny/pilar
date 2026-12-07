@@ -149,16 +149,11 @@ describe("DisciplinasTableView: lista vazia", () => {
 });
 
 describe("DisciplinasTableView: edição inline", () => {
-  it("troca nome e prioridade; disciplina fora do catálogo continua escolhível", async () => {
+  it("troca prioridade sem editar o nome da disciplina", async () => {
     render(<DisciplinasTableView {...p} />);
     expect(screen.getByText("4 disciplinas")).toBeInTheDocument();
     const est = linha("Estrutural");
-    fireEvent.keyDown(within(est).getByRole("combobox", { name: "Disciplina" }), { key: "Enter" });
-    expect(within(screen.getByRole("listbox")).getByRole("option", { name: "Estrutural" })).toBeInTheDocument();
-    await act(async () =>
-      fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Elétrica" }))
-    );
-    expect(p.handleSaveDiscChanges).toHaveBeenCalledWith(expect.objectContaining({ id: "d1", nome: "Elétrica" }));
+    expect(within(est).queryByRole("combobox", { name: "Disciplina" })).not.toBeInTheDocument();
 
     await escolherEEsperar(within(est).getByRole("combobox", { name: "Prioridade" }), "Baixa");
     expect(p.handleSaveDiscChanges).toHaveBeenLastCalledWith(

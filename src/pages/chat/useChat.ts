@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { msgErroChat, extrairMensagemErroIa, extrairMotivoBloqueioTokens } from "./erros";
 import { env } from "@/lib/env";
+import { concluirDisciplina, convidarPortal } from "./acoesDiretas";
 import { reportInvokeError } from "@/lib/monitoring";
 import { softDelete, softDeleteGrupo } from "@/lib/softDelete";
 import { STORAGE_KEYS } from "@/constants";
@@ -444,6 +446,7 @@ function carregarSnapshot(): ChatSnapshot {
  * que vira um card de confirmação editável — nada é gravado sem o humano aprovar.
  */
 export function useChat() {
+  const queryClient = useQueryClient();
   const [messages, setMessages] = useState<ChatMessage[]>(() => carregarSnapshot().messages);
   const [sessionId, setSessionId] = useState<string | undefined>(() => carregarSnapshot().sessionId);
   const [loading, setLoading] = useState(false);
@@ -682,19 +685,14 @@ export function useChat() {
 
   /**
    * Executa uma ação sobre entidade existente. `payload` traz o alvo escolhido no card.
-   * convidar_portal usa a edge function (gera senha + e-mail); o resto vai pelo dispatcher gated.
+   * Convite e conclusão de disciplina vão direto (acoesDiretas); o resto, pelo dispatcher gated.
    */
   const executarAcao = useCallback(
     async (runId: string, operacao: string, payload: Record<string, unknown>) => {
       if (operacao === "convidar_portal") {
-        const { error } = await supabase.functions.invoke("invite-cliente-portal", {
-          body: { cliente_id: payload.cliente_id, email: payload.email },
-        });
-        if (error) throw error;
-        await supabase
-          .from("agent_runs")
-          .update({ status: "executed", entity_type: "convidar_portal" })
-          .eq("id", runId);
+        await convidarPortal(runId, payload);
+      } else if (operacao === "concluir_disciplina") {
+        await concluirDisciplina(runId, String(payload.disciplina_id), queryClient);
       } else {
         const { error: upErr } = await supabase
           .from("agent_runs")
@@ -706,7 +704,7 @@ export function useChat() {
       }
       patchAcao(runId, { status: "feito" });
     },
-    [patchAcao]
+    [patchAcao, queryClient]
   );
 
   const cancelarAcao = useCallback(

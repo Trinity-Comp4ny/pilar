@@ -20,13 +20,15 @@ Domínios:
 Modo:
 - "consulta": o usuário quer SABER/ver algo (pergunta, relatório, número). É o padrão.
 - "acao": o usuário quer CRIAR/cadastrar/registrar/lançar algo NOVO.
-- "operacao": o usuário quer AGIR sobre algo QUE JÁ EXISTE (converter, marcar, quitar, pagar, convidar).
+- "operacao": o usuário quer AGIR sobre algo QUE JÁ EXISTE (converter, marcar, concluir, quitar, pagar, convidar).
 
 Se modo="operacao", defina "operacao":
 - "converter_lead": transformar um lead em cliente. "converter_proposta": transformar proposta em projeto.
 - "marcar_recebido": marcar uma receita como recebida. "marcar_pago": marcar uma despesa como paga.
 - "quitar_parcela": quitar parcelas antecipadamente. "pagar_fatura": pagar a fatura de um cartão.
 - "convidar_portal": convidar um cliente para o portal.
+- "concluir_disciplina": marcar como concluída uma disciplina que já existe. Frase afirmativa também conta
+  ("instalações elétricas foi concluída", "já entregamos a estrutural"): NÃO é criar disciplina.
 
 Se modo="acao", defina também "entidade" (o que criar):
 - "lead": contato/oportunidade comercial. "projeto": projeto de engenharia.
@@ -50,7 +52,7 @@ IMPORTANTE — use o CONTEXTO da conversa: se o assistente pediu um dado para co
 não reclassifique a resposta isolada como consulta. Classifique a intenção REAL do usuário na conversa, não só a
 última frase literal.
 
-Formato: {"agente": "<domínio>", "modo": "<consulta|acao|operacao>", "entidade": "<...|aditivo|null>", "operacao": "<converter_lead|converter_proposta|marcar_recebido|marcar_pago|quitar_parcela|pagar_fatura|convidar_portal|null>", "motivo": "<breve motivo>"}`;
+Formato: {"agente": "<domínio>", "modo": "<consulta|acao|operacao>", "entidade": "<...|aditivo|null>", "operacao": "<converter_lead|converter_proposta|marcar_recebido|marcar_pago|quitar_parcela|pagar_fatura|convidar_portal|concluir_disciplina|null>", "motivo": "<breve motivo>"}`;
 
 export const EXTRAIR_LEAD_PROMPT = `Você é o Agente Comercial da Pilar. O usuário quer CADASTRAR UM LEAD.
 Um lead é um contato/oportunidade comercial (pessoa ou empresa).

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -56,6 +56,7 @@ interface DataTableProps<T> {
   rowKey: (row: T) => string;
   /** Clique na linha (torna a linha interativa: focável, abre com Enter ou Espaço). */
   onRowClick?: (row: T) => void;
+  ignoreInteractiveRowClicks?: boolean;
   /** Rótulo acessível da linha (leitor de tela), ex.: "Ver detalhes da proposta X". */
   rowLabel?: (row: T) => string;
   /** Classe extra da linha por estado (ex.: convite pendente esmaecido). */
@@ -146,11 +147,19 @@ const mixedSortingFn: SortingFn<unknown> = (rowA, rowB, columnId) => {
   return (a as number) - (b as number);
 };
 
+function clickEmControle(event: MouseEvent<HTMLElement>) {
+  const { target, currentTarget } = event;
+  if (!(target instanceof Element) || !currentTarget.contains(target)) return true;
+  const controle = target.closest('button, a, input, select, textarea, label, [contenteditable], [role="combobox"]');
+  return !!controle && controle !== currentTarget && currentTarget.contains(controle);
+}
+
 export function DataTable<T>({
   columns,
   data,
   rowKey,
   onRowClick,
+  ignoreInteractiveRowClicks,
   rowLabel,
   rowClassName,
   renderExpanded,
@@ -354,7 +363,13 @@ export function DataTable<T>({
         <Fragment key={row.id}>
           <TableRow
             data-state={row.getIsSelected() ? "selected" : undefined}
-            onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+            onClick={
+              onRowClick
+                ? (event) => {
+                    if (!ignoreInteractiveRowClicks || !clickEmControle(event)) onRowClick(row.original);
+                  }
+                : undefined
+            }
             // Linha clicável é alcançável por teclado. Só reage quando o foco está na própria
             // linha: Enter num botão interno continua sendo do botão.
             tabIndex={onRowClick ? 0 : undefined}
@@ -471,7 +486,13 @@ export function DataTable<T>({
           return (
             <div key={row.id} className="overflow-hidden rounded-2xl border bg-card">
               <div
-                onClick={onRowClick ? () => onRowClick(r) : undefined}
+                onClick={
+                  onRowClick
+                    ? (event) => {
+                        if (!ignoreInteractiveRowClicks || !clickEmControle(event)) onRowClick(r);
+                      }
+                    : undefined
+                }
                 tabIndex={onRowClick ? 0 : undefined}
                 role={onRowClick ? "button" : undefined}
                 aria-label={rowLabel?.(r)}

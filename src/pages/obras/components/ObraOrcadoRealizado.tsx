@@ -1,16 +1,17 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/forms/MoneyInput";
 import { Progress } from "@/components/ui/progress";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { formatValorToInput, parseCurrencyString } from "@/lib/currencyUtils";
 import { desvioOrcamento } from "@/lib/obras";
 import { cn } from "@/lib/utils";
 import { achatarOrcado, type LinhaOrcado, type OrcadoRealizado } from "@/lib/orcadoRealizado";
 import { NIVEL_COR, NIVEL_NOME } from "./cronograma/estado";
 
 const COLUNAS =
-  "grid grid-cols-[minmax(0,1fr)_84px_84px] items-center gap-2 md:grid-cols-[minmax(0,1fr)_120px_120px_120px]";
+  "grid grid-cols-[minmax(0,1fr)_112px_96px] items-center gap-2 md:grid-cols-[minmax(0,1fr)_140px_120px_120px]";
 
 /** Previsto editável: só grava ao sair do campo e quando o valor mudou. */
 function PrevistoCampo({
@@ -23,7 +24,7 @@ function PrevistoCampo({
   onSave: (v: number) => void;
 }) {
   const formatCurrency = useMoneyMask();
-  const [rascunho, setRascunho] = useState(linha.previstoProprio ? String(linha.previstoProprio) : "");
+  const [rascunho, setRascunho] = useState(linha.previstoProprio ? formatValorToInput(linha.previstoProprio) : "");
   const somaFilhos = linha.filhos.reduce((a, f) => a + f.previsto, 0);
 
   if (!canEdit) {
@@ -34,17 +35,14 @@ function PrevistoCampo({
     );
   }
   return (
-    <Input
-      type="number"
-      step="0.01"
-      min="0"
+    <MoneyInput
       value={rascunho}
-      onChange={(e) => setRascunho(e.target.value)}
+      onChange={setRascunho}
       onBlur={() => {
-        const v = Number(rascunho) || 0;
+        const v = parseCurrencyString(rascunho);
         if (v !== linha.previstoProprio) onSave(v);
       }}
-      placeholder={somaFilhos > 0 ? String(somaFilhos) : "Previsto"}
+      placeholder={somaFilhos > 0 ? formatValorToInput(somaFilhos) : "Previsto"}
       aria-label={`Previsto de ${linha.no.nome}`}
       className="h-8 px-2 text-right text-xs"
     />

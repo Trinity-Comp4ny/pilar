@@ -31,11 +31,20 @@ const baseProps = {
   handleRemoveResponsavel: vi.fn(),
 };
 
-it("abre a disciplina pelo nome e mostra as horas da linha", () => {
+it("abre a disciplina pela linha ou pelo teclado e mantém a edição rápida separada", () => {
   const onOpenDisciplina = vi.fn();
   const disciplina = { ...disciplinasLegacy[0], horas_estimadas: 8, horas_realizadas: 2.5 };
-  render(<DisciplinasTableView {...baseProps} disciplinasLegacy={[disciplina]} onOpenDisciplina={onOpenDisciplina} />);
-  fireEvent.click(screen.getByRole("button", { name: "Estrutural" }));
+  render(
+    <DisciplinasTableView {...baseProps} canEdit disciplinasLegacy={[disciplina]} onOpenDisciplina={onOpenDisciplina} />
+  );
+  const linha = screen.getByRole("row", { name: "Abrir detalhes de Estrutural" });
+  expect(within(linha).getAllByText("Estrutural", { exact: true })).toHaveLength(1);
+  expect(within(linha).queryByRole("combobox", { name: "Disciplina" })).not.toBeInTheDocument();
+  fireEvent.click(within(linha).getByRole("combobox", { name: "Prioridade" }));
+  expect(onOpenDisciplina).not.toHaveBeenCalled();
+  fireEvent.click(within(linha).getByText("Estrutural", { exact: true }));
+  fireEvent.keyDown(linha, { key: "Enter" });
+  expect(onOpenDisciplina).toHaveBeenCalledTimes(2);
   expect(onOpenDisciplina).toHaveBeenCalledWith(disciplina);
   expect(screen.getByText("8h / 2h 30min")).toBeVisible();
 });
