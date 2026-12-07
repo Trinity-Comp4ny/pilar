@@ -16,6 +16,7 @@ import {
   conteudoRecusado,
   emLeitura,
   recusaDoArquivo,
+  dispararLeitura,
   useEnviarArquivo,
   useObraProjetoArquivos,
   useRemoverArquivo,
@@ -54,16 +55,20 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
 
   // Um por vez: arquivo grande em paralelo derruba conexão de canteiro.
   const enviarTodos = async () => {
+    let enviados = 0;
     for (const { arquivo, disciplina } of paraEnviar) {
       if (!disciplina) continue;
       try {
         await enviar.mutateAsync({ arquivo, disciplina });
+        enviados++;
         setVerLeitura(true);
       } catch {
         toast.error("Não foi possível enviar", { description: arquivo.name });
       }
     }
     setParaEnviar([]);
+    // um disparo por lote, não um por arquivo
+    if (enviados) void dispararLeitura(obraId);
   };
 
   const confirmarRemocao = async () => {

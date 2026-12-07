@@ -55,6 +55,12 @@ O conversor roda só no nosso servidor e não é entregue ao cliente, e a GPLv3 
 (<https://www.gnu.org/licenses/gpl-faq.html#UnreleasedMods>). Revisar se o conversor passar a ser distribuído.
 Leitura nossa, não é parecer jurídico.
 
+### Disparo
+
+A Edge Function `obra-projeto-ler` executa o job depois do envio, com uma conta de serviço que só tem
+`roles/run.invoker` nele. A execução vai sem parâmetros, para a chave não permitir trocar o ambiente do job: o
+leitor percorre a fila até esvaziar. Secrets: `LEITOR_GOOGLE_CONTA` e `LEITOR_JOB`; sem eles nada é disparado.
+
 ## Consequências
 
 **Positivas:**

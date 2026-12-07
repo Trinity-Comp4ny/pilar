@@ -123,6 +123,10 @@
     "dominio": "plataforma",
     "descricao": "Abre e encerra sessão de impersonation do ultra admin, com registro no servidor."
   },
+  "obra-projeto-ler": {
+    "dominio": "obras",
+    "descricao": "Dispara o leitor de projetos no Cloud Run depois do envio de DWG/IFC na obra (SPEC 174, ADR 0067)."
+  },
   "lookup-cep": {
     "dominio": "utilitario",
     "descricao": "Busca CEP sem login (checkout), BrasilAPI com fallback de provedor."

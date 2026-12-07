@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import traceback
 import urllib.parse
 import urllib.request
 
@@ -100,7 +101,22 @@ def ler(obra_id):
         raise
 
 
+def fila():
+    """Lê até esvaziar: envios que chegam durante uma leitura entram na volta seguinte."""
+    falhas = 0
+    while alvo := proxima_obra():
+        try:
+            ler(alvo)
+        except Exception:
+            traceback.print_exc()  # ler() já marcou os arquivos como falhou
+            falhas += 1
+            if falhas >= 3:
+                break
+    return 1 if falhas else 0
+
+
 if __name__ == '__main__':
-    alvo = os.environ.get('OBRA_ID') or proxima_obra()
-    if alvo:
-        ler(alvo)
+    if os.environ.get('OBRA_ID'):
+        ler(os.environ['OBRA_ID'])
+    else:
+        sys.exit(fila())

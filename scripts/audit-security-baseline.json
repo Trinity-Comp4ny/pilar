@@ -16,7 +16,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 205,
+    "authenticated_chamavel": 206,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 210,
+    "authenticated_chamavel": 211,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -111,7 +111,7 @@
     "authenticated_chamavel_segundo_bump": "189 -> 190 em staging. Entrou 1: pode_acessar_proposta_pdf (20261234180000, revisões de proposta em PDF, PR #910), helper das policies de storage do bucket proposta-pdfs, por isso precisa de EXECUTE para authenticated. Exige auth.uid(), can_view_financeiro(), feature propostas, empresa da proposta igual a get_user_empresa_id() e caminho no formato empresa/proposta/arquivo.pdf; escrita ainda exige empresa fora de leitura e assinatura não suspensa. search_path fixo, REVOKE de PUBLIC e anon. As quatro funções de trigger da mesma migration têm REVOKE de authenticated e não contam. Deveria ter subido no próprio PR; reprovou a auditoria do release de 2026-11-17. Prod fica em 183 até o release."
   },
   "_mudou_em_2026_12_02_cobranca_por_etapa": {
-    "authenticated_chamavel": "208 -> 210 em staging (+2): rpc_concluir_marco_cobranca e rpc_salvar_marcos_cobranca (20261235820000, cobrança por etapa). Todas com search_path fixo, REVOKE de PUBLIC/anon e checagem de empresa de quem chama no corpo; as de cobrança exigem can_view_financeiro()."
+    "authenticated_chamavel": "208 -> 210 em staging (+2): rpc_concluir_marco_cobranca e rpc_salvar_marcos_cobranca (20261235820000, cobrança por etapa). Todas com search_path fixo, REVOKE de PUBLIC/anon e checagem de empresa de quem chama no corpo; as de cobrança exigem can_view_financeiro(). PR #1166: +1 em staging e no release para rpc_obra_solicitacao_compra, com escopo por empresa e obra, checagem de feature e decisão exclusiva de owner/admin."
   },
   "_mudou_em_2026_12_01": {
     "motivo": "O cron semanal reprovou em 23/11 e 30/11 (issues #1067 e #1068): authenticated_chamavel 205 em staging (baseline 190) e 202 -> 205 em prod (baseline 183). Mesma causa das outras sete vezes: PRs criaram RPC SECURITY DEFINER sem subir a baseline, e só o cron semanal mede isso. Medido ao vivo nos dois projetos em 2026-11-30.",

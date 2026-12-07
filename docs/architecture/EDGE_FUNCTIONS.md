@@ -3,7 +3,7 @@
 <!-- Gerado por scripts/edge-functions-catalog.mjs a partir de supabase/functions/CATALOGO.json.
      Não editar à mão: edite o CATALOGO.json e rode `node scripts/edge-functions-catalog.mjs`. -->
 
-74 funções. **Chamada por**: app (chamada no código do front), cron (pg_cron nas
+75 funções. **Chamada por**: app (chamada no código do front), cron (pg_cron nas
 migrations) ou origem externa declarada no manifesto. **Login**: `verify_jwt` do `config.toml`
 (JWT aceita a chave anon; "própria" = a função faz a autorização). **Secrets**: lidos direto
 na pasta da função (o que vem de `_shared`, como a chave do Gemini, não aparece).
@@ -72,6 +72,7 @@ acima; candidata a remoção, lembrando que apagar o código não despublica a f
 | Função | O que faz | Chamada por | Login | Secrets | Teste |
 | --- | --- | --- | --- | --- | --- |
 | `cotacao-link` | Cotação por link (SPEC 144): o fornecedor consulta a cotação e envia preço e prazo sem login. Autorizado pelo token no corpo (só o hash fica no banco); token inexistente, expirado ou revogado responde igual. | app | JWT | `SUPABASE_SERVICE_ROLE_KEY` `SUPABASE_URL` | sim |
+| `obra-projeto-ler` | Dispara o leitor de projetos no Cloud Run depois do envio de DWG/IFC na obra (SPEC 174, ADR 0067). | app | JWT | `LEITOR_GOOGLE_CONTA` `LEITOR_JOB` | sim |
 
 ## Membros e acesso
 

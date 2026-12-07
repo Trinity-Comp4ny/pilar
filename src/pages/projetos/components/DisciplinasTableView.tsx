@@ -1,5 +1,4 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DisciplinaNomeCelula } from "./DisciplinaNomeCelula";
 import { formatHoras } from "@/lib/format";
 import { RowActions } from "@/components/data/RowActions";
 import { useState } from "react";
@@ -138,17 +137,11 @@ export function DisciplinasTableView({
       key: "disciplina",
       header: "Disciplina",
       cell: (r) => {
-        const { disc, idx, atrasada, revisoes } = derivar(r);
+        const { disc, atrasada, revisoes } = derivar(r);
         return (
           <>
             <div className="flex items-center gap-2">
-              <DisciplinaNomeCelula
-                nome={disc.disciplina}
-                canEdit={canEdit}
-                disciplinasCatalog={disciplinasCatalog}
-                onOpen={onOpenDisciplina && (() => onOpenDisciplina(disc))}
-                onRename={(nome) => quickUpdate(idx, { nome })}
-              />
+              <span className="text-sm font-medium">{disc.disciplina}</span>
               {atrasada && (
                 <span className="text-3xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                   <AlertTriangle size={10} /> Atrasada
@@ -476,6 +469,9 @@ export function DisciplinasTableView({
               columns={colunas}
               data={{ rows: linhas, isPending: false, error: null }}
               rowKey={(r) => r.dbDisc?.id || String(r.idx)}
+              onRowClick={onOpenDisciplina && ((r) => onOpenDisciplina(r.disc))}
+              rowLabel={onOpenDisciplina && ((r) => `Abrir detalhes de ${r.disc.disciplina}`)}
+              ignoreInteractiveRowClicks
               rowClassName={(r) => (isDiscAtrasada(r.disc) ? "bg-danger-soft/40" : undefined)}
               density="compact"
               extraRows={
