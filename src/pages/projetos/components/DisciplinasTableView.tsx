@@ -1,10 +1,12 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DisciplinaNomeCelula } from "./DisciplinaNomeCelula";
+import { formatHoras } from "@/lib/format";
 import { RowActions } from "@/components/data/RowActions";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
@@ -35,6 +37,7 @@ import type { ChecklistCounts } from "@/pages/projetos/hooks/useProjetoDisciplin
 
 interface DisciplinasTableViewProps {
   canEdit: boolean;
+  onOpenDisciplina?: (disciplina: DisciplinaResponsavel) => void;
   disciplinasLegacy: DisciplinaResponsavel[];
   dbDisciplinas: ProjetoDisciplinaDB[];
   disciplinasCatalog: { id: string; nome: string }[];
@@ -65,6 +68,7 @@ type LinhaDisciplina = { disc: DisciplinaResponsavel; dbDisc: ProjetoDisciplinaD
 
 export function DisciplinasTableView({
   canEdit,
+  onOpenDisciplina,
   disciplinasLegacy,
   dbDisciplinas,
   disciplinasCatalog,
@@ -138,30 +142,13 @@ export function DisciplinasTableView({
         return (
           <>
             <div className="flex items-center gap-2">
-              {canEdit ? (
-                <Select value={disc.disciplina} onValueChange={(v) => quickUpdate(idx, { nome: v })}>
-                  <SelectTrigger
-                    className="h-7 text-xs border-0 bg-transparent hover:bg-muted px-2 -ml-2 font-medium"
-                    aria-label="Disciplina"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {disc.disciplina && !disciplinasCatalog.some((d) => d.nome === disc.disciplina) && (
-                      <SelectItem value={disc.disciplina} className="text-xs">
-                        {disc.disciplina}
-                      </SelectItem>
-                    )}
-                    {disciplinasCatalog.map((d) => (
-                      <SelectItem key={d.id} value={d.nome} className="text-xs">
-                        {d.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <span className="text-sm font-medium">{disc.disciplina}</span>
-              )}
+              <DisciplinaNomeCelula
+                nome={disc.disciplina}
+                canEdit={canEdit}
+                disciplinasCatalog={disciplinasCatalog}
+                onOpen={onOpenDisciplina && (() => onOpenDisciplina(disc))}
+                onRename={(nome) => quickUpdate(idx, { nome })}
+              />
               {atrasada && (
                 <span className="text-3xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                   <AlertTriangle size={10} /> Atrasada
@@ -413,6 +400,15 @@ export function DisciplinasTableView({
           </>
         );
       },
+    },
+    {
+      key: "horas",
+      header: "Horas previstas / realizadas",
+      cell: ({ disc }) => (
+        <span className="whitespace-nowrap text-xs tabular-nums">
+          {formatHoras(disc.horas_estimadas ?? null) ?? "—"} / {formatHoras(disc.horas_realizadas ?? null) ?? "—"}
+        </span>
+      ),
     },
     ...(canEdit
       ? [
