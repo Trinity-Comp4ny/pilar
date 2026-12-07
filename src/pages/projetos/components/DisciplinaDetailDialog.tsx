@@ -1,3 +1,5 @@
+import { earlierOf, isoSlice, laterOf } from "../lib/limitesDeData";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { AutodeskDisciplina } from "@/components/settings/Autodesk";
 import { Prop } from "./DisciplinaProp";
 import { DisciplinaResponsaveis } from "./DisciplinaResponsaveis";
@@ -58,6 +60,7 @@ import { ComentariosLista } from "@/components/atividades/ComentariosLista";
 import { useComentarioAutoria } from "@/hooks/useComentarioAutoria";
 
 interface DisciplinaDetailDialogProps {
+  painelLateral?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   disciplina: DisciplinaResponsavel | null;
@@ -87,29 +90,22 @@ interface DisciplinaDetailDialogProps {
   onDelete?: () => void;
 }
 
-function isoSlice(d?: string | null): string | undefined {
-  return d ? d.slice(0, 10) : undefined;
-}
-
-/** Maior data (limite inferior mais restritivo) entre as informadas. */
-function laterOf(...ds: (string | null | undefined)[]): string | undefined {
-  const v = ds.map(isoSlice).filter(Boolean) as string[];
-  return v.length ? [...v].sort()[v.length - 1] : undefined;
-}
-
-/** Menor data (limite superior mais restritivo) entre as informadas. */
-function earlierOf(...ds: (string | null | undefined)[]): string | undefined {
-  const v = ds.map(isoSlice).filter(Boolean) as string[];
-  return v.length ? [...v].sort()[0] : undefined;
-}
-
-/** Linha de propriedade no padrão ClickUp: ícone + rótulo cinza + controle. */
 export function DisciplinaDetailDialog(props: DisciplinaDetailDialogProps) {
-  const { open, onOpenChange, disciplina } = props;
+  const { open, onOpenChange, disciplina, painelLateral } = props;
+  const corpo = disciplina && <DisciplinaDetailBody key={disciplina.id ?? "nova"} {...props} disciplina={disciplina} />;
+  if (painelLateral) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent className="flex h-dvh w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(92vw,64rem)]">
+          {corpo}
+        </SheetContent>
+      </Sheet>
+    );
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-none w-[96vw] h-[92dvh] p-0 gap-0 overflow-hidden flex flex-col">
-        {disciplina && <DisciplinaDetailBody key={disciplina.id ?? "nova"} {...props} disciplina={disciplina} />}
+        {corpo}
       </DialogContent>
     </Dialog>
   );
@@ -233,7 +229,7 @@ function DisciplinaDetailBody({
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Cabeçalho */}
-      <div className="shrink-0 border-b px-4 pt-3 pb-4 md:px-8 md:pt-6">
+      <div className="shrink-0 border-b py-4 pl-4 pr-12 md:pl-8 md:pt-6">
         <div className="mb-1.5 flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
             <Layers className="h-3 w-3" /> {disciplina.codigo || "Disciplina"}
