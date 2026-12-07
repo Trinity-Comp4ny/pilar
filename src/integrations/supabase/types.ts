@@ -9756,6 +9756,48 @@ export type Database = {
           },
         ]
       }
+      sinapi_composicoes: {
+        Row: {
+          busca: string | null
+          codigo: number
+          created_at: string
+          custos: Json
+          descricao: string
+          fonte: string
+          grupo: string
+          importado_por: string | null
+          mes_base: string
+          regime: string
+          unidade: string
+        }
+        Insert: {
+          busca?: string | null
+          codigo: number
+          created_at?: string
+          custos: Json
+          descricao: string
+          fonte: string
+          grupo: string
+          importado_por?: string | null
+          mes_base: string
+          regime: string
+          unidade: string
+        }
+        Update: {
+          busca?: string | null
+          codigo?: number
+          created_at?: string
+          custos?: Json
+          descricao?: string
+          fonte?: string
+          grupo?: string
+          importado_por?: string | null
+          mes_base?: string
+          regime?: string
+          unidade?: string
+        }
+        Relationships: []
+      }
       sinapi_precos_insumo: {
         Row: {
           codigo: number
@@ -11822,6 +11864,22 @@ export type Database = {
         Returns: undefined
       }
       avisar_admin_capacidade: { Args: { p_recurso: string }; Returns: number }
+      buscar_composicoes_sinapi: {
+        Args: {
+          p_limite?: number
+          p_regime: string
+          p_termo: string
+          p_uf: string
+        }
+        Returns: {
+          codigo: number
+          descricao: string
+          grupo: string
+          mes_base: string
+          unidade: string
+          valor: number
+        }[]
+      }
       cadastro_sem_convite_permitido: {
         Args: { p_login: string }
         Returns: boolean
