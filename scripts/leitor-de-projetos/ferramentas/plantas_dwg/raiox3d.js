@@ -146,7 +146,7 @@
       if (on.has('equip') && p.equip.length && modo === 'raiox') {
         const pos = [], col = [];
         for (const q of p.equip) {
-          const h = z0 + (ALT_EQ[q.t] ?? 1.0); const v = V(q.x, q.y, h); pos.push(v.x, v.y, v.z);
+          const h = z0 + (q.z != null ? q.z / 100 : (ALT_EQ[q.t] ?? 1.0)); const v = V(q.x, q.y, h); pos.push(v.x, v.y, v.z);
           const c = new THREE.Color(window.RX.corDe(q.s && q.s !== 'eletroduto' ? q.s : 'equip')); col.push(c.r, c.g, c.b);
           dados.push({ t: 'peça', n: q.t, x: q.x, y: q.y, h, pav: p });
         }

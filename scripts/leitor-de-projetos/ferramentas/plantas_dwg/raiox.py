@@ -399,7 +399,7 @@ def _enxuto(tipo, d):
                     paredes=[s for p in d.get('plantas') or [] for s in p.get('paredes') or []][:12000], esc=d.get('esc'))
     if tipo == 'estrutura':
         return {k: d.get(k) for k in ('pilares', 'vigas', 'lajes', 'fundacao', 'esc', 'resumo')}
-    return {k: d.get(k) for k in ('disciplina', 'rotas', 'equip', 'textos', 'resumo', 'registro')}
+    return {k: d.get(k) for k in ('disciplina', 'rotas', 'equip', 'textos', 'resumo', 'registro', 'legenda')}
 
 
 if __name__ == '__main__':

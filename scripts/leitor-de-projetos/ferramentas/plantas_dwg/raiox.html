@@ -96,6 +96,16 @@ const SIS=[
  ['equip','Quadros e peças','#111']];
 const COR=Object.fromEntries(SIS.map(s=>[s[0],s[2]]));
 const ELET=new Set(['eletroduto piso','eletroduto teto','eletroduto','fiação']);
+// disciplinas: o usuário combina o que ver (arquitetura + hidráulica, hidráulica + elétrica...)
+const DISC=[['Arquitetura',['arquitetura','comodos','telhado']],['Estrutura',['estrutura']],
+  ['Hidráulica',['água fria','água quente','esgoto','pluvial','ventilação','gás','hidráulica']],['Elétrica',[...ELET]]];
+const discDe=e=>(ELET.has(e.s)||/el[eé]tr/i.test(e.s||''))?'Elétrica':'Hidráulica';
+function discOn(n){return DISC.find(d=>d[0]===n)[1].some(k=>on.has(k))}
+function disciplinas(){let el=$('discs');if(!el){el=document.createElement('div');el.id='discs';el.className='rad';el.style.margin='0 0 8px';$('cams').before(el)}
+  const n={};P.rotas.forEach(r=>{n[r.s]=1});P.equip.forEach(e=>{n[discDe(e)]=1});
+  const tem=([nome,ks])=>nome==='Arquitetura'?P.base.length||P.comodos.length:nome==='Estrutura'?P.pilares.length+P.vigas.length:ks.some(k=>n[k])||n[nome];
+  el.innerHTML=DISC.filter(tem).map(([nome])=>'<button data-d="'+nome+'" aria-pressed="'+discOn(nome)+'">'+nome+'</button>').join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ks=DISC.find(d=>d[0]===b.dataset.d)[1],lig=!discOn(b.dataset.d);ks.forEach(k=>lig?on.add(k):on.delete(k));camadas();desenha();window.RX3D&&RX3D.atualiza(false)})}
 let AMB=null,LISTA=[],O=null,P=null,on=new Set(SIS.map(s=>s[0])),raio=0.3,alvo=null,view=null;
 const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');
 function corDe(k){const c=COR[k]||'#999';if(!c.startsWith('var'))return c;return getComputedStyle(document.body).getPropertyValue(c.slice(4,-1)).trim()||'#999'}
@@ -129,7 +139,7 @@ function bounds(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ad=(x,y)=>{if(x<x0)x0=
 function enquadra(){const [x0,y0,x1,y1]=bounds(),W=fig.clientWidth,H=fig.clientHeight,s=Math.min((W-40)/(x1-x0),(H-40)/(y1-y0));
   view={s,tx:W/2-s*(x0+x1)/2,ty:H/2+s*(y0+y1)/2}}
 const X=x=>view.tx+view.s*x,Y=y=>view.ty-view.s*y;
-function camadas(){const n={};P.rotas.forEach(r=>{n[r.s]=(n[r.s]||0)+1});
+function camadas(){disciplinas();const n={};P.rotas.forEach(r=>{n[r.s]=(n[r.s]||0)+1});
   const tem=k=>k==='arquitetura'?P.base.length:k==='comodos'?P.comodos.length:k==='telhado'?(P.telhado||[]).length:k==='estrutura'?P.pilares.length+P.vigas.length+(P.lajes||[]).length:k==='equip'?P.equip.length:n[k];
   $('cams').innerHTML=SIS.filter(s=>tem(s[0])).map(s=>{const m=P.metros[s[0]];
     return '<label><input type="checkbox" data-k="'+esc(s[0])+'" '+(on.has(s[0])?'checked':'')+'><span><i class="sw" style="background:'+s[2]+'"></i>'+esc(s[1])+'</span><span class="v">'+(m?Math.round(m)+' m':s[0]==='estrutura'?P.pilares.length+' pil.':s[0]==='equip'?P.equip.length:s[0]==='comodos'?P.comodos.length:'')+'</span></label>'}).join('')||'<span class="note">Nada lido neste pavimento.</span>';
@@ -164,7 +174,7 @@ function desenha(){
   const w=Math.max(1.4,Math.min(3,view.s*0.03));
   P.rotas.forEach(r=>{if(!on.has(r.s))return;ctx.strokeStyle=corDe(r.s);ctx.lineWidth=w;if(r.s==='eletroduto teto')ctx.setLineDash([7,3,2,3]);else if(r.s==='eletroduto piso')ctx.setLineDash([7,4]);else ctx.setLineDash([]);
     ctx.beginPath();r.p.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.stroke()});ctx.setLineDash([]);
-  if(on.has('equip'))P.equip.forEach(e=>{const x=X(e.x),y=Y(e.y);if(e.t==='quadro'){ctx.fillStyle='#111';ctx.fillRect(x-7,y-7,14,14);ctx.fillStyle='#ffe600';ctx.fillRect(x-3,y-3,6,6)}
+  if(on.has('equip'))P.equip.forEach(e=>{if(!discOn(discDe(e)))return;const x=X(e.x),y=Y(e.y);if(e.t==='quadro'){ctx.fillStyle='#111';ctx.fillRect(x-7,y-7,14,14);ctx.fillStyle='#ffe600';ctx.fillRect(x-3,y-3,6,6)}
     else{ctx.fillStyle=corDe(ELET.has(e.s)||e.s==='elétrica'?'eletroduto':(e.s||'hidráulica'));ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill()}});
   if(AMB&&P.comodos.includes(AMB)){ctx.fillStyle='rgba(255,212,0,.35)';(AMB.poly||[]).forEach(q=>{ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.closePath();ctx.fill()})}
   if(on.has('comodos')){ctx.textAlign='center';P.comodos.forEach(c=>{const x=X(c.x),y=Y(c.y);if(x<-50||y<-50||x>W+50||y>H+50)return;
@@ -176,12 +186,15 @@ function desenha(){
 }
 function distSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((px-a[0])*dx+(py-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
 function dentro(px,py,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+// altura: só o que o projeto diz (anotação ou legenda); eletroduto de piso/teto pela convenção do traço
+const ALTR={teto:'pelo teto (na laje)',piso:'pelo piso (no contrapiso)'};
+function altP(e){if(e.z!=null)return 'a '+e.z+' cm do piso ('+e.zf+')';if(e.zo)return 'a '+e.zo.slice(0,-1).join(', ')+' ou '+e.zo.slice(-1)+' cm do piso, conforme o símbolo (legenda do projeto)';return /tomada|interrupt|luminária|dados|registro|torneira|chuveiro/.test(e.t)?'altura não informada no projeto':''}
 function veredito(){const v=$('ver');if(!alvo||!P){v.className='ver';v.innerHTML='<b>Toque num ponto da planta</b><p class="note" style="margin:4px 0 0">O leitor procura tubo, eletroduto, pilar e viga num raio em volta do ponto.</p>';return}
   const ach={};const add=(k,d,extra)=>{if(!ach[k]||d<ach[k].d)ach[k]={d,extra}};
-  P.rotas.forEach(r=>{let m=1e9;for(let i=1;i<r.p.length;i++)m=Math.min(m,distSeg(alvo.x,alvo.y,r.p[i-1],r.p[i]));if(m<=raio)add(r.s,m,r.d?'ø'+Math.round(r.d)+' mm desenhado':'')});
+  P.rotas.forEach(r=>{let m=1e9;for(let i=1;i<r.p.length;i++)m=Math.min(m,distSeg(alvo.x,alvo.y,r.p[i-1],r.p[i]));if(m<=raio)add(r.s,m,[r.d?'ø'+Math.round(r.d)+' mm desenhado':'',ALTR[r.alt]||''].filter(Boolean).join(' · '))});
   P.pilares.forEach(p=>{const din=dentro(alvo.x,alvo.y,p.poly);let m=din?0:1e9;if(!din)for(let i=1;i<p.poly.length;i++)m=Math.min(m,distSeg(alvo.x,alvo.y,p.poly[i-1],p.poly[i]));if(m<=raio)add('pilar'+(p.n?' '+p.n:''),m,'')});
   P.vigas.forEach(vg=>{let m=1e9;for(let i=1;i<vg.p.length;i++)m=Math.min(m,distSeg(alvo.x,alvo.y,vg.p[i-1],vg.p[i]));if(m<=raio)add('viga'+(vg.n?' '+vg.n:''),m,'')});
-  P.equip.forEach(e=>{const m=Math.hypot(e.x-alvo.x,e.y-alvo.y);if(m<=raio)add(e.t,m,'')});
+  P.equip.forEach(e=>{const m=Math.hypot(e.x-alvo.x,e.y-alvo.y);if(m<=raio)add(e.t,m,altP(e))});
   const ks=Object.keys(ach).sort((a,b)=>ach[a].d-ach[b].d);const com=P.comodos.find(c=>c.poly.some(pg=>dentro(alvo.x,alvo.y,pg)));
   const estr=ks.some(k=>/^pilar|^viga/.test(k)),grave=ks.some(k=>/água|esgoto|gás|pluvial|quadro/.test(k)||ELET.has(k)),perto=ks.some(k=>ach[k].d<raio/2);
   const cls=!ks.length?'ok':(estr||(grave&&perto))?'nao':'cui';
@@ -207,7 +220,7 @@ $('obra').onchange=()=>abre($('obra').value);
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==(O&&O.obra)&&LISTA.some(o=>o.obra===h)){$('obra').value=h;abre(h)}});
 const ro=new ResizeObserver(()=>{if(P&&view){desenha()}});ro.observe(fig);
 const nomeSis=k=>(SIS.find(s=>s[0]===k)||[0,k])[1];
-window.RX={st:()=>({O,P,on,raio,amb:AMB}),corDe,esc,areaTxt,nomeSis,ficha};
+window.RX={mira:(x,y)=>{alvo={x,y};veredito();desenha()},st:()=>({O,P,on,raio,amb:AMB}),corDe,esc,areaTxt,nomeSis,ficha};
 let carregando3d=null;
 function carrega(src){return new Promise((ok,erro)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=erro;document.head.appendChild(s)})}
 let vista='planta';

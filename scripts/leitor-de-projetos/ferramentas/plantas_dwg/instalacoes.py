@@ -16,6 +16,7 @@ Uso: python instalacoes.py arquivo.dxf > saida.json
 """
 import sys, re, json, math, collections
 import ezdxf
+import ezdxf.bbox
 from shapely.geometry import Polygon
 
 CAM_ROTA = re.compile(r'_em vista_|em vista|tubula|tubo|pipe|conduit|eletrod|fia[cç]|circuit|conex|subida|descida|esgot|pluvi|[aá]gua|\bAF\b|\bAQ\b|^H-|^E-|g[aá]s|hidr|sanit|el[eé]tr|infra', re.I)
@@ -120,13 +121,96 @@ def centro_do_hatch(h):
     return out
 
 
+ALT = re.compile(r'(?i)^\s*(?:H|ALT(?:URA)?)\s*[=:]\s*(\d+(?:[.,]\d+)?)\s*(cm|m)?\b')
+TIPO_LEG = [('tomada', r'TOMADA'), ('interruptor', r'INTERRUPT|PULSADOR'), ('luminária', r'ARANDELA|LUMIN|PONTO DE LUZ'),
+            ('dados', r'DADOS|TELEFONE|\bTV\b|INTERFONE|CIGARRA|CAMPAINHA'), ('quadro', r'QUADRO'), ('ponto de força', r'PONTO DE FOR')]
+
+
+CAM_PONTO = re.compile(r'^E-(Eletr|Light|Data|Commu|Telep|Sound|Secur)$', re.I)
+TIPO_PONTO = {'eletr': 'tomada', 'light': 'luminária', 'data': 'dados', 'commu': 'dados', 'telep': 'dados', 'sound': 'dados', 'secur': 'dados'}
+
+
+def _pontos(simb):
+    """Traços de um mesmo símbolo (triângulo da tomada, círculo da luminária) viram um ponto: agrupa o que se toca."""
+    out = []
+    if not simb:
+        return out
+    import numpy as np
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    for tipo in {s[0] for s in simb}:
+        S = [q for q in simb if q[0] == tipo]
+        P = np.array([[q[1], q[2]] for q in S]); tam = np.array([q[3] for q in S])
+        eps = float(np.median(tam)) * 1.2 or 1e-3
+        pares = cKDTree(P).query_pairs(eps, output_type='ndarray')
+        import scipy.sparse as sp
+        G = sp.coo_matrix((np.ones(len(pares)), (pares[:, 0], pares[:, 1])), shape=(len(S), len(S))) if len(pares) else sp.coo_matrix((len(S), len(S)))
+        n, lab = connected_components(G, directed=False)
+        for k in range(n):
+            c = P[lab == k].mean(0)
+            out.append(dict(tipo=TIPO_PONTO.get(tipo, 'ponto'), x=round(float(c[0]), 3), y=round(float(c[1]), 3), sis='elétrica', de='símbolo'))
+    return out
+
+
+def _cm(m):
+    v = float(m.group(1).replace(',', '.'))
+    u = (m.group(2) or '').lower()
+    return round(v * 100) if u == 'm' or (not u and v < 5) else round(v)
+
+
+def _alturas(todos):
+    """Altura escrita no projeto.
+    - legenda (elétrica): linha "SÍMBOLO | DESCRIÇÃO | H = 110 cm"; a mesma descrição pode ter 3 alturas
+      (baixa/média/alta, o símbolo muda): guarda o conjunto por tipo de ponto (251).
+    - anotação solta (hidráulica): "H=0,40m" ao lado do ponto (251); vale para o ponto mais perto."""
+    legenda, soltas = {}, []
+    hs = [(t, x, y, h) for t, x, y, h in todos if ALT.match(t)]
+    for t, x, y, h in hs:
+        cm = _cm(ALT.match(t))
+        if not 5 <= cm <= 400:
+            continue
+        linha = [q for q in todos if q[0] != t and abs(q[2] - y) < max(h, 1e-6) * 1.2 and q[1] < x and len(q[0]) > 12]
+        if linha:
+            desc = min(linha, key=lambda q: x - q[1])[0].upper()
+            k = next((k for k, rx in TIPO_LEG if re.search(rx, desc)), None)
+            if k:
+                legenda.setdefault(k, set()).add(cm)
+                continue
+        soltas.append((cm, x, y))
+    return {k: sorted(v) for k, v in legenda.items()}, soltas
+
+
+def _aplica_alturas(rotas, equip, soltas, legenda, eletrico):
+    """z de cada peça e de cada trecho, sempre com a fonte: projeto (anotação/legenda), convenção (piso/teto)."""
+    for cm, x, y in soltas:
+        if not equip:
+            break
+        q = min(equip, key=lambda q: math.hypot(q['x'] - x, q['y'] - y))
+        if math.hypot(q['x'] - x, q['y'] - y) <= 2.5 * max(1, abs(x) / 1e4 if abs(x) > 1e4 else 1):
+            q['z'] = cm; q['z_fonte'] = 'anotação do projeto'
+    for q in equip:
+        if 'z' in q:
+            continue
+        hs = legenda.get(q['tipo'])
+        if hs and len(hs) == 1:
+            q['z'] = hs[0]; q['z_fonte'] = 'legenda do projeto'
+        elif hs:
+            q['z_opc'] = hs; q['z_fonte'] = 'legenda do projeto (depende do símbolo)'
+    for r in rotas:
+        s = r['sis']
+        if s == 'eletroduto teto':
+            r['alt'] = 'teto'
+        elif s == 'eletroduto piso' or s in ('esgoto', 'pluvial'):
+            r['alt'] = 'piso'
+
+
 def ler(path):
     d = ezdxf.readfile(path)
     msp = d.modelspace()
     camadas = {e.dxf.layer for e in msp}
     eletrico = eh_eletrico(path, camadas)
     sis_arquivo = sistema_por_texto(path)
-    rotas, equip, base, textos = [], [], [], []
+    rotas, equip, base, textos, todos, simb = [], [], [], [], [], []
     cont = collections.Counter()
 
     def sis_ent(e, cam, nome_bloco=''):
@@ -154,7 +238,8 @@ def ler(path):
                             walk(e.virtual_entities(), dep + 1, '__base__', nm)
                         continue
                     k = next((k for k, p in EQUIP if p.search(nm)), None)
-                    if k and not re.search(r'^TAG|identific|tag\d', nm, re.I):
+                    # bloco de legenda (LEG20-E-Legenda-Tomadas...) não é peça na planta: entra para ler as alturas (251)
+                    if k and not re.search(r'^TAG|identific|tag\d|legenda|^(\w+-)?LEG\d', nm, re.I):
                         x, y = e.dxf.insert[0], e.dxf.insert[1]
                         equip.append(dict(tipo=k, x=round(x, 3), y=round(y, 3), sis=sistema_por_texto(nm) if not eletrico else 'elétrica', nome=nm[:60]))
                         cont['equip'] += 1
@@ -175,9 +260,21 @@ def ler(path):
                 if t in ('TEXT', 'MTEXT'):
                     s = e.plain_text() if t == 'MTEXT' else e.dxf.text
                     s = re.sub(r'\s+', ' ', s or '').strip()
+                    if s:
+                        p = e.dxf.insert
+                        todos.append((s, p[0], p[1], (e.dxf.char_height if t == 'MTEXT' else e.dxf.height) or 0))
                     if re.search(r'ø|Ø|\d+\s?mm|\bDN\s?\d|\d+"|\bQD|circ|\bC\d+\b|\bAF\b|\bAQ\b|\bTQ|\bCI\b|\bCS\b', s):
                         p = e.dxf.insert
                         textos.append(dict(t=s[:40], x=round(p[0], 3), y=round(p[1], 3)))
+                    continue
+                cd = CAM_PONTO.match(cam)
+                if cd and t in ('LINE', 'ARC', 'CIRCLE', 'LWPOLYLINE'):
+                    # símbolo de ponto desenhado solto (exportação Revit): vira ponto, não eletroduto (251)
+                    try:
+                        bb = ezdxf.bbox.extents([e])
+                        simb.append((cd.group(1).lower(), (bb.extmin.x + bb.extmax.x) / 2, (bb.extmin.y + bb.extmax.y) / 2, max(bb.size.x, bb.size.y)))
+                    except Exception:
+                        pass
                     continue
                 if CAM_IGNORA.search(cam) and not CAM_ROTA.search(cam):
                     continue
@@ -209,6 +306,8 @@ def ler(path):
                 cont['falha:' + t + ':' + type(ex).__name__ + ':' + str(ex)[:40]] += 1
 
     walk(msp)
+    equip += _pontos(simb)
+    legenda, alturas = _alturas(todos)
     # fiação e eletroduto desenhados como linha + hatch: se houver corpo (hatch), a linha é contorno; fica o corpo
     if any(r['de'] == 'corpo' for r in rotas):
         corpos = collections.Counter(r['cam'] for r in rotas if r['de'] == 'corpo')
@@ -233,6 +332,7 @@ def ler(path):
                 break
             ref = [(LineString(r['p']), r['sis']) for r in rotas if r['sis'] not in gen and len(r['p']) >= 2]
             T = STRtree([g for g, _ in ref])
+    _aplica_alturas(rotas, equip, alturas, legenda, eletrico)
     # registro: tudo no referencial da planta de arquitetura de fundo (xref), para sobrepor pranchas
     # de disciplinas diferentes (o mesmo "TÉRREO LIMPO" aparece na hidráulica e na elétrica em lugares diferentes)
     ref_nome = None
@@ -259,7 +359,7 @@ def ler(path):
     comp = collections.Counter()
     for r in rotas:
         comp[r['sis']] += sum(math.dist(a, b) for a, b in zip(r['p'], r['p'][1:]))
-    return dict(arq=path, ref=ref_nome, disciplina='elétrica' if eletrico else 'hidráulica', rotas=rotas, equip=equip,
+    return dict(arq=path, ref=ref_nome, disciplina='elétrica' if eletrico else 'hidráulica', rotas=rotas, equip=equip, legenda=legenda,
                 base=[[round(v, 3) for v in s] for s in base[:20000]], textos=textos[:800],
                 resumo=dict(trechos=dict(resumo), comprimento_desenho=dict((k, round(v, 2)) for k, v in comp.items()),
                             equip=dict(collections.Counter(e['tipo'] for e in equip)), cont=dict(cont)))

@@ -231,11 +231,11 @@ def obra(path):
                     p = [f(*q) for q in r['p']]
                     if comp(p) < 0.02:
                         continue
-                    pv['rotas'].append(dict(s=r['sis'], p=p, d=r2(r['d'] * k * 1000) if r.get('d') else None))
+                    pv['rotas'].append(dict(s=r['sis'], p=p, d=r2(r['d'] * k * 1000) if r.get('d') else None, alt=r.get('alt')))
                 for q in dd.get('equip') or []:
                     if q['tipo'] == 'conexão':
                         continue
-                    pv['equip'].append(dict(t=q['tipo'], s=q.get('sis'), x=r2(q['x'] * k), y=r2(q['y'] * k)))
+                    pv['equip'].append(dict(t=q['tipo'], s=q.get('sis'), x=r2(q['x'] * k), y=r2(q['y'] * k), z=q.get('z'), zo=q.get('z_opc'), zf=q.get('z_fonte')))
                 for q in dd.get('textos') or []:
                     pv['textos'].append(dict(t=q['t'], x=r2(q['x'] * k), y=r2(q['y'] * k)))
         # mesmo cômodo lido em duas revisões do arquivo de arquitetura: fica um (o primeiro, com menor erro)
@@ -269,6 +269,21 @@ def obra(path):
     if ob == '251' and os.path.exists(rev):
         import desenhada
         nov = {p['nome']: p for p in desenhada.pavs(rev)}
+        from registro import registrar, aplicar
+        for p in out['pavs']:
+            n = nov.get(p['nome'])
+            if not n or not p['base']:
+                continue
+            # instalações lidas do DWG vão para a planta desenhada: encaixa a base do DWG nas paredes desenhadas
+            # paredes desenhadas (grade de 5 cm, as duas faces) x traço do DWG: tolerância maior (251: 44% a 15 cm)
+            from registro import cobertura
+            r = cobertura(n['base'], p['base'], tol=0.15)
+            if r and r['acerto'] >= 0.4:
+                f = lambda x, y: [r2(v) for v in aplicar(r, x, y)]
+                n['rotas'] = [dict(q, p=[f(*pt) for pt in q['p']]) for q in p['rotas']]
+                n['equip'] += [dict(q, x=f(q['x'], q['y'])[0], y=f(q['x'], q['y'])[1]) for q in p['equip']]
+                n['metros'] = p.get('metros', {}); n['fontes'] += [x for x in p['fontes'] if x['disc'] != 'arquitetura']
+                n['encaixe_dwg'] = r['acerto']
         out['pavs'] = [nov.get(p['nome'], p) for p in out['pavs'] if not (p.get('outra') and 'arquitetura' in p['nome'] and ANDAR.match(p['nome'].split(' · ')[0]))]
         out['desenhada'] = True
     # IFC: cada pavimento do modelo vira um pavimento "IFC · nome"; disciplinas do mesmo projeto se somam

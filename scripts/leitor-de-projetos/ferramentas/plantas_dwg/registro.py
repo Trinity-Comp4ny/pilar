@@ -59,7 +59,43 @@ def registrar(base_a, base_b, tol=0.05):
                 ac = float((dd < tol).mean())
                 if melhor is None or ac > melhor['acerto']:
                     melhor = dict(k=k, esp=esp, t=[float(t[0]), float(t[1])], acerto=round(ac, 3))
-    return melhor if melhor and melhor['acerto'] >= 0.35 else (dict(melhor, recusado=True) if melhor else None)
+    if melhor and melhor['acerto'] >= 0.35:
+        return melhor
+    # prancha de instalação traz a arquitetura inteira de fundo (móveis, hachura, 17 mil traços) e a referência
+    # só as paredes (700): pouco de B cai em A, mas quase toda parede de A está em B. Mede ao contrário (206).
+    if len(pontos(base_b, n=20000)) > 2 * len(A):
+        r = cobertura(base_a, base_b, tol)
+        if r and r['acerto'] >= 0.6:
+            return r
+    return dict(melhor, recusado=True) if melhor else None
+
+
+def cobertura(base_a, base_b, tol=0.05):
+    """Encaixe pela fração das paredes de A cobertas por B (B é o desenho mais rico)."""
+    A, Bp = pontos(base_a), pontos(base_b, n=20000)
+    if len(A) < 20 or len(Bp) < 20:
+        return None
+    melhor = None
+    for esp in (False, True):
+        for k in range(4):
+            Bq = _rot(Bp, k, esp); TB = cKDTree(Bq)
+            a = A[np.random.default_rng(1).choice(len(A), min(400, len(A)), replace=False)]
+            b = Bq[np.random.default_rng(2).choice(len(Bq), min(1500, len(Bq)), replace=False)]
+            D = (a[:, None, :] - b[None, :, :]).reshape(-1, 2)
+            u, c = np.unique(np.round(D / tol).astype(np.int64), axis=0, return_counts=True)
+            for j in np.argsort(-c)[:8]:
+                t = u[j] * tol
+                for _ in range(3):
+                    dd, ii = TB.query(A - t, distance_upper_bound=tol * 3)
+                    ok = np.isfinite(dd)
+                    if ok.sum() < 10:
+                        break
+                    t = t + (A[ok] - (Bq[ii[ok]] + t)).mean(0)
+                dd, _ = TB.query(A - t)
+                ac = float((dd < tol).mean())
+                if melhor is None or ac > melhor['acerto']:
+                    melhor = dict(k=k, esp=esp, t=[float(t[0]), float(t[1])], acerto=round(ac, 3), modo='cobertura')
+    return melhor
 
 
 def aplicar(reg, x, y):
