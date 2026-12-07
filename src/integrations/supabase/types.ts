@@ -1022,6 +1022,7 @@ export type Database = {
           recurso_externo: string
           tipo: string
           url: string
+          vinculado_ao_projeto: boolean
         }
         Insert: {
           id?: string
@@ -1031,6 +1032,7 @@ export type Database = {
           recurso_externo: string
           tipo: string
           url: string
+          vinculado_ao_projeto?: boolean
         }
         Update: {
           id?: string
@@ -1040,6 +1042,7 @@ export type Database = {
           recurso_externo?: string
           tipo?: string
           url?: string
+          vinculado_ao_projeto?: boolean
         }
         Relationships: [
           {
@@ -11814,6 +11817,17 @@ export type Database = {
         Args: {
           p_disciplina: string
           p_nome: string
+          p_projeto_externo: string
+          p_recurso: string
+          p_tipo: string
+          p_url: string
+        }
+        Returns: undefined
+      }
+      autodesk_vincular_projeto: {
+        Args: {
+          p_nome: string
+          p_projeto: string
           p_projeto_externo: string
           p_recurso: string
           p_tipo: string
