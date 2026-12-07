@@ -11,6 +11,21 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-05 · Acompanhamento de obra sobre o projeto: DWG por ambiente, IFC por elemento
+
+**Decisão:** o acompanhamento de obra (e o RDO) se apoia no projeto lido. Com DWG o controle é por ambiente
+(planta 2D desenhada: "Dormitório 01, contrapiso feito"); com IFC o controle é por elemento (parede, tubo, laje,
+cada um com identidade fixa) e o 3D vem do modelo. Não se levanta 3D a partir do DWG. Instalações (água, esgoto,
+eletroduto, pontos) aparecem no 2D e no 3D, com camadas por disciplina que o usuário combina (arquitetura +
+hidráulica, hidráulica + elétrica...), para responder "onde passa o tubo antes de furar". Foco residencial.
+
+Contexto: testes do leitor em 27 obras (dez/2026). Ambiente com área escrita fecha o contorno na maioria; sem área
+escrita, o sistema mede e propõe a área, o usuário confirma ou edita; ambiente sem nome, o usuário nomeia. Todo
+pavimento tem nome (térreo, 1º andar...). Pontos fracos a atacar: tubulação e elétrica no DWG (inclusive a altura,
+lida das anotações do projeto quando houver) e encaixe das disciplinas sobre a arquitetura.
+
+**Supera:** a maquete 3D levantada do DWG como entrega (fica só como protótipo).
+
 ## 2026-12-04 · Notificação do sistema (Web Push) no computador e no celular
 
 **Decisão:** a notificação da central também aparece como **notificação do sistema** (Central de Notificações do

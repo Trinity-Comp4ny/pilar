@@ -160,3 +160,31 @@ conferir e levantar em 3D. O traço original fica só como camada de conferênci
   entra no repo público). Os arquivos não são apagados, só ficam fora da leitura.
 - Modelo IFC: `glb_para_planta.py` tira do glTF a planta e a ficha de cada ambiente (área, pé-direito,
   volume medidos no modelo); `modelo.js` mostra a geometria real.
+
+## Altura das instalações no DWG (instalacoes.py)
+
+Sem IFC, a altura vem do que o próprio projeto escreve; a ficha sempre diz a fonte.
+- Legenda da elétrica: linha "símbolo | descrição | H = 110 cm". A mesma descrição pode ter 3 alturas
+  (baixa/média/alta; o símbolo muda): guarda o conjunto por tipo (tomada 30/110/230, interruptor 110, dados
+  30/110/150/230). Lida em 206, 238, 251 e 275. O bloco de legenda (LEG20-E-Legenda-...) era contado como peça
+  na planta; agora só serve para ler as alturas.
+- Anotação solta "H=0,40m" (hidráulica): vai para o ponto mais perto.
+- Eletroduto: traço "dash" = piso (no contrapiso), "dash dot" = teto (na laje); esgoto e pluvial = piso.
+- Ponto elétrico da exportação Revit não vem como bloco: são traços nas camadas E-Eletr, E-Light, E-Data,
+  E-Commu, E-Telep. Antes viravam "eletroduto"; agora os traços que se tocam viram um ponto (tomada, luminária,
+  dados). Os símbolos da legenda caem fora no recorte pela planta de fundo.
+- Ainda aberto: distinguir tomada baixa/média/alta pelo desenho do símbolo; interruptor sai como tomada (mesma
+  camada E-Eletr); pranchas de elétrica que não encaixam na arquitetura ficam em "outras pranchas".
+
+## Encaixe das disciplinas (registro.py)
+
+- A prancha de instalação traz a arquitetura inteira de fundo (206: 17 mil traços com móveis e hachura) e a
+  referência do pavimento só as paredes (700). Medir "quanto de B cai em A" dava 5% e a prancha virava solta.
+  Agora, quando B é bem mais rico, mede "quanto das paredes de A o B cobre" (`cobertura`): 87-89% no térreo
+  certo, 5% no errado. 206: as 4 pranchas de elétrica entraram no térreo e a da cobertura na cobertura.
+- Planta desenhada (251): as instalações do DWG do mesmo pavimento entram nela por `cobertura` com 15 cm de
+  tolerância (parede desenhada tem as duas faces na grade de 5 cm): 44%, visualmente certo.
+- Sem arquitetura do pavimento não há o que encaixar (275 só tem elétrica; 238 só fundação e cobertura de
+  arquitetura): essas pranchas seguem em "outras pranchas".
+- Na planta, botões por disciplina (Arquitetura, Estrutura, Hidráulica, Elétrica) ligam e desligam todos os
+  sistemas daquela disciplina, inclusive as peças.
