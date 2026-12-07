@@ -17,6 +17,14 @@ Regras de manutenção:
 quando alguém aceita a atualização. Contexto: pergunta da VRZ sobre etapas diferentes entre projetos. Próximas
 entregas: etapa editável no projeto com aviso de mudança, depois previsto x real. Ver SPEC 175.
 
+## 2026-12-07 · Leitor de projetos roda em Cloud Run Jobs
+
+**Decisão:** os DWG e IFC enviados na obra são lidos por um job no Cloud Run, que liga só para ler.
+
+Contexto: a fase 1 da SPEC 174 recebe os arquivos, mas nada os lê. Medido em seis obras: um núcleo, até 1,4 GB,
+de 10 s a 50 min. Detalhe e custo no [ADR 0067](../architecture/adr/0067-leitor-de-projetos-roda-em-cloud-run-jobs.md).
+Supera o ponto em aberto de hospedagem da SPEC 174.
+
 ## 2026-12-05 · Acompanhamento de obra sobre o projeto: DWG por ambiente, IFC por elemento
 
 **Decisão:** o acompanhamento de obra (e o RDO) se apoia no projeto lido. Com DWG o controle é por ambiente

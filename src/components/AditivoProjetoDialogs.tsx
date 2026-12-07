@@ -227,6 +227,11 @@ export function AprovarAditivoProjeto({
           />
           Distribuir nas próximas parcelas
         </label>
+        <p className="text-muted-foreground">
+          {modo === "grupo"
+            ? "O valor será distribuído nas parcelas em aberto do grupo selecionado, com vencimento a partir de hoje."
+            : "Serão criadas parcelas para este aditivo. As parcelas existentes ficam como estão."}
+        </p>
         {base.data && !grupos.length && (
           <p className="text-muted-foreground">Nenhum grupo de parcelas futuras elegível.</p>
         )}
@@ -290,15 +295,18 @@ export function AprovarAditivoProjeto({
                 {i + 1}. {formatDate(linha.vencimento)}
               </span>
               <span>
-                {linha.id && <>{formatCurrency(linha.anterior)} → </>}
-                {formatCurrency(linha.novo)}
+                {linha.id && <>De {formatCurrency(linha.anterior)} para </>}
+                <strong>{formatCurrency(linha.novo)}</strong>
               </span>
             </li>
           ))}
         </ul>
       )}
       <div className="space-y-1">
-        <Label htmlFor="aditivo-aceite">Aceite do cliente (opcional)</Label>
+        <Label htmlFor="aditivo-aceite">Registro do aceite do cliente (opcional)</Label>
+        <p className="text-sm text-muted-foreground">
+          Registre um aceite já recebido. Esta aprovação atualiza a cobrança do projeto.
+        </p>
         <Textarea
           id="aditivo-aceite"
           value={aceite}
