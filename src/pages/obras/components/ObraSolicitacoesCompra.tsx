@@ -41,11 +41,17 @@ interface Solicitacao {
   motivo: string | null;
   termos_compra?: TermosCompra | null;
   gasto_autorizado_em?: string | null;
+  confirmacao_fornecedor?: {
+    responsavel_nome: string;
+    previsao_entrega: string;
+    referencia: string | null;
+  } | null;
 }
 
 interface Consulta {
   pode_decidir: boolean;
   pode_autorizar?: boolean;
+  responsaveis?: { id: string; nome: string }[];
   pedidos: Solicitacao[];
 }
 
@@ -85,6 +91,12 @@ export function ObraSolicitacoesCompra({
   const [devolucao, setDevolucao] = useState<{ id: string; motivo: string } | null>(null);
   const [vinculo, setVinculo] = useState<{ id: string; cotacaoId: string } | null>(null);
   const [autorizacao, setAutorizacao] = useState<{ id: string; termos: TermosCompra } | null>(null);
+  const [confirmacao, setConfirmacao] = useState<{
+    id: string;
+    responsavel_id: string;
+    previsao_entrega: string;
+    referencia: string;
+  } | null>(null);
   const opcoesCotacao = cotacoes.filter(
     (cotacao) =>
       cotacao.tipo === "item" &&
@@ -105,6 +117,7 @@ export function ObraSolicitacoesCompra({
       setDevolucao(null);
       setVinculo(null);
       setAutorizacao(null);
+      setConfirmacao(null);
       void qc.invalidateQueries({ queryKey });
       toast.success("Solicitação atualizada");
     },
@@ -167,7 +180,14 @@ export function ObraSolicitacoesCompra({
                   </Link>
                   {" · "}
                   {pedido.termos_compra.fornecedor} · {formatCurrency(pedido.termos_compra.valor)}
-                  {pedido.gasto_autorizado_em && " · Gasto autorizado"}
+                  {pedido.confirmacao_fornecedor ? " · A receber" : pedido.gasto_autorizado_em && " · Gasto autorizado"}
+                </p>
+              )}
+              {pedido.confirmacao_fornecedor && (
+                <p className="text-muted-foreground">
+                  Recebimento: {pedido.confirmacao_fornecedor.responsavel_nome} ·{" "}
+                  {formatDate(pedido.confirmacao_fornecedor.previsao_entrega)}
+                  {pedido.confirmacao_fornecedor.referencia && ` · Ref. ${pedido.confirmacao_fornecedor.referencia}`}
                 </p>
               )}
               {pedido.motivo && <p className="text-muted-foreground">{pedido.motivo}</p>}
@@ -194,6 +214,18 @@ export function ObraSolicitacoesCompra({
                   </Button>
                 )}
               </div>
+            )}
+            {canEdit && pedido.gasto_autorizado_em && !pedido.confirmacao_fornecedor && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={mutacao.isPending}
+                onClick={() =>
+                  setConfirmacao({ id: pedido.id, responsavel_id: "", previsao_entrega: "", referencia: "" })
+                }
+              >
+                Registrar confirmação do fornecedor
+              </Button>
             )}
             {canEdit && pedido.status === "a_pedir" && (
               <Button
@@ -306,6 +338,47 @@ export function ObraSolicitacoesCompra({
             )}
             <p className="text-muted-foreground">A autorização ficará registrada nesta solicitação.</p>
           </div>
+        </FormDialog>
+      )}
+      {confirmacao && (
+        <FormDialog
+          open
+          title="Registrar confirmação do fornecedor"
+          description="Use após o fornecedor confirmar o pedido. A previsão e o responsável ficam registrados na obra."
+          onOpenChange={(open) => !open && setConfirmacao(null)}
+          onSubmit={() => mutacao.mutate({ acao: "confirmar_fornecedor", dados: confirmacao })}
+          isPending={mutacao.isPending}
+          submitDisabled={!confirmacao.responsavel_id || !confirmacao.previsao_entrega}
+          submitLabel="Registrar confirmação"
+        >
+          <Label htmlFor="compra-recebedor">Responsável pelo recebimento</Label>
+          <select
+            id="compra-recebedor"
+            className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+            value={confirmacao.responsavel_id}
+            onChange={(e) => setConfirmacao({ ...confirmacao, responsavel_id: e.target.value })}
+          >
+            <option value="">Selecione uma pessoa da equipe</option>
+            {consulta.data?.responsaveis?.map((pessoa) => (
+              <option key={pessoa.id} value={pessoa.id}>
+                {pessoa.nome}
+              </option>
+            ))}
+          </select>
+          <Label htmlFor="compra-previsao">Previsão de entrega</Label>
+          <Input
+            id="compra-previsao"
+            type="date"
+            value={confirmacao.previsao_entrega}
+            onChange={(e) => setConfirmacao({ ...confirmacao, previsao_entrega: e.target.value })}
+          />
+          <Label htmlFor="compra-referencia">Referência do fornecedor (opcional)</Label>
+          <Input
+            id="compra-referencia"
+            maxLength={120}
+            value={confirmacao.referencia}
+            onChange={(e) => setConfirmacao({ ...confirmacao, referencia: e.target.value })}
+          />
         </FormDialog>
       )}
       {form && (
