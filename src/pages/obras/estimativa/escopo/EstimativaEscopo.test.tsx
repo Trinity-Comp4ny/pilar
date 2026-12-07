@@ -6,7 +6,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import EstimativaEscopo from "./EstimativaEscopo";
 import { recotar } from "./hooks";
 
-const banco = vi.hoisted(() => ({ gravado: [] as Record<string, unknown>[], salva: null as unknown }));
+const banco = vi.hoisted(() => ({
+  gravado: [] as Record<string, unknown>[],
+  versoes: [] as Record<string, unknown>[],
+  salva: null as unknown,
+}));
 
 vi.mock("@/integrations/supabase/client", () => {
   const composicoes = [{ codigo: 10, mes_base: "2026-10-01", custos: { SP: 800 } }];
@@ -26,7 +30,12 @@ vi.mock("@/integrations/supabase/client", () => {
             maybeSingle: async () => ({ data: tabela === "estimativas_obra" ? banco.salva : null, error: null }),
           }),
         }),
+        update: () => ({ eq: () => ({ select: async () => ({ data: [{ id: "e1" }], error: null }) }) }),
         insert: (campos: Record<string, unknown>) => {
+          if (tabela === "estimativa_obra_versoes") {
+            banco.versoes.push(campos);
+            return Promise.resolve({ error: null });
+          }
           banco.gravado.push(campos);
           return { select: () => ({ single: async () => ({ data: { id: "nova" }, error: null }) }) };
         },
@@ -34,6 +43,7 @@ vi.mock("@/integrations/supabase/client", () => {
     },
   };
 });
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ profile: { empresas: { nome: "Escritório" } } }) }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: () => true }) }));
 vi.mock("@/components/PilarPage", () => ({
   PilarPage: ({ children, actions }: { children: React.ReactNode; actions?: React.ReactNode }) => (
@@ -64,6 +74,7 @@ const abrir = (rota: string) =>
 describe("EstimativaEscopo", () => {
   beforeEach(() => {
     banco.gravado = [];
+    banco.versoes = [];
     banco.salva = null;
   });
 
@@ -157,6 +168,46 @@ describe("EstimativaEscopo", () => {
 
     await usuario.click(screen.getByRole("button", { name: "Remover Limpeza" }));
     expect(screen.queryByText("Limpeza")).not.toBeInTheDocument();
+  });
+
+  it("segura o documento até confirmar a premissa e salva a versão ao baixar", async () => {
+    banco.salva = {
+      id: "e1",
+      nome: "Fundação",
+      cliente_nome: null,
+      ficha: {
+        modo: "escopo",
+        uf: "SP",
+        regime: "onerado",
+        descricao: "",
+        bdiPct: 20,
+        linhas: [
+          {
+            id: "l1",
+            etapa: "Fundação",
+            descricao: "Aço",
+            unidade: "kg",
+            quantidade: 100,
+            origem: "premissa",
+            base: "padrão",
+            precoSinapi: 10,
+          },
+        ],
+      },
+    };
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    const usuario = userEvent.setup();
+    abrir("/obras/estimativas/escopo/e1");
+    const botao = await screen.findByRole("button", { name: "Documento do cliente" });
+    expect(botao).toBeDisabled();
+    await usuario.click(screen.getByRole("button", { name: /Confirmar/ }));
+    await usuario.type(screen.getByLabelText("Não está incluído (um item por linha)"), "sondagem");
+    await usuario.click(botao);
+    expect(screen.getByRole("heading", { name: "Premissas consideradas" })).toBeInTheDocument();
+    await usuario.click(screen.getByRole("button", { name: "Baixar PDF" }));
+    await waitFor(() => expect(banco.versoes).toHaveLength(1));
+    expect(banco.versoes[0]).toMatchObject({ estimativa_id: "e1", ficha: { exclusoes: ["sondagem"] } });
   });
 
   it("estimativa inexistente avisa", async () => {

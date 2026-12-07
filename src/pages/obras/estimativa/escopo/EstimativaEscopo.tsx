@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Check, FileSpreadsheet, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { Check, FileSpreadsheet, FileText, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/EmptyState";
 import { PageLoader } from "@/components/motion/PageLoader";
@@ -21,7 +21,8 @@ import { formatCurrency } from "@/lib/format";
 import type { FichaEscopo, LinhaSalva } from "@/schemas/estimativaEscopo";
 import { UFS, type Regime, type Uf } from "@/schemas/estimativaObra";
 import { useLeadParaEstimar, usePropostaParaEstimar } from "../hooks";
-import { recotar, useEstimativaDeEscopo, useGravarEscopo, type GravacaoDeEscopo } from "./hooks";
+import { DocumentoDialog } from "./DocumentoDialog";
+import { recotar, salvarVersaoDeEscopo, useEstimativaDeEscopo, useGravarEscopo, type GravacaoDeEscopo } from "./hooks";
 import { ROTULO_DA_ORIGEM, ROTULO_DO_MOTIVO } from "./rotulos";
 import { ServicoDialog } from "./ServicoDialog";
 
@@ -32,6 +33,7 @@ const FICHA_NOVA: FichaEscopo = {
   uf: "SP",
   regime: "onerado",
   descricao: "",
+  exclusoes: [],
   bdiPct: null,
   linhas: [],
 };
@@ -132,6 +134,9 @@ function Editor({ inicial }: { inicial: Inicial }) {
   const [bdi, setBdi] = useState(inicial.ficha.bdiPct?.toLocaleString("pt-BR") ?? "");
   const [dialogo, setDialogo] = useState<{ linha: LinhaSalva | null } | null>(null);
   const [recotando, setRecotando] = useState(false);
+  const [exclusoes, setExclusoes] = useState(inicial.ficha.exclusoes.join("\n"));
+  const [documento, setDocumento] = useState(false);
+  const [idSalvo, setIdSalvo] = useState(inicial.id);
 
   const bdiPct = bdi.trim() === "" ? null : Number(bdi.replace(",", "."));
   const r = calcularEscopo(ficha.linhas, bdiPct);
@@ -152,27 +157,54 @@ function Editor({ inicial }: { inicial: Inicial }) {
     }
   };
 
+  const fichaAtual = (): FichaEscopo => ({
+    ...ficha,
+    bdiPct: r.bdiPct,
+    exclusoes: exclusoes
+      .split("\n")
+      .map((l) => l.trim().slice(0, 300))
+      .filter(Boolean)
+      .slice(0, 40),
+  });
+  const gravacao = (): GravacaoDeEscopo => ({
+    id: idSalvo,
+    nome: nome.trim(),
+    clienteNome: clienteNome.trim() || null,
+    ficha: fichaAtual(),
+    vinculo: inicial.vinculo,
+  });
+  const motivos = [
+    !nome.trim() && "dê um nome à estimativa",
+    r.bloqueios.includes("sem_linhas") && "adicione ao menos um serviço com quantidade e preço",
+    r.bloqueios.includes("premissa_pendente") && `confirme ${r.premissasPendentes.length} premissa(s)`,
+    r.bloqueios.includes("sem_bdi") && "informe o BDI",
+  ].filter(Boolean);
+
+  /** Grava a estimativa e a versão antes de baixar: o que o cliente recebe fica registrado. */
+  const registrar = async () => {
+    const id = await gravar.mutateAsync(gravacao());
+    setIdSalvo(id);
+    await salvarVersaoDeEscopo(id, fichaAtual());
+  };
+
+  const fecharDocumento = () => {
+    setDocumento(false);
+    if (!inicial.id && idSalvo) navigate(`/obras/estimativas/escopo/${idSalvo}`, { replace: true });
+  };
+
   const salvar = () => {
     if (!nome.trim()) {
       toast.error("Dê um nome à estimativa");
       return;
     }
-    gravar.mutate(
-      {
-        id: inicial.id,
-        nome: nome.trim(),
-        clienteNome: clienteNome.trim() || null,
-        ficha: { ...ficha, bdiPct: r.bdiPct },
-        vinculo: inicial.vinculo,
+    gravar.mutate(gravacao(), {
+      onSuccess: (id) => {
+        setIdSalvo(id);
+        toast.success("Estimativa salva");
+        if (!inicial.id) navigate(`/obras/estimativas/escopo/${id}`, { replace: true });
       },
-      {
-        onSuccess: (id) => {
-          toast.success("Estimativa salva");
-          if (!inicial.id) navigate(`/obras/estimativas/escopo/${id}`, { replace: true });
-        },
-        onError: (erro) => toast.error(errorMessage(erro, "Não foi possível salvar a estimativa")),
-      }
-    );
+      onError: (erro) => toast.error(errorMessage(erro, "Não foi possível salvar a estimativa")),
+    });
   };
 
   return (
@@ -307,7 +339,37 @@ function Editor({ inicial }: { inicial: Inicial }) {
             )}
           </>
         )}
+        <Card className="space-y-3 p-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="exclusoes-escopo">Não está incluído (um item por linha)</Label>
+            <Textarea
+              id="exclusoes-escopo"
+              value={exclusoes}
+              onChange={(e) => setExclusoes(e.target.value)}
+              placeholder={"Ex.: projeto estrutural e sondagem\nacabamento da face aparente\nlicenças e taxas"}
+              rows={3}
+            />
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-soft">
+              {motivos.length ? `Para gerar o documento: ${motivos.join(", ")}.` : "Pronto para enviar ao cliente."}
+            </p>
+            {podeEditar && (
+              <Button variant="brand" onClick={() => setDocumento(true)} disabled={motivos.length > 0 || recotando}>
+                <FileText className="mr-1.5 h-4 w-4" aria-hidden="true" /> Documento do cliente
+              </Button>
+            )}
+          </div>
+        </Card>
       </div>
+
+      {documento && (
+        <DocumentoDialog
+          dados={{ nome: nome.trim(), clienteNome: clienteNome.trim(), ficha: fichaAtual() }}
+          onRegistrar={registrar}
+          onFechar={fecharDocumento}
+        />
+      )}
 
       {dialogo && (
         <ServicoDialog

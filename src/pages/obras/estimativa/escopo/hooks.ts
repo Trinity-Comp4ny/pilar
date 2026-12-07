@@ -94,6 +94,23 @@ export interface GravacaoDeEscopo {
   vinculo?: { leadId: string | null; propostaId: string | null; clienteId: string | null };
 }
 
+/** Foto imutável do que foi para o cliente (SPEC 176, requisito 20). O número da versão quem dá é o banco. */
+export async function salvarVersaoDeEscopo(estimativaId: string, ficha: FichaEscopo): Promise<void> {
+  const { data: empresa } = await supabase.rpc("get_user_empresa_id");
+  if (!empresa) throw new Error("Usuário não vinculado a uma empresa");
+  const r = calcularEscopo(ficha.linhas, ficha.bdiPct);
+  const { error } = await supabase.from("estimativa_obra_versoes").insert({
+    empresa_id: empresa,
+    estimativa_id: estimativaId,
+    ficha: ficha as unknown as Json,
+    premissas: {},
+    resultado: { modo: "escopo", total: r.total, custoDireto: r.custoDireto } as Json,
+    // O estimador paramétrico não entra nesta conta.
+    parametros_validados: false,
+  });
+  if (error) throw error;
+}
+
 export function useGravarEscopo() {
   const qc = useQueryClient();
   return useMutation({

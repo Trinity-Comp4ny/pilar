@@ -200,6 +200,17 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     ["estimativa-escopo", "/obras/estimativas/escopo/00000000-0000-0000-0000-000000000e01"],
   ] as const;
 
+  test("estimativa-escopo-documento", async ({ page }) => {
+    await abrir(page, "/obras/estimativas/escopo/00000000-0000-0000-0000-000000000e01", { esperarAvisos: true });
+    // O seed pode trazer premissa pendente, que segura o documento.
+    const confirmar = page.getByRole("button", { name: "Confirmar" });
+    await expect(page.getByRole("button", { name: "Documento do cliente" })).toBeVisible();
+    while (await confirmar.count()) await confirmar.first().click();
+    await page.getByRole("button", { name: "Documento do cliente" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveScreenshot("estimativa-escopo-documento.png", opcoes(page));
+  });
+
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
       if (nome === "inicio") await fixarResumoSemanal(page);

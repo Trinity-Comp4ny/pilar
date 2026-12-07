@@ -54,7 +54,7 @@ export const composicoesSinapi = [
 ];
 
 const linha = (id, etapa, codigo, descricao, unidade, quantidade, origem, precoSinapi, extra = {}) =>
-  ({ id, etapa, codigo, descricao, unidade, quantidade, origem, precoSinapi, ...extra });
+  ({ id, etapa, codigo, descricao, unidade, quantidade, origem, precoSinapi, mesBase: codigo ? "2026-10-01" : undefined, ...extra });
 
 const estimativaDeEscopo = {
   id: "esc1", nome: "Muro de arrimo (exemplo)", cliente_nome: "Cliente Seed", status: "rascunho", versao_atual: 0,
