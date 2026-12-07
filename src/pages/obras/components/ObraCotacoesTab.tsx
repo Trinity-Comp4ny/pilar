@@ -46,7 +46,7 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
 
   return (
     <div className="space-y-4">
-      <ObraSolicitacoesCompra obraId={obraId} canEdit={canEdit} />
+      <ObraSolicitacoesCompra obraId={obraId} canEdit={canEdit} cotacoes={cotacoes} />
       {canEdit && cotacoes.length > 0 && (
         <div className="flex justify-end">
           <Button variant="brand" size="sm" onClick={() => setForm({})}>
