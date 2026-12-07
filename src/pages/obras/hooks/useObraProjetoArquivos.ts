@@ -23,6 +23,27 @@ export function recusaDoArquivo(arquivo: File): string | null {
   return null;
 }
 
+const ler = (parte: Blob) =>
+  new Promise<string>((ok, falha) => {
+    const leitor = new FileReader();
+    leitor.onload = () => ok(String(leitor.result));
+    leitor.onerror = () => falha(leitor.error);
+    leitor.readAsText(parte, "latin1");
+  });
+
+/**
+ * Pré-checagem do conteúdo, no aparelho: pega arquivo renomeado, vazio por dentro ou IFC cortado.
+ * Não garante que a leitura vai dar certo (isso é do servidor de leitura).
+ */
+export async function conteudoRecusado(arquivo: File): Promise<string | null> {
+  const inicio = await ler(arquivo.slice(0, 64));
+  if (formatoDoArquivo(arquivo.name) === "dwg")
+    return /^AC10\d\d/.test(inicio) ? null : "O conteúdo não é de um DWG. O arquivo pode estar corrompido.";
+  if (!inicio.includes("ISO-10303-21")) return "O conteúdo não é de um IFC. O arquivo pode estar corrompido.";
+  const fim = await ler(arquivo.slice(-256));
+  return fim.includes("END-ISO-10303-21") ? null : "O IFC está incompleto. Exporte ou baixe de novo.";
+}
+
 export function useObraProjetoArquivos(obraId: string) {
   return useQuery({
     queryKey: chave(obraId),

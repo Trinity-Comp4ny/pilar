@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { formatDateTime, formatDecimal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
+  conteudoRecusado,
   recusaDoArquivo,
   useEnviarArquivo,
   useObraProjetoArquivos,
@@ -32,12 +33,15 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
   // Um por vez: arquivo grande em paralelo derruba conexão de canteiro.
   const enviarTodos = async (lista: FileList | null) => {
     for (const arquivo of Array.from(lista ?? [])) {
-      const recusa = recusaDoArquivo(arquivo);
-      if (recusa) {
-        toast.error(arquivo.name, { description: recusa });
-        continue;
-      }
+      const repetido = arquivos.some((a) => a.nome === arquivo.name && a.tamanho_bytes === arquivo.size);
       try {
+        const recusa =
+          recusaDoArquivo(arquivo) ??
+          (repetido ? "Este arquivo já foi enviado nesta obra." : await conteudoRecusado(arquivo));
+        if (recusa) {
+          toast.error(arquivo.name, { description: recusa });
+          continue;
+        }
         await enviar.mutateAsync(arquivo);
         toast.success("Arquivo enviado", { description: arquivo.name });
       } catch {
