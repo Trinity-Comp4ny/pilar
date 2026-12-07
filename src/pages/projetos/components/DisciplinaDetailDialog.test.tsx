@@ -11,6 +11,7 @@ vi.mock("@/components/settings/Autodesk", () => ({ AutodeskDisciplina: () => nul
 vi.mock("@/hooks/useComentarioAutoria", () => ({
   useComentarioAutoria: () => ({ autorId: "u-eu", podeExcluir: () => false }),
 }));
+vi.mock("./DisciplinaEtapaCampo", () => ({ DisciplinaEtapaCampo: () => null }));
 vi.mock("sonner", () => ({ toast }));
 const pausas = vi.hoisted(() => ({
   data: [] as unknown[],

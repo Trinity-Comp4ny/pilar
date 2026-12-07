@@ -1,7 +1,7 @@
 # SPEC: Página de Fluxos e etapa editável no projeto
 
 **Data:** 2026-12-07
-**Status:** Fase 1 em implementação
+**Status:** Fase 1 entregue; fase 2 em implementação (campo Etapa primeiro, aviso no projeto depois)
 **Módulo:** projetos
 **Estende:** SPEC 101 e SPEC 162
 

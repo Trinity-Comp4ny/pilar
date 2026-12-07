@@ -11,6 +11,9 @@ export interface SincronizacaoDoProjeto {
   /** Disciplinas que já existem e mudariam de coluna porque o fluxo mudou. */
   mudamDeColuna: number;
   temAlgo: boolean;
+  /** Disciplinas que ficam onde estão: ajustadas à mão no projeto ou já concluídas. */
+  mantidas: number;
+  concluido: boolean;
 }
 
 /** Liga o projeto ao fluxo que ele segue (é o que permite achar os projetos quando o fluxo muda). */
@@ -35,34 +38,46 @@ export function useSincronizacoesDoFluxoProjetos(
     queryFn: async (): Promise<SincronizacaoDoProjeto[]> => {
       const { data: projetos, error } = await supabase
         .from("projetos")
-        .select("id, nome, data_inicio")
+        .select("id, nome, data_inicio, status")
         .eq("fluxo_id" as never, fluxoId!)
         .is("deleted_at", null)
         .order("nome");
       if (error) throw error;
 
       return Promise.all(
-        ((projetos ?? []) as unknown as { id: string; nome: string; data_inicio: string | null }[]).map(async (p) => {
-          const { data: discs, error: dErr } = await supabase
-            .from("projeto_disciplinas")
-            .select("id, nome, ordem_etapa")
-            .eq("projeto_id", p.id);
-          if (dErr) throw dErr;
-          const existentes = discs ?? [];
-          const plano = planejarAplicacaoFluxo(
-            disciplinasDoFluxo,
-            existentes,
-            dataInicioPadraoFluxo(p.data_inicio ?? undefined, formatDateLocal(new Date()))
-          );
-          const ordemAtual = new Map(existentes.map((d) => [d.id, d.ordem_etapa]));
-          const mudamDeColuna = plano.encaixadas.filter((e) => ordemAtual.get(e.id) !== e.ordem_etapa).length;
-          return {
-            projeto: { id: p.id, nome: p.nome },
-            plano: { ...plano, encaixadas: plano.encaixadas.filter((e) => ordemAtual.get(e.id) !== e.ordem_etapa) },
-            mudamDeColuna,
-            temAlgo: plano.novas.length > 0 || mudamDeColuna > 0,
-          };
-        })
+        ((projetos ?? []) as unknown as { id: string; nome: string; data_inicio: string | null; status: string }[]).map(
+          async (p) => {
+            const { data: discs, error: dErr } = await supabase
+              .from("projeto_disciplinas")
+              .select("id, nome, ordem_etapa, status, etapa_manual")
+              .eq("projeto_id", p.id);
+            if (dErr) throw dErr;
+            const existentes = discs ?? [];
+            const plano = planejarAplicacaoFluxo(
+              disciplinasDoFluxo,
+              existentes,
+              dataInicioPadraoFluxo(p.data_inicio ?? undefined, formatDateLocal(new Date()))
+            );
+            const porId = new Map(existentes.map((d) => [d.id, d]));
+            const mudariam = plano.encaixadas.filter((e) => porId.get(e.id)?.ordem_etapa !== e.ordem_etapa);
+            const movidas = mudariam.filter((e) => {
+              const d = porId.get(e.id);
+              return !d?.etapa_manual && d?.status !== "Concluído";
+            });
+            // Projeto concluído não é alterado.
+            const concluido = p.status === "Concluído";
+            const novas = concluido ? [] : plano.novas;
+            const encaixadas = concluido ? [] : movidas;
+            return {
+              projeto: { id: p.id, nome: p.nome },
+              plano: { novas, encaixadas },
+              mudamDeColuna: encaixadas.length,
+              mantidas: concluido ? 0 : mudariam.length - movidas.length,
+              concluido,
+              temAlgo: novas.length > 0 || encaixadas.length > 0,
+            };
+          }
+        )
       );
     },
   });

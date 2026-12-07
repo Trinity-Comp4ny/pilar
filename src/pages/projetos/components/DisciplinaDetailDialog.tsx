@@ -2,6 +2,7 @@ import { earlierOf, isoSlice, laterOf } from "../lib/limitesDeData";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { AutodeskDisciplina } from "@/components/settings/Autodesk";
 import { Prop } from "./DisciplinaProp";
+import { DisciplinaEtapaCampo } from "./DisciplinaEtapaCampo";
 import { DisciplinaResponsaveis } from "./DisciplinaResponsaveis";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -398,6 +399,8 @@ function DisciplinaDetailBody({
                   </SelectContent>
                 </Select>
               </Prop>
+
+              {disciplina.id && <DisciplinaEtapaCampo disciplinaId={disciplina.id} />}
 
               {(onUpdateHorasEstimadas || onUpdateHorasRealizadas) && (
                 <Prop icon={Clock} label="Horas" className="md:col-span-2">
