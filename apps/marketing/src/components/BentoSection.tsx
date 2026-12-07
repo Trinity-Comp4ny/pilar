@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { m, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, WifiOff } from "lucide-react";
@@ -5,14 +6,8 @@ import { Reveal } from "./Reveal";
 import { EASE } from "../lib/motion";
 
 /**
- * Bento dos módulos, no formato da referência: cada cartão tem uma composição
- * própria (celular, gantt, colunas, canteiro escuro, link do portal), não uma
- * anatomia repetida com o gráfico trocado. A variedade de forma é o que faz o
- * conjunto parecer produto, não template.
- *
- * A navegação de cada cartão é a seta redonda na linha do título, não um link
- * no rodapé: o rodapé custava uma fileira inteira só pro botão, e a meta da
- * seção é caber numa tela.
+ * Funcionalidades: cada cartão desenha o que o recurso faz. Só entra o que está
+ * no ar; o que ainda não está leva o selo "Em breve".
  */
 
 const VISTA = { once: true, amount: 0.35 } as const;
@@ -68,112 +63,122 @@ function CabecalhoCartao({
   );
 }
 
-/**
- * Cartão 1: Gestão, o herói do bento, no verde cheio.
- *
- * O celular é desenhado à mão em CSS (sem lib de mockup) e sangra a borda de
- * baixo do cartão, no truque da referência: o aparelho tem 600px de altura mas
- * o cartão corta ele onde acabar, então ele parece grande sem esticar a seção.
- * A tela conta a história do módulo de cima pra baixo: leads, o ganho, e o
- * financeiro que recebe o dinheiro, com o cartão "Fechado" flutuando por cima.
- */
-function CartaoGestao() {
+/** Moldura comum dos cartões claros: cabeçalho em cima, desenho embaixo. */
+function Cartao({
+  children,
+  atraso = 0,
+  className = "bg-frame border border-paper-border/80",
+}: {
+  children: ReactNode;
+  atraso?: number;
+  className?: string;
+}) {
+  return (
+    <Reveal variant="scale" delay={atraso} className="h-full">
+      <div className={`flex h-full flex-col rounded-[26px] p-7 ${className}`}>{children}</div>
+    </Reveal>
+  );
+}
+
+function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <span className="flex items-center justify-between gap-4 text-[11.5px]">
+      <span className="text-ink-soft">{rotulo}</span>
+      <span className="font-semibold tabular-nums text-ink">{valor}</span>
+    </span>
+  );
+}
+
+/** Obra por cômodo: ainda não está no ar, por isso o selo "Em breve". */
+function CartaoComodos() {
   const reducedMotion = useReducedMotion();
-  const leads = [
-    { nome: "Retrofit elétrico", valor: "84.000", etapa: "Em contato", dot: "bg-pipeline-contato" },
-    { nome: "Centro cirúrgico", valor: "128.400", etapa: "Ganho", dot: "bg-status-done", ganho: true },
-    { nome: "Fotovoltaico", valor: "71.200", etapa: "Negociação", dot: "bg-brand" },
-  ];
-  const financeiro = [
-    { label: "Receitas", valor: "R$ 96.400", pct: 0.9, tom: "bg-chart-success" },
-    { label: "Despesas", valor: "R$ 61.200", pct: 0.57, tom: "bg-chart-danger" },
-  ];
+  const comodos = [
+    ["Sala de TV", 70],
+    ["Cozinha", 55],
+    ["Serviço", 20],
+    ["Banho social", 70],
+    ["Circulação", 80],
+    ["Quarto 1", 95],
+    ["Suíte", 60],
+    ["Varanda", 100],
+  ] as const;
 
   return (
-    <Reveal variant="scale" className="h-full">
-      <div className="relative flex h-full min-h-[560px] flex-col overflow-hidden rounded-[26px] bg-card-brand p-7">
-        <CabecalhoCartao
-          rotulo="Gestão"
-          titulo="Do lead ao dinheiro na conta"
-          legenda="Funil, proposta, contrato e financeiro no mesmo fluxo."
-          href="/gestao"
-        />
+    <Cartao className="bg-card-brand">
+      <span className="mb-3 self-start rounded-full bg-ink px-3 py-1 text-[11px] font-semibold text-white">
+        Em breve
+      </span>
+      <CabecalhoCartao
+        rotulo="Obra por cômodo"
+        titulo="A planta mostra o que avançou"
+        legenda="Avanço de cada cômodo direto na planta da obra."
+        href="/obra"
+      />
+      <div className="mt-6 grid flex-1 grid-cols-2 gap-1.5 rounded-2xl bg-frame p-3 sm:grid-cols-4">
+        {comodos.map(([nome, pct], i) => (
+          <m.div
+            key={nome}
+            className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-lg border border-ink/10 p-2.5"
+            initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={VISTA}
+            transition={{ duration: 0.4, delay: 0.15 + i * 0.07, ease: EASE.out }}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 bg-brand/45"
+              style={{ height: `${pct}%` }}
+            />
+            <span className="relative text-[11px] font-medium text-ink">{nome}</span>
+            <span className="relative text-[13px] font-semibold tabular-nums text-ink">{pct}%</span>
+          </m.div>
+        ))}
+      </div>
+    </Cartao>
+  );
+}
 
-        <div className="relative mt-7 flex-1">
-          <div className="absolute left-1/2 top-0 w-[290px] -translate-x-1/2">
-            <div className="rounded-[36px] border-[3px] border-ink bg-ink shadow-[0_24px_48px_-18px_rgba(0,0,0,0.4)]">
-              <div className="relative h-[600px] overflow-hidden rounded-[32px] bg-frame">
-                <span className="absolute left-1/2 top-3.5 h-6 w-20 -translate-x-1/2 rounded-full bg-ink" />
-
-                <div className="px-4 pt-12">
-                  <div className="flex items-center justify-between pb-3">
-                    <span className="text-[13px] font-semibold tracking-tight text-ink">Leads</span>
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] font-semibold leading-none text-ink">
-                      +
-                    </span>
-                  </div>
-
-                  {leads.map((c, i) => (
-                    <m.div
-                      key={c.nome}
-                      className={`relative mb-2.5 overflow-hidden rounded-lg px-3 py-3 ${
-                        c.ganho ? "bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)]" : "bg-paper-alt"
-                      }`}
-                      initial={{ opacity: 0, x: -14 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={VISTA}
-                      transition={{ duration: 0.5, delay: 0.25 + i * 0.14, ease: EASE.out }}
-                    >
-                      <span className={`absolute inset-y-0 left-0 w-[3px] ${c.dot}`} />
-                      <p className="mb-2 pl-1.5 text-[12px] font-medium leading-tight text-ink">{c.nome}</p>
-                      <div className="flex items-center justify-between pl-1.5">
-                        <span className="text-[7.5px] uppercase tracking-wider text-ink-muted">{c.etapa}</span>
-                        <span className="text-[10.5px] font-semibold tabular-nums text-ink">R$ {c.valor}</span>
-                      </div>
-                    </m.div>
-                  ))}
-
-                  <div className="mt-4 border-t border-paper-border/70 pt-3">
-                    <p className="mb-2.5 text-[9px] uppercase tracking-wider text-ink-muted">Financeiro · Setembro</p>
-                    {financeiro.map((f, i) => (
-                      <div key={f.label} className="mb-2.5 last:mb-0">
-                        <div className="mb-1 flex items-center justify-between text-[10px]">
-                          <span className="text-ink-soft">{f.label}</span>
-                          <span className="font-semibold tabular-nums text-ink">{f.valor}</span>
-                        </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-paper-alt">
-                          <m.span
-                            className={`block h-full origin-left rounded-full ${f.tom}`}
-                            style={{ width: `${f.pct * 100}%` }}
-                            initial={reducedMotion ? false : { scaleX: 0 }}
-                            whileInView={{ scaleX: 1 }}
-                            viewport={VISTA}
-                            transition={{ duration: 0.7, delay: 0.7 + i * 0.15, ease: EASE.out }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* O chip pousa sobre o lead "Ganho" de propósito: repete o valor
-                dele, então a leitura é "o ganho virou dinheiro fechado". */}
-            <m.div
-              className="absolute -right-5 top-[148px] rounded-xl bg-ink px-4 py-3 shadow-[0_16px_32px_-10px_rgba(0,0,0,0.5)]"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={VISTA}
-              transition={{ duration: 0.5, delay: 0.55, ease: EASE.out }}
-            >
-              <p className="text-[8.5px] uppercase tracking-wider text-white/70">Fechado</p>
-              <p className="text-[15px] font-semibold tabular-nums text-brand">R$ 128.400</p>
-            </m.div>
-          </div>
+function CartaoComercial() {
+  return (
+    <Cartao atraso={0.08}>
+      <CabecalhoCartao
+        rotulo="Comercial"
+        titulo="Da proposta aceita ao projeto"
+        legenda="Leads, propostas e acompanhamento. O aceite abre o projeto com as parcelas."
+        href="/gestao"
+      />
+      <div className="mt-auto flex flex-col gap-2 pt-6">
+        <div className="rounded-2xl border border-paper-border/70 p-4">
+          <Linha rotulo="Proposta · Centro cirúrgico" valor="Aceita" />
+          <p className="mt-2 text-[20px] font-semibold tabular-nums text-ink">R$ 128.400</p>
+        </div>
+        <div className="rounded-2xl bg-card-brand-soft p-4">
+          <Linha rotulo="Projeto criado" valor="4 disciplinas · 3 parcelas" />
         </div>
       </div>
-    </Reveal>
+    </Cartao>
+  );
+}
+
+function CartaoFinanceiro() {
+  return (
+    <Cartao atraso={0.16}>
+      <CabecalhoCartao
+        rotulo="Financeiro"
+        titulo="O caixa de cada contrato"
+        legenda="Parcelas, contas e compras ligadas ao projeto."
+        href="/gestao"
+      />
+      <div className="mt-auto flex flex-col gap-2 pt-6">
+        <Linha rotulo="Recebido" valor="R$ 85.600" />
+        <Linha rotulo="A receber" valor="R$ 42.800" />
+        <Linha rotulo="Despesas do projeto" valor="R$ 51.200" />
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper-alt">
+          <span className="block h-full w-2/3 rounded-full bg-brand" />
+        </div>
+        <span className="text-[10.5px] text-ink-muted">2 de 3 parcelas recebidas</span>
+      </div>
+    </Cartao>
   );
 }
 
@@ -192,7 +197,7 @@ function CartaoProjetos() {
         <CabecalhoCartao
           rotulo="Projetos"
           titulo="Disciplina, prazo e responsável"
-          legenda="Concluiu uma disciplina, o próximo já sabe."
+          legenda="Mudou o escopo contratado, vira aditivo."
           href="/projetos"
         />
 
@@ -245,76 +250,6 @@ function CartaoProjetos() {
           >
             Concluiu, <span className="font-medium text-ink">próximo avisado na hora</span>
           </m.p>
-        </div>
-      </div>
-    </Reveal>
-  );
-}
-
-/**
- * Cartão 3: Obras, em branco de papel, sem caixa interna: o cartão é a folha.
- *
- * O corpo junta as duas metades do módulo numa composição só: as colunas de
- * execução por frente à esquerda, e a conta da obra (o dinheiro que presta
- * contas) à direita. Colunas verticais de propósito: ao lado do gantt
- * horizontal de Projetos, o par não pode repetir a mesma forma.
- */
-function CartaoObras() {
-  const reducedMotion = useReducedMotion();
-  const frentes = [
-    { nome: "Fundação", pct: 100 },
-    { nome: "Estrutura", pct: 62 },
-    { nome: "Acabamento", pct: 8 },
-  ];
-
-  return (
-    <Reveal variant="scale" delay={0.16} className="h-full">
-      <div className="flex h-full flex-col rounded-[26px] border border-paper-border/80 bg-frame p-7">
-        <CabecalhoCartao
-          rotulo="Obras"
-          titulo="A execução e a conta da obra"
-          legenda="Cada frente com seu avanço, cada real prestando contas."
-          href="/obra"
-        />
-
-        <div className="mt-6 flex flex-1 items-end justify-between gap-6">
-          <div className="flex items-end gap-5 sm:gap-7">
-            {frentes.map((f, i) => (
-              <div key={f.nome} className="flex flex-col items-center gap-1.5">
-                <span className="text-[10px] font-semibold tabular-nums text-ink">{f.pct}%</span>
-                <div className="relative h-[88px] w-11 overflow-hidden rounded-md bg-app-muted">
-                  <m.span
-                    className={`absolute inset-x-0 bottom-0 origin-bottom rounded-md ${
-                      f.pct === 100 ? "bg-status-done" : "bg-brand"
-                    }`}
-                    style={{ height: `${f.pct}%` }}
-                    initial={reducedMotion ? false : { scaleY: 0 }}
-                    whileInView={{ scaleY: 1 }}
-                    viewport={VISTA}
-                    transition={{ duration: 0.7, delay: 0.2 + i * 0.15, ease: EASE.out }}
-                  />
-                </div>
-                <span className="text-[8.5px] text-ink-muted">{f.nome}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="min-w-0 pb-1">
-            <p className="mb-1 text-[9px] uppercase tracking-wider text-ink-muted">Conta da obra</p>
-            <p className="mb-2.5 text-[21px] font-semibold tabular-nums leading-none text-ink">
-              R$ 45.700 <span className="text-[10px] font-normal text-ink-muted">em caixa</span>
-            </p>
-            <div className="flex flex-col gap-1 text-[10.5px]">
-              <span className="flex items-center justify-between gap-4">
-                <span className="text-ink-muted">Aportes</span>
-                <span className="tabular-nums text-ink">R$ 120.000</span>
-              </span>
-              <span className="flex items-center justify-between gap-4">
-                <span className="text-ink-muted">Gasto</span>
-                <span className="tabular-nums text-ink">R$ 74.300</span>
-              </span>
-            </div>
-          </div>
         </div>
       </div>
     </Reveal>
@@ -393,7 +328,7 @@ function CartaoPortal() {
       <div className="flex h-full flex-col rounded-[26px] bg-card-brand-soft p-7">
         <CabecalhoCartao
           rotulo="Portal do cliente"
-          titulo="Seu cliente acompanha por um link"
+          titulo="Seu cliente acompanha por uma plataforma"
           legenda="Andamento, entregas e parcelas pelo navegador."
           href="/portal"
         />
@@ -448,7 +383,7 @@ function CartaoPortal() {
 
 export function BentoSection() {
   return (
-    <section id="produto" className="w-full bg-paper px-5 md:px-10 pb-16 md:pb-32 scroll-mt-28">
+    <section id="produto" className="w-full bg-paper px-5 md:px-10 pb-16 md:pb-28 scroll-mt-28">
       <div className="max-w-6xl mx-auto">
         <Reveal variant="up" className="max-w-2xl mb-8">
           <h2 className="text-[52px] max-[1100px]:text-[42px] max-[850px]:text-[29px] max-[420px]:text-[25px] font-medium tracking-[-0.035em] leading-[1.08] text-ink">
@@ -456,18 +391,16 @@ export function BentoSection() {
           </h2>
         </Reveal>
 
-        {/* Bloco principal: Gestão alto à esquerda (o celular sangra a borda),
-            Projetos e Obras empilhados à direita com o mesmo peso. Campo e
-            Portal, módulos de apoio, fecham numa fileira baixa. */}
-        <div className="grid gap-4 lg:grid-cols-[5fr_7fr]">
-          <CartaoGestao />
-          <div className="grid gap-4">
-            <CartaoProjetos />
-            <CartaoObras />
-          </div>
-        </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <CartaoComodos />
           <CartaoCampo />
+        </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <CartaoProjetos />
+          <CartaoComercial />
+          <CartaoFinanceiro />
+        </div>
+        <div className="mt-4">
           <CartaoPortal />
         </div>
       </div>
