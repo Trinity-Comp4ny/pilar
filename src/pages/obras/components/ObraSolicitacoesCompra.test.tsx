@@ -36,6 +36,7 @@ function montar({
   comCotacao = false,
   podeAutorizar = false,
   autorizado = false,
+  confirmado = false,
 }: {
   status?: string;
   canEdit?: boolean;
@@ -44,11 +45,13 @@ function montar({
   comCotacao?: boolean;
   podeAutorizar?: boolean;
   autorizado?: boolean;
+  confirmado?: boolean;
 } = {}) {
   rpc.mockResolvedValue({
     data: {
       pode_decidir: podeDecidir,
       pode_autorizar: podeAutorizar,
+      responsaveis: [{ id: "pessoa-1", nome: "Ana" }],
       pedidos: [
         {
           ...base,
@@ -56,6 +59,9 @@ function montar({
           motivo,
           termos_compra: comCotacao ? termos : null,
           gasto_autorizado_em: autorizado ? "2026-12-07T15:00:00Z" : null,
+          confirmacao_fornecedor: confirmado
+            ? { responsavel_nome: "Ana", previsao_entrega: "2027-01-18", referencia: "PED-32" }
+            : null,
         },
       ],
     },
@@ -203,5 +209,29 @@ describe("ObraSolicitacoesCompra", () => {
     );
     expect(screen.queryByRole("button", { name: "Autorizar gasto" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Atualizar vínculo" })).not.toBeInTheDocument();
+  });
+
+  it("registra a confirmação com responsável, previsão e referência", async () => {
+    montar({ status: "aprovado", comCotacao: true, autorizado: true });
+    await screen.findByRole("button", { name: "Registrar confirmação do fornecedor" });
+    clicar("Registrar confirmação do fornecedor");
+    expect(screen.getByRole("button", { name: "Registrar confirmação", exact: true })).toBeDisabled();
+    preencher("Responsável pelo recebimento", "pessoa-1");
+    preencher("Previsão de entrega", "2027-01-18");
+    preencher("Referência do fornecedor (opcional)", "PED-32");
+    clicar("Registrar confirmação");
+    await conferirAcao("confirmar_fornecedor", {
+      id: "pedido-1",
+      responsavel_id: "pessoa-1",
+      previsao_entrega: "2027-01-18",
+      referencia: "PED-32",
+    });
+  });
+
+  it("mostra A receber e o responsável após a confirmação", async () => {
+    montar({ status: "aprovado", comCotacao: true, autorizado: true, confirmado: true });
+    expect(await screen.findByText(/A receber/)).toBeInTheDocument();
+    expect(screen.getByText(/Recebimento: Ana.*PED-32/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Registrar confirmação do fornecedor" })).not.toBeInTheDocument();
   });
 });
