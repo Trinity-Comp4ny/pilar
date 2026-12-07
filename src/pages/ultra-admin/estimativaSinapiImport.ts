@@ -298,6 +298,95 @@ export function celulasDeComposicao(
   });
 }
 
+function cabecalhoDeComposicao(
+  aba: AbaSinapi
+): { erroGeral: string } | { regime: Regime; mesBase: string; cab: number; colunasUf: { indice: number; uf: Uf }[] } {
+  const regime = ABAS_DE_COMPOSICAO[aba.nome];
+  const titulo = normalizar(aba.celulas[1]?.[0]);
+  if (!titulo.includes("RELATORIO DE CUSTOS DE COMPOSICOES") || !titulo.includes(TEXTO_DO_REGIME[regime])) {
+    const desoneracao = regime === "onerado" ? "sem" : "com";
+    return { erroGeral: `A aba ${aba.nome} não é o relatório de custos de composições ${desoneracao} desoneração.` };
+  }
+  const mesBase = lerMes(aba.celulas);
+  if (!mesBase) return { erroGeral: `Não achei o mês de referência (MM/AAAA) na aba ${aba.nome}.` };
+  let cab = -1;
+  for (let i = 0; i < Math.min(aba.celulas.length, LINHAS_PARA_ACHAR_CABECALHO); i++) {
+    if (normalizar(aba.celulas[i][0]) === "GRUPO" && normalizar(aba.celulas[i][1]) === "CODIGO DA COMPOSICAO") cab = i;
+  }
+  if (cab < 0) return { erroGeral: `Não achei o cabeçalho "Código da Composição" na aba ${aba.nome}.` };
+  const colunasUf: { indice: number; uf: Uf }[] = [];
+  const siglas = aba.celulas[3] ?? [];
+  for (let i = PRIMEIRA_COLUNA_DE_COMPOSICAO; i < siglas.length; i++) {
+    const sigla = normalizar(siglas[i]);
+    if (!sigla) continue;
+    if (!(UFS as readonly string[]).includes(sigla)) {
+      return { erroGeral: `A coluna ${i + 1} da aba ${aba.nome} (${String(siglas[i])}) não é uma UF válida.` };
+    }
+    colunasUf.push({ indice: i, uf: sigla as Uf });
+  }
+  if (colunasUf.length === 0) return { erroGeral: `A aba ${aba.nome} não tem colunas de UF.` };
+  return { regime, mesBase, cab, colunasUf };
+}
+
+export interface ComposicaoDaBase {
+  codigo: number;
+  regime: Regime;
+  mes_base: string;
+  grupo: string;
+  descricao: string;
+  unidade: string;
+  /** Custo por UF; UF sem custo no mês não aparece. */
+  custos: Partial<Record<Uf, number>>;
+}
+
+/**
+ * Todas as composições das abas CSD e CCD, para a busca da estimativa por escopo (SPEC 176). Linha sem
+ * descrição, unidade ou código repetido é descartada em silêncio, para não travar o mês por um serviço que
+ * ninguém usa; o que o motor do catálogo usa segue validado com rigor em `interpretarComposicoes`.
+ */
+export function interpretarBaseDeComposicoes(abas: AbaSinapi[]): {
+  composicoes: ComposicaoDaBase[];
+  erroGeral: string | null;
+} {
+  const composicoes: ComposicaoDaBase[] = [];
+  const meses = new Set<string>();
+  for (const aba of abas.filter((a) => a.nome in ABAS_DE_COMPOSICAO)) {
+    const lido = cabecalhoDeComposicao(aba);
+    if ("erroGeral" in lido) return { composicoes: [], erroGeral: lido.erroGeral };
+    const { regime, mesBase, cab, colunasUf } = lido;
+    meses.add(mesBase);
+    const jaLidos = new Set<number>();
+    for (const celulas of aba.celulas.slice(cab + 1)) {
+      const codigo = Number(celulas[1]);
+      const descricao = String(celulas[2] ?? "").trim();
+      const unidade = String(celulas[3] ?? "").trim();
+      if (!Number.isInteger(codigo) || codigo <= 0 || jaLidos.has(codigo) || !descricao || !unidade) continue;
+      jaLidos.add(codigo);
+      const custos: Partial<Record<Uf, number>> = {};
+      for (const { indice, uf } of colunasUf) {
+        const bruto = celulas[indice];
+        if (typeof bruto !== "number" || !Number.isFinite(bruto) || bruto <= 0 || bruto >= PRECO_MAXIMO) continue;
+        custos[uf] = Math.round(bruto * 100) / 100;
+      }
+      composicoes.push({
+        codigo,
+        regime,
+        mes_base: mesBase,
+        grupo: String(celulas[0] ?? "")
+          .trim()
+          .slice(0, 200),
+        descricao: descricao.slice(0, 600),
+        unidade: unidade.slice(0, 20),
+        custos,
+      });
+    }
+  }
+  if (meses.size > 1) {
+    return { composicoes: [], erroGeral: "As abas CSD e CCD são de meses diferentes. Envie o arquivo de um mês só." };
+  }
+  return { composicoes, erroGeral: null };
+}
+
 /**
  * Preços das composições do catálogo. Só entram os códigos que o catálogo cita (composição é serviço, não há
  * por que guardar as 10 mil). Custo em branco ou zerado quer dizer que algum insumo da composição não teve
@@ -314,32 +403,10 @@ export function interpretarComposicoes(
   const erros: ErroSinapi[] = [];
   const meses = new Set<string>();
   for (const aba of lidas) {
-    const regime = ABAS_DE_COMPOSICAO[aba.nome];
-    const titulo = normalizar(aba.celulas[1]?.[0]);
-    if (!titulo.includes("RELATORIO DE CUSTOS DE COMPOSICOES") || !titulo.includes(TEXTO_DO_REGIME[regime])) {
-      return falha(
-        `A aba ${aba.nome} não é o relatório de custos de composições ${regime === "onerado" ? "sem" : "com"} desoneração.`
-      );
-    }
-    const mesBase = lerMes(aba.celulas);
-    if (!mesBase) return falha(`Não achei o mês de referência (MM/AAAA) na aba ${aba.nome}.`);
+    const lido = cabecalhoDeComposicao(aba);
+    if ("erroGeral" in lido) return falha(lido.erroGeral);
+    const { regime, mesBase, cab, colunasUf } = lido;
     meses.add(mesBase);
-    let cab = -1;
-    for (let i = 0; i < Math.min(aba.celulas.length, LINHAS_PARA_ACHAR_CABECALHO); i++) {
-      if (normalizar(aba.celulas[i][0]) === "GRUPO" && normalizar(aba.celulas[i][1]) === "CODIGO DA COMPOSICAO")
-        cab = i;
-    }
-    if (cab < 0) return falha(`Não achei o cabeçalho "Código da Composição" na aba ${aba.nome}.`);
-    const colunasUf: { indice: number; uf: Uf }[] = [];
-    const siglas = aba.celulas[3] ?? [];
-    for (let i = PRIMEIRA_COLUNA_DE_COMPOSICAO; i < siglas.length; i++) {
-      const sigla = normalizar(siglas[i]);
-      if (!sigla) continue;
-      if (!(UFS as readonly string[]).includes(sigla))
-        return falha(`A coluna ${i + 1} da aba ${aba.nome} (${String(siglas[i])}) não é uma UF válida.`);
-      colunasUf.push({ indice: i, uf: sigla as Uf });
-    }
-    if (colunasUf.length === 0) return falha(`A aba ${aba.nome} não tem colunas de UF.`);
     const jaLidos = new Set<number>();
     for (let i = cab + 1; i < aba.celulas.length; i++) {
       const celulas = aba.celulas[i];

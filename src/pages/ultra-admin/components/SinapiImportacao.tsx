@@ -10,13 +10,21 @@ import { rotuloMesBase } from "@/lib/estimativaObra";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { UFS, type Regime } from "@/schemas/estimativaObra";
 import { toDataSourceResult } from "@/types/dataSource";
-import { gravarSinapi, lerAbasSinapi, useParametrosEstimativa, useSinapiGravado } from "../estimativaAdmin";
+import {
+  gravarComposicoes,
+  gravarSinapi,
+  lerAbasSinapi,
+  useParametrosEstimativa,
+  useSinapiGravado,
+} from "../estimativaAdmin";
 import {
   codigosDoCatalogo,
+  interpretarBaseDeComposicoes,
   interpretarComposicoes,
   interpretarSinapi,
   resumirSinapi,
   type CoberturaDoCodigo,
+  type ComposicaoDaBase,
   type LinhaSinapiLida,
   type ResumoSinapi,
 } from "../estimativaSinapiImport";
@@ -99,10 +107,12 @@ export function SinapiImportacao() {
     if (!arquivo) return null;
     const insumos = interpretarSinapi(arquivo.abas, catalogo);
     const composicoes = interpretarComposicoes(arquivo.abas, catalogo);
+    const base = interpretarBaseDeComposicoes(arquivo.abas);
     // Composição é parte do mês: erro dela também trava a gravação, como o robô faz.
     return {
       ...insumos,
-      erroGeral: insumos.erroGeral ?? composicoes.erroGeral,
+      erroGeral: insumos.erroGeral ?? composicoes.erroGeral ?? base.erroGeral,
+      composicoes: base.composicoes,
       erros: [...insumos.erros, ...composicoes.erros],
       linhas: [...insumos.linhas, ...composicoes.linhas],
     };
@@ -112,7 +122,10 @@ export function SinapiImportacao() {
     : [];
 
   const importar = useAcaoEmpresa({
-    run: (e: { linhas: LinhaSinapiLida[]; fonte: string }) => gravarSinapi(e.linhas, e.fonte),
+    run: async (e: { linhas: LinhaSinapiLida[]; composicoes: ComposicaoDaBase[]; fonte: string }) => {
+      await gravarSinapi(e.linhas, e.fonte);
+      await gravarComposicoes(e.composicoes, e.fonte);
+    },
     sucesso: (e) =>
       `SINAPI de ${rotuloMesBase(e.linhas[0].mes_base)} importado: ${formatNumber(e.linhas.length)} preços.`,
     erro: "Não foi possível importar o SINAPI",
@@ -199,8 +212,8 @@ export function SinapiImportacao() {
                 Importar o SINAPI de um mês
               </h2>
               <p className="max-w-xl text-sm text-ink-soft">
-                O mês e o regime vêm das abas ISD e ICD (insumos) e CSD e CCD (composições). Só os preços dos itens do
-                catálogo são guardados.
+                O mês e o regime vêm das abas ISD e ICD (insumos) e CSD e CCD (composições). Dos insumos ficam os itens
+                do catálogo; das composições fica a base inteira do mês, usada na busca por escopo.
               </p>
             </div>
             <Button variant={arquivo ? "outline" : "brand"} loading={lendo} onClick={() => entrada.current?.click()}>
@@ -304,6 +317,7 @@ export function SinapiImportacao() {
                     importar.mutate(
                       {
                         linhas: resultado.linhas,
+                        composicoes: resultado.composicoes,
                         fonte: `SINAPI ${rotuloMesBase(resultado.mesBase ?? "")} (${arquivo.nome})`.slice(0, 200),
                       },
                       { onSuccess: () => setArquivo(null) }
