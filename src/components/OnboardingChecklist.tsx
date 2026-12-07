@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -30,6 +31,17 @@ export function OnboardingChecklist() {
   // caberem). Clique da pessoa (abrir ou minimizar) vale por cima, com ou sem aviso.
   const [escolha, setEscolha] = useState<boolean | null>(null);
   const temAviso = useTemAvisoNoCanto();
+  // Fechar some na hora; se a gravação falhar, o painel volta com aviso (antes falhava calado).
+  const [fechado, setFechado] = useState(false);
+  const fechar = async () => {
+    setFechado(true);
+    try {
+      await dismiss();
+    } catch {
+      setFechado(false);
+      toast.error("Não foi possível fechar os primeiros passos");
+    }
+  };
   const open = escolha ?? !temAviso;
   const setOpen = (v: boolean) => setEscolha(v);
   // Só a primeira seção com passo pendente vem aberta: a lista inteira passava da altura da tela.
@@ -40,7 +52,7 @@ export function OnboardingChecklist() {
     if (allDone && !state.completed_at) void setCompleted();
   }, [allDone, state.completed_at, setCompleted]);
 
-  if (!hasEmpresa || loading || state.dismissed || sections.length === 0) {
+  if (!hasEmpresa || loading || fechado || state.dismissed || sections.length === 0) {
     return null;
   }
 
@@ -80,7 +92,7 @@ export function OnboardingChecklist() {
                 <p className="text-xs text-ink/60">Seu escritório está pronto para operar.</p>
               </div>
             </div>
-            <Button size="sm" variant="ghost" onClick={() => void dismiss()}>
+            <Button size="sm" variant="ghost" onClick={() => void fechar()}>
               Ok
             </Button>
           </CardContent>
@@ -125,7 +137,7 @@ export function OnboardingChecklist() {
                 size="icon"
                 variant="ghost"
                 className="h-7 w-7"
-                onClick={() => void dismiss()}
+                onClick={() => void fechar()}
                 aria-label="Dispensar"
                 title="Dispensar (reative em Configurações)"
               >
