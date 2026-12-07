@@ -31,6 +31,12 @@ automático; garantia de que é seguro furar (a planta mostra o projeto, não o 
 7. O que o usuário confirmou ou marcou continua valendo quando uma revisão nova do arquivo é enviada; o que não
    casar com a revisão nova é listado, nunca apagado em silêncio.
 
+8. Entrada dos arquivos. No aparelho, antes de enviar: formato, tamanho, repetido, cabeçalho do DWG/IFC e IFC
+   cortado. Na leitura: arquivo que não abre fica em "falhou" com o motivo; arquivo que parece de outro projeto
+   fica em "revisar" com o motivo, e o usuário escolhe "é desta obra" ou remove. Sinais: a prancha não se sobrepõe
+   às paredes da arquitetura; cliente, endereço ou nome da obra no carimbo divergem. Nunca bloquear sozinho
+   (reforma e carimbo desatualizado dão alarme falso). A taxa de acerto dos sinais ainda não foi medida.
+
 Não funcionais:
 
 - **Segurança / RLS:** bucket privado e tabelas novas isoladas por `empresa_id`, com a mesma regra de acesso da obra.

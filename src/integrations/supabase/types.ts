@@ -5397,6 +5397,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "obra_projeto_arquivo_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
             foreignKeyName: "obra_projeto_arquivo_empresa_id_fkey"
             columns: ["empresa_id"]
             isOneToOne: false
