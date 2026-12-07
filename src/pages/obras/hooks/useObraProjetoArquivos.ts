@@ -112,6 +112,11 @@ export function useEnviarArquivo(obraId: string, empresaId: string) {
   });
 }
 
+/** Acorda o servidor de leitura. Se falhar, o arquivo segue na fila e o próximo envio o leva junto. */
+export async function dispararLeitura(obraId: string) {
+  await supabase.functions.invoke("obra-projeto-ler", { body: { obra_id: obraId } }).catch(() => undefined);
+}
+
 export function useRemoverArquivo(obraId: string) {
   const qc = useQueryClient();
   return useMutation({

@@ -19,6 +19,7 @@ vi.mock("@/pages/obras/hooks/useObraProjetoArquivos", async (original) => ({
     isError: estado.isError,
     refetch: vi.fn(),
   }),
+  dispararLeitura: vi.fn(),
   useEnviarArquivo: () => ({ mutateAsync: estado.enviar, isPending: false }),
   useObraProjetoEtapas: () => ({ data: estado.etapas }),
   useRemoverArquivo: () => ({ mutateAsync: estado.remover, isPending: false }),
