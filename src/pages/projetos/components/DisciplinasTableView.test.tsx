@@ -31,6 +31,15 @@ const baseProps = {
   handleRemoveResponsavel: vi.fn(),
 };
 
+it("abre a disciplina pelo nome e mostra as horas da linha", () => {
+  const onOpenDisciplina = vi.fn();
+  const disciplina = { ...disciplinasLegacy[0], horas_estimadas: 8, horas_realizadas: 2.5 };
+  render(<DisciplinasTableView {...baseProps} disciplinasLegacy={[disciplina]} onOpenDisciplina={onOpenDisciplina} />);
+  fireEvent.click(screen.getByRole("button", { name: "Estrutural" }));
+  expect(onOpenDisciplina).toHaveBeenCalledWith(disciplina);
+  expect(screen.getByText("8h / 2h 30min")).toBeVisible();
+});
+
 describe("DisciplinasTableView, badge de revisões", () => {
   it("sem revisão registrada não mostra badge", () => {
     render(<DisciplinasTableView {...baseProps} />);
