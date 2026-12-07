@@ -255,3 +255,8 @@ verify_jwt = true
 
 [functions.upload-portal-entrega]
 verify_jwt = true
+
+# O callback OAuth da Autodesk é GET e valida um estado de uso único.
+# As ações POST autenticam o usuário na própria função.
+[functions.autodesk]
+verify_jwt = false
