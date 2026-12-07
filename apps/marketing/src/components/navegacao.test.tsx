@@ -119,10 +119,9 @@ describe("LandingHeader", () => {
     expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", `${APP_URL}/inicio`);
   });
 
-  it("o hero abre o passeio e o fecho oferece agendamento", () => {
+  it("o hero leva aos planos sem âncora e o fecho oferece agendamento", () => {
     renderNaRota(<HeroSection />);
-    expect(screen.getByRole("link", { name: "Ver a Pilar em ação" })).toHaveAttribute("href", "#demonstracao");
-    expect(screen.getByRole("link", { name: "Ver planos" })).toHaveAttribute("href", "/planos");
+    expect(screen.getByRole("link", { name: /Ver planos/ })).toHaveAttribute("href", "/planos");
     cleanup();
     renderNaRota(<CTASection />);
     expect(screen.getByRole("link", { name: /Agendar demonstração/ })).toHaveAttribute("href", DEMO_PATH);
@@ -134,8 +133,8 @@ describe("LandingHeader", () => {
     solucoes.focus();
     await userEvent.keyboard("{Enter}");
     expect(solucoes).toHaveAttribute("aria-expanded", "true");
-    const marmorarias = screen.getByRole("link", { name: /Marmorarias/ });
-    expect(marmorarias).toHaveAttribute("href", "/sob-medida#marmorarias");
+    const marmorarias = screen.getByRole("link", { name: /marmoraria/i });
+    expect(marmorarias).toHaveAttribute("href", "/sob-medida");
     marmorarias.focus();
     await userEvent.keyboard("{Escape}");
     expect(solucoes).toHaveAttribute("aria-expanded", "false");
@@ -229,7 +228,7 @@ describe("CTAs para a demonstração em toda página", () => {
     confereDemos(container, 1);
   });
 
-  it("na hero, os cliques em planos e no passeio são medidos", async () => {
+  it("na hero, os cliques em planos e na demonstração são medidos", async () => {
     renderNaRota(<HeroSection />);
     const verPlanos = screen.getByRole("link", { name: /Ver planos/ });
     expect(verPlanos).toHaveAttribute("href", "/planos");
@@ -237,10 +236,10 @@ describe("CTAs para a demonstração em toda página", () => {
     await userEvent.click(verPlanos);
     expect(trackCta).toHaveBeenCalledWith("ver_planos", "hero");
 
-    const demo = screen.getByRole("link", { name: "Ver a Pilar em ação" });
+    const demo = screen.getByRole("link", { name: /Agendar demonstração/ });
     demo.addEventListener("click", (e) => e.preventDefault());
     await userEvent.click(demo);
-    expect(trackCta).toHaveBeenCalledWith("abrir_tour", "hero");
+    expect(trackCta).toHaveBeenCalledWith("agende_demo", "hero");
   });
 
   it("os links para o app (Entrar) continuam na mesma aba", () => {

@@ -11,6 +11,15 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-07 · Landing: título com o verbo girando e home mais curta
+
+**Decisão:** a hero é "Gestão para quem entrega projetos e obras.", com o verbo girando (entrega, projeta, executa,
+coordena, gerencia). A home vai de hero a para quem, funcionalidades, agentes, planos e chamada final, sem perguntas
+frequentes e sem âncoras na URL. Recurso que ainda não está no ar só aparece com o selo "Em breve".
+
+Contexto: o redesign de 04/12 não agradou (foto estática e seções fracas). **Supera:** a ordem da home daquele
+redesign e, na hero, a frase "Onde times e agentes organizam gestão, projetos e obras."
+
 ## 2026-12-07 · Agente altera registros por uma ação genérica, sempre com confirmação
 
 **Decisão:** o agente deixa de ter uma ação por pedido: muda status, prazo e prioridade (disciplina, tarefa, projeto)
