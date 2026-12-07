@@ -11,6 +11,13 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-07 · Agente altera registros por uma ação genérica, sempre com confirmação
+
+**Decisão:** o agente deixa de ter uma ação por pedido: muda status, prazo e prioridade (disciplina, tarefa, projeto)
+por um cartão "de → para" que a pessoa confirma; o que ele não faz, ele diz e oferece enviar como sugestão.
+Contexto: "instalações elétricas foi concluída" virava criação de disciplina nova. Campo novo entra na lista
+permitida, não em prompt livre; o modelo nunca grava sozinho.
+
 ## 2026-12-07 · Fluxos ganha página própria; mudança no fluxo nunca altera projeto sozinha
 
 **Decisão:** os fluxos saem do modal e viram a tela `/projetos/fluxos`; o projeto é uma cópia do fluxo e só muda
