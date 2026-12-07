@@ -437,6 +437,7 @@ export function ProjetoDetailTabs({
                   <CardContent className="p-4">
                     <DisciplinasTableView
                       canEdit={canEdit}
+                      onOpenDisciplina={handleDiscClick}
                       disciplinasLegacy={disciplinasLegacy}
                       dbDisciplinas={dbDisciplinas}
                       disciplinasCatalog={disciplinasCatalog}
@@ -562,6 +563,7 @@ export function ProjetoDetailTabs({
       </div>
 
       <DisciplinaDetailDialog
+        painelLateral
         open={discDialogOpen}
         onOpenChange={handleDiscDialogOpenChange}
         disciplina={selectedDisc}
