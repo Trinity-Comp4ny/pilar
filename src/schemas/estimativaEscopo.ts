@@ -24,6 +24,8 @@ const fichaEscopoSchema = z.object({
   uf: z.enum(UFS),
   regime: z.enum(REGIMES),
   descricao: z.string().max(8000),
+  /** O que o escritório declara que não faz parte da estimativa; vai para o documento do cliente. */
+  exclusoes: z.array(z.string().max(300)).max(40).default([]),
   bdiPct: z.number().min(0).max(200).nullable(),
   linhas: z.array(linhaDeEscopoSchema).max(500),
 });

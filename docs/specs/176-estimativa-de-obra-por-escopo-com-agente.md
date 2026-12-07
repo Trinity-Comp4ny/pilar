@@ -1,7 +1,7 @@
 # SPEC: Estimativa de obra por escopo, com um agente que entende a obra (com ou sem projeto)
 
 **Data:** 2026-12-07
-**Status:** Draft (D1 a D4 aprovadas em 2026-12-07; protótipo e tela de montagem manual aprovados; F1 em revisão)
+**Status:** Draft (D1 a D4 aprovadas em 2026-12-07; protótipo e tela de montagem manual aprovados; F1 entregue; documento do cliente em revisão)
 **Autor:** Matheus Rezende
 **Módulo:** obras (estimativa)
 **Estende:** [136](136-estimativa-de-obra-parametrica.md), [137](137-estimativa-de-obra-itens-com-origem-do-preco.md), [138](138-estimativa-de-obra-descreva-a-obra-com-ia.md), [139](139-estimativa-de-obra-conferencia-por-servicos.md) (usa a base de composições da F4a)
