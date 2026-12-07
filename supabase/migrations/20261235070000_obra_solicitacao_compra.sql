@@ -99,7 +99,15 @@ BEGIN
     WHERE id = (p_dados->>'id')::uuid AND empresa_id = v_empresa AND obra_id = p_obra_id FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'Solicitação indisponível'; END IF;
 
-    IF p_acao = 'enviar' AND v_pedido.status IN ('a_pedir', 'devolvido') THEN
+    IF p_acao = 'ajustar' AND v_pedido.status = 'devolvido' THEN
+      UPDATE pilar_compras.solicitacoes SET
+        descricao = btrim(p_dados->>'descricao'),
+        quantidade = (p_dados->>'quantidade')::numeric,
+        unidade = btrim(p_dados->>'unidade'),
+        necessidade_em = nullif(p_dados->>'necessidade_em', '')::date
+      WHERE id = v_pedido.id;
+      v_proximo := 'a_pedir';
+    ELSIF p_acao = 'enviar' AND v_pedido.status = 'a_pedir' THEN
       IF cardinality(v_gestao) = 0 THEN RAISE EXCEPTION 'A empresa precisa de um aprovador'; END IF;
       v_proximo := 'aguardando';
     ELSIF p_acao IN ('aprovar', 'devolver') AND v_pedido.status = 'aguardando' THEN
