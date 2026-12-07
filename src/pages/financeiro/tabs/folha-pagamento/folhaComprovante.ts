@@ -10,7 +10,7 @@ import type { jsPDF as JsPDFType } from "jspdf";
 import { formatCurrency } from "@/lib/utils";
 import { getMonthLabel } from "./types";
 import type { FolhaItem } from "./types";
-import { subtotalProjeto } from "./folhaCalc";
+import { subtotalProjeto, totalAdicionais } from "./folhaCalc";
 import { formatPercent } from "@/lib/format";
 
 interface ComprovanteContexto {
@@ -160,6 +160,9 @@ async function desenharComprovante(
   const resumo: [string, string][] = [
     ["Salário fixo", formatCurrency(item.p_salario_fixo)],
     ["Variável (produtividade)", formatCurrency(item.v_variavel)],
+    ...(item.adicionais_manuais?.length
+      ? [["Adicionais", formatCurrency(totalAdicionais(item.adicionais_manuais))] as [string, string]]
+      : []),
     ["Total a receber", formatCurrency(item.v_total)],
   ];
   doc.setFontSize(10);

@@ -4,7 +4,7 @@
 // Antes esse cálculo estava duplicado (preview, edição, comprovante), o que
 // deixou a edição salvar total inconsistente. Centralizado e testável. A mesma
 // fórmula roda no banco (get_folha_preview); mudar aqui é mudar lá.
-import type { FolhaItem, ProjetoDetalhe } from "./types";
+import type { AdicionalFolha, FolhaItem, ProjetoDetalhe } from "./types";
 
 /** Parte do variável que vem do percentual: valor × percentual / 100. */
 export function calcularComissao(valorBase: number, percentual: number): number {
@@ -17,6 +17,10 @@ export function calcularVariavel(area: number, valorM2: number, valorBase = 0, p
 
 export function calcularTotal(salarioFixo: number, variavel: number): number {
   return (salarioFixo || 0) + (variavel || 0);
+}
+
+export function totalAdicionais(adicionais: AdicionalFolha[] = []): number {
+  return adicionais.reduce((centavos, item) => centavos + Math.round(item.valor * 100), 0) / 100;
 }
 
 // Subtotal do variável de um projeto no comprovante: m² do projeto × valor/m²
@@ -88,6 +92,7 @@ export interface RegistroFolha {
   adicional_variavel: number | null;
   total_receber: number | null;
   detalhe_projetos?: unknown;
+  adicionais_manuais?: unknown;
   status: string | null;
   data_pagamento: string | null;
 }
@@ -104,7 +109,13 @@ export function folhaItemDeRegistro(
   const v_variavel = Number(
     item.adicional_variavel ?? calcularVariavel(soma_area, valor_m2, soma_valor_base, percentual)
   );
-  const v_total = Number(item.total_receber ?? calcularTotal(salario_fixo, v_variavel));
+  const adicionais = Array.isArray(item.adicionais_manuais)
+    ? item.adicionais_manuais.filter(
+        (item): item is AdicionalFolha =>
+          item && typeof item.motivo === "string" && typeof item.valor === "number" && Number.isFinite(item.valor)
+      )
+    : [];
+  const v_total = Number(item.total_receber ?? calcularTotal(salario_fixo, v_variavel) + totalAdicionais(adicionais));
   return {
     p_id: item.pessoa_id ?? "",
     p_nome: pessoa?.nome || "Desconhecido",
@@ -119,6 +130,7 @@ export function folhaItemDeRegistro(
     v_variavel,
     v_total,
     lista_projetos: [],
+    adicionais_manuais: adicionais,
     detalhe_projetos: parseDetalhe(item.detalhe_projetos),
     status: item.status ?? undefined,
     data_pagamento: item.data_pagamento ?? undefined,

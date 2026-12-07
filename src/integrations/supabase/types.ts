@@ -3350,6 +3350,7 @@ export type Database = {
       }
       folha_pagamento: {
         Row: {
+          adicionais_manuais: Json
           adicional_variavel: number | null
           ano: number
           created_at: string
@@ -3369,6 +3370,7 @@ export type Database = {
           valor_m2: number | null
         }
         Insert: {
+          adicionais_manuais?: Json
           adicional_variavel?: number | null
           ano: number
           created_at?: string
@@ -3388,6 +3390,7 @@ export type Database = {
           valor_m2?: number | null
         }
         Update: {
+          adicionais_manuais?: Json
           adicional_variavel?: number | null
           ano?: number
           created_at?: string
