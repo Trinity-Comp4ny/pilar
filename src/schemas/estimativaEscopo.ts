@@ -2,9 +2,9 @@
 import { z } from "zod";
 import { REGIMES, UFS } from "@/schemas/estimativaObra";
 
-export const ORIGENS_DA_QUANTIDADE = ["projeto", "informada", "calculada", "premissa", "a_definir"] as const;
+const ORIGENS_DA_QUANTIDADE = ["projeto", "informada", "calculada", "premissa", "a_definir"] as const;
 
-export const linhaDeEscopoSchema = z.object({
+const linhaDeEscopoSchema = z.object({
   id: z.string().min(1),
   etapa: z.string().min(1).max(80),
   descricao: z.string().min(1).max(600),
@@ -19,7 +19,7 @@ export const linhaDeEscopoSchema = z.object({
   mesBase: z.string().optional(),
 });
 
-export const fichaEscopoSchema = z.object({
+const fichaEscopoSchema = z.object({
   modo: z.literal("escopo"),
   uf: z.enum(UFS),
   regime: z.enum(REGIMES),

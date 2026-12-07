@@ -2,7 +2,7 @@
 // o que ficou de fora e o que ainda depende de confirmação. Função pura e determinística: a IA monta as linhas,
 // quem faz a conta é este arquivo.
 
-export type OrigemDaQuantidade = "projeto" | "informada" | "calculada" | "premissa" | "a_definir";
+type OrigemDaQuantidade = "projeto" | "informada" | "calculada" | "premissa" | "a_definir";
 
 export interface LinhaDeEscopo {
   id: string;
@@ -31,7 +31,7 @@ export interface LinhaCalculada extends LinhaDeEscopo {
   motivo: MotivoForaDaSoma | null;
 }
 
-export interface EtapaCalculada {
+interface EtapaCalculada {
   etapa: string;
   custo: number;
   /** Custo com BDI. A última etapa absorve o centavo do arredondamento, para a soma fechar com o total. */
@@ -53,7 +53,7 @@ export interface ResultadoDoEscopo {
   bloqueios: ("sem_linhas" | "premissa_pendente" | "sem_bdi")[];
 }
 
-export const BDI_MAXIMO_PCT = 200;
+const BDI_MAXIMO_PCT = 200;
 
 const centavos = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 const positivo = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
