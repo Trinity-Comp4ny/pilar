@@ -31,6 +31,7 @@ vi.mock("../estimativaAdmin", () => ({
     return abas;
   },
   gravarSinapi,
+  gravarComposicoes: async () => {},
 }));
 
 vi.mock("../hooks", () => ({

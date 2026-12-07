@@ -15,6 +15,7 @@ import { useEstimativas, type EstimativaResumo } from "./hooks";
 import { rotuloPadrao } from "@/lib/estimativaObra";
 
 function descricaoDaObra(e: EstimativaResumo): string {
+  if (e.escopo) return `Por escopo · ${e.escopo.uf}`;
   if (!e.ficha) return "Ficha fora do formato";
   const subtipo = SUBTIPOS[e.ficha.tipo][e.ficha.subtipo]?.nome ?? e.ficha.subtipo;
   return `${subtipo} · padrão ${rotuloPadrao(e.ficha.padrao)}`;
@@ -62,8 +63,11 @@ const COLUNAS: ColumnDef<EstimativaResumo>[] = [
     key: "provavel",
     header: "Provável",
     align: "end",
-    getSortValue: (e) => e.resultado?.provavel ?? 0,
-    cell: (e) => (e.resultado ? formatCurrency(e.resultado.provavel, { decimals: 0 }) : "-"),
+    getSortValue: (e) => e.escopo?.total ?? e.resultado?.provavel ?? 0,
+    cell: (e) => {
+      const valor = e.escopo?.total ?? e.resultado?.provavel;
+      return valor === undefined ? "-" : formatCurrency(valor, { decimals: 0 });
+    },
     className: "tabular-nums",
     mobile: "trailing",
   },
@@ -137,7 +141,7 @@ export default function Estimativas() {
             error: query.error,
           })}
           rowKey={(e) => e.id}
-          onRowClick={(e) => navigate(`/obras/estimativas/${e.id}`)}
+          onRowClick={(e) => navigate(`/obras/estimativas/${e.escopo ? "escopo/" : ""}${e.id}`)}
           rowLabel={(e) => `Abrir a estimativa ${e.nome}`}
           defaultSortKey="atualizada"
           defaultSortDir="desc"

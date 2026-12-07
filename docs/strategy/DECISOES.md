@@ -18,6 +18,26 @@ por um cartão "de → para" que a pessoa confirma; o que ele não faz, ele diz 
 Contexto: "instalações elétricas foi concluída" virava criação de disciplina nova. Campo novo entra na lista
 permitida, não em prompt livre; o modelo nunca grava sozinho.
 
+## 2026-12-07 · Estimativa de obra: modo por escopo, com o SINAPI como base do preço
+
+**Decisão:** além da obra completa pelo CUB, a estimativa ganha o modo por escopo (parte da obra, reforma, obra
+pequena, tipologia fora do CUB), em que o SINAPI é a base do preço. A direção é um agente que entende a obra
+(descrição aberta e perguntas) antes de montar a estimativa, detalhada o bastante para ir ao cliente e sempre
+editável. A estimativa pode partir de um projeto
+(lê medidas e quantidades) ou de uma descrição sem projeto (mais rasa, e a tela diz isso). Nada é inventado: o agente
+pode propor premissa, com a base declarada e confirmação do usuário; sem base, fica "a definir".
+
+Contexto: cliente com só um muro de arrimo e outro com só a fundação de um shopping não cabiam no método do CUB.
+
+Aprovado no mesmo dia ([SPEC 176](../specs/176-estimativa-de-obra-por-escopo-com-agente.md)): premissa só com base
+(SINAPI, norma citada ou padrão da empresa); BDI obrigatório e informado pela empresa; sem percentual de faixa antes de
+calibrar; industrial na obra completa se diferencia por itens, sem fator de padrão.
+
+**Supera:** a SPEC 139 na parte em que o SINAPI só confere o CUB, para obras fora do modo completo.
+
+---
+
+
 ## 2026-12-07 · Fluxos ganha página própria; mudança no fluxo nunca altera projeto sozinha
 
 **Decisão:** os fluxos saem do modal e viram a tela `/projetos/fluxos`; o projeto é uma cópia do fluxo e só muda

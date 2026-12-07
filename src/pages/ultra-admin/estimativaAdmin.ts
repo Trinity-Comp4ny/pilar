@@ -7,6 +7,7 @@ import { lerCsv, type LinhaCubLida, type LinhaGravada } from "./estimativaCubImp
 import {
   celulasDeComposicao,
   type AbaSinapi,
+  type ComposicaoDaBase,
   type LinhaSinapiGravada,
   type LinhaSinapiLida,
 } from "./estimativaSinapiImport";
@@ -166,6 +167,32 @@ export async function gravarSinapi(linhas: LinhaSinapiLida[], fonte: string): Pr
       throw new Error("O banco não aceitou todas as linhas. Confirme o segundo fator da sua sessão e importe de novo.");
     }
   }
+}
+
+/**
+ * Grava a base de composições (SPEC 176) e depois apaga o que é de outro mês: só o mês importado fica. A
+ * limpeza só roda com todos os lotes gravados, para uma falha no meio não deixar a busca vazia.
+ */
+export async function gravarComposicoes(composicoes: ComposicaoDaBase[], fonte: string): Promise<void> {
+  if (composicoes.length === 0) return;
+  for (let i = 0; i < composicoes.length; i += TAMANHO_LOTE) {
+    const lote = composicoes.slice(i, i + TAMANHO_LOTE).map((c) => ({ ...c, fonte }));
+    const { data, error } = await supabase
+      .from("sinapi_composicoes")
+      .upsert(lote, { onConflict: "codigo,regime" })
+      .select("codigo");
+    if (error) throw error;
+    if ((data?.length ?? 0) < lote.length) {
+      throw new Error("O banco não aceitou todas as composições. Confirme o segundo fator e importe de novo.");
+    }
+  }
+  const regimes = [...new Set(composicoes.map((c) => c.regime))];
+  const { error } = await supabase
+    .from("sinapi_composicoes")
+    .delete()
+    .in("regime", regimes)
+    .neq("mes_base", composicoes[0].mes_base);
+  if (error) throw error;
 }
 
 /** Planilha de preços de dentro do zip da Caixa: `SINAPI_Referência_AAAA_MM.xlsx` (o acento chega estragado às vezes). */

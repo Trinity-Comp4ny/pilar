@@ -158,7 +158,19 @@ begin
   -- OBRAS (administração + preço fechado) + frentes, orçamento, conta, RDO
   -- =====================================================================
   -- SPEC 174: aba Projeto é opt-in; ligada no seed para o teste visual.
-  update public.empresas set features = coalesce(features, '{}'::jsonb) || '{"obras_projeto": true}'::jsonb where id = v_emp;
+  update public.empresas set features = coalesce(features, '{}'::jsonb) || '{"obras_projeto": true, "estimativa_obra": true}'::jsonb where id = v_emp;
+
+  -- estimativa por escopo (SPEC 176), com serviços e custos ilustrativos
+  insert into public.estimativas_obra (id, empresa_id, nome, cliente_nome, created_by, ficha) values
+    ('00000000-0000-0000-0000-000000000e01', v_emp, 'Muro de arrimo (exemplo)', 'Construtora Horizonte', v_usr, '{
+      "modo": "escopo", "uf": "SP", "regime": "onerado", "bdiPct": 25,
+      "descricao": "Muro de arrimo de 40 m de comprimento por 3 m de altura, com drenagem.",
+      "linhas": [
+        {"id": "l1", "etapa": "Estrutura", "codigo": 90001, "descricao": "Concreto para muro de arrimo (exemplo)", "unidade": "M3", "quantidade": 62, "origem": "calculada", "base": "40 m x seção informada", "precoSinapi": 712.4},
+        {"id": "l2", "etapa": "Estrutura", "codigo": 90003, "descricao": "Armação com aço CA-50 (exemplo)", "unidade": "KG", "quantidade": 5580, "origem": "premissa", "base": "padrão do escritório: 90 kg/m³", "precoSinapi": 14.2},
+        {"id": "l3", "etapa": "Terraplenagem", "descricao": "Bota-fora do solo escavado", "unidade": "M3", "quantidade": null, "origem": "a_definir", "precoSinapi": null}
+      ]
+    }'::jsonb);
 
   insert into public.obras (id, empresa_id, projeto_id, nome, status, responsavel_id, modelo_cobranca, taxa_administracao_pct, data_inicio_prevista, data_fim_prevista, data_inicio_real, cidade, localizacao, observacoes, created_by) values
     ('00000000-0000-0000-0000-000000000a01', v_emp, '00000000-0000-0000-0000-000000000401', 'Obra Edifício Horizonte', 'em_andamento', '00000000-0000-0000-0000-000000000505', 'administracao', 12, d - 30, d + 150, d - 25, 'São Paulo', 'Rua das Palmeiras, 500', 'Obra por administração, prestação de contas mensal.', v_usr),
