@@ -5354,6 +5354,7 @@ export type Database = {
           created_at: string
           criado_por: string | null
           detalhe: string | null
+          disciplina: string | null
           empresa_id: string
           formato: string
           id: string
@@ -5367,6 +5368,7 @@ export type Database = {
           created_at?: string
           criado_por?: string | null
           detalhe?: string | null
+          disciplina?: string | null
           empresa_id?: string
           formato: string
           id?: string
@@ -5380,6 +5382,7 @@ export type Database = {
           created_at?: string
           criado_por?: string | null
           detalhe?: string | null
+          disciplina?: string | null
           empresa_id?: string
           formato?: string
           id?: string

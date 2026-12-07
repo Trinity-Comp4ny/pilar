@@ -86,7 +86,7 @@ export function useObraProjetoEtapas(obraId: string, ativo: boolean) {
 export function useEnviarArquivo(obraId: string, empresaId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (arquivo: File) => {
+    mutationFn: async ({ arquivo, disciplina }: { arquivo: File; disciplina: string }) => {
       const formato = formatoDoArquivo(arquivo.name);
       const recusa = recusaDoArquivo(arquivo);
       if (!formato || recusa) throw new Error(recusa ?? "Só DWG e IFC.");
@@ -99,7 +99,7 @@ export function useEnviarArquivo(obraId: string, empresaId: string) {
       if (erroEnvio) throw erroEnvio;
       const { error } = await supabase
         .from("obra_projeto_arquivo")
-        .insert({ obra_id: obraId, nome: arquivo.name, caminho, tamanho_bytes: arquivo.size, formato });
+        .insert({ obra_id: obraId, nome: arquivo.name, caminho, tamanho_bytes: arquivo.size, formato, disciplina });
       if (error) {
         await storage.remove([caminho]);
         throw error;

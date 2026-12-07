@@ -64,7 +64,7 @@ describe("useObraProjetoArquivos", () => {
 
   it("envia para a pasta da empresa e da obra", async () => {
     const { result } = montar(() => useEnviarArquivo("o1", "e1"));
-    await act(() => result.current.mutateAsync(arquivo));
+    await act(() => result.current.mutateAsync({ arquivo, disciplina: "arquitetura" }));
     expect(db.upload.mock.calls[0][0]).toMatch(/^e1\/o1\/.+\.dwg$/);
     expect(db.insert).toHaveBeenCalledWith(expect.objectContaining({ nome: "térreo.dwg", formato: "dwg" }));
   });
@@ -72,13 +72,17 @@ describe("useObraProjetoArquivos", () => {
   it("apaga o objeto quando a linha não grava, e não grava quando o envio falha", async () => {
     const { result } = montar(() => useEnviarArquivo("o1", "e1"));
     db.insert.mockResolvedValue({ error: new Error("rls") });
-    await act(() => expect(result.current.mutateAsync(arquivo)).rejects.toThrow("rls"));
+    await act(() => expect(result.current.mutateAsync({ arquivo, disciplina: "arquitetura" })).rejects.toThrow("rls"));
     expect(db.remove).toHaveBeenCalledTimes(1);
     db.insert.mockClear();
     db.upload.mockResolvedValue({ error: new Error("rede") });
-    await act(() => expect(result.current.mutateAsync(arquivo)).rejects.toThrow("rede"));
+    await act(() => expect(result.current.mutateAsync({ arquivo, disciplina: "arquitetura" })).rejects.toThrow("rede"));
     expect(db.insert).not.toHaveBeenCalled();
-    await act(() => expect(result.current.mutateAsync(new File(["x"], "a.pdf"))).rejects.toThrow("Só DWG"));
+    await act(() =>
+      expect(result.current.mutateAsync({ arquivo: new File(["x"], "a.pdf"), disciplina: "outros" })).rejects.toThrow(
+        "Só DWG"
+      )
+    );
   });
 
   it("remove o objeto antes da linha", async () => {
