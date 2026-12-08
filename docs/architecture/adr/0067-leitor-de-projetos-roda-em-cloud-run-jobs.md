@@ -57,9 +57,11 @@ Leitura nossa, não é parecer jurídico.
 
 ### Disparo
 
-A Edge Function `obra-projeto-ler` executa o job depois do envio, com uma conta de serviço que só tem
-`roles/run.invoker` nele. A execução vai sem parâmetros, para a chave não permitir trocar o ambiente do job: o
-leitor percorre a fila até esvaziar. Secrets: `LEITOR_GOOGLE_CONTA` e `LEITOR_JOB`; sem eles nada é disparado.
+A Edge Function `obra-projeto-ler` executa o job depois do envio. Não há chave guardada (a organização proíbe
+chave de conta de serviço): o Google confia no login do Pilar por Workload Identity Federation, e qualquer
+usuário autenticado só ganha `roles/run.invoker` nesse job. O risco aceito é gastar execuções; o limite de
+leituras vale dentro do leitor. A execução vai sem parâmetros e o leitor percorre a fila até esvaziar.
+Variáveis (não são segredo): `LEITOR_PROVEDOR` e `LEITOR_JOB`; sem elas nada é disparado.
 
 ## Consequências
 
