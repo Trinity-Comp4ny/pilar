@@ -20,6 +20,7 @@ vi.mock("@/pages/obras/hooks/useObraProjetoArquivos", async (original) => ({
     refetch: vi.fn(),
   }),
   dispararLeitura: vi.fn(),
+  useLeiturasDoMes: () => ({ data: 1 }),
   useEnviarArquivo: () => ({ mutateAsync: estado.enviar, isPending: false }),
   useObraProjetoEtapas: () => ({ data: estado.etapas }),
   useRemoverArquivo: () => ({ mutateAsync: estado.remover, isPending: false }),
@@ -35,7 +36,9 @@ const linha = {
   status: "revisar",
   detalhe: null,
   caminho: "e1/o1/x.dwg",
+  disciplina: "arquitetura",
 };
+const campo = (nome = "Projeto arquitetônico") => screen.getByLabelText(`Arquivo: ${nome}`);
 
 describe("ObraProjetoTab", () => {
   beforeEach(() => {
@@ -45,17 +48,18 @@ describe("ObraProjetoTab", () => {
     estado.remover.mockReset().mockResolvedValue(undefined);
   });
 
-  it("envia só DWG e IFC", async () => {
+  it("pede o arquitetônico primeiro e recusa o que não é DWG ou IFC", async () => {
     tela();
-    expect(screen.getByText("Nenhum arquivo de projeto")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Arquivos de projeto"), {
+    expect(screen.getByText("Comece por aqui")).toBeInTheDocument();
+    expect(screen.getAllByText("Depois do arquitetônico")).toHaveLength(4);
+    expect(screen.getByText("1 de 5 leituras usadas neste mês")).toBeInTheDocument();
+    fireEvent.change(campo(), {
       target: {
         files: [new File(["x"], "foto.png"), new File(["ISO-10303-21;\nDATA;\nEND-ISO-10303-21;"], "casa.IFC")],
       },
     });
-    // sem pista no nome, a pessoa precisa escolher antes de enviar
-    expect(await screen.findByRole("button", { name: "Enviar" })).toBeDisabled();
-    expect(estado.enviar).not.toHaveBeenCalled();
+    await waitFor(() => expect(estado.enviar).toHaveBeenCalledTimes(1));
+    expect(estado.enviar).toHaveBeenCalledWith(expect.objectContaining({ disciplina: "arquitetura" }));
   });
 
   it("mostra o status e remove só depois de confirmar", async () => {
@@ -71,7 +75,7 @@ describe("ObraProjetoTab", () => {
   it("sem permissão de edição não envia nem remove", () => {
     estado.arquivos = [linha];
     tela(false);
-    expect(screen.queryByText("Escolher arquivos")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Arquivo:/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Remover/ })).not.toBeInTheDocument();
   });
 
@@ -86,15 +90,13 @@ describe("ObraProjetoTab", () => {
     estado.enviar.mockRejectedValue(new Error("rede"));
     estado.remover.mockRejectedValue(new Error("rede"));
     tela();
-    const area = screen.getByText("Arraste os arquivos DWG e IFC").parentElement!;
+    const area = screen.getByText("Projeto arquitetônico");
     fireEvent.dragOver(area);
     fireEvent.dragLeave(area);
     fireEvent.drop(area, {
       dataTransfer: { files: [new File(["AC1032"], "terreo.dwg"), new File(["AC1032"], "novo-ARQ.dwg")] },
     });
-    fireEvent.click(await screen.findByRole("button", { name: "Enviar" }));
     await waitFor(() => expect(estado.enviar).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Remover terreo.dwg" }));
     fireEvent.click(screen.getByRole("button", { name: "Remover" }));
     await waitFor(() => expect(estado.remover).toHaveBeenCalled());
@@ -111,12 +113,10 @@ describe("ObraProjetoTab", () => {
     expect(screen.queryByText("Arquitetura lida")).not.toBeInTheDocument();
   });
 
-  it("já sugere a disciplina pelo nome e envia com ela", async () => {
+  it("envia com a disciplina do campo, mesmo que o nome sugira outra", async () => {
+    estado.arquivos = [linha];
     tela();
-    fireEvent.change(screen.getByLabelText("Arquivos de projeto"), {
-      target: { files: [new File(["AC1032"], "casa-HIDRÁULICO.dwg")] },
-    });
-    fireEvent.click(await screen.findByRole("button", { name: "Enviar" }));
+    fireEvent.change(campo("Hidráulico"), { target: { files: [new File(["AC1032"], "casa-ELÉTRICO.dwg")] } });
     await waitFor(() =>
       expect(estado.enviar).toHaveBeenCalledWith(expect.objectContaining({ disciplina: "hidráulica" }))
     );

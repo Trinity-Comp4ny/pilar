@@ -83,6 +83,25 @@ export function useObraProjetoEtapas(obraId: string, ativo: boolean) {
   });
 }
 
+/** Leituras de cada obra por mês (migration obra_projeto_cota). */
+export const LEITURAS_POR_OBRA = 5;
+
+export function useLeiturasDoMes(obraId: string) {
+  return useQuery({
+    queryKey: ["obra_projeto_uso", obraId],
+    queryFn: async () => {
+      const hoje = new Date();
+      const { count, error } = await supabase
+        .from("obra_projeto_uso")
+        .select("id", { count: "exact", head: true })
+        .eq("obra_id", obraId)
+        .gte("created_at", new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString());
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+}
+
 export function useEnviarArquivo(obraId: string, empresaId: string) {
   const qc = useQueryClient();
   return useMutation({
