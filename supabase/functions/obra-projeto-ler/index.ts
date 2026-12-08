@@ -11,7 +11,7 @@ import {
 import { RateLimiter } from "../_shared/rate-limiter.ts";
 import { executarJob } from "./google.ts";
 
-// SPEC 174: o app chama depois do envio; o job lê a fila inteira. Sem os secrets, não faz nada.
+// SPEC 174: o app chama depois do envio; o job lê a fila inteira. Sem as variáveis, não faz nada.
 const limiter = new RateLimiter(6, 60_000);
 
 serve(
@@ -38,12 +38,13 @@ serve(
     if (!data?.length) return jsonResponse({ success: true, disparado: false }, 200, req);
     if (!limiter.allow(data[0].empresa_id)) return safeErrorResponse(429, "Rate limit excedido", req);
 
-    const conta = Deno.env.get("LEITOR_GOOGLE_CONTA");
+    const provedor = Deno.env.get("LEITOR_PROVEDOR");
     const job = Deno.env.get("LEITOR_JOB");
-    if (!conta || !job) return jsonResponse({ success: true, disparado: false }, 200, req);
+    if (!provedor || !job) return jsonResponse({ success: true, disparado: false }, 200, req);
 
     try {
-      await executarJob(JSON.parse(conta), job);
+      const login = req.headers.get("Authorization")!.slice("Bearer ".length);
+      await executarJob(login, provedor, job);
     } catch (err) {
       await captureException(err, { fn: "obra-projeto-ler" });
       return safeErrorResponse(502, "Não foi possível iniciar a leitura", req);

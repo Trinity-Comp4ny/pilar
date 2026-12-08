@@ -72,7 +72,7 @@ acima; candidata a remoção, lembrando que apagar o código não despublica a f
 | Função | O que faz | Chamada por | Login | Secrets | Teste |
 | --- | --- | --- | --- | --- | --- |
 | `cotacao-link` | Cotação por link (SPEC 144): o fornecedor consulta a cotação e envia preço e prazo sem login. Autorizado pelo token no corpo (só o hash fica no banco); token inexistente, expirado ou revogado responde igual. | app | JWT | `SUPABASE_SERVICE_ROLE_KEY` `SUPABASE_URL` | sim |
-| `obra-projeto-ler` | Dispara o leitor de projetos no Cloud Run depois do envio de DWG/IFC na obra (SPEC 174, ADR 0067). | app | JWT | `LEITOR_GOOGLE_CONTA` `LEITOR_JOB` | sim |
+| `obra-projeto-ler` | Dispara o leitor de projetos no Cloud Run depois do envio de DWG/IFC na obra (SPEC 174, ADR 0067). | app | JWT | `LEITOR_JOB` `LEITOR_PROVEDOR` | sim |
 
 ## Membros e acesso
 
