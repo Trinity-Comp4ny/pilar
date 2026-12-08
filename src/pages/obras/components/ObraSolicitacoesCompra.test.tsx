@@ -36,6 +36,8 @@ function montar({
   comCotacao = false,
   podeAutorizar = false,
   autorizado = false,
+  portalDisponivel = false,
+  situacaoAceite = null,
   confirmado = false,
   recebido = 0,
 }: {
@@ -46,6 +48,8 @@ function montar({
   comCotacao?: boolean;
   podeAutorizar?: boolean;
   autorizado?: boolean;
+  portalDisponivel?: boolean;
+  situacaoAceite?: string | null;
   confirmado?: boolean;
   recebido?: number;
 } = {}) {
@@ -53,6 +57,7 @@ function montar({
     data: {
       pode_decidir: podeDecidir,
       pode_autorizar: podeAutorizar,
+      portal_disponivel: portalDisponivel,
       pode_receber: true,
       materiais: [{ id: "material-1", nome: "Cimento", unidade: "sacos" }],
       responsaveis: [{ id: "pessoa-1", nome: "Ana" }],
@@ -61,6 +66,7 @@ function montar({
           ...base,
           status,
           motivo,
+          situacao_aceite: situacaoAceite,
           termos_compra: comCotacao ? termos : null,
           gasto_autorizado_em: autorizado ? "2026-12-07T15:00:00Z" : null,
           quantidade_recebida: recebido,
@@ -276,5 +282,24 @@ describe("ObraSolicitacoesCompra", () => {
     montar({ status: "aprovado", comCotacao: true, autorizado: true, confirmado: true, recebido: 20 });
     expect(await screen.findByText("Recebido · 20 sacos")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Registrar recebimento" })).not.toBeInTheDocument();
+  });
+
+  it("envia a compra vinculada para aprovação do cliente", async () => {
+    montar({ status: "aprovado", comCotacao: true, portalDisponivel: true });
+    await screen.findByRole("button", { name: "Pedir aprovação ao cliente" });
+    clicar("Pedir aprovação ao cliente");
+    await conferirAcao("enviar_ao_cliente", { id: "pedido-1" });
+  });
+
+  it("aguarda o cliente ao encaminhar e libera o gasto após o aceite", async () => {
+    const opcoes = { status: "aprovado", comCotacao: true, portalDisponivel: true, podeAutorizar: true };
+    const tela = montar({ ...opcoes, situacaoAceite: "pendente" });
+    expect(await screen.findByText("Aguardando aprovação do cliente")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Autorizar gasto" })).not.toBeInTheDocument();
+    tela.unmount();
+
+    montar({ ...opcoes, situacaoAceite: "aprovado" });
+    expect(await screen.findByText("Aprovado pelo cliente")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Autorizar gasto" })).toBeEnabled();
   });
 });
