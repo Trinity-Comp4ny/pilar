@@ -35,7 +35,13 @@ describe("planta", () => {
 
   it("só o que foi enviado liga a camada", () => {
     const p = { ...vazio, base: [[0, 0, 1, 0]], rotas: [{ s: "esgoto", p: [[0, 0]] as [number, number][] }] };
-    expect(camadasDoPavimento(p)).toEqual({ arquitetura: true, estrutura: false, elétrica: false, hidráulica: true });
+    expect(camadasDoPavimento(p)).toEqual({
+      arquitetura: true,
+      detalhes: false,
+      estrutura: false,
+      elétrica: false,
+      hidráulica: true,
+    });
     expect(pavimentoComPlanta(vazio)).toBe(false);
   });
 
