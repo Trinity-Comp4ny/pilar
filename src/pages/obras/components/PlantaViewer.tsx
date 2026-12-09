@@ -12,6 +12,8 @@ import {
   situacaoDaArea,
   type SituacaoArea,
   camadasDoPavimento,
+  classeDoAmbiente,
+  deitar,
   caixaDoPavimento,
   disciplinaDaRota,
   pavimentoComPlanta,
@@ -30,7 +32,8 @@ const caminho = (pts: number[][]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x
 export function PlantaViewer({ planta, className }: Props) {
   const pavs = useMemo(() => planta.pavs.filter(pavimentoComPlanta), [planta]);
   const [nome, setNome] = useState(pavs.find((p) => p.comodos.length)?.nome ?? pavs[0]?.nome ?? "");
-  const pav = pavs.find((p) => p.nome === nome) ?? pavs[0];
+  const original = pavs.find((p) => p.nome === nome) ?? pavs[0];
+  const pav = useMemo(() => original && deitar(original), [original]);
   const [ligadas, setLigadas] = useState<Set<CamadaId>>(
     new Set(["arquitetura", "estrutura", "elétrica", "hidráulica"]) // detalhes: desligado, a planta abre limpa
   );
@@ -255,10 +258,15 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
                     <path
                       key={`${c.n}-${c.x}-${c.y}-${i}`}
                       d={anelParaCaminho(anel)}
-                      stroke="none"
+                      stroke="currentColor"
+                      strokeWidth={escolhido === c ? 2.5 : 1.2}
+                      vectorEffect="non-scaling-stroke"
                       fill="currentColor"
-                      fillOpacity={escolhido === c ? 0.4 : 0.12}
-                      className="cursor-pointer transition-[fill-opacity] hover:[fill-opacity:0.28]"
+                      fillOpacity={escolhido === c ? 0.5 : 0.24}
+                      className={cn(
+                        "cursor-pointer transition-[fill-opacity] hover:[fill-opacity:0.38]",
+                        classeDoAmbiente(c.n)
+                      )}
                       onClick={() => !moveu.current && onEscolher(escolhido === c ? null : c)}
                     />
                   ))
@@ -267,9 +275,9 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
               <path
                 d={segmentos}
                 stroke="currentColor"
-                strokeWidth={1.2}
+                strokeWidth={1}
                 vectorEffect="non-scaling-stroke"
-                className="text-ink"
+                className="pointer-events-none text-ink"
               />
             </>
           )}
