@@ -4,7 +4,9 @@ import {
   camadasDoPavimento,
   caixaDoPavimento,
   disciplinaDaRota,
+  baseSemEixos,
   pavimentoComPlanta,
+  situacaoDaArea,
   type PlantaPavimento,
 } from "./planta";
 
@@ -44,5 +46,45 @@ describe("planta", () => {
     const c = caixaDoPavimento({ ...vazio, base });
     expect(c.w).toBeLessThan(40);
     expect(caixaDoPavimento(vazio).w).toBe(10);
+  });
+
+  it("tira da base a linha de eixo que passa da casa", () => {
+    const p = {
+      ...vazio,
+      base: [
+        [0, 0, 5, 0],
+        [-40, 1, 60, 1],
+        [2, 0, 2, 3],
+      ],
+      comodos: [
+        {
+          n: "Sala",
+          a: 15,
+          x: 2,
+          y: 1,
+          poly: [
+            [
+              [0, 0],
+              [5, 0],
+              [5, 3],
+              [0, 3],
+            ],
+          ] as [number, number][][],
+        },
+      ],
+    };
+    expect(baseSemEixos(p)).toEqual([
+      [0, 0, 5, 0],
+      [2, 0, 2, 3],
+    ]);
+    expect(baseSemEixos({ ...vazio, base: [[0, 0, 1, 1]] })).toEqual([[0, 0, 1, 1]]);
+  });
+
+  it("compara a área do projeto com a medida: 3% confere, 8% revisar", () => {
+    const c = (a: number, am: number | null) => ({ n: "x", a, am, x: 0, y: 0 });
+    expect(situacaoDaArea(c(10, 10.2))).toBe("confere");
+    expect(situacaoDaArea(c(10, 10.6))).toBe("revisar");
+    expect(situacaoDaArea(c(10, 12))).toBe("nao_fecha");
+    expect(situacaoDaArea(c(10, null))).toBe("sem_medida");
   });
 });

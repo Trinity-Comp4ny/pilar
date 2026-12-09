@@ -134,11 +134,12 @@ describe("PlantaViewer", () => {
 
     const caminhos = document.querySelectorAll("path.cursor-pointer");
     fireEvent.click(caminhos[0]);
-    expect(screen.getByText(/14,60? m²/)).toBeInTheDocument();
+    expect(screen.getByText("Área no projeto")).toBeInTheDocument();
+    expect(screen.getByText(/14,60? m²/, { selector: "dd" })).toBeInTheDocument();
     fireEvent.click(caminhos[1]);
-    expect(screen.getByText("Medida no desenho")).toBeInTheDocument();
-    fireEvent.click(caminhos[1]);
-    expect(screen.queryByText("Medida no desenho")).not.toBeInTheDocument();
+    expect(screen.getByText("Só medida no desenho")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByText("Área no projeto")).not.toBeInTheDocument();
   });
 
   it("não desenha nada sem pavimento com planta", () => {

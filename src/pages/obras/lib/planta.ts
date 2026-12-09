@@ -9,6 +9,10 @@ export type PlantaAmbiente = {
   am?: number | null;
   x: number;
   y: number;
+  /** Diferença relativa entre a área medida e a escrita (0,05 = 5%). */
+  err?: number | null;
+  /** false: o contorno lido não confere com parede e área; vale o nome e a área escrita. */
+  contorno?: boolean;
   /** Contorno: lista de anéis fechados. */
   poly?: Ponto[][];
 };
@@ -70,7 +74,7 @@ const percentil = (v: number[], q: number) => v[Math.min(v.length - 1, Math.max(
 export function caixaDoPavimento(p: PlantaPavimento): Caixa {
   const xs: number[] = [];
   const ys: number[] = [];
-  for (const [x1, y1, x2, y2] of p.base) {
+  for (const [x1, y1, x2, y2] of baseSemEixos(p)) {
     xs.push(x1, x2);
     ys.push(y1, y2);
   }
@@ -102,3 +106,31 @@ export function areaDoAmbiente(c: PlantaAmbiente): { valor: number; medida: bool
 }
 
 export const anelParaCaminho = (anel: Ponto[]) => anel.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") + " Z";
+
+/**
+ * Linhas de eixo e de referência atravessam o desenho além da casa: sem rótulo de camada no
+ * planta.json, o que passa da caixa dos ambientes (com folga de 1 m) fica de fora da base.
+ */
+export function baseSemEixos(p: PlantaPavimento): number[][] {
+  const pontos = p.comodos.flatMap((c) => (c.poly ?? []).flat());
+  if (pontos.length < 3) return p.base;
+  const xs = pontos.map(([x]) => x);
+  const ys = pontos.map(([, y]) => y);
+  const folga = 1;
+  const x0 = Math.min(...xs) - folga;
+  const x1 = Math.max(...xs) + folga;
+  const y0 = Math.min(...ys) - folga;
+  const y1 = Math.max(...ys) + folga;
+  const dentro = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  return p.base.filter(([ax, ay, bx, by]) => dentro(ax, ay) && dentro(bx, by));
+}
+
+export type SituacaoArea = "confere" | "revisar" | "nao_fecha" | "sem_medida";
+
+/** Regra do leitor: até 3% confere, 3 a 8% revisar, acima disso o desenho não fecha. */
+export function situacaoDaArea(c: PlantaAmbiente): SituacaoArea {
+  if (!c.a || !c.am) return "sem_medida";
+  const dif = Math.abs(c.am - c.a) / c.a;
+  if (dif <= 0.03) return "confere";
+  return dif <= 0.08 ? "revisar" : "nao_fecha";
+}
