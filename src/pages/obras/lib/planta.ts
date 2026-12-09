@@ -111,6 +111,35 @@ export function areaDoAmbiente(c: PlantaAmbiente): { valor: number; medida: bool
 
 export const anelParaCaminho = (anel: Ponto[]) => anel.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") + " Z";
 
+/** Planta mais alta que larga fica deitada (um quarto de volta): a tela é larga e o desenho dobra de tamanho. */
+export function deitar(p: PlantaPavimento): PlantaPavimento {
+  if (!p.base.length) return p;
+  const c = caixaDoPavimento(p);
+  if (c.h <= c.w * 1.3) return p;
+  const g = ([x, y]: Ponto): Ponto => [y, -x];
+  const linha = ([a, b, x, y]: number[]) => [b, -a, y, -x];
+  return {
+    ...p,
+    base: p.base.map(linha),
+    detalhes: p.detalhes?.map(linha),
+    comodos: p.comodos.map((q) => ({ ...q, x: q.y, y: -q.x, poly: q.poly?.map((anel) => anel.map(g)) })),
+    rotas: p.rotas.map((r) => ({ ...r, p: r.p.map(g) })),
+    equip: p.equip.map((e) => ({ ...e, x: e.y, y: -e.x })),
+    pilares: p.pilares.map((q) => ({ ...q, poly: q.poly.map(g) })),
+    vigas: p.vigas.map((v) => ({ ...v, p: v.p.map(g) })),
+  };
+}
+
+const TIPOS: [RegExp, string][] = [
+  [/banh|bwc|\bbh\b|\bwc\b|lavabo|lavand|servi[cç]|\bspa\b|piscina/i, "text-info-mid"],
+  [/dorm|quarto|su[ií]te|closet/i, "text-highlight-mid"],
+  [/sala|estar|jantar|gourmet|cozinha|copa/i, "text-warning-mid"],
+  [/garagem|passeio|[aá]rea|hall|circ|corredor|escada/i, "text-muted-foreground"],
+];
+
+/** Cor do ambiente pelo uso, lida do nome. */
+export const classeDoAmbiente = (nome: string) => TIPOS.find(([re]) => re.test(nome))?.[1] ?? "text-brand";
+
 export type SituacaoArea = "confere" | "revisar" | "nao_fecha" | "sem_medida";
 
 /** Regra do leitor: até 3% confere, 3 a 8% revisar, acima disso o desenho não fecha. */
