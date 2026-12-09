@@ -156,7 +156,13 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
   const segmentos = useMemo(() => pav.base.map(([a, b, c, d]) => `M${a} ${b}L${c} ${d}`).join(""), [pav]);
   const detalhes = useMemo(() => (pav.detalhes ?? []).map(([a, b, c, d]) => `M${a} ${b}L${c} ${d}`).join(""), [pav]);
   const rotas = useMemo(() => {
-    const por: Record<CamadaId, string[]> = { arquitetura: [], estrutura: [], elétrica: [], hidráulica: [] };
+    const por: Record<CamadaId, string[]> = {
+      arquitetura: [],
+      detalhes: [],
+      estrutura: [],
+      elétrica: [],
+      hidráulica: [],
+    };
     for (const r of pav.rotas) por[disciplinaDaRota(r.s)].push(caminho(r.p));
     return { elétrica: por.elétrica.join(""), hidráulica: por.hidráulica.join("") };
   }, [pav]);
