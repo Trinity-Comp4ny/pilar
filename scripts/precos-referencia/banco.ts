@@ -52,6 +52,13 @@ export function abrirBanco(url: string) {
       return on < des ? on : des;
     },
 
+    /** A tabela de composições só existe depois que a migration da SPEC 176 chega ao ambiente (produção por último). */
+    async temComposicoes(): Promise<boolean> {
+      const [linha] = await sql<{ existe: boolean }[]>`
+        SELECT to_regclass('public.sinapi_composicoes') IS NOT NULL AS existe`;
+      return linha.existe;
+    },
+
     async parametros(): Promise<unknown> {
       const [linha] = await sql<{ parametros: unknown }[]>`
         SELECT parametros FROM public.estimativa_parametros WHERE id = 'default'`;
@@ -165,6 +172,7 @@ export function bancoDeSondagem(parametros: unknown, ultimoSinapi: MesBase): Ban
     parametros: async () => parametros,
     fonteSinapi: async () => null,
     gravarSinapi: async () => {},
+    temComposicoes: async () => true,
     gravarComposicoes: async () => {},
     cubDesde: async () => [],
     ultimoCubPorUf: async () => [],
