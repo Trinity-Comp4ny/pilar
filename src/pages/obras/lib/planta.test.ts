@@ -30,7 +30,7 @@ describe("planta", () => {
   });
 
   it("enquadra ignorando o traço solto", () => {
-    const base = Array.from({ length: 100 }, (_, i) => [i % 10, 0, (i % 10) + 1, 5]);
+    const base = Array.from({ length: 5000 }, (_, i) => [i % 10, 0, (i % 10) + 1, 5]);
     base.push([5000, 5000, 5001, 5001]);
     const c = caixaDoPavimento({ ...vazio, base });
     expect(c.w).toBeLessThan(40);
