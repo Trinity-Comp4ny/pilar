@@ -26,6 +26,7 @@ import {
   celulasDeComposicao,
   codigosDoCatalogo,
   interpretarComposicoes,
+  interpretarBaseDeComposicoes,
   interpretarSinapi,
   type AbaSinapi,
 } from "@/pages/ultra-admin/estimativaSinapiImport";
@@ -34,6 +35,7 @@ import {
   arquivoDoMes,
   atraso,
   fonteDaColeta,
+  mesEmDia,
   mesesPendentes,
   mesValido,
   planilhaDoZip,
@@ -307,7 +309,9 @@ async function coletarSinapi(db: Banco): Promise<void> {
     if (!mesValido(mes)) throw new Error(`SINAPI_MES deve ser AAAA-MM (veio "${forcado}").`);
     meses = [mes];
   } else {
-    meses = mesesPendentes(await db.ultimoMes("sinapi_precos_insumo"), new Date());
+    // O mês só está em dia quando insumos e composições chegaram: o que estiver mais atrás manda.
+    const emDia = mesEmDia([await db.ultimoMes("sinapi_precos_insumo"), await db.ultimoMes("sinapi_composicoes")]);
+    meses = mesesPendentes(emDia, new Date());
     // Retificação de um mês já gravado: a Caixa republica com o sufixo _RetificacaoNN.
     for (const achado of achados.values()) {
       if (meses.includes(achado.mes) || achado.retificacao === 0) continue;
@@ -361,9 +365,22 @@ async function coletarSinapi(db: Banco): Promise<void> {
     if (resultado.regimes.length < 2) {
       throw new Error(`${arquivo.nome} só tem o regime ${resultado.regimes.join(", ")}. Nada gravado.`);
     }
-    if (!dryRun) await db.gravarSinapi(resultado.linhas, fonteDaColeta(arquivo), [...catalogo.keys()]);
+    // Base inteira de composições para a estimativa por escopo (SPEC 176). Aba fora do formato trava o mês, como
+    // os insumos; linha estranha é descartada pelo leitor sem travar.
+    const completas = interpretarBaseDeComposicoes(abas);
+    if (completas.erroGeral) throw new Error(`${arquivo.nome}: ${completas.erroGeral}`);
+    if (completas.composicoes.some((c) => c.mes_base !== mes)) {
+      throw new Error(`${arquivo.nome}: as composições não são de ${mes}. Nada gravado.`);
+    }
+    if (new Set(completas.composicoes.map((c) => c.regime)).size < 2) {
+      throw new Error(`${arquivo.nome}: as composições não trazem os dois regimes. Nada gravado.`);
+    }
+    if (!dryRun) {
+      await db.gravarSinapi(resultado.linhas, fonteDaColeta(arquivo), [...catalogo.keys()]);
+      await db.gravarComposicoes(completas.composicoes, fonteDaColeta(arquivo));
+    }
     resumo(
-      `- ${arquivo.nome}: ${resultado.linhas.length} preços ${dryRun ? "lidos" : "gravados"}` +
+      `- ${arquivo.nome}: ${resultado.linhas.length} preços e ${completas.composicoes.length} composições ${dryRun ? "lidos" : "gravados"}` +
         (resultado.semPreco.length
           ? `; sem preço em nenhuma UF: ${resultado.semPreco.map((s) => `${s.codigo} (${s.rotulo})`).join(", ")}`
           : "") +

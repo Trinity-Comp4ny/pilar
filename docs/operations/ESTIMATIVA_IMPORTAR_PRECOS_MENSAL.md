@@ -10,7 +10,7 @@ Roda todo dia às 08:23 (Brasília), em staging e em produção. Código em `scr
 
 **Configuração:** nenhuma nova. O robô grava pelo `SUPABASE_DB_URL` que os environments `Staging` e
 `production-automation` do GitHub já têm (o mesmo do backup noturno). Ele só toca `cub_valores`,
-`sinapi_precos_insumo` (escrita) e `estimativa_parametros` (leitura), e cada mês de cada UF entra numa transação.
+`sinapi_precos_insumo` e `sinapi_composicoes` (escrita) e `estimativa_parametros` (leitura), e cada mês de cada UF entra numa transação.
 
 ### SINAPI
 
@@ -25,6 +25,11 @@ os códigos que o motor usa, para a Pilar montar composições novas (fundação
 coleta. Os códigos do catálogo seguem com validação rígida (um erro neles trava o mês). Os demais entram só se a
 linha estiver limpa; linha estranha é descartada sem travar. Insumo fora do catálogo guarda os últimos 24 meses (histórico para comparar preço mês a mês); os do
 catálogo ficam para sempre. A importação manual da aba SINAPI continua só com o catálogo.
+
+**Composições (SPEC 176):** do mesmo zip o robô grava a base inteira de composições (cerca de 10,7 mil por regime) em
+`sinapi_composicoes`, que alimenta a busca de serviços da estimativa por escopo. Só o mês mais recente fica. O mês só
+conta como em dia quando insumos e composições chegaram; se a Caixa recusar o download (403, acima), as composições
+também esperam e entram pela importação manual do Ultra.
 
 Desde nov/2026 a Caixa responde 403 aos runners do GitHub, até para mês já publicado. O robô registra a recusa no
 resumo, deixa um aviso e segue sem falhar (com `SINAPI_MES` forçado à mão, falha). Quem avisa é a conferência de
