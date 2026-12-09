@@ -6,6 +6,7 @@
 // inteiro da UF, ou nada).
 import postgres from "postgres";
 import type { Regime } from "@/schemas/estimativaObra";
+import type { ComposicaoDaBase } from "@/pages/ultra-admin/estimativaSinapiImport";
 import type { MesBase, UltimoCubDaUf } from "./fonte.ts";
 import type { LinhaCub } from "./cub.ts";
 
@@ -29,7 +30,7 @@ export interface CubGravado {
   valor_m2: number;
 }
 
-export type Tabela = "cub_valores" | "sinapi_precos_insumo";
+export type Tabela = "cub_valores" | "sinapi_precos_insumo" | "sinapi_composicoes";
 
 const mesTexto = (d: unknown): string =>
   d instanceof Date ? d.toISOString().slice(0, 10) : String(d ?? "").slice(0, 10);
@@ -89,6 +90,29 @@ export function abrirBanco(url: string) {
       });
     },
 
+    /**
+     * Composições do mês (SPEC 176): upsert por código e regime e, na mesma transação, some o que sobrou de outro
+     * mês nesses regimes. Só o mês mais recente fica, como na importação manual do Ultra.
+     */
+    async gravarComposicoes(composicoes: ComposicaoDaBase[], fonte: string): Promise<void> {
+      if (composicoes.length === 0) return;
+      await sql.begin(async (tx) => {
+        const valores = composicoes.map((c) => ({ ...c, custos: JSON.stringify(c.custos), fonte }));
+        for (let i = 0; i < valores.length; i += 500) {
+          await tx`
+            INSERT INTO public.sinapi_composicoes
+              ${tx(valores.slice(i, i + 500), "codigo", "regime", "mes_base", "grupo", "descricao", "unidade", "custos", "fonte")}
+            ON CONFLICT (codigo, regime) DO UPDATE SET
+              mes_base = EXCLUDED.mes_base, grupo = EXCLUDED.grupo, descricao = EXCLUDED.descricao,
+              unidade = EXCLUDED.unidade, custos = EXCLUDED.custos, fonte = EXCLUDED.fonte, created_at = now()`;
+        }
+        await tx`
+          DELETE FROM public.sinapi_composicoes
+          WHERE regime = ANY(${[...new Set(composicoes.map((c) => c.regime))]}::text[])
+            AND mes_base <> ${composicoes[0].mes_base}`;
+      });
+    },
+
     async cubDesde(mes: MesBase): Promise<CubGravado[]> {
       const linhas = await sql<(Omit<CubGravado, "valor_m2" | "mes_base"> & { valor_m2: string; mes_base: unknown })[]>`
         SELECT uf, subtipo, padrao, mes_base, regime, valor_m2 FROM public.cub_valores WHERE mes_base >= ${mes}`;
@@ -141,6 +165,7 @@ export function bancoDeSondagem(parametros: unknown, ultimoSinapi: MesBase): Ban
     parametros: async () => parametros,
     fonteSinapi: async () => null,
     gravarSinapi: async () => {},
+    gravarComposicoes: async () => {},
     cubDesde: async () => [],
     ultimoCubPorUf: async () => [],
     gravarCub: async () => {},
