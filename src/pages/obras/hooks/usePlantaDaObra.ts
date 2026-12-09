@@ -9,13 +9,18 @@ import { BUCKET_PROJETO, type ProjetoArquivo } from "./useObraProjetoArquivos";
  */
 export function usePlantaDaObra(obraId: string, empresaId: string, arquivos: ProjetoArquivo[]) {
   const lido = arquivos.filter((a) => a.status === "pronto" || a.status === "revisar");
-  const assinatura = lido.map((a) => `${a.id}:${a.status}`).sort().join(",");
+  const assinatura = lido
+    .map((a) => `${a.id}:${a.status}`)
+    .sort()
+    .join(",");
   return useQuery({
     queryKey: ["obra_projeto_planta", obraId, assinatura],
     enabled: lido.length > 0,
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<Planta | null> => {
-      const { data, error } = await supabase.storage.from(BUCKET_PROJETO).download(`${empresaId}/${obraId}/planta.json`);
+      const { data, error } = await supabase.storage
+        .from(BUCKET_PROJETO)
+        .download(`${empresaId}/${obraId}/planta.json`);
       if (error || !data) return null;
       return JSON.parse(await data.text()) as Planta;
     },

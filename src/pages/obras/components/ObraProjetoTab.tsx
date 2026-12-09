@@ -294,7 +294,6 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
           </div>
         </CardContent>
       </Card>
-
     </div>
   );
 
