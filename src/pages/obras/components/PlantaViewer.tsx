@@ -9,7 +9,6 @@ import {
   CAMADAS,
   anelParaCaminho,
   areaDoAmbiente,
-  baseSemEixos,
   situacaoDaArea,
   type SituacaoArea,
   camadasDoPavimento,
@@ -33,7 +32,7 @@ export function PlantaViewer({ planta, className }: Props) {
   const [nome, setNome] = useState(pavs.find((p) => p.comodos.length)?.nome ?? pavs[0]?.nome ?? "");
   const pav = pavs.find((p) => p.nome === nome) ?? pavs[0];
   const [ligadas, setLigadas] = useState<Set<CamadaId>>(
-    new Set(["arquitetura", "estrutura", "elétrica", "hidráulica"])
+    new Set(["arquitetura", "estrutura", "elétrica", "hidráulica"]) // detalhes: desligado, a planta abre limpa
   );
   const [escolhido, setEscolhido] = useState<PlantaAmbiente | null>(null);
 
@@ -154,13 +153,8 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
   const tem = camadasDoPavimento(pav);
   const ligada = (c: CamadaId) => tem[c] && ligadas.has(c);
 
-  const segmentos = useMemo(
-    () =>
-      baseSemEixos(pav)
-        .map(([a, b, c, d]) => `M${a} ${b}L${c} ${d}`)
-        .join(""),
-    [pav]
-  );
+  const segmentos = useMemo(() => pav.base.map(([a, b, c, d]) => `M${a} ${b}L${c} ${d}`).join(""), [pav]);
+  const detalhes = useMemo(() => (pav.detalhes ?? []).map(([a, b, c, d]) => `M${a} ${b}L${c} ${d}`).join(""), [pav]);
   const rotas = useMemo(() => {
     const por: Record<CamadaId, string[]> = { arquitetura: [], estrutura: [], elétrica: [], hidráulica: [] };
     for (const r of pav.rotas) por[disciplinaDaRota(r.s)].push(caminho(r.p));
@@ -272,6 +266,15 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
                 className="text-ink"
               />
             </>
+          )}
+          {ligada("detalhes") && (
+            <path
+              d={detalhes}
+              stroke="currentColor"
+              strokeWidth={0.8}
+              vectorEffect="non-scaling-stroke"
+              className="text-muted-foreground"
+            />
           )}
           {ligada("elétrica") && (
             <path

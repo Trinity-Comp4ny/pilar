@@ -147,6 +147,28 @@ def _limpa(pavs, out):
     return fica + outras
 
 
+def tirar_eixos(base):
+    """Eixo estrutural e linha de cota atravessam o desenho de ponta a ponta e passam da última parede: não são parede.
+
+    A caixa vem dos traços até 8 m (2% a 98% das pontas, que deixa de fora o balão do eixo); linha reta de 8 m ou
+    mais com uma ponta mais de 0,4 m fora dela sai. Muro e fachada acabam dentro da caixa e ficam."""
+    import numpy as np
+    if len(base) < 60:
+        return base
+    S = np.asarray(base, float)
+    L = np.hypot(S[:, 2] - S[:, 0], S[:, 3] - S[:, 1])
+    curtos = S[L < 8]
+    if len(curtos) < 60:
+        return base
+    xs = np.r_[curtos[:, 0], curtos[:, 2]]; ys = np.r_[curtos[:, 1], curtos[:, 3]]
+    x0, x1 = np.percentile(xs, [2, 98]); y0, y1 = np.percentile(ys, [2, 98])
+    folga = 0.4
+    fora = lambda x, y: x < x0 - folga or x > x1 + folga or y < y0 - folga or y > y1 + folga
+    reta = (np.abs(S[:, 0] - S[:, 2]) < 0.02) | (np.abs(S[:, 1] - S[:, 3]) < 0.02)
+    sai = np.array([L[i] >= 8 and reta[i] and (fora(S[i, 0], S[i, 1]) or fora(S[i, 2], S[i, 3])) for i in range(len(S))])
+    return [s for s, tira in zip(base, sai) if not tira]
+
+
 def _mapa(pv, fn):
     """Aplica fn(x, y) -> (x, y) em toda coordenada do pavimento."""
     P2 = lambda q: [r2(v) for v in fn(q[0], q[1])]
@@ -205,7 +227,7 @@ def obra(path):
             continue
         k = escala(P['base'])
         f = lambda x, y: [r2(x * k), r2(y * k)]
-        pv = dict(nome=pav, base=[f(a, b) + f(c, e) for a, b, c, e in P['base']], comodos=[], pilares=[], vigas=[], rotas=[], equip=[], textos=[], fontes=[])
+        pv = dict(nome=pav, base=tirar_eixos([f(a, b) + f(c, e) for a, b, c, e in P['base']]), comodos=[], pilares=[], vigas=[], rotas=[], equip=[], textos=[], fontes=[])
         for c in P['camadas']:
             dd = c['dados']; pv['fontes'].append(dict(disc=c['disc'], arquivo=c['arquivo']))
             if c['tipo'] == 'arquitetura':

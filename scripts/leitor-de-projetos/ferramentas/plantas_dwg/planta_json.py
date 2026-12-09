@@ -3,6 +3,7 @@
 Uso: python planta_json.py <obra>     (lê <LEITOR_DADOS>/raiox/<obra>.json, grava <obra>.planta.json ao lado)
 """
 import json
+import math
 import os
 import sys
 
@@ -58,10 +59,32 @@ def conferir_formas(pavs):
             c['am'] = None
 
 
+COMPRIMENTO_DE_PAREDE = 1.2  # m
+
+
+def separar_detalhes(pavs):
+    """Parede e degrau ficam em `base`; bancada, louça, porta e outra linha solta vão para `detalhes`.
+
+    Só pela geometria (delimitar.classificar_linhas): parede é a linha com uma paralela de 6 a 45 cm, as duas faces
+    da alvenaria. A tela mostra a arquitetura limpa e liga o detalhe quando a pessoa pede."""
+    from delimitar import classificar_linhas
+    for pv in pavs:
+        base = pv['base']
+        if len(base) < 60:
+            pv['detalhes'] = []
+            continue
+        rot = classificar_linhas([LineString([(a, b), (c, e)]) for a, b, c, e in base], 1.0)
+        # parede de face única (muro, platibanda) é linha solta e comprida: fica; solta curta é bancada, louça, porta
+        solta = [r == 'solta' and math.hypot(s[2] - s[0], s[3] - s[1]) < COMPRIMENTO_DE_PAREDE for s, r in zip(base, rot)]
+        pv['detalhes'] = [s for s, d in zip(base, solta) if d]
+        pv['base'] = [s for s, d in zip(base, solta) if not d]
+
+
 if __name__ == '__main__':
     obra = sys.argv[1]
     entrada = os.path.join(montar_raiox.RAIZ, 'raiox', obra + '.json')
     dados = montar_raiox.obra(entrada)
     conferir_formas(dados['pavs'])
+    separar_detalhes(dados['pavs'])
     with open(os.path.join(montar_raiox.RAIZ, 'raiox', obra + '.planta.json'), 'w') as f:
         json.dump(dados, f, ensure_ascii=False, separators=(',', ':'))

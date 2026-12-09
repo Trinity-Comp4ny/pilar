@@ -351,6 +351,42 @@ def _ordinal_para_pav(T):
     return out
 
 
+def _lab_por_faixa(S, C, lab, esc):
+    """Pavimentos lado a lado, separados por uma faixa vazia (251: 4 m entre térreo e superior). O ponto médio da
+    parede ao título mais perto errava na borda: a ponta direita do térreo, mais perto do título do superior,
+    virava superior e o muro do lote sumia. Aqui a faixa decide: cada coluna de desenho vai para o título dela;
+    parede longa fica com a coluna que a contém de ponta a ponta."""
+    import numpy as np
+    comp = np.hypot(S[:, 2] - S[:, 0], S[:, 3] - S[:, 1]) * esc
+    X = np.sort(C[:, 0])
+    if len(C) < 2 or np.ptp(C[:, 1]) > np.ptp(C[:, 0]):
+        return lab
+    curtas = S[comp <= 3]
+    if len(curtas) < 60:
+        return lab
+    iv = sorted((min(a, c), max(a, c)) for a, _, c, _ in curtas)
+    cols, (a0, a1) = [], iv[0]
+    for a, b in iv[1:]:
+        if a - a1 > 0.5 / esc:
+            cols.append((a0, a1)); a0, a1 = a, b
+        else:
+            a1 = max(a1, b)
+    cols.append((a0, a1))
+    cols = [c for c in cols if ((curtas[:, 0] >= c[0]) & (curtas[:, 2] <= c[1] + 1e-9)).sum() >= 30]
+    if len(cols) < 2:
+        return lab
+    # cada coluna fica com o título que cai dentro dela (ou o mais perto em x); coluna sem título nova não existe
+    dono = [int(np.abs(C[:, 0] - (c[0] + c[1]) / 2).argmin()) if not ((C[:, 0] >= c[0]) & (C[:, 0] <= c[1])).any()
+            else int(np.flatnonzero((C[:, 0] >= c[0]) & (C[:, 0] <= c[1]))[0]) for c in cols]
+    novo = lab.copy()
+    for j in range(len(S)):
+        xs = (min(S[j, 0], S[j, 2]), max(S[j, 0], S[j, 2]))
+        d_ = [dono[i] for i, c in enumerate(cols) if c[0] - 0.3 / esc <= xs[0] and xs[1] <= c[1] + 0.3 / esc]
+        if len(d_) == 1:
+            novo[j] = d_[0]
+    return novo
+
+
 def _por_titulo(d, T):
     """Arquivo com vários pavimentos que o vão não separou: cada parede vai para o título mais perto,
     preferindo o título que está embaixo dela (o título fica sob a planta)."""
@@ -369,7 +405,7 @@ def _por_titulo(d, T):
     nomes = list(melhor); C = np.asarray([[melhor[k]['x'], melhor[k]['y']] for k in nomes])
     dx = M[:, None, 0] - C[None, :, 0]; dy = M[:, None, 1] - C[None, :, 1]
     dist = np.hypot(dx, np.where(dy < 0, dy * 4, dy))
-    lab = dist.argmin(1)
+    lab = _lab_por_faixa(S, C, dist.argmin(1), d.get('esc') or 1)
     out = []
     for i, k in enumerate(nomes):
         m = lab == i

@@ -25,6 +25,8 @@ type PlantaViga = { n?: string | null; p: Ponto[] };
 export type PlantaPavimento = {
   nome: string;
   base: number[][];
+  /** Bancada, louça e outras linhas soltas: fora da arquitetura limpa, ligadas só por escolha. */
+  detalhes?: number[][];
   comodos: PlantaAmbiente[];
   rotas: PlantaRota[];
   equip: PlantaEquip[];
@@ -35,11 +37,12 @@ export type PlantaPavimento = {
 
 export type Planta = { obra: string; pavs: PlantaPavimento[] };
 
-export type CamadaId = "arquitetura" | "elétrica" | "hidráulica" | "estrutura";
+export type CamadaId = "arquitetura" | "detalhes" | "elétrica" | "hidráulica" | "estrutura";
 
 /** `classe` pinta por currentColor, com token semântico. */
 export const CAMADAS: { id: CamadaId; nome: string; classe: string }[] = [
   { id: "arquitetura", nome: "Arquitetura", classe: "text-muted-foreground" },
+  { id: "detalhes", nome: "Detalhes", classe: "text-muted-foreground" },
   { id: "estrutura", nome: "Estrutura", classe: "text-highlight-mid" },
   { id: "elétrica", nome: "Elétrica", classe: "text-warning-mid" },
   { id: "hidráulica", nome: "Hidráulica", classe: "text-info-mid" },
@@ -56,6 +59,7 @@ export const pavimentoComPlanta = (p: PlantaPavimento) => p.base.length > 0 || p
 export function camadasDoPavimento(p: PlantaPavimento): Record<CamadaId, boolean> {
   return {
     arquitetura: p.base.length > 0 || p.comodos.length > 0,
+    detalhes: (p.detalhes?.length ?? 0) > 0,
     estrutura: p.pilares.length > 0 || p.vigas.length > 0,
     elétrica:
       p.rotas.some((r) => disciplinaDaRota(r.s) === "elétrica") ||
@@ -74,7 +78,7 @@ const percentil = (v: number[], q: number) => v[Math.min(v.length - 1, Math.max(
 export function caixaDoPavimento(p: PlantaPavimento): Caixa {
   const xs: number[] = [];
   const ys: number[] = [];
-  for (const [x1, y1, x2, y2] of baseSemEixos(p)) {
+  for (const [x1, y1, x2, y2] of p.base) {
     xs.push(x1, x2);
     ys.push(y1, y2);
   }
@@ -106,24 +110,6 @@ export function areaDoAmbiente(c: PlantaAmbiente): { valor: number; medida: bool
 }
 
 export const anelParaCaminho = (anel: Ponto[]) => anel.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") + " Z";
-
-/**
- * Linhas de eixo e de referência atravessam o desenho além da casa: sem rótulo de camada no
- * planta.json, o que passa da caixa dos ambientes (com folga de 1 m) fica de fora da base.
- */
-export function baseSemEixos(p: PlantaPavimento): number[][] {
-  const pontos = p.comodos.flatMap((c) => (c.poly ?? []).flat());
-  if (pontos.length < 3) return p.base;
-  const xs = pontos.map(([x]) => x);
-  const ys = pontos.map(([, y]) => y);
-  const folga = 1;
-  const x0 = Math.min(...xs) - folga;
-  const x1 = Math.max(...xs) + folga;
-  const y0 = Math.min(...ys) - folga;
-  const y1 = Math.max(...ys) + folga;
-  const dentro = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
-  return p.base.filter(([ax, ay, bx, by]) => dentro(ax, ay) && dentro(bx, by));
-}
 
 export type SituacaoArea = "confere" | "revisar" | "nao_fecha" | "sem_medida";
 
