@@ -332,7 +332,9 @@ function EntregaCard({
                 </Badge>
               )}
             </div>
-            {entrega.descricao && <p className="text-xs text-muted-foreground mt-1">{entrega.descricao}</p>}
+            {entrega.descricao && (
+              <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">{entrega.descricao}</p>
+            )}
             <div className="flex items-center gap-3 mt-1.5 text-2xs text-muted-foreground flex-wrap">
               {tipoLabel && <span className="font-medium text-ink-muted">{tipoLabel}</span>}
               <span>{new Date(entrega.created_at).toLocaleDateString("pt-BR")}</span>
