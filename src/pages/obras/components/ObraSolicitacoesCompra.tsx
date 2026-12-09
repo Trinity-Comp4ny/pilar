@@ -31,6 +31,14 @@ type TermosCompra = {
   prazo_entrega_dias: number | null;
 };
 
+const rotulosAceite = {
+  pendente: "Aguardando aprovação do cliente",
+  aprovado: "Aprovado pelo cliente",
+  revisao_solicitada: "Cliente pediu revisão",
+  indisponivel: "Envie novamente para aprovação",
+  desatualizado: "Os termos precisam de um novo aceite",
+};
+
 interface Solicitacao {
   id: string;
   descricao: string;
@@ -40,6 +48,8 @@ interface Solicitacao {
   status: keyof typeof rotulos;
   motivo: string | null;
   termos_compra?: TermosCompra | null;
+  situacao_aceite?: keyof typeof rotulosAceite | null;
+  resposta_aceite?: string | null;
   gasto_autorizado_em?: string | null;
   quantidade_recebida?: number;
   quantidade_pedida?: number;
@@ -69,6 +79,7 @@ function situacaoEntrega(pedido: Solicitacao) {
 interface Consulta {
   pode_decidir: boolean;
   pode_autorizar?: boolean;
+  portal_disponivel?: boolean;
   pode_receber?: boolean;
   materiais?: { id: string; nome: string; unidade: string }[];
   responsaveis?: { id: string; nome: string }[];
@@ -225,6 +236,10 @@ export function ObraSolicitacoesCompra({
                   {pedido.confirmacao_fornecedor.referencia && ` · Ref. ${pedido.confirmacao_fornecedor.referencia}`}
                 </p>
               )}
+              {pedido.situacao_aceite && (
+                <p className="text-muted-foreground">{rotulosAceite[pedido.situacao_aceite]}</p>
+              )}
+              {pedido.resposta_aceite && <p className="text-muted-foreground">{pedido.resposta_aceite}</p>}
               {pedido.motivo && <p className="text-muted-foreground">{pedido.motivo}</p>}
             </div>
             {canEdit && pedido.status === "aprovado" && !pedido.gasto_autorizado_em && (
@@ -237,17 +252,32 @@ export function ObraSolicitacoesCompra({
                 >
                   {pedido.termos_compra ? "Atualizar vínculo" : "Vincular cotação"}
                 </Button>
-                {consulta.data?.pode_autorizar && pedido.termos_compra && (
-                  <Button
-                    size="sm"
-                    disabled={mutacao.isPending}
-                    onClick={() => {
-                      if (pedido.termos_compra) setAutorizacao({ id: pedido.id, termos: pedido.termos_compra });
-                    }}
-                  >
-                    Autorizar gasto
-                  </Button>
-                )}
+                {consulta.data?.portal_disponivel &&
+                  pedido.termos_compra &&
+                  pedido.situacao_aceite !== "pendente" &&
+                  pedido.situacao_aceite !== "aprovado" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={mutacao.isPending}
+                      onClick={() => mutacao.mutate({ acao: "enviar_ao_cliente", dados: { id: pedido.id } })}
+                    >
+                      {pedido.situacao_aceite ? "Reenviar ao cliente" : "Pedir aprovação ao cliente"}
+                    </Button>
+                  )}
+                {consulta.data?.pode_autorizar &&
+                  pedido.termos_compra &&
+                  (!pedido.situacao_aceite || pedido.situacao_aceite === "aprovado") && (
+                    <Button
+                      size="sm"
+                      disabled={mutacao.isPending}
+                      onClick={() => {
+                        if (pedido.termos_compra) setAutorizacao({ id: pedido.id, termos: pedido.termos_compra });
+                      }}
+                    >
+                      Autorizar gasto
+                    </Button>
+                  )}
               </div>
             )}
             {canEdit && consulta.data?.pode_receber && pedido.confirmacao_fornecedor && saldoEntrega(pedido) > 0 && (
