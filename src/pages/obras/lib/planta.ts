@@ -77,7 +77,8 @@ export function caixaDoPavimento(p: PlantaPavimento): Caixa {
   for (const c of p.comodos) {
     xs.push(c.x);
     ys.push(c.y);
-    for (const anel of c.poly ?? []) for (const [x, y] of anel) {
+    for (const anel of c.poly ?? [])
+      for (const [x, y] of anel) {
         xs.push(x);
         ys.push(y);
       }
@@ -100,5 +101,4 @@ export function areaDoAmbiente(c: PlantaAmbiente): { valor: number; medida: bool
   return null;
 }
 
-export const anelParaCaminho = (anel: Ponto[]) =>
-  anel.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") + " Z";
+export const anelParaCaminho = (anel: Ponto[]) => anel.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") + " Z";

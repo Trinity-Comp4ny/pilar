@@ -145,7 +145,22 @@ describe("ObraProjetoTab", () => {
         {
           nome: "térreo",
           base: [[0, 0, 10, 0]],
-          comodos: [{ n: "Sala", a: 14.6, x: 3, y: 2, poly: [[[0, 0], [5, 0], [5, 3], [0, 3]]] }],
+          comodos: [
+            {
+              n: "Sala",
+              a: 14.6,
+              x: 3,
+              y: 2,
+              poly: [
+                [
+                  [0, 0],
+                  [5, 0],
+                  [5, 3],
+                  [0, 3],
+                ],
+              ],
+            },
+          ],
           rotas: [],
           equip: [],
           pilares: [],

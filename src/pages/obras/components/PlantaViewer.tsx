@@ -29,7 +29,9 @@ export function PlantaViewer({ planta, className }: Props) {
   const pavs = useMemo(() => planta.pavs.filter(pavimentoComPlanta), [planta]);
   const [nome, setNome] = useState(pavs.find((p) => p.comodos.length)?.nome ?? pavs[0]?.nome ?? "");
   const pav = pavs.find((p) => p.nome === nome) ?? pavs[0];
-  const [ligadas, setLigadas] = useState<Set<CamadaId>>(new Set(["arquitetura", "estrutura", "elétrica", "hidráulica"]));
+  const [ligadas, setLigadas] = useState<Set<CamadaId>>(
+    new Set(["arquitetura", "estrutura", "elétrica", "hidráulica"])
+  );
   const [escolhido, setEscolhido] = useState<PlantaAmbiente | null>(null);
 
   if (!pav) return null;
@@ -206,25 +208,56 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
                       className="cursor-pointer"
                       onClick={() => !moveu.current && onEscolher(escolhido === c ? null : c)}
                     />
-                  )),
+                  ))
                 )}
               </g>
-              <path d={segmentos} stroke="currentColor" strokeWidth={1.2} vectorEffect="non-scaling-stroke" className="text-ink" />
+              <path
+                d={segmentos}
+                stroke="currentColor"
+                strokeWidth={1.2}
+                vectorEffect="non-scaling-stroke"
+                className="text-ink"
+              />
             </>
           )}
           {ligada("elétrica") && (
-            <path d={rotas.elétrica} stroke="currentColor" strokeWidth={1.2} vectorEffect="non-scaling-stroke" className="text-warning-mid" />
+            <path
+              d={rotas.elétrica}
+              stroke="currentColor"
+              strokeWidth={1.2}
+              vectorEffect="non-scaling-stroke"
+              className="text-warning-mid"
+            />
           )}
           {ligada("hidráulica") && (
-            <path d={rotas.hidráulica} stroke="currentColor" strokeWidth={1.2} vectorEffect="non-scaling-stroke" className="text-info-mid" />
+            <path
+              d={rotas.hidráulica}
+              stroke="currentColor"
+              strokeWidth={1.2}
+              vectorEffect="non-scaling-stroke"
+              className="text-info-mid"
+            />
           )}
           {ligada("estrutura") &&
             pav.pilares.map((p, i) => (
-              <path key={`p${i}`} d={anelParaCaminho(p.poly)} fill="currentColor" stroke="none" className="text-highlight-mid" />
+              <path
+                key={`p${i}`}
+                d={anelParaCaminho(p.poly)}
+                fill="currentColor"
+                stroke="none"
+                className="text-highlight-mid"
+              />
             ))}
           {ligada("estrutura") &&
             pav.vigas.map((v, i) => (
-              <path key={`v${i}`} d={caminho(v.p)} stroke="currentColor" strokeWidth={2} vectorEffect="non-scaling-stroke" className="text-highlight-mid" />
+              <path
+                key={`v${i}`}
+                d={caminho(v.p)}
+                stroke="currentColor"
+                strokeWidth={2}
+                vectorEffect="non-scaling-stroke"
+                className="text-highlight-mid"
+              />
             ))}
         </g>
         {ambientes.map((c) => (

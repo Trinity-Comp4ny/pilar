@@ -8,7 +8,16 @@ import {
   type PlantaPavimento,
 } from "./planta";
 
-const vazio: PlantaPavimento = { nome: "térreo", base: [], comodos: [], rotas: [], equip: [], pilares: [], vigas: [], fontes: [] };
+const vazio: PlantaPavimento = {
+  nome: "térreo",
+  base: [],
+  comodos: [],
+  rotas: [],
+  equip: [],
+  pilares: [],
+  vigas: [],
+  fontes: [],
+};
 
 describe("planta", () => {
   it("separa rota elétrica de hidráulica pelo sistema", () => {
