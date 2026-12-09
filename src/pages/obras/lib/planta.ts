@@ -1,5 +1,5 @@
 /** Formato do planta.json que o servidor de leitura grava (metros, dois decimais). */
-export type Ponto = [number, number];
+type Ponto = [number, number];
 
 export type PlantaAmbiente = {
   n: string;
@@ -13,10 +13,10 @@ export type PlantaAmbiente = {
   poly?: Ponto[][];
 };
 
-export type PlantaRota = { s: string; p: Ponto[] };
-export type PlantaEquip = { t: string; s?: string | null; x: number; y: number };
-export type PlantaPilar = { n?: string | null; poly: Ponto[] };
-export type PlantaViga = { n?: string | null; p: Ponto[] };
+type PlantaRota = { s: string; p: Ponto[] };
+type PlantaEquip = { t: string; s?: string | null; x: number; y: number };
+type PlantaPilar = { n?: string | null; poly: Ponto[] };
+type PlantaViga = { n?: string | null; p: Ponto[] };
 
 export type PlantaPavimento = {
   nome: string;
