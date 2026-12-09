@@ -9,6 +9,8 @@ import { EmptyState } from "@/components/EmptyState";
 import { PageLoader } from "@/components/motion/PageLoader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeituraDialog } from "./LeituraDialog";
+import { PlantaViewer } from "./PlantaViewer";
+import { usePlantaDaObra } from "@/pages/obras/hooks/usePlantaDaObra";
 import {
   DISCIPLINAS_PROJETO,
   disciplinaDoArquivo,
@@ -104,6 +106,7 @@ function Soltar({ ativo, onSoltar, className, children }: SoltarProps) {
 export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
   const { data: arquivos = [], isLoading, isError, refetch } = useObraProjetoArquivos(obraId);
   const { data: leituras } = useLeiturasDoMes(obraId);
+  const { data: planta } = usePlantaDaObra(obraId, empresaId, arquivos);
   const enviar = useEnviarArquivo(obraId, empresaId);
   const remover = useRemoverArquivo(obraId);
   const [enviando, setEnviando] = useState<DisciplinaProjeto | null>(null);
@@ -204,7 +207,9 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
     />
   );
 
-  return (
+  const temPlanta = !!planta && planta.pavs.length > 0;
+
+  const painel = (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {leituras !== undefined && (
@@ -290,6 +295,20 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
         </CardContent>
       </Card>
 
+    </div>
+  );
+
+  return (
+    <>
+      {temPlanta ? (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <PlantaViewer planta={planta} />
+          <aside aria-label="Arquivos do projeto">{painel}</aside>
+        </div>
+      ) : (
+        painel
+      )}
+
       <LeituraDialog open={verLeitura} onOpenChange={setVerLeitura} obraId={obraId} arquivos={arquivos} />
 
       <ConfirmDialog
@@ -302,6 +321,6 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
         confirmText="Remover"
         loading={remover.isPending}
       />
-    </div>
+    </>
   );
 }

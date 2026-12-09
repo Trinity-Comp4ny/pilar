@@ -129,9 +129,13 @@ def ler(obra_id):
             resultado = os.path.join(raiz, 'raiox', f'{obra_id}.json')
             if p.returncode or not os.path.exists(resultado):
                 raise RuntimeError('o leitor terminou sem resultado')
-            with open(resultado, 'rb') as f:
-                chamar('POST', f'/storage/v1/object/{BUCKET}/{empresa}/{obra_id}/leitura.json', f.read(),
-                       {'x-upsert': 'true'})
+            # JSON que a tela desenha (metros, pavimentos alinhados); a leitura bruta fica ao lado
+            subprocess.run([sys.executable, 'planta_json.py', obra_id], cwd=LEITOR, env=env, check=True)
+            planta = os.path.join(raiz, 'raiox', f'{obra_id}.planta.json')
+            for nome, caminho in (('leitura.json', resultado), ('planta.json', planta)):
+                with open(caminho, 'rb') as f:
+                    chamar('POST', f'/storage/v1/object/{BUCKET}/{empresa}/{obra_id}/{nome}', f.read(),
+                           {'x-upsert': 'true'})
             sys.path.insert(0, LEITOR)
             os.environ['LEITOR_DADOS'] = raiz
             from inventario import inventario

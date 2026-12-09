@@ -9,6 +9,11 @@ const estado = vi.hoisted(() => ({
   etapas: [] as unknown[],
   enviar: vi.fn(),
   remover: vi.fn(),
+  planta: null as unknown,
+}));
+
+vi.mock("@/pages/obras/hooks/usePlantaDaObra", () => ({
+  usePlantaDaObra: () => ({ data: estado.planta }),
 }));
 
 vi.mock("@/pages/obras/hooks/useObraProjetoArquivos", async (original) => ({
@@ -44,6 +49,7 @@ describe("ObraProjetoTab", () => {
   beforeEach(() => {
     estado.arquivos = [];
     estado.isError = false;
+    estado.planta = null;
     estado.enviar.mockReset().mockResolvedValue(undefined);
     estado.remover.mockReset().mockResolvedValue(undefined);
   });
@@ -130,5 +136,29 @@ describe("ObraProjetoTab", () => {
 
   it("recusa arquivo acima do limite", () => {
     expect(recusaDoArquivo({ name: "a.dwg", size: TAMANHO_MAXIMO + 1 } as File)).toBe("Passa de 200 MB.");
+  });
+  it("com a planta lida, desenha o pavimento e deixa os arquivos ao lado", () => {
+    estado.arquivos = [linha];
+    estado.planta = {
+      obra: "o1",
+      pavs: [
+        {
+          nome: "térreo",
+          base: [[0, 0, 10, 0]],
+          comodos: [{ n: "Sala", a: 14.6, x: 3, y: 2, poly: [[[0, 0], [5, 0], [5, 3], [0, 3]]] }],
+          rotas: [],
+          equip: [],
+          pilares: [],
+          vigas: [],
+          fontes: [],
+        },
+      ],
+    };
+    tela();
+    expect(screen.getByRole("img", { name: "Planta do pavimento térreo" })).toBeInTheDocument();
+    expect(screen.getByRole("complementary", { name: "Arquivos do projeto" })).toBeInTheDocument();
+    // camada sem arquivo enviado fica desligada
+    expect(screen.getByRole("button", { name: "Hidráulica" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Arquitetura" })).toHaveAttribute("aria-pressed", "true");
   });
 });
