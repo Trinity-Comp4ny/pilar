@@ -1,7 +1,7 @@
 import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { formatBRL } from "@/lib/currency";
+import { formatCurrency } from "@/lib/format";
 import { FEATURES } from "@/lib/features";
 import type { Plan } from "@/hooks/usePlans";
 import type { BillingCycle } from "@/components/CycleToggle";
@@ -42,10 +42,12 @@ export function PlanCard({ plan, cycle }: PlanCardProps) {
 
       <div className="mt-6 mb-8">
         <div className="flex items-baseline gap-1">
-          <span className="text-4xl font-semibold text-ink">{formatBRL(price)}</span>
+          <span className="text-4xl font-semibold text-ink">{formatCurrency(price, { decimals: 0 })}</span>
           <span className="text-sm text-ink-muted">/mês</span>
         </div>
-        {cycle === "yearly" && <p className="text-xs text-ink-disabled mt-1">Cobrado {formatBRL(fullPrice)} por ano</p>}
+        {cycle === "yearly" && (
+          <p className="text-xs text-ink-disabled mt-1">Cobrado {formatCurrency(fullPrice, { decimals: 0 })} por ano</p>
+        )}
         <p className="text-sm text-ink-soft font-medium mt-4">
           {plan.max_usuarios == null ? "Usuários ilimitados" : `Até ${plan.max_usuarios} usuários`}
           {" · "}
