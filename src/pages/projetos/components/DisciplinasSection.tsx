@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { DatePicker } from "@/components/ui/date-picker";
 import { useMemo, useState } from "react";
 import { Plus, Trash2, Edit, User, Info, AlertTriangle, Clock, GitBranch, X } from "lucide-react";
@@ -551,34 +552,12 @@ export function DisciplinasSection({
 
             <div className="space-y-1">
               <Label className="text-xs">Prioridade</Label>
-              <Select
-                value={tempDisciplina.prioridade}
-                onValueChange={(val) =>
-                  onTempDisciplinaChange({ ...tempDisciplina, prioridade: val as ProjectPriority })
-                }
-              >
-                <SelectTrigger className="h-8 text-xs">
-                  <SelectValue placeholder="Média" />
-                </SelectTrigger>
-                <SelectContent>
-                  {PRIORITY_OPTIONS.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            p === PROJECT_PRIORITY.ALTA
-                              ? "bg-chart-danger"
-                              : p === PROJECT_PRIORITY.MEDIA
-                                ? "bg-chart-warning"
-                                : "bg-chart-info"
-                          }`}
-                        />
-                        {PROJECT_PRIORITY_CONFIG[p].label}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <EscolhaChips
+                ariaLabel="Prioridade"
+                opcoes={PRIORITY_OPTIONS.map((p) => ({ value: p, label: PROJECT_PRIORITY_CONFIG[p].label }))}
+                value={tempDisciplina.prioridade ?? PROJECT_PRIORITY.MEDIA}
+                onChange={(val) => onTempDisciplinaChange({ ...tempDisciplina, prioridade: val as ProjectPriority })}
+              />
             </div>
 
             {minDate && maxDate && (

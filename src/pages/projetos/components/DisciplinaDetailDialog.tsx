@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ResponsiveDetailPanels } from "@/components/ui/responsive-detail-panels";
@@ -355,25 +356,13 @@ function DisciplinaDetailBody({
                 />
               </Prop>
 
-              <Prop icon={Flag} label="Prioridade">
-                <Select
+              <Prop icon={Flag} label="Prioridade" className="md:col-span-2">
+                <EscolhaChips
+                  ariaLabel="Prioridade"
+                  opcoes={PRIORITY_OPTIONS.map((p) => ({ value: p, label: PROJECT_PRIORITY_CONFIG[p].label }))}
                   value={disciplina.prioridade || PROJECT_PRIORITY.MEDIA}
-                  onValueChange={(val) => onUpdateField("prioridade", val)}
-                >
-                  <SelectTrigger className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRIORITY_OPTIONS.map((p) => (
-                      <SelectItem key={p} value={p}>
-                        <span className="flex items-center gap-1.5">
-                          <span className={`h-2 w-2 rounded-full ${PROJECT_PRIORITY_CONFIG[p].dotColor}`} />
-                          {PROJECT_PRIORITY_CONFIG[p].label}
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(val) => onUpdateField("prioridade", val)}
+                />
               </Prop>
 
               <Prop icon={Layers} label="Disciplina">

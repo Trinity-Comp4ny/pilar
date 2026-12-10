@@ -146,8 +146,8 @@ describe("DisciplinaDetailDialog", () => {
     fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluído" }));
     expect(h.onUpdateField).toHaveBeenCalledWith("status", "Concluído");
 
-    fireEvent.keyDown(comboDe("Prioridade"), { key: "Enter" });
-    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: /Baixa/ }));
+    // Prioridade (S3/R14): chips em vez de dropdown.
+    fireEvent.click(screen.getByRole("radio", { name: "Baixa" }));
     expect(h.onUpdateField).toHaveBeenCalledWith("prioridade", "Baixa");
 
     fireEvent.keyDown(comboDe("Disciplina"), { key: "Enter" });
