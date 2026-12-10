@@ -13,20 +13,49 @@ formulários em blocos de decisão com títulos.
 
 ## Classificados e migrados neste lote (PR2)
 
-| Arquivo | Campo | Opções | Decisão |
-|---|---|---|---|
-| `src/pages/obras/components/ObraFormDialog.tsx` | status da obra | 4 (`STATUS_OBRA_OPCOES`) | → `EscolhaChips` ("Em que fase está a obra?") |
-| `src/pages/obras/components/ObraFormDialog.tsx` | modelo_cobranca | 2 (Administração / Preço fechado) | → `EscolhaChips` ("Como é a cobrança?") |
-| `src/pages/obras/components/ObraFormDialog.tsx` | responsavel_id | lista de pessoas (longa) | **fica dropdown** |
-| `src/pages/obras/components/ObraFormDialog.tsx` | projeto_id, cliente_id, fluxo | listas longas | **ficam dropdown** |
-| `src/pages/obras/components/RdoFormDialog.tsx` | clima | 5 (4 + "Não informado") | → `EscolhaChips` ("Como estava o clima?") |
-| `src/pages/obras/components/RdoFormDialog.tsx` | condicao_trabalho | 4 (3 + "Não informado") | → `EscolhaChips` ("Como foi o trabalho?") |
-| `src/pages/obras/components/RdoFormDialog.tsx` | resultado por tarefa | 3, em linhas densas | **fica dropdown** (linha de tabela, não campo solto) |
-| `src/pages/obras/components/RdoFormDialog.tsx` | serviço, fornecedor, visitante | listas longas | **ficam dropdown** |
+| Arquivo                                         | Campo                          | Opções                            | Decisão                                              |
+| ----------------------------------------------- | ------------------------------ | --------------------------------- | ---------------------------------------------------- |
+| `src/pages/obras/components/ObraFormDialog.tsx` | status da obra                 | 4 (`STATUS_OBRA_OPCOES`)          | → `EscolhaChips` ("Em que fase está a obra?")        |
+| `src/pages/obras/components/ObraFormDialog.tsx` | modelo_cobranca                | 2 (Administração / Preço fechado) | → `EscolhaChips` ("Como é a cobrança?")              |
+| `src/pages/obras/components/ObraFormDialog.tsx` | responsavel_id                 | lista de pessoas (longa)          | **fica dropdown**                                    |
+| `src/pages/obras/components/ObraFormDialog.tsx` | projeto_id, cliente_id, fluxo  | listas longas                     | **ficam dropdown**                                   |
+| `src/pages/obras/components/RdoFormDialog.tsx`  | clima                          | 5 (4 + "Não informado")           | → `EscolhaChips` ("Como estava o clima?")            |
+| `src/pages/obras/components/RdoFormDialog.tsx`  | condicao_trabalho              | 4 (3 + "Não informado")           | → `EscolhaChips` ("Como foi o trabalho?")            |
+| `src/pages/obras/components/RdoFormDialog.tsx`  | resultado por tarefa           | 3, em linhas densas               | **fica dropdown** (linha de tabela, não campo solto) |
+| `src/pages/obras/components/RdoFormDialog.tsx`  | serviço, fornecedor, visitante | listas longas                     | **ficam dropdown**                                   |
 
 Blocos de decisão com títulos criados neste lote: ObraFormDialog — Situação,
 Cobrança, Localização, Vínculos, Prazos; RdoFormDialog — O dia, Condições do
 dia (as seções Tarefas/Equipes/Impedimentos/Visitas/Fotos já tinham título).
+
+## Lote 3 — Projetos (P2-A)
+
+| Arquivo (`src/pages/projetos/`)                                                                                                     | Campo                              | Opções            | Decisão                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `components/DisciplinaDetailDialog.tsx`                                                                                             | prioridade                         | 3                 | → `EscolhaChips`                                                                                             |
+| `components/DisciplinasSection.tsx`                                                                                                 | prioridade da nova disciplina      | 3                 | → `EscolhaChips`                                                                                             |
+| `components/DisciplinaDetailDialog.tsx`                                                                                             | status                             | 5                 | **fica dropdown** (linha de ações, com opções travadas e explicação por opção, que o `EscolhaChips` não tem) |
+| `components/DisciplinaDetailDialog.tsx`                                                                                             | disciplina                         | catálogo (longa)  | **fica dropdown**                                                                                            |
+| `components/DisciplinasSection.tsx`                                                                                                 | fluxo, disciplina, responsável (2) | listas longas     | **ficam dropdown**                                                                                           |
+| `components/ProjectDetailDialog.tsx`                                                                                                | disciplina, responsável            | listas longas     | **ficam dropdown**                                                                                           |
+| `components/ProjectDetailDialog.tsx`                                                                                                | ordenação das disciplinas          | barra de ações    | **fica dropdown** (não é campo de formulário)                                                                |
+| `components/ProjetoFormDialog.tsx`                                                                                                  | template, cliente, UF              | listas longas     | **ficam dropdown**                                                                                           |
+| `components/EstadoSelectItems.tsx`                                                                                                  | itens de UF                        | 27                | **fica dropdown**                                                                                            |
+| `components/DisciplinaEtapaCampo.tsx`                                                                                               | etapa                              | lista dinâmica    | **fica dropdown**                                                                                            |
+| `components/AplicarFluxoDialog.tsx`                                                                                                 | fluxo                              | lista longa       | **fica dropdown**                                                                                            |
+| `components/QuickAddCard.tsx`                                                                                                       | cliente                            | lista longa       | **fica dropdown**                                                                                            |
+| `components/KanbanBoard.tsx`                                                                                                        | "Conta como"                       | 6                 | **fica dropdown** (mais de 5)                                                                                |
+| `components/ProjetoDetailHeader.tsx`                                                                                                | status e prioridade                | selo no cabeçalho | **fica dropdown** (linha densa)                                                                              |
+| `components/DisciplinaNovaLinha.tsx`                                                                                                | disciplina, responsável            | linha de tabela   | **fica dropdown**                                                                                            |
+| `components/DisciplinaStatusSelect.tsx`, `DisciplinaStatusCelula.tsx`                                                               | status                             | linha densa       | **fica dropdown**                                                                                            |
+| `components/DisciplinasTableView.tsx`                                                                                               | prioridade                         | célula de tabela  | **fica dropdown**                                                                                            |
+| `components/PagamentosTab.tsx`, `ProjetoTarefasTab.tsx`, `ProjetoHistoricoTab.tsx`, `DisciplinasTab.tsx`, `CronogramaControles.tsx` | filtros                            | barra de filtro   | **ficam dropdown** (não são campos de formulário)                                                            |
+| `fluxos/FluxoEditor.tsx`                                                                                                            | adicionar disciplina (2)           | catálogo (longa)  | **ficam dropdown**                                                                                           |
+
+`PrioridadeSelect.tsx` já usa chips (PR #1209). `FluxoDisciplinasDialog.tsx`,
+citado na lista antiga, não existe mais. `PlacaSelect` não foi tocado (é
+compartilhado com obras e mapa). Com este lote, os `Select` de Projetos estão
+todos classificados.
 
 ## Pendente — classificar por formulário (não verificado campo a campo)
 
@@ -43,18 +72,6 @@ ClienteFormDialog), depois os demais.
 `PreencherOrcadoDialog.tsx`, `AplicarFluxoObraDialog.tsx`,
 `CotacaoDetailDialog.tsx`, `cronograma/CronogramaListaPartes.tsx`,
 `estimativa/Passos.tsx`.
-
-### Projetos (20)
-
-`KanbanBoard.tsx`, `QuickAddCard.tsx`, `PagamentosTab.tsx`,
-`PrioridadeSelect.tsx`, `ProjetoTarefasTab.tsx`, `EstadoSelectItems.tsx`,
-`AplicarFluxoDialog.tsx`, `ProjetoHistoricoTab.tsx`,
-`ProjetoDetailHeader.tsx`, `CronogramaControles.tsx`,
-`DisciplinaNovaLinha.tsx`, `DisciplinasTab.tsx`,
-`DisciplinaStatusSelect.tsx`, `DisciplinaStatusCelula.tsx`,
-`DisciplinasTableView.tsx`, `ProjetoFormDialog.tsx`,
-`FluxoDisciplinasDialog.tsx`, `DisciplinasSection.tsx`,
-`ProjectDetailDialog.tsx`, `DisciplinaDetailDialog.tsx`.
 
 ### Financeiro (8)
 

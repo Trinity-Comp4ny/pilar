@@ -274,6 +274,20 @@ test.describe("Aviso de fluxo no projeto", () => {
   });
 });
 
+test.describe("Detalhe da disciplina (desktop 1280×720)", () => {
+  // Prioridade em chips (R14): a foto é do painel que abre ao clicar na disciplina.
+  test("disciplina-detalhe", async ({ page }) => {
+    await abrir(page, "/projetos/00000000-0000-0000-0000-000000000401", { esperarAvisos: true });
+    await page.getByRole("tab", { name: /Disciplinas/ }).click();
+    await page.getByText("Estrutural", { exact: true }).locator("visible=true").first().click();
+    const painel = page.getByRole("dialog");
+    await expect(painel.getByRole("radiogroup", { name: "Prioridade" })).toBeVisible();
+    await esperarCarregado(page);
+    await fixarTextoVariavel(page);
+    await expect(painel).toHaveScreenshot("disciplina-detalhe.png", opcoes(page));
+  });
+});
+
 test.describe("Configurações (desktop 1280×720)", () => {
   // Painel Notificações: notificação do sistema neste aparelho e a grade por canal.
   // O CI não tem chave VAPID, então a chave fica travada com o aviso de ambiente.

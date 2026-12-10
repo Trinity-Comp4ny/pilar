@@ -297,12 +297,13 @@ describe("DisciplinasSection: incluir disciplina", () => {
     expect(screen.getAllByText("Fora do prazo do projeto")).toHaveLength(2);
     expect(screen.getByText("Anterior ao início do projeto")).toBeInTheDocument();
 
-    const [disciplina, responsavel, prioridade] = screen.getAllByRole("combobox");
+    const [disciplina, responsavel] = screen.getAllByRole("combobox");
     escolher(disciplina, "Arquitetura");
     expect(p.onTempDisciplinaChange).toHaveBeenLastCalledWith(expect.objectContaining({ disciplina: "Arquitetura" }));
     escolher(responsavel, "Ana");
     expect(p.onTempDisciplinaChange).toHaveBeenLastCalledWith(expect.objectContaining({ responsavel_id: "p1" }));
-    escolher(prioridade, "Baixa");
+    // Prioridade (S3/R14): chips em vez de dropdown.
+    fireEvent.click(screen.getByRole("radio", { name: "Baixa" }));
     expect(p.onTempDisciplinaChange).toHaveBeenLastCalledWith(expect.objectContaining({ prioridade: "Baixa" }));
 
     const [ini, prev, fim] = screen.getAllByTestId("dp");
