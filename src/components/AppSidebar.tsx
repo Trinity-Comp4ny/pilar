@@ -185,6 +185,9 @@ export function AppSidebar() {
         key={item.title}
         to={item.url}
         end={false}
+        // R32: tooltip também no estado expandido (o recolhido já mostra o
+        // rótulo sob o ícone no trilho; o painel precisa do tooltip).
+        title={item.title}
         className={cn(
           "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-all duration-200",
           isActive ? "bg-brand text-black/80 font-medium" : "text-black/70 hover:bg-brand/30"
@@ -220,7 +223,9 @@ export function AppSidebar() {
 
   const rail = (
     <div
-      className="flex h-full flex-col items-center border-r border-black/5 bg-muted/50 pt-3 pb-3"
+      // R32: sem painel cinza — o trilho usa o mesmo branco do painel; a
+      // separação é só a borda. O cinza (`bg-muted/50`) não somava à hierarquia.
+      className="flex h-full flex-col items-center border-r border-black/5 bg-white pt-3 pb-3"
       style={{ width: RAIL_WIDTH }}
     >
       {/* Com o painel recolhido, o botão de expandir mora no topo do trilho */}
@@ -244,6 +249,8 @@ export function AppSidebar() {
           to="/inicio"
           className={railItemClass(currentPath === "/inicio")}
           aria-current={currentPath === "/inicio" ? "page" : undefined}
+          // R32: tooltip no trilho (expandido e recolhido).
+          title="Início"
         >
           <span className={railIconClass(currentPath === "/inicio")}>
             <Home size={18} strokeWidth={1.5} />
@@ -264,7 +271,8 @@ export function AppSidebar() {
               onClick={() => handleSelectModule(id)}
               className={railItemClass(isActive)}
               aria-current={isActive ? "page" : undefined}
-              title={m.emBreve ? `${m.label} (em breve)` : undefined}
+              // R32: tooltip no trilho (expandido e recolhido).
+              title={m.emBreve ? `${m.label} (em breve)` : m.label}
             >
               <span className={railIconClass(isActive)}>
                 <MIcon size={18} strokeWidth={1.5} />
@@ -287,6 +295,8 @@ export function AppSidebar() {
               to={item.url}
               className={railItemClass(isActive)}
               aria-current={isActive ? "page" : undefined}
+              // R32: tooltip no trilho (expandido e recolhido).
+              title={item.title}
               aria-label={pendencias > 0 ? `${item.title}, ${pendencias} pendências` : undefined}
             >
               <span className={railIconClass(isActive)}>
@@ -461,6 +471,8 @@ export function AppSidebar() {
                       to={secao.url}
                       end={secao.id === "visao-geral"}
                       aria-current={isActive ? "page" : undefined}
+                      // R32: tooltip também no estado expandido.
+                      title={secao.title}
                       className={cn(
                         "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-all duration-200",
                         isActive ? "bg-brand text-black/80 font-medium" : "text-black/70 hover:bg-brand/30"
