@@ -36,6 +36,7 @@
 - [Ferramentas](https://www.pilarsoft.com.br/ferramentas): ferramentas abertas, sem cadastro
 - [Calculadora de honorários](https://www.pilarsoft.com.br/ferramentas/calculadora-de-honorarios): custo da hora técnica, preço da hora com lucro e impostos, valor do projeto pelas horas
 - [Modelo de proposta de projeto](https://www.pilarsoft.com.br/ferramentas/modelo-de-proposta): estrutura por disciplina com escopo, exclusões, revisões, prazo e parcelas
+- [Modelo de diário de obra](https://www.pilarsoft.com.br/ferramentas/modelo-de-diario-de-obra): RDO de uma página em Word, Excel ou PDF, com clima, efetivo, atividades, impedimentos e fotos
 
 ## Blog
 

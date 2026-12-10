@@ -83,6 +83,7 @@ const ROTAS = [
   "/ferramentas",
   "/ferramentas/calculadora-de-honorarios",
   "/ferramentas/modelo-de-proposta",
+  "/ferramentas/modelo-de-diario-de-obra",
   "/vs/planilha",
   "/vs/trello",
   "/vs/whatsapp",

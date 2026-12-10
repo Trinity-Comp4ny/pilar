@@ -30,6 +30,9 @@ const CalculadoraHonorarios = lazy(() =>
   import("./pages/Ferramentas").then((m) => ({ default: m.CalculadoraHonorarios }))
 );
 const ModeloProposta = lazy(() => import("./pages/Ferramentas").then((m) => ({ default: m.ModeloProposta })));
+const ModeloDiarioDeObra = lazy(() =>
+  import("./pages/ModeloDiarioDeObra").then((m) => ({ default: m.ModeloDiarioDeObra }))
+);
 const Seguranca = lazy(() => import("./pages/Seguranca").then((m) => ({ default: m.Seguranca })));
 const Demonstracao = lazy(() => import("./pages/Demonstracao").then((m) => ({ default: m.Demonstracao })));
 const Catalogo = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.Catalogo })));
@@ -133,6 +136,7 @@ export default function App() {
               <Route path="/ferramentas" element={<Ferramentas />} />
               <Route path="/ferramentas/calculadora-de-honorarios" element={<CalculadoraHonorarios />} />
               <Route path="/ferramentas/modelo-de-proposta" element={<ModeloProposta />} />
+              <Route path="/ferramentas/modelo-de-diario-de-obra" element={<ModeloDiarioDeObra />} />
               <Route path="/faq" element={<Faq />} />
               <Route path="/planos" element={<Planos />} />
               <Route path="/termos" element={<Termos />} />

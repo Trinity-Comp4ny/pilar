@@ -138,6 +138,7 @@ export const PAGINAS_RECURSO = [
       "Consulte o diário no escritório e reúna os registros para o relatório.",
     ],
     guia: "/blog/diario-de-obra-rdo",
+    ferramenta: "/ferramentas/modelo-de-diario-de-obra",
     mock: "diario",
   },
   {

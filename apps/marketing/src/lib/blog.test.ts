@@ -78,6 +78,7 @@ describe("artigos publicados", () => {
       "/ferramentas",
       "/ferramentas/calculadora-de-honorarios",
       "/ferramentas/modelo-de-proposta",
+      "/ferramentas/modelo-de-diario-de-obra",
     ])
       fixas.add(extra);
     for (const a of ARTIGOS) {

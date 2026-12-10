@@ -76,6 +76,7 @@ describe("rotas da landing", () => {
         "/ferramentas",
         "/ferramentas/calculadora-de-honorarios",
         "/ferramentas/modelo-de-proposta",
+        "/ferramentas/modelo-de-diario-de-obra",
         "/engenharia",
         "/arquitetura",
         "/blog",

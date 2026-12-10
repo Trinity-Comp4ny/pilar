@@ -4,7 +4,7 @@
  * "modelo de proposta de projeto") e link de outros sites, e terminam no CTA dos planos.
  */
 
-export type FerramentaSlug = "calculadora-de-honorarios" | "modelo-de-proposta";
+export type FerramentaSlug = "calculadora-de-honorarios" | "modelo-de-proposta" | "modelo-de-diario-de-obra";
 
 export interface Ferramenta {
   slug: FerramentaSlug;
@@ -34,6 +34,15 @@ export const FERRAMENTAS: Ferramenta[] = [
     descricao:
       "Modelo de proposta de projeto de engenharia e arquitetura por disciplina: escopo, exclusões, revisões, prazo e parcelas. Copie ou baixe e adapte.",
     h1: "Modelo de proposta de projeto de engenharia e arquitetura",
+  },
+  {
+    slug: "modelo-de-diario-de-obra",
+    nome: "Modelo de diário de obra",
+    resumo: "RDO de uma página com clima, efetivo, atividades, impedimentos e fotos, em Word, Excel ou PDF.",
+    tituloSeo: "Modelo de diário de obra em Word, Excel e PDF",
+    descricao:
+      "Modelo de diário de obra (RDO) para baixar em Word, Excel ou PDF: clima, efetivo, atividades, ocorrências, impedimentos e fotos em uma página.",
+    h1: "Modelo de diário de obra (RDO) em Word, Excel e PDF",
   },
 ];
 
