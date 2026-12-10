@@ -169,11 +169,6 @@
       "count": 1
     }
   },
-  "src/pages/projetos/components/DisciplinasTableView.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/pages/propostas/components/GerarPropostaDialog.tsx": {
     "no-restricted-syntax": {
       "count": 1
