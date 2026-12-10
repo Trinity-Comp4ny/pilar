@@ -140,12 +140,12 @@ export default function MapCanvas({ filtrados, tileKey, selectedProjeto, mapRef,
             <Tooltip direction="top" offset={[0, -14]} opacity={0.95}>
               <span className="flex flex-col">
                 <span className="text-xs font-medium">{projeto.nome}</span>
-                <span className="text-2xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {projeto.tipo === "obra" ? "Obra · " : ""}
                   {STATUS_SYMBOLS[projeto.status] ?? ""} {projeto.status}
                 </span>
                 {projeto.placa_status !== "sem_placa" && (
-                  <span className="text-2xs text-muted-foreground">Placa: {PLACA_LABEL[projeto.placa_status]}</span>
+                  <span className="text-xs text-muted-foreground">Placa: {PLACA_LABEL[projeto.placa_status]}</span>
                 )}
               </span>
             </Tooltip>
