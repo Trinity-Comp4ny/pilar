@@ -118,11 +118,17 @@ setup("authenticate as admin", async ({ page, baseURL }) => {
     .limit(1)
     .maybeSingle();
   if (aceiteError) throw new Error(`[auth.setup] Falha ao ler o aceite dos termos: ${aceiteError.message}`);
-  if (aceite?.terms_version !== TERMS_VERSION) {
-    const { data: perfil } = await supabase.from("profiles").select("empresa_id").eq("id", session.user.id).single();
+  const { data: perfil, error: perfilError } = await supabase
+    .from("profiles")
+    .select("role, empresa_id")
+    .eq("id", session.user.id)
+    .single();
+  if (perfilError) throw new Error(`[auth.setup] Falha ao ler o perfil: ${perfilError.message}`);
+  // A janela só abre para administrador, e o banco só aceita o reaceite dele.
+  if (perfil.role === "admin" && aceite?.terms_version !== TERMS_VERSION) {
     const { error: aceitarError } = await supabase.from("terms_acceptances").insert({
       user_id: session.user.id,
-      empresa_id: perfil?.empresa_id ?? null,
+      empresa_id: perfil.empresa_id,
       terms_version: TERMS_VERSION,
       privacy_version: PRIVACY_VERSION,
       source: "reaceite",
