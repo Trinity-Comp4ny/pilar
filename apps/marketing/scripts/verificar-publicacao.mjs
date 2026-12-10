@@ -22,6 +22,7 @@ export function validarPublicacao(dist, base, rotas) {
     encontradas.add(url);
   }
 
+  const descricoes = new Map();
   for (const rota of rotas) {
     const url = new URL(rota, base).href;
     if (!encontradas.has(url)) falhas.push(`URL ausente no sitemap: ${url}`);
@@ -35,8 +36,14 @@ export function validarPublicacao(dist, base, rotas) {
     if (diretivas.some((meta) => /(?:^|[\s,])(?:noindex|none)(?=$|[\s,])/i.test(meta.content))) {
       falhas.push(`Rota do sitemap com noindex: ${rota}`);
     }
-    if (!doc.title.trim() || !doc.head.querySelector('meta[name="description"]')?.content.trim()) {
+    const descricao = doc.head.querySelector('meta[name="description"]')?.content.trim();
+    if (!doc.title.trim() || !descricao) {
       falhas.push(`Título ou descrição ausente em ${rota}`);
+    }
+    if (descricao) {
+      const anterior = descricoes.get(descricao);
+      if (anterior) falhas.push(`Descrição duplicada em ${anterior} e ${rota}`);
+      descricoes.set(descricao, rota);
     }
     const ogUrls = doc.head.querySelectorAll('meta[property="og:url"]');
     if (ogUrls.length !== 1 || ogUrls[0].getAttribute("content") !== url) {

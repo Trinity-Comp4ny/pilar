@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularHonorarios, lerNumero, MODELO_PROPOSTA } from "./ferramentas";
+import { calcularHonorarios, lerNumero, lerValorMonetario, MODELO_PROPOSTA } from "./ferramentas";
 
 const BASE = {
   custosFixos: 8000,
@@ -51,5 +51,21 @@ describe("modelo de proposta", () => {
     for (const secao of ["ESCOPO POR DISCIPLINA", "NÃO ESTÁ INCLUÍDO", "REVISÕES INCLUÍDAS", "PRAZO", "PAGAMENTO"]) {
       expect(MODELO_PROPOSTA).toContain(secao);
     }
+  });
+});
+
+describe("lerValorMonetario", () => {
+  it.each([
+    ["150.000,25", 15000025],
+    ["120000.20", 12000020],
+    ["1.500", 150000],
+    ["0", 0],
+    ["", null],
+    ["-10", null],
+    ["1e3", null],
+    ["1,123", null],
+    ["90071992547410", null],
+  ])("%s em centavos → %s", (entrada, esperado) => {
+    expect(lerValorMonetario(entrada)).toBe(esperado);
   });
 });

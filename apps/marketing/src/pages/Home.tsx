@@ -16,7 +16,7 @@ export function Home() {
   usePageMeta({
     titulo: "Pilar | Gestão para quem entrega projetos e obras.",
     descricao:
-      "Gestão para engenharia, arquitetura, obra e sob medida: propostas, prazos e financeiro, com a aprovação da equipe.",
+      "Gestão para quem entrega projetos e obras. Proposta, projeto, obra e financeiro juntos. Para engenharia, arquitetura e sob medida, a partir de R$ 299/mês.",
     caminho: "/",
     ogTitulo: "Gestão para quem entrega projetos e obras.",
     ogDescricao: "Propostas, equipe, prazos e financeiro em um só lugar, com a aprovação da equipe.",

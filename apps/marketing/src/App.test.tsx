@@ -31,6 +31,12 @@ describe("roteamento da landing", () => {
     ["/", /Gestão para quem entrega projetos e obras/],
     ...MODULOS.map((m): [string, RegExp] => [`/${m.slug}`, new RegExp(m.seo.h1)]),
     ...COMPARATIVOS.map((c): [string, RegExp] => [`/vs/${c.slug}`, new RegExp(c.seo.h1)]),
+    [
+      "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
+      /Software de gestão para escritório de engenharia e arquitetura/,
+    ],
+    ["/controle-de-margem-de-obra", /Controle de margem de obra/],
+    ["/ferramentas/calculadora-de-margem-de-obra", /Calculadora de margem de obra/],
     ["/engenharia", /Software de gestão para escritório de engenharia/],
     ["/arquitetura", /Sistema de gestão para escritório de arquitetura/],
     ["/gestao-de-obra", /Gestão de obra/],

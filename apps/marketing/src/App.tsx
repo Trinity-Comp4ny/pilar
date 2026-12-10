@@ -41,6 +41,10 @@ const Demonstracao = lazy(() => import("./pages/Demonstracao").then((m) => ({ de
 const Catalogo = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.Catalogo })));
 const RecursoPage = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.RecursoPage })));
 const AgentesPage = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.AgentesPage })));
+const SeoLanding = lazy(() => import("./pages/SeoLanding").then((m) => ({ default: m.SeoLanding })));
+const CalculadoraMargem = lazy(() =>
+  import("./pages/CalculadoraMargem").then((m) => ({ default: m.CalculadoraMargem }))
+);
 const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
 
 /**
@@ -132,6 +136,17 @@ export default function App() {
               <Route path="/vs/software-de-arquitetura" element={<ComparativoPage slug="software-de-arquitetura" />} />
               <Route path="/vs/sistema-simples" element={<ComparativoPage slug="sistema-simples" />} />
               <Route path="/vs/plataforma-por-usuario" element={<ComparativoPage slug="plataforma-por-usuario" />} />
+              <Route
+                path="/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura"
+                element={<SeoLanding tipo="escritorio" />}
+              />
+              <Route path="/controle-de-margem-de-obra" element={<SeoLanding tipo="margem" />} />
+              <Route path="/ferramentas/calculadora-de-margem-de-obra" element={<CalculadoraMargem />} />
+              <Route path="/vs/vobi" element={<ComparativoPage slug="vobi" />} />
+              <Route path="/vs/sienge" element={<ComparativoPage slug="sienge" />} />
+              <Route path="/vs/origamiflow" element={<ComparativoPage slug="origamiflow" />} />
+              <Route path="/vs/rio-system" element={<ComparativoPage slug="rio-system" />} />
+              <Route path="/vs/planno" element={<ComparativoPage slug="planno" />} />
               <Route path="/engenharia" element={<PublicoPage slug="engenharia" />} />
               <Route path="/arquitetura" element={<PublicoPage slug="arquitetura" />} />
               <Route path="/blog" element={<Blog />} />

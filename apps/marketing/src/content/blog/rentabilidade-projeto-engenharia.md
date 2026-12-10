@@ -110,3 +110,5 @@ Não. Um contrato grande pode consumir tanta hora de equipe e tanta revisão que
 Primeiro, entender a causa: escopo que cresceu, revisões além do contratado, retrabalho interno ou preço baixo desde o início. Escopo extra pede aditivo; retrabalho pede ajuste de processo; preço baixo pede revisão da forma de precificar nos próximos contratos.
 
 Conheça na Pilar: [Rentabilidade de projetos de engenharia](/funcionalidades/rentabilidade).
+
+[Use a calculadora de margem de obra](/ferramentas/calculadora-de-margem-de-obra).

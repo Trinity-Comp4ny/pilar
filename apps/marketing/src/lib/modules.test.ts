@@ -82,7 +82,7 @@ describe("MODULOS", () => {
 });
 
 describe("COMPARATIVOS", () => {
-  it("tem os nove comparativos, indexados por slug", () => {
+  it("tem os comparativos, indexados por slug", () => {
     expect(COMPARATIVOS.map((c) => c.slug)).toEqual([
       "planilha",
       "trello",
@@ -93,6 +93,11 @@ describe("COMPARATIVOS", () => {
       "software-de-arquitetura",
       "sistema-simples",
       "plataforma-por-usuario",
+      "vobi",
+      "sienge",
+      "origamiflow",
+      "rio-system",
+      "planno",
     ]);
     for (const c of COMPARATIVOS) expect(COMPARATIVOS_POR_SLUG[c.slug]).toBe(c);
   });

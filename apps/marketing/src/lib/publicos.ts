@@ -36,7 +36,7 @@ export const PUBLICOS: Publico[] = [
     slug: "engenharia",
     tituloSeo: "Software de gestão para escritório de engenharia",
     descricao:
-      "Software de gestão para escritório de engenharia e arquitetura: proposta por disciplina, prazo, financeiro e obra no mesmo sistema, com agentes de IA.",
+      "Software de gestão para escritório de engenharia. Proposta por disciplina, prazo, responsável e financeiro. Preço por escritório, sem cobrar por usuário.",
     headline: "Software de gestão para escritório de engenharia,",
     headlineFim: "do contrato à execução.",
     lede: "Civil, estrutural, elétrica, hidráulica, HVAC: o escritório vende projeto por disciplina e precisa enxergar prazo, responsável e dinheiro de cada uma. A Pilar junta proposta, projeto, obra e financeiro, e os agentes de IA preparam o trabalho para a equipe aprovar.",
@@ -147,7 +147,7 @@ export const PUBLICOS: Publico[] = [
     slug: "arquitetura",
     tituloSeo: "Sistema de gestão para escritório de arquitetura",
     descricao:
-      "Sistema de gestão para escritório de arquitetura: proposta, etapas do projeto, prazo, financeiro, obra e portal do cliente num lugar só, com agentes de IA.",
+      "Sistema de gestão para escritório de arquitetura, do estudo à obra entregue. Etapas, complementares e parcelas em um só lugar. A partir de R$ 299/mês.",
     headline: "Sistema de gestão para escritório de arquitetura,",
     headlineFim: "do estudo à obra entregue.",
     lede: "Estudo preliminar, anteprojeto, executivo, complementares e acompanhamento de obra: cada etapa com prazo, responsável e parcela. A Pilar organiza o escritório inteiro e mostra ao cliente onde o projeto está, sem você montar relatório.",
@@ -246,7 +246,7 @@ export const PUBLICOS: Publico[] = [
     slug: "gestao-de-obra",
     tituloSeo: "Software de gestão de obra",
     descricao:
-      "Software de gestão de obra: diário pelo celular, cotação de material, estoque, aportes, despesas com comprovante e prestação de contas ao cliente, com agentes de IA.",
+      "Gestão de obra, do canteiro à prestação de contas. Diário pelo celular, cotação comparada e conta da obra com taxa de administração. A partir de R$ 299/mês.",
     headline: "Gestão de obra,",
     headlineFim: "do canteiro à prestação de contas.",
     lede: "Para quem gerencia ou executa obra para o cliente: o diário chega do celular do encarregado, a compra sai de uma cotação comparada e cada despesa entra com comprovante na conta da obra. No fim do mês, a prestação de contas já está montada.",
@@ -332,7 +332,7 @@ export const PUBLICOS: Publico[] = [
     slug: "sob-medida",
     tituloSeo: "Sistema de gestão para marcenaria, móveis planejados e marmoraria",
     descricao:
-      "Sistema de gestão para marcenaria, móveis planejados e marmoraria: orçamento, etapas de medição, produção e instalação, parcelas e portal do cliente, com agentes de IA.",
+      "Gestão para quem projeta e fabrica sob medida. Orçamento, medição, produção, instalação e parcelas em um só lugar. Para marcenaria, planejados e marmoraria.",
     headline: "Gestão para quem projeta e fabrica sob medida,",
     headlineFim: "do orçamento à instalação.",
     lede: "Marcenaria, móveis planejados e marmoraria vendem projeto antes de fabricar. A Pilar organiza o orçamento, as etapas de medição, produção e instalação, as parcelas do cliente e o que ele acompanha, num lugar só.",
