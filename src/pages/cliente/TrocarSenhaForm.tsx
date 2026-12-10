@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "sonner";
 import { Lock, Eye, EyeOff } from "lucide-react";
+import { PasswordStrengthIndicator } from "@/components/PasswordStrengthIndicator";
+import { PasswordRequirements } from "@/components/PasswordRequirements";
 import { getPortalToken } from "@/hooks/useClienteAuth";
 import { callUntypedRpc } from "@/lib/supabaseRpc";
 import { trocarSenhaPortalSchema, trocarSenhaPortalDefaultValues, type TrocarSenhaPortalFormData } from "@/schemas";
@@ -37,6 +39,10 @@ export function TrocarSenhaForm({ forced = false, onSuccess, onCancel }: TrocarS
     mode: "onChange",
     defaultValues: trocarSenhaPortalDefaultValues,
   });
+
+  // R34: feedback em tempo real da nova senha (medidor + requisitos),
+  // igual ao cadastro — a dica estática não dizia o que falta.
+  const novaSenha = form.watch("novaSenha");
 
   const handleSubmit = async (values: TrocarSenhaPortalFormData) => {
     const token = getPortalToken();
@@ -136,9 +142,10 @@ export function TrocarSenhaForm({ forced = false, onSuccess, onCancel }: TrocarS
                   </button>
                 </div>
               </FormControl>
-              <p className="text-xs text-muted-foreground">
-                Mínimo 12 caracteres, com maiúscula, minúscula, número e caractere especial.
-              </p>
+              {/* R34: requisitos com feedback em tempo real + medidor de
+                  força (Fraca → Excelente), no lugar da dica estática. */}
+              {novaSenha && <PasswordStrengthIndicator password={novaSenha} />}
+              <PasswordRequirements password={novaSenha ?? ""} />
               <FormMessage />
             </FormItem>
           )}
@@ -158,8 +165,19 @@ export function TrocarSenhaForm({ forced = false, onSuccess, onCancel }: TrocarS
                     type={showNova ? "text" : "password"}
                     autoComplete="new-password"
                     placeholder="••••••••"
-                    className="pl-10 h-11"
+                    className="pl-10 pr-10 h-11"
                   />
+                  {/* R34: mostrar/ocultar também na confirmação — mesmo
+                      estado do campo da nova senha, como no cadastro. */}
+                  <button
+                    type="button"
+                    onClick={() => setShowNova((v) => !v)}
+                    aria-label={showNova ? "Ocultar senha" : "Mostrar senha"}
+                    aria-pressed={showNova}
+                    className="absolute right-3 top-3 text-ink/40 hover:text-ink-soft transition-colors"
+                  >
+                    {showNova ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
               </FormControl>
               <FormMessage />

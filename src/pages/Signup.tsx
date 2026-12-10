@@ -452,6 +452,14 @@ export default function Signup() {
                 <Link to="/login" className="font-medium text-ink decoration-brand underline-offset-2 hover:underline">
                   Entrar
                 </Link>
+                {/* R34: "esqueci a senha" no rodapé do cadastro. */}
+                {" · "}
+                <Link
+                  to="/forgot-password"
+                  className="font-medium text-ink decoration-brand underline-offset-2 hover:underline"
+                >
+                  Esqueci a senha
+                </Link>
               </p>
             </>
           )}
