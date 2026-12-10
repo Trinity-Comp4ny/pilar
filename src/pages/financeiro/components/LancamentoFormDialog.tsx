@@ -16,6 +16,8 @@ import { ChevronDown, QrCode, Settings2, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { parseCurrencyString } from "@/lib/currencyUtils";
+import { formatCurrency } from "@/lib/format";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { useChecagemDuplicata } from "../hooks/useChecagemDuplicata";
 import { TIPO_CHAVE_PIX_LABEL } from "@/lib/pixUtils";
@@ -83,11 +85,7 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
     if (lancamento) {
       form.reset({
         descricao: lancamento.descricao,
-        valorTotal: lancamento.valor.toLocaleString("pt-BR", {
-          minimumFractionDigits: 2,
-          style: "currency",
-          currency: "BRL",
-        }),
+        valorTotal: formatCurrency(lancamento.valor),
         dataVencimento: lancamento.data_vencimento ? new Date(lancamento.data_vencimento + "T12:00:00") : new Date(),
         // "Atrasado" não é escolha do usuário: é Pendente com vencimento passado. O
         // select só oferece Pendente/Pago; ao salvar, statusEmAberto recalcula.
@@ -366,20 +364,15 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                   className="h-9 text-xs"
                 />
               </div>
+              {/* Status (S3/R14): 2 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Status</Label>
-                <Select value={form.watch("status")} onValueChange={(v) => form.setValue("status", v)}>
-                  <SelectTrigger className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {statusOptions.map((o) => (
-                      <SelectItem key={o.value} value={o.value}>
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label className="text-xs">Qual a situação do lançamento?</Label>
+                <EscolhaChips
+                  ariaLabel="Status"
+                  opcoes={statusOptions}
+                  value={form.watch("status")}
+                  onChange={(v) => form.setValue("status", v)}
+                />
               </div>
             </div>
 
@@ -705,20 +698,17 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                       Despesa recorrente
                     </label>
                     {form.watch("recorrente") && (
-                      <Select
+                      <EscolhaChips
+                        ariaLabel="Periodicidade"
+                        opcoes={[
+                          { value: "mensal", label: "Mensal" },
+                          { value: "trimestral", label: "Trimestral" },
+                          { value: "semestral", label: "Semestral" },
+                          { value: "anual", label: "Anual" },
+                        ]}
                         value={form.watch("periodicidade")}
-                        onValueChange={(v) => form.setValue("periodicidade", v)}
-                      >
-                        <SelectTrigger className="h-9 w-[160px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="mensal">Mensal</SelectItem>
-                          <SelectItem value="trimestral">Trimestral</SelectItem>
-                          <SelectItem value="semestral">Semestral</SelectItem>
-                          <SelectItem value="anual">Anual</SelectItem>
-                        </SelectContent>
-                      </Select>
+                        onChange={(v) => form.setValue("periodicidade", v)}
+                      />
                     )}
                   </div>
                 </div>

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Pencil, Trash2, TrendingUp, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatDecimal } from "@/lib/format";
 import { TIPO_CHAVE_PIX_LABEL } from "@/lib/pixUtils";
 import type { ContaItem } from "../hooks/useContasCartoes";
 
@@ -50,7 +51,7 @@ export function ContaDetailPanel({ conta, canEdit, onEdit, onDelete }: ContaDeta
       <div className="border-t pt-5">
         <p className="text-xs text-muted-foreground mb-1">Saldo Atual</p>
         <p className="text-xl font-semibold tabular-nums">
-          R$ {conta.saldo_atual?.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+          R$ {conta.saldo_atual == null ? "" : formatDecimal(conta.saldo_atual)}
         </p>
         <p
           className={cn(
@@ -68,19 +69,19 @@ export function ContaDetailPanel({ conta, canEdit, onEdit, onDelete }: ContaDeta
         <div className="p-4 rounded-lg bg-muted/50 border">
           <p className="text-xs text-muted-foreground mb-1">Saldo Inicial</p>
           <p className="text-sm font-semibold">
-            R$ {conta.saldo_inicial?.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+            R$ {conta.saldo_inicial == null ? "" : formatDecimal(conta.saldo_inicial)}
           </p>
         </div>
         <div className="p-4 rounded-lg bg-positive/5 border border-positive/20">
           <p className="text-xs text-positive-strong mb-1">Entradas</p>
           <p className="text-sm font-semibold text-positive-strong">
-            + R$ {conta.total_entradas?.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+            + R$ {conta.total_entradas == null ? "" : formatDecimal(conta.total_entradas)}
           </p>
         </div>
         <div className="p-4 rounded-lg bg-negative/5 border border-negative/20">
           <p className="text-xs text-negative-strong mb-1">Saídas</p>
           <p className="text-sm font-semibold text-negative-strong">
-            - R$ {conta.total_saidas?.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+            - R$ {conta.total_saidas == null ? "" : formatDecimal(conta.total_saidas)}
           </p>
         </div>
       </div>
