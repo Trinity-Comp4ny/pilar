@@ -140,8 +140,10 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
               <span className="relative shrink-0">
                 <AvatarStack pessoas={[{ nome: userName, avatarUrl: profile?.avatar_url }]} size="md" />
                 {novidades.temDestaque && (
+                  // Decorativa: a linha "Novidades" abaixo é quem anuncia ao leitor de tela.
                   <span
-                    aria-label="Há novidades"
+                    aria-hidden="true"
+                    data-testid="avatar-novidades"
                     className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white"
                   />
                 )}

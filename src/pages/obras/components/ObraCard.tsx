@@ -1,4 +1,5 @@
 import { ContadorPendencias } from "@/components/ContadorPendencias";
+import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowRight, ExternalLink, Globe, MapPin } from "lucide-react";
 import { AvatarStack } from "@/components/AvatarStack";
@@ -12,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import { KanbanCard } from "@/components/kanban/KanbanCard";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ObraResumo } from "@/pages/obras/hooks/useObras";
 import { lerCusto, type ResumoCusto, type SemaforoCusto } from "@/pages/obras/lib/semaforoCusto";
@@ -59,6 +60,7 @@ export function ObraCard({
   pendencias?: number;
 }) {
   const navigate = useNavigate();
+  const mascarar = useMoneyMask();
   const prazo = prazoDaObra(obra);
   const leitura = lerCusto(custo, obra.avanco);
 
@@ -121,7 +123,7 @@ export function ObraCard({
           {leitura && custo && (
             <div
               className="flex w-full items-center gap-2"
-              title={`${COR_SEMAFORO[leitura.semaforo].rotulo}: ${formatCurrency(custo.realizado)} de ${formatCurrency(custo.previsto)}`}
+              title={`${COR_SEMAFORO[leitura.semaforo].rotulo}: ${mascarar(custo.realizado)} de ${mascarar(custo.previsto)}`}
               data-testid="obra-custo"
               data-semaforo={leitura.semaforo}
             >
@@ -147,12 +149,12 @@ export function ObraCard({
             {/* R31: preço visível no card — o orçado (previsto) da obra, em
                 compacto; o exato (previsto/realizado) está no tooltip e no
                 detalhe. Sem custo previsto, nada aparece (sem inventar dado). */}
-            {custo && (
+            {custo && custo.previsto > 0 && (
               <span
                 className="font-medium tabular-nums text-foreground/80"
-                title={`Orçado ${formatCurrency(custo.previsto)} · Realizado ${formatCurrency(custo.realizado)}`}
+                title={`Orçado ${mascarar(custo.previsto)} · Realizado ${mascarar(custo.realizado)}`}
               >
-                {formatCurrency(custo.previsto, { compact: true })}
+                Orçado {mascarar(custo.previsto, { compact: true })}
               </span>
             )}
             {obra.responsavel?.nome && <AvatarStack pessoas={[obra.responsavel.nome]} max={1} size="xs" />}
