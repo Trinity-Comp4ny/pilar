@@ -34,11 +34,9 @@
 
 **Tagline oficial:**
 
-> **Gestão de projetos e obras, com agentes de IA.**
+> **Gestão para quem entrega projetos e obras.**
 
-**Assinatura dos agentes:**
-
-> **A IA prepara. O sistema confere. Você aprova.**
+Sem segunda linha: o slogan dos agentes saiu em 2026-12-10 (DECISOES.md).
 
 **Hero em produção** (landing):
 

@@ -26,12 +26,12 @@ function fontes(dir: string): string[] {
 }
 
 describe("AuthPromessa", () => {
-  it("mostra a tagline, a assinatura dos agentes e os três pontos, nas palavras da marca", () => {
+  it("mostra a frase da marca e os dois pontos, sem o slogan dos agentes", () => {
     render(<AuthPromessa />);
 
-    expect(screen.getByText("Gestão de projetos e obras, com agentes de IA.")).toBeInTheDocument();
-    expect(screen.getByText("A IA prepara. O sistema confere. Você aprova.")).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByText("Gestão para quem entrega projetos e obras.")).toBeInTheDocument();
+    expect(screen.queryByText(/IA prepara|você aprova/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 });
 

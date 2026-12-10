@@ -37,7 +37,7 @@ Use SVG sempre que o destino aceitar. PNG só para apresentação, redes sociais
 | Ícone do app, disco          | `pilar-app-icon-disco.svg`                             | Avatar redondo sobre papel                                                            |
 | Lockup sobre paisagem        | `pilar-logo-{horizontal,vertical,banner}-paisagem.svg` | Capa de documento e slide (2:1), post quadrado (1:1), capa do LinkedIn (4:1)          |
 | Favicon                      | `pilar-favicon.svg`                                    | Aba do navegador: o ícone verde com cantos arredondados e traço reforçado             |
-| Imagem de compartilhamento   | `pilar-og.svg`                                         | Prévia de link (WhatsApp, LinkedIn, Slack): sai como `og-image-v2.jpg` nos dois sites |
+| Imagem de compartilhamento   | `pilar-og.svg`                                         | Prévia de link (WhatsApp, LinkedIn, Slack): sai como `og-image-v3.jpg` nos dois sites |
 | PNG                          | `png/`                                                 | Tamanhos prontos: símbolo 1024, lockups 2000/1200, ícones 1024, paisagens no formato  |
 
 Sufixos de cor: `ink` (#1A1A1A, padrão sobre claro), `white` (sobre escuro), `brand`
@@ -189,7 +189,7 @@ O ícone verde (`pilar-app-icon.svg`) é o único ícone do produto. O `build.py
 
 O tile vai cheio até a borda: o sistema do celular arredonda os cantos. Só o favicon já vem
 arredondado, porque a aba do navegador não recorta. Ao trocar a og:image, versione o nome
-(`og-image-v3.jpg`): as redes guardam a prévia pela URL.
+(`og-image-v4.jpg`): as redes guardam a prévia pela URL.
 
 ## 8. Usos proibidos
 

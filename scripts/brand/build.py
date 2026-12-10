@@ -279,9 +279,7 @@ def favicon():
     return svg(f, f, body, "Pilar")
 
 
-TAGLINE = ["Gestão com agentes de IA para", "escritórios de engenharia e arquitetura."]
-OG_SUB = "A IA prepara. O sistema confere. Você aprova."
-MUTED = "#5F646D"  # --text-secondary
+TAGLINE = ["Gestão para quem entrega", "projetos e obras."]
 
 
 def _texto(font, txt, size, cx, baseline, color):
@@ -296,12 +294,10 @@ def og_image():
     lw, lh, lock, _ = lockup_h(INK)
     z = 230 / lw
     body += f'<g transform="translate({(w - lw * z) / 2:.2f} 92) scale({z:.5f})">{lock}</g>'
-    regular = glyphs.load(weight=400)
-    # A tagline em duas linhas, quebrada no "para": "Gestão com agentes de IA" é o que se lê primeiro.
+    # A frase da marca em duas linhas, na mesma quebra da hero do site.
     for i, linha in enumerate(TAGLINE):
         body += _texto(FONT, linha, 50, w / 2, 262 + i * 60, INK)
-    body += _texto(regular, OG_SUB, 24, w / 2, 372, MUTED)
-    return svg(w, h, body, "Pilar: gestão com agentes de IA para escritórios de engenharia e arquitetura")
+    return svg(w, h, body, "Pilar: gestão para quem entrega projetos e obras")
 
 
 def write(name, text):
@@ -391,7 +387,7 @@ def build_assets():
 # O que o app e a landing servem. logotipo.oficial.test.tsx reprova se divergir.
 EMAIL_LOGO = "logo-v4.png"  # versione ao trocar o desenho: cliente de e-mail guarda cache
 # Versione também a og:image: LinkedIn, WhatsApp e Slack guardam a prévia pela URL.
-OG_IMAGE = "og-image-v2.jpg"
+OG_IMAGE = "og-image-v3.jpg"
 SITES = ["public", "apps/marketing/public"]  # app e landing
 
 

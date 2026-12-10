@@ -131,7 +131,7 @@ e-mail, deck, anúncio — consultar `brand/BRAND.md` (índice) e o arquivo espe
 voz/tom → `brand/voice-tone.md`, visual → `brand/visual.md`, mensagens → `brand/messaging.md`,
 público → `brand/personas.md`. Cor/token: a verdade é `src/styles/tokens.css`.
 
-- Tagline: "Gestão para quem entrega projetos e obras." (DECISOES.md, 2026-12-10; superou a de 2026-11-24). IA é recurso, não título. "Do contrato à execução, num fluxo só." saiu: não usar como frase de marca. Agentes são o primeiro pilar ("A IA prepara. O sistema confere. Você aprova."). Lucro e prazo são prova, não promessa-mãe (DECISOES.md, 2026-10-28).
+- Tagline: "Gestão para quem entrega projetos e obras." (DECISOES.md, 2026-12-10; superou a de 2026-11-24). IA é recurso, não título. "Do contrato à execução, num fluxo só." saiu: não usar como frase de marca. Agentes são o primeiro pilar, sem slogan próprio: "A IA prepara. O sistema confere. Você aprova." saiu (DECISOES.md, 2026-12-10). Lucro e prazo são prova, não promessa-mãe (DECISOES.md, 2026-10-28).
 - ICP: quem vende projeto e executa, em três tipos de negócio (DECISOES.md, 2026-11-24): escritórios
   de projeto (engenharia multidisciplinar e arquitetura), gestão e execução de obra (gerenciadora,
   obra por administração) e projeto e fabricação sob medida (marcenaria, planejados, marmoraria).

@@ -1,13 +1,8 @@
 import { CheckCircle2 } from "lucide-react";
 
 // Mensagens-chave da marca (brand/messaging.md): reusar literalmente, sem reescrever por tela.
-const TAGLINE = "Gestão de projetos e obras, com agentes de IA.";
-const ASSINATURA_AGENTES = "A IA prepara. O sistema confere. Você aprova.";
-const PONTOS = [
-  "Agentes preparam, você aprova",
-  "Proposta, projeto, obra e financeiro conectados",
-  "Canteiro e cliente acompanham por dentro",
-];
+const TAGLINE = "Gestão para quem entrega projetos e obras.";
+const PONTOS = ["Proposta, projeto, obra e financeiro conectados", "Canteiro e cliente acompanham por dentro"];
 
 /**
  * Texto do painel escuro das telas de entrada (login, recuperar senha, MFA). Antes cada tela
@@ -17,10 +12,7 @@ const PONTOS = [
 export function AuthPromessa() {
   return (
     <div className="space-y-8 max-w-lg ml-auto text-right animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
-      <div className="space-y-3">
-        <p className="text-3xl font-light leading-snug text-balance">{TAGLINE}</p>
-        <p className="text-base text-white/70">{ASSINATURA_AGENTES}</p>
-      </div>
+      <p className="text-3xl font-light leading-snug text-balance">{TAGLINE}</p>
 
       <ul className="flex flex-col items-end gap-3 pt-4 border-t border-white/20">
         {PONTOS.map((ponto) => (
