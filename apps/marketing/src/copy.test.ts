@@ -76,6 +76,10 @@ const PROIBIDOS: { motivo: string; padrao: RegExp }[] = [
   { motivo: "sem teste grátis: sem trial", padrao: /\btrial\b/i },
   { motivo: "sem teste grátis: sem período de teste", padrao: /per[ií]odo\s+de\s+teste/i },
   { motivo: "o trial de 14 dias acabou", padrao: /\b14\s+dias\b/i },
+  {
+    motivo: "sem teste grátis: não prometer condições de teste",
+    padrao: /condi[cç][oõ]es\s+de\s+teste|posso\s+testar/i,
+  },
   { motivo: "cadastro aberto acabou (SPEC 133)", padrao: /crie\s+sua\s+conta|comece\s+agora|cadastre-se/i },
   { motivo: "preço antigo da tabela v3", padrao: /R\$\s*(490|690|1\.?290)\b/ },
   { motivo: "palavra banida da marca", padrao: /solu[cç][aã]o completa/i },
