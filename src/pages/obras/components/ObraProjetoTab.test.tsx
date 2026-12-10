@@ -10,12 +10,13 @@ const estado = vi.hoisted(() => ({
   enviar: vi.fn(),
   remover: vi.fn(),
   planta: null as unknown,
+  renomear: vi.fn(),
 }));
 
 const permissoes = vi.hoisted(() => ({ isUltraAdmin: false }));
 vi.mock("@/pages/obras/hooks/useNomesDosAmbientes", () => ({
   useNomesDosAmbientes: () => ({ data: [] }),
-  useRenomearAmbiente: () => ({ mutateAsync: vi.fn() }),
+  useRenomearAmbiente: () => ({ mutateAsync: estado.renomear }),
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => permissoes }));
 vi.mock("@/pages/obras/hooks/usePlantaDaObra", () => ({
@@ -188,5 +189,46 @@ describe("ObraProjetoTab", () => {
     // camada sem arquivo enviado fica desligada
     expect(screen.getByRole("button", { name: "Hidráulica" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Arquitetura" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("salva o nome do ambiente e aguenta a falha", async () => {
+    estado.arquivos = [linha];
+    estado.planta = {
+      obra: "o1",
+      pavs: [
+        {
+          nome: "térreo",
+          base: [[0, 0, 10, 0]],
+          comodos: [
+            {
+              n: "Sala",
+              x: 3,
+              y: 2,
+              poly: [
+                [
+                  [0, 0],
+                  [5, 0],
+                  [5, 3],
+                  [0, 3],
+                ],
+              ],
+            },
+          ],
+          rotas: [],
+          equip: [],
+          pilares: [],
+          vigas: [],
+          fontes: [],
+        },
+      ],
+    };
+    estado.renomear.mockReset().mockRejectedValue(new Error("rede"));
+    const { container } = tela();
+    fireEvent.click(container.querySelector("path.cursor-pointer")!);
+    fireEvent.change(screen.getByLabelText("Nome do ambiente"), { target: { value: "Estar" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(estado.renomear).toHaveBeenCalledWith(expect.objectContaining({ pavimento: "térreo", nome: "Estar" }))
+    );
   });
 });
