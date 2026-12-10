@@ -180,11 +180,6 @@ export const PUBLICOS_NAV: GrupoPublico[] = [
     links: [
       { rotulo: "Engenharia", resumo: "Civil, estrutural e MEP, com prazo por disciplina.", to: "/engenharia" },
       { rotulo: "Arquitetura", resumo: "Do briefing à obra, com o cliente por dentro.", to: "/arquitetura" },
-      {
-        rotulo: "Gestão para engenharia e arquitetura",
-        resumo: "Propostas, disciplinas e financeiro por projeto.",
-        to: "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
-      },
     ],
   },
   {
