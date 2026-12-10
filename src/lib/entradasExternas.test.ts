@@ -17,6 +17,6 @@ describe("subdomínios do Campo e Portal", () => {
     (host) => {
       expect(entradaExternaPorHost(host)).toBeNull();
       expect(ambienteDaEntradaExterna(host)).toBeNull();
-    },
+    }
   );
 });
