@@ -30,6 +30,9 @@ const CalculadoraHonorarios = lazy(() =>
   import("./pages/Ferramentas").then((m) => ({ default: m.CalculadoraHonorarios }))
 );
 const ModeloProposta = lazy(() => import("./pages/Ferramentas").then((m) => ({ default: m.ModeloProposta })));
+const ModeloCronogramaDeObra = lazy(() =>
+  import("./pages/ModeloCronogramaDeObra").then((m) => ({ default: m.ModeloCronogramaDeObra }))
+);
 const ModeloDiarioDeObra = lazy(() =>
   import("./pages/ModeloDiarioDeObra").then((m) => ({ default: m.ModeloDiarioDeObra }))
 );
@@ -137,6 +140,7 @@ export default function App() {
               <Route path="/ferramentas/calculadora-de-honorarios" element={<CalculadoraHonorarios />} />
               <Route path="/ferramentas/modelo-de-proposta" element={<ModeloProposta />} />
               <Route path="/ferramentas/modelo-de-diario-de-obra" element={<ModeloDiarioDeObra />} />
+              <Route path="/ferramentas/modelo-de-cronograma-de-obra" element={<ModeloCronogramaDeObra />} />
               <Route path="/faq" element={<Faq />} />
               <Route path="/planos" element={<Planos />} />
               <Route path="/termos" element={<Termos />} />
@@ -145,6 +149,8 @@ export default function App() {
               <Route path="/demonstracao" element={<Demonstracao />} />
               <Route path="/gestao-de-obra" element={<PublicoPage slug="gestao-de-obra" />} />
               <Route path="/sob-medida" element={<PublicoPage slug="sob-medida" />} />
+              <Route path="/marcenaria" element={<PublicoPage slug="marcenaria" />} />
+              <Route path="/marmoraria" element={<PublicoPage slug="marmoraria" />} />
               <Route path="/funcionalidades" element={<Catalogo />} />
               <Route
                 path="/funcionalidades/campo-registro-do-dia"

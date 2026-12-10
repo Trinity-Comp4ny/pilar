@@ -66,6 +66,23 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
 
       <LandingTour publico={slug} />
 
+      {p.veja && (
+        <nav aria-label="Páginas relacionadas" className="bg-paper px-5 pt-10 md:px-10">
+          <ul className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2">
+            {p.veja.map((v) => (
+              <li key={v.para}>
+                <Link
+                  to={v.para}
+                  className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink hover:text-ink/70"
+                >
+                  {v.rotulo} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
       <section className="bg-paper px-5 py-16 md:px-10 md:py-20">
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-8 max-w-2xl">

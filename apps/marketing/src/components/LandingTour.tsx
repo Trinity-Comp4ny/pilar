@@ -37,6 +37,38 @@ const CENAS = {
       recurso: "/funcionalidades/prestacao-de-contas",
     },
   ],
+  marcenaria: [
+    {
+      id: "etapas",
+      titulo: "Em que etapa está o pedido?",
+      texto: "Coordene as etapas do pedido, com prazo e responsável pela montagem.",
+      imagem: "projetos.png",
+      recurso: "/funcionalidades/disciplinas",
+    },
+    {
+      id: "orcamentos",
+      titulo: "Quais orçamentos estão abertos?",
+      texto: "Organize os orçamentos em negociação e consulte a data combinada de instalação.",
+      imagem: "leads.png",
+      recurso: "/funcionalidades/crm",
+    },
+  ],
+  marmoraria: [
+    {
+      id: "pedidos",
+      titulo: "Quando é a instalação?",
+      texto: "Acompanhe o orçamento da bancada, a visita de medição, a instalação e a parcela a receber.",
+      imagem: "projetos.png",
+      recurso: "/funcionalidades/cronograma",
+    },
+    {
+      id: "orcamentos",
+      titulo: "Quais orçamentos estão abertos?",
+      texto: "Veja cada pedido de orçamento no funil e o que ainda dá para fechar.",
+      imagem: "leads.png",
+      recurso: "/funcionalidades/crm",
+    },
+  ],
   "sob-medida": [
     {
       id: "marmorarias",

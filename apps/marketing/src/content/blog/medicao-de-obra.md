@@ -103,6 +103,8 @@ A Pilar organiza o avanço físico da obra a partir do canteiro. Ele não faz a 
 
 Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário. [Veja os planos](/planos).
 
+Se ainda falta o planejamento para comparar com o medido, baixe o [modelo de cronograma de obra em Excel](/ferramentas/modelo-de-cronograma-de-obra).
+
 ## Perguntas frequentes
 
 ### O que é medição de obra?
