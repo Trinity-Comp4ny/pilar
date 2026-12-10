@@ -1,3 +1,4 @@
+import { origemDaEntradaExterna } from "../_shared/entradas-externas.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withSentry } from "../_shared/sentry.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -112,9 +113,7 @@ serve(
       // intacta) — mesma postura de segurança que o fluxo de senha legado já
       // tinha (só grava depois de confirmar que o cliente vai receber o link).
       const { token, hash } = await gerarConviteToken();
-      const appUrl = Deno.env.get("APP_URL");
-      if (!appUrl) log.error("APP_URL secret not set — email button will point to production", null, {});
-      const conviteUrl = `${(appUrl ?? "https://app.pilarsoft.com.br").replace(/\/+$/, "")}/cliente/convite?token=${token}`;
+      const conviteUrl = `${origemDaEntradaExterna("portal")}/cliente/convite?token=${encodeURIComponent(token)}`;
 
       try {
         await sendEmail({
