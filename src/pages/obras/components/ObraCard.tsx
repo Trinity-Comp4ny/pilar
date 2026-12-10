@@ -144,6 +144,17 @@ export function ObraCard({
             {obra.data_fim_prevista ? `Fim ${formatDate(obra.data_fim_prevista)}` : "Sem prazo"}
           </span>
           <div className="flex items-center gap-2">
+            {/* R31: preço visível no card — o orçado (previsto) da obra, em
+                compacto; o exato (previsto/realizado) está no tooltip e no
+                detalhe. Sem custo previsto, nada aparece (sem inventar dado). */}
+            {custo && (
+              <span
+                className="font-medium tabular-nums text-foreground/80"
+                title={`Orçado ${formatCurrency(custo.previsto)} · Realizado ${formatCurrency(custo.realizado)}`}
+              >
+                {formatCurrency(custo.previsto, { compact: true })}
+              </span>
+            )}
             {obra.responsavel?.nome && <AvatarStack pessoas={[obra.responsavel.nome]} max={1} size="xs" />}
             {prazo && (
               <Badge

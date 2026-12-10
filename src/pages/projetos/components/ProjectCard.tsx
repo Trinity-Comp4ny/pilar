@@ -13,6 +13,7 @@ import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { type Projeto, getDeadlineStatus, getProjectProgress, getResponsaveisList } from "@/types/projetos";
+import { formatPercent } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { usePermissions } from "@/hooks/usePermissions";
 import { PROJECT_PRIORITY_CONFIG, type ProjectPriority } from "@/constants";
@@ -154,6 +155,14 @@ export function ProjectCard({
             <span />
           )}
           <div className="flex items-center gap-2">
+            {/* R31: dado de confiança à direita — a margem bruta, ao lado do
+                prazo. Só com acesso a financeiro (mesma trava do valor do
+                contrato) e só quando a rentabilidade já foi calculada. */}
+            {podeVerValor && margemBrutaPct !== null && (
+              <span className="font-medium tabular-nums text-foreground/80" title="Margem bruta do projeto">
+                Margem {formatPercent(margemBrutaPct)}
+              </span>
+            )}
             {nomesResponsaveis.length > 0 && <AvatarStack pessoas={nomesResponsaveis} max={3} size="xs" />}
             {deadline && (
               <Badge
