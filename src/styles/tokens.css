@@ -147,6 +147,22 @@
   --text-disabled: var(--c-gray-400); /* estado desabilitado */
   --text-on-brand: var(--c-ink-900); /* texto sobre brand verde */
 
+  /* ── Intenção (S2, Memorisely R24) ──────────────────────────
+   * Nomes canônicos por INTENÇÃO, no padrão `color.<uso>.<papel>`.
+   * O código Tailwind já expõe os mesmos usos com nomes curtos (tabela em
+   * SKILL.md §2 e no DS §13); estes aliases existem para uso fora do
+   * Tailwind (CSS puro, SVG, JS) e como referência única de nomes.
+   * Nunca criar um token novo por aparência (`--green-500` de uso). */
+  --color-brand-primary: var(--brand-accent); /* = bg-brand */
+  --color-brand-soft: var(--brand-accent-soft); /* = bg-brand-soft */
+  --color-bg-surface: var(--surface-card); /* = bg-surface-card */
+  --color-bg-surface-muted: var(--surface-muted); /* = bg-surface-muted */
+  --color-bg-app: var(--surface-app); /* = bg-surface-app */
+  --color-text-primary: var(--text-ink); /* = text-ink */
+  --color-text-muted: var(--text-muted); /* = text-muted-foreground */
+  --color-border-default: var(--border-default); /* = border-border */
+  --color-action-strong: var(--c-green-700); /* verde forte p/ texto/ação, AA */
+
   /* ── Brand ────────────────────────────────────────────────── */
   --brand-accent: var(--c-brand-500);
   /* Lavagem clara do verde, para superfície grande (cartão do bento, faixa).
