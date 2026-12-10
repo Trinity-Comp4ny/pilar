@@ -135,7 +135,17 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
               onClick={closeAnd(() => openSettings("conta"))}
               className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-3 text-left hover:bg-muted"
             >
-              <AvatarStack pessoas={[{ nome: userName, avatarUrl: profile?.avatar_url }]} size="md" />
+              {/* R33: aba de perfil com avatar + bolinha — o avatar do Menu
+                  espelha o da sidebar desktop: há novidades para ver. */}
+              <span className="relative shrink-0">
+                <AvatarStack pessoas={[{ nome: userName, avatarUrl: profile?.avatar_url }]} size="md" />
+                {novidades.temDestaque && (
+                  <span
+                    aria-label="Há novidades"
+                    className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white"
+                  />
+                )}
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[17px] font-semibold leading-snug text-ink">{userName}</p>
                 {userEmail && <p className="truncate text-sm leading-snug text-muted-foreground">{userEmail}</p>}
