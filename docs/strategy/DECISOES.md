@@ -11,6 +11,19 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-10 · O site vai para produção sozinho, por um botão a partir de staging
+
+**Decisão:** a landing (`apps/marketing`) é publicada em produção por disparo manual a partir de
+`staging`, com a aprovação do Environment `production`. O release para `main` passa a publicar só o app.
+
+**Contexto:** o site muda em ritmo próprio e antes só ia ao ar junto com o release do sistema.
+Separar em outro repositório foi descartado: o site compartilha cores, logo e animações com o app.
+Supera "produção só sai de main" apenas para a landing.
+
+**Pendência:** a Política de Privacidade do site voltou para a versão 2.1, porque a 2.2 descreve uma
+opção que o app em produção ainda não tem. No release que levar o app, reverter o commit
+`docs(marketing): keep privacy policy 2.1 until the app release` e publicar o site de novo.
+
 ## 2026-12-10 · Sai o slogan "A IA prepara. O sistema confere. Você aprova."
 
 **Decisão:** o slogan dos agentes deixa de ser assinatura da marca; a frase principal aparece sozinha, sem segunda linha.

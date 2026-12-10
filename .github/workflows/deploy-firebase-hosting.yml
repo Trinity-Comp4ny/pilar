@@ -2,8 +2,9 @@ name: Deploy Firebase Hosting
 
 # Migração Vercel -> Firebase Hosting (ver docs/operations/MIGRACAO_VERCEL_FIREBASE.md).
 #
-# O CI de staging chama este workflow diretamente; o CI verde de main aciona `live`,
-# sujeito à aprovação do Environment `production`; PR que mexe na própria publicação gera preview
+# O CI de staging chama este workflow diretamente; o CI verde de main aciona `live` só do app,
+# sujeito à aprovação do Environment `production`. Para publicar o site: Run workflow, branch
+# `staging`, alvo `marketing`, canal `live` (ou `npm run publicar:site`); PR que mexe na própria publicação gera preview
 # (canal de 7 dias com smoke); o disparo manual (workflow_dispatch) republica ou ensaia.
 # Cada Environment (staging, production) tem as suas variáveis FIREBASE_*, GCP_* e VITE_*. `live` publica no endereço
 # `SITE_ID.web.app`; o que os clientes veem depende de para onde o DNS aponta (passo 6 do runbook).
@@ -68,12 +69,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # PR e CI de main publicam os dois sites; o disparo manual publica só o escolhido.
-        alvo: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.alvo)) || fromJSON('["app","marketing"]') }}
+        # O disparo manual publica só o escolhido. O CI de main publica só o app: a landing vai para
+        # produção pelo disparo manual, e um release não pode sobrescrevê-la com uma cópia mais velha.
+        # PR e staging publicam os dois.
+        alvo: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.alvo)) || github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main' && fromJSON('["app"]') || fromJSON('["app","marketing"]') }}
     # Variáveis e segredos de build ficam em Environments (staging x produção usam
     # Supabase diferentes). `live` usa `production`; preview usa `staging`.
     environment: ${{ ((github.event_name == 'workflow_dispatch' && inputs.canal == 'live') || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main')) && 'production' || 'staging' }}
     env:
+      ALVO: ${{ matrix.alvo }}
       CANAL_NOME: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || format('manual-{0}', github.run_number) }}
       CANAL: ${{ github.event_name == 'workflow_dispatch' && inputs.canal || github.event_name == 'workflow_run' && (github.event.workflow_run.head_branch == 'main' && 'live' || 'staging') || (github.event_name == 'push' && 'staging') || 'preview' }}
       # No workflow_run o código a publicar é o do commit que o CI testou, não o topo de main.
