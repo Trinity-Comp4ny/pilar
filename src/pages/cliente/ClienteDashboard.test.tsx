@@ -95,7 +95,8 @@ describe("ClienteDashboard", () => {
     };
     renderPage();
     expect(await screen.findByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-    expect(screen.getByText("Início: —")).toBeInTheDocument();
+    // formatDate compartilhado (lib/format) usa "-" para data ausente, não "—".
+    expect(screen.getByText("Início: -")).toBeInTheDocument();
   });
 
   it("Pendências do início juntam as solicitações de projetos e obras, com a origem", async () => {
@@ -158,9 +159,10 @@ describe("ClienteDashboard", () => {
     h.rpcs.get_cliente_projetos = { data: [], error: null };
     renderPage();
     expect(await screen.findByText("Você ainda não tem projetos liberados")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /entre em contato com o suporte/ }).getAttribute("href")).toMatch(
-      /^mailto:/
-    );
+    expect(screen.getByText("Fale com o escritório para liberar seu acesso.")).toBeInTheDocument();
+    // S4: o contato agora é o botão primário do EmptyState ("Falar com o escritório"),
+    // que abre o mailto do suporte via onClick — não há mais link <a> no estado vazio.
+    expect(screen.getByRole("button", { name: "Falar com o escritório" })).toBeInTheDocument();
   });
 
   it("erro ao carregar mostra mensagem amigável sem detalhe técnico", async () => {

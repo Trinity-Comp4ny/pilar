@@ -94,7 +94,12 @@ export default function CampoHome() {
   // S5: erro de carga dos RDOs com retry (padrão de Início/Obras/Projetos).
   // Antes só `isLoading` era lido: se a RPC falhasse, a seção ficava no
   // vazio "Nenhum dia registrado ainda." como se não houvesse dias.
-  const { data: rdos = [], isLoading, isError: rdosErro, refetch: refetchRdos } = useQuery({
+  const {
+    data: rdos = [],
+    isLoading,
+    isError: rdosErro,
+    refetch: refetchRdos,
+  } = useQuery({
     queryKey: ["campo_rdos", account.account_id],
     queryFn: async (): Promise<RdoDia[]> => {
       const token = getCampoToken();
@@ -223,10 +228,7 @@ export default function CampoHome() {
               <Skeleton className="h-24 w-full rounded-2xl" />
             </div>
           ) : registros.length === 0 ? (
-            <EmptyState
-              compact
-              title={'Nenhum registro ainda. Aperte em "Gravar o que foi feito" e fale.'}
-            />
+            <EmptyState compact title={'Nenhum registro ainda. Aperte em "Gravar o que foi feito" e fale.'} />
           ) : (
             dias.map((d) => (
               <div key={d.data} className="space-y-2">

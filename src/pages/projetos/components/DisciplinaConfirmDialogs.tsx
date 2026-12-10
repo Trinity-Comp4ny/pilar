@@ -97,8 +97,8 @@ export function DisciplinaConfirmDialogs({
         description={
           <>
             A disciplina{" "}
-            <strong>{justificativaDialog !== null && disciplinas[justificativaDialog.discIdx]?.disciplina}</strong>{" "}
-            está atrasada. Informe a justificativa para continuar.
+            <strong>{justificativaDialog !== null && disciplinas[justificativaDialog.discIdx]?.disciplina}</strong> está
+            atrasada. Informe a justificativa para continuar.
           </>
         }
         variant="default"
