@@ -327,6 +327,10 @@ export const PUBLICOS: Publico[] = [
       },
     ],
     artigos: ["obra-por-administracao-prestacao-de-contas", "diario-de-obra-rdo", "taxa-de-administracao-de-obra"],
+    veja: [
+      { rotulo: "Controle de margem de obra", para: "/controle-de-margem-de-obra" },
+      { rotulo: "Calculadora de margem de obra", para: "/ferramentas/calculadora-de-margem-de-obra" },
+    ],
   },
   {
     slug: "sob-medida",

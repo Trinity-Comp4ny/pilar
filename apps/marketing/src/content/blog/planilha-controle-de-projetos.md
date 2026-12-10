@@ -1,18 +1,24 @@
 ---
 titulo: Planilha de controle de projetos: modelo de colunas e quando ela deixa de servir
-tituloSeo: Planilha de controle de projetos: modelo de colunas
-descricao: Planilha de controle de projetos: modelo de colunas e quando ela deixa de servir. O que organizar na planilha e quando passar para um sistema.
+tituloSeo: Planilha de controle de projetos: modelo em Excel
+descricao: Baixe a planilha de controle de projetos em Excel com exemplo preenchido. Organize disciplinas, responsáveis, prazos, pendências e parcelas.
 palavraChave: planilha de controle de projetos
 categoria: Projetos
 modulo: projetos
 publicadoEm: 2026-11-10
-atualizadoEm: 2026-11-10
+atualizadoEm: 2026-12-10
 resumo: As colunas que uma planilha de controle de projetos de escritório de engenharia ou arquitetura precisa ter, as regras que evitam que ela vire bagunça e os sinais claros de que chegou a hora de trocar.
 ---
 
 Uma planilha de controle de projetos para escritório de engenharia ou arquitetura precisa de uma linha por disciplina de cada projeto, não uma linha por projeto. As colunas essenciais são: projeto, cliente, etapa, disciplina, responsável, data de início, previsão de entrega, status, aguardando o quê, data da última atualização e parcela ligada à entrega. Com essas colunas e uma pessoa dona da planilha, ela funciona bem enquanto o escritório tem poucos projetos e pouca gente.
 
 O problema não é a planilha em si. É que ela não avisa ninguém, não guarda o histórico e depende de alguém lembrar de atualizar. Abaixo, o modelo de colunas, as regras para mantê-la confiável e os sinais de que ela deixou de servir.
+
+## Baixe a planilha de controle de projetos em Excel
+
+[Baixar planilha de controle de projetos (.xlsx)](/modelos/planilha-controle-de-projetos.xlsx)
+
+O arquivo traz uma reforma e um projeto residencial fictícios, com uma linha por disciplina. Filtre por responsável ou status para ver as entregas em andamento. Depois, substitua os exemplos pelos projetos do escritório e mantenha a coluna de atualização em dia.
 
 ## Modelo de colunas para a planilha de controle de projetos
 

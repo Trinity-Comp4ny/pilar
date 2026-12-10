@@ -19,6 +19,12 @@ function inline(texto: string): ReactNode[] {
           {m[1]}
         </strong>
       );
+    } else if (m[3].startsWith("/modelos/")) {
+      nos.push(
+        <a key={k++} href={m[3]} download className="font-medium text-ink underline underline-offset-[3px]">
+          {m[2]}
+        </a>
+      );
     } else if (m[3].startsWith("/")) {
       nos.push(
         <Link
