@@ -153,8 +153,7 @@ describe("EstimativaEscopo", () => {
     await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
 
     await usuario.click(screen.getByRole("button", { name: "Editar Limpeza" }));
-    await usuario.click(screen.getByLabelText("De onde veio a quantidade"));
-    await usuario.click(await screen.findByRole("option", { name: "A definir" }));
+    await usuario.click(screen.getByRole("radio", { name: "A definir" }));
     await usuario.click(screen.getByRole("button", { name: "Salvar", hidden: false }));
     expect(screen.getByText("Não orçada")).toBeInTheDocument();
 

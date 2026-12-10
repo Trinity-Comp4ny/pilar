@@ -57,6 +57,41 @@ citado na lista antiga, não existe mais. `PlacaSelect` não foi tocado (é
 compartilhado com obras e mapa). Com este lote, os `Select` de Projetos estão
 todos classificados.
 
+## Lote 3 — Obras e Financeiro (P2-B)
+
+Migrados para `EscolhaChips`, com o rótulo em forma de pergunta:
+
+| Arquivo (`src/pages/`)                                | Campo                | Opções |
+| ----------------------------------------------------- | -------------------- | ------ |
+| `obras/estimativa/escopo/ServicoDialog.tsx`           | origem da quantidade | 5      |
+| `obras/components/CotacaoConvites.tsx`                | validade do link     | 4      |
+| `obras/components/LancamentoContaDialog.tsx`          | pago com             | 2      |
+| `obras/components/MaterialMovDialog.tsx`              | tipo de movimento    | 2      |
+| `financeiro/components/CartaoFormDialog.tsx`          | tipo de cartão       | 2      |
+| `financeiro/components/TransferenciaFormDialog.tsx`   | status               | 2      |
+| `financeiro/components/ImportarLancamentosDialog.tsx` | tipo de documento    | 3      |
+
+Ficam dropdown:
+
+| Arquivo (`src/pages/`)                                                                                                                                        | Campo                                                        | Motivo                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------- |
+| `obras/components/LancamentoContaDialog.tsx`                                                                                                                  | fase/etapa, fornecedor                                       | listas longas                       |
+| `obras/components/MaterialMovDialog.tsx`                                                                                                                      | material, etapa                                              | listas longas                       |
+| `obras/components/CotacaoConvites.tsx`                                                                                                                        | fornecedor                                                   | lista longa                         |
+| `obras/components/CotacaoFormDialog.tsx`, `CotacaoDetailDialog.tsx`                                                                                           | etapa, fornecedor                                            | listas longas                       |
+| `obras/components/AplicarFluxoObraDialog.tsx`, `PreencherOrcadoDialog.tsx`                                                                                    | fluxo, estimativa                                            | listas longas                       |
+| `obras/components/FluxosObraDialog.tsx`, `cronograma/CronogramaListaPartes.tsx`                                                                               | prestador                                                    | lista longa, em linha densa         |
+| `obras/components/ExtratoFiltros.tsx`, `PlantaViewer.tsx`                                                                                                     | fornecedor, pavimento                                        | barra de filtro, lista dinâmica     |
+| `obras/estimativa/Passos.tsx`, `escopo/EstimativaEscopo.tsx`                                                                                                  | UF                                                           | 27 opções                           |
+| `financeiro/components/LancamentoFormDialog.tsx`                                                                                                              | forma de pagamento                                           | 6 opções (decidido no PR #1209)     |
+| `financeiro/components/LancamentoFormDialog.tsx`                                                                                                              | cliente, fornecedor, projeto, cartão, conta, centro de custo | listas longas                       |
+| `financeiro/components/ImportarLancamentosDialog.tsx`                                                                                                         | aba da planilha, conta, projeto, categoria por linha         | listas dinâmicas ou linha de tabela |
+| `financeiro/components/CartaoFormDialog.tsx`, `FaturaPagamentoDialog.tsx`, `TransferenciaFormDialog.tsx`, `RegistrarPagamento.tsx`, `GrupoParcelaActions.tsx` | conta                                                        | lista longa                         |
+| `financeiro/components/CategoriaManager.tsx`                                                                                                                  | categoria                                                    | lista longa                         |
+| `financeiro/tabs/folha-pagamento/components/AdicionaisFolha.tsx`                                                                                              | projeto                                                      | lista longa                         |
+
+`RdoFormDialog.tsx` e `ObraFormDialog.tsx` já tinham sido tratados no lote 2.
+
 ## Pendente — classificar por formulário (não verificado campo a campo)
 
 Cada arquivo abaixo precisa de leitura do formulário antes de trocar: contar
@@ -64,21 +99,6 @@ as opções de cada Select, decidir chips vs. dropdown e agrupar em blocos.
 Ordem sugerida: os formulários de cadastro mais usados primeiro
 (ProjetoFormDialog, LeadFormDialog, LancamentoFormDialog, PessoaFormDialog,
 ClienteFormDialog), depois os demais.
-
-### Obras (11 arquivos, fora os 2 já migrados)
-
-`ExtratoFiltros.tsx`, `CotacaoConvites.tsx`, `FluxosObraDialog.tsx`,
-`MaterialMovDialog.tsx`, `CotacaoFormDialog.tsx`, `LancamentoContaDialog.tsx`,
-`PreencherOrcadoDialog.tsx`, `AplicarFluxoObraDialog.tsx`,
-`CotacaoDetailDialog.tsx`, `cronograma/CronogramaListaPartes.tsx`,
-`estimativa/Passos.tsx`.
-
-### Financeiro (8)
-
-`CategoriaManager.tsx`, `CartaoFormDialog.tsx`, `LancamentoFormDialog.tsx`,
-`ImportarLancamentosDialog.tsx`, `RegistrarPagamento.tsx`,
-`GrupoParcelaActions.tsx`, `FaturaPagamentoDialog.tsx`,
-`TransferenciaFormDialog.tsx`.
 
 ### Propostas (5)
 

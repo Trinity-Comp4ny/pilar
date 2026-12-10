@@ -6,6 +6,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { supabase } from "@/integrations/supabase/client";
@@ -211,16 +212,16 @@ export function TransferenciaFormDialog({ open, onOpenChange, transferencia, onS
       </div>
 
       <div>
-        <Label>Status</Label>
-        <Select value={form.status} onValueChange={(v) => set("status", v)}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="Concluída">Concluída</SelectItem>
-            <SelectItem value="Pendente">Pendente</SelectItem>
-          </SelectContent>
-        </Select>
+        <Label>Qual a situação da transferência?</Label>
+        <EscolhaChips
+          ariaLabel="Qual a situação da transferência?"
+          opcoes={[
+            { value: "Concluída", label: "Concluída" },
+            { value: "Pendente", label: "Pendente" },
+          ]}
+          value={form.status}
+          onChange={(v) => set("status", v)}
+        />
       </div>
 
       <div>

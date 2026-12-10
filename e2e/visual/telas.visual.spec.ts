@@ -211,6 +211,14 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     await expect(page).toHaveScreenshot("estimativa-escopo-documento.png", opcoes(page));
   });
 
+  test("financeiro-importar-lancamentos", async ({ page }) => {
+    await abrir(page, "/financeiro?tab=lancamentos&fp=tudo", { esperarAvisos: true });
+    await page.getByRole("button", { name: "Importar" }).first().click();
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Importar lançamentos" });
+    await expect(dialogo.getByRole("radio", { name: "Extrato bancário" })).toBeVisible();
+    await expect(dialogo).toHaveScreenshot("financeiro-importar-lancamentos.png", opcoes(page));
+  });
+
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
       if (nome === "inicio") await fixarResumoSemanal(page);
