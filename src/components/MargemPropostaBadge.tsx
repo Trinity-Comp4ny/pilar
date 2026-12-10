@@ -18,7 +18,7 @@ export function MargemPropostaBadge({ dadosSimulacao, className }: MargemPropost
   if (!r) return null;
   return (
     <span
-      className={cn("rounded px-1.5 py-0.5 text-2xs font-medium tabular-nums", CLASSE[r.semaforo], className)}
+      className={cn("rounded px-1.5 py-0.5 text-xs font-medium tabular-nums", CLASSE[r.semaforo], className)}
       title={`Margem líquida depois de imposto e taxa. Alvo: ${r.alvoPct.toFixed(0)}%`}
       data-testid="margem-proposta-badge"
     >

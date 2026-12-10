@@ -73,5 +73,39 @@ export default tseslint.config(
         },
       ],
     },
-  }
+  },
+  {
+    // Q6 — piso tipográfico (brand/typography.md §4): 12px (text-xs) é o piso.
+    // "error": qualquer ocorrência NOVA de tamanho abaixo do piso reprova o CI.
+    // As exceções legítimas de 11px (rótulo em caixa-alta >=500 com tracking
+    // >=+0,04em, listadas em docs/design/exceptions-11px.md) ficam congeladas em
+    // eslint-suppressions.json, no mesmo mecanismo do bloco ADR 0008 acima.
+    // Vale para o app e o marketing (apps/marketing/**): o piso é da marca.
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: 'Literal[value=/\\btext-3xs\\b/]',
+          message: "Piso tipográfico (typography.md §4): text-3xs é 10px. Use text-xs (12px) no mínimo.",
+        },
+        {
+          selector: 'Literal[value=/\\btext-2xs\\b/]',
+          message: "Piso tipográfico (typography.md §4): text-2xs é 11px. Use text-xs (12px) no mínimo — 11px só para rótulo em caixa-alta >=500 com tracking >=+0,04em.",
+        },
+        {
+          selector: 'Literal[value=/text-\\[10px\\]/]',
+          message: "Piso tipográfico (typography.md §4): nada de 10px. Use text-xs (12px) no mínimo.",
+        },
+        {
+          selector: 'Literal[value=/text-\\[10\\.5px\\]/]',
+          message: "Piso tipográfico (typography.md §4): nada de 10,5px. Use text-xs (12px) no mínimo.",
+        },
+        {
+          selector: 'Literal[value=/text-\\[11px\\]/]',
+          message: "Piso tipográfico (typography.md §4): 11px só para rótulo em caixa-alta >=500 com tracking >=+0,04em (ver docs/design/exceptions-11px.md). Fora disso, use text-xs (12px).",
+        },
+      ],
+    },
+  },
 );
