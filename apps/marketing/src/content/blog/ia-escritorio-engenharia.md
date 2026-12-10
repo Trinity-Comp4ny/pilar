@@ -6,7 +6,7 @@ palavraChave: IA para escritório de engenharia
 categoria: Gestão
 modulo: gestao
 publicadoEm: 2026-11-10
-atualizadoEm: 2026-11-10
+atualizadoEm: 2026-12-10
 resumo: Onde a IA tira trabalho de verdade num escritório de engenharia e arquitetura, onde ela não deve agir sem uma pessoa aprovando e o que conferir antes de confiar numa ferramenta.
 ---
 
@@ -82,7 +82,7 @@ A Pilar é gestão com agentes de IA para escritórios de engenharia e arquitetu
 - **Extrato e fatura lidos por IA** ([Gestão](/gestao)). Solte o PDF do banco ou do cartão. O agente separa receita de despesa, identifica "parcela 3 de 12" e sugere a categoria do seu plano de contas. Você revisa e aprova antes de gravar.
 - **Orçamento do fornecedor lido por IA** ([Obra](/obra)). Fotografe o orçamento ou solte o PDF. O agente reconhece se é cesta ou comparação entre lojas e devolve os itens com preço e prazo, que entram na cotação comparada lado a lado.
 
-A proposta continua sendo sua: montada por disciplina e gerada em DOCX no template do escritório, sem texto inventado. Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário. [Veja os planos](/planos).
+A proposta continua sendo sua: montada por disciplina e gerada em DOCX no template do escritório, sem texto inventado. Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário. [Veja os planos](/planos) ou conheça o [software de gestão para escritório de engenharia](/engenharia).
 
 ## Perguntas frequentes
 
