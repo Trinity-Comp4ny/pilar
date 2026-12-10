@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PlantaViewer } from "./PlantaViewer";
 import type { Planta } from "@/pages/obras/lib/planta";
 
@@ -145,5 +145,45 @@ describe("PlantaViewer", () => {
   it("não desenha nada sem pavimento com planta", () => {
     const { container } = render(<PlantaViewer planta={{ obra: "o1", pavs: [] }} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("PlantaViewer com paredes lidas", () => {
+  const comParedes: Planta = {
+    obra: "o1",
+    pavs: [
+      {
+        ...planta.pavs[0],
+        paredes: [[5, 0, 5.15, 3]],
+        cantos: [],
+        vaos: [{ t: "porta", r: [5, 3, 5.15, 3.8] }],
+      },
+    ],
+  };
+
+  it("clicar na parede diz de que ambiente ela é e o comprimento", () => {
+    const { container } = render(<PlantaViewer planta={comParedes} />);
+    fireEvent.click(container.querySelector("[data-parede]")!);
+    expect(screen.getByText("Parede de Sala")).toBeInTheDocument();
+    expect(screen.getByText("15 cm")).toBeInTheDocument();
+    expect(container.querySelector('[data-vao="porta"]')).not.toBeNull();
+  });
+
+  it("mostra o nome salvo e salva o novo com o ambiente como foi lido", async () => {
+    const onRenomear = vi.fn().mockResolvedValue(undefined);
+    const { container } = render(
+      <PlantaViewer
+        planta={comParedes}
+        nomes={[{ pavimento: "térreo", nome_lido: "Sala", x: 3.2, y: 2, nome: "Sala de TV" }]}
+        onRenomear={onRenomear}
+      />
+    );
+    expect(screen.getByText("Sala de TV")).toBeInTheDocument();
+    fireEvent.click(container.querySelector("path.cursor-pointer")!);
+    fireEvent.change(screen.getByLabelText("Nome do ambiente"), { target: { value: " Estar " } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(onRenomear).toHaveBeenCalledWith("térreo", expect.objectContaining({ n: "Sala" }), "Estar")
+    );
   });
 });

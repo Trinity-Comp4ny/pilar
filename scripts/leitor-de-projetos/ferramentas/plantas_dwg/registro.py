@@ -30,14 +30,14 @@ def _rot(P, k, esp):
     return Q
 
 
-def registrar(base_a, base_b, tol=0.05):
+def registrar(base_a, base_b, tol=0.05, espelhos=(False, True)):
     """Devolve dict(k, esp, t, acerto) tal que ponto de B -> rot(k, esp) + t cai em A."""
     A, B = pontos(base_a), pontos(base_b)
     if len(A) < 20 or len(B) < 20:
         return None
     TA = cKDTree(A)
     melhor = None
-    for esp in (False, True):
+    for esp in espelhos:
         for k in range(4):
             Bq = _rot(B, k, esp)
             # votação: deslocamentos entre subamostras, em grade de 5 cm
@@ -64,19 +64,19 @@ def registrar(base_a, base_b, tol=0.05):
     # prancha de instalação traz a arquitetura inteira de fundo (móveis, hachura, 17 mil traços) e a referência
     # só as paredes (700): pouco de B cai em A, mas quase toda parede de A está em B. Mede ao contrário (206).
     if len(pontos(base_b, n=20000)) > 2 * len(A):
-        r = cobertura(base_a, base_b, tol)
+        r = cobertura(base_a, base_b, tol, espelhos)
         if r and r['acerto'] >= 0.6:
             return r
     return dict(melhor, recusado=True) if melhor else None
 
 
-def cobertura(base_a, base_b, tol=0.05):
+def cobertura(base_a, base_b, tol=0.05, espelhos=(False, True)):
     """Encaixe pela fração das paredes de A cobertas por B (B é o desenho mais rico)."""
     A, Bp = pontos(base_a), pontos(base_b, n=20000)
     if len(A) < 20 or len(Bp) < 20:
         return None
     melhor = None
-    for esp in (False, True):
+    for esp in espelhos:
         for k in range(4):
             Bq = _rot(Bp, k, esp); TB = cKDTree(Bq)
             a = A[np.random.default_rng(1).choice(len(A), min(400, len(A)), replace=False)]

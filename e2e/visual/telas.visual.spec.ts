@@ -221,6 +221,35 @@ test.describe("Telas do app (desktop 1280×720)", () => {
   }
 });
 
+test.describe("Planta da obra", () => {
+  // O seed não tem projeto lido: o arquivo pronto e o planta.json são fixados aqui.
+  test("obra-projeto-planta", async ({ page }) => {
+    await page.route(/rest\/v1\/obra_projeto_arquivo\?/, (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: "00000000-0000-0000-0000-0000000000b1",
+            obra_id: "00000000-0000-0000-0000-000000000a01",
+            nome: "arquitetonico.dwg",
+            disciplina: "arquitetura",
+            formato: "dwg",
+            tamanho_bytes: 1048576,
+            status: "pronto",
+            detalhe: null,
+            created_at: "2026-01-05T12:00:00Z",
+          },
+        ],
+      })
+    );
+    await page.route(/storage\/v1\/object\/obra-projeto\/.*planta\.json/, (route) =>
+      route.fulfill({ path: path.resolve("e2e/visual/fixtures/planta-exemplo.json"), contentType: "application/json" })
+    );
+    await abrir(page, "/obras/00000000-0000-0000-0000-000000000a01?tab=projeto", { esperarAvisos: true });
+    await expect(page.getByRole("img", { name: /planta/i })).toBeVisible();
+    await expect(page).toHaveScreenshot("obra-projeto-planta.png", opcoes(page));
+  });
+});
+
 test.describe("Aviso de fluxo no projeto", () => {
   // O seed não liga projeto a fluxo: o vínculo e o fluxo são fixados aqui; as disciplinas são as do seed.
   test("projeto-aviso-fluxo", async ({ page }) => {

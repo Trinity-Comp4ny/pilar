@@ -13,6 +13,10 @@ const estado = vi.hoisted(() => ({
 }));
 
 const permissoes = vi.hoisted(() => ({ isUltraAdmin: false }));
+vi.mock("@/pages/obras/hooks/useNomesDosAmbientes", () => ({
+  useNomesDosAmbientes: () => ({ data: [] }),
+  useRenomearAmbiente: () => ({ mutateAsync: vi.fn() }),
+}));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => permissoes }));
 vi.mock("@/pages/obras/hooks/usePlantaDaObra", () => ({
   usePlantaDaObra: () => ({ data: estado.planta }),

@@ -5354,6 +5354,74 @@ export type Database = {
           },
         ]
       }
+      obra_planta_ambiente: {
+        Row: {
+          atualizado_por: string | null
+          created_at: string
+          empresa_id: string
+          id: string
+          nome: string
+          nome_lido: string
+          obra_id: string
+          pavimento: string
+          x: number
+          y: number
+        }
+        Insert: {
+          atualizado_por?: string | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome: string
+          nome_lido: string
+          obra_id: string
+          pavimento: string
+          x: number
+          y: number
+        }
+        Update: {
+          atualizado_por?: string | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome?: string
+          nome_lido?: string
+          obra_id?: string
+          pavimento?: string
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_planta_ambiente_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_planta_ambiente_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "obra_planta_ambiente_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_planta_ambiente_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_projeto_arquivo: {
         Row: {
           caminho: string

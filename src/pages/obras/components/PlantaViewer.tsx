@@ -1,12 +1,15 @@
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Minus, Plus, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDecimal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   CAMADAS,
+  ambientesDaParede,
   anelParaCaminho,
   areaDoAmbiente,
   situacaoDaArea,
@@ -14,9 +17,11 @@ import {
   camadasDoPavimento,
   classeDoAmbiente,
   deitar,
+  nomeSalvo,
   caixaDoPavimento,
   disciplinaDaRota,
   pavimentoComPlanta,
+  textoQueCabe,
   type CamadaId,
   type Caixa,
   type Planta,
@@ -24,23 +29,47 @@ import {
   type PlantaPavimento,
 } from "@/pages/obras/lib/planta";
 
-type Props = { planta: Planta; className?: string };
+type NomeSalvo = { pavimento: string; nome_lido: string; x: number; y: number; nome: string };
+
+type Props = {
+  planta: Planta;
+  /** Nomes que a pessoa deu aos ambientes; valem sobre o nome lido. */
+  nomes?: NomeSalvo[];
+  /** Ausente: o nome não é editável. Recebe o ambiente como foi lido. */
+  onRenomear?: (pavimento: string, ambiente: PlantaAmbiente, nome: string) => Promise<unknown>;
+  className?: string;
+};
 
 const caminho = (pts: number[][]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
 
 /** Planta por pavimento: arquitetura de base e as demais disciplinas como camadas que se liga e desliga. */
-export function PlantaViewer({ planta, className }: Props) {
+export function PlantaViewer({ planta, nomes, onRenomear, className }: Props) {
   const pavs = useMemo(() => planta.pavs.filter(pavimentoComPlanta), [planta]);
   const [nome, setNome] = useState(pavs.find((p) => p.comodos.length)?.nome ?? pavs[0]?.nome ?? "");
   const original = pavs.find((p) => p.nome === nome) ?? pavs[0];
-  const pav = useMemo(() => original && deitar(original), [original]);
+  const renomeado = useMemo(
+    () =>
+      original && {
+        ...original,
+        comodos: original.comodos.map((c) => {
+          const salvo = nomeSalvo(nomes ?? [], original.nome, c);
+          return salvo ? { ...c, n: salvo.nome } : c;
+        }),
+      },
+    [original, nomes]
+  );
+  // no celular a tela é alta: a planta comprida fica em pé
+  const celular = useIsMobile();
+  const pav = useMemo(() => renomeado && (celular ? renomeado : deitar(renomeado)), [renomeado, celular]);
   const [ligadas, setLigadas] = useState<Set<CamadaId>>(
     new Set(["arquitetura", "estrutura", "elétrica", "hidráulica"]) // detalhes: desligado, a planta abre limpa
   );
-  const [escolhido, setEscolhido] = useState<PlantaAmbiente | null>(null);
+  const [selecao, setSelecao] = useState<Selecao>(null);
 
-  if (!pav) return null;
+  if (!pav || !original) return null;
   const tem = camadasDoPavimento(pav);
+  const ambiente = selecao?.tipo === "ambiente" ? pav.comodos[selecao.i] : undefined;
+  const parede = selecao?.tipo === "parede" ? pav.paredes?.[selecao.i] : undefined;
 
   return (
     <div className={cn("overflow-hidden rounded-2xl border bg-card", className)}>
@@ -49,7 +78,7 @@ export function PlantaViewer({ planta, className }: Props) {
           value={pav.nome}
           onValueChange={(v) => {
             setNome(v);
-            setEscolhido(null);
+            setSelecao(null);
           }}
         >
           <SelectTrigger className="h-9 w-auto min-w-[10rem]" aria-label="Pavimento">
@@ -91,9 +120,86 @@ export function PlantaViewer({ planta, className }: Props) {
           })}
         </div>
       </div>
-      <Desenho key={pav.nome} pav={pav} ligadas={ligadas} escolhido={escolhido} onEscolher={setEscolhido} />
-      {escolhido && <Detalhe ambiente={escolhido} onFechar={() => setEscolhido(null)} />}
+      <Desenho key={`${pav.nome}-${celular}`} pav={pav} ligadas={ligadas} selecao={selecao} onSelecionar={setSelecao} />
+      {ambiente && selecao && (
+        <Detalhe
+          key={`${pav.nome}-${selecao.i}`}
+          ambiente={ambiente}
+          onRenomear={onRenomear && ((n) => onRenomear(original.nome, original.comodos[selecao.i], n))}
+          onFechar={() => setSelecao(null)}
+        />
+      )}
+      {parede && <DetalheDaParede pav={pav} parede={parede} onFechar={() => setSelecao(null)} />}
     </div>
+  );
+}
+
+type Selecao = { tipo: "ambiente" | "parede"; i: number } | null;
+
+function DetalheDaParede({ pav, parede, onFechar }: { pav: PlantaPavimento; parede: number[]; onFechar: () => void }) {
+  const [x0, y0, x1, y1] = parede;
+  const comprimento = Math.max(x1 - x0, y1 - y0);
+  const espessura = Math.min(x1 - x0, y1 - y0);
+  const vizinhos = ambientesDaParede(pav, parede).map((c) => c.n);
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3 border-t px-3 py-3 text-sm">
+      <div className="space-y-1">
+        <p className="font-semibold text-ink">
+          {vizinhos.length > 1
+            ? `Parede entre ${vizinhos.slice(0, -1).join(", ")} e ${vizinhos.at(-1)}`
+            : vizinhos.length
+              ? `Parede de ${vizinhos[0]}`
+              : "Parede"}
+        </p>
+        <dl className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
+          <div>
+            <dt className="text-xs">Comprimento</dt>
+            <dd className="font-medium text-ink">{formatDecimal(comprimento)} m</dd>
+          </div>
+          <div>
+            <dt className="text-xs">Espessura no desenho</dt>
+            <dd className="font-medium text-ink">{Math.round(espessura * 100)} cm</dd>
+          </div>
+        </dl>
+      </div>
+      <Button variant="ghost" size="sm" onClick={onFechar}>
+        Fechar
+      </Button>
+    </div>
+  );
+}
+
+function Nome({ nome, onRenomear }: { nome: string; onRenomear: (n: string) => Promise<unknown> }) {
+  const [valor, setValor] = useState(nome);
+  const [salvando, setSalvando] = useState(false);
+  const mudou = valor.trim().length > 0 && valor.trim() !== nome;
+  return (
+    <form
+      className="flex items-center gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!mudou) return;
+        setSalvando(true);
+        try {
+          await onRenomear(valor.trim());
+        } finally {
+          setSalvando(false);
+        }
+      }}
+    >
+      <Input
+        aria-label="Nome do ambiente"
+        value={valor}
+        maxLength={80}
+        onChange={(e) => setValor(e.target.value)}
+        className="h-9 w-56 font-semibold"
+      />
+      {mudou && (
+        <Button type="submit" size="sm" variant="brand" loading={salvando}>
+          Salvar
+        </Button>
+      )}
+    </form>
   );
 }
 
@@ -104,14 +210,26 @@ const SITUACAO: Record<SituacaoArea, { texto: string; classe: string } | null> =
   sem_medida: null,
 };
 
-function Detalhe({ ambiente, onFechar }: { ambiente: PlantaAmbiente; onFechar: () => void }) {
+function Detalhe({
+  ambiente,
+  onRenomear,
+  onFechar,
+}: {
+  ambiente: PlantaAmbiente;
+  onRenomear?: (nome: string) => Promise<unknown>;
+  onFechar: () => void;
+}) {
   const area = areaDoAmbiente(ambiente);
   const situacao = SITUACAO[situacaoDaArea(ambiente)];
   const medida = ambiente.am ?? (area?.medida ? area.valor : null);
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-t px-3 py-3 text-sm">
       <div className="space-y-1">
-        <p className="font-semibold text-ink">{ambiente.n}</p>
+        {onRenomear ? (
+          <Nome nome={ambiente.n} onRenomear={onRenomear} />
+        ) : (
+          <p className="font-semibold text-ink">{ambiente.n}</p>
+        )}
         <dl className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
           <div>
             <dt className="text-xs">Área no projeto</dt>
@@ -140,11 +258,11 @@ function Detalhe({ ambiente, onFechar }: { ambiente: PlantaAmbiente; onFechar: (
 type DesenhoProps = {
   pav: PlantaPavimento;
   ligadas: Set<CamadaId>;
-  escolhido: PlantaAmbiente | null;
-  onEscolher: (a: PlantaAmbiente | null) => void;
+  selecao: Selecao;
+  onSelecionar: (s: Selecao) => void;
 };
 
-function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
+function Desenho({ pav, ligadas, selecao, onSelecionar }: DesenhoProps) {
   // y do desenho sobe; o da tela desce: o grupo é espelhado e a caixa acompanha
   const inicial = useMemo(() => {
     const c = caixaDoPavimento(pav);
@@ -213,6 +331,10 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
 
   const ambientes = ligada("arquitetura") ? pav.comodos : [];
   const tamanhoTexto = Math.max(vista.w, vista.h) / 85;
+  const marcado = (tipo: "ambiente" | "parede", i: number) => selecao?.tipo === tipo && selecao.i === i;
+  const clicar = (tipo: "ambiente" | "parede", i: number) => () =>
+    !moveu.current && onSelecionar(marcado(tipo, i) ? null : { tipo, i });
+  const retangulo = ([x0, y0, x1, y1]: number[]) => ({ x: x0, y: y0, width: x1 - x0, height: y1 - y0 });
 
   return (
     <div className="relative">
@@ -235,50 +357,85 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
           {ligada("arquitetura") && (
             <>
               <g className="text-brand">
-                {ambientes
-                  .filter((c) => !c.poly?.length)
-                  .map((c) => (
+                {ambientes.map((c, i) =>
+                  c.poly?.length ? (
+                    c.poly.map((anel, j) => (
+                      <path
+                        key={`a${i}-${j}`}
+                        d={anelParaCaminho(anel)}
+                        // contorno na cor do fundo abre um respiro entre vizinhos sem parede (passeio e garagem)
+                        strokeWidth={marcado("ambiente", i) ? 2.5 : 4}
+                        vectorEffect="non-scaling-stroke"
+                        fill="currentColor"
+                        // passeio é calçada, fora da casa: mais claro para não se confundir com a garagem
+                        fillOpacity={marcado("ambiente", i) ? 0.5 : /passeio|cal[cç]ada/i.test(c.n) ? 0.09 : 0.24}
+                        className={cn(
+                          "cursor-pointer transition-[fill-opacity] hover:[fill-opacity:0.38]",
+                          marcado("ambiente", i) ? "stroke-current" : "stroke-card",
+                          classeDoAmbiente(c.n)
+                        )}
+                        onClick={clicar("ambiente", i)}
+                      />
+                    ))
+                  ) : (
                     <circle
-                      key={`m-${c.n}-${c.x}-${c.y}`}
+                      key={`a${i}`}
                       cx={c.x}
                       cy={c.y}
                       r={tamanhoTexto * 1.8}
                       fill="currentColor"
-                      fillOpacity={escolhido === c ? 0.4 : 0.12}
+                      fillOpacity={marcado("ambiente", i) ? 0.4 : 0.12}
                       stroke="currentColor"
                       strokeDasharray="4 3"
                       strokeWidth={1}
                       vectorEffect="non-scaling-stroke"
                       className="cursor-pointer transition-[fill-opacity] hover:[fill-opacity:0.28]"
-                      onClick={() => !moveu.current && onEscolher(escolhido === c ? null : c)}
+                      onClick={clicar("ambiente", i)}
                     />
-                  ))}
-                {ambientes.flatMap((c) =>
-                  (c.poly ?? []).map((anel, i) => (
-                    <path
-                      key={`${c.n}-${c.x}-${c.y}-${i}`}
-                      d={anelParaCaminho(anel)}
-                      stroke="currentColor"
-                      strokeWidth={escolhido === c ? 2.5 : 1.2}
-                      vectorEffect="non-scaling-stroke"
-                      fill="currentColor"
-                      fillOpacity={escolhido === c ? 0.5 : 0.24}
-                      className={cn(
-                        "cursor-pointer transition-[fill-opacity] hover:[fill-opacity:0.38]",
-                        classeDoAmbiente(c.n)
-                      )}
-                      onClick={() => !moveu.current && onEscolher(escolhido === c ? null : c)}
-                    />
-                  ))
+                  )
                 )}
               </g>
               <path
                 d={segmentos}
                 stroke="currentColor"
-                strokeWidth={1}
+                strokeWidth={pav.paredes ? 0.6 : 1}
                 vectorEffect="non-scaling-stroke"
-                className="pointer-events-none text-ink"
+                className={cn("pointer-events-none", pav.paredes ? "text-muted-foreground" : "text-ink")}
               />
+              {pav.vaos?.map((v, i) => (
+                <rect
+                  key={`o${i}`}
+                  {...retangulo(v.r)}
+                  data-vao={v.t}
+                  fill={v.t === "passagem" ? "none" : "currentColor"}
+                  stroke={v.t === "passagem" ? "currentColor" : "none"}
+                  strokeDasharray="3 3"
+                  strokeWidth={1}
+                  vectorEffect="non-scaling-stroke"
+                  className={cn("pointer-events-none", v.t === "janela" ? "text-info-mid" : "text-warning-mid")}
+                />
+              ))}
+              <g className="pointer-events-none text-ink" fill="currentColor">
+                {pav.cantos?.map((r, i) => (
+                  <rect key={`c${i}`} {...retangulo(r)} />
+                ))}
+              </g>
+              {pav.paredes?.map((r, i) => (
+                <rect
+                  key={`w${i}`}
+                  {...retangulo(r)}
+                  data-parede={i}
+                  fill="currentColor"
+                  // o traço largo e transparente engorda a área de toque; a parede tem 15 cm
+                  stroke="currentColor"
+                  strokeOpacity={marcado("parede", i) ? 1 : 0}
+                  strokeWidth={marcado("parede", i) ? 4 : 10}
+                  vectorEffect="non-scaling-stroke"
+                  pointerEvents="all"
+                  className={cn("cursor-pointer", marcado("parede", i) ? "text-brand" : "text-ink hover:text-brand")}
+                  onClick={clicar("parede", i)}
+                />
+              ))}
             </>
           )}
           {ligada("detalhes") && (
@@ -330,22 +487,26 @@ function Desenho({ pav, ligadas, escolhido, onEscolher }: DesenhoProps) {
               />
             ))}
         </g>
-        {ambientes.map((c) => {
+        {ambientes.map((c, i) => {
           const area = areaDoAmbiente(c);
+          const cabe =
+            textoQueCabe(c, tamanhoTexto) ?? (marcado("ambiente", i) ? { tamanho: tamanhoTexto, comArea: true } : null);
+          if (!cabe) return null;
           return (
             <text
               key={`t-${c.n}-${c.x}-${c.y}`}
               x={c.x}
-              y={-c.y}
-              fontSize={tamanhoTexto}
+              // o conjunto nome + área fica centrado no ponto do ambiente
+              y={-c.y + (area && cabe.comArea ? -cabe.tamanho * 0.2 : cabe.tamanho * 0.35)}
+              fontSize={cabe.tamanho}
               textAnchor="middle"
               className="pointer-events-none fill-current text-ink"
             >
               <tspan x={c.x} fontWeight={600}>
                 {c.n}
               </tspan>
-              {area && (
-                <tspan x={c.x} dy={tamanhoTexto * 1.15} className="fill-current text-muted-foreground">
+              {area && cabe.comArea && (
+                <tspan x={c.x} dy={cabe.tamanho * 1.15} className="fill-current text-muted-foreground">
                   {area.medida ? "≈ " : ""}
                   {formatDecimal(area.valor, 1)} m²
                 </tspan>
