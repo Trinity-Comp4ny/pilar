@@ -136,6 +136,9 @@ a decisão mais recente registrada no DS §13.
   medidor de força (Fraca → Excelente), botão em title case e link
   "Esqueci a senha" no rodapé do cadastro. `PasswordStrengthIndicator` +
   `PasswordRequirements` (`@/lib/passwordPolicy`) nos três formulários.
+- Regras de produto, segurança e arquitetura que não são de UI (onboarding,
+  login, checklist de segurança, dicionário de negócio):
+  [`docs/design/base-conhecimento-programming.md`](docs/design/base-conhecimento-programming.md).
 
 ## 6. Modais, vazios, erro, carregamento (R19/R20/R21)
 
@@ -237,26 +240,42 @@ Antes de publicar qualquer tela gerada por IA, verificar:
 
 ## 11. Regras R1–R30 (resumo)
 
-R1 hierarquia 1+1+1 · R2 redesign em 5 mudanças · R3 motivo legível ·
-R4 escala do hero · R5 fonte pela anatomia (método; a fonte já é Geist) ·
-R6 ícone = altura de linha · R7 cor da marca ≠ cor de UI · R8 dark mode
-não é inversão · R9 não sobrecarregar a marca · R10 grade de 4px ·
-R11 raio concêntrico · R12 menu mobile em coluna única · R13 tab bar só
-navega · R14 dropdown → rádio/chips · R15 formulário por decisões ·
-R16 login + cadastro juntos, social primeiro · R17 largura mínima de
-botão (120px) · R18 cards sem fundo (só grade de conteúdo, teste) ·
-R19 modal verbo + substantivo · R20 empty state com personalidade ·
-R21 feedback imediato de carregamento · R22 fluxo rolável, não pôster ·
-R23 os 3 sinais de IA · R24 token por intenção · R25 SKILL.md antes de
-gerar (este arquivo) · R26 design system é o brief da IA · R27 nome
-Base → Propósito → Tamanho → Estado · R28 primitivos + semânticos no
-Figma · R29 uma só biblioteca de ícones · R30 transições (contexto,
-drill, continuidade). Fonte: `~/workspace/instagram/memorisely/
-regras-design-memorisely.md` (931 posts do @memorisely) + base
-Programming, seção 2 (21 posts UI/UX). As lacunas de erros de validação e
-de acessibilidade dedicada foram preenchidas no lote R31–R38 (R34 e R38,
-§12) — sem regra concreta extraída só para tabelas/dashboards (vale a base
-nº 92).
+Detalhe, números, fontes e status de cada regra em
+[`docs/design/regras-design.md`](docs/design/regras-design.md).
+
+- **R1** hierarquia 1+1+1 · [detalhe](docs/design/regras-design.md#r1--hierarquia-111)
+- **R2** redesign em 5 mudanças, cada uma com porquê · [detalhe](docs/design/regras-design.md#r2--redesign-em-5-mudanças-com-porquê)
+- **R3** toda decisão tem motivo legível · [detalhe](docs/design/regras-design.md#r3--toda-decisão-tem-motivo-legível)
+- **R4** escala do hero, só no site · [detalhe](docs/design/regras-design.md#r4--escala-de-hero)
+- **R5** fonte pela anatomia (método; a fonte já é Geist) · [detalhe](docs/design/regras-design.md#r5--fonte-pela-anatomia)
+- **R6** ícone na altura da linha (20/20, gap 8px) · [detalhe](docs/design/regras-design.md#r6--ícone-na-altura-da-linha)
+- **R7** cor da marca não é cor de UI · [detalhe](docs/design/regras-design.md#r7--cor-da-marca-não-é-cor-de-ui)
+- **R8** modo escuro não é inversão · [detalhe](docs/design/regras-design.md#r8--modo-escuro-não-é-inversão)
+- **R9** um só elemento verde por tela · [detalhe](docs/design/regras-design.md#r9--não-sobrecarregar-a-cor-da-marca)
+- **R10** grade de 4px · [detalhe](docs/design/regras-design.md#r10--grade-de-4px)
+- **R11** raio concêntrico em elementos aninhados · [detalhe](docs/design/regras-design.md#r11--raio-concêntrico)
+- **R12** menu mobile em coluna única · [detalhe](docs/design/regras-design.md#r12--menu-mobile-em-coluna-única)
+- **R13** tab bar só navega · [detalhe](docs/design/regras-design.md#r13--tab-bar-só-navega)
+- **R14** até 5 opções viram rádio ou chips · [detalhe](docs/design/regras-design.md#r14--dropdown-é-a-assinatura-da-ia)
+- **R15** formulário agrupado por decisões · [detalhe](docs/design/regras-design.md#r15--formulário-por-decisões)
+- **R16** login e cadastro juntos, social primeiro · [detalhe](docs/design/regras-design.md#r16--login-e-cadastro-juntos-social-primeiro)
+- **R17** botão primário com no mínimo 120px · [detalhe](docs/design/regras-design.md#r17--largura-mínima-do-botão-primário)
+- **R18** cards sem fundo (só grade de conteúdo do site, teste) · [detalhe](docs/design/regras-design.md#r18--cards-sem-fundo)
+- **R19** modal com verbo e substantivo · [detalhe](docs/design/regras-design.md#r19--modal-com-verbo-e-substantivo)
+- **R20** empty state com personalidade · [detalhe](docs/design/regras-design.md#r20--empty-state-com-personalidade)
+- **R21** feedback imediato de carregamento · [detalhe](docs/design/regras-design.md#r21--carregamento-com-feedback-imediato)
+- **R22** fluxo rolável, não frame fixo · [detalhe](docs/design/regras-design.md#r22--fluxo-rolável-não-frame-fixo)
+- **R23** os 3 sinais de IA · [detalhe](docs/design/regras-design.md#r23--os-3-sinais-de-ia)
+- **R24** token por intenção · [detalhe](docs/design/regras-design.md#r24--token-por-intenção)
+- **R25** SKILL.md antes de gerar · [detalhe](docs/design/regras-design.md#r25--skillmd-antes-de-gerar)
+- **R26** design system é o brief da IA · [detalhe](docs/design/regras-design.md#r26--o-design-system-é-o-brief-da-ia)
+- **R27** nome Base, Propósito, Tamanho, Estado · [detalhe](docs/design/regras-design.md#r27--nome-base-propósito-tamanho-estado)
+- **R28** primitivos e semânticos no Figma · [detalhe](docs/design/regras-design.md#r28--primitivos-e-semânticos)
+- **R29** uma só biblioteca de ícones · [detalhe](docs/design/regras-design.md#r29--uma-só-biblioteca-de-ícones)
+- **R30** transições de contexto, drill e continuidade · [detalhe](docs/design/regras-design.md#r30--três-tipos-de-transição)
+
+As lacunas de erros de validação e de acessibilidade foram preenchidas por R34
+e R38 (§12). Para tabelas e dashboards não há regra própria: vale a base nº 92.
 
 ## 12. Regras R31–R38 (lote dez/2026) + base Programming nº 95–96
 
@@ -314,7 +333,16 @@ Fonte: `~/workspace/instagram/memorisely/cobertura-regras.md` (Frente B,
   `PageHeader`, não no topo da sidebar; ≤5 primários e secundários no
   rodapé não verificados — o painel tem muitos itens por módulo). Ver DS §13.
 
-## 12. O que NÃO fazer
+**Pendências de aplicação:**
+
+- nº 95: aplicar tela a tela, começando por obra e financeiro.
+- nº 96: levar a busca com atalho para o topo da sidebar (hoje no
+  `PageHeader`).
+
+Detalhe completo de R31–R38 em
+[`docs/design/regras-design.md`](docs/design/regras-design.md).
+
+## 13. O que NÃO fazer
 
 - Não usar `#15562D` como fundo nem `#A4EC86` como texto/fundo de botão.
 - Não inverter as cores para fazer modo escuro às pressas (R8).
