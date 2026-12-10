@@ -466,3 +466,107 @@ derivam do registry, ex.: `usePropostas.ts`); moeda local medida por
 `style: "currency"`/`NumberFormat` fora de `@/lib/format` no lote de
 migração. Migração em lotes por tipo, um PR por lote, com revisão — nunca
 tudo de uma vez.
+
+### R31–R38 — Lote Memorisely (10/12/2026)
+
+Fonte: `~/workspace/instagram/memorisely/cobertura-regras.md` (Frente B).
+Regras no `SKILL.md` §12. Cada item diz onde foi implementado.
+
+### R31 — Card de conteúdo vende confiança
+
+- Preço visível + dado de confiança à direita (leitura em F). Aplicado:
+  `ObraCard.tsx` mostra o orçado (previsto) compacto no rodapé, com o
+  exato (previsto/realizado) no tooltip; `ProjectCard.tsx` mostra a margem
+  bruta à direita, só com acesso a financeiro (mesma trava do valor do
+  contrato) e só quando a rentabilidade já foi calculada. O resto do card
+  já cumpria a regra (`KanbanCard`: título em até 2 linhas, subtítulo em 1,
+  `rounded-lg`, `shadow-sm`/`hover:shadow-md`, sem botões desnecessários).
+
+### R32 — Sidebar sem painel cinza
+
+- Trilho sem `bg-muted/50`: mesmo branco do painel, só a borda separa
+  (`AppSidebar.tsx`). Texto à esquerda, ícones 18–20px, avatar pequeno,
+  itens menos importantes no menu do avatar e tooltips no trilho e no
+  painel (expandido e recolhido). Selos com contraste AA: Ink sobre brand
+  12,4:1; `ContadorPendencias` usa `danger-strong` sobre `danger-soft`.
+- **Pendente (decisão):** o selo "Em breve" em item de módulo
+  (`renderItem`, `item.badge === "em breve"`) foi mantido. Tirar o selo
+  faria o módulo parecer disponível; é decisão de produto do Matheus,
+  não correção de código.
+
+### R33 — Tab bar funcional
+
+- Verificado já aplicado: rótulos em title case (`BottomNav.tsx`,
+  "Início", "Gestão", "Projetos", "Obra", "Menu"), grade uniforme
+  (`flex-1` por item), blur de fundo (`vidro-liquido`, `backdrop-filter:
+  blur(16px) saturate(180%)`), estado ativo claro (lente verde). Aplicado
+  neste lote: bolinha de novidades no avatar do `MoreSheet.tsx` (perfil),
+  espelhando a sidebar desktop.
+- **Pendentes (decisões):** FAB como aba central com rótulo (conflita com
+  SPEC 134 / decisão R13 de manter o `MobileFab` — ver item 24 do backlog);
+  aba de perfil dedicada (conflita com a ordem de 5 itens decidida pelo
+  dono em 12/11 e com o ADR 0040 — o perfil vive no Menu, com avatar).
+
+### R34 — Formulário de senha
+
+- Cadastro e reset já tinham mostrar/ocultar + requisitos em tempo real +
+  medidor (cadastro). Lacunas fechadas neste lote: `TrocarSenhaForm.tsx`
+  (portal) ganhou medidor + checklist ao vivo no lugar da dica estática e
+  mostrar/ocultar na confirmação; `PasswordReset.tsx` ganhou o medidor;
+  `Signup.tsx` ganhou o link "Esqueci a senha" no rodapé. Rótulo visível
+  sempre — nunca o placeholder como único rótulo (ressalva da fonte).
+- **Pendente (decisão de desenho):** título menor e alinhado ao formulário
+  — as telas de auth usam composição centralizada (logo + título + form
+  centralizados); alinhar o título à esquerda seria redesenhar a página,
+  não aplicar a regra. Não feito neste lote.
+
+### R35 — Menor tela primeiro
+
+- Regra de desenho, sem código em massa: começar pelo menor viewport (ex.:
+  iPhone SE) e escalar para cima. Referência aplicada: o portal do cliente
+  (`ClienteShell.tsx` — subtítulo some no mobile, nomes truncados, botões
+  que viram ícone). Vale para toda tela nova do portal e do app mobile.
+
+### R36 — Lista com marcadores
+
+- Ícone por item, resumo de 3–4 palavras destacado com cor, máx. 3 linhas.
+  Referência aplicada: `PasswordRequirements` (ícone por requisito, cor
+  quando atendido) e `TrocarSenhaForm` (a checklist ao vivo substitui a
+  dica estática). Listas do site (`PlanCards`, `IncluidoEmTodos`) já têm
+  ícone por item e 1 linha cada.
+- **Pendente (copy):** o resumo colorido nas listas de planos do site —
+  as strings (`"Até 10 projetos ativos"`, `"Suporte por e-mail e
+  WhatsApp"`) não se dividem em resumo + resto sem reescrever a copy.
+  Não inventado neste lote.
+
+### R37 — 5 estados do botão
+
+- Tokens `--shadow-btn` / `--shadow-btn-hover` / `--shadow-btn-pressed`
+  (`tokens.css`, expostos em `tailwind.config.ts` como `shadow-btn` etc.)
+  e aplicação em `button.tsx` nas variantes com elevação (primário,
+  secundário, destrutivo): sombra no enabled, maior no hover, interna no
+  pressed, nenhuma no disabled; Focused mantém o anel `ring-2`
+  (obrigatório p/ teclado, ver R38). Outline/ghost/link não levam sombra:
+  o sinal deles é borda/fundo.
+
+### R38 — Acessibilidade prática
+
+- Procedimento em `docs/design/checklist-acessibilidade.md`: simular os 8
+  tipos de deficiência de visão de cores nas cores de status (verde/
+  vermelho de margem e prazos, semáforo de custo) e anotar a ordem de
+  foco/tabulação dos formulários antes de publicar uma tela. Aplicado
+  neste lote: botões mostrar/ocultar de `PasswordReset.tsx` entraram na
+  ordem de tabulação (antes `tabIndex={-1}`) e ganharam `aria-label` +
+  `aria-pressed`, como no cadastro.
+
+### nº 95–96 — Base Programming (10/12/2026)
+
+- **nº 95 — Um só botão primário por tela + progressive disclosure
+  ("Mais"):** entra no checklist do `SKILL.md` §10, item 9, com a fonte
+  (post https://www.instagram.com/p/DgsJW_qti_g/). Auditoria das telas
+  com muitos botões (obra, financeiro) ainda por fazer — a regra é
+  diretriz, não migração em massa neste lote.
+- **nº 96 — Checklist da sidebar:** parcial. Trilho colapsado só com
+  ícones: sim. Busca com atalho `/`: sim, mas no `PageHeader`, não no
+  topo da sidebar. ≤5 primários e secundários no rodapé: não verificados
+  — o painel tem muitos itens por módulo. Não inventado.

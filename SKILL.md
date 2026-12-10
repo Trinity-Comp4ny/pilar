@@ -130,6 +130,12 @@ a decisão mais recente registrada no DS §13.
 - **Cadastro/login:** login social (Google, via Supabase, `redirectTo` no
   próprio domínio) em destaque, cadastro e login na mesma tela, sem pedir
   dado desnecessário no primeiro acesso (R16).
+- **Senha (R34):** mostrar/ocultar senha em todos os campos de senha
+  (cadastro, reset e troca no portal), rótulo visível sempre — nunca o
+  placeholder como único rótulo — requisitos com feedback em tempo real +
+  medidor de força (Fraca → Excelente), botão em title case e link
+  "Esqueci a senha" no rodapé do cadastro. `PasswordStrengthIndicator` +
+  `PasswordRequirements` (`@/lib/passwordPolicy`) nos três formulários.
 
 ## 6. Modais, vazios, erro, carregamento (R19/R20/R21)
 
@@ -167,6 +173,21 @@ a decisão mais recente registrada no DS §13.
 - **Desktop:** trilho de módulos sempre visível; ações diárias visíveis,
   sem hambúrguer escondendo o dia a dia. Máx. 5 abas no mobile, Home à
   esquerda. "Agentes" fica fixo no desktop e no Menu do mobile (S8).
+- **Sidebar (R32):** sem painel cinza (trilho e painel no mesmo branco, só
+  a borda separa); texto à esquerda; recolhível (⌘B) com tooltips nos dois
+  estados; itens menos importantes junto ao avatar (Configurações, Ajuda,
+  Feedback, Sair no menu do avatar); selos de notificação com contraste AA
+  (Ink sobre brand 12,4:1; `ContadorPendencias` usa `danger-strong` sobre
+  `danger-soft`); estados hover/active com peso da fonte.
+- **Tab bar (R33):** rótulos em title case, nunca CAIXA ALTA; grade com
+  espaçamento uniforme (`flex-1` por item, alvo de toque); estados ativos
+  claros; aba de perfil com avatar + bolinha de notificação; blur de fundo
+  + mudança sutil de opacidade. O FAB mobile segue como desvio documentado
+  (SPEC 134, R13) — virar aba central é decisão, não correção.
+- **Desenhar primeiro para a menor tela (R35):** começar pelo menor viewport
+  (ex.: iPhone SE) e escalar para cima — nunca desenhar na maior tela e
+  consertar depois. O portal do cliente é a referência: header enxuto,
+  nomes truncados, subtítulos que somem no mobile.
 
 ## 8. Tabelas, dados e formatação
 
@@ -208,6 +229,11 @@ Antes de publicar qualquer tela gerada por IA, verificar:
    texto genérico ("alavancar", "revolução")? → tirar.
 7. "Em breve" em algum lugar? → tirar (§0).
 8. "Agentes de IA" fora da navegação/conteúdo de IA? → trocar pelo slogan.
+9. Mais de um botão primário na tela? → só um primário; o resto vira
+   secundário/terciário ou vai para "Mais" (nº 95, §12).
+10. Cores de status (verde/vermelho de margem e prazos) testadas contra
+    daltonismo e ordem de tabulação anotada? → ver checklist R38 (§12 e
+    `docs/design/checklist-acessibilidade.md`).
 
 ## 11. Regras R1–R30 (resumo)
 
@@ -227,9 +253,66 @@ Base → Propósito → Tamanho → Estado · R28 primitivos + semânticos no
 Figma · R29 uma só biblioteca de ícones · R30 transições (contexto,
 drill, continuidade). Fonte: `~/workspace/instagram/memorisely/
 regras-design-memorisely.md` (931 posts do @memorisely) + base
-Programming, seção 2 (21 posts UI/UX). Sem regra concreta extraída para
-tabelas/dashboards, erros de validação e acessibilidade dedicada — valem
-a base nº 92, nº 15 e nº 32.
+Programming, seção 2 (21 posts UI/UX). As lacunas de erros de validação e
+de acessibilidade dedicada foram preenchidas no lote R31–R38 (R34 e R38,
+§12) — sem regra concreta extraída só para tabelas/dashboards (vale a base
+nº 92).
+
+## 12. Regras R31–R38 (lote dez/2026) + base Programming nº 95–96
+
+Fonte: `~/workspace/instagram/memorisely/cobertura-regras.md` (Frente B,
+10/12/2026). Detalhe e decisões no DS §13.
+
+- **R31 — Card de conteúdo vende confiança:** preço visível; dado de
+  confiança (margem, prazo) à direita (leitura em F); títulos empilhados,
+  texto e legenda curtos, secundário em cinza mais claro, sem botões
+  desnecessários, cantos arredondados, sombra suave. Aplicado:
+  `ObraCard` mostra o orçado (previsto) compacto no rodapé;
+  `ProjectCard` mostra a margem bruta à direita (só com acesso a
+  financeiro). Fontes: [Design better UI Cards](https://www.instagram.com/reel/C1sBIzKtPUV/)
+  e [card básico → incrível](https://www.instagram.com/reel/DAaZKcFg6N5/).
+- **R32 — Sidebar sem painel cinza:** ver §7. Fontes:
+  [Design better sidebar navigation](https://www.instagram.com/reel/C_ke4-BgOtm/)
+  e [10 updates para a sidebar](https://www.instagram.com/reel/C6dbkakA9MO/).
+- **R33 — Tab bar funcional:** ver §7. Fonte:
+  [Design better mobile tab bars](https://www.instagram.com/reel/C_aHJfNgxgs/).
+- **R34 — Formulário de senha:** ver §5. Fonte:
+  [Design better password forms](https://www.instagram.com/reel/C7zCERdtyGB/).
+- **R35 — Menor tela primeiro:** ver §7. Fonte:
+  [Start with the smallest size](https://www.instagram.com/reel/DCou06YgsgN/).
+- **R36 — Lista com marcadores:** um ícone por item; resumo de 3–4 palavras
+  destacado com cor; cada item com no máximo 3 linhas. Vale para listas do
+  site (recursos/benefícios), do app (instruções e checklists, ex.:
+  documentos pendentes por etapa) e do portal (próximos passos da obra).
+  Referência aplicada: `PasswordRequirements` (ícone por requisito, cor
+  quando atendido). Fonte:
+  [Design better bullet lists](https://www.instagram.com/reel/CeRTlg8jHU9/).
+- **R37 — 5 estados do botão:** Enabled (sombra, o sinal mais acessível de
+  "clica"), Hover (sombra maior + fundo), Pressed (sombra externa some +
+  sombra interna leve), Focused (anel, obrigatório p/ teclado), Disabled
+  (sem sombra + opacidade). Tokens `--shadow-btn` / `--shadow-btn-hover` /
+  `--shadow-btn-pressed` (`tokens.css` + `tailwind.config.ts`), aplicados
+  às variantes com elevação em `button.tsx` (primário, secundário,
+  destrutivo); outline/ghost/link usam borda/fundo como sinal, sem sombra.
+  Fonte: [Button states](https://www.instagram.com/p/B_ZHN2zgPcZ/).
+- **R38 — Acessibilidade prática:** antes de publicar uma tela, simular os
+  8 tipos de deficiência de visão de cores (em especial verde/vermelho de
+  margem e prazos) e anotar a ordem de foco/tabulação dos formulários.
+  Procedimento em `docs/design/checklist-acessibilidade.md`. Recurso
+  citado na fonte: accessguide.io. Fonte:
+  [3 plugins de acessibilidade](https://www.instagram.com/reel/Cc8RVW7jaaK/).
+- **nº 95 — Um só botão primário por tela + progressive disclosure:**
+  uma tela tem UM botão primário; ações secundárias viram botão "Mais"
+  (bottom sheet) ou terciário. Trocar identificadores genéricos por reais
+  nas transações (ex.: logo do banco em vez de seta genérica). Auditar
+  telas com muitos botões (obra, financeiro) antes de aplicar em massa —
+  a regra entra no checklist §10, item 9. Fonte (post citado pelo Matheus):
+  https://www.instagram.com/p/DgsJW_qti_g/ (@memorisely, 08/12/2026).
+- **nº 96 — Checklist da sidebar:** ≤5 itens primários, busca no topo com
+  atalho, secundários no rodapé, colapsada só com ícones. Parcialmente
+  aplicado (trilho colapsado só com ícones; busca com atalho `/` no
+  `PageHeader`, não no topo da sidebar; ≤5 primários e secundários no
+  rodapé não verificados — o painel tem muitos itens por módulo). Ver DS §13.
 
 ## 12. O que NÃO fazer
 
