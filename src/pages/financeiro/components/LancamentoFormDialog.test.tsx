@@ -77,6 +77,8 @@ const valor = (digitos: string) =>
 const parcelas = (n: string) => fireEvent.change(screen.getByRole("spinbutton"), { target: { value: n } });
 const escolher = (rotulo: string | RegExp, value: string) =>
   fireEvent.change(campoSelect(rotulo), { target: { value } });
+// Status e periodicidade (S3/R14): chips em vez de dropdown.
+const escolherRadio = (nome: string | RegExp) => fireEvent.click(screen.getByRole("radio", { name: nome }));
 
 type Row = Record<string, unknown>;
 // Criação passa por rpc_lancamentos_criar (linhas + rateio numa transação só).
@@ -170,7 +172,7 @@ describe("LancamentoFormDialog: validação (nada é gravado)", () => {
     setup();
     descricao("Energia");
     valor("32000");
-    escolher("Status", "Pago");
+    escolherRadio("Pago");
     salvar();
     expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
     expect(chamadasCriar("despesas")).toHaveLength(0);
@@ -180,7 +182,7 @@ describe("LancamentoFormDialog: validação (nada é gravado)", () => {
     setup({ tipo: "receita" });
     descricao("Honorários");
     valor("1000000");
-    escolher("Status", "Recebida");
+    escolherRadio("Recebida");
     salvar();
     expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
     expect(chamadasCriar("receitas")).toHaveLength(0);
@@ -191,7 +193,7 @@ describe("LancamentoFormDialog: validação (nada é gravado)", () => {
     descricao("Passagem aérea");
     valor("89000");
     escolher("Forma de pagamento", "Cartão de Crédito");
-    escolher("Status", "Pago");
+    escolherRadio("Pago");
     salvar();
     expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
     expect(chamadasCriar("despesas")).toHaveLength(0);
@@ -253,7 +255,7 @@ describe("LancamentoFormDialog: criação", () => {
     const { onSaved } = setup();
     descricao("Energia");
     valor("32000");
-    escolher("Status", "Pago");
+    escolherRadio("Pago");
     escolher("Conta", "conta-2");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
@@ -264,7 +266,7 @@ describe("LancamentoFormDialog: criação", () => {
     const { onSaved } = setup({ tipo: "receita" });
     descricao("Honorários projeto A");
     valor("1500000");
-    escolher("Status", "Recebida");
+    escolherRadio("Recebida");
     escolher("Conta", "conta-1");
     escolher("Cliente (pagante)", "cli-1");
     salvar();
@@ -300,7 +302,7 @@ describe("LancamentoFormDialog: criação", () => {
     descricao("Software");
     valor("10000");
     parcelas("3");
-    escolher("Status", "Pago");
+    escolherRadio("Pago");
     escolher("Conta", "conta-1");
     salvar();
 
@@ -362,7 +364,7 @@ describe("LancamentoFormDialog: criação", () => {
     valor("80000");
     fireEvent.click(screen.getByRole("button", { name: /Mais opções/ }));
     fireEvent.click(screen.getByRole("checkbox"));
-    escolher("Recorrência", "trimestral");
+    escolherRadio("Trimestral");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(linhasInseridas()[0]).toMatchObject({ recorrente: true, periodicidade: "trimestral" });
@@ -665,7 +667,7 @@ describe("LancamentoFormDialog: edição", () => {
 
   it("voltar a despesa vencida para em aberto limpa a data de pagamento e grava Atrasado", async () => {
     const { onSaved } = setup({ lancamento: lancamentoBase });
-    escolher("Status", "Pendente");
+    escolherRadio("Pendente");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     // Vencimento 05/10 < hoje (10/11): em aberto e vencido é Atrasado.

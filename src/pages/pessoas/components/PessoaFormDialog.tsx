@@ -20,6 +20,7 @@ import {
   type PessoaStatus,
 } from "@/constants";
 import { DatePicker } from "@/components/ui/date-picker";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -411,45 +412,31 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
           <div className="px-6 py-4 space-y-3">
             <Label className="text-xs uppercase text-muted-foreground tracking-wider">Vínculo</Label>
             <div className="grid grid-cols-2 gap-3">
+              {/* Tipo de contrato (S3/R14): 5 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label htmlFor="tipo_contrato" className="text-xs">
-                  Tipo de Contrato
-                </Label>
-                <Select
+                <Label className="text-xs">Qual o tipo de contrato?</Label>
+                <EscolhaChips
+                  ariaLabel="Tipo de contrato"
+                  opcoes={Object.values(CONTRACT_TYPES).map((type) => ({
+                    value: type,
+                    label: CONTRACT_TYPE_LABELS[type],
+                  }))}
                   value={form.watch("tipo_contrato")}
-                  onValueChange={(value) => form.setValue("tipo_contrato", value as ContractType)}
-                >
-                  <SelectTrigger id="tipo_contrato">
-                    <SelectValue placeholder="Selecione o tipo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.values(CONTRACT_TYPES).map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {CONTRACT_TYPE_LABELS[type]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(value) => form.setValue("tipo_contrato", value as ContractType)}
+                />
               </div>
+              {/* Status (S3/R14): 3 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label htmlFor="status_pessoa" className="text-xs">
-                  Status
-                </Label>
-                <Select
+                <Label className="text-xs">Qual a situação da pessoa?</Label>
+                <EscolhaChips
+                  ariaLabel="Status"
+                  opcoes={Object.values(PESSOA_STATUS).map((status) => ({
+                    value: status,
+                    label: PESSOA_STATUS_LABELS[status],
+                  }))}
                   value={form.watch("status")}
-                  onValueChange={(value) => form.setValue("status", value as PessoaStatus)}
-                >
-                  <SelectTrigger id="status_pessoa">
-                    <SelectValue placeholder="Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.values(PESSOA_STATUS).map((status) => (
-                      <SelectItem key={status} value={status}>
-                        {PESSOA_STATUS_LABELS[status]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(value) => form.setValue("status", value as PessoaStatus)}
+                />
               </div>
             </div>
           </div>
