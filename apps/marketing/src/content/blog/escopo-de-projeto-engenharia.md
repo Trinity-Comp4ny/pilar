@@ -1,7 +1,7 @@
 ---
 titulo: Escopo de projeto de engenharia: como escrever para não perder dinheiro em aditivo
-tituloSeo: Escopo de projeto de engenharia: como escrever
-descricao: Escopo de projeto de engenharia: como escrever entregas, limites, premissas e revisões por disciplina para não perder dinheiro em aditivo não cobrado.
+tituloSeo: Escopo de projeto de engenharia: exemplos práticos
+descricao: Exemplos de escopo de projeto de engenharia para estrutural, elétrica, hidrossanitário e climatização: o jeito vago e o jeito que evita prejuízo.
 palavraChave: escopo de projeto de engenharia
 categoria: Projetos
 modulo: projetos

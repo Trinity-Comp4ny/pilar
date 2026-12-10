@@ -1,7 +1,7 @@
 ---
 titulo: Aporte de obra por administração: como organizar o dinheiro do cliente
-tituloSeo: Aporte de obra: como organizar o dinheiro do cliente
-descricao: Aporte de obra por administração: como calcular o valor, pedir com antecedência, separar da conta do escritório e mostrar o saldo ao cliente.
+tituloSeo: Aporte de obra: o que é e como calcular, com exemplo
+descricao: Aporte de obra é o dinheiro que o cliente deposita para a obra andar. Veja a conta do valor com exemplo, quando pedir e como mostrar o saldo.
 palavraChave: aporte de obra
 categoria: Obra
 modulo: obra
