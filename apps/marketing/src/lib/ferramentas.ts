@@ -4,7 +4,8 @@
  * "modelo de proposta de projeto") e link de outros sites, e terminam no CTA dos planos.
  */
 
-export type FerramentaSlug = "calculadora-de-honorarios" | "modelo-de-proposta" | "modelo-de-diario-de-obra";
+export type FerramentaSlug =
+  "calculadora-de-honorarios" | "modelo-de-proposta" | "modelo-de-diario-de-obra" | "modelo-de-cronograma-de-obra";
 
 export interface Ferramenta {
   slug: FerramentaSlug;
@@ -43,6 +44,15 @@ export const FERRAMENTAS: Ferramenta[] = [
     descricao:
       "Modelo de diário de obra (RDO) para baixar em Word, Excel ou PDF: clima, efetivo, atividades, ocorrências, impedimentos e fotos em uma página.",
     h1: "Modelo de diário de obra (RDO) em Word, Excel e PDF",
+  },
+  {
+    slug: "modelo-de-cronograma-de-obra",
+    nome: "Modelo de cronograma de obra",
+    resumo: "Planilha com as etapas em semanas: escreva início e duração e a barra se pinta sozinha.",
+    tituloSeo: "Modelo de cronograma de obra em Excel e PDF",
+    descricao:
+      "Modelo de cronograma de obra para baixar em Excel ou PDF: etapas em semanas, responsável e barras que se pintam sozinhas, com exemplo preenchido.",
+    h1: "Modelo de cronograma de obra em Excel",
   },
 ];
 

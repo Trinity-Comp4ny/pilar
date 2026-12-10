@@ -56,6 +56,7 @@ const ALVOS = {
   "/ferramentas/calculadora-de-honorarios": "calculadora honorários",
   "/ferramentas/modelo-de-proposta": "modelo proposta projeto",
   "/ferramentas/modelo-de-diario-de-obra": "modelo diário de obra",
+  "/ferramentas/modelo-de-cronograma-de-obra": "modelo cronograma de obra",
 };
 
 /** Metas de volume: o ponto cheio do item chega quando o número bate aqui. */

@@ -108,7 +108,7 @@ export function Ferramentas() {
   usePageMeta({
     titulo: "Ferramentas para escritório de engenharia e arquitetura | Pilar",
     descricao:
-      "Ferramentas abertas para engenharia e arquitetura: calculadora de honorários, modelo de proposta de projeto e modelo de diário de obra.",
+      "Ferramentas abertas para engenharia e arquitetura: calculadora de honorários e modelos de proposta, diário e cronograma de obra.",
     caminho: "/ferramentas",
   });
 
@@ -123,7 +123,7 @@ export function Ferramentas() {
         lede="Abertas, sem cadastro. Use no próximo orçamento, na próxima proposta e no próximo dia de obra."
       />
       <section className="bg-paper px-5 pb-16 md:px-10 md:pb-24">
-        <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2">
           {FERRAMENTAS.map((f) => (
             <Link
               key={f.slug}

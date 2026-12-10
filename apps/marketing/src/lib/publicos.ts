@@ -8,7 +8,7 @@ import type { ModuloSlug } from "./modules";
  * Só cita o que existe em `modules.ts` (ICP desde 2026-09-01, ver DECISOES.md).
  */
 
-export type PublicoSlug = "engenharia" | "arquitetura" | "gestao-de-obra" | "sob-medida";
+export type PublicoSlug = "engenharia" | "arquitetura" | "gestao-de-obra" | "sob-medida" | "marcenaria" | "marmoraria";
 
 export interface Publico {
   slug: PublicoSlug;
@@ -27,6 +27,8 @@ export interface Publico {
   faq: { pergunta: string; resposta: string }[];
   /** Artigos do blog mais ligados a este público. */
   artigos: string[];
+  /** Páginas vizinhas, para quem caiu numa parecida com a sua. */
+  veja?: { rotulo: string; para: string }[];
 }
 
 export const PUBLICOS: Publico[] = [
@@ -396,6 +398,180 @@ export const PUBLICOS: Publico[] = [
       },
     ],
     artigos: ["contrato-de-projeto", "cronograma-projeto-arquitetura", "portal-do-cliente-arquitetura"],
+    veja: [
+      { rotulo: "Sistema para marcenaria", para: "/marcenaria" },
+      { rotulo: "Sistema para marmoraria", para: "/marmoraria" },
+    ],
+  },
+  {
+    slug: "marcenaria",
+    tituloSeo: "Sistema para marcenaria e móveis planejados",
+    descricao:
+      "Sistema para marcenaria e móveis planejados: orçamento por ambiente, etapas de medição, produção e montagem com prazo, parcelas e portal do cliente.",
+    headline: "Sistema para marcenaria e móveis planejados,",
+    headlineFim: "do orçamento à montagem.",
+    lede: "Cozinha, dormitório e home office passam por medição, projeto, aprovação, produção e montagem. A Pilar mostra em que etapa está cada pedido, quem é o responsável, qual a data combinada e quanto o cliente ainda deve.",
+    dores: [
+      {
+        titulo: "O cliente aprovou qual versão?",
+        texto:
+          "Mudou o puxador, tirou uma porta, acrescentou um nicho. Se cada ajuste vive numa conversa, a produção corta pela versão errada.",
+      },
+      {
+        titulo: "Montagem marcada sem o móvel pronto",
+        texto:
+          "A data foi prometida na venda e ninguém acompanhou a fila. O atraso aparece quando o montador já está agendado.",
+      },
+      {
+        titulo: "Entrada, parcelas e saldo na entrega",
+        texto:
+          "Cada pedido tem um combinado diferente. Saber o que falta receber vira conferência de extrato e de conversa.",
+      },
+    ],
+    frentes: [
+      {
+        slug: "gestao",
+        titulo: "Orçamento por ambiente",
+        texto:
+          "Funil com quem pediu orçamento e proposta com cada ambiente separado, no modelo da marcenaria. Aprovou, vira projeto e parcelas.",
+      },
+      {
+        slug: "projetos",
+        titulo: "Um quadro com as etapas da oficina",
+        texto:
+          "Medição, projeto, aprovação, corte, acabamento e montagem: você define as colunas, e cada pedido tem responsável e prazo.",
+      },
+      {
+        slug: "portal",
+        titulo: "O cliente para de perguntar",
+        texto: "No portal, ele vê a etapa do pedido, os arquivos que você liberou e as parcelas.",
+      },
+      {
+        slug: "obra",
+        titulo: "Montagem com foto",
+        texto: "Quando a montagem vira obra na Pilar, a equipe registra o dia com foto pelo celular.",
+      },
+    ],
+    paraQuem: [
+      "Marcenaria sob medida",
+      "Loja e fábrica de móveis planejados",
+      "Quem vende por orçamento e agenda a montagem",
+      "Usuários ilimitados: o preço é por empresa, não por pessoa",
+    ],
+    naoE: [
+      "Não é software de projeto 3D",
+      "Não gera plano de corte nem conversa com a máquina",
+      "Não faz nada sem a aprovação de alguém da equipe",
+    ],
+    faq: [
+      {
+        pergunta: "A Pilar faz plano de corte?",
+        resposta:
+          "Não. O projeto 3D e o plano de corte continuam no programa que a marcenaria usa. A Pilar cuida do orçamento, do prazo, do dinheiro e do cliente.",
+      },
+      {
+        pergunta: "Consigo usar as etapas da minha marcenaria?",
+        resposta: "Sim. O quadro usa as colunas que você define, como medição, projeto, corte, acabamento e montagem.",
+      },
+      {
+        pergunta: "Dá para controlar quanto cada cliente ainda deve?",
+        resposta:
+          "Sim. A proposta aprovada gera as parcelas no financeiro, e cada pedido mostra o que foi recebido e o que está pendente.",
+      },
+      {
+        pergunta: "Quanto custa o sistema para marcenaria?",
+        resposta: "Os planos estão na página de preços, com valor por empresa e usuários ilimitados.",
+      },
+    ],
+    artigos: ["quanto-cobrar-projeto-de-interiores", "contrato-de-projeto", "portal-do-cliente-arquitetura"],
+    veja: [
+      { rotulo: "Sistema para marmoraria", para: "/marmoraria" },
+      { rotulo: "Tudo sobre quem fabrica sob medida", para: "/sob-medida" },
+    ],
+  },
+  {
+    slug: "marmoraria",
+    tituloSeo: "Sistema para marmoraria: orçamento, prazo e parcelas",
+    descricao:
+      "Sistema para marmoraria: orçamento por peça, etapas de medição, corte, acabamento e instalação com prazo, parcelas do cliente e portal de acompanhamento.",
+    headline: "Sistema para marmoraria,",
+    headlineFim: "da medição à pedra instalada.",
+    lede: "Bancada, soleira, escada e revestimento dependem de uma medição certa e de uma instalação no dia combinado. A Pilar organiza o orçamento, a fila de cada peça, as parcelas e o que o cliente acompanha.",
+    dores: [
+      {
+        titulo: "Orçamento que ninguém retorna",
+        texto:
+          "O pedido chega pelo WhatsApp, o preço é enviado e a conversa some. Sem funil, não se sabe quais ainda dá para fechar.",
+      },
+      {
+        titulo: "Medição presa na agenda de alguém",
+        texto:
+          "A obra do cliente atrasa, a medição é remarcada e a data de instalação continua a mesma na cabeça dele.",
+      },
+      {
+        titulo: "Peça instalada, saldo esquecido",
+        texto: "O saldo era na entrega. Sem registro por pedido, a cobrança fica para quando alguém lembrar.",
+      },
+    ],
+    frentes: [
+      {
+        slug: "gestao",
+        titulo: "Orçamento por peça",
+        texto:
+          "Funil com cada pedido de orçamento e proposta com bancada, soleira ou escada em linhas separadas, no modelo da marmoraria.",
+      },
+      {
+        slug: "projetos",
+        titulo: "A fila à vista",
+        texto:
+          "Medição, aprovação, corte, acabamento e instalação: colunas definidas por você, com responsável e prazo em cada pedido.",
+      },
+      {
+        slug: "portal",
+        titulo: "Cliente informado sem ligação",
+        texto: "No portal, ele vê a etapa do pedido, os arquivos que você liberou e as parcelas.",
+      },
+      {
+        slug: "obra",
+        titulo: "Instalação registrada",
+        texto: "Quando a instalação vira obra na Pilar, a equipe registra com foto como a peça foi entregue.",
+      },
+    ],
+    paraQuem: [
+      "Marmoraria que mede, corta e instala",
+      "Quem trabalha com mármore, granito e superfícies sob medida",
+      "Quem vende por orçamento e recebe em parcelas",
+      "Usuários ilimitados: o preço é por empresa, não por pessoa",
+    ],
+    naoE: [
+      "Não calcula aproveitamento de chapa",
+      "Não controla a máquina de corte",
+      "Não faz nada sem a aprovação de alguém da equipe",
+    ],
+    faq: [
+      {
+        pergunta: "A Pilar calcula o aproveitamento da chapa?",
+        resposta:
+          "Não. A Pilar cuida da gestão da marmoraria: orçamento, prazo, financeiro e cliente. O cálculo de corte continua onde você já faz.",
+      },
+      {
+        pergunta: "Consigo acompanhar medição e instalação?",
+        resposta: "Sim. Cada pedido passa pelas etapas que você definir, com responsável e data.",
+      },
+      {
+        pergunta: "Dá para saber quais orçamentos ainda estão abertos?",
+        resposta: "Sim. O funil mostra cada orçamento, em que ponto está e o motivo dos que foram perdidos.",
+      },
+      {
+        pergunta: "Quanto custa o sistema para marmoraria?",
+        resposta: "Os planos estão na página de preços, com valor por empresa e usuários ilimitados.",
+      },
+    ],
+    artigos: ["contrato-de-projeto", "inadimplencia-escritorio-arquitetura", "portal-do-cliente-arquitetura"],
+    veja: [
+      { rotulo: "Sistema para marcenaria", para: "/marcenaria" },
+      { rotulo: "Tudo sobre quem fabrica sob medida", para: "/sob-medida" },
+    ],
   },
 ];
 

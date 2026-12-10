@@ -8,6 +8,8 @@
 - [Sistema de gestão para escritório de arquitetura](https://www.pilarsoft.com.br/arquitetura): escritórios de arquitetura que coordenam complementares e acompanham obra
 - [Software de gestão de obra](https://www.pilarsoft.com.br/gestao-de-obra): gerenciadoras e obra por administração, do diário no celular à prestação de contas
 - [Gestão para marcenaria, móveis planejados e marmoraria](https://www.pilarsoft.com.br/sob-medida): quem projeta e fabrica sob medida, do orçamento à instalação
+- [Sistema para marcenaria e móveis planejados](https://www.pilarsoft.com.br/marcenaria): orçamento por ambiente, etapas até a montagem e parcelas
+- [Sistema para marmoraria](https://www.pilarsoft.com.br/marmoraria): orçamento por peça, medição, instalação e parcelas
 - [Agendar demonstração](https://www.pilarsoft.com.br/demonstracao): agenda da equipe embutida no site
 
 ## Produto
@@ -37,6 +39,7 @@
 - [Calculadora de honorários](https://www.pilarsoft.com.br/ferramentas/calculadora-de-honorarios): custo da hora técnica, preço da hora com lucro e impostos, valor do projeto pelas horas
 - [Modelo de proposta de projeto](https://www.pilarsoft.com.br/ferramentas/modelo-de-proposta): estrutura por disciplina com escopo, exclusões, revisões, prazo e parcelas
 - [Modelo de diário de obra](https://www.pilarsoft.com.br/ferramentas/modelo-de-diario-de-obra): RDO de uma página em Word, Excel ou PDF, com clima, efetivo, atividades, impedimentos e fotos
+- [Modelo de cronograma de obra](https://www.pilarsoft.com.br/ferramentas/modelo-de-cronograma-de-obra): planilha em Excel ou PDF com etapas em semanas e exemplo preenchido
 
 ## Blog
 
@@ -81,6 +84,9 @@
 - [Projeto de instalações prediais (MEP): como coordenar elétrica, hidráulica e HVAC](https://www.pilarsoft.com.br/blog/projeto-instalacoes-prediais-mep)
 - [Quanto cobrar por projeto elétrico: método para chegar ao preço](https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-eletrico)
 - [Quanto cobrar por projeto estrutural: horas, área e complexidade](https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-estrutural)
+- [Quanto cobrar por projeto de interiores: método e exemplo](https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-de-interiores)
+- [Quanto cobrar por projeto hidrossanitário: método e exemplo](https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-hidrossanitario)
+- [Quanto cobrar por projeto de SPDA: método e exemplo](https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-spda)
 - [Software de arquitetura ou software de gestão? A diferença e por que o escritório precisa dos dois](https://www.pilarsoft.com.br/blog/software-arquitetura-vs-gestao)
 - [Taxa de administração de obra: como calcular e cobrar](https://www.pilarsoft.com.br/blog/taxa-de-administracao-de-obra)
 

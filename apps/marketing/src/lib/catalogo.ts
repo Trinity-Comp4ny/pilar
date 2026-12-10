@@ -303,6 +303,7 @@ export const PAGINAS_RECURSO = [
     ],
     guia: "/blog/portal-do-cliente-arquitetura",
     relacionado: "disciplinas",
+    ferramenta: "/ferramentas/modelo-de-cronograma-de-obra",
     mock: "portal-projeto",
   },
   {

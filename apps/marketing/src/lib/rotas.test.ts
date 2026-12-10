@@ -77,6 +77,7 @@ describe("rotas da landing", () => {
         "/ferramentas/calculadora-de-honorarios",
         "/ferramentas/modelo-de-proposta",
         "/ferramentas/modelo-de-diario-de-obra",
+        "/ferramentas/modelo-de-cronograma-de-obra",
         "/engenharia",
         "/arquitetura",
         "/blog",
@@ -116,6 +117,8 @@ describe("rotas da landing", () => {
         "/demonstracao",
         "/gestao-de-obra",
         "/sob-medida",
+        "/marcenaria",
+        "/marmoraria",
       ])
     );
     expect(ler("../App.tsx")).toMatch(/<Route\s+path="\*"\s+element={<NotFound \/>}/);

@@ -51,6 +51,11 @@ const PAINEIS = [
             to: "/ferramentas/modelo-de-diario-de-obra",
             resumo: "RDO em Word, Excel ou PDF.",
           },
+          {
+            rotulo: "Modelo de cronograma de obra",
+            to: "/ferramentas/modelo-de-cronograma-de-obra",
+            resumo: "Etapas em semanas, no Excel.",
+          },
         ],
       },
       {
