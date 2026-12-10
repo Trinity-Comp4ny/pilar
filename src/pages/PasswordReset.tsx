@@ -14,6 +14,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { MfaHelpModal } from "@/components/MfaHelpModal";
 import { useMfa } from "@/hooks/useMfa";
 import { passwordChecks } from "@/lib/passwordPolicy";
+import { PasswordStrengthIndicator } from "@/components/PasswordStrengthIndicator";
 import { passwordResetSchema, passwordResetDefaultValues, type PasswordResetFormData } from "@/schemas";
 import { Logo } from "@/components/Logo";
 import { AuthPromessa } from "@/components/AuthPromessa";
@@ -342,12 +343,19 @@ export default function PasswordReset() {
                             type="button"
                             onClick={() => setShowPassword((v) => !v)}
                             className="absolute right-3 top-3 text-ink/40 hover:text-ink-soft transition-colors"
-                            tabIndex={-1}
+                            // R38: o botão entra na ordem de tabulação (como no
+                            // cadastro) e tem nome acessível — antes era
+                            // tabIndex={-1} sem aria-label.
+                            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                            aria-pressed={showPassword}
                           >
                             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                           </button>
                         </div>
                       </FormControl>
+                      {/* R34: medidor de força (Fraca → Excelente) junto da
+                          checklist de requisitos — o reset só tinha a lista. */}
+                      {password && <PasswordStrengthIndicator password={password} />}
                       <ul className="grid grid-cols-2 gap-x-6 gap-y-2 pt-1">
                         {requirements.map(({ label, ok }) => (
                           <li key={label} className="flex items-center gap-2">
@@ -389,7 +397,10 @@ export default function PasswordReset() {
                             type="button"
                             onClick={() => setShowConfirm((v) => !v)}
                             className="absolute right-3 top-3 text-ink/40 hover:text-ink-soft transition-colors"
-                            tabIndex={-1}
+                            // R38: entra na ordem de tabulação e tem nome
+                            // acessível — antes era tabIndex={-1} sem aria-label.
+                            aria-label={showConfirm ? "Ocultar senha" : "Mostrar senha"}
+                            aria-pressed={showConfirm}
                           >
                             {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                           </button>
