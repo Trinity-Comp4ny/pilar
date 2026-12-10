@@ -13,11 +13,8 @@ import { AtivarPlano } from "@/components/trial/AtivarPlano";
 import { capacidadeDoPlano, INCLUSO_EM_TODOS } from "@/hooks/usePlans";
 import { ehConvidada, podeAtivarPlano } from "@/lib/cobranca";
 
+import { formatCurrency } from "@/lib/format";
 import { ReadingRing } from "@/components/motion/ReadingRing";
-
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 function formatDate(value: string | null): string {
   if (!value) return "—";
@@ -167,7 +164,9 @@ export function PagamentoPanel() {
                 </div>
 
                 <div className="flex items-baseline gap-2 pb-6 border-b border-border">
-                  <span className="text-2xl font-semibold tabular-nums text-ink">{value ? formatBRL(value) : "—"}</span>
+                  <span className="text-2xl font-semibold tabular-nums text-ink">
+                    {value ? formatCurrency(value) : "—"}
+                  </span>
                   <span className="text-sm text-ink-muted">
                     /{subscription.billing_cycle === "yearly" ? "ano" : "mês"}
                   </span>
