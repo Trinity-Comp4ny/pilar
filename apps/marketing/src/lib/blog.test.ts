@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARTIGOS, lerArtigo, relacionados } from "./blog";
 import { PAGINAS_RECURSO, caminhoRecurso } from "./catalogo";
@@ -87,7 +89,10 @@ describe("artigos publicados", () => {
       fixas.add(extra);
     for (const a of ARTIGOS) {
       for (const [, href] of a.corpo.matchAll(/\]\((\/[^)\s#]*)/g)) {
-        const ok = fixas.has(href) || (href.startsWith("/blog/") && slugs.has(href.slice(6)));
+        const arquivo =
+          /^\/modelos\/[a-z0-9-]+\.xlsx$/.test(href) &&
+          existsSync(join(process.cwd(), "apps", "marketing", "public", href));
+        const ok = arquivo || fixas.has(href) || (href.startsWith("/blog/") && slugs.has(href.slice(6)));
         expect(ok, `${a.slug} → ${href}`).toBe(true);
       }
     }
