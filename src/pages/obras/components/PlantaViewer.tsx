@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Minus, Plus, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,19 +123,38 @@ export function PlantaViewer({ planta, nomes, onRenomear, className }: Props) {
       </div>
       <Desenho key={`${pav.nome}-${celular}`} pav={pav} ligadas={ligadas} selecao={selecao} onSelecionar={setSelecao} />
       {ambiente && selecao && (
-        <Detalhe
-          key={`${pav.nome}-${selecao.i}`}
-          ambiente={ambiente}
-          onRenomear={onRenomear && ((n) => onRenomear(original.nome, original.comodos[selecao.i], n))}
-          onFechar={() => setSelecao(null)}
-        />
+        <Painel>
+          <Detalhe
+            key={`${pav.nome}-${selecao.i}`}
+            ambiente={ambiente}
+            onRenomear={onRenomear && ((n) => onRenomear(original.nome, original.comodos[selecao.i], n))}
+            onFechar={() => setSelecao(null)}
+          />
+        </Painel>
       )}
-      {parede && <DetalheDaParede pav={pav} parede={parede} onFechar={() => setSelecao(null)} />}
+      {parede && (
+        <Painel>
+          <DetalheDaParede pav={pav} parede={parede} onFechar={() => setSelecao(null)} />
+        </Painel>
+      )}
     </div>
   );
 }
 
 type Selecao = { tipo: "ambiente" | "parede"; i: number } | null;
+
+/** Preso ao pé da janela, por cima da planta: abaixo dela o clique parecia não fazer nada. */
+function Painel({ children }: { children: ReactNode }) {
+  return createPortal(
+    <section
+      aria-label="Detalhes da seleção"
+      className="fixed inset-x-3 bottom-20 z-40 mx-auto max-h-[50vh] max-w-md overflow-y-auto rounded-2xl border bg-card shadow-lg md:bottom-4"
+    >
+      {children}
+    </section>,
+    document.body
+  );
+}
 
 function DetalheDaParede({ pav, parede, onFechar }: { pav: PlantaPavimento; parede: number[]; onFechar: () => void }) {
   const [x0, y0, x1, y1] = parede;
@@ -142,7 +162,7 @@ function DetalheDaParede({ pav, parede, onFechar }: { pav: PlantaPavimento; pare
   const espessura = Math.min(x1 - x0, y1 - y0);
   const vizinhos = ambientesDaParede(pav, parede).map((c) => c.n);
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-t px-3 py-3 text-sm">
+    <div className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
       <div className="space-y-1">
         <p className="font-semibold text-ink">
           {vizinhos.length > 1
@@ -223,7 +243,7 @@ function Detalhe({
   const situacao = SITUACAO[situacaoDaArea(ambiente)];
   const medida = ambiente.am ?? (area?.medida ? area.valor : null);
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-t px-3 py-3 text-sm">
+    <div className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
       <div className="space-y-1">
         {onRenomear ? (
           <Nome nome={ambiente.n} onRenomear={onRenomear} />
