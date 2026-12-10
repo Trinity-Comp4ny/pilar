@@ -103,7 +103,7 @@ export function SeletorResponsaveis({
                   }}
                 >
                   <span className="flex-1">{opcaoExtra.label}</span>
-                  {extraAtiva && <Check className="h-4 w-4 text-brand" />}
+                  {extraAtiva && <Check className="h-4 w-4 text-positive-strong" />}
                 </CommandItem>
               )}
               {pessoas.map((p) => {
@@ -118,7 +118,7 @@ export function SeletorResponsaveis({
                   >
                     <AvatarStack pessoas={[p]} size="xs" />
                     <span className="flex-1 truncate">{p.nome}</span>
-                    {marcado && <Check className="h-4 w-4 text-brand" />}
+                    {marcado && <Check className="h-4 w-4 text-positive-strong" />}
                   </CommandItem>
                 );
               })}

@@ -204,7 +204,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           toggleFavorito(item);
         }}
       >
-        <Star className={ativo ? "h-4 w-4 fill-current text-brand" : "h-4 w-4"} />
+        <Star className={ativo ? "h-4 w-4 fill-current text-positive-strong" : "h-4 w-4"} />
       </button>
     );
   };

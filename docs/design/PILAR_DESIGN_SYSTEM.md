@@ -155,6 +155,37 @@ O celular tem casca própria, não é o desktop encolhido. O desktop não muda.
 - **`Button`** (`src/components/ui/button.tsx`): sem variant = `brand` (verde, ação primária). Outras: `outline`, `ghost`, `destructive`, `secondary`. **Nunca** `<Button className="bg-brand ...">`, isso reaplica o default e o ESLint barra.
 - **`Badge`** (`src/components/ui/badge.tsx`): variants semânticas `brand | success | warning | info | attention | highlight | danger | neutral`. Para status de domínio, prefira `StatusBadge`.
 
+### Ícone amarrado à altura de linha (R6)
+
+- Menu e lista com texto `text-sm` (line-height 20px): ícone **20×20**, centralizado
+  verticalmente, **gap 8px** (`gap-2`) entre ícone e texto. Não ajuste ícone por ícone.
+- Onde vive: itens do painel da `AppSidebar` (`renderItem` + seções do ultra admin) e
+  abas do `SectionTabs`. Não há token/utilitário próprio para isso — o padrão são estes
+  três valores literais (`size={20}`, `h-5 w-5`, `gap-2`) no ponto de uso.
+- Fora do escopo: trilho colapsado da sidebar (ícone em pílula, rótulo 10,5px),
+  `BottomNav`/`MoreSheet` (mobile, SPEC 134), itens de `DropdownMenu` (16px, padrão
+  do sistema de dropdown) e ícones de meta em `text-xs` (ex.: `ObraCard`, 12/14px).
+
+### Raio concêntrico (R11)
+
+Para elementos aninhados parecerem certos, o raio externo é o interno mais o
+padding entre eles: **externo = interno + padding**.
+
+| Interno | Padding | Externo |
+| ------- | ------- | ------- |
+| 12px    | 8px     | 20px    |
+| 16px    | 20px    | 36px    |
+| 20px    | 24px    | 44px    |
+| 24px    | 32px    | 56px    |
+
+- Se a conta der zero ou negativa, o elemento interno é quadrado (`rounded-none`):
+  ex. seção `rounded-xl` (12px) com `p-3` (12px) → linhas internas com raio 0
+  (`RdoFormDialog`, seções Tarefas/Equipes/Impedimentos/Visitas).
+- A regra vale só para **aninhados** — card isolado não muda.
+- Pendente de decisão: o modal (`DialogContent`, `sm:rounded-lg` = 12px, padding
+  `sm:p-6` = 24px) com card interno de 12px não fecha a conta (12 ≠ 12 + 24);
+  ou o modal vai a 36px, ou os painéis internos vão a 0 — ver backlog §12 item 10.
+
 ### Tabela
 
 - **`DataTable`** (`src/components/data/DataTable.tsx`): tabela declarativa com `ColumnDef<T>`, sort, sticky column e os três estados (loading/erro/vazio). É a peça oficial de tabela read-only. Padrão para toda lista plana nova. Listas antigas com `<Table>` à mão estão numa lista de exceções com motivo em `src/components/navegacaoPadrao.test.ts`; arquivo novo com tabela à mão reprova.
@@ -327,5 +358,7 @@ O ADR 0008 fecha o escopo. Ficam de fora: DataTable genérico além do que exist
 | 7   | Migrar `useFinanceItems` (teto de 2000) para `useLancamentosPaginados` | pendente |
 | 8   | Extrair `useTimelineDrag` (dedup do motor de Gantt)                    | pendente |
 | 9   | Criar `/dev/ui` + visual regression no Playwright existente            | pendente |
+| 10  | Decidir o raio do modal vs. card interno (R11, Q9): `DialogContent` 12px + padding 24px não fecha com card interno de 12px — ou o modal vai a 36px, ou os painéis internos vão a 0 | pendente |
+| 11  | Varredura dos pares de ação lado a lado no mobile (R17, Q7): confirmar que todo par empilha em vez de encolher; footers de `FormDialog`/`DialogFooter` já empilham | pendente |
 
 Manter esta tabela viva conforme os itens fecham.

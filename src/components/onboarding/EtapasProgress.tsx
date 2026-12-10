@@ -43,7 +43,7 @@ export function EtapasProgress({ etapa, rotulos, className }: EtapasProgressProp
             <div key={rotulo} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-paper-border">
               <div
                 className={cn(
-                  "absolute inset-y-0 left-0 rounded-full bg-gradient-brand transition-[width] duration-700 ease-out motion-reduce:transition-none",
+                  "absolute inset-y-0 left-0 rounded-full bg-brand transition-[width] duration-700 ease-out motion-reduce:transition-none",
                   feita ? "w-full" : ativa ? "w-1/2" : "w-0"
                 )}
               />
