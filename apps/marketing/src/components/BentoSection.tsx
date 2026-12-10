@@ -384,7 +384,7 @@ export function BentoSection() {
     <section id="produto" className="w-full bg-paper px-5 md:px-10 pb-16 md:pb-28 scroll-mt-28">
       <div className="max-w-6xl mx-auto">
         <Reveal variant="up" className="max-w-2xl mb-8">
-          <h2 className="text-[52px] max-[1100px]:text-[42px] max-[850px]:text-[29px] max-[420px]:text-[25px] font-medium tracking-[-0.035em] leading-[1.08] text-ink">
+          <h2 className="text-h1 font-medium tracking-[-0.035em] text-ink">
             Cada módulo resolve uma fase. <span className="italic text-ink/70">Juntos, fecham o ciclo.</span>
           </h2>
         </Reveal>

@@ -7,11 +7,14 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { STATUS_MARKER_COLORS, type ProjetoMapa } from "@/pages/mapa/constants";
 import type { PlacaStatus } from "@/lib/placa";
+import { formatDate as formatDateLib } from "@/lib/format";
 
+// Fallback próprio (null) preservado: o lib devolve "-" para vazio.
+// Parse local (T00:00:00) fica dentro do lib: sem isso, uma data-only em
+// UTC-3 exibia o dia anterior.
 function formatDate(d: string | null) {
   if (!d) return null;
-  // Parse local (T00:00:00): sem isso, uma data-only em UTC-3 exibia o dia anterior.
-  return new Date(d + "T00:00:00").toLocaleDateString("pt-BR");
+  return formatDateLib(d);
 }
 
 interface Props {

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Copy, Check, QrCode, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/format";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 
@@ -13,10 +14,6 @@ interface PixPaymentProps {
   isPolling: boolean;
   /** Pix Automático: o pagamento deste QR também autoriza os débitos dos meses seguintes. */
   recorrente?: boolean;
-}
-
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 function useCountdown(expirationDate: string) {
@@ -85,7 +82,7 @@ export function PixPayment({
           <QrCode className="w-6 h-6" />
         </div>
         <h2 className="text-2xl font-medium text-ink">{recorrente ? "Autorize o Pix Automático" : "Pague com PIX"}</h2>
-        <p className="text-sm text-ink-muted mt-1">Valor: {formatBRL(value)}</p>
+        <p className="text-sm text-ink-muted mt-1">Valor: {formatCurrency(value)}</p>
         {recorrente && (
           <p className="text-sm text-ink-muted mt-1">
             Ao pagar, você autoriza o débito mensal no app do banco. Você pode cancelar quando quiser.

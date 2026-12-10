@@ -26,6 +26,7 @@ import {
   Pencil as PencilIcon,
 } from "lucide-react";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { formatDate, formatDateDisplay } from "@/lib/format";
 import { type Lead } from "@/hooks/useLeads";
 import { PROPOSTA_STATUS_CONFIG, type Proposta } from "@/hooks/usePropostas";
 import { statusExibido } from "@/pages/leads/lib/comercial";
@@ -163,7 +164,7 @@ export function LeadDetailDialog({
                 {lead.previsao_fechamento && (
                   <span className="flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
-                    Previsão {new Date(lead.previsao_fechamento + "T00:00:00").toLocaleDateString("pt-BR")}
+                    Previsão {formatDate(lead.previsao_fechamento)}
                   </span>
                 )}
                 {responsavel && (
@@ -209,7 +210,7 @@ export function LeadDetailDialog({
                     {proposta.validade && (
                       <span className="text-muted-foreground flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        validade {new Date(proposta.validade + "T00:00:00").toLocaleDateString("pt-BR")}
+                        validade {formatDate(proposta.validade)}
                       </span>
                     )}
                   </div>
@@ -247,7 +248,7 @@ export function LeadDetailDialog({
                     Convertido em
                   </Label>
                   <p className="text-sm text-positive-strong bg-positive/10 p-3 rounded-lg border border-positive/10">
-                    {new Date(lead.convertido_em).toLocaleDateString("pt-BR")}
+                    {formatDateDisplay(lead.convertido_em)}
                   </p>
                 </div>
               )}

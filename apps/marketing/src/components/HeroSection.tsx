@@ -29,7 +29,7 @@ export function HeroSection() {
               aria-label mantém a frase fixa para o leitor de tela. */}
           <h1
             aria-label="Gestão para quem entrega projetos e obras."
-            className="mx-auto mb-6 text-[62px] font-medium leading-[1.12] tracking-[-0.035em] text-ink max-[1100px]:text-[50px] max-[850px]:text-[34px] max-[420px]:text-[27px]"
+            className="mx-auto mb-6 text-display font-medium tracking-[-0.035em] text-ink"
           >
             <span className="block min-[851px]:whitespace-nowrap">
               Gestão para quem {/* No celular o verbo tem a própria linha, para o título não pular. */}
@@ -40,7 +40,7 @@ export function HeroSection() {
             <span className="block">projetos e obras.</span>
           </h1>
 
-          <p className="mx-auto mb-8 max-w-xl px-2 text-[14px] leading-relaxed text-ink-soft md:mb-9 md:text-[17px]">
+          <p className="mx-auto mb-8 max-w-xl px-2 text-lead text-ink-soft md:mb-9">
             Propostas, equipe, prazos e financeiro de cada trabalho em um só lugar. Os agentes de IA preparam os
             registros e você aprova.
           </p>

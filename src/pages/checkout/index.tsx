@@ -14,6 +14,7 @@ import { BoletoPayment } from "./components/BoletoPayment";
 import { PaymentSuccess } from "./components/PaymentSuccess";
 import { useCheckoutCreate, type CheckoutResponse } from "./hooks/useCheckoutCreate";
 import { useCheckoutStatus } from "./hooks/useCheckoutStatus";
+import { formatCurrency } from "@/lib/format";
 
 import { ReadingRing } from "@/components/motion/ReadingRing";
 
@@ -23,10 +24,6 @@ const INCLUSO_EM_TODOS = [
   "Portal do cliente e Pilar Campo",
   "Agentes de IA com aprovação sua",
 ];
-
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 export default function Checkout() {
   usePageTitle("Checkout");
@@ -160,7 +157,7 @@ export default function Checkout() {
                 </p>
                 {plan.descricao && <p className="text-xs text-ink-disabled mt-1">{plan.descricao}</p>}
               </div>
-              <p className="text-sm font-semibold text-ink whitespace-nowrap">{formatBRL(planValue)}</p>
+              <p className="text-sm font-semibold text-ink whitespace-nowrap">{formatCurrency(planValue)}</p>
             </div>
 
             {resumoItens.length > 0 && (
@@ -177,7 +174,7 @@ export default function Checkout() {
             <div className="mt-5 pt-4 border-t border-border flex justify-between items-baseline">
               <span className="text-xs uppercase tracking-wider text-ink-muted">Total</span>
               <div className="text-right">
-                <p className="text-2xl font-semibold text-ink">{formatBRL(planValue)}</p>
+                <p className="text-2xl font-semibold text-ink">{formatCurrency(planValue)}</p>
                 <p className="text-xs text-ink-disabled">{cycle === "yearly" ? "por ano" : "por mês"}</p>
               </div>
             </div>

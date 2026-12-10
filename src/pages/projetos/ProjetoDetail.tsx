@@ -18,6 +18,7 @@ import { PausarProjetoDialog } from "./components/PausarProjetoDialog";
 import { RetomarProjetoDialog } from "./components/RetomarProjetoDialog";
 import { useProjetoPausas } from "./hooks/useProjetoPausas";
 import { diasDePausa } from "@/pages/projetos/lib/pausa";
+import { formatDateDisplay } from "@/lib/format";
 import { AcessoPortalDialog } from "@/components/portal/AcessoPortalDialog";
 
 import { ReadingRing } from "@/components/motion/ReadingRing";
@@ -137,7 +138,7 @@ export default function ProjetoDetail() {
       {pausado && pausaAberta && (
         <div role="status" className="rounded-lg border border-status-paused bg-muted px-4 py-3 text-sm">
           <p className="font-semibold text-foreground">
-            Projeto pausado desde {new Date(pausaAberta.pausado_em).toLocaleDateString("pt-BR")} (
+            Projeto pausado desde {formatDateDisplay(pausaAberta.pausado_em)} (
             {diasDePausa(pausaAberta.pausado_em)} dias)
           </p>
           <p className="text-muted-foreground">Motivo: {pausaAberta.motivo}</p>
