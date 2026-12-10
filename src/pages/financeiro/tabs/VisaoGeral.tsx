@@ -243,6 +243,7 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
           <div className="grid w-full grid-cols-2 gap-2 @3xl:grid-cols-3 @5xl:grid-cols-5">
             <KPICard
               density="compact"
+              emphasis="primary"
               label="Lucro líquido"
               value={stats.saldo}
               tone={stats.saldo >= 0 ? "positive" : "danger"}

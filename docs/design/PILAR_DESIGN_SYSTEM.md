@@ -329,3 +329,107 @@ O ADR 0008 fecha o escopo. Ficam de fora: DataTable genérico além do que exist
 | 9   | Criar `/dev/ui` + visual regression no Playwright existente            | pendente |
 
 Manter esta tabela viva conforme os itens fecham.
+
+**Lote estrutural dez/2026 (S1–S10, regras Memorisely R1–R30):** recontagem
+em `staging` (77d357b7, busca por código): `toLocaleDateString` em 20 arquivos
+de `src/pages/` (o §12 citava ~38 — número antigo, não recontado); `STATUS_CONFIG`
+citado em 25 arquivos (inclui o registry e mapas que já derivam dele); o lote
+migra por tipo (datas → moeda → status → `DataTable`), um PR por lote, e
+atualiza esta tabela a cada lote fechado. Ver `SKILL.md` (raiz) e §13.
+
+---
+
+## 13. Decisões estruturais — lote Memorisely (dez/2026)
+
+Registro das decisões do lote S1–S10 (plano
+`~/workspace/instagram/memorisely/plano-melhorias-pilar-ui.md`). Cada item
+diz onde foi implementado; o PR é o registro de revisão.
+
+### S1 + S2 — SKILL.md e tokens por intenção
+
+- `SKILL.md` na raiz do repo (escolha registrada: SKILL.md, não seção no
+  `CLAUDE.md` — arquivo próprio, lido antes de gerar qualquer tela).
+- Tokens por intenção em `src/styles/tokens.css` (§ "Intenção"):
+  `--color-brand-primary`, `--color-bg-surface`, `--color-text-muted` etc.
+  O Tailwind já expunha os mesmos usos com nomes curtos (`bg-brand`,
+  `bg-surface-card`); não foram criados utilitários novos para não gerar
+  código morto — a tabela canônica intenção → variável → utilitário está no
+  `SKILL.md` §2. Estrutura Figma (Primitives + semânticos) documentada no
+  `SKILL.md` §2 — o Figma não é editável por código.
+- Componentes nomeados Base → Propósito → Tamanho → Estado (R27).
+
+### S7 — Dashboard, 5 mudanças (R2)
+
+Revisão por componente de `src/pages/inicio/index.tsx`, `KPICard.tsx` e
+`src/pages/financeiro/tabs/VisaoGeral.tsx`:
+
+1. **Lucro líquido como primário, maior** (`VisaoGeral.tsx`): o `KPICard`
+   ganhou `emphasis="primary"` (número um degrau maior) e só o Lucro líquido
+   usa — é a margem do mês como número grande. Porquê (R1): um só número
+   domina a leitura; os demais KPIs ficam no tamanho padrão.
+2. **Margem no subtítulo do primário, não num card próprio**: "Margem de X%"
+   continua no subtítulo do Lucro líquido. Porquê: a margem é a leitura do
+   número primário, não um segundo primário competindo com ele.
+3. **Linha secundária escaneável**: receitas / despesas / a receber / a pagar
+   numa só faixa (`CollapsibleKpiSection` + resumo recolhível). Porquê (R1):
+   apoio comprimido numa linha, sem roubar o primário.
+4. **Gráfico orçado × realizado como terciário** (`FluxoFinanceiroCard`,
+   abaixo dos KPIs, com o mês relevante destacado). Porquê (R1): contexto
+   visual depois dos números, não antes.
+5. **Detalhe por categoria e top 5 como terciário tardio**: rosca + top 5
+   receitas/despesas ficam depois do fluxo, com resumo em texto (`sr-only`)
+   para leitor de tela. Porquê (R2): informação-chave na superfície, detalhe
+   depois — e o gráfico nunca é a única fonte do número.
+- A barra "Pergunte aos agentes" segue em 2º lugar no Início — ver S8.
+
+### S8 — Decidido: manter a IA como recurso central (10/12/2026)
+
+Decisão do Matheus: **manter** o item fixo "Agentes" na navegação desktop
+(`src/lib/modules.ts`, `/agentes`, ícone `Sparkles`) e a barra "Pergunte aos
+agentes" em 2º lugar no Início, assumindo a IA como recurso central. Não
+remover nenhum dos dois. O slogan novo ("Gestão para quem entrega projetos
+e obras.") continua valendo — a decisão foi só sobre a navegação, não sobre
+voltar o headline de IA. Nenhuma mudança de código neste item.
+
+### S9 — Hero com tokens fluidos
+
+Títulos do hero usam `text-display`/`text-h1` (tokens com `clamp()`), nunca
+`text-[62px]` arbitrário; o teto de `display` foi alinhado ao maior título
+real (64px). Valores de hero de site — não transplantar para telas densas.
+
+### S10 — Mobile: coluna única e fluxo rolável
+
+Regra de desenho (não código em massa): todo menu mobile novo em coluna
+única com grupos e títulos de seção (R12); toda tela mobile do portal como
+fluxo rolável completo, não pôster (R22). Revisão em dez/2026:
+**nenhum menu em 2 colunas encontrado** (`MoreSheet.tsx`, `BottomNav.tsx`
+— linhas de 52px, texto 17px, coluna única). As duas regras estão no
+`SKILL.md` §7.
+
+### Q9 — Raio concêntrico: painéis internos a 0 (decisão 10/12/2026)
+
+Modal a 36px seria global (todo `DialogContent`); painéis internos a 0 é
+localizado (só as linhas internas aninhadas). Escolha: **painéis internos
+a 0** (`rounded-none` nas linhas internas do `RdoFormDialog.tsx`, mesmo
+padrão já aplicado no lote de quick wins). O modal segue `rounded-lg`.
+Fórmula R11 registrada na seção 4 do DS pelo lote de quick wins.
+
+### Q10 — BentoSection mantida (decisão 10/12/2026)
+
+A grade de funcionalidades do marketing é orientada a conteúdo: cada cartão
+desenha o que o recurso faz e só entra o que está no ar. Um sinal isolado
+de "cara de IA" não condena; converter para grade simples perderia os
+desenhos por recurso. Mantida como está. Sombra colorida `shadow-brand/20`
+trocada por `shadow-elegant`/`shadow-popover` nas telas de auth (padrão do
+Login do lote de quick wins).
+
+### S6 — Deriva: recontagem em staging (10/12/2026)
+
+Números do §12 (~27 status / ~25 moedas / ~38 datas) eram do próprio DS e
+não tinham sido recontados. Recontagem por busca no `staging` (77d357b7):
+`toLocaleDateString` em **20 arquivos** de `src/pages/`; `STATUS_CONFIG`
+citado em **25 arquivos** (inclui `src/lib/status.ts` e mapas que já
+derivam do registry, ex.: `usePropostas.ts`); moeda local medida por
+`style: "currency"`/`NumberFormat` fora de `@/lib/format` no lote de
+migração. Migração em lotes por tipo, um PR por lote, com revisão — nunca
+tudo de uma vez.
