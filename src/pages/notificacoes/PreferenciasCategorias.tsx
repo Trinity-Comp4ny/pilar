@@ -38,7 +38,7 @@ export function PreferenciasCategorias({ comAparelho = true }: { comAparelho?: b
   const pushLigado = (c: CategoriaNotificacao) => porCategoria.get(c)?.push ?? pushPadraoCategoria(c);
   const pendente = setInApp.isPending || setEmail.isPending || setPush.isPending;
 
-  const rotuloColuna = "text-center text-2xs font-medium uppercase tracking-wide text-muted-foreground";
+  const rotuloColuna = "text-center text-xs font-medium uppercase tracking-wide text-muted-foreground";
 
   return (
     <div

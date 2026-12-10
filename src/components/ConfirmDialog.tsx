@@ -32,6 +32,13 @@ interface ConfirmDialogProps {
   variant?: "default" | "destructive";
   /** Trava os botões e mostra spinner no confirmar durante a ação. */
   loading?: boolean;
+  /** Texto ao lado do spinner enquanto `loading`. */
+  loadingText?: string;
+  /**
+   * Não fecha sozinho no confirmar: quem chama fecha no sucesso. Use em ação
+   * assíncrona em que o erro precisa deixar o diálogo aberto para tentar de novo.
+   */
+  keepOpen?: boolean;
 }
 
 export function ConfirmDialog({
@@ -45,6 +52,8 @@ export function ConfirmDialog({
   cancelText = "Cancelar",
   variant = "destructive",
   loading = false,
+  loadingText,
+  keepOpen = false,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -65,12 +74,22 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={loading}>{cancelText}</AlertDialogCancel>
           <AlertDialogAction
-            onClick={onConfirm}
+            onClick={(e) => {
+              if (keepOpen) e.preventDefault();
+              onConfirm();
+            }}
             disabled={loading}
             // Cor vem da variant do Button (token), nunca de paleta crua.
             className={cn(variant === "destructive" && buttonVariants({ variant: "destructive" }))}
           >
-            {loading ? <Spinner size="sm" className="text-current" /> : confirmText}
+            {loading ? (
+              <>
+                <Spinner size="sm" className="text-current" />
+                {loadingText && <span className="ml-2">{loadingText}</span>}
+              </>
+            ) : (
+              confirmText
+            )}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

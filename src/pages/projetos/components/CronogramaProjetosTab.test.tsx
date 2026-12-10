@@ -129,7 +129,7 @@ function montar(props: Partial<Parameters<typeof CronogramaProjetosTab>[0]> = {}
 
 const barra = (nome: string) =>
   [...document.querySelectorAll("span.truncate")].find(
-    (e) => e.textContent === nome && e.className.includes("text-xs")
+    (e) => e.textContent === nome && e.parentElement?.className.includes("cursor-")
   ) as HTMLElement;
 
 describe("CronogramaProjetosTab", () => {

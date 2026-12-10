@@ -68,7 +68,7 @@ export function ObraDespesasAgrupadas({
                   <span
                     title={`Classe ${g.classe}: ${g.acumuladoPct}% do gasto acumulado`}
                     className={cn(
-                      "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-3xs font-semibold",
+                      "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs font-semibold",
                       COR_CLASSE[g.classe]
                     )}
                   >

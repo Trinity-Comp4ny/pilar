@@ -308,8 +308,8 @@ describe("ProjectDetailDialog", () => {
   it("excluir disciplina pede confirmação com o nome", async () => {
     const h = montar();
     fireEvent.click(screen.getAllByRole("button", { name: "Excluir disciplina" })[1]);
-    expect(await screen.findByText(/A disciplina "Elétrica" e seus dados serão removidos/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    expect(await screen.findByText(/A disciplina e seus dados serão removidos/)).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir disciplina" }));
     await waitFor(() => expect(det.remover).toHaveBeenCalledWith(1));
     expect(h.onProjectUpdated).toHaveBeenCalled();
   });

@@ -5,6 +5,27 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
+// Piso tipográfico (brand/visual.md): 12px (text-xs) é o mínimo. As exceções de
+// 11px (rótulo em caixa-alta >=500 com tracking >=+0,04em, listadas em
+// docs/design/exceptions-11px.md) ficam em eslint-suppressions.json.
+// Constante porque no flat config um segundo bloco com `no-restricted-syntax`
+// SUBSTITUI o primeiro: os dois blocos precisam levar a lista inteira.
+const PISO_TIPOGRAFICO = [
+  {
+    selector: "Literal[value=/\\btext-[23]xs\\b/]",
+    message: "Piso tipográfico: text-2xs/text-3xs não existem mais. Use text-xs (12px) no mínimo.",
+  },
+  {
+    selector: "Literal[value=/text-\\[10(\\.5)?px\\]/]",
+    message: "Piso tipográfico: nada de 10px. Use text-xs (12px) no mínimo.",
+  },
+  {
+    selector: "Literal[value=/text-\\[11px\\]/]",
+    message:
+      "Piso tipográfico: 11px só para rótulo em caixa-alta (docs/design/exceptions-11px.md). Fora disso, use text-xs.",
+  },
+];
+
 export default tseslint.config(
   { ignores: ["dist"] },
   {
@@ -30,15 +51,18 @@ export default tseslint.config(
       "react-hooks/refs": "warn",
       "react-hooks/purity": "warn",
       "react-hooks/immutability": "warn",
-      "react-refresh/only-export-components": [
-        "warn",
-        { allowConstantExport: true },
-      ],
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
       // "error" com as ocorrências antigas congeladas em eslint-suppressions.json
       // (ver o bloco do design system abaixo): console.log novo reprova o CI.
       "no-console": ["error", { allow: ["warn", "error"] }],
     },
+  },
+  {
+    // Piso tipográfico no app e no marketing. Vem ANTES do bloco do design system,
+    // que sobrescreve a regra nas pastas dele e por isso repete a lista.
+    files: ["**/*.{ts,tsx}"],
+    rules: { "no-restricted-syntax": ["error", ...PISO_TIPOGRAFICO] },
   },
   {
     // ADR 0008 (design system): páginas não definem cor de componente na mão.
@@ -53,18 +77,20 @@ export default tseslint.config(
     rules: {
       "no-restricted-syntax": [
         "error",
+        ...PISO_TIPOGRAFICO,
         {
           // padrão da deriva: fundo sólido bg-brand + hover na MESMA string
           // (hover isolado em chip/nav é tint legítimo e passa)
-          selector: 'Literal[value=/(?=.*\\bbg-brand\\s)(?=.*hover:bg-brand\\u002F\\d)/]',
-          message: "Use <Button variant=\"brand\"> em vez de re-estilizar com bg-brand/hover (ADR 0008).",
+          selector: "Literal[value=/(?=.*\\bbg-brand\\s)(?=.*hover:bg-brand\\u002F\\d)/]",
+          message: 'Use <Button variant="brand"> em vez de re-estilizar com bg-brand/hover (ADR 0008).',
         },
         {
           selector: 'JSXAttribute[name.name="variant"] Literal[value="orange"]',
           message: 'variant="orange" foi renomeada: use variant="brand" (ADR 0008).',
         },
         {
-          selector: "Literal[value=/\\b(?:bg|text|border)-(?:emerald|red|green|amber|yellow|blue|slate|gray|zinc)-\\d{2,3}\\b/]",
+          selector:
+            "Literal[value=/\\b(?:bg|text|border)-(?:emerald|red|green|amber|yellow|blue|slate|gray|zinc)-\\d{2,3}\\b/]",
           message: "Cor primitiva Tailwind em página: use token semântico de src/styles/tokens.css (ADR 0008).",
         },
         {
@@ -73,39 +99,5 @@ export default tseslint.config(
         },
       ],
     },
-  },
-  {
-    // Q6 — piso tipográfico (brand/typography.md §4): 12px (text-xs) é o piso.
-    // "error": qualquer ocorrência NOVA de tamanho abaixo do piso reprova o CI.
-    // As exceções legítimas de 11px (rótulo em caixa-alta >=500 com tracking
-    // >=+0,04em, listadas em docs/design/exceptions-11px.md) ficam congeladas em
-    // eslint-suppressions.json, no mesmo mecanismo do bloco ADR 0008 acima.
-    // Vale para o app e o marketing (apps/marketing/**): o piso é da marca.
-    files: ["**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: 'Literal[value=/\\btext-3xs\\b/]',
-          message: "Piso tipográfico (typography.md §4): text-3xs é 10px. Use text-xs (12px) no mínimo.",
-        },
-        {
-          selector: 'Literal[value=/\\btext-2xs\\b/]',
-          message: "Piso tipográfico (typography.md §4): text-2xs é 11px. Use text-xs (12px) no mínimo — 11px só para rótulo em caixa-alta >=500 com tracking >=+0,04em.",
-        },
-        {
-          selector: 'Literal[value=/text-\\[10px\\]/]',
-          message: "Piso tipográfico (typography.md §4): nada de 10px. Use text-xs (12px) no mínimo.",
-        },
-        {
-          selector: 'Literal[value=/text-\\[10\\.5px\\]/]',
-          message: "Piso tipográfico (typography.md §4): nada de 10,5px. Use text-xs (12px) no mínimo.",
-        },
-        {
-          selector: 'Literal[value=/text-\\[11px\\]/]',
-          message: "Piso tipográfico (typography.md §4): 11px só para rótulo em caixa-alta >=500 com tracking >=+0,04em (ver docs/design/exceptions-11px.md). Fora disso, use text-xs (12px).",
-        },
-      ],
-    },
-  },
+  }
 );

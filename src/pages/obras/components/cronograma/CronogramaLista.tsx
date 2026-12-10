@@ -101,7 +101,7 @@ export function CronogramaLista(props: ListaProps) {
             "Avanço",
             "",
           ].map((c, i) => (
-            <span key={i} className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span key={i} className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {c}
             </span>
           ))}

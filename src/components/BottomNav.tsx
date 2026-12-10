@@ -24,9 +24,7 @@ function BottomNavItem({ active, label, children }: { active: boolean; label: st
   return (
     <>
       <span className="relative flex h-6 items-center justify-center">{children}</span>
-      <span className={cn("text-xs font-semibold leading-none tracking-tight", active && "text-ink")}>
-        {label}
-      </span>
+      <span className={cn("text-xs font-semibold leading-none tracking-tight", active && "text-ink")}>{label}</span>
     </>
   );
 }

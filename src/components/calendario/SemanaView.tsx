@@ -52,7 +52,7 @@ export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewP
           const isToday = fmtKey(d) === todayKey();
           return (
             <div key={idx} className="flex flex-col items-center gap-0.5 border-l py-2">
-              <span className="text-2xs font-medium uppercase text-muted-foreground">{WEEKDAYS[idx]}</span>
+              <span className="text-xs font-medium uppercase text-muted-foreground">{WEEKDAYS[idx]}</span>
               <span
                 className={cn(
                   "text-sm",
@@ -71,7 +71,7 @@ export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewP
       {/* Prazos e dias inteiros */}
       {temDiaTodo && (
         <div className={cn("grid max-h-32 overflow-y-auto border-b", COLUNAS)}>
-          <span className="pr-2 pt-1.5 text-right text-3xs text-muted-foreground">dia todo</span>
+          <span className="pr-2 pt-1.5 text-right text-xs text-muted-foreground">dia todo</span>
           {diaTodoPorDia.map((lista, idx) => (
             <div key={idx} className="space-y-0.5 border-l p-1">
               {lista.map((e, i) => (
@@ -97,7 +97,7 @@ export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewP
             {HORAS.slice(1).map((h) => (
               <span
                 key={h}
-                className="absolute right-2 -translate-y-1/2 text-3xs text-muted-foreground"
+                className="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground"
                 style={{ top: h * ALTURA_HORA }}
               >
                 {String(h).padStart(2, "0")}:00
@@ -122,7 +122,7 @@ export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewP
                     onClick={() => onEventoClick(b.evento)}
                     title={`${b.evento.titulo} · ${hh(b.evento.inicio!)}–${hh(b.evento.fim!)}`}
                     className={cn(
-                      "absolute overflow-hidden rounded border-l-2 px-1.5 py-0.5 text-left text-2xs leading-tight transition-opacity hover:opacity-80",
+                      "absolute overflow-hidden rounded border-l-2 px-1.5 py-0.5 text-left text-xs leading-tight transition-opacity hover:opacity-80",
                       b.evento.colega ? b.evento.colega.classe : ESTADO_CHIP[b.evento.estado]
                     )}
                     style={{
@@ -133,7 +133,7 @@ export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewP
                     }}
                   >
                     <span className="block truncate font-medium">{b.evento.titulo}</span>
-                    <span className="block truncate text-3xs opacity-80">{hh(b.evento.inicio!)}</span>
+                    <span className="block truncate text-xs opacity-80">{hh(b.evento.inicio!)}</span>
                   </button>
                 ))}
                 {isToday && (

@@ -61,15 +61,14 @@ export function CancelDialog({ open, onOpenChange, current }: CancelDialogProps)
           {dentroDoArrependimento ? (
             <>
               {" "}
-              Como a primeira cobrança foi há menos de 7 dias, o valor é <strong>estornado integralmente</strong> e o
-              acesso termina agora.
+              A Pilar verifica se a primeira cobrança é elegível ao <strong>estorno integral</strong>. Se o estorno for
+              confirmado, o acesso termina agora.
             </>
           ) : (
             periodEnd && (
               <>
                 {" "}
-                A Pilar verifica se a primeira cobrança é elegível ao <strong>estorno integral</strong>. Se o estorno
-                for confirmado, o acesso termina agora.
+                O acesso continua até <strong>{periodEnd}</strong>, quando o período atual termina.
               </>
             )
           )}
@@ -78,6 +77,8 @@ export function CancelDialog({ open, onOpenChange, current }: CancelDialogProps)
       confirmText="Cancelar assinatura"
       cancelText="Manter assinatura"
       loading={manage.isPending}
+      loadingText="Cancelando..."
+      keepOpen
     />
   );
 }

@@ -529,9 +529,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
                               Ag. {conta.agencia} / Cc. {conta.conta}
                             </span>
                             <span className="text-xs text-muted-foreground capitalize shrink-0">{conta.tipo}</span>
-                            {conta.is_primary && (
-                              <span className="text-xs text-foreground font-medium">Principal</span>
-                            )}
+                            {conta.is_primary && <span className="text-xs text-foreground font-medium">Principal</span>}
                           </div>
                           <Button
                             type="button"

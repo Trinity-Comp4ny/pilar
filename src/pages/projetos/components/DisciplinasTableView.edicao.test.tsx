@@ -249,7 +249,7 @@ describe("DisciplinasTableView: edição inline", () => {
     expect(p.handleRemoveDisc).not.toHaveBeenCalled();
 
     await clicarAcao(user, linha("Hidráulica") as unknown as HTMLElement, "Excluir");
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir disciplina" }));
     expect(p.handleRemoveDisc).toHaveBeenCalledWith(2);
   });
 });

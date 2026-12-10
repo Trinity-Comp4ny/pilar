@@ -151,9 +151,9 @@ describe("PagamentosTab", () => {
     await user.click(await screen.findByRole("button", { name: "Ações do pagamento" }));
     await user.click(await screen.findByRole("menuitem", { name: /Marcar como recebido/ }));
 
-    expect(screen.getByText("Confirmar recebimento")).toBeInTheDocument();
+    expect(screen.getByText("Marcar pagamento como recebido?")).toBeInTheDocument();
     expect(updates).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    await user.click(screen.getByRole("button", { name: "Marcar como recebido" }));
 
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Pagamento marcado como recebido"));
     expect(updates[0]).toEqual({
@@ -171,7 +171,7 @@ describe("PagamentosTab", () => {
     await user.click(await screen.findByRole("menuitem", { name: /Marcar como recebido/ }));
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(updates).toHaveLength(0);
-    expect(screen.queryByText("Confirmar recebimento")).not.toBeInTheDocument();
+    expect(screen.queryByText("Marcar pagamento como recebido?")).not.toBeInTheDocument();
   });
 
   it("erro ao gravar mostra toast de erro", async () => {
@@ -181,7 +181,7 @@ describe("PagamentosTab", () => {
     montar();
     await user.click(await screen.findByRole("button", { name: "Ações do pagamento" }));
     await user.click(await screen.findByRole("menuitem", { name: /Marcar como recebido/ }));
-    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    await user.click(screen.getByRole("button", { name: "Marcar como recebido" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao atualizar pagamento"));
     expect(toast.success).not.toHaveBeenCalled();
   });

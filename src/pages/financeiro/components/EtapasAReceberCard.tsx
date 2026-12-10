@@ -36,7 +36,7 @@ export function EtapasAReceberCard({ etapas }: { etapas: EtapaAReceber[] }) {
             <div key={e.id} className="flex items-center gap-3 py-2.5 border-b border-border/50 last:border-0">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-ink-soft truncate">{e.projeto}</p>
-                <p className="text-2xs text-ink-disabled truncate">
+                <p className="text-xs text-ink-disabled truncate">
                   {e.etapa}
                   {e.data ? ` · até ${formatDateDisplay(e.data)}` : ""}
                 </p>

@@ -13,16 +13,11 @@ type PendingReopen = {
 interface ReopenProjetoDialogProps {
   pending: PendingReopen;
   onOpenChange: (open: boolean) => void;
-  onCancel: () => void;
   onConfirm: () => void;
 }
 
 // Confirmação de reabertura de projeto concluído (remove a data de conclusão).
-export function ReopenProjetoDialog({ pending, onOpenChange, onCancel, onConfirm }: ReopenProjetoDialogProps) {
-  // onCancel é redundante com onOpenChange(false): o chamador (Projetos.tsx)
-  // limpa o pending nos dois. ConfirmDialog só expõe onOpenChange, que já
-  // cobre o cancelamento — por isso onCancel não é mais usado aqui.
-  void onCancel;
+export function ReopenProjetoDialog({ pending, onOpenChange, onConfirm }: ReopenProjetoDialogProps) {
   const novoStatusLabel = pending
     ? (statusConfig[pending.newStatus as keyof typeof statusConfig]?.label ?? pending.newStatus)
     : "";
