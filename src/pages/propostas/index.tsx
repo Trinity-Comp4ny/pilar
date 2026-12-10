@@ -747,7 +747,7 @@ export default function Propostas() {
                           <p className="text-sm font-medium truncate">{p.titulo}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <Badge className={`text-3xs ${PROPOSTA_STATUS_CONFIG[displayStatus]?.color || ""}`}>
+                          <Badge className={`text-xs ${PROPOSTA_STATUS_CONFIG[displayStatus]?.color || ""}`}>
                             {PROPOSTA_STATUS_CONFIG[displayStatus]?.label || displayStatus}
                           </Badge>
                           {canDelete && (
@@ -950,7 +950,7 @@ export default function Propostas() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-2xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Ao converter em projeto, o lead será automaticamente promovido a cliente.
                   </p>
                 </div>
@@ -971,7 +971,7 @@ export default function Propostas() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-2xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Opcional. Você pode criar a proposta sem vínculo e associar depois.
                   </p>
                 </div>
@@ -1022,7 +1022,7 @@ export default function Propostas() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>{form.tipo === "obra" ? "Itens do escopo" : "Disciplinas"}</Label>
-                <span className="text-2xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {form.tipo === "obra"
                     ? "Opcional. Descreva o que está incluso e o valor."
                     : "Opcional. Detalha horas, custo e valor."}
@@ -1053,7 +1053,7 @@ export default function Propostas() {
                 value={form.validade || ""}
                 onChange={(v) => setForm({ ...form, validade: v || undefined })}
               />
-              <p className="text-2xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Após esta data a proposta aparece como expirada. Padrão: 30 dias a partir da criação.
               </p>
             </div>

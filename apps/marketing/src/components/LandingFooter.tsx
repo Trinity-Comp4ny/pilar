@@ -109,7 +109,7 @@ export function LandingFooter() {
 
           {COLUNAS.map((coluna) => (
             <div key={coluna.titulo}>
-              <h3 className="text-[10.5px] uppercase tracking-[0.14em] text-ink/70 mb-4">{coluna.titulo}</h3>
+              <h3 className="text-xs uppercase tracking-[0.14em] text-ink/70 mb-4">{coluna.titulo}</h3>
               <ul className="flex flex-col gap-3">
                 {coluna.links.map((l) => (
                   <li key={l.label}>
@@ -123,7 +123,7 @@ export function LandingFooter() {
           ))}
 
           <div>
-            <h3 className="text-[10.5px] uppercase tracking-[0.14em] text-ink/70 mb-4">Conta</h3>
+            <h3 className="text-xs uppercase tracking-[0.14em] text-ink/70 mb-4">Conta</h3>
             <ul className="flex flex-col gap-3">
               <li>
                 <a href={`${APP_URL}/login`} className="text-[13.5px] text-ink/75 hover:text-ink transition-colors">

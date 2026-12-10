@@ -196,13 +196,9 @@ export default function MfaSetupPage() {
     <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
       {/* Lado Esquerdo - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-brand/6 rounded-full blur-[100px] animate-aurora" />
-        </div>
-
         <button
           onClick={handleLogout}
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-brand transition-colors font-medium text-sm group"
+          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
         >
           <LogOut className="w-4 h-4" />
           Sair
@@ -321,7 +317,7 @@ export default function MfaSetupPage() {
 
               <button
                 onClick={() => setStep(1)}
-                className="w-full text-xs text-ink-soft hover:text-brand transition-colors text-center"
+                className="w-full text-xs text-ink-soft hover:text-ink transition-colors text-center"
               >
                 ← Voltar
               </button>
@@ -391,7 +387,7 @@ export default function MfaSetupPage() {
 
               <button
                 onClick={() => setStep(2)}
-                className="w-full text-xs text-ink-soft hover:text-brand transition-colors text-center"
+                className="w-full text-xs text-ink-soft hover:text-ink transition-colors text-center"
               >
                 ← Voltar
               </button>
@@ -426,12 +422,12 @@ export default function MfaSetupPage() {
               </Button>
 
               <div className="flex flex-col items-center gap-2">
-                <button onClick={() => setStep(3)} className="text-xs text-ink-soft hover:text-brand transition-colors">
+                <button onClick={() => setStep(3)} className="text-xs text-ink-soft hover:text-ink transition-colors">
                   ← Voltar para o QR Code
                 </button>
                 <button
                   onClick={() => setHelpOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-brand transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink transition-colors"
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
                   Precisa de ajuda?

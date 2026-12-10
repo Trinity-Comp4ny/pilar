@@ -20,7 +20,7 @@ export function BrowserFrame({ url, children, className }: BrowserFrameProps) {
         <span className="h-2 w-2 rounded-full bg-paper-border" />
         <span className="h-2 w-2 rounded-full bg-paper-border" />
         <span className="h-2 w-2 rounded-full bg-paper-border" />
-        <span className="ml-3 max-w-[380px] flex-1 truncate rounded-full border border-paper-border/60 bg-frame px-3.5 py-1 text-[11px] tabular-nums text-ink-muted">
+        <span className="ml-3 max-w-[380px] flex-1 truncate rounded-full border border-paper-border/60 bg-frame px-3.5 py-1 text-xs tabular-nums text-ink-muted">
           {url}
         </span>
       </div>

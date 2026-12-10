@@ -325,7 +325,7 @@ export function Celular({ children, className = "" }: { children: ReactNode; cla
     <div className={`mx-auto w-full max-w-[272px] ${className}`}>
       <div className="rounded-[46px] bg-ink p-[7px] shadow-[0_32px_64px_-24px_rgba(0,0,0,0.5)] ring-1 ring-black/10">
         <div className="relative flex aspect-[9/19.5] flex-col overflow-hidden rounded-[39px] bg-app">
-          <div className="relative flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-[10.5px] font-semibold tabular-nums text-ink">
+          <div className="relative flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-xs font-semibold tabular-nums text-ink">
             <span>9:41</span>
             <span className="absolute left-1/2 top-2.5 h-[22px] w-[76px] -translate-x-1/2 rounded-full bg-ink" />
             <span className="flex items-center gap-1" aria-hidden="true">
@@ -389,7 +389,7 @@ export function CampoScreen() {
         ].map(([k, v]) => (
           <div
             key={k}
-            className="flex justify-between border-b border-black/5 py-1.5 text-[10.5px] text-ink-soft last:border-0"
+            className="flex justify-between border-b border-black/5 py-1.5 text-xs text-ink-soft last:border-0"
           >
             <span>{k}</span>
             <span className="tabular-nums text-ink">{v}</span>
@@ -414,7 +414,7 @@ export function CampoScreen() {
       </div>
 
       <div className="flex items-center justify-between rounded-xl border border-black/5 bg-white px-3 py-2.5">
-        <span className="text-[10.5px] text-ink">Tarefa do cronograma</span>
+        <span className="text-xs text-ink">Tarefa do cronograma</span>
         <span className={`rounded-full px-1.5 py-0.5 text-[7.5px] uppercase tracking-wider ${CHIP.ok}`}>Concluída</span>
       </div>
 
@@ -734,7 +734,7 @@ export function CampoTarefasScreen() {
       <TopoCampo obra="Frente Estrutura" titulo="Tarefas de hoje" />
 
       <div className="mb-3 rounded-xl border border-black/5 bg-white px-3 py-2.5">
-        <div className="mb-1.5 flex justify-between text-[10px]">
+        <div className="mb-1.5 flex justify-between text-xs">
           <span className="text-ink-soft">Avanço do dia</span>
           <span className="tabular-nums text-ink">
             {feitas} de {tarefas.length}
@@ -753,7 +753,7 @@ export function CampoTarefasScreen() {
           key={t.t}
           className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-black/5 bg-white px-3 py-2.5"
         >
-          <span className="truncate text-[10.5px] text-ink">{t.t}</span>
+          <span className="truncate text-xs text-ink">{t.t}</span>
           <span
             className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7.5px] uppercase tracking-wider ${
               t.ok ? CHIP.ok : CHIP.neutro

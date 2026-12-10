@@ -35,7 +35,7 @@ export function CheckoutShell({
         <div className="container mx-auto px-6 md:px-10 py-4 flex items-center justify-between">
           <Link
             to={backTo}
-            className="flex items-center gap-2 text-ink-muted hover:text-brand transition-colors text-sm font-medium group"
+            className="flex items-center gap-2 text-ink-muted hover:text-ink transition-colors text-sm font-medium group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             {backLabel}
@@ -45,7 +45,7 @@ export function CheckoutShell({
             <Logo size="xs" className="text-ink-soft" />
           </Link>
 
-          <div className="flex items-center gap-1 text-2xs text-ink-disabled">
+          <div className="flex items-center gap-1 text-xs text-ink-disabled">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{badgeLabel}</span>
           </div>

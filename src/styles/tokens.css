@@ -169,6 +169,12 @@
      O verde cheio só aguenta área pequena; em bloco grande cansa a vista. */
   --brand-accent-soft: 102 62% 91%;
 
+  /* ── Botões ─────────────────────────────────────────────────── */
+  /* Largura mínima do botão primário (Memorisely R17, Q7): rótulo curto não
+     pode gerar botão estreito; pares de ação lado a lado ficam alinhados.
+     Consumir via `min-w-btn-primary` (tailwind.config.ts). */
+  --button-primary-min-width: 120px;
+
   /* ── Módulos (landing) ────────────────────────────────────── */
   --modulo-gestao: var(--c-modulo-gestao-fill);
   --modulo-gestao-strong: var(--c-modulo-gestao-strong);
@@ -180,7 +186,6 @@
   /* ── Gradientes ───────────────────────────────────────────── */
   --gradient-primary: linear-gradient(135deg, hsl(var(--c-ink-900)), hsl(var(--c-ink-800)));
   --gradient-subtle: linear-gradient(180deg, hsl(var(--c-paper-50)), hsl(var(--c-paper-200)));
-  --gradient-brand: linear-gradient(135deg, hsl(var(--c-brand-500)), hsl(var(--c-lime-500)));
 
   /* ── Sombras ──────────────────────────────────────────────── */
   --shadow-card: 0 1px 3px 0 hsl(var(--c-ink-900) / 0.06), 0 1px 2px -1px hsl(var(--c-ink-900) / 0.06);

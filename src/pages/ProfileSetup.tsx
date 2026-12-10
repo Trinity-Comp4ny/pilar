@@ -241,13 +241,9 @@ export default function ProfileSetup() {
   return (
     <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
-        {/* Aurora sutil */}
-        <div className="absolute inset-0 -z-10 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-brand/6 rounded-full blur-[100px] animate-aurora" />
-        </div>
         <Link
           to="/inicio"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-brand transition-colors font-medium text-sm group"
+          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           Voltar
@@ -323,7 +319,7 @@ export default function ProfileSetup() {
                           </FormLabel>
                           <FormControl>
                             <div className="relative group">
-                              <User className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                              <User className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                               <Input
                                 {...field}
                                 placeholder="Ex: Maria"
@@ -368,7 +364,7 @@ export default function ProfileSetup() {
                             </FormLabel>
                             <FormControl>
                               <div className="relative group">
-                                <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                                <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                                 <Input
                                   {...field}
                                   type={showPassword ? "text" : "password"}
@@ -378,7 +374,7 @@ export default function ProfileSetup() {
                                 <button
                                   type="button"
                                   onClick={() => setShowPassword((v) => !v)}
-                                  className="absolute right-3 top-3 text-ink/40 hover:text-brand transition-colors"
+                                  className="absolute right-3 top-3 text-ink/40 hover:text-ink transition-colors"
                                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                                 >
                                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -475,7 +471,7 @@ export default function ProfileSetup() {
                         </FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Phone className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                            <Phone className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                             <Input
                               {...field}
                               type="tel"
@@ -538,7 +534,7 @@ export default function ProfileSetup() {
                   <button
                     type="button"
                     onClick={() => setPasso(1)}
-                    className="flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-brand transition-colors"
+                    className="flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink transition-colors"
                   >
                     <ArrowLeft className="h-4 w-4" />
                     Voltar

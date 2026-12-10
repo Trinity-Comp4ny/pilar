@@ -252,7 +252,7 @@ export function DisciplinasTab({
         primeira ? (
           <div className="flex items-center gap-2">
             <span className="font-semibold">{grupo.nome}</span>
-            <Badge variant="secondary" className="text-3xs font-normal">
+            <Badge variant="secondary" className="text-xs font-normal">
               {grupo.projetos.length}
             </Badge>
             {canEdit && onChanged && (
@@ -293,13 +293,13 @@ export function DisciplinasTab({
           <div className="flex items-center gap-1">
             <DisciplinaStatusBadge status={disciplina.status} />
             {atrasada && dlStatus && (
-              <Badge variant="destructive" className="text-3xs gap-0.5">
+              <Badge variant="destructive" className="text-xs gap-0.5">
                 <AlertTriangle className="h-3 w-3" />
                 {dlStatus.days}d
               </Badge>
             )}
             {atencao && dlStatus && (
-              <Badge className="text-3xs gap-0.5 bg-fill-warning hover:bg-fill-warning text-fill-warning-foreground">
+              <Badge className="text-xs gap-0.5 bg-fill-warning hover:bg-fill-warning text-fill-warning-foreground">
                 <Clock className="h-3 w-3" />
                 {dlStatus.days}d
               </Badge>
@@ -340,7 +340,7 @@ export function DisciplinasTab({
       header: "Status do projeto",
       cell: ({ projeto }) =>
         PROJECT_STATUS_CONFIG[projeto.status] ? (
-          <Badge variant="outline" className={cn("text-2xs", PROJECT_STATUS_CONFIG[projeto.status].color)}>
+          <Badge variant="outline" className={cn("text-xs", PROJECT_STATUS_CONFIG[projeto.status].color)}>
             {PROJECT_STATUS_CONFIG[projeto.status].label}
           </Badge>
         ) : null,
@@ -471,12 +471,12 @@ export function DisciplinasTab({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-semibold text-sm">{grupo.nome}</h3>
-                          <Badge variant="secondary" className="text-2xs font-normal">
+                          <Badge variant="secondary" className="text-xs font-normal">
                             {grupo.projetos.length} projeto
                             {grupo.projetos.length !== 1 ? "s" : ""}
                           </Badge>
                           {hasAtrasadas && (
-                            <span className="text-3xs px-2 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
+                            <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                               <AlertTriangle size={10} /> Atraso
                             </span>
                           )}
@@ -549,7 +549,7 @@ export function DisciplinasTab({
                 {/* Expanded: uma linha por projeto, com cabeçalho de colunas para não misturar os dois status */}
                 {isExpanded && (
                   <div className="border-t bg-muted/10">
-                    <div className="hidden sm:grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)] gap-4 px-4 py-2 pl-11 text-3xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <div className="hidden sm:grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)] gap-4 px-4 py-2 pl-11 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       <span>Projeto</span>
                       <span>Responsável</span>
                       <span>Prazo da disciplina</span>

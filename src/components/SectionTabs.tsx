@@ -102,16 +102,17 @@ export function SectionTabs({ tabs, value, onValueChange, ariaLabel = "Seções"
             onClick={() => !tab.disabled && onValueChange(tab.id)}
             onKeyDown={(e) => onKeyDown(e, tab.id)}
             className={cn(
-              "relative inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors",
+              "relative inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors",
               "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               ativa ? "text-ink" : "text-muted-foreground hover:text-ink",
               tab.disabled && "cursor-not-allowed opacity-40 hover:text-muted-foreground"
             )}
           >
-            {Icon && <Icon size={15} strokeWidth={1.75} aria-hidden className="shrink-0" />}
+            {/* R6 (Q8): ícone 20×20 = line-height do texto (text-sm), gap 8px. */}
+            {Icon && <Icon size={20} strokeWidth={1.75} aria-hidden className="shrink-0" />}
             {tab.label}
             {tab.badge !== undefined && (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-2xs leading-none tabular-nums text-muted-foreground">
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs leading-none tabular-nums text-muted-foreground">
                 {tab.badge}
               </span>
             )}

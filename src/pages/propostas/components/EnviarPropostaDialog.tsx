@@ -224,7 +224,7 @@ export function EnviarPropostaDialog({
                 placeholder="Uma mensagem para acompanhar o PDF"
               />
             </div>
-            <p className="text-2xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Depois do envio, a proposta passa para <strong>Enviada</strong>.
             </p>
           </div>

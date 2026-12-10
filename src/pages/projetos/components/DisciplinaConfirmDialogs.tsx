@@ -9,6 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
@@ -66,7 +67,7 @@ export function DisciplinaConfirmDialogs({
               onChange={(v) => setConcludingDate(v || "")}
               maxDate={new Date().toISOString().split("T")[0]}
             />
-            <p className="text-2xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Use a data em que o trabalho foi de fato entregue, não a data administrativa de hoje.
             </p>
           </div>
@@ -144,23 +145,14 @@ export function DisciplinaExcluirDialog({
   onConfirm: () => void;
 }) {
   return (
-    <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Excluir disciplina</AlertDialogTitle>
-          <AlertDialogDescription>
-            {nome
-              ? `A disciplina "${nome}" e seus dados serão removidos. Esta ação não pode ser desfeita.`
-              : "Esta ação não pode ser desfeita."}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={onConfirm}>
-            Excluir
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={(o) => !o && onClose()}
+      onConfirm={onConfirm}
+      title="Excluir disciplina?"
+      itemName={nome}
+      description="A disciplina e seus dados serão removidos. Esta ação não pode ser desfeita."
+      confirmText="Excluir disciplina"
+    />
   );
 }

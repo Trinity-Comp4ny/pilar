@@ -40,13 +40,13 @@ function Balao({ m, lado }: { m: MensagemPortal; lado: LadoConversa }) {
         )}
       >
         {m.interna && (
-          <p className="mb-0.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-warning-strong">
+          <p className="mb-0.5 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-warning-strong">
             <StickyNote className="h-3 w-3" /> Nota interna · só a equipe vê
           </p>
         )}
         {m.texto}
       </div>
-      <span className="px-1 text-[11px] text-muted-foreground">
+      <span className="px-1 text-xs text-muted-foreground">
         {minha ? "Você" : m.autor_nome} · {horario(m.created_at)}
       </span>
     </li>
@@ -161,7 +161,7 @@ export function ConversaPortal({ lado, escopo, vazio, className, ativo = true }:
               </Label>
             </div>
           ) : (
-            <span className="text-[11px] text-muted-foreground">Enter envia · Shift+Enter quebra a linha</span>
+            <span className="text-xs text-muted-foreground">Enter envia · Shift+Enter quebra a linha</span>
           )}
           <Button
             size="sm"

@@ -11,16 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   CheckCircle2,
   Clock,
@@ -94,10 +85,10 @@ function StatusBadgeAlerta({ pagamento }: { pagamento: PagamentoProjeto }) {
 
   return (
     <div className="flex items-center gap-1.5">
-      <Badge className={`text-3xs ${config.color}`}>{config.label}</Badge>
-      {tipo === "atrasado" && <span className="text-3xs font-medium text-danger-mid">{dias}d atrasado</span>}
+      <Badge className={`text-xs ${config.color}`}>{config.label}</Badge>
+      {tipo === "atrasado" && <span className="text-xs font-medium text-danger-mid">{dias}d atrasado</span>}
       {tipo === "proximo" && dias <= 7 && (
-        <span className="text-3xs font-medium text-warning-mid">vence em {dias}d</span>
+        <span className="text-xs font-medium text-warning-mid">vence em {dias}d</span>
       )}
     </div>
   );
@@ -237,7 +228,7 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-medium truncate">{pag.descricao}</p>
                       {pag.parcela_numero && pag.parcela_total && (
-                        <Badge variant="outline" className="text-3xs shrink-0">
+                        <Badge variant="outline" className="text-xs shrink-0">
                           {pag.parcela_numero}/{pag.parcela_total}
                         </Badge>
                       )}
@@ -290,22 +281,16 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
         )}
       </CardContent>
 
-      <AlertDialog open={!!confirmId} onOpenChange={(open) => !open && setConfirmId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar recebimento</AlertDialogTitle>
-            <AlertDialogDescription>
-              Deseja marcar este pagamento como recebido? Esta ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmRecebido} disabled={marcarRecebido.isPending}>
-              {marcarRecebido.isPending ? "Salvando..." : "Confirmar"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!confirmId}
+        onOpenChange={(open) => !open && setConfirmId(null)}
+        onConfirm={handleConfirmRecebido}
+        title="Marcar pagamento como recebido?"
+        description="O pagamento será marcado como recebido. Esta ação não pode ser desfeita."
+        variant="default"
+        confirmText="Marcar como recebido"
+        loading={marcarRecebido.isPending}
+      />
     </Card>
   );
 }
