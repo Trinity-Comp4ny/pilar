@@ -26,7 +26,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 | [R4](#r4--escala-de-hero)                            | Escala de hero, só no site                    | Aplicada                |
 | [R5](#r5--fonte-pela-anatomia)                       | Avaliar fonte pela anatomia                   | Parcial                 |
 | [R6](#r6--ícone-na-altura-da-linha)                  | Ícone na altura da linha                      | Parcial                 |
-| [R7](#r7--cor-da-marca-não-é-cor-de-ui)              | Cor da marca não é cor de UI                  | Parcial                 |
+| [R7](#r7--cor-da-marca-não-é-cor-de-ui)              | Cor da marca não é cor de UI                  | Aplicada                |
 | [R8](#r8--modo-escuro-não-é-inversão)                | Modo escuro não é inversão                    | Decidida                |
 | [R9](#r9--não-sobrecarregar-a-cor-da-marca)          | Um só elemento verde                          | Aplicada                |
 | [R10](#r10--grade-de-4px)                            | Grade de 4px                                  | Aplicada                |
@@ -141,10 +141,13 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 - **Onde aplica:** app web, portal e site.
 - **Fontes:** <https://www.instagram.com/reel/DTcn97dDLJx/> e
   <https://www.instagram.com/reel/DLkszkQNxgW/>
-- **Status:** parcial. Conferido: restam 3 usos de `text-brand` em
-  `src/pages/Signup.tsx` (linhas 505, 509 e 513, todos no ícone `CheckCircle2`)
-  e 3 em `apps/marketing/src/components/agents/AgentDemo.tsx` (linhas 70, 120 e
-  166; o fundo de cada um precisa ser conferido antes de trocar).
+- **Status:** aplicada. Conferido: os usos de `text-brand` que a auditoria
+  apontava como pendentes estão sobre fundo escuro, onde o verde pode ficar:
+  `src/pages/Signup.tsx` (ícones no painel `bg-black`),
+  `apps/marketing/src/components/agents/AgentDemo.tsx` (dentro da seção
+  `bg-ink`) e `BentoSection.tsx` (cartão `bg-ink`). O link "ver mais" de
+  `FilaCotacoesPendentes` não tem mais objeto: o componente saiu no commit
+  `7a0774df` (02/12/2026), de propósito.
 
 ## R8 — Modo escuro não é inversão
 
