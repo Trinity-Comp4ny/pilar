@@ -13,7 +13,7 @@ interface Props {
 export function PrioridadeSelect({ value, onChange }: Props) {
   return (
     <div className="space-y-2">
-      <Label>Qual a prioridade?</Label>
+      <Label>Prioridade</Label>
       <EscolhaChips
         ariaLabel="Prioridade"
         opcoes={PRIORITY_OPTIONS.map((p) => ({ value: p, label: PROJECT_PRIORITY_CONFIG[p].label }))}

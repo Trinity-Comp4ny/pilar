@@ -414,27 +414,27 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
             <div className="grid grid-cols-2 gap-3">
               {/* Tipo de contrato (S3/R14): 5 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Qual o tipo de contrato?</Label>
+                <Label className="text-xs">Tipo de contrato</Label>
                 <EscolhaChips
                   ariaLabel="Tipo de contrato"
                   opcoes={Object.values(CONTRACT_TYPES).map((type) => ({
                     value: type,
                     label: CONTRACT_TYPE_LABELS[type],
                   }))}
-                  value={form.watch("tipo_contrato")}
+                  value={form.watch("tipo_contrato") ?? null}
                   onChange={(value) => form.setValue("tipo_contrato", value as ContractType)}
                 />
               </div>
               {/* Status (S3/R14): 3 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Qual a situação da pessoa?</Label>
+                <Label className="text-xs">Situação</Label>
                 <EscolhaChips
-                  ariaLabel="Status"
+                  ariaLabel="Situação"
                   opcoes={Object.values(PESSOA_STATUS).map((status) => ({
                     value: status,
                     label: PESSOA_STATUS_LABELS[status],
                   }))}
-                  value={form.watch("status")}
+                  value={form.watch("status") ?? null}
                   onChange={(value) => form.setValue("status", value as PessoaStatus)}
                 />
               </div>

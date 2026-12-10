@@ -366,11 +366,11 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
               </div>
               {/* Status (S3/R14): 2 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Qual a situação do lançamento?</Label>
+                <Label className="text-xs">Situação</Label>
                 <EscolhaChips
-                  ariaLabel="Status"
+                  ariaLabel="Situação"
                   opcoes={statusOptions}
-                  value={form.watch("status")}
+                  value={form.watch("status") ?? null}
                   onChange={(v) => form.setValue("status", v)}
                 />
               </div>
@@ -706,7 +706,7 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                           { value: "semestral", label: "Semestral" },
                           { value: "anual", label: "Anual" },
                         ]}
-                        value={form.watch("periodicidade")}
+                        value={form.watch("periodicidade") ?? null}
                         onChange={(v) => form.setValue("periodicidade", v)}
                       />
                     )}

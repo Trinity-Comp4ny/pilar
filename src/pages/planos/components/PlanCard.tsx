@@ -42,11 +42,15 @@ export function PlanCard({ plan, cycle }: PlanCardProps) {
 
       <div className="mt-6 mb-8">
         <div className="flex items-baseline gap-1">
-          <span className="text-4xl font-semibold text-ink">{formatCurrency(price, { decimals: 0 })}</span>
+          <span className="text-4xl font-semibold text-ink">
+            {formatCurrency(price, { decimals: Number.isInteger(price) ? 0 : 2 })}
+          </span>
           <span className="text-sm text-ink-muted">/mês</span>
         </div>
         {cycle === "yearly" && (
-          <p className="text-xs text-ink-disabled mt-1">Cobrado {formatCurrency(fullPrice, { decimals: 0 })} por ano</p>
+          <p className="text-xs text-ink-disabled mt-1">
+            Cobrado {formatCurrency(fullPrice, { decimals: Number.isInteger(fullPrice) ? 0 : 2 })} por ano
+          </p>
         )}
         <p className="text-sm text-ink-soft font-medium mt-4">
           {plan.max_usuarios == null ? "Usuários ilimitados" : `Até ${plan.max_usuarios} usuários`}
