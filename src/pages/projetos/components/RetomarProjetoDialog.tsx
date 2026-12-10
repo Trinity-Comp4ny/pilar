@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
-import { formatDate } from "@/lib/dateUtils";
+import { formatDate, formatDateDisplay } from "@/lib/format";
 import { diasDePausa, empurrarData, mensagemDaPausa } from "@/pages/projetos/lib/pausa";
 import { useProjetoPausas } from "../hooks/useProjetoPausas";
 
@@ -42,7 +42,7 @@ export function RetomarProjetoDialog({
     ? "Carregando a pausa do projeto."
     : dias === 0
       ? "Pausado hoje. Os prazos não mudam."
-      : `Pausado há ${dias} ${unidade} (${new Date(aberta.pausado_em).toLocaleDateString("pt-BR")} a hoje). Os prazos avançam ${dias} ${unidade}.`;
+      : `Pausado há ${dias} ${unidade} (${formatDateDisplay(aberta.pausado_em)} a hoje). Os prazos avançam ${dias} ${unidade}.`;
 
   const confirmar = () =>
     retomar.mutate(etapaDestinoId, {

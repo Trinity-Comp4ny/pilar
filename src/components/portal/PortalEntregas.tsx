@@ -11,6 +11,7 @@ import { reportInvokeError } from "@/lib/monitoring";
 import { cn } from "@/lib/utils";
 import { getPortalToken } from "@/hooks/useClienteAuth";
 import { EmptyState } from "@/components/EmptyState";
+import { formatDateDisplay } from "@/lib/format";
 import { callUntypedRpc } from "@/lib/supabaseRpc";
 
 import { ReadingRing } from "@/components/motion/ReadingRing";
@@ -337,7 +338,7 @@ function EntregaCard({
             )}
             <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground flex-wrap">
               {tipoLabel && <span className="font-medium text-ink-muted">{tipoLabel}</span>}
-              <span>{new Date(entrega.created_at).toLocaleDateString("pt-BR")}</span>
+              <span>{formatDateDisplay(entrega.created_at)}</span>
               {entrega.drive_url && (
                 <a
                   href={entrega.drive_url}
