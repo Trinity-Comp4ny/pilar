@@ -167,7 +167,7 @@ export function PrivacidadePanel() {
                       email.
                     </p>
                     <div className="space-y-2">
-                      <label htmlFor="motivo" className="text-sm font-medium">
+                      <label htmlFor="motivo" className="text-sm font-medium text-foreground">
                         Motivo (opcional)
                       </label>
                       <Textarea
