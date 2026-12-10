@@ -14,13 +14,12 @@ export function Home() {
   // Restaura as metas do index.html ao voltar de outra rota (SPA: a última
   // página visitada teria deixado as dela penduradas no head).
   usePageMeta({
-    titulo: "Pilar | Gestão de projetos e obras com agentes de IA",
+    titulo: "Pilar | Gestão para quem entrega projetos e obras.",
     descricao:
-      "Gestão para engenharia, arquitetura, obra e sob medida: propostas, prazos e financeiro, com agentes de IA que preparam o trabalho para você aprovar.",
+      "Gestão para engenharia, arquitetura, obra e sob medida: propostas, prazos e financeiro, com a aprovação da equipe.",
     caminho: "/",
     ogTitulo: "Gestão para quem entrega projetos e obras.",
-    ogDescricao:
-      "Propostas, equipe, prazos e financeiro em um só lugar, com agentes de IA que preparam o trabalho para você aprovar.",
+    ogDescricao: "Propostas, equipe, prazos e financeiro em um só lugar, com a aprovação da equipe.",
   });
 
   return (

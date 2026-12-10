@@ -580,7 +580,7 @@ export default function ProfileSetup() {
             </div>
 
             <blockquote className="text-3xl font-light leading-snug">
-              "Gestão de projetos e obras, com agentes de IA."
+              "Gestão para quem entrega projetos e obras."
             </blockquote>
 
             <p className="text-sm text-white/70">Vamos deixar sua conta pronta com o essencial. Leva poucos minutos.</p>

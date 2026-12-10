@@ -60,7 +60,7 @@ function ArtigoAberto({ artigo }: { artigo: Artigo }) {
         dateModified: artigo.atualizadoEm,
         url,
         mainEntityOfPage: url,
-        image: `${BASE}/og-image-v2.jpg`,
+        image: `${BASE}/og-image-v3.jpg`,
         author:
           artigo.autor === AUTOR.nome
             ? {

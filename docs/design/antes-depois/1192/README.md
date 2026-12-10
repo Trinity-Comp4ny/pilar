@@ -15,3 +15,4 @@ Antes = `origin/staging`. Depois = a branch do PR. Capturas com `dev:mock` (dado
 | 9. Cantos | `09-cantos.jpg` |
 | 10. Login | `10-login.jpg` |
 | Celular | `11-celular.jpg` |
+| Frase da marca (link e login) | `12-frase-da-marca.jpg` |

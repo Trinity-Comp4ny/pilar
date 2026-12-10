@@ -220,9 +220,9 @@ export function Privacidade() {
           <h2 className="text-2xl font-medium tracking-tight mb-3">Resumo</h2>
           <div className="text-sm text-muted-foreground leading-relaxed space-y-3">
             <p>
-              A Pilar é um sistema de gestão com agentes de IA para escritórios de engenharia e arquitetura. Esta página
-              explica quais dados pessoais tratamos, para quê, com quem compartilhamos, por quanto tempo guardamos e
-              como você exerce seus direitos pela Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).
+              A Pilar é um sistema de gestão para quem entrega projetos e obras. Esta página explica quais dados
+              pessoais tratamos, para quê, com quem compartilhamos, por quanto tempo guardamos e como você exerce seus
+              direitos pela Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).
             </p>
             <ul className="list-disc pl-6 space-y-1">
               <li>Não vendemos dados. Nenhum fornecedor usa seus dados para treinar modelo de IA.</li>

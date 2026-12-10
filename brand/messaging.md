@@ -10,16 +10,15 @@
 
 ## Tagline
 
-> **Gestão de projetos e obras, com agentes de IA.**
+> **Gestão para quem entrega projetos e obras.**
 
-Com o nome antes: "Pilar, gestão de projetos e obras com agentes de IA." Os nichos (escritórios de projeto, obra, sob medida) ficam no "Para quem", não na frase (DECISOES.md, 2026-11-24).
+Com o nome antes: "Pilar, gestão para quem entrega projetos e obras." Os nichos (escritórios de projeto, obra, sob medida) ficam no "Para quem", não na frase (DECISOES.md, 2026-11-24).
 
 Desde 2026-11-07 (DECISOES.md) "Do contrato à execução, num fluxo só." não é mais frase de marca: não use
 em título, meta, imagem nem venda. "Do contrato à execução" segue só como termo do glossário em texto corrido.
 
-Assinatura dos agentes (sempre nesta ordem):
-
-> **A IA prepara. O sistema confere. Você aprova.**
+A frase aparece sozinha. O slogan "A IA prepara. O sistema confere. Você aprova." saiu em 2026-12-10 (DECISOES.md):
+não use em material novo.
 
 Variações de campanha (mesmo núcleo):
 
@@ -33,7 +32,7 @@ Variações de campanha (mesmo núcleo):
 
 - **Promessa:** a IA faz o trabalho operacional (lançar, organizar, rascunhar, resumir) e você dá o aval.
 - **Prova:** o que roda hoje, na tabela da seção seguinte. Cada número que a IA escreve é conferido pelo sistema.
-- **Headline:** "A IA prepara. O sistema confere. Você aprova."
+- **Headline:** em aberto (o slogan antigo saiu em 2026-12-10).
 
 ### 2. Um fluxo só
 

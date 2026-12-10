@@ -11,6 +11,12 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-10 · Sai o slogan "A IA prepara. O sistema confere. Você aprova."
+
+**Decisão:** o slogan dos agentes deixa de ser assinatura da marca; a frase principal aparece sozinha, sem segunda linha.
+Contexto: o dono não gosta dele. Saiu da imagem do link e das telas de entrada; a seção de agentes da landing, o blog e o
+material de redes ainda usam a ideia e serão revistos quando houver texto novo. **Supera:** a assinatura definida em 2026-11-07.
+
 ## 2026-12-10 · A frase da marca é "Gestão para quem entrega projetos e obras."
 
 **Decisão:** a frase da hero passa a ser também a frase da marca, e a IA aparece como recurso, nunca como título.

@@ -488,7 +488,7 @@ export default function Signup() {
             </div>
 
             <blockquote className="text-3xl font-light leading-snug">
-              "Gestão de projetos e obras, com agentes de IA."
+              "Gestão para quem entrega projetos e obras."
             </blockquote>
 
             <div className="flex flex-col items-end gap-3 pt-4 border-t border-white/20">
