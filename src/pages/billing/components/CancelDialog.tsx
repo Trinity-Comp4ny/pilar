@@ -4,6 +4,7 @@ import { getSafeErrorMessage } from "@/lib/safeError";
 import { useSubscriptionManage } from "../hooks/useSubscriptionManage";
 import type { MySubscription } from "../hooks/useMySubscription";
 import { estaNoPrazoDeArrependimento } from "@/lib/cobranca";
+import { formatDateDisplay } from "@/lib/format";
 
 interface CancelDialogProps {
   open: boolean;
@@ -14,9 +15,7 @@ interface CancelDialogProps {
 export function CancelDialog({ open, onOpenChange, current }: CancelDialogProps) {
   const manage = useSubscriptionManage();
 
-  const periodEnd = current.current_period_end
-    ? new Date(current.current_period_end).toLocaleDateString("pt-BR")
-    : null;
+  const periodEnd = current.current_period_end ? formatDateDisplay(current.current_period_end) : null;
   // Arrependimento (SPEC 098): até 7 dias da primeira cobrança o valor volta
   // inteiro e o acesso termina na hora. Quem decide de fato é o servidor.
   const dentroDoArrependimento = estaNoPrazoDeArrependimento(current.current_period_start);

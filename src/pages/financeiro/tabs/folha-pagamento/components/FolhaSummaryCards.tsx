@@ -1,4 +1,5 @@
 import { KPICard } from "@/components/KPICard";
+import { formatNumber } from "@/lib/format";
 
 interface FolhaSummaryCardsProps {
   totalFolha: number;
@@ -13,7 +14,7 @@ export function FolhaSummaryCards({ totalFolha, peopleCount, totalUniqueArea }: 
       <KPICard label="Equipe" value={String(peopleCount)} subtitle="Colaboradores listados" />
       <KPICard
         label="Total Área Projetada"
-        value={`${totalUniqueArea.toLocaleString("pt-BR")} m²`}
+        value={`${formatNumber(totalUniqueArea)} m²`}
         subtitle="Projetos com disciplina concluída no mês"
       />
     </div>

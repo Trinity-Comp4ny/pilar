@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateDisplay } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -152,7 +152,7 @@ function PropostaCard({ proposta, onOpen }: { proposta: PropostaResumo; onOpen: 
               {proposta.validade
                 ? `Validade: ${formatDate(proposta.validade)}`
                 : proposta.created_at
-                  ? new Date(proposta.created_at).toLocaleDateString("pt-BR")
+                  ? formatDateDisplay(proposta.created_at)
                   : "—"}
             </span>
           </div>

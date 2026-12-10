@@ -10,6 +10,7 @@ import { Upload, FileText, Trash2, Eye } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { toast } from "sonner";
 import { getSafeErrorMessage, getRawErrorMessage } from "@/lib/safeError";
+import { formatDateDisplay } from "@/lib/format";
 import { ErroDeDocx } from "@/lib/erroDeDocx";
 import { reportInvokeError } from "@/lib/monitoring";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -145,7 +146,7 @@ export function TemplatesManager() {
               <p className="text-sm font-medium truncate">{t.nome}</p>
               {t.descricao && <p className="text-xs text-muted-foreground truncate">{t.descricao}</p>}
               <p className="text-xs text-muted-foreground mt-0.5">
-                {new Date(t.created_at).toLocaleDateString("pt-BR")}
+                {formatDateDisplay(t.created_at)}
               </p>
             </div>
           </div>

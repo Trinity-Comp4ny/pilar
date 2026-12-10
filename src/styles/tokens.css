@@ -324,8 +324,11 @@
    * Consumir via utilities text-display / text-h1 / ... / text-lead
    * (definidas em tailwind.config, com line-height acoplada).
    * TETO = tamanho de referência no desktop; o clamp só reduz em telas menores.
+   * S9 (dez/2026): o teto de display era 7rem (112px) e nunca foi usado —
+   * o maior título real do site é o h1 do hero, 62px. Teto alinhado a 4rem
+   * (64px). Não transplantar esses valores para telas densas do app.
    */
-  --text-display: clamp(2.75rem, 1.5rem + 6vw, 7rem);
+  --text-display: clamp(2.75rem, 1.5rem + 6vw, 4rem);
   --text-display-lh: 0.95;
   --text-h1: clamp(2.25rem, 1.9rem + 1.7vw, 3.25rem);
   --text-h1-lh: 1.1;

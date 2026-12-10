@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Copy, Check, FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/format";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 
@@ -10,10 +11,6 @@ interface BoletoPaymentProps {
   identificationField: string | null;
   value: number;
   isPolling: boolean;
-}
-
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 export function BoletoPayment({ bankSlipUrl, identificationField, value, isPolling }: BoletoPaymentProps) {
@@ -38,7 +35,7 @@ export function BoletoPayment({ bankSlipUrl, identificationField, value, isPolli
           <FileText className="w-6 h-6" />
         </div>
         <h2 className="text-2xl font-medium text-ink">Boleto gerado</h2>
-        <p className="text-sm text-ink-muted mt-1">Valor: {formatBRL(value)}</p>
+        <p className="text-sm text-ink-muted mt-1">Valor: {formatCurrency(value)}</p>
       </header>
 
       {identificationField && (
