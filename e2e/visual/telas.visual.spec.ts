@@ -1,5 +1,6 @@
 import path from "node:path";
 import { test, expect, type Page } from "@playwright/test";
+import { TERMS_VERSION } from "../../src/lib/legalVersions";
 
 /**
  * Regressão visual das telas mais usadas (plano de engenharia 2026-10, onda 2).
@@ -260,6 +261,10 @@ test.describe("Avisos por cima da tela", () => {
 
   test("primeiros-passos-minimizado", async ({ page }) => {
     await comoAdminNovo(page);
+    // Como admin a janela dos Termos abriria por cima: aqui o aceite já existe.
+    await page.route(/rest\/v1\/terms_acceptances\?/, (route) =>
+      route.fulfill({ json: [{ terms_version: TERMS_VERSION }] })
+    );
     await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
     const pilula = page.getByRole("button", { name: /^Primeiros passos/ });
     // Sem aviso no canto o painel abre inteiro; com aviso já nasce minimizado.
