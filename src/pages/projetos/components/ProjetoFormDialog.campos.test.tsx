@@ -159,12 +159,13 @@ describe("ProjetoFormDialog: passo 1", () => {
 
   it("template, cliente, prioridade, área e endereço chamam o campo certo", () => {
     montar();
-    const [template, cliente, prioridade, uf] = screen.getAllByRole("combobox");
+    const [template, cliente, uf] = screen.getAllByRole("combobox");
     escolher(template, "Casa (Residencial)");
     expect(applyTemplate).toHaveBeenCalledWith("tp1");
     escolher(cliente, "Construtora Seed");
     expect(handleInputChange).toHaveBeenCalledWith("cliente_id", "c1");
-    escolher(prioridade, /Alta/);
+    // Prioridade (S3/R14): chips em vez de dropdown.
+    fireEvent.click(screen.getByRole("radio", { name: /Alta/ }));
     expect(handleInputChange).toHaveBeenCalledWith("prioridade", "Alta");
     escolher(uf, "SP");
     expect(handleInputChange).toHaveBeenCalledWith("loc_estado", "SP");
