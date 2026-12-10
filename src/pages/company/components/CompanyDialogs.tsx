@@ -9,16 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ROLES } from "../types";
 import { useObjectUrl } from "@/pages/company/hooks/useObjectUrl";
@@ -142,25 +133,13 @@ interface DeleteUserDialogProps {
 
 export function DeleteUserDialog({ open, onOpenChange, onConfirm }: DeleteUserDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remover usuário?</AlertDialogTitle>
-          <AlertDialogDescription>
-            A pessoa perde o acesso na hora e sai da equipe. O que ela criou continua com o nome dela no histórico. Para
-            devolver o acesso depois, fale com o suporte.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            onClick={onConfirm}
-          >
-            Remover
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onConfirm={onConfirm}
+      title="Remover usuário?"
+      description="A pessoa perde o acesso na hora e sai da equipe. O que ela criou continua com o nome dela no histórico. Para devolver o acesso depois, fale com o suporte."
+      confirmText="Remover usuário"
+    />
   );
 }

@@ -1,15 +1,6 @@
+import { useState } from "react";
 import { analytics } from "@/lib/analytics";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,6 +18,7 @@ export function PropostaLinkVersao({
   podeRevogar?: boolean;
 }) {
   const queryClient = useQueryClient();
+  const [revogarOpen, setRevogarOpen] = useState(false);
   const link = (token: string) => new URL(`/proposta-compartilhada#${token}`, window.location.origin).href;
   const atualizarVersoes = () => queryClient.invalidateQueries({ queryKey: ["proposta-versoes"] });
   const revogar = useMutation({
@@ -82,25 +74,26 @@ export function PropostaLinkVersao({
               Copiar link
             </Button>
             {podeRevogar && !versao.aceita_em && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button type="button" variant="outline" size="sm" disabled={revogar.isPending}>
-                    Revogar link
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Revogar o link da versão {versao.numero}?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      O endereço compartilhado deixará de abrir a proposta. O PDF e o histórico continuam no escritório.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => revogar.mutate()}>Confirmar revogação</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={revogar.isPending}
+                  onClick={() => setRevogarOpen(true)}
+                >
+                  Revogar link
+                </Button>
+                <ConfirmDialog
+                  open={revogarOpen}
+                  onOpenChange={setRevogarOpen}
+                  onConfirm={() => revogar.mutate()}
+                  title={`Revogar o link da versão ${versao.numero}?`}
+                  description="O endereço compartilhado deixará de abrir a proposta. O PDF e o histórico continuam no escritório."
+                  confirmText="Revogar link"
+                  loading={revogar.isPending}
+                />
+              </>
             )}
           </div>
           <p className="text-xs text-muted-foreground">
