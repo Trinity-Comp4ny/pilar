@@ -141,7 +141,7 @@ export function CronogramaObraContent({ frentes }: { frentes: ClienteObraFrente[
                   </div>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${ESTADO_FRENTE[f.estado].badge}`}
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${ESTADO_FRENTE[f.estado].badge}`}
                 >
                   {ESTADO_FRENTE[f.estado].label}
                 </span>
@@ -192,7 +192,7 @@ function GanttObra({ frentes }: { frentes: FrenteComEstado[] }) {
                   {colunas.map((c) => (
                     <div
                       key={c.start.toISOString()}
-                      className="border-l pb-1.5 text-center text-[11px] text-muted-foreground"
+                      className="border-l pb-1.5 text-center text-xs text-muted-foreground"
                       style={{ flex: Math.max(1, diffDays(c.start, c.end) + 1) }}
                     >
                       {rotuloCurtoDoMes(c.start)}
@@ -223,7 +223,7 @@ function GanttObra({ frentes }: { frentes: FrenteComEstado[] }) {
                     ))}
                     {pos && (
                       <div
-                        className={`absolute top-2.5 flex h-6 items-center overflow-hidden rounded-md px-2 text-[11px] font-medium ${cor.bar} ${textoSobreBarra(cor.bar)}`}
+                        className={`absolute top-2.5 flex h-6 items-center overflow-hidden rounded-md px-2 text-xs font-medium ${cor.bar} ${textoSobreBarra(cor.bar)}`}
                         style={{ left: `${pos.leftPct}%`, width: `${pos.widthPct}%` }}
                         title={`${f.nome}: ${periodo(f)}`}
                       >

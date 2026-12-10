@@ -141,11 +141,11 @@ export default function Checkout() {
         <aside className="sticky top-[73px] space-y-4">
           <div className="bg-white rounded-2xl border border-paper-border p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-3xs uppercase tracking-widest text-ink-disabled">Resumo do pedido</p>
+              <p className="text-xs uppercase tracking-widest text-ink-disabled">Resumo do pedido</p>
               {effectiveStatus !== "paid" && (
                 <Link
                   to="/planos"
-                  className="flex items-center gap-1 text-2xs text-ink-soft hover:text-ink transition-colors font-medium"
+                  className="flex items-center gap-1 text-xs text-ink-soft hover:text-ink transition-colors font-medium"
                 >
                   Trocar plano <ArrowRight className="w-3 h-3" />
                 </Link>
@@ -178,7 +178,7 @@ export default function Checkout() {
               <span className="text-xs uppercase tracking-wider text-ink-muted">Total</span>
               <div className="text-right">
                 <p className="text-2xl font-semibold text-ink">{formatBRL(planValue)}</p>
-                <p className="text-2xs text-ink-disabled">{cycle === "yearly" ? "por ano" : "por mês"}</p>
+                <p className="text-xs text-ink-disabled">{cycle === "yearly" ? "por ano" : "por mês"}</p>
               </div>
             </div>
           </div>
