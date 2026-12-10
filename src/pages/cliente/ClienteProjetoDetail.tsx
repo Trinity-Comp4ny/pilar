@@ -51,7 +51,7 @@ function AprovarPropostaCard({ projeto, refresh }: { projeto: ClienteProjetoData
       if (error) throw error;
 
       toast.success("Proposta aprovada!", {
-        description: "Seu projeto foi confirmado. Em breve entraremos em contato.",
+        description: "Proposta aprovada. O escritório recebeu a sua aprovação e vai seguir com os próximos passos.",
       });
       refresh();
     } catch (err) {
