@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const TEXTO: Record<PublicoApp, string> = {
   escritorio: "Você ainda abre pelo navegador. Instalado, abre em tela cheia, como um app.",
   portal: "Você ainda abre pelo navegador. Instalado, seus projetos ficam a um toque.",
-  campo: "Instale o Pilar Campo para abrir o diário de obra pela tela inicial."
+  campo: "Instale o Pilar Campo para abrir o diário de obra pela tela inicial.",
 };
 
 interface ConviteInstalarAppProps {
