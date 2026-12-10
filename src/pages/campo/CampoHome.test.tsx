@@ -173,6 +173,19 @@ describe("CampoHome", () => {
     expect(await screen.findByText("Nenhum dia registrado ainda.")).toBeInTheDocument();
   });
 
+  it("erro da listagem de dias mostra retry em vez do vazio (S5)", async () => {
+    rpcs({ rdosErro: true });
+    montar();
+    const botao = await screen.findByRole("button", { name: "Tentar de novo" });
+    expect(screen.queryByText("Nenhum dia registrado ainda.")).not.toBeInTheDocument();
+    const antes = fake.rpc.mock.calls.filter((c) => c[0] === "campo_listar_rdos").length;
+    fireEvent.click(botao);
+    await waitFor(() => {
+      const agora = fake.rpc.mock.calls.filter((c) => c[0] === "campo_listar_rdos").length;
+      expect(agora).toBeGreaterThan(antes);
+    });
+  });
+
   it("junta registros do servidor e do aparelho, sem duplicar o que já subiu", async () => {
     rpcs({ registros: [registroServidor()] });
     sync.locais = [

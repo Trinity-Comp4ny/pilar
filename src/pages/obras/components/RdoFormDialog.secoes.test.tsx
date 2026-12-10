@@ -371,9 +371,18 @@ describe("RdoFormDialog: clima, condição, fotos novas e cancelar", () => {
     m.buscarClima.mockResolvedValue("chuvoso");
     montar();
     expect(await screen.findByText("Sugerido pela previsão do tempo.")).toBeInTheDocument();
-    escolher(screen.getByRole("combobox", { name: "Clima" }), "Chuva forte");
+    fireEvent.click(
+      within(screen.getByRole("radiogroup", { name: "Clima" })).getByRole("radio", {
+        name: "Chuva forte",
+      })
+    );
     expect(screen.queryByText("Sugerido pela previsão do tempo.")).not.toBeInTheDocument();
-    escolher(screen.getByRole("combobox", { name: "Condição de trabalho" }), "Obra paralisada");
+    fireEvent.click(
+      within(screen.getByRole("radiogroup", { name: "Condição de trabalho" })).getByRole(
+        "radio",
+        { name: "Obra paralisada" }
+      )
+    );
     salvar();
     await waitFor(() =>
       expect(m.criar).toHaveBeenCalledWith(
@@ -395,7 +404,11 @@ describe("RdoFormDialog: clima, condição, fotos novas e cancelar", () => {
     let resolver: (v: string) => void = () => {};
     m.buscarClima.mockReturnValue(new Promise((r) => (resolver = r)));
     montar();
-    escolher(screen.getByRole("combobox", { name: "Clima" }), "Ensolarado");
+    fireEvent.click(
+      within(screen.getByRole("radiogroup", { name: "Clima" })).getByRole("radio", {
+        name: "Ensolarado",
+      })
+    );
     await act(async () => resolver("chuvoso"));
     expect(screen.queryByText("Sugerido pela previsão do tempo.")).not.toBeInTheDocument();
   });

@@ -284,7 +284,7 @@ export default function PasswordReset() {
               <Button
                 onClick={() => handleVerifyMfa(mfaCode)}
                 variant="brand"
-                className="w-full h-11 font-medium shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all active:scale-[0.98]"
+                className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98]"
                 disabled={submitting || mfaCode.length !== 6}
               >
                 {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
@@ -403,7 +403,7 @@ export default function PasswordReset() {
                 <Button
                   type="submit"
                   variant="brand"
-                  className="w-full h-11 font-medium shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all active:scale-[0.98]"
+                  className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98]"
                   disabled={submitting || !form.formState.isValid}
                 >
                   {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}

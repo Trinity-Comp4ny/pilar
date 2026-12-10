@@ -247,7 +247,7 @@ export function MfaChallenge({ onVerified }: MfaChallengeProps) {
           <Button
             onClick={() => handleVerify(code)}
             variant="brand"
-            className="w-full h-11 font-medium shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all active:scale-[0.98] text-sm"
+            className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
             disabled={submitting || code.length !== 6}
           >
             {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}

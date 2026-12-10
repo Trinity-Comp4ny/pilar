@@ -421,7 +421,7 @@ export default function Signup() {
 
                   <Button
                     variant="brand"
-                    className="w-full h-11 font-medium shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all active:scale-[0.98] text-sm"
+                    className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
                     type="submit"
                     disabled={!form.formState.isValid || isLoading || (captchaRequerido && !captchaToken)}
                   >
