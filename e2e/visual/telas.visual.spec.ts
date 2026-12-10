@@ -229,10 +229,29 @@ test.describe("Telas do app (desktop 1280×720)", () => {
   }
 });
 
+/**
+ * O usuário do seed é ultra_admin e vem com os primeiros passos dispensados, então nem a
+ * janela dos Termos nem a pílula aparecem. Só a leitura do próprio perfil é trocada.
+ */
+async function comoAdminNovo(page: Page) {
+  await page.route(
+    (url) => url.pathname.endsWith("/rest/v1/profiles") && !!url.searchParams.get("select")?.startsWith("*,empresas"),
+    async (route) => {
+      const resposta = await route.fetch();
+      const perfil = await resposta.json();
+      await route.fulfill({
+        response: resposta,
+        json: { ...perfil, role: "admin", onboarding_state: { ...perfil.onboarding_state, dismissed: false } },
+      });
+    }
+  );
+}
+
 test.describe("Avisos por cima da tela", () => {
   // A janela dos Termos precisa cobrir tudo, inclusive sidebar e canto. O auth.setup já
   // aceita a versão atual, então a leitura do aceite é zerada só aqui.
   test("termos-janela", async ({ page }) => {
+    await comoAdminNovo(page);
     await page.route(/rest\/v1\/terms_acceptances\?/, (route) => route.fulfill({ json: [] }));
     await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
     await expect(page.getByRole("dialog", { name: "Novos Termos de Uso" })).toBeVisible();
@@ -240,10 +259,13 @@ test.describe("Avisos por cima da tela", () => {
   });
 
   test("primeiros-passos-minimizado", async ({ page }) => {
+    await comoAdminNovo(page);
     await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
-    const minimizar = page.getByRole("button", { name: "Minimizar" });
-    if (await minimizar.isVisible()) await minimizar.click();
     const pilula = page.getByRole("button", { name: /^Primeiros passos/ });
+    // Sem aviso no canto o painel abre inteiro; com aviso já nasce minimizado.
+    const minimizar = page.getByRole("button", { name: "Minimizar" });
+    await expect(pilula.or(minimizar)).toBeVisible();
+    if (await minimizar.isVisible()) await minimizar.click();
     await expect(pilula).toHaveScreenshot("primeiros-passos-minimizado.png", opcoes(page));
   });
 });
