@@ -6,7 +6,7 @@ palavraChave: software de gestão para escritório de engenharia
 categoria: Gestão
 modulo: gestao
 publicadoEm: 2026-11-10
-atualizadoEm: 2026-11-10
+atualizadoEm: 2026-12-10
 resumo: Os seis pontos que separam um software de gestão para escritório de engenharia de mais uma ferramenta para alimentar, com checklist para levar à demonstração.
 ---
 
@@ -85,7 +85,7 @@ Os modelos mais comuns são preço por usuário, preço por escritório com faix
 
 ## Como a Pilar ajuda
 
-A Pilar é gestão com agentes de IA para escritórios de engenharia e arquitetura. Não substitui o CAD nem o software de cálculo: organiza o comercial, os projetos e o financeiro em volta deles. Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário ([ver planos](/planos)).
+A Pilar é gestão com agentes de IA para escritórios de engenharia e arquitetura. Não substitui o CAD nem o software de cálculo: organiza o comercial, os projetos e o financeiro em volta deles. Veja a página do [software de gestão para escritório de engenharia](/engenharia). Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário ([ver planos](/planos)).
 
 - Funil de leads e proposta por disciplina gerada em DOCX no modelo do escritório, enviada por e-mail ([Gestão](/gestao)).
 - Proposta aprovada vira projeto com as disciplinas, e as parcelas nascem no financeiro no mesmo clique.

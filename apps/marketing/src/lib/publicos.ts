@@ -36,7 +36,7 @@ export const PUBLICOS: Publico[] = [
     slug: "engenharia",
     tituloSeo: "Software de gestão para escritório de engenharia",
     descricao:
-      "Software de gestão para escritório de engenharia: proposta por disciplina, prazo de projeto, financeiro e obra no mesmo sistema, com agentes de IA.",
+      "Software de gestão para escritório de engenharia e arquitetura: proposta por disciplina, prazo, financeiro e obra no mesmo sistema, com agentes de IA.",
     headline: "Software de gestão para escritório de engenharia,",
     headlineFim: "do contrato à execução.",
     lede: "Civil, estrutural, elétrica, hidráulica, HVAC: o escritório vende projeto por disciplina e precisa enxergar prazo, responsável e dinheiro de cada uma. A Pilar junta proposta, projeto, obra e financeiro, e os agentes de IA preparam o trabalho para a equipe aprovar.",
@@ -85,6 +85,7 @@ export const PUBLICOS: Publico[] = [
     paraQuem: [
       "Escritório de projeto técnico que vende por proposta",
       "Engenharia multidisciplinar: civil, estrutural, elétrica, hidráulica, HVAC",
+      "Escritório que faz engenharia e arquitetura juntos",
       "Quem administra obra por taxa e presta contas ao cliente",
       "Usuários ilimitados: o preço é por escritório, não por pessoa",
     ],
@@ -93,7 +94,18 @@ export const PUBLICOS: Publico[] = [
       "Não substitui software de cálculo, CAD ou BIM",
       "Não faz nada sem a aprovação de alguém da equipe",
     ],
+    veja: [{ rotulo: "Sistema para escritório de arquitetura", para: "/arquitetura" }],
     faq: [
+      {
+        pergunta: "O que um software de gestão para escritório de engenharia precisa ter?",
+        resposta:
+          "Proposta que vira projeto sem redigitar, prazo e responsável por disciplina e o financeiro ligado a cada contrato, para saber o que já foi pago e o que falta. Vale conferir também se o preço sobe a cada usuário novo.",
+      },
+      {
+        pergunta: "Serve para escritório que faz engenharia e arquitetura?",
+        resposta:
+          "Serve. O projeto arquitetônico e os complementares entram no mesmo projeto, cada disciplina com seu prazo e seu responsável, e a proposta, o financeiro e a obra ficam no mesmo sistema.",
+      },
       {
         pergunta: "Qual software controla projetos de engenharia multidisciplinar?",
         resposta:
