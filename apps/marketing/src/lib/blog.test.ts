@@ -22,7 +22,7 @@ describe("lerArtigo", () => {
       titulo: "Diário de obra",
       tituloSeo: "Diário de obra",
       atualizadoEm: "2026-11-10",
-      autor: "Time Pilar",
+      autor: "Matheus Rezende",
       categoria: "Obra",
       modulo: "campo",
       minutosLeitura: 2,

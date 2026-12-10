@@ -12,6 +12,7 @@ import { CtaNoArtigo } from "../components/blog/CtaNoArtigo";
 import { Markdown } from "../components/blog/CorpoDoArtigo";
 import { CTA_ARTIGOS, posicaoDoCta } from "../lib/ctaArtigos";
 import { MODULOS_POR_SLUG } from "../lib/modules";
+import { AUTOR } from "../lib/autor";
 import { useJsonLd, usePageMeta } from "../lib/seo";
 import { NotFound } from "./NotFound";
 
@@ -60,7 +61,16 @@ function ArtigoAberto({ artigo }: { artigo: Artigo }) {
         url,
         mainEntityOfPage: url,
         image: `${BASE}/og-image-v2.jpg`,
-        author: { "@type": "Organization", name: artigo.autor, url: `${BASE}/` },
+        author:
+          artigo.autor === AUTOR.nome
+            ? {
+                "@type": "Person",
+                name: AUTOR.nome,
+                jobTitle: AUTOR.cargo,
+                description: AUTOR.bio,
+                worksFor: { "@type": "Organization", name: "Pilar", url: `${BASE}/` },
+              }
+            : { "@type": "Organization", name: artigo.autor, url: `${BASE}/` },
         publisher: {
           "@type": "Organization",
           name: "Pilar",
@@ -132,6 +142,13 @@ function ArtigoAberto({ artigo }: { artigo: Artigo }) {
                 </>
               ) : (
                 <Markdown blocos={blocos} />
+              )}
+
+              {artigo.autor === AUTOR.nome && (
+                <section aria-label="Sobre o autor" className="mt-12 border-t border-paper-border/80 pt-6">
+                  <p className="mb-1.5 text-[14.5px] font-medium text-ink">{AUTOR.nome}</p>
+                  <p className="text-[13.5px] leading-relaxed text-ink-muted">{AUTOR.bio}</p>
+                </section>
               )}
 
               <aside className="mt-14 rounded-[24px] bg-card-brand-soft p-7 md:p-9">
