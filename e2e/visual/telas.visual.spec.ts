@@ -247,6 +247,9 @@ test.describe("Planta da obra", () => {
     await abrir(page, "/obras/00000000-0000-0000-0000-000000000a01?tab=projeto", { esperarAvisos: true });
     await expect(page.getByRole("img", { name: /planta/i })).toBeVisible();
     await expect(page).toHaveScreenshot("obra-projeto-planta.png", opcoes(page));
+    await page.locator("path.cursor-pointer").first().click();
+    await expect(page.getByRole("region", { name: "Detalhes da seleção" })).toBeVisible();
+    await expect(page).toHaveScreenshot("obra-projeto-planta-selecao.png", opcoes(page));
   });
 });
 
