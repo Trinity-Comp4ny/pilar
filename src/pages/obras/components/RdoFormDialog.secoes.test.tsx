@@ -378,10 +378,9 @@ describe("RdoFormDialog: clima, condição, fotos novas e cancelar", () => {
     );
     expect(screen.queryByText("Sugerido pela previsão do tempo.")).not.toBeInTheDocument();
     fireEvent.click(
-      within(screen.getByRole("radiogroup", { name: "Condição de trabalho" })).getByRole(
-        "radio",
-        { name: "Obra paralisada" }
-      )
+      within(screen.getByRole("radiogroup", { name: "Condição de trabalho" })).getByRole("radio", {
+        name: "Obra paralisada",
+      })
     );
     salvar();
     await waitFor(() =>

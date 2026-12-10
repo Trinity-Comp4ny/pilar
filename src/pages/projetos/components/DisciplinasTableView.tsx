@@ -511,8 +511,8 @@ export function DisciplinasTableView({
         title="Confirmar conclusão"
         description={
           <>
-            A disciplina <strong>{concludingIdx !== null && disciplinasLegacy[concludingIdx]?.disciplina}</strong>{" "}
-            será marcada como <strong>Concluída</strong>. Informe a data real da entrega abaixo.
+            A disciplina <strong>{concludingIdx !== null && disciplinasLegacy[concludingIdx]?.disciplina}</strong> será
+            marcada como <strong>Concluída</strong>. Informe a data real da entrega abaixo.
           </>
         }
         variant="default"
@@ -564,11 +564,7 @@ export function DisciplinasTableView({
         confirmDisabled={!justificativaText.trim()}
         onConfirm={async () => {
           if (!justificativaDialog || !justificativaText.trim()) return;
-          await applyDiscStatusChange(
-            justificativaDialog.idx,
-            justificativaDialog.newStatus,
-            justificativaText.trim()
-          );
+          await applyDiscStatusChange(justificativaDialog.idx, justificativaDialog.newStatus, justificativaText.trim());
           setJustificativaDialog(null);
           setJustificativaText("");
         }}
