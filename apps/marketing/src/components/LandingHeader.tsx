@@ -46,6 +46,11 @@ const PAINEIS = [
             to: "/ferramentas/modelo-de-proposta",
             resumo: "Estruture a próxima proposta.",
           },
+          {
+            rotulo: "Modelo de diário de obra",
+            to: "/ferramentas/modelo-de-diario-de-obra",
+            resumo: "RDO em Word, Excel ou PDF.",
+          },
         ],
       },
       {

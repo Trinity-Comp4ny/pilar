@@ -41,6 +41,7 @@ describe("roteamento da landing", () => {
     ["/ferramentas", /Ferramentas para escritório/],
     ["/ferramentas/calculadora-de-honorarios", /Calculadora de honorários/],
     ["/ferramentas/modelo-de-proposta", /Modelo de proposta de projeto/],
+    ["/ferramentas/modelo-de-diario-de-obra", /Modelo de diário de obra/],
     ["/faq", /Perguntas frequentes/],
     ["/planos", /Preço do software de gestão/],
     ["/termos", /Termos de Uso/],

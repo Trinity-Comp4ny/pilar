@@ -41,6 +41,8 @@ Não existe um formulário único para todo tipo de obra; contratos públicos e 
 | Pendências    | O que pede decisão ou ação                 | Definir modelo da esquadria até sexta                    |
 | Fotos         | Serviço, problema, entrega                 | Uma foto por frente de serviço                           |
 
+Para começar hoje, baixe o [modelo de diário de obra em Word, Excel ou PDF](/ferramentas/modelo-de-diario-de-obra), com esses blocos prontos em uma página.
+
 ### Efetivo
 
 Registre por função e por empresa, não só o total. "12 pessoas" não diz nada; "4 da empreiteira de alvenaria, 2 do instalador hidráulico, 6 próprios" mostra quem estava produzindo e ajuda a conferir a medição do terceirizado.
