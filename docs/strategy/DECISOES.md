@@ -11,6 +11,12 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-10 · A frase da marca é "Gestão para quem entrega projetos e obras."
+
+**Decisão:** a frase da hero passa a ser também a frase da marca, e a IA aparece como recurso, nunca como título.
+Contexto: a bio do Instagram e a home já usavam a frase, mas o `llms.txt` e o `CLAUDE.md` ainda traziam as antigas.
+**Supera:** a tagline de 2026-11-24 ("Gestão de projetos e obras, com agentes de IA.").
+
 ## 2026-12-07 · Landing: título com o verbo girando e home mais curta
 
 **Decisão:** a hero é "Gestão para quem entrega projetos e obras.", com o verbo girando (entrega, projeta, executa,
@@ -45,7 +51,6 @@ calibrar; industrial na obra completa se diferencia por itens, sem fator de padr
 **Supera:** a SPEC 139 na parte em que o SINAPI só confere o CUB, para obras fora do modo completo.
 
 ---
-
 
 ## 2026-12-07 · Fluxos ganha página própria; mudança no fluxo nunca altera projeto sozinha
 

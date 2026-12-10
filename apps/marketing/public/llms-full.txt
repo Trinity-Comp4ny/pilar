@@ -1,0 +1,685 @@
+# Pilar: conteúdo completo
+
+> Gestão para quem entrega projetos e obras. Este arquivo reúne o conteúdo completo das páginas principais de pilarsoft.com.br, para que um assistente de IA responda o que é a Pilar, para quem serve, quanto custa e por que escolher, sem precisar rastrear o site. Atualizado em 10 de dezembro de 2026, a partir do texto real das páginas. A frase da marca: Gestão para quem entrega projetos e obras. Os valores de exemplo exibidos no site são dados de demonstração, não de clientes reais.
+
+## Visão geral
+
+Gestão para quem entrega projetos e obras.
+
+A Pilar é o sistema onde quem entrega projetos e obras organiza o trabalho inteiro, do primeiro contato com o cliente até a margem no fim do mês, sem redigitar o mesmo dado em planilha, WhatsApp e caderno.
+
+O dado entra uma vez, no lead, e segue até o diário de obra. A proposta aprovada vira projeto, o projeto vira cronograma, e o que acontece no canteiro volta como margem no fim do mês.
+
+### Como funciona o fluxo
+
+Cada módulo resolve uma fase. Juntos, fecham o ciclo.
+
+Projetos: disciplina, prazo e responsável. Concluiu uma disciplina, o próximo já sabe.
+
+Obras: a execução e a conta da obra. Cada frente com seu avanço, cada real prestando contas. Os valores exibidos no site são dados de demonstração.
+
+Pilar Campo: o canteiro registra pelo celular. Diário, fotos e medição. Sem sinal, fica na fila e sobe sozinho.
+
+Portal do cliente: o cliente acompanha por um link. Andamento, entregas e parcelas pelo navegador.
+
+### Os agentes preparam, o sistema confere, você aprova
+
+Os agentes de IA são um recurso dentro da Pilar, não a promessa. O trabalho deles acontece em três passos.
+
+A IA prepara. Você conta o que aconteceu, solta o PDF do banco ou fala no canteiro. O agente lança, categoriza e organiza o registro do dia.
+
+O sistema confere. Acha o projeto pelo nome, calcula a parcela e confere cada número contra os seus dados. A conta não é da IA: sai do cálculo do sistema.
+
+Você aprova. Nada grava e nada vai ao cliente sem o seu aval. Aprovou, a margem do projeto se refaz na hora.
+
+### Para quem é, em uma frase
+
+Três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural, MEP/HVAC), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria).
+
+## Para quem: engenharia
+
+Software de gestão para escritório de engenharia, do contrato à execução.
+
+Civil, estrutural, elétrica, hidráulica, HVAC: o escritório vende projeto por disciplina e precisa enxergar prazo, responsável e dinheiro de cada uma. A Pilar junta proposta, projeto, obra e financeiro, e os agentes preparam o trabalho para a equipe aprovar.
+
+### O que trava o escritório hoje
+
+Cada disciplina numa planilha. O estrutural atrasa e ninguém vê até o cliente ligar. O prazo mora na cabeça de quem coordena, não num lugar que a equipe consulta.
+
+Proposta montada do zero. Cada proposta copia a anterior, troca valor na mão e esquece uma disciplina. Quando é aprovada, alguém redigita tudo para abrir o projeto.
+
+O lucro só aparece no fim. Parcela do contrato numa planilha, despesa no extrato do banco, folha em outro arquivo. Saber se o projeto deu dinheiro vira trabalho de fim de mês.
+
+### Para quem é
+
+Escritório de projeto técnico que vende por proposta. Engenharia multidisciplinar: civil, estrutural, elétrica, hidráulica, HVAC. Quem administra obra por taxa e presta contas ao cliente. Usuários ilimitados: o preço é por escritório, não por pessoa.
+
+### O que a Pilar não é
+
+Não é ERP de construtora nem de incorporadora. Não substitui software de cálculo, CAD ou BIM. Não faz nada sem a aprovação de alguém da equipe.
+
+### Como começar
+
+Comece por uma rotina do escritório. Propostas, projetos ou financeiro: comece pelo processo que mais precisa de organização. Coloque um projeto em uso, com os dados separados, o responsável definido e a orientação prevista no plano. Leve a rotina para a equipe e combine quem atualiza cada informação. Você pode contratar pelo site e começar pelos projetos ativos.
+
+O atendimento do plano continua incluído. Essencial: suporte por e-mail e WhatsApp. Profissional: migração assistida da planilha. Escala: implantação acompanhada e canal direto.
+
+Organização de histórico, treinamentos extras e visitas presenciais são avaliados sob proposta. Você recebe o escopo, o período de acompanhamento e o valor antes de contratar.
+
+### Perguntas frequentes
+
+A Pilar serve para escritório de engenharia pequeno? Serve. O preço é por escritório, não por usuário, e o plano Essencial cobre até 10 projetos ativos. Quem cresce muda de plano pela quantidade de projetos, obras e leads ativos.
+
+Substitui o software de cálculo ou o CAD? Não. A Pilar cuida da gestão do escritório: proposta, prazo, financeiro e obra. O projeto técnico continua nas ferramentas que a equipe já usa.
+
+O que os agentes de IA fazem? Consultam os dados do escritório e preparam ações, como proposta, lançamento financeiro a partir de extrato e leitura de orçamento de fornecedor. Nada é executado sem revisão e aprovação de uma pessoa da equipe.
+
+Quanto tempo leva para começar? A entrada é guiada: na demonstração o time mostra o sistema com o fluxo do seu escritório, e os planos ficam na página de preços para quem já decidiu.
+
+## Para quem: arquitetura
+
+Sistema de gestão para escritório de arquitetura, do estudo à obra entregue.
+
+Estudo preliminar, anteprojeto, executivo, complementares e acompanhamento de obra: cada etapa com prazo, responsável e parcela. A Pilar organiza o escritório inteiro e mostra ao cliente onde o projeto está, sem você montar relatório.
+
+### O que trava o escritório hoje
+
+O cliente pergunta toda semana. Onde está o projeto, quando sai o executivo, quanto falta pagar. A resposta exige abrir três arquivos e uma conversa de WhatsApp.
+
+Complementares fora do radar. Estrutural, elétrica e hidráulica vêm de parceiros, e o prazo deles some até o dia em que trava a compatibilização.
+
+Obra que come o lucro do projeto. Acompanhamento e administração de obra sem conta separada: compra, comprovante e taxa se misturam e o mês fecha no chute.
+
+### Para quem é
+
+Escritório de arquitetura que vende projeto por proposta. Quem coordena complementares de parceiros. Quem acompanha ou administra obra do cliente. Usuários ilimitados: o preço é por escritório, não por pessoa.
+
+### O que a Pilar não é
+
+Não é ferramenta de desenho, render ou BIM. Não é ERP de construtora nem de incorporadora. Não faz nada sem a aprovação de alguém da equipe.
+
+### Como começar
+
+Comece por uma rotina do escritório. Propostas, projetos ou financeiro: comece pelo processo que mais precisa de organização. Coloque um projeto em uso, com os dados separados, o responsável definido e a orientação prevista no plano. Leve a rotina para a equipe e combine quem atualiza cada informação. Você pode contratar pelo site e começar pelos projetos ativos.
+
+O atendimento do plano continua incluído. Essencial: suporte por e-mail e WhatsApp. Profissional: migração assistida da planilha. Escala: implantação acompanhada e canal direto.
+
+Organização de histórico, treinamentos extras e visitas presenciais são avaliados sob proposta. Você recebe o escopo, o período de acompanhamento e o valor antes de contratar.
+
+### Perguntas frequentes
+
+A Pilar serve para escritório de arquitetura ou só engenharia? Serve para os dois. O fluxo de etapa e disciplina que a Pilar organiza é o mesmo de um escritório de arquitetura que coordena complementares e acompanha obra.
+
+Meu cliente precisa criar conta para acompanhar o projeto? Não. O portal do cliente abre no navegador com o acesso disponibilizado pelo escritório.
+
+Consigo usar as etapas do meu escritório? Sim. O quadro usa as colunas do escritório e o fluxo padrão é configurado uma vez para todos os projetos.
+
+Quanto custa? O preço é por escritório, sem cobrança por usuário. Os planos e o que muda entre eles estão na página de planos.
+
+## Para quem: gestão e execução de obra
+
+Gestão de obra, do canteiro à prestação de contas.
+
+Para quem gerencia ou executa obra para o cliente: o diário chega do celular do encarregado, a compra sai de uma cotação comparada e cada despesa entra com comprovante na conta da obra. No fim do mês, a prestação de contas já está montada.
+
+### O que trava hoje
+
+O dia da obra chega pelo WhatsApp. Foto solta, áudio do encarregado e efetivo anotado no papel. Montar o relatório da semana vira trabalho de escritório no sábado.
+
+Compra sem comparação. Três orçamentos em PDF, cada um num formato. Comparar preço e condição exige planilha, e a decisão sai no cansaço.
+
+Prestação de contas no chute. Aporte do cliente, despesa no cartão e taxa de administração em arquivos diferentes. O cliente pergunta o saldo e a resposta demora dias.
+
+### Como a Pilar resolve
+
+O canteiro registra, mesmo sem sinal. Clima, efetivo, atividade, foto e quantidade executada pelo navegador do celular. Sem rede, fica no aparelho e sobe quando o sinal volta.
+
+Cotação, estoque e cronograma. Cotação de material com link para o fornecedor responder, estoque da obra e cronograma com o avanço físico do que foi executado.
+
+Conta da obra separada. Aporte do cliente, despesa com comprovante e taxa de administração na conta da obra, longe do caixa da empresa.
+
+O cliente acompanha sozinho. Andamento, cronograma, registros do diário e prestação de contas no portal, com o acesso que você libera.
+
+### Para quem é
+
+Gerenciadora e quem acompanha obra para o cliente. Obra por administração, com taxa e prestação de contas. Escritório de projeto que também executa ou fiscaliza obra. Usuários ilimitados: o preço é por empresa, não por pessoa.
+
+### O que a Pilar não é
+
+Não é ERP de incorporadora nem controla venda de unidades. Não substitui o orçamento executivo nem o software de planejamento de grande obra. Não faz nada sem a aprovação de alguém da equipe.
+
+### Perguntas frequentes
+
+O encarregado precisa de e-mail para usar o Pilar Campo? Não. O gestor cria usuário e senha para ele, com acesso limitado à obra. O registro é feito pelo navegador do celular.
+
+Funciona em obra sem sinal? Funciona. O registro do dia e as fotos ficam guardados no aparelho e sobem sozinhos quando a conexão volta, sem duplicar.
+
+Consigo prestar contas ao cliente pela Pilar? Sim. A conta da obra reúne aportes, despesas com comprovante e a taxa de administração, e o cliente consulta tudo no portal.
+
+O que os agentes de IA fazem na obra? Leem o orçamento do fornecedor em PDF ou foto e transformam em itens da cotação, e montam a lista de itens de uma estimativa a partir da descrição da obra. Você confere antes de gravar.
+
+## Para quem: projeto e fabricação sob medida
+
+Gestão para quem projeta e fabrica sob medida, do orçamento à instalação.
+
+Marcenaria, móveis planejados e marmoraria vendem projeto antes de fabricar. A Pilar organiza o orçamento, as etapas de medição, produção e instalação, as parcelas do cliente e o que ele acompanha, num lugar só.
+
+### O que trava hoje
+
+Orçamento refeito a cada ajuste. O cliente muda um ambiente e o orçamento volta para a planilha. A versão que ele aprovou nem sempre é a que chega na produção.
+
+Prazo que ninguém enxerga. Medição, projeto, aprovação, produção e instalação passam por pessoas diferentes. O atraso aparece no dia da montagem.
+
+Sinal e parcela soltos. Entrada no PIX, parcelas no cartão, saldo na entrega. Saber quanto cada pedido ainda deve exige conferir extrato.
+
+### Como a Pilar resolve
+
+Do contato ao orçamento aprovado. Funil de leads, cliente cadastrado com CPF ou CNPJ e proposta com cada ambiente ou peça separada, no modelo da empresa. Aprovou, vira projeto e parcelas.
+
+Etapas com prazo e responsável. Quadro com as colunas da sua operação, como medição, projeto, produção e instalação, cada uma com responsável e prazo.
+
+O cliente sabe em que etapa está. O cliente abre o portal e vê a etapa do pedido, os arquivos que você liberou e as parcelas.
+
+Instalação registrada. Quando a instalação vira obra na Pilar, a equipe registra a montagem com foto pelo celular.
+
+### Para quem é
+
+Marcenaria e fábrica de móveis planejados. Marmoraria que mede, projeta e instala. Quem vende por orçamento e recebe em parcelas. Usuários ilimitados: o preço é por empresa, não por pessoa.
+
+### O que a Pilar não é
+
+Não é software de projeto 3D nem de plano de corte. Não controla a produção da fábrica máquina a máquina. Não faz nada sem a aprovação de alguém da equipe.
+
+### Perguntas frequentes
+
+A Pilar serve para marcenaria e marmoraria? Serve. O fluxo de orçamento, etapa com prazo, parcela e acompanhamento do cliente é o mesmo de quem vende projeto e depois executa.
+
+Consigo usar as etapas da minha operação? Sim. O quadro usa as colunas que você define, como medição, projeto, aprovação, produção e instalação.
+
+Substitui o software de projeto ou de plano de corte? Não. A Pilar cuida da gestão: orçamento, prazo, financeiro e cliente. O desenho continua nas ferramentas que a equipe já usa.
+
+Quanto custa? Os planos estão na página de preços, com valor por empresa e usuários ilimitados.
+
+## Produto: Gestão
+
+Do primeiro contato ao dinheiro na conta.
+
+Proposta, funil e financeiro para escritórios de engenharia e arquitetura. Contrato incluído, tudo no mesmo lugar: o lead que entra hoje vira a receita que você concilia no fim do mês, sem redigitar nada.
+
+### O que já roda hoje
+
+Do lead à proposta assinada. O comercial inteiro numa tela: quem entrou, em que etapa está e por que saiu.
+
+Funil de leads em kanban. Seis colunas, arrastar entre elas, KPIs de conversão e motivo de perda obrigatório, então você aprende por que perdeu.
+
+Cliente preenchido pelo CNPJ. Digite o CNPJ e o cadastro vem pronto, sem copiar razão social e endereço na mão.
+
+Proposta por disciplina, no seu template. Monte o escopo por disciplina, gere o documento em DOCX com o modelo do escritório e envie por e-mail sem sair do sistema.
+
+### Perguntas frequentes
+
+Já uso planilha. A troca dói? Você não para tudo pra migrar: cadastre os projetos ativos e siga. O extrato do banco entra por PDF, lido pela IA, e você aprova antes de gravar qualquer coisa.
+
+A proposta sai com a cara do meu escritório? Sai em DOCX no seu template, montada por disciplina, e vai por e-mail sem sair do sistema.
+
+Quanto custa? O preço é por escritório, sem cobrança por usuário, e todo plano tem a plataforma inteira. Para começar, escolha o plano e assine pelo site: a conta fica pronta assim que o pagamento é confirmado. Prefere ver antes? Agende uma demonstração.
+
+## Produto: Projetos
+
+Disciplina, prazo e responsável sob controle.
+
+Feito do jeito que escritório multidisciplinar trabalha: o projeto é um conjunto de disciplinas com gente e data em cada uma.
+
+### Perguntas frequentes
+
+Meu fluxo não é igual ao de ninguém. Serve? As colunas do quadro e a sequência de etapas são suas: cadastre uma vez e todo projeto novo nasce nelas, com responsável definido.
+
+E quando o prazo muda? Mudou a data, o sistema pede o motivo. O histórico do projeto fica inteiro pra hora da conversa com o cliente.
+
+Uma disciplina aqui tem mais de um responsável. Lá também: mais de um responsável por disciplina, com etiqueta, link e comentário no mesmo lugar.
+
+## Produto: Obra
+
+O canteiro alimenta o escritório.
+
+O diário chega preenchido do celular, a cotação de material vem comparada lado a lado e quem administra obra por taxa presta contas ao cliente com comprovante.
+
+### Perguntas frequentes
+
+Meu mestre de obras não tem e-mail. Não precisa: o gestor gera usuário e senha e entrega na mão, com acesso limitado àquela obra.
+
+O canteiro não tem sinal. O registro fica no aparelho e sobe sozinho quando a rede volta, foto por foto, sem duplicar.
+
+Administro obra por taxa. A prestação de contas sai daí? Sai da conta da obra: aporte do cliente, despesa com comprovante e a sua taxa calculada a cada lançamento.
+
+## Produto: Portal do cliente
+
+Seu cliente acompanha sozinho. Seu WhatsApp descansa.
+
+O cliente acompanha projetos, obras e financeiro em um espaço próprio. O escritório define o que compartilhar.
+
+### Perguntas frequentes
+
+Meu cliente vai precisar de mais um login? O escritório orienta o cliente sobre como acessar o portal, que abre no navegador.
+
+Ele pode mexer em alguma coisa? O portal exibe as informações disponibilizadas pelo escritório. As ações exibidas dependem do acesso e da situação do projeto.
+
+O que ele vê se contratou obra? Aporte, despesa com comprovante e saldo em conta. Quem contratou projeto vê disciplina, entrega e parcela.
+
+### Financeiro do cliente
+
+Consulte as parcelas do projeto. Na visão de obra, acompanhe a prestação de contas disponibilizada pelo escritório. Os valores exibidos no site são dados de exemplo.
+
+## Produto: Pilar Campo
+
+O canteiro registra. Sem sinal e sem e-mail.
+
+Aplicativo de diário de obra para o canteiro, mesmo sem sinal. O encarregado abre no navegador do celular, registra o dia e vai embora. Sem rede, tudo fica no aparelho e sobe sozinho quando o sinal volta.
+
+### Perguntas frequentes
+
+Precisa instalar aplicativo? Não: abre no navegador do celular. E continua funcionando sem sinal.
+
+Quem registra precisa de e-mail? Não. O gestor gera usuário e senha e entrega na mão, com acesso limitado àquela obra.
+
+O que acontece com o que foi registrado? Vira diário e avanço de cronograma na tela do escritório, sem ninguém redigitar.
+
+## Comparações
+
+### Pilar vs Planilha
+
+Planilha guarda o número. A Pilar avisa antes de virar prejuízo.
+
+Excel e Google Sheets não têm nada de errado: o problema é o que eles não fazem sozinhos. Toda linha depende de alguém lembrar de atualizar, e ninguém avisa quando o projeto entra no vermelho.
+
+Quando vale a pena migrar: quando você só sabe se um projeto deu lucro depois que ele já acabou. Quando duas pessoas mexem na mesma planilha e uma sobrescreve a outra. Quando montar uma proposta nova significa copiar a última e rezar pra não esquecer de trocar um número.
+
+Minha planilha tem anos de histórico. Dá pra importar? O extrato do banco entra direto, lido pela IA. Os projetos você recadastra: planilha acumula bagunça com o tempo, e começar limpo na Pilar é melhor do que herdar a bagunça organizada.
+
+Planilha é de graça. Vale pagar por isso? A planilha não custa nada até o dia em que um projeto termina no vermelho e ninguém percebeu a tempo. É essa hora perdida (e esse projeto) que a Pilar evita.
+
+Preciso migrar tudo de uma vez? Não. Comece pelos projetos ativos. O que já fechou pode continuar arquivado onde está.
+
+### Pilar vs Trello
+
+Trello organiza tarefa. A Pilar organiza o escritório inteiro.
+
+Trello (e ClickUp, e Asana) são bons quadros genéricos. O problema aparece quando o trabalho do escritório de engenharia é mais que mover cartão: é proposta, é financeiro, é obra, é o cliente perguntando andamento.
+
+Quando vale a pena migrar: quando o quadro de tarefas virou só uma das cinco abas abertas pra tocar um projeto. Quando o cliente pede acesso e a única opção é convidar ele pro board inteiro. Quando ninguém no time sabe se aquele card verde no Trello está dando lucro ou prejuízo.
+
+Uso Trello só pra tarefas, o resto é solto em outro lugar. É exatamente esse o ponto: a Pilar junta proposta, projeto e financeiro no mesmo fluxo, então parar de alternar entre ferramentas é o ganho.
+
+Trello é mais barato. Sozinho, sim. Some o preço do Trello com o que você paga hoje pra fechar proposta, financeiro e diário de obra em outros lugares, e a conta muda.
+
+Meu time já está acostumado com quadro kanban. A Pilar também tem quadro, com coluna que o escritório define. A curva de aprendizado é baixa.
+
+### Pilar vs WhatsApp
+
+WhatsApp é onde o cliente pergunta. A Pilar é onde a resposta já está.
+
+Grupo por projeto, áudio do canteiro, foto da obra e o cliente perguntando andamento: o WhatsApp é ótimo para conversar e péssimo para guardar o que foi decidido. O histórico some na rolagem.
+
+Quando vale a pena migrar: quando a pergunta "em que pé está?" chega toda semana e a resposta exige rolar o grupo. Quando uma decisão de obra foi combinada por áudio e ninguém acha mais. Quando o encarregado manda foto, mas o diário de obra nunca é fechado.
+
+Vou parar de usar WhatsApp com o cliente? Não precisa. A conversa continua onde ele está acostumado; o que muda é que o andamento, as parcelas e a prestação de contas ficam num link que ele abre sozinho.
+
+O encarregado vai aceitar mais um aplicativo? O Pilar Campo abre no navegador do celular, sem instalar nada, e o gestor entrega usuário e senha na mão, sem e-mail.
+
+E as fotos que já estão no grupo? Ficam onde estão. Comece pelo registro de hoje; o histórico novo já nasce organizado.
+
+### Pilar vs Notion
+
+Notion é uma folha em branco. A Pilar já vem com o escritório montado.
+
+Notion é ótimo para documentação e wiki. Para virar sistema de escritório de engenharia ou arquitetura, alguém precisa desenhar as bases, as relações e as fórmulas, e manter tudo isso de pé.
+
+Quando vale a pena migrar: quando só uma pessoa sabe como as bases do Notion se ligam. Quando o financeiro continua numa planilha porque o Notion não fecha o mês. Quando o canteiro não usa porque não tem sinal ou não tem conta.
+
+Posso continuar usando Notion para documentação? Pode. Wiki, padrões e atas ficam bem no Notion. A Pilar cuida do que tem número, prazo e dinheiro: proposta, projeto, financeiro e obra.
+
+Consigo adaptar a Pilar ao meu fluxo? O quadro usa as colunas do escritório e o fluxo padrão é configurado uma vez. O que não muda é a ligação entre proposta, projeto e financeiro, que é o que dá trabalho montar no Notion.
+
+Quanto custa comparado ao Notion? A Pilar cobra por escritório, não por usuário, a partir de R$ 299 por mês. Os planos estão na página de preços.
+
+### Pilar vs ERP de construtora
+
+ERP de construtora gerencia canteiro. A Pilar gerencia o escritório que projeta.
+
+ERPs de construtora são feitos para quem vende obra: suprimentos em escala, medição de empreiteiro, contabilidade de obra. Escritório de projeto vende proposta por disciplina e precisa de outra coisa.
+
+Quando vale a pena migrar: quando o escritório paga por módulos de suprimentos e contabilidade de obra que não usa. Quando a proposta de projeto continua sendo feita fora do sistema. Quando a equipe de projeto não usa o ERP porque ele não fala a língua de disciplina e entrega.
+
+A Pilar substitui o ERP de uma construtora? Não. Construtora e incorporadora com gestão de obra como núcleo do negócio estão fora do foco da Pilar. Ele é feito para escritórios de projeto de engenharia e arquitetura.
+
+E se o escritório também administra obra? Para obra por administração, a Pilar tem diário do canteiro, cotação de material e a conta da obra com prestação de contas ao cliente.
+
+A Pilar emite nota fiscal ou faz contabilidade? Não é um sistema contábil. Ele organiza o financeiro do escritório e gera os relatórios do mês.
+
+### Pilar vs Omie e Conta Azul para escritório de engenharia
+
+Omie e Conta Azul fecham o financeiro. A Pilar liga o financeiro ao projeto.
+
+Omie, Conta Azul e Bling são bons sistemas financeiros para qualquer empresa de serviço: nota fiscal, boleto, conciliação e contabilidade. O escritório de engenharia tem outro problema: saber se cada projeto, com suas disciplinas, está dando lucro antes de ele acabar.
+
+- Unidade de trabalho. Pilar: Projeto com disciplinas, responsáveis, prazo e entregas. Alternativa: Lançamento financeiro, com o projeto como centro de custo ou rótulo.
+- Margem do projeto. Pilar: Orçado contra executado, recalculada a cada lançamento. Alternativa: Relatório por centro de custo, montado a partir dos lançamentos.
+- Proposta de projeto. Pilar: Por disciplina, no template do escritório, em DOCX. Alternativa: Orçamento ou pedido de venda genérico, sem escopo por disciplina.
+- Parcelas do cliente. Pilar: A parcela nasce junto com o projeto aprovado. Alternativa: Cobrança criada no financeiro, separada do andamento do projeto.
+- Diário e conta da obra. Pilar: Campo registra o dia e a conta da obra presta contas ao cliente. Alternativa: não tem.
+- Portal do cliente. Pilar: Link só de leitura com andamento, parcelas e prestação de contas. Alternativa: Boleto e link de cobrança, sem visão do andamento do projeto.
+- Nota fiscal e contabilidade. Pilar: Não emite nota nem faz contabilidade. Alternativa: É o ponto forte: NFS-e, impostos e integração com o contador.
+- Preço. Pilar: Por escritório, sem cobrança por usuário, a partir de R$ 299 por mês. Alternativa: Plano por faixa de uso, com módulos e usuários variando o valor.
+
+Quando vale a pena migrar: Quando você só descobre a margem de um projeto olhando relatório de centro de custo no fim do mês. Quando a proposta e o andamento do projeto vivem em outro lugar e o financeiro é redigitado. Quando o cliente pergunta como anda o projeto e a única resposta do sistema é o boleto.
+
+A Pilar substitui o Omie ou o Conta Azul? Depende do que você usa hoje. A Pilar não emite nota fiscal nem faz contabilidade. Muitos escritórios mantêm o sistema contábil e usam a Pilar para proposta, projeto, obra e a margem de cada projeto.
+
+Dá para usar os dois ao mesmo tempo? Dá. O Omie ou o Conta Azul seguem cuidando de nota e contador. A Pilar organiza o que é específico de escritório de projeto: disciplina, prazo, proposta e obra.
+
+Qual o melhor sistema para escritório de engenharia pequeno? Se o seu problema é nota, imposto e conciliação, um sistema financeiro resolve. Se é saber o resultado de cada projeto e manter proposta, prazo e financeiro juntos, um sistema feito para escritório de projeto faz mais sentido.
+
+### Pilar vs software de gestão só para arquitetura
+
+Software feito só para arquitetura cobre o seu escritório. Até a primeira disciplina de engenharia entrar.
+
+Há bons sistemas de gestão pensados para o escritório de arquitetura: briefing, proposta, etapas de projeto e financeiro. O escritório de engenharia multidisciplinar tem outra conta: estrutural, hidráulica e elétrica no mesmo contrato, cada uma com seu custo, prazo e aditivo.
+
+- Disciplinas no mesmo contrato. Pilar: Cada disciplina com escopo, responsável, prazo e custo próprios dentro do projeto. Alternativa: Costuma tratar o projeto como uma sequência de etapas, sem separar as disciplinas.
+- Aditivo de escopo. Pilar: O aditivo é um registro do projeto, com valor e parcela, e entra na margem. Alternativa: Costuma ficar como anotação ou documento anexado ao contrato.
+- Margem do projeto. Pilar: Orçado contra executado, recalculada a cada lançamento, com aviso quando o custo passa do orçado. Alternativa: Costuma mostrar o financeiro do projeto, sem aviso automático.
+- Obra e prestação de contas. Pilar: Diário de obra, app de campo e conta da obra que presta contas ao cliente. Alternativa: Varia muito: em geral há diário simples, sem conta da obra.
+- Portal do cliente. Pilar: Link só de leitura com andamento, parcelas e prestação de contas. Alternativa: Costuma existir, às vezes só em plano mais caro.
+- Briefing por tipo de projeto. Pilar: Ainda não tem modelos de briefing prontos. Alternativa: Costuma trazer modelos de briefing por tipo de projeto, e é um ponto forte.
+- Preço. Pilar: Por escritório, sem cobrança por usuário. Alternativa: Costuma ser por faixa de usuários, com recursos que mudam de plano.
+
+Quando vale a pena migrar: Quando o contrato tem mais de uma disciplina e você não sabe a margem de cada uma. Quando o aditivo é combinado por mensagem e só vira cobrança depois. Quando o escritório também acompanha a obra e precisa prestar contas ao cliente.
+
+A Pilar serve para escritório de arquitetura? Serve. A Pilar atende projeto técnico de arquitetura e de engenharia. A diferença está em tratar cada disciplina, aditivo e obra como parte do mesmo projeto.
+
+Quando um sistema só de arquitetura é suficiente? Quando o escritório é pequeno, trabalha com uma disciplina e o que mais pesa é o briefing e a proposta. Se há várias disciplinas, aditivos e obra, vale olhar um sistema feito para isso.
+
+Posso migrar os projetos que já estão em andamento? Pode. Você cadastra os projetos em andamento com o que já foi orçado e executado, e a margem passa a ser calculada a partir dali.
+
+### Pilar vs sistema simples e barato de gestão de projetos
+
+O sistema simples organiza o escritório. A Pilar mostra quanto cada projeto rende.
+
+Sistemas simples, de preço baixo, resolvem bem o começo: cliente, proposta, tarefa e cobrança no mesmo lugar. O limite aparece quando o escritório cresce e a pergunta deixa de ser o que fazer hoje, e passa a ser se o projeto está dando lucro.
+
+- O que resolve primeiro. Pilar: Proposta, projeto, obra e financeiro ligados, com a margem de cada projeto. Alternativa: Organização: cadastro, tarefa, cronograma e cobrança.
+- Margem do projeto. Pilar: Orçado contra executado, recalculada a cada lançamento. Alternativa: Costuma mostrar o que entrou e saiu, sem comparar com o orçado por disciplina.
+- Aviso antes do prejuízo. Pilar: O projeto avisa quando o custo passa do orçado e quando há pendência parada. Alternativa: Costuma não ter: quem olha o número é você.
+- Aditivo de escopo. Pilar: Registro do projeto, com valor e parcela. Alternativa: Costuma não ter: o combinado fica fora do sistema.
+- Obra. Pilar: Diário, cronograma e conta da obra, com app de campo. Alternativa: Costuma ter só um diário simples, quando tem.
+- Assistente com IA. Pilar: Agente que consulta e prepara dados do escritório, e você aprova antes de gravar. Alternativa: Costuma não ter, ou ter só um chat de ajuda.
+- Preço. Pilar: Mais alto que o de entrada do mercado, sem cobrança por usuário e sem módulo à parte. Alternativa: É o ponto forte: preço de entrada baixo e adesão rápida.
+
+Quando vale a pena migrar: Quando você tem os dados, mas descobre a margem do projeto só depois que ele acaba. Quando o escritório passa de poucos projetos para vários ao mesmo tempo. Quando o sistema organiza as tarefas e você continua usando planilha para o lucro.
+
+Vale pagar mais por um sistema completo? Depende do tamanho do problema. Se o escritório precisa de organização, um sistema simples resolve. Se uma margem errada custa mais do que a diferença de preço, o sistema que calcula isso paga a si mesmo.
+
+A Pilar é difícil de usar? Você pode começar só com projetos e proposta e ligar financeiro e obra depois. Nada obriga a usar tudo no primeiro dia.
+
+### Pilar vs plataforma de gestão que cobra por usuário
+
+Plataforma que cobra por usuário cresce com o seu custo. A Pilar cresce com o seu escritório.
+
+Muitas plataformas de gestão cobram por faixa de usuários: quanto mais gente do escritório entra no sistema, mais o plano sobe. Isso desestimula o que dá resultado, que é colocar todo mundo para lançar, aprovar e consultar no mesmo lugar.
+
+- Cobrança. Pilar: Por escritório, sem cobrança por usuário. Alternativa: Por faixa de usuários: o plano sobe quando a equipe cresce.
+- Quem entra no sistema. Pilar: Sócios, projetistas, financeiro e campo, sem pensar em licença. Alternativa: Tende a limitar a quem lança e aprova, para caber na faixa.
+- Margem do projeto. Pilar: Orçado contra executado, recalculada a cada lançamento, com aviso quando passa do orçado. Alternativa: Costuma ter painel de rentabilidade, que depende de as horas estarem lançadas.
+- Aditivo e escopo por disciplina. Pilar: Aditivo é registro do projeto, com valor e parcela, e cada disciplina tem seu escopo. Alternativa: Costuma não ter: o escopo fica em documento ou no contrato.
+- Captura de horas. Pilar: Ainda não captura horas sozinha a partir dos programas de projeto. Alternativa: Algumas registram o tempo automaticamente, e é um ponto forte.
+- Assistente com IA. Pilar: Agente que prepara e consulta, com aprovação antes de gravar, e conector para ChatGPT e Claude. Alternativa: Costuma ter copiloto de perguntas e respostas sobre os dados.
+- Obra. Pilar: Diário, cronograma, cotações e conta da obra, com app de campo. Alternativa: Varia: muitas têm diário e compras, poucas têm conta da obra.
+
+Quando vale a pena migrar: Quando a equipe cresceu e o plano subiu de faixa só por causa de mais acessos. Quando parte do escritório fica de fora do sistema para não pagar mais uma licença. Quando o painel de rentabilidade depende de horas que ninguém lança direito.
+
+A Pilar cobra por usuário? Não. O plano é por escritório. Veja a página de planos para os valores atuais.
+
+A Pilar registra as horas sozinha? Hoje não. Ela não lê o arquivo aberto nos programas de projeto. Algumas plataformas fazem isso, e é um bom motivo para escolhê-las se esse for o seu maior problema.
+
+Como a margem é calculada sem as horas? Pelo orçado contra o que foi lançado de custo no projeto, a cada lançamento, com aviso quando o custo passa do orçado.
+
+## Ferramentas
+
+Abertas, sem cadastro. Use no próximo orçamento e na próxima proposta.
+
+Calculadora de honorários: custo da hora técnica do escritório, preço da hora e o valor de um projeto pelas horas estimadas.
+
+Modelo de proposta de projeto: estrutura de proposta por disciplina, com escopo, exclusões, prazo e parcelas, para copiar ou baixar.
+
+### Calculadora de honorários
+
+Quanto custa uma hora do seu escritório, por quanto ela precisa ser vendida e quanto vale o projeto pelas horas estimadas. Os números de exemplo são hipotéticos: troque pelos seus.
+
+Como usar o resultado: o custo da hora é o piso. Vender abaixo dele é pagar para trabalhar. Compare o valor pelas horas com outros métodos (por área, por percentual da obra, tabela de honorários do conselho) e fique com o que se defende melhor com o cliente. Some as horas por disciplina e por etapa, contando as rodadas de revisão. Hora esquecida no orçamento sai do lucro. Refaça a conta quando a equipe ou os custos fixos mudarem.
+
+Na Pilar, a proposta é montada por disciplina e sai em DOCX no template do escritório. Aprovada, vira projeto com as parcelas no financeiro.
+
+O que entra no custo da hora técnica? Tudo o que o escritório paga no mês (custos fixos, folha com encargos e pró-labore) dividido pelas horas que de fato viram projeto, não pela jornada inteira.
+
+Por que considerar só parte das horas? Porque reunião, venda, proposta e administrativo consomem horas que o cliente não paga diretamente. Usar a jornada inteira deixa o custo da hora artificialmente baixo.
+
+Posso usar a calculadora para arquitetura e engenharia? Pode. A conta é a mesma para qualquer escritório que vende hora técnica. O que muda é a estimativa de horas por disciplina e etapa.
+
+Qual alíquota de imposto usar? Depende do regime tributário e da faixa de faturamento do escritório. Confirme o percentual com o contador antes de fechar o preço.
+
+### Modelo de proposta de projeto
+
+A estrutura de uma proposta por disciplina que evita a briga mais comum: o que estava ou não estava incluído. Copie, baixe e adapte ao seu escritório.
+
+Cabeçalho: nome do escritório, CNPJ, registro CREA/CAU do responsável técnico. Proposta nº, data e validade de 30 dias.
+
+Cliente: nome ou razão social, CPF ou CNPJ, contato com nome, telefone e e-mail.
+
+Objeto: elaboração dos projetos listados para um tipo de edificação, com área em m², localizada em um endereço. Documentos recebidos como base: levantamento, sondagem, projeto de arquitetura revisão X, programa de necessidades.
+
+Escopo por disciplina: para cada disciplina, o que será entregue, em que nível de detalhe e em que formato. Arquitetura: etapas estudo preliminar, anteprojeto, projeto legal, executivo; entregáveis plantas, cortes, fachadas, detalhamentos, memorial; formato PDF e DWG/IFC. Estrutural: formas, armaduras, memorial de cálculo; formato PDF e DWG/IFC. Instalações elétricas, instalações hidrossanitárias e climatização/HVAC entram como seções próprias. Repita a estrutura para cada disciplina contratada.
+
+Revisões incluídas: 2 rodadas de revisão por etapa, a partir dos comentários consolidados do cliente. Alteração de premissa já aprovada (programa, área, sistema construtivo) é escopo novo e entra por aditivo.
+
+O que não está incluído: taxas, emolumentos e registros em órgãos públicos; levantamento topográfico, sondagem e laudos; disciplinas não listadas; acompanhamento de obra, que pode ser contratado à parte; cópias físicas e plotagens.
+
+Prazo: início por data ou condição, como assinatura e recebimento da base. Tabela por disciplina com prazo da entrega e dependência. O prazo é suspenso enquanto houver pendência de informação ou aprovação do cliente.
+
+Valor e forma de pagamento: tabela de valor por disciplina e total. Parcelas vinculadas a entregas: 30% na assinatura, 40% na entrega do anteprojeto, 30% na entrega do executivo. Forma: PIX, boleto ou transferência. Atraso: multa e juros conforme contrato.
+
+Responsabilidade técnica: emissão de ART/RRT por disciplina, pelo profissional responsável.
+
+Aceite: a proposta vira contrato após assinatura das partes. Recomendado: revisão do contrato por advogado.
+
+Na Pilar, a proposta é montada por disciplina, sai em DOCX com a cara do escritório e vai por e-mail sem sair do sistema. Aprovada, vira projeto com as parcelas no financeiro.
+
+O modelo serve como contrato? Ele organiza a proposta comercial e técnica. Para virar contrato, peça a revisão de um advogado, principalmente nas cláusulas de pagamento, atraso e rescisão.
+
+Serve para arquitetura e engenharia? Sim. A estrutura é por disciplina e etapa: arquitetura, estrutural, instalações e climatização entram como seções próprias.
+
+Quantas rodadas de revisão incluir? O número é decisão do escritório. O importante é escrever quantas estão incluídas e que mudança de premissa já aprovada entra por aditivo.
+
+Por que amarrar parcela a entrega? Porque o cliente paga pelo que recebe, e o escritório não financia o projeto inteiro esperando o fim. Cada entrega aprovada libera a parcela seguinte.
+
+## Planos
+
+Um preço por escritório. Sem contar cabeças.
+
+Todo plano tem a plataforma inteira. O que muda é quantos projetos, obras e leads você toca ao mesmo tempo e quanto de IA usa no mês. Cartão, PIX ou boleto, sem fidelidade.
+
+Essencial, R$ 299 por mês. Para organizar até 10 projetos em andamento. Até 10 projetos ativos, até 2 obras ativas, até 50 leads ativos no funil, 100 créditos de IA por mês, suporte por e-mail e WhatsApp. A empresa inteira, sem cobrança por usuário.
+
+Profissional, R$ 499 por mês. Recomendado. Para coordenar até 30 projetos em andamento. Até 30 projetos ativos, até 5 obras ativas, até 200 leads ativos no funil, 400 créditos de IA por mês, migração assistida da sua planilha. A empresa inteira, sem cobrança por usuário.
+
+Escala, R$ 899 por mês. Operação maior ou multiequipe. Projetos ativos ilimitados, até 15 obras ativas, leads ilimitados no funil, 1.600 créditos de IA por mês, implantação acompanhada e canal direto. A empresa inteira, sem cobrança por usuário.
+
+Em qualquer plano, sem exceção: usuários ilimitados, sem cobrar por cabeça; Gestão, Projetos e Obras, a plataforma inteira; Portal do cliente e Pilar Campo; agentes de IA com aprovação sua; todos os relatórios e exportações; atualizações da plataforma.
+
+### Como começar
+
+Comece por uma rotina do escritório. Propostas, projetos ou financeiro: comece pelo processo que mais precisa de organização. Coloque um projeto em uso, com os dados separados, o responsável definido e a orientação prevista no plano. Leve a rotina para a equipe e combine quem atualiza cada informação. Você pode contratar pelo site e começar pelos projetos ativos.
+
+O atendimento do plano continua incluído. Essencial: suporte por e-mail e WhatsApp. Profissional: migração assistida da planilha. Escala: implantação acompanhada e canal direto. Ao concluir a entrada, o suporte de uso continua enquanto a assinatura estiver ativa.
+
+Organização de histórico, treinamentos extras e visitas presenciais são avaliados sob proposta. Você recebe o escopo, o período de acompanhamento e o valor antes de contratar.
+
+### Perguntas frequentes sobre planos
+
+O que conta como ativo? Projeto ou obra em andamento, e lead aberto no funil. Concluído, cancelado, ganho ou perdido não ocupa faixa, então o número que importa é quantos você toca ao mesmo tempo.
+
+E se eu passar da faixa? A gente avisa antes de virar problema e você sobe de plano quando fizer sentido. Não cortamos acesso nem cobramos excedente sem falar com você.
+
+Preciso pagar por usuário? Não. O preço é da empresa inteira. Coloque o escritório todo, estagiário e sócio, sem mudar a conta.
+
+O que é um crédito de IA? A medida de uso dos agentes. Uma pergunta simples gasta pouco; ler um PDF ou montar uma proposta gasta mais. A conta mostra o saldo do mês, e a cota renova todo mês. Acabou antes? Compre um pacote avulso a qualquer momento.
+
+## Perguntas frequentes
+
+O que costuma aparecer antes da primeira conversa.
+
+### A Pilar serve pro meu escritório?
+
+Feito para: escritório de engenharia (civil, estrutural, elétrico, hidrossanitário, climatização) ou arquitetura; quem vende projeto técnico por proposta e emite nota; de 3 a 30 profissionais, com sócio olhando margem; quem também administra obra e presta contas ao cliente.
+
+Não é para: construtora ou incorporadora de grande porte; freelancer solo sem fluxo de proposta; grande empresa que quer ERP completo customizado.
+
+### São três sistemas ou um só?
+
+Um só. Os módulos existem para você não olhar tela de obra enquanto fecha proposta, mas o dado é o mesmo: o cliente do lead é o cliente do projeto, e é o cliente da obra.
+
+### Preciso usar os três módulos?
+
+Não. Escritório que só faz projeto usa Gestão e Projetos. Quem também administra obra liga o terceiro.
+
+### Posso confiar no que a IA monta?
+
+A IA monta o rascunho, você revisa e confirma. Nada é gravado sem o seu aval, e existe botão de desfazer que apaga exatamente o que aquela execução criou.
+
+### Meu pessoal de obra não tem e-mail. Funciona?
+
+Funciona. O gestor gera usuário e senha e entrega na mão, e o registro do dia fica guardado no aparelho até o sinal voltar.
+
+### Já uso planilha. Por que trocar?
+
+Planilha não gera a proposta no seu template, não avisa o responsável da etapa seguinte e não recebe o diário de obra do canteiro. A Pilar faz as três coisas.
+
+### É mais um sistema para alimentar?
+
+O dado entra na proposta e segue até a cobrança e o diário. Você alimenta menos, não mais.
+
+### Preciso contratar uma implantação extra para usar a Pilar?
+
+Não. Você pode assinar e começar pela primeira rotina. O atendimento do plano continua incluído: suporte por e-mail e WhatsApp no Essencial, migração assistida da planilha no Profissional e implantação acompanhada com canal direto no Escala. Um serviço adicional só é contratado quando houver trabalho além desse atendimento, com escopo e valor combinados antes.
+
+### Quando faz sentido pedir uma implantação dedicada?
+
+Quando o escritório precisa de trabalho adicional, como organização de histórico, sessões extras de treinamento ou uma visita presencial. A proposta define entregas, dados necessários, responsáveis, período de acompanhamento, sessões e preço. O atendimento incluído no plano é considerado antes de qualquer cobrança adicional.
+
+### O suporte termina quando acaba a implantação?
+
+Não. O suporte de uso continua pelos canais do plano enquanto a assinatura estiver ativa. O período combinado encerra as sessões e o trabalho dedicado de implantação. Novos treinamentos, visitas ou trabalhos de organização de dados podem receber uma proposta separada.
+
+## Segurança
+
+Como a Pilar protege os dados da sua empresa.
+
+Dados no Brasil. O banco de dados e os arquivos ficam em São Paulo. Cada fornecedor processa só o que a função dele exige. Não vendemos dados.
+
+Cada empresa isolada. Toda informação é amarrada à empresa dona dela, com regra de acesso no próprio banco. Testes automáticos tentam ler dados de outra empresa a cada mudança de código. Se conseguirem, a mudança não sai.
+
+Acesso protegido. Login individual, por convite, com o papel de cada pessoa definido pelo administrador. Verificação em duas etapas com app autenticador e códigos de backup. Encerrar a sessão em todos os outros aparelhos com um clique.
+
+Conexão cifrada e auditoria. Todo acesso é por HTTPS, com política de segurança de conteúdo no app e no site. As alterações ficam num registro de auditoria que só aceita inclusão.
+
+Backup testado. Cópia diária e cifrada do banco e dos arquivos. Todo mês, um backup é restaurado num ambiente limpo e conferido. Se falhar, a equipe é avisada.
+
+LGPD na prática. Exportar ou excluir os seus dados direto em Configurações, Privacidade. Em caso de incidente que afete seus dados, você e a ANPD são avisados, como manda a lei.
+
+Há uma página de status pública. Fornecedores, retenção e direitos estão na Política de Privacidade. Dúvidas sobre dados: privacidade@pilarsoft.com.br.
+
+## Funcionalidades
+
+Explore as ferramentas do escritório, do canteiro e do cliente. Cada recurso tem uma página com o passo a passo.
+
+### Gestão
+
+Do primeiro contato ao recebimento. Funil de leads, atividades e carteira de clientes. Propostas por disciplina e documento no modelo do escritório. Lançamentos, extratos, contas, cartões e faturas. Tarefas, agenda, equipe e metas. Folha de pagamento e relatórios financeiros.
+
+Páginas de recurso: Propostas de engenharia por disciplina, Financeiro para escritórios de engenharia, CRM para escritórios de engenharia, Importação de extratos, faturas e planilhas, Carteira, contas e cartões do escritório.
+
+### Projetos
+
+Coordene a carteira e o trabalho por disciplina. Quadro, lista e visão da carteira. Responsáveis, etapas, prazos e dependências. Cronograma, calendário e mapa. Escopo, aditivos, revisões e histórico. Tarefas, arquivos, parcelas e rentabilidade.
+
+### Obra
+
+Acompanhe a execução e as despesas do canteiro. Diário de obra, efetivo, fotos e medições. Cronograma, tarefas e relatórios de obra. Fornecedores, cotação de materiais e estoque. Aportes, despesas, comprovantes e taxa de administração.
+
+Páginas de recurso: Diário de obra digital, Prestação de contas de obras por administração, Cotação de materiais para obras, Cronograma e avanço físico de obras, Controle de estoque de materiais de obra, Estimativas de custos de obra.
+
+### Pilar Campo
+
+O registro sai do canteiro e chega ao escritório. Acesso da equipe de campo por obra. Registro do dia, atividades, fotos e quantidades. Fila offline e sincronização quando a conexão volta.
+
+### Portal do Cliente
+
+Centralize o que o escritório compartilha com o cliente. Acompanhamento de projetos, entregas e arquivos. Andamento da obra, cronograma e registros do diário. Parcelas do projeto e prestação de contas da obra.
+
+### Agentes de IA
+
+Prepare ações em linguagem natural e confira antes de confirmar. Registro de receitas e despesas. Apoio à classificação de extratos e faturas. Revisão dos dados antes da confirmação. Nada é gravado sem a aprovação de alguém da equipe.
+
+## Blog
+
+Guias práticos de gestão para escritórios de engenharia e arquitetura. Cada post abaixo tem o título e o tema, com o link para o texto completo.
+
+- [Software de gestão para escritório de engenharia: o que avaliar antes de contratar](https://www.pilarsoft.com.br/blog/software-gestao-escritorio-engenharia): o que avaliar antes de contratar um software de gestão para escritório de engenharia.
+- [Sistema de gestão para escritório de arquitetura](https://www.pilarsoft.com.br/blog/sistema-gestao-escritorio-arquitetura): como funciona um sistema de gestão para escritório de arquitetura.
+- [Como fazer uma proposta de projeto de engenharia por disciplina](https://www.pilarsoft.com.br/blog/proposta-projeto-engenharia): passo a passo para montar uma proposta de projeto de engenharia por disciplina.
+- [Como precificar projeto de arquitetura e engenharia](https://www.pilarsoft.com.br/blog/como-precificar-projeto-arquitetura-engenharia): como precificar um projeto de arquitetura e engenharia.
+- [Como controlar o prazo de projetos com várias disciplinas](https://www.pilarsoft.com.br/blog/controle-prazo-projetos-disciplinas): como controlar prazos quando o projeto tem várias disciplinas.
+- [Aditivo de projeto: quando cobrar escopo extra e como registrar](https://www.pilarsoft.com.br/blog/aditivo-de-projeto): quando cobrar escopo extra e como registrar o aditivo.
+- [Diário de obra (RDO): o que registrar e como fazer pelo celular](https://www.pilarsoft.com.br/blog/diario-de-obra-rdo): o que registrar no diário de obra e como fazer pelo celular.
+- [Obra por administração: como prestar contas e cobrar a sua taxa](https://www.pilarsoft.com.br/blog/obra-por-administracao-prestacao-de-contas): como prestar contas e cobrar a taxa em obra por administração.
+- [Como organizar um escritório de arquitetura: do contato à obra entregue](https://www.pilarsoft.com.br/blog/como-organizar-escritorio-arquitetura): como organizar um escritório de arquitetura, do contato à obra entregue.
+- [Como organizar um escritório de engenharia: processos, prazos e financeiro](https://www.pilarsoft.com.br/blog/como-organizar-escritorio-engenharia): processos, prazos e financeiro para organizar um escritório de engenharia.
+- [Compatibilização de projetos: como organizar as rodadas entre disciplinas](https://www.pilarsoft.com.br/blog/compatibilizacao-de-projetos): como organizar as rodadas de compatibilização entre disciplinas.
+- [Contrato de projeto de engenharia e arquitetura: o que não pode faltar](https://www.pilarsoft.com.br/blog/contrato-de-projeto): o que não pode faltar num contrato de projeto de engenharia e arquitetura.
+- [Cotação de material de obra: como comparar fornecedores sem planilha](https://www.pilarsoft.com.br/blog/cotacao-material-obra): como comparar fornecedores de material de obra sem planilha.
+- [CRM para escritório de arquitetura: como não perder cliente entre o contato e a proposta](https://www.pilarsoft.com.br/blog/crm-escritorio-arquitetura): como não perder cliente entre o contato e a proposta.
+- [Cronograma de projeto de arquitetura: etapas, prazos e dependências](https://www.pilarsoft.com.br/blog/cronograma-projeto-arquitetura): etapas, prazos e dependências do cronograma de projeto de arquitetura.
+- [Fluxo de caixa de escritório de engenharia: como fechar o mês sem planilha](https://www.pilarsoft.com.br/blog/fluxo-de-caixa-escritorio-engenharia): como fechar o mês sem planilha no fluxo de caixa do escritório.
+- [IA para escritório de engenharia e arquitetura: o que um agente faz (e o que não deve fazer sozinho)](https://www.pilarsoft.com.br/blog/ia-escritorio-engenharia): o que um agente de IA faz e o que não deve fazer sozinho no escritório.
+- [Relatório de obra para o cliente: o que mostrar todo mês](https://www.pilarsoft.com.br/blog/relatorio-de-obra-cliente): o que mostrar todo mês no relatório de obra para o cliente.
+- [Rentabilidade de projeto de engenharia: como saber se o projeto deu lucro](https://www.pilarsoft.com.br/blog/rentabilidade-projeto-engenharia): como saber se o projeto de engenharia deu lucro.
+- [Como reduzir retrabalho em projeto de engenharia](https://www.pilarsoft.com.br/blog/retrabalho-projeto-engenharia): como reduzir retrabalho em projeto de engenharia.
+- [Aporte de obra por administração: como organizar o dinheiro do cliente](https://www.pilarsoft.com.br/blog/aporte-obra-administracao): como organizar o dinheiro do cliente em aporte de obra por administração.
+- [ART e RRT: quando emitir em projeto e em obra](https://www.pilarsoft.com.br/blog/art-rrt-projeto-obra): quando emitir ART e RRT em projeto e em obra.
+- [Conciliação bancária para escritório de engenharia e arquitetura](https://www.pilarsoft.com.br/blog/conciliacao-bancaria-escritorio): conciliação bancária para escritório de engenharia e arquitetura.
+- [Efetivo de obra: como registrar e por que ele importa](https://www.pilarsoft.com.br/blog/efetivo-de-obra): como registrar o efetivo de obra e por que ele importa.
+- [Entrega técnica e pós-obra: o que documentar e entregar ao cliente](https://www.pilarsoft.com.br/blog/entrega-tecnica-pos-obra): o que documentar e entregar ao cliente na entrega técnica e no pós-obra.
+- [Escopo de projeto de engenharia: como escrever para não perder dinheiro em aditivo](https://www.pilarsoft.com.br/blog/escopo-de-projeto-engenharia): como escrever o escopo para não perder dinheiro em aditivo.
+- [Gestão de equipe em escritório de engenharia: responsável, carga e prioridade](https://www.pilarsoft.com.br/blog/gestao-de-equipe-escritorio-engenharia): responsável, carga e prioridade na gestão de equipe.
+- [Gestão de obra para arquitetos: acompanhamento, administração ou gerenciamento?](https://www.pilarsoft.com.br/blog/gestao-de-obra-para-arquitetos): acompanhamento, administração ou gerenciamento de obra para arquitetos.
+- [Inadimplência em escritório de arquitetura: como cobrar sem desgastar o cliente](https://www.pilarsoft.com.br/blog/inadimplencia-escritorio-arquitetura): como cobrar sem desgastar o cliente.
+- [Indicadores de escritório de engenharia: os poucos números que importam](https://www.pilarsoft.com.br/blog/indicadores-escritorio-engenharia): os poucos números que importam no escritório de engenharia.
+- [Medição de obra: avanço físico e o que mostrar ao cliente](https://www.pilarsoft.com.br/blog/medicao-de-obra): avanço físico e o que mostrar ao cliente na medição de obra.
+- [Proposta de projeto de arquitetura: estrutura comentada, etapa por etapa](https://www.pilarsoft.com.br/blog/modelo-proposta-projeto-arquitetura): estrutura comentada de proposta de projeto de arquitetura, etapa por etapa.
+- [Planilha de controle de projetos: modelo de colunas e quando ela deixa de servir](https://www.pilarsoft.com.br/blog/planilha-controle-de-projetos): modelo de colunas para planilha de controle de projetos e quando ela deixa de servir.
+- [Portal do cliente para escritório de arquitetura: o que mostrar e o que não mostrar](https://www.pilarsoft.com.br/blog/portal-do-cliente-arquitetura): o que mostrar e o que não mostrar no portal do cliente.
+- [Prazo de projeto estrutural: dependências com a arquitetura e o que atrasa](https://www.pilarsoft.com.br/blog/prazo-projeto-estrutural): dependências com a arquitetura e o que atrasa o prazo do projeto estrutural.
+- [Projeto de instalações prediais (MEP): como coordenar elétrica, hidráulica e HVAC](https://www.pilarsoft.com.br/blog/projeto-instalacoes-prediais-mep): como coordenar elétrica, hidráulica e HVAC em projeto de instalações prediais.
+- [Quanto cobrar por projeto elétrico: método para chegar ao preço](https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-eletrico): método para chegar ao preço do projeto elétrico.
+- [Quanto cobrar por projeto estrutural: horas, área e complexidade](https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-estrutural): horas, área e complexidade para precificar o projeto estrutural.
+- [Software de arquitetura ou software de gestão? A diferença e por que o escritório precisa dos dois](https://www.pilarsoft.com.br/blog/software-arquitetura-vs-gestao): a diferença entre software de arquitetura e software de gestão e por que o escritório precisa dos dois.
+- [Taxa de administração de obra: como calcular e cobrar](https://www.pilarsoft.com.br/blog/taxa-de-administracao-de-obra): como calcular e cobrar a taxa de administração de obra.
+
+## Informações: o que a Pilar é e o que não é
+
+A Pilar atende três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural, MEP/HVAC), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria).
+
+A Pilar não é ERP de construtora nem de incorporadora. Não substitui ferramentas de desenho, cálculo, CAD ou BIM. Não é um sistema contábil: não emite nota fiscal nem faz contabilidade. Não é ferramenta só de diário de obra, nem só de proposta. A Pilar é o fluxo inteiro, do lead à margem.
+
+Os agentes de IA consultam dados reais do escritório e preparam ações, como proposta, orçamento e lançamento financeiro. Nada é executado sem revisão e aprovação de uma pessoa da equipe. Nada é gravado sem o aval de alguém da equipe, e existe botão de desfazer que apaga exatamente o que aquela execução criou.
+
+Os valores de exemplo exibidos no site são dados de demonstração, não de clientes reais.

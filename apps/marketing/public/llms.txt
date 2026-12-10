@@ -1,6 +1,6 @@
 # Pilar
 
-> Sistema de gestão de projetos e obras com agentes de IA, para três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural, MEP/HVAC), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria). Conecta lead, proposta, projeto, obra, financeiro e portal do cliente em um único fluxo, com agentes de IA que preparam o trabalho, um sistema que confere os números e a aprovação da equipe. A frase da marca: gestão com agentes de IA para escritórios de engenharia e arquitetura.
+> Gestão para quem entrega projetos e obras. Sistema de gestão para três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural, MEP/HVAC), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria). Conecta lead, proposta, projeto, obra, financeiro e portal do cliente em um único fluxo. Os agentes de IA preparam o trabalho, o sistema confere os números e a equipe aprova. A frase da marca: Gestão para quem entrega projetos e obras.
 
 ## Para quem
 
@@ -85,7 +85,9 @@
 
 ## Planos
 
-- [Planos e preços](https://www.pilarsoft.com.br/planos): preço por escritório, sem cobrança por usuário; o que muda entre planos é a quantidade de projetos, obras e leads ativos e a cota mensal de créditos de IA. Todo plano tem a plataforma inteira; para começar, agende uma demonstração com o time.
+Preço por escritório, sem cobrança por usuário. Essencial R$ 299 por mês, até 10 projetos ativos, 2 obras e 50 leads. Profissional R$ 499 por mês, até 30 projetos, 5 obras e 200 leads. Escala R$ 899 por mês, projetos ilimitados, 15 obras e leads ilimitados. Todo plano tem a plataforma inteira. Cartão, PIX ou boleto, sem fidelidade.
+
+- [Planos e preços](https://www.pilarsoft.com.br/planos): preço por escritório, sem cobrança por usuário; o que muda entre planos é a quantidade de projetos, obras e leads ativos e a cota mensal de créditos de IA. Para começar, agende uma demonstração com o time.
 
 ## Perguntas frequentes
 
@@ -97,7 +99,7 @@
 
 ## Informações
 
-A Pilar atende escritórios de projeto técnico, de engenharia multidisciplinar e de arquitetura, que vendem projeto por proposta e acompanham ou administram obra por taxa. Não é ERP de construtora nem de incorporadora, e não substitui ferramentas de desenho, cálculo, CAD ou BIM. Os agentes de IA consultam dados reais do escritório e preparam ações (proposta, orçamento, lançamento financeiro); nada é executado sem revisão e aprovação de uma pessoa da equipe.
+A Pilar atende três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural, MEP/HVAC), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria). Não é ERP de construtora nem de incorporadora, e não substitui ferramentas de desenho, cálculo, CAD ou BIM. Os agentes de IA consultam dados reais do escritório e preparam ações (proposta, orçamento, lançamento financeiro); nada é executado sem revisão e aprovação de uma pessoa da equipe.
 
 ## Legal
 
