@@ -165,7 +165,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
 
           {/* Índice do módulo: cada grupo vira um atalho para a seção abaixo. */}
           <Reveal variant="up" delay={0.15} className="mt-10 md:mt-14">
-            <p className="mb-3 text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink-muted">Neste módulo</p>
+            <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">Neste módulo</p>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {modulo.grupos.map((g, gi) => (
                 <li key={g.id}>

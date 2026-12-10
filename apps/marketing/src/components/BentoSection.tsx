@@ -36,7 +36,7 @@ function CabecalhoCartao({
         {/* Alphas no piso de 4.5:1 do WCAG AA: sobre o verde da marca e sobre o
             paper, ink precisa de 65 e white de 50. Rótulo e legenda mantêm a
             diferença de peso, só uma faixa acima. */}
-        <p className={`mb-1.5 text-[10px] uppercase tracking-[0.16em] ${escuro ? "text-white/70" : "text-ink/70"}`}>
+        <p className={`mb-1.5 text-xs uppercase tracking-[0.16em] ${escuro ? "text-white/70" : "text-ink/70"}`}>
           {rotulo}
         </p>
         <h3
@@ -304,7 +304,7 @@ function CartaoCampo() {
               />
             ))}
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium text-white">Diário de hoje</p>
+              <p className="truncate text-xs font-medium text-white">Diário de hoje</p>
               <p className="text-[9.5px] text-white/70">3 fotos · frente Estrutura</p>
             </div>
           </div>
@@ -336,7 +336,7 @@ function CartaoPortal() {
         <div className="mt-6 rounded-2xl border border-paper-border/70 bg-frame p-4">
           <div className="mb-3.5 flex items-center gap-2 rounded-full bg-paper-alt px-3.5 py-2">
             <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
-            <span className="truncate text-[10.5px] text-ink-soft">pilar.app/portal/centro-cirurgico</span>
+            <span className="truncate text-xs text-ink-soft">pilar.app/portal/centro-cirurgico</span>
           </div>
 
           <div className="flex items-center gap-3.5">
@@ -358,13 +358,13 @@ function CartaoPortal() {
                   transition={{ duration: 1.1, delay: 0.2, ease: EASE.out }}
                 />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-semibold tabular-nums text-ink">
+              <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold tabular-nums text-ink">
                 72%
               </span>
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-medium text-ink">Centro cirúrgico</p>
+              <p className="truncate text-xs font-medium text-ink">Centro cirúrgico</p>
               <p className="text-[9.5px] text-ink-muted">Parcela 2 de 3 · R$ 42.800</p>
             </div>
 

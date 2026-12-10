@@ -456,7 +456,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   {...register("efetivo")}
                 />
                 {efetivoLinhas.length > 0 && (
-                  <p className="text-2xs text-muted-foreground">Somado a partir das equipes abaixo.</p>
+                  <p className="text-xs text-muted-foreground">Somado a partir das equipes abaixo.</p>
                 )}
               </div>
             </div>
@@ -483,7 +483,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                     ))}
                   </SelectContent>
                 </Select>
-                {climaAuto && <p className="text-2xs text-muted-foreground">Sugerido pela previsão do tempo.</p>}
+                {climaAuto && <p className="text-xs text-muted-foreground">Sugerido pela previsão do tempo.</p>}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="condicao">Condição de trabalho</Label>
@@ -505,10 +505,11 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
 
             {/* Tarefas do cronograma reportadas no dia — o loop que mantém o
               cronograma vivo: concluir aqui fecha a tarefa e move o avanço. */}
+            {/* Q9 / R11 — raio concêntrico: seção 12px + padding 12px → linha interna 0px. */}
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Tarefas do cronograma</Label>
-                <span className="text-2xs text-muted-foreground">Marque o que andou hoje</span>
+                <span className="text-xs text-muted-foreground">Marque o que andou hoje</span>
               </div>
 
               {tarefas.length === 0 ? (
@@ -520,7 +521,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   {tarefas.map((t) => {
                     const marcada = !!sel[t.id];
                     return (
-                      <div key={t.id} className="rounded-lg bg-muted/40 px-2.5 py-2">
+                      <div key={t.id} className="rounded-none bg-muted/40 px-2.5 py-2">
                         <div className="flex items-start gap-2">
                           <Checkbox
                             id={`t-${t.id}`}
@@ -531,7 +532,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                           <label htmlFor={`t-${t.id}`} className="min-w-0 flex-1 cursor-pointer">
                             <span className="block truncate text-sm text-ink">{t.titulo}</span>
                             {t.obra_frente_id && (
-                              <span className="block text-2xs text-muted-foreground">
+                              <span className="block text-xs text-muted-foreground">
                                 {frenteNome.get(t.obra_frente_id) ?? ""}
                               </span>
                             )}
@@ -618,14 +619,14 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div>
                 <Label className="text-sm">Equipes no canteiro</Label>
-                <p className="text-2xs text-muted-foreground">Quantas pessoas de cada empresa trabalharam hoje.</p>
+                <p className="text-xs text-muted-foreground">Quantas pessoas de cada empresa trabalharam hoje.</p>
               </div>
               {efetivoLinhas.length > 0 && (
                 <div className="space-y-1">
                   {efetivoLinhas.map((e, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-sm"
+                      className="flex items-center justify-between gap-2 rounded-none bg-muted/40 px-2.5 py-1.5 text-sm"
                     >
                       <span className="inline-flex items-center gap-1.5 text-ink/90">
                         <Users className="h-3.5 w-3.5 text-muted-foreground" />
@@ -699,14 +700,14 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   <AlertTriangle className="h-3.5 w-3.5 text-warning-strong" />
                   Impedimentos
                 </Label>
-                <p className="text-2xs text-muted-foreground">O que travou o serviço (falta de material, chuva...).</p>
+                <p className="text-xs text-muted-foreground">O que travou o serviço (falta de material, chuva...).</p>
               </div>
               {impedimentoLinhas.length > 0 && (
                 <div className="space-y-1">
                   {impedimentoLinhas.map((i, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start justify-between gap-2 rounded-lg bg-warning-soft px-2.5 py-1.5 text-sm"
+                      className="flex items-start justify-between gap-2 rounded-none bg-warning-soft px-2.5 py-1.5 text-sm"
                     >
                       <span className="text-ink/90">
                         <span className="font-medium">
@@ -772,7 +773,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div>
                 <Label className="text-sm">Visitas</Label>
-                <p className="text-2xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Quem esteve na obra sem trabalhar (cliente, fiscal, arquiteto).
                 </p>
               </div>
@@ -781,7 +782,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   {visitaLinhas.map((v, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-sm"
+                      className="flex items-center justify-between gap-2 rounded-none bg-muted/40 px-2.5 py-1.5 text-sm"
                     >
                       <span className="inline-flex items-center gap-1.5 text-ink/90">
                         <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />
@@ -894,7 +895,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-black/15 bg-muted/40 text-muted-foreground"
                 >
                   <Camera className="h-5 w-5" />
-                  <span className="text-3xs">Foto</span>
+                  <span className="text-xs">Foto</span>
                 </button>
               </div>
             </div>

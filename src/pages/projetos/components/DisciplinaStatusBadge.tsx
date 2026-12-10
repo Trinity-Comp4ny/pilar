@@ -36,7 +36,7 @@ export function DisciplinaStatusBadge({ status }: { status: string | undefined }
   const config = DISCIPLINA_STATUS_CONFIG[status || "Não Iniciado"] || DISCIPLINA_STATUS_CONFIG["Não Iniciado"];
   const Icon = config.icon;
   return (
-    <Badge variant="outline" className={cn("text-2xs gap-1 font-normal", config.bgColor, config.color)}>
+    <Badge variant="outline" className={cn("text-xs gap-1 font-normal", config.bgColor, config.color)}>
       <Icon className="h-3 w-3" />
       {config.label}
     </Badge>

@@ -106,7 +106,7 @@ export function Markdown({ blocos }: { blocos: Bloco[] }) {
             return (
               <div key={i} className="my-7 overflow-x-auto rounded-[18px] border border-paper-border/80">
                 <table className="w-full min-w-[520px] border-collapse text-left text-[14px]">
-                  <thead className="bg-paper-alt text-[11px] uppercase tracking-widest text-ink-muted">
+                  <thead className="bg-paper-alt text-xs uppercase tracking-widest text-ink-muted">
                     <tr>
                       {b.cabecalho.map((c, j) => (
                         <th key={j} scope="col" className="px-4 py-3 font-medium">

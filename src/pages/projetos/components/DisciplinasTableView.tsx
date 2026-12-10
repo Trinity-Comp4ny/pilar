@@ -22,6 +22,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { AlertTriangle, GitBranch, MessageSquare, Plus, RotateCcw, Trash2, User, X, Layers } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/lib/utils";
@@ -143,7 +144,7 @@ export function DisciplinasTableView({
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium">{disc.disciplina}</span>
               {atrasada && (
-                <span className="text-3xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                   <AlertTriangle size={10} /> Atrasada
                 </span>
               )}
@@ -155,7 +156,7 @@ export function DisciplinasTableView({
                       : "Revisões já concluídas nesta disciplina"
                   }
                   className={cn(
-                    "text-3xs px-1.5 py-0.5 rounded-full font-semibold flex items-center gap-1",
+                    "text-xs px-1.5 py-0.5 rounded-full font-semibold flex items-center gap-1",
                     revisoes.abertas > 0 ? "bg-warning-soft text-warning-strong" : "bg-muted text-muted-foreground"
                   )}
                 >
@@ -198,7 +199,7 @@ export function DisciplinasTableView({
                 </SelectContent>
               </Select>
             ) : dpc ? (
-              <span className={cn("text-3xs px-2 py-0.5 rounded-full font-medium", dpc.bgColor, dpc.color)}>
+              <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium", dpc.bgColor, dpc.color)}>
                 {dpc.label}
               </span>
             ) : (
@@ -496,35 +497,21 @@ export function DisciplinasTableView({
         )}
       </div>
 
-      {/* Confirmação de conclusão */}
-      <AlertDialog
+      {/* Excluir disciplina */}
+      <ConfirmDialog
         open={deleteDiscIdx !== null}
         onOpenChange={(o) => {
           if (!o) setDeleteDiscIdx(null);
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir disciplina</AlertDialogTitle>
-            <AlertDialogDescription>
-              Remove a disciplina do projeto junto com os responsáveis, status e datas vinculados (em cascata). Esta
-              ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive hover:bg-destructive/90"
-              onClick={() => {
-                if (deleteDiscIdx !== null) handleRemoveDisc(deleteDiscIdx);
-                setDeleteDiscIdx(null);
-              }}
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onConfirm={() => {
+          if (deleteDiscIdx !== null) void handleRemoveDisc(deleteDiscIdx);
+          setDeleteDiscIdx(null);
+        }}
+        title="Excluir disciplina?"
+        itemName={deleteDiscIdx !== null ? disciplinasLegacy[deleteDiscIdx]?.disciplina : undefined}
+        description="Remove a disciplina do projeto junto com os responsáveis, status e datas vinculados (em cascata). Esta ação não pode ser desfeita."
+        confirmText="Excluir disciplina"
+      />
 
       <AlertDialog
         open={concludingIdx !== null}
@@ -547,7 +534,7 @@ export function DisciplinasTableView({
               onChange={(v) => setConcludingDate(v || "")}
               maxDate={new Date().toISOString().split("T")[0]}
             />
-            <p className="text-2xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Use a data em que o trabalho foi de fato entregue, não a data administrativa de hoje.
             </p>
           </div>
@@ -685,7 +672,7 @@ function ResponsaveisCell({ discIdx, disc, dbDisc, pessoas, canEdit, onAdd, onRe
             )}
           </div>
           <div className="space-y-1 border-t pt-2">
-            <Label className="text-2xs font-medium text-muted-foreground">Adicionar responsável</Label>
+            <Label className="text-xs font-medium text-muted-foreground">Adicionar responsável</Label>
             {pessoas.filter((p) => !resps.some((r) => r.id === p.id)).length === 0 ? (
               <p className="py-1 text-xs text-muted-foreground">Todas as pessoas já estão na disciplina.</p>
             ) : (

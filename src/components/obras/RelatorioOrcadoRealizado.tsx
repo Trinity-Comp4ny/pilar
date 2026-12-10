@@ -45,7 +45,7 @@ export function RelatorioOrcadoRealizado({
       <div
         className={cn(
           grid,
-          "border-b bg-muted/40 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+          "border-b bg-muted/40 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
         )}
       >
         <span>Item</span>

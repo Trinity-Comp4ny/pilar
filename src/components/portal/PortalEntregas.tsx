@@ -322,12 +322,12 @@ function EntregaCard({
                 <Badge variant="outline">R{String(entrega.numero_revisao).padStart(2, "0")}</Badge>
               )}
               {mostrarOrigem && origem && (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {entrega.obra_nome ? "Obra" : "Projeto"}: {origem}
                 </Badge>
               )}
               {entrega.disciplina_nome && (
-                <Badge variant="secondary" className="text-3xs" title="Etapa do projeto">
+                <Badge variant="secondary" className="text-xs" title="Etapa do projeto">
                   {entrega.disciplina_nome}
                 </Badge>
               )}
@@ -350,20 +350,20 @@ function EntregaCard({
               )}
             </div>
           </div>
-          <Badge className={cn("text-3xs border shrink-0", config.color)}>
+          <Badge className={cn("text-xs border shrink-0", config.color)}>
             <StatusIcon className="h-3 w-3 mr-1" />
             {rotulo}
           </Badge>
         </div>
 
         {entrega.resposta_cliente && (
-          <div className="rounded p-2 bg-attention-soft border border-attention-soft-border text-2xs text-attention-strong">
+          <div className="rounded p-2 bg-attention-soft border border-attention-soft-border text-xs text-attention-strong">
             <span className="font-medium">Solicitação do cliente:</span> {entrega.resposta_cliente}
           </div>
         )}
 
         {entrega.status !== "pendente" && entrega.respondido_em && (
-          <p className="text-3xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {entrega.status === "aprovado" ? "Aprovado" : "Revisão solicitada"} em{" "}
             {new Date(entrega.respondido_em).toLocaleString("pt-BR")}
             {entrega.respondido_por && ` · ${entrega.respondido_por}`}
@@ -371,7 +371,7 @@ function EntregaCard({
         )}
 
         {readOnly && entrega.aprovado_ip && (
-          <details className="text-3xs text-muted-foreground">
+          <details className="text-xs text-muted-foreground">
             <summary className="cursor-pointer">Dados técnicos da aprovação</summary>
             <p>IP {entrega.aprovado_ip}</p>
           </details>

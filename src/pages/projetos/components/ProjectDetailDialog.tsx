@@ -281,13 +281,13 @@ export function ProjectDetailDialog({
                     <Badge className={statusConfig?.color}>{statusConfig?.label}</Badge>
                     {priorityConfig && (
                       <span
-                        className={`text-3xs px-2 py-0.5 rounded-full font-medium ${priorityConfig.bgColor} ${priorityConfig.color}`}
+                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${priorityConfig.bgColor} ${priorityConfig.color}`}
                       >
                         {priorityConfig.label}
                       </span>
                     )}
                     {deadline && (
-                      <Badge className={deadline.color + " text-3xs"}>
+                      <Badge className={deadline.color + " text-xs"}>
                         {deadline.label} {deadline.days > 0 ? `(${deadline.days}d)` : ""}
                       </Badge>
                     )}
@@ -519,24 +519,24 @@ export function ProjectDetailDialog({
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="text-sm font-medium">{disc.disciplina}</span>
                                   {disc.etapa != null && (
-                                    <span className="text-3xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
                                       Etapa {disc.etapa}
                                     </span>
                                   )}
                                   {prioDisc && (
                                     <span
-                                      className={`text-3xs px-1.5 py-0.5 rounded-full font-medium ${prioDisc.bgColor} ${prioDisc.color}`}
+                                      className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${prioDisc.bgColor} ${prioDisc.color}`}
                                     >
                                       {prioDisc.label}
                                     </span>
                                   )}
                                   {atrasada && (
-                                    <span className="text-3xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
+                                    <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                                       <AlertTriangle size={10} /> Atrasada
                                     </span>
                                   )}
                                 </div>
-                                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-muted-foreground">
+                                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                                   <span className="inline-flex items-center gap-1">
                                     <User className="h-3 w-3" />
                                     {resps.map((r) => r.responsavel_nome).join(", ") || "Sem responsável"}
@@ -553,13 +553,13 @@ export function ProjectDetailDialog({
                                   )}
                                 </div>
                                 {deps.length > 0 && (
-                                  <p className="mt-1 flex items-center gap-1 text-2xs text-muted-foreground">
+                                  <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                                     <ArrowDownToLine className="h-3 w-3 rotate-90" aria-hidden="true" />
                                     Depende de: {deps.join(", ")}
                                   </p>
                                 )}
                                 {atrasada && disc.justificativa_atraso && (
-                                  <p className="text-3xs text-danger-mid mt-1 italic line-clamp-1">
+                                  <p className="text-xs text-danger-mid mt-1 italic line-clamp-1">
                                     {disc.justificativa_atraso}
                                   </p>
                                 )}
@@ -590,7 +590,7 @@ export function ProjectDetailDialog({
                 )}
 
                 <div className="mt-4 pt-3 border-t">
-                  <Label htmlFor="obs-projeto" className="text-3xs uppercase text-muted-foreground">
+                  <Label htmlFor="obs-projeto" className="text-xs uppercase text-muted-foreground">
                     Observações
                   </Label>
                   <Textarea

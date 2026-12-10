@@ -101,9 +101,6 @@ export default function ClienteLogin() {
     <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
       {/* Lado Esquerdo — Formulário */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-brand/6 rounded-full blur-[100px] animate-aurora" />
-        </div>
         <div className="w-full max-w-[400px] space-y-8 animate-in fade-in slide-in-from-left-8 duration-700">
           <div className="text-center space-y-2">
             <div className="flex justify-center mb-6">
@@ -126,7 +123,7 @@ export default function ClienteLogin() {
                     <div className="relative group">
                       <Mail
                         aria-hidden="true"
-                        className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors"
+                        className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors"
                       />
                       <FormControl>
                         <Input
@@ -154,7 +151,7 @@ export default function ClienteLogin() {
                     <div className="relative group">
                       <Lock
                         aria-hidden="true"
-                        className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors"
+                        className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors"
                       />
                       <FormControl>
                         <Input

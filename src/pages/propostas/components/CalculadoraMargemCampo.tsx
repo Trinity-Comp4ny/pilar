@@ -41,7 +41,7 @@ export function CalculadoraMargemCampo({
             disabled={disabled}
             placeholder="R$ 0,00"
           />
-          <p className="text-2xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Material, mão de obra e o que mais sair do seu bolso. Com ele a calculadora mostra a margem e o desconto
             máximo.
           </p>

@@ -216,13 +216,9 @@ export default function CompanySetup() {
   return (
     <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
       <div className="w-full lg:w-1/2 flex items-start lg:items-center justify-center p-8 lg:p-16 bg-paper relative overflow-y-auto">
-        {/* Aurora sutil */}
-        <div className="absolute inset-0 -z-10 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-brand/6 rounded-full blur-[100px] animate-aurora" />
-        </div>
         <Link
           to="/profile-setup"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-brand transition-colors font-medium text-sm group"
+          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           Voltar
@@ -257,7 +253,7 @@ export default function CompanySetup() {
                       </FormLabel>
                       <FormControl>
                         <div className="relative group">
-                          <Building2 className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                          <Building2 className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                           <Input
                             {...field}
                             className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
@@ -278,7 +274,7 @@ export default function CompanySetup() {
                         <FormLabel className="text-ink-soft font-medium">CNPJ</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Hash className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                            <Hash className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                             <Input
                               {...field}
                               placeholder="00.000.000/0000-00"
@@ -302,7 +298,7 @@ export default function CompanySetup() {
                         <FormLabel className="text-ink-soft font-medium">Site</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Globe className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                            <Globe className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                             <Input
                               {...field}
                               placeholder="meusite.com.br"

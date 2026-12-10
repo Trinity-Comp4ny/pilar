@@ -148,7 +148,7 @@ export default function Login() {
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative">
         <Link
           to="/"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-brand transition-colors font-medium text-sm group"
+          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           Voltar
@@ -175,7 +175,7 @@ export default function Login() {
                     </FormLabel>
                     <FormControl>
                       <div className="relative group">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                        <Mail className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                         <Input
                           {...field}
                           type="email"
@@ -208,7 +208,7 @@ export default function Login() {
                     </div>
                     <FormControl>
                       <div className="relative group">
-                        <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                        <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                         <Input
                           {...field}
                           type={showPassword ? "text" : "password"}
@@ -218,7 +218,7 @@ export default function Login() {
                         <button
                           type="button"
                           onClick={() => setShowPassword((v) => !v)}
-                          className="absolute right-3 top-3 text-ink/40 hover:text-brand transition-colors"
+                          className="absolute right-3 top-3 text-ink/40 hover:text-ink transition-colors"
                           aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -246,7 +246,7 @@ export default function Login() {
                   </label>
                 </div>
                 {ultimo === "senha" && (
-                  <span className="rounded-full bg-brand px-2 py-0.5 text-3xs font-medium text-ink">
+                  <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-ink">
                     usado por último
                   </span>
                 )}
@@ -254,7 +254,7 @@ export default function Login() {
 
               <Button
                 variant="brand"
-                className="w-full h-11 font-medium shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all active:scale-[0.98] text-sm"
+                className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
                 type="submit"
                 disabled={isLoading}
               >

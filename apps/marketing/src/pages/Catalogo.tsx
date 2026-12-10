@@ -94,7 +94,7 @@ function RecursosDaArea({ area }: { area: string }) {
   if (!paginas.length) return null;
   return (
     <div className="mt-auto border-t border-paper-border pt-4">
-      <p className="mb-1.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink-muted">Páginas de recurso</p>
+      <p className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">Páginas de recurso</p>
       <ul>
         {paginas.map((pagina) => (
           <li key={pagina.slug}>

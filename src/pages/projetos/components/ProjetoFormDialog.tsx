@@ -4,16 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar, Check, DollarSign, FileText, Layers, MapPin } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -239,7 +230,7 @@ export function ProjetoFormDialog({
                       >
                         {s.label}
                       </p>
-                      <p className="text-3xs text-muted-foreground">Passo {s.id}</p>
+                      <p className="text-xs text-muted-foreground">Passo {s.id}</p>
                     </div>
                   </button>
                   {i < STEPS.length - 1 && (
@@ -365,7 +356,7 @@ export function ProjetoFormDialog({
                 </div>
 
                 <div className="space-y-3 p-3 bg-muted/30 rounded-lg border">
-                  <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
                     <MapPin size={12} /> Localização da Obra
                   </Label>
                   <div className="grid grid-cols-4 gap-3">
@@ -444,7 +435,7 @@ export function ProjetoFormDialog({
                   </div>
                 </div>
                 <div className="space-y-3 pt-3 border-t">
-                  <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
                     <Calendar size={12} /> Prazos
                   </Label>
                   <div className="grid grid-cols-2 gap-3">
@@ -472,7 +463,7 @@ export function ProjetoFormDialog({
                         placeholder="60"
                         className="h-9"
                       />
-                      <p className="text-3xs text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Só calcula a Previsão ao lado; não fica salvo, por isso volta vazio ao reabrir.
                       </p>
                     </div>
@@ -608,28 +599,18 @@ export function ProjetoFormDialog({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={showDiscardConfirm} onOpenChange={setShowDiscardConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Descartar alterações?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Você tem alterações não salvas neste projeto. Se sair agora, elas serão perdidas.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Continuar editando</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-              onClick={() => {
-                setShowDiscardConfirm(false);
-                onOpenChange(false);
-              }}
-            >
-              Descartar alterações
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={showDiscardConfirm}
+        onOpenChange={setShowDiscardConfirm}
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          onOpenChange(false);
+        }}
+        title="Descartar alterações?"
+        description="Você tem alterações não salvas neste projeto. Se sair agora, elas serão perdidas."
+        confirmText="Descartar alterações"
+        cancelText="Continuar editando"
+      />
 
       {form.capacidadeErro && (
         <DesbloqueioNivel

@@ -67,12 +67,12 @@ export function MeiosRecebimentoDialog({ open, onOpenChange, config }: MeiosRece
           <div key={r.id} className="space-y-3 rounded-lg border border-black/5 p-3" data-testid="meio-recebimento">
             <div className="flex items-end gap-3">
               <div className="flex-1 space-y-1">
-                <Label className="text-2xs">Nome do meio</Label>
+                <Label className="text-xs">Nome do meio</Label>
                 <Input className="h-8 text-xs" value={r.nome} onChange={(e) => mudaMeio(i, { nome: e.target.value })} />
               </div>
               {r.faixas.length === 0 && (
                 <div className="w-[120px] space-y-1">
-                  <Label className="text-2xs">Taxa (%)</Label>
+                  <Label className="text-xs">Taxa (%)</Label>
                   <NumberInput
                     allowDecimal
                     min={0}
@@ -98,7 +98,7 @@ export function MeiosRecebimentoDialog({ open, onOpenChange, config }: MeiosRece
             {r.faixas.map((f, j) => (
               <div key={j} className="flex items-end gap-3 pl-3">
                 <div className="w-[140px] space-y-1">
-                  <Label className="text-2xs">A partir de (parcelas)</Label>
+                  <Label className="text-xs">A partir de (parcelas)</Label>
                   <NumberInput
                     min={1}
                     max={24}
@@ -110,7 +110,7 @@ export function MeiosRecebimentoDialog({ open, onOpenChange, config }: MeiosRece
                   />
                 </div>
                 <div className="w-[120px] space-y-1">
-                  <Label className="text-2xs">Taxa (%)</Label>
+                  <Label className="text-xs">Taxa (%)</Label>
                   <NumberInput
                     allowDecimal
                     min={0}

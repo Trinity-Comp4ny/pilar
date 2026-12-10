@@ -5,17 +5,7 @@ import { getSafeErrorMessage } from "@/lib/safeError";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { getCookieConsent, CONSENT_CHANGED_EVENT } from "@/lib/cookieConsent";
@@ -160,50 +150,40 @@ export function PrivacidadePanel() {
               <p className="text-sm text-muted-foreground">
                 Processamos em até 15 dias, respeitando obrigações legais de retenção (ex.: dados fiscais por 5 anos).
               </p>
-              <AlertDialog open={open} onOpenChange={setOpen}>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="sm">
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Solicitar exclusão de dados
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Confirmar solicitação de exclusão</AlertDialogTitle>
-                    <AlertDialogDescription>
+              <Button variant="destructive" size="sm" onClick={() => setOpen(true)}>
+                <Trash2 className="w-4 h-4 mr-2" />
+                Solicitar exclusão de dados
+              </Button>
+              <ConfirmDialog
+                open={open}
+                onOpenChange={setOpen}
+                onConfirm={() => void handleRequestDeletion()}
+                title="Excluir meus dados?"
+                description={
+                  <>
+                    <p>
                       Esta solicitação será revisada pela nossa equipe. Dados sujeitos à retenção legal (fiscal,
                       auditoria) podem ser mantidos pelo prazo exigido pela LGPD. Você receberá uma confirmação por
                       email.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <div className="space-y-2">
-                    <label htmlFor="motivo" className="text-sm font-medium">
-                      Motivo (opcional)
-                    </label>
-                    <Textarea
-                      id="motivo"
-                      value={motivo}
-                      onChange={(e) => setMotivo(e.target.value)}
-                      placeholder="Conte-nos o motivo para nos ajudar a melhorar..."
-                      rows={3}
-                      maxLength={500}
-                    />
-                  </div>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel disabled={submitting}>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleRequestDeletion();
-                      }}
-                      disabled={submitting}
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    >
-                      {submitting ? "Enviando..." : "Confirmar solicitação"}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                    </p>
+                    <div className="space-y-2">
+                      <label htmlFor="motivo" className="text-sm font-medium">
+                        Motivo (opcional)
+                      </label>
+                      <Textarea
+                        id="motivo"
+                        value={motivo}
+                        onChange={(e) => setMotivo(e.target.value)}
+                        placeholder="Conte-nos o motivo para nos ajudar a melhorar..."
+                        rows={3}
+                        maxLength={500}
+                      />
+                    </div>
+                  </>
+                }
+                confirmText="Solicitar exclusão"
+                loading={submitting}
+              />
             </div>
           </div>
         </CardContent>

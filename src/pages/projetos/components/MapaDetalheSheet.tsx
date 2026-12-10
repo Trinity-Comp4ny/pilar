@@ -59,7 +59,7 @@ export function MapaDetalheSheet({ item, onClose, onTrocarPlaca, onAbrir }: Prop
 
               <div className="grid grid-cols-1 gap-3">
                 <div className="space-y-1.5">
-                  <p className="text-2xs text-muted-foreground uppercase tracking-wide">Placa</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wide">Placa</p>
                   <PlacaSelect value={item.placa_status} onChange={(status) => onTrocarPlaca(item, status)} />
                 </div>
 
@@ -67,7 +67,7 @@ export function MapaDetalheSheet({ item, onClose, onTrocarPlaca, onAbrir }: Prop
                   <div className="flex items-start gap-2.5">
                     <Building2 className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-2xs text-muted-foreground uppercase tracking-wide">Cliente</p>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Cliente</p>
                       <p className="text-sm">{item.cliente_nome}</p>
                     </div>
                   </div>
@@ -77,7 +77,7 @@ export function MapaDetalheSheet({ item, onClose, onTrocarPlaca, onAbrir }: Prop
                   <div className="flex items-start gap-2.5">
                     <DollarSign className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-2xs text-muted-foreground uppercase tracking-wide">Valor do contrato</p>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Valor do contrato</p>
                       <p className="text-sm font-medium">{formatCurrency(item.valor_contrato)}</p>
                     </div>
                   </div>
@@ -87,7 +87,7 @@ export function MapaDetalheSheet({ item, onClose, onTrocarPlaca, onAbrir }: Prop
                   <div className="flex items-start gap-2.5">
                     <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-2xs text-muted-foreground uppercase tracking-wide">Período</p>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Período</p>
                       <p className="text-sm">
                         {formatDate(item.data_inicio) ?? "—"}
                         {" → "}
@@ -101,7 +101,7 @@ export function MapaDetalheSheet({ item, onClose, onTrocarPlaca, onAbrir }: Prop
                   <div className="flex items-start gap-2.5">
                     <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-2xs text-muted-foreground uppercase tracking-wide">Área</p>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Área</p>
                       <p className="text-sm">{item.area_m2.toLocaleString("pt-BR")} m²</p>
                     </div>
                   </div>
@@ -111,7 +111,7 @@ export function MapaDetalheSheet({ item, onClose, onTrocarPlaca, onAbrir }: Prop
                   <div className="flex items-start gap-2.5">
                     <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div>
-                      <p className="text-2xs text-muted-foreground uppercase tracking-wide">Endereço</p>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Endereço</p>
                       <p className="text-sm text-muted-foreground">{item.localizacao}</p>
                     </div>
                   </div>

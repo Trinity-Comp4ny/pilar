@@ -10,7 +10,7 @@ interface SomaDisciplinasAvisoProps {
 export function SomaDisciplinasAviso({ totalValor, diverge, onUsarSoma }: SomaDisciplinasAvisoProps) {
   if (totalValor <= 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 -mt-2 text-2xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-2 -mt-2 text-xs text-muted-foreground">
       <span>Soma das disciplinas: {formatCurrency(totalValor)}</span>
       {diverge && (
         <>

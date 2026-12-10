@@ -1,13 +1,4 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { formatDateDisplay } from "@/lib/dateUtils";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -76,65 +67,63 @@ export function DuplicateWarningDialog({
 }: DuplicateWarningDialogProps) {
   const certeza = duplicates.some((d) => d.confianca === "certeza");
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{certeza ? "Este lançamento parece já existir" : "Possível duplicata"}</AlertDialogTitle>
-          <AlertDialogDescription>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onConfirm={onConfirm}
+      title={certeza ? "Salvar lançamento duplicado?" : "Salvar possível duplicata?"}
+      variant="default"
+      confirmText="Salvar mesmo assim"
+      cancelText="Não salvar"
+      description={
+        <>
+          <p>
             {duplicates.length === 1
               ? "Encontramos 1 lançamento parecido já cadastrado. Confira antes de salvar."
               : `Encontramos ${duplicates.length} lançamentos parecidos já cadastrados. Confira antes de salvar.`}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <div className="my-2 space-y-3 text-sm">
-          {novo && (
-            <div className="rounded-md border p-3">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Você está lançando
-              </p>
-              <Linha
-                titulo={novo.descricao}
-                valor={novo.valor}
-                data={formatDateDisplay(novo.data.toISOString().slice(0, 10))}
-                contraparte={novo.contraparte}
-                nf={novo.notaFiscal}
-              />
-            </div>
-          )}
-          <div className="max-h-56 space-y-2 overflow-y-auto">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Já cadastrado</p>
-            {duplicates.map((dup) => {
-              const conf = CONFIANCA[dup.confianca] ?? CONFIANCA.media;
-              return (
-                <div key={dup.id} className="rounded-md border border-warning-mid-border bg-warning-soft/40 p-3">
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <span className={cn("rounded-full px-2 py-0.5 text-2xs font-semibold", conf.classe)}>
-                      {conf.label}
-                    </span>
-                    <span className="text-xs text-muted-foreground">{dup.motivo}</span>
+          </p>
+          <div className="my-2 space-y-3 text-sm">
+            {novo && (
+              <div className="rounded-md border p-3">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Você está lançando
+                </p>
+                <Linha
+                  titulo={novo.descricao}
+                  valor={novo.valor}
+                  data={formatDateDisplay(novo.data.toISOString().slice(0, 10))}
+                  contraparte={novo.contraparte}
+                  nf={novo.notaFiscal}
+                />
+              </div>
+            )}
+            <div className="max-h-56 space-y-2 overflow-y-auto">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Já cadastrado</p>
+              {duplicates.map((dup) => {
+                const conf = CONFIANCA[dup.confianca] ?? CONFIANCA.media;
+                return (
+                  <div key={dup.id} className="rounded-md border border-warning-mid-border bg-warning-soft/40 p-3">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", conf.classe)}>
+                        {conf.label}
+                      </span>
+                      <span className="text-xs text-muted-foreground">{dup.motivo}</span>
+                    </div>
+                    <Linha
+                      titulo={dup.descricao}
+                      valor={dup.valor}
+                      data={formatDateDisplay(dup.data_vencimento)}
+                      contraparte={dup.contraparte_nome}
+                      nf={dup.nota_fiscal}
+                    />
+                    {dup.status && <p className="mt-0.5 text-xs text-muted-foreground">Status: {dup.status}</p>}
                   </div>
-                  <Linha
-                    titulo={dup.descricao}
-                    valor={dup.valor}
-                    data={formatDateDisplay(dup.data_vencimento)}
-                    contraparte={dup.contraparte_nome}
-                    nf={dup.nota_fiscal}
-                  />
-                  {dup.status && <p className="mt-0.5 text-xs text-muted-foreground">Status: {dup.status}</p>}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-
-        <AlertDialogFooter>
-          <AlertDialogCancel>Não salvar</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} className="bg-brand text-ink hover:bg-brand/90">
-            Salvar mesmo assim
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </>
+      }
+    />
   );
 }

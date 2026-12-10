@@ -1,21 +1,9 @@
-import { AlertTriangle } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { useSubscriptionManage } from "../hooks/useSubscriptionManage";
 import type { MySubscription } from "../hooks/useMySubscription";
 import { estaNoPrazoDeArrependimento } from "@/lib/cobranca";
-
-import { BusyMark } from "@/components/motion/BusyMark";
 
 interface CancelDialogProps {
   open: boolean;
@@ -61,53 +49,35 @@ export function CancelDialog({ open, onOpenChange, current }: CancelDialogProps)
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-full bg-warning-soft flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-warning-mid" />
-            </div>
-            <AlertDialogTitle>Cancelar assinatura</AlertDialogTitle>
-          </div>
-          <AlertDialogDescription>
-            A assinatura da Pilar {current.plan?.nome} será encerrada. Nenhuma nova cobrança será gerada.
-            {dentroDoArrependimento ? (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onConfirm={handleConfirm}
+      title="Cancelar assinatura?"
+      itemName={current.plan?.nome ? `Pilar ${current.plan.nome}` : undefined}
+      description={
+        <>
+          A assinatura será encerrada. Nenhuma nova cobrança será gerada.
+          {dentroDoArrependimento ? (
+            <>
+              {" "}
+              Como a primeira cobrança foi há menos de 7 dias, o valor é <strong>estornado integralmente</strong> e o
+              acesso termina agora.
+            </>
+          ) : (
+            periodEnd && (
               <>
                 {" "}
                 A Pilar verifica se a primeira cobrança é elegível ao <strong>estorno integral</strong>. Se o estorno
                 for confirmado, o acesso termina agora.
               </>
-            ) : (
-              periodEnd && (
-                <>
-                  {" "}
-                  O acesso continua até <strong>{periodEnd}</strong>, quando o período atual termina.
-                </>
-              )
-            )}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={manage.isPending}>Manter assinatura</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={(e) => {
-              e.preventDefault();
-              handleConfirm();
-            }}
-            disabled={manage.isPending}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          >
-            {manage.isPending ? (
-              <>
-                <BusyMark className="w-4 h-4 mr-2" /> Cancelando...
-              </>
-            ) : (
-              "Cancelar assinatura"
-            )}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+            )
+          )}
+        </>
+      }
+      confirmText="Cancelar assinatura"
+      cancelText="Manter assinatura"
+      loading={manage.isPending}
+    />
   );
 }

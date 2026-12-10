@@ -72,7 +72,7 @@ function CartaoLead({
         </m.span>
       )}
       <div className="flex items-start gap-1.5 mb-1">
-        <p className="flex-1 text-[10.5px] font-medium text-ink leading-tight truncate">{titulo}</p>
+        <p className="flex-1 text-xs font-medium text-ink leading-tight truncate">{titulo}</p>
         <MoreVertical className="w-2.5 h-2.5 text-black/30 shrink-0 mt-0.5" strokeWidth={2} />
       </div>
       <p className="text-[9px] text-ink-muted truncate mb-1">{empresa}</p>
@@ -91,7 +91,7 @@ function AlternanciaVisao({ itens, ativo }: { itens: string[]; ativo: string }) 
       {itens.map((item) => (
         <span
           key={item}
-          className={`px-2.5 py-[3px] rounded-full text-[10px] ${
+          className={`px-2.5 py-[3px] rounded-full text-xs ${
             item === ativo ? "bg-brand text-ink font-medium" : "text-ink-muted"
           }`}
         >
@@ -105,7 +105,7 @@ function AlternanciaVisao({ itens, ativo }: { itens: string[]; ativo: string }) 
 /** Filtro em pílula, como a barra de ferramentas do quadro. */
 function FiltroPilula({ rotulo }: { rotulo: string }) {
   return (
-    <span className="flex items-center gap-1 h-6 rounded-full border border-black/10 bg-white px-2.5 text-[10px] font-medium text-ink shrink-0">
+    <span className="flex items-center gap-1 h-6 rounded-full border border-black/10 bg-white px-2.5 text-xs font-medium text-ink shrink-0">
       {rotulo}
       <ChevronDown className="w-2.5 h-2.5 text-black/40" strokeWidth={2} />
     </span>
@@ -145,7 +145,7 @@ export function TelaLeads({ ato }: { ato: number }) {
         <FiltroPilula rotulo="Origem" />
         <FiltroPilula rotulo="Responsável" />
         <FiltroPilula rotulo="Previsão" />
-        <span className="ml-auto flex items-center h-6 rounded-full border border-black/10 bg-white px-2.5 text-[10px] font-medium text-ink">
+        <span className="ml-auto flex items-center h-6 rounded-full border border-black/10 bg-white px-2.5 text-xs font-medium text-ink">
           Criação
         </span>
       </div>
@@ -153,7 +153,7 @@ export function TelaLeads({ ato }: { ato: number }) {
       <div className="flex-1 overflow-hidden px-6 py-4">
         <div className="flex items-center gap-1.5 mb-2.5">
           <ChevronDown className="w-3 h-3 text-ink-muted" strokeWidth={2} />
-          <span className="text-[10.5px] font-medium text-ink-muted">Indicadores</span>
+          <span className="text-xs font-medium text-ink-muted">Indicadores</span>
         </div>
 
         <div className="grid grid-cols-5 gap-2 mb-4">
@@ -189,7 +189,7 @@ export function TelaLeads({ ato }: { ato: number }) {
               <div key={coluna.nome} className="absolute top-0" style={{ left: colX(i), width: COL_LARGURA }}>
                 <div className="flex items-center gap-1.5 mb-2">
                   <span className={`w-2 h-2 rounded-full ${coluna.dot}`} />
-                  <span className="text-[10px] font-medium text-ink truncate">{coluna.nome}</span>
+                  <span className="text-xs font-medium text-ink truncate">{coluna.nome}</span>
                   <m.span
                     key={`${coluna.nome}-${total}`}
                     initial={{ opacity: 0, y: -4 }}
@@ -277,7 +277,7 @@ export function TelaLeads({ ato }: { ato: number }) {
         </span>
         <span>
           <span className="block text-[12px] font-medium text-white">Projeto criado</span>
-          <span className="block text-[10.5px] text-white/70">Hospital Santa Rita agora é cliente</span>
+          <span className="block text-xs text-white/70">Hospital Santa Rita agora é cliente</span>
         </span>
       </m.div>
     </div>
@@ -350,7 +350,7 @@ export function TelaFinanceiro({ ato }: { ato: number }) {
       </div>
 
       <div className="flex-1 px-6 py-4 overflow-hidden">
-        <span className="mb-3 inline-flex items-center gap-1.5 h-6 rounded-full border border-black/10 bg-white px-2.5 text-[10px] font-medium text-ink">
+        <span className="mb-3 inline-flex items-center gap-1.5 h-6 rounded-full border border-black/10 bg-white px-2.5 text-xs font-medium text-ink">
           <CalendarDays className="w-3 h-3" strokeWidth={1.6} />
           Este mês
         </span>
@@ -378,7 +378,7 @@ export function TelaFinanceiro({ ato }: { ato: number }) {
         <div className="rounded-2xl border border-black/5 bg-white p-4" style={{ height: 196 }}>
           <div className="flex items-center gap-2 mb-2">
             <p className="text-[12px] font-medium text-ink">Fluxo Financeiro</p>
-            <p className="text-[10px] text-ink-muted">Comparativo de Receitas x Despesas (Mensal)</p>
+            <p className="text-xs text-ink-muted">Comparativo de Receitas x Despesas (Mensal)</p>
             <AlternanciaVisao itens={["Comparativo", "Performance"]} ativo="Comparativo" />
           </div>
 
@@ -507,7 +507,7 @@ function GanttProjeto() {
             key={g.disc}
             className="grid grid-cols-[120px_1fr] items-center border-b border-app-border last:border-0"
           >
-            <span className="px-3 py-[7px] text-[10.5px] font-medium text-ink">{g.disc}</span>
+            <span className="px-3 py-[7px] text-xs font-medium text-ink">{g.disc}</span>
             <div className="relative h-[26px]">
               <m.span
                 className={`absolute top-[7px] h-3 rounded-full ${g.cor} origin-left overflow-hidden`}
@@ -621,8 +621,8 @@ export function TelaProjeto({ ato }: { ato: number }) {
 
         <div className="mb-3.5">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] text-ink-muted">Progresso das disciplinas</span>
-            <span className="text-[10px] font-medium text-ink">72%</span>
+            <span className="text-xs text-ink-muted">Progresso das disciplinas</span>
+            <span className="text-xs font-medium text-ink">72%</span>
           </div>
           <div className="h-2 rounded-full bg-app-muted overflow-hidden">
             <m.span
@@ -641,8 +641,8 @@ export function TelaProjeto({ ato }: { ato: number }) {
         {/* Tabela de disciplinas, num cartão com ação de adicionar. */}
         <div className="rounded-2xl border border-black/5 bg-white p-3">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] text-ink-muted">{gantt ? "4 disciplinas" : "3 disciplinas"}</span>
-            <span className="flex items-center h-6 rounded-full bg-brand px-3 text-[10px] font-medium text-ink">
+            <span className="text-xs text-ink-muted">{gantt ? "4 disciplinas" : "3 disciplinas"}</span>
+            <span className="flex items-center h-6 rounded-full bg-brand px-3 text-xs font-medium text-ink">
               Adicionar disciplina
             </span>
           </div>
@@ -665,7 +665,7 @@ export function TelaProjeto({ ato }: { ato: number }) {
                   animate={{ opacity: ligado ? 1 : 0, x: ligado ? 0 : 8 }}
                   transition={{ duration: 0.4, delay: 0.35 + i * 0.08, ease: EASE.out }}
                 >
-                  <span className="text-[10.5px] font-medium text-ink">{disc}</span>
+                  <span className="text-xs font-medium text-ink">{disc}</span>
                   <span className="flex items-center gap-1.5 text-[9.5px] text-ink">
                     <span className={`w-1.5 h-1.5 rounded-full ${prioridade[1]}`} />
                     {prioridade[0]}

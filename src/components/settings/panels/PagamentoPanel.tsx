@@ -82,7 +82,7 @@ export function PagamentoPanel() {
                 <Handshake className="w-6 h-6 text-ink" />
               </div>
               <div className="space-y-2">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-2xs font-medium uppercase tracking-wider bg-brand text-ink">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider bg-brand text-ink">
                   Empresa convidada
                 </span>
                 <h3 className="text-lg font-medium text-ink">
@@ -141,7 +141,7 @@ export function PagamentoPanel() {
 
           {isTrialing && isAdmin && (
             <div className="p-4 bg-brand/5 border border-brand/20 rounded-xl text-sm text-ink-soft flex items-start gap-3">
-              <Sparkles className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+              <Sparkles className="w-4 h-4 text-ink shrink-0 mt-0.5" />
               <div className="flex-1">
                 <strong className="text-ink">Você está no teste grátis.</strong> Ative o plano agora e não perca acesso
                 quando o teste terminar em {formatDate(subscription.trial_ends_at)}: nada é cobrado até lá.
