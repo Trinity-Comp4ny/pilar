@@ -579,8 +579,8 @@ export const COMPARATIVOS: Comparativo[] = [
           "Você pode começar só com projetos e proposta e ligar financeiro e obra depois. Nada obriga a usar tudo no primeiro dia.",
       },
       {
-        pergunta: "Posso testar antes?",
-        resposta: "Pode. Veja a página de planos para as condições de teste e de cancelamento.",
+        pergunta: "Posso ver o sistema antes de assinar?",
+        resposta: "Pode. Agende uma demonstração e veja a Pilar funcionando com o time. Os planos não têm fidelidade.",
       },
     ],
   },
