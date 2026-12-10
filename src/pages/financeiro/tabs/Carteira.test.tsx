@@ -211,7 +211,7 @@ describe("Carteira: novo cartão (a partir da conta)", () => {
 
   it("completo: envia tipo, dias, limite mascarado e conta", () => {
     abrir();
-    fireEvent.change(campoSelect("Tipo de Cartão"), { target: { value: "debito" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Débito" }));
     nome("Master Black");
     fechamento("1");
     vencimento("31");

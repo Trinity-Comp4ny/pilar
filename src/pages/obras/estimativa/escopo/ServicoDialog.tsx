@@ -5,7 +5,7 @@ import { BusyMark } from "@/components/motion/BusyMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { formatCurrency } from "@/lib/format";
 import { formatCurrencyInput, parseCurrencyString } from "@/lib/currencyUtils";
@@ -193,19 +193,13 @@ export function ServicoDialog({ linha, etapas, uf, regime, onFechar, onSalvar }:
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="origem-servico">De onde veio a quantidade</Label>
-          <Select value={origem} onValueChange={(v) => setOrigem(v as LinhaSalva["origem"])}>
-            <SelectTrigger id="origem-servico">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(ROTULO_DA_ORIGEM).map(([valor, rotulo]) => (
-                <SelectItem key={valor} value={valor}>
-                  {rotulo}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label>De onde veio a quantidade?</Label>
+          <EscolhaChips
+            ariaLabel="De onde veio a quantidade?"
+            opcoes={Object.entries(ROTULO_DA_ORIGEM).map(([value, label]) => ({ value, label }))}
+            value={origem}
+            onChange={(v) => setOrigem(v as LinhaSalva["origem"])}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="quantidade-servico">Quantidade</Label>
