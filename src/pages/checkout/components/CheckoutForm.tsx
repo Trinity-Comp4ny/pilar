@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "@/lib/format";
 import { lookupCEP } from "@/lib/brasilApi";
 import { detectCardBrand, formatCardNumber, formatExpiry, validateCreditCard } from "@/lib/creditCard";
 import { origemDoPayload } from "@/lib/origemCadastro";
@@ -21,10 +22,6 @@ interface CheckoutFormProps {
   onSubmit: (payload: CheckoutPayload) => void;
   isSubmitting: boolean;
   errorMessage: string | null;
-}
-
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 function onlyDigits(value: string): string {
@@ -281,7 +278,7 @@ export function CheckoutForm({
         <div>
           <h2 className="text-base font-semibold text-ink">Pagamento</h2>
           <p className="text-xs text-ink-muted mt-0.5">
-            {formatBRL(planValue)} — plano {planNome} {cycle === "yearly" ? "anual" : "mensal"}
+            {formatCurrency(planValue)} — plano {planNome} {cycle === "yearly" ? "anual" : "mensal"}
           </p>
         </div>
 
@@ -322,7 +319,9 @@ export function CheckoutForm({
               <Label htmlFor="ccNumber" className="flex items-center justify-between">
                 Número do cartão
                 {cardBrand && (
-                  <span className="text-2xs font-medium text-ink-disabled uppercase tracking-wider">{cardBrand}</span>
+                  <span className="text-[11px] font-medium text-ink-disabled uppercase tracking-wider">
+                    {cardBrand}
+                  </span>
                 )}
               </Label>
               <Input
@@ -462,12 +461,12 @@ export function CheckoutForm({
             </>
           ) : (
             <>
-              <Lock className="w-4 h-4 mr-2" /> Pagar {formatBRL(planValue)}
+              <Lock className="w-4 h-4 mr-2" /> Pagar {formatCurrency(planValue)}
             </>
           )}
         </Button>
 
-        <div className="flex items-center justify-center gap-1.5 text-2xs text-ink-disabled">
+        <div className="flex items-center justify-center gap-1.5 text-xs text-ink-disabled">
           <ShieldCheck className="w-3.5 h-3.5 text-ink-disabled" />
           Pagamento 100% seguro · Criptografia SSL
         </div>

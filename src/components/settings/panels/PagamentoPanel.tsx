@@ -13,11 +13,8 @@ import { AtivarPlano } from "@/components/trial/AtivarPlano";
 import { capacidadeDoPlano, INCLUSO_EM_TODOS } from "@/hooks/usePlans";
 import { ehConvidada, podeAtivarPlano } from "@/lib/cobranca";
 
+import { formatCurrency } from "@/lib/format";
 import { ReadingRing } from "@/components/motion/ReadingRing";
-
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
 
 function formatDate(value: string | null): string {
   if (!value) return "—";
@@ -82,7 +79,7 @@ export function PagamentoPanel() {
                 <Handshake className="w-6 h-6 text-ink" />
               </div>
               <div className="space-y-2">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-2xs font-medium uppercase tracking-wider bg-brand text-ink">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider bg-brand text-ink">
                   Empresa convidada
                 </span>
                 <h3 className="text-lg font-medium text-ink">
@@ -141,7 +138,7 @@ export function PagamentoPanel() {
 
           {isTrialing && isAdmin && (
             <div className="p-4 bg-brand/5 border border-brand/20 rounded-xl text-sm text-ink-soft flex items-start gap-3">
-              <Sparkles className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+              <Sparkles className="w-4 h-4 text-ink shrink-0 mt-0.5" />
               <div className="flex-1">
                 <strong className="text-ink">Você está no teste grátis.</strong> Ative o plano agora e não perca acesso
                 quando o teste terminar em {formatDate(subscription.trial_ends_at)}: nada é cobrado até lá.
@@ -167,7 +164,9 @@ export function PagamentoPanel() {
                 </div>
 
                 <div className="flex items-baseline gap-2 pb-6 border-b border-border">
-                  <span className="text-2xl font-semibold tabular-nums text-ink">{value ? formatBRL(value) : "—"}</span>
+                  <span className="text-2xl font-semibold tabular-nums text-ink">
+                    {value ? formatCurrency(value) : "—"}
+                  </span>
                   <span className="text-sm text-ink-muted">
                     /{subscription.billing_cycle === "yearly" ? "ano" : "mês"}
                   </span>

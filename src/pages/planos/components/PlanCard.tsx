@@ -1,7 +1,7 @@
 import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { formatBRL } from "@/lib/currency";
+import { formatCurrency } from "@/lib/format";
 import { FEATURES } from "@/lib/features";
 import type { Plan } from "@/hooks/usePlans";
 import type { BillingCycle } from "@/components/CycleToggle";
@@ -30,7 +30,7 @@ export function PlanCard({ plan, cycle }: PlanCardProps) {
       )}
     >
       {plan.destaque && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand text-ink text-3xs uppercase tracking-widest font-semibold px-3 py-1 rounded-full">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand text-ink text-[11px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full">
           Mais popular
         </span>
       )}
@@ -42,10 +42,12 @@ export function PlanCard({ plan, cycle }: PlanCardProps) {
 
       <div className="mt-6 mb-8">
         <div className="flex items-baseline gap-1">
-          <span className="text-4xl font-semibold text-ink">{formatBRL(price)}</span>
+          <span className="text-4xl font-semibold text-ink">{formatCurrency(price, { decimals: 0 })}</span>
           <span className="text-sm text-ink-muted">/mês</span>
         </div>
-        {cycle === "yearly" && <p className="text-xs text-ink-disabled mt-1">Cobrado {formatBRL(fullPrice)} por ano</p>}
+        {cycle === "yearly" && (
+          <p className="text-xs text-ink-disabled mt-1">Cobrado {formatCurrency(fullPrice, { decimals: 0 })} por ano</p>
+        )}
         <p className="text-sm text-ink-soft font-medium mt-4">
           {plan.max_usuarios == null ? "Usuários ilimitados" : `Até ${plan.max_usuarios} usuários`}
           {" · "}
