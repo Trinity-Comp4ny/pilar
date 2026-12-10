@@ -109,7 +109,7 @@ export default function Propostas() {
   usePageTitle("Propostas");
   useRegistrarPagina("pagina", "/documentos", "Documentos");
   const queryClient = useQueryClient();
-  const { data: propostas = [], isLoading } = usePropostas();
+  const { data: propostas = [], isLoading, isError: propostasErro, refetch: refetchPropostas } = usePropostas();
   const createProposta = useCreateProposta();
   const updateProposta = useUpdateProposta();
   const deleteProposta = useDeleteProposta();
@@ -678,6 +678,23 @@ export default function Propostas() {
       <PageLayout header={header} toolbar={toolbar} density="compact">
         <div className="flex items-center justify-center py-12">
           <ReadingRing size={64} />
+        </div>
+      </PageLayout>
+    );
+  }
+
+  // S5: o erro de carga da lista vivia só no hook (`usePropostas` joga o
+  // erro para cima) e a página lia só `isLoading` — a falha caía no vazio
+  // "Nenhuma proposta cadastrada". Agora há estado de erro com retry, no
+  // mesmo padrão de Início/Obras/Projetos. Nunca tela branca parada.
+  if (propostasErro) {
+    return (
+      <PageLayout header={header} toolbar={toolbar} density="compact">
+        <div className="rounded-3xl border border-danger-soft-border bg-danger-soft px-4 py-3 text-sm text-danger-strong">
+          Não foi possível carregar as propostas.{" "}
+          <button type="button" onClick={() => void refetchPropostas()} className="underline">
+            Tentar de novo
+          </button>
         </div>
       </PageLayout>
     );

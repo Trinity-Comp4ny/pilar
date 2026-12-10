@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { CLIMA_OPCOES, CONDICAO_OPCOES, TIPO_IMPEDIMENTO_OPCOES, somaEfetivo, type TipoImpedimento } from "@/lib/obras";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCreateRdo, useUpdateRdo, type RdoRow } from "@/pages/obras/hooks/useObraRdo";
@@ -440,6 +441,8 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
           <form onSubmit={onSubmit} className="space-y-4">
+            {/* Bloco de decisão — O dia (S3/R15). */}
+            <p className="text-sm font-semibold text-ink">O dia</p>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="data">Data *</Label>
@@ -461,45 +464,32 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
               </div>
             </div>
 
+            {/* Bloco de decisão — Condições do dia (S3/R14): poucas opções
+                à vista, em chips. O resultado por tarefa segue de dropdown:
+                são linhas densas de tabela, não um campo solto. */}
+            <p className="text-sm font-semibold text-ink">Condições do dia</p>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="clima">Clima</Label>
-                <Select
+                <Label>Como estava o clima?</Label>
+                <EscolhaChips
+                  ariaLabel="Clima"
+                  opcoes={[{ value: NAO_INFORMADO, label: "Não informado" }, ...CLIMA_OPCOES]}
                   value={watch("clima")}
-                  onValueChange={(v) => {
+                  onChange={(v) => {
                     setValue("clima", v);
                     setClimaAuto(false);
                   }}
-                >
-                  <SelectTrigger id="clima">
-                    <SelectValue placeholder="Não informado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NAO_INFORMADO}>Não informado</SelectItem>
-                    {CLIMA_OPCOES.map((c) => (
-                      <SelectItem key={c.value} value={c.value}>
-                        {c.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                />
                 {climaAuto && <p className="text-xs text-muted-foreground">Sugerido pela previsão do tempo.</p>}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="condicao">Condição de trabalho</Label>
-                <Select value={watch("condicao_trabalho")} onValueChange={(v) => setValue("condicao_trabalho", v)}>
-                  <SelectTrigger id="condicao">
-                    <SelectValue placeholder="Não informado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NAO_INFORMADO}>Não informado</SelectItem>
-                    {CONDICAO_OPCOES.map((c) => (
-                      <SelectItem key={c.value} value={c.value}>
-                        {c.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label>Como foi o trabalho?</Label>
+                <EscolhaChips
+                  ariaLabel="Condição de trabalho"
+                  opcoes={[{ value: NAO_INFORMADO, label: "Não informado" }, ...CONDICAO_OPCOES]}
+                  value={watch("condicao_trabalho")}
+                  onChange={(v) => setValue("condicao_trabalho", v)}
+                />
               </div>
             </div>
 

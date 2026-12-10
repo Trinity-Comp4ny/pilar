@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/EmptyState";
 
 export interface TimelineDisciplina {
   disciplina: string;
@@ -36,7 +37,7 @@ export function TimelineContent({ disciplinas }: { disciplinas: TimelineDiscipli
         <CardContent className="p-6">
           <h3 className="text-sm font-semibold mb-4">Etapas do Projeto</h3>
           {disciplinas.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma etapa cadastrada.</p>
+            <EmptyState compact title="Nenhuma etapa cadastrada." />
           ) : (
             <div className="relative">
               {disciplinas.map((d, i) => {

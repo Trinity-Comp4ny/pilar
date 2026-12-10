@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/EmptyState";
 import { FormDialog } from "@/components/FormDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -90,7 +91,10 @@ export default function CampoHome() {
     }
   };
 
-  const { data: rdos = [], isLoading } = useQuery({
+  // S5: erro de carga dos RDOs com retry (padrão de Início/Obras/Projetos).
+  // Antes só `isLoading` era lido: se a RPC falhasse, a seção ficava no
+  // vazio "Nenhum dia registrado ainda." como se não houvesse dias.
+  const { data: rdos = [], isLoading, isError: rdosErro, refetch: refetchRdos } = useQuery({
     queryKey: ["campo_rdos", account.account_id],
     queryFn: async (): Promise<RdoDia[]> => {
       const token = getCampoToken();
@@ -219,12 +223,10 @@ export default function CampoHome() {
               <Skeleton className="h-24 w-full rounded-2xl" />
             </div>
           ) : registros.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-black/10 px-4 py-8 text-center">
-              <Mic className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
-              <p className="text-sm text-muted-foreground">
-                Nenhum registro ainda. Aperte em "Gravar o que foi feito" e fale.
-              </p>
-            </div>
+            <EmptyState
+              compact
+              title={'Nenhum registro ainda. Aperte em "Gravar o que foi feito" e fale.'}
+            />
           ) : (
             dias.map((d) => (
               <div key={d.data} className="space-y-2">
@@ -265,11 +267,18 @@ export default function CampoHome() {
               <Skeleton className="h-16 w-full rounded-2xl" />
               <Skeleton className="h-16 w-full rounded-2xl" />
             </div>
-          ) : rdos.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-black/10 px-4 py-8 text-center">
-              <ClipboardList className="h-6 w-6 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Nenhum dia registrado ainda.</p>
+          ) : rdosErro ? (
+            <div
+              className="rounded-2xl border border-danger-soft-border bg-danger-soft px-4 py-3 text-sm text-danger-strong"
+              role="alert"
+            >
+              Não foi possível carregar os últimos dias.{" "}
+              <button type="button" onClick={() => void refetchRdos()} className="underline">
+                Tentar de novo
+              </button>
             </div>
+          ) : rdos.length === 0 ? (
+            <EmptyState compact title="Nenhum dia registrado ainda." />
           ) : (
             <ul className="space-y-2">
               {rdos.map((r) => (
