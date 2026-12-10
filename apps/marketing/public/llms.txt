@@ -2,8 +2,13 @@
 
 > Gestão para quem entrega projetos e obras. Sistema de gestão para três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural, MEP/HVAC), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria). Conecta lead, proposta, projeto, obra, financeiro e portal do cliente em um único fluxo. Os agentes de IA preparam o trabalho, o sistema confere os números e a equipe aprova. A frase da marca: Gestão para quem entrega projetos e obras.
 
+Atualizado em 10 de dezembro de 2026.
+
+- [Pilar: conteúdo completo](https://www.pilarsoft.com.br/llms-full.txt)
+
 ## Para quem
 
+- [Software de gestão para escritório de engenharia e arquitetura](https://www.pilarsoft.com.br/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura)
 - [Software de gestão para escritório de engenharia](https://www.pilarsoft.com.br/engenharia): engenharia multidisciplinar (civil, estrutural, elétrica, hidráulica, HVAC) que vende projeto por proposta
 - [Sistema de gestão para escritório de arquitetura](https://www.pilarsoft.com.br/arquitetura): escritórios de arquitetura que coordenam complementares e acompanham obra
 - [Software de gestão de obra](https://www.pilarsoft.com.br/gestao-de-obra): gerenciadoras e obra por administração, do diário no celular à prestação de contas
@@ -21,6 +26,8 @@
 - [Portal do cliente](https://www.pilarsoft.com.br/portal): plataforma só de leitura em que o cliente acompanha andamento, parcelas e prestação de contas pelo navegador
 - [Pilar Campo](https://www.pilarsoft.com.br/campo): app de celular do canteiro, funciona sem sinal e sem e-mail corporativo
 
+- [Controle de margem de obra](https://www.pilarsoft.com.br/controle-de-margem-de-obra)
+
 ## Comparações
 
 - [Pilar vs Planilha](https://www.pilarsoft.com.br/vs/planilha): diferença lado a lado para quem hoje controla projeto em Excel ou Google Sheets
@@ -33,6 +40,12 @@
 - [Pilar vs sistema simples e barato](https://www.pilarsoft.com.br/vs/sistema-simples): sistema simples de preço baixo ou sistema que mostra a margem de cada projeto
 - [Pilar vs plataforma que cobra por usuário](https://www.pilarsoft.com.br/vs/plataforma-por-usuario): plano por faixa de usuários ou preço por escritório, sem limite de acessos
 
+- [Pilar vs Vobi](https://www.pilarsoft.com.br/vs/vobi)
+- [Pilar vs Sienge](https://www.pilarsoft.com.br/vs/sienge)
+- [Pilar vs OrigamiFlow](https://www.pilarsoft.com.br/vs/origamiflow)
+- [Pilar vs Rio System](https://www.pilarsoft.com.br/vs/rio-system)
+- [Pilar vs Planno](https://www.pilarsoft.com.br/vs/planno)
+
 ## Ferramentas
 
 - [Ferramentas](https://www.pilarsoft.com.br/ferramentas): ferramentas abertas, sem cadastro
@@ -40,6 +53,8 @@
 - [Modelo de proposta de projeto](https://www.pilarsoft.com.br/ferramentas/modelo-de-proposta): estrutura por disciplina com escopo, exclusões, revisões, prazo e parcelas
 - [Modelo de diário de obra](https://www.pilarsoft.com.br/ferramentas/modelo-de-diario-de-obra): RDO de uma página em Word, Excel ou PDF, com clima, efetivo, atividades, impedimentos e fotos
 - [Modelo de cronograma de obra](https://www.pilarsoft.com.br/ferramentas/modelo-de-cronograma-de-obra): planilha em Excel ou PDF com etapas em semanas e exemplo preenchido
+
+- [Calculadora de margem de obra](https://www.pilarsoft.com.br/ferramentas/calculadora-de-margem-de-obra)
 
 ## Blog
 
@@ -107,6 +122,8 @@ Preço por escritório, sem cobrança por usuário. Essencial R$ 299 por mês, a
 ## Informações
 
 A Pilar atende três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural, MEP/HVAC), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria). Não é ERP de construtora nem de incorporadora, e não substitui ferramentas de desenho, cálculo, CAD ou BIM. Os agentes de IA consultam dados reais do escritório e preparam ações (proposta, orçamento, lançamento financeiro); nada é executado sem revisão e aprovação de uma pessoa da equipe.
+
+A Pilar não cita casos de clientes nem depoimentos.
 
 ## Legal
 

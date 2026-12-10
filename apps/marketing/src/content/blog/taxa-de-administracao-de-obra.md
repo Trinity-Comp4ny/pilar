@@ -1,6 +1,6 @@
 ---
 titulo: Taxa de administração de obra: como calcular e cobrar
-descricao: Taxa de administração de obra: como definir a base de cálculo, chegar ao percentual pelo seu custo e escrever a cobrança no contrato.
+descricao: Como calcular e cobrar a taxa de administração de obra. O cálculo em 4 passos, o que entra na base, o contrato e como cobrar sem constrangimento.
 palavraChave: taxa de administração de obra
 categoria: Obra
 modulo: obra
@@ -131,3 +131,5 @@ Preveja isso no contrato: um valor mínimo mensal, um formato misto ou uma cláu
 Como linha própria em cada fechamento, com a base de cálculo à vista, nunca diluída nas despesas. Se o cliente consegue acompanhar as despesas ao longo do mês, a taxa chega sem surpresa.
 
 Veja como funciona: [prestação de contas da obra na Pilar](/funcionalidades/prestacao-de-contas).
+
+[Veja como acompanhar o previsto, o realizado e a margem da obra](/controle-de-margem-de-obra).

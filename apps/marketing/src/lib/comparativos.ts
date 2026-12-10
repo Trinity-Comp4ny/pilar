@@ -18,7 +18,12 @@ export type ComparativoSlug =
   | "omie-conta-azul"
   | "software-de-arquitetura"
   | "sistema-simples"
-  | "plataforma-por-usuario";
+  | "plataforma-por-usuario"
+  | "vobi"
+  | "sienge"
+  | "origamiflow"
+  | "rio-system"
+  | "planno";
 
 export interface LinhaComparacao {
   criterio: string;
@@ -31,6 +36,7 @@ export interface Comparativo {
   slug: ComparativoSlug;
   /** Nome curto da alternativa, usado em "Pilar vs {adversario}". */
   adversario: string;
+  fonte?: string;
   headline: string;
   headlineFim: string;
   lede: string;
@@ -652,6 +658,226 @@ export const COMPARATIVOS: Comparativo[] = [
         pergunta: "Como a margem é calculada sem as horas?",
         resposta:
           "Pelo orçado contra o que foi lançado de custo no projeto, a cada lançamento, com aviso quando o custo passa do orçado.",
+      },
+    ],
+  },
+  {
+    slug: "vobi",
+    adversario: "Vobi",
+    fonte: "https://www.vobi.com.br/funcionalidades/gestao-de-obras",
+    headline: "Pilar ou Vobi?",
+    headlineFim: "Compare o fluxo da sua equipe.",
+    lede: "Conheça o foco das duas plataformas em gestão de obras e orçamento e veja o que testar antes de contratar.",
+    seo: {
+      titulo: "Pilar vs Vobi: compare os sistemas de gestão",
+      descricao:
+        "Compare Pilar e Vobi para gestão de obras e orçamento. Veja as diferenças de foco, operação e financeiro antes de escolher um software.",
+      h1: "Pilar vs Vobi",
+    },
+    linhas: [
+      {
+        criterio: "Operação",
+        pilar:
+          "Propostas por disciplina, responsáveis e prazos por entrega, com diário de obra para a equipe de campo.",
+        alternativa: "A Vobi apresenta orçamentos de obra com composições e versões.",
+      },
+      {
+        criterio: "Orçamento e financeiro",
+        pilar:
+          "Acompanhamento de parcelas, receitas e despesas por projeto. Na obra por administração, conta da obra para prestação de contas.",
+        alternativa: "A Vobi divulga acompanhamento de entradas e saídas por obra.",
+      },
+    ],
+    quandoMigrar: [
+      "Seu escritório precisa ligar a proposta às disciplinas e ao acompanhamento de cada entrega.",
+      "A equipe precisa conferir parcelas e despesas de um projeto junto do escopo contratado.",
+      "A gestão de obras por administração precisa organizar aportes, gastos e prestação de contas.",
+    ],
+    faq: [
+      {
+        pergunta: "O que vale testar em uma demonstração do Vobi?",
+        resposta: "Montar um orçamento com composições de serviços e acompanhar o financeiro da execução.",
+      },
+      {
+        pergunta: "O que vale testar na Pilar?",
+        resposta:
+          "Use um trabalho típico do escritório para testar proposta, disciplinas, prazos e parcelas. Se também executa obras, confira o diário e a prestação de contas.",
+      },
+    ],
+  },
+  {
+    slug: "sienge",
+    adversario: "Sienge",
+    fonte: "https://sienge.com.br/sienge-plataforma/",
+    headline: "Pilar ou Sienge?",
+    headlineFim: "Compare o fluxo da sua equipe.",
+    lede: "Conheça o foco das duas plataformas em gestão da construção e veja o que testar antes de contratar.",
+    seo: {
+      titulo: "Pilar vs Sienge: compare os sistemas de gestão",
+      descricao:
+        "Compare Pilar e Sienge para gestão da construção. Veja as diferenças de foco, operação e financeiro antes de escolher um software.",
+      h1: "Pilar vs Sienge",
+    },
+    linhas: [
+      {
+        criterio: "Operação",
+        pilar:
+          "Propostas por disciplina, responsáveis e prazos por entrega, com diário de obra para a equipe de campo.",
+        alternativa: "O Sienge Plataforma reúne processos de construção, incorporação e backoffice.",
+      },
+      {
+        criterio: "Orçamento e financeiro",
+        pilar:
+          "Acompanhamento de parcelas, receitas e despesas por projeto. Na obra por administração, conta da obra para prestação de contas.",
+        alternativa: "O Sienge destaca viabilidade e acompanhamento financeiro dos empreendimentos.",
+      },
+    ],
+    quandoMigrar: [
+      "Seu escritório precisa ligar a proposta às disciplinas e ao acompanhamento de cada entrega.",
+      "A equipe precisa conferir parcelas e despesas de um projeto junto do escopo contratado.",
+      "A gestão de obras por administração precisa organizar aportes, gastos e prestação de contas.",
+    ],
+    faq: [
+      {
+        pergunta: "O que vale testar em uma demonstração do Sienge?",
+        resposta: "Integrar a gestão da obra ao backoffice e à operação de uma incorporadora.",
+      },
+      {
+        pergunta: "O que vale testar na Pilar?",
+        resposta:
+          "Use um trabalho típico do escritório para testar proposta, disciplinas, prazos e parcelas. Se também executa obras, confira o diário e a prestação de contas.",
+      },
+    ],
+  },
+  {
+    slug: "origamiflow",
+    adversario: "OrigamiFlow",
+    fonte: "https://www.origamiflow.com.br/funcionalidades",
+    headline: "Pilar ou OrigamiFlow?",
+    headlineFim: "Compare o fluxo da sua equipe.",
+    lede: "Conheça o foco das duas plataformas em gestão de escritórios de arquitetura e veja o que testar antes de contratar.",
+    seo: {
+      titulo: "Pilar vs OrigamiFlow: compare os sistemas de gestão",
+      descricao:
+        "Compare Pilar e OrigamiFlow para gestão de escritórios de arquitetura. Veja as diferenças de foco, operação e financeiro antes de escolher um software.",
+      h1: "Pilar vs OrigamiFlow",
+    },
+    linhas: [
+      {
+        criterio: "Operação",
+        pilar:
+          "Propostas por disciplina, responsáveis e prazos por entrega, com diário de obra para a equipe de campo.",
+        alternativa: "O OrigamiFlow apresenta etapas, responsáveis e dependências em cronograma Gantt.",
+      },
+      {
+        criterio: "Orçamento e financeiro",
+        pilar:
+          "Acompanhamento de parcelas, receitas e despesas por projeto. Na obra por administração, conta da obra para prestação de contas.",
+        alternativa: "O OrigamiFlow divulga custo real por projeto, controle de honorários e timesheet.",
+      },
+    ],
+    quandoMigrar: [
+      "Seu escritório precisa ligar a proposta às disciplinas e ao acompanhamento de cada entrega.",
+      "A equipe precisa conferir parcelas e despesas de um projeto junto do escopo contratado.",
+      "A gestão de obras por administração precisa organizar aportes, gastos e prestação de contas.",
+    ],
+    faq: [
+      {
+        pergunta: "O que vale testar em uma demonstração do OrigamiFlow?",
+        resposta: "Medir o custo de projetos de arquitetura usando as horas registradas pela equipe.",
+      },
+      {
+        pergunta: "O que vale testar na Pilar?",
+        resposta:
+          "Use um trabalho típico do escritório para testar proposta, disciplinas, prazos e parcelas. Se também executa obras, confira o diário e a prestação de contas.",
+      },
+    ],
+  },
+  {
+    slug: "rio-system",
+    adversario: "Rio System",
+    fonte: "https://www.riosystem.com.br/",
+    headline: "Pilar ou Rio System?",
+    headlineFim: "Compare o fluxo da sua equipe.",
+    lede: "Conheça o foco das duas plataformas em gestão para arquitetura e construção e veja o que testar antes de contratar.",
+    seo: {
+      titulo: "Pilar vs Rio System: compare os sistemas de gestão",
+      descricao:
+        "Compare Pilar e Rio System para gestão para arquitetura e construção. Veja as diferenças de foco, operação e financeiro antes de escolher um software.",
+      h1: "Pilar vs Rio System",
+    },
+    linhas: [
+      {
+        criterio: "Operação",
+        pilar:
+          "Propostas por disciplina, responsáveis e prazos por entrega, com diário de obra para a equipe de campo.",
+        alternativa: "O Rio System destaca diário de obras, orçamentos e assinaturas digitais com ICP-Brasil.",
+      },
+      {
+        criterio: "Orçamento e financeiro",
+        pilar:
+          "Acompanhamento de parcelas, receitas e despesas por projeto. Na obra por administração, conta da obra para prestação de contas.",
+        alternativa: "O Rio System apresenta orçamentos como parte da gestão integrada de arquitetura e construção.",
+      },
+    ],
+    quandoMigrar: [
+      "Seu escritório precisa ligar a proposta às disciplinas e ao acompanhamento de cada entrega.",
+      "A equipe precisa conferir parcelas e despesas de um projeto junto do escopo contratado.",
+      "A gestão de obras por administração precisa organizar aportes, gastos e prestação de contas.",
+    ],
+    faq: [
+      {
+        pergunta: "O que vale testar em uma demonstração do Rio System?",
+        resposta: "Registrar um diário de obra e demonstrar o fluxo de assinatura digital exigido pelo escritório.",
+      },
+      {
+        pergunta: "O que vale testar na Pilar?",
+        resposta:
+          "Use um trabalho típico do escritório para testar proposta, disciplinas, prazos e parcelas. Se também executa obras, confira o diário e a prestação de contas.",
+      },
+    ],
+  },
+  {
+    slug: "planno",
+    adversario: "Planno",
+    fonte: "https://planno.app/",
+    headline: "Pilar ou Planno?",
+    headlineFim: "Compare o fluxo da sua equipe.",
+    lede: "Conheça o foco das duas plataformas em gestão de projetos e visitas técnicas e veja o que testar antes de contratar.",
+    seo: {
+      titulo: "Pilar vs Planno: compare os sistemas de gestão",
+      descricao:
+        "Compare Pilar e Planno para gestão de projetos e visitas técnicas. Veja as diferenças de foco, operação e financeiro antes de escolher um software.",
+      h1: "Pilar vs Planno",
+    },
+    linhas: [
+      {
+        criterio: "Operação",
+        pilar:
+          "Propostas por disciplina, responsáveis e prazos por entrega, com diário de obra para a equipe de campo.",
+        alternativa: "O Planno apresenta tarefas, checklists de visita e registro de pendências de campo.",
+      },
+      {
+        criterio: "Orçamento e financeiro",
+        pilar:
+          "Acompanhamento de parcelas, receitas e despesas por projeto. Na obra por administração, conta da obra para prestação de contas.",
+        alternativa: "O Planno divulga o cálculo da hora técnica como base para precificar propostas.",
+      },
+    ],
+    quandoMigrar: [
+      "Seu escritório precisa ligar a proposta às disciplinas e ao acompanhamento de cada entrega.",
+      "A equipe precisa conferir parcelas e despesas de um projeto junto do escopo contratado.",
+      "A gestão de obras por administração precisa organizar aportes, gastos e prestação de contas.",
+    ],
+    faq: [
+      {
+        pergunta: "O que vale testar em uma demonstração do Planno?",
+        resposta: "Registrar uma visita técnica, criar uma pendência e testá-la no fluxo com o WhatsApp.",
+      },
+      {
+        pergunta: "O que vale testar na Pilar?",
+        resposta:
+          "Use um trabalho típico do escritório para testar proposta, disciplinas, prazos e parcelas. Se também executa obras, confira o diário e a prestação de contas.",
       },
     ],
   },

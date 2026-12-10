@@ -78,6 +78,14 @@ describe("rotas da landing", () => {
         "/ferramentas/modelo-de-proposta",
         "/ferramentas/modelo-de-diario-de-obra",
         "/ferramentas/modelo-de-cronograma-de-obra",
+        "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
+        "/controle-de-margem-de-obra",
+        "/ferramentas/calculadora-de-margem-de-obra",
+        "/vs/vobi",
+        "/vs/sienge",
+        "/vs/origamiflow",
+        "/vs/rio-system",
+        "/vs/planno",
         "/engenharia",
         "/arquitetura",
         "/blog",
@@ -151,11 +159,13 @@ describe("rotas da landing", () => {
 
   it("o llms.txt só aponta para rotas que existem, e cobre módulos, comparativos, planos e FAQ", () => {
     const llms = rotasDoLlms();
-    for (const rota of llms) expect(app).toContain(rota);
+    for (const rota of llms) expect([...app, "/llms-full.txt"]).toContain(rota);
     for (const m of MODULOS) expect(llms).toContain(`/${m.slug}`);
     for (const c of COMPARATIVOS) expect(llms).toContain(`/vs/${c.slug}`);
     for (const s of SLUGS_BLOG) expect(llms).toContain(`/blog/${s}`);
-    expect(llms).toEqual(expect.arrayContaining(["/", "/planos", "/faq", "/blog", "/engenharia", "/arquitetura"]));
+    expect(llms).toEqual(
+      expect.arrayContaining(["/llms-full.txt", "/", "/planos", "/faq", "/blog", "/engenharia", "/arquitetura"])
+    );
   });
 
   it("toda URL do sitemap tem <lastmod> em AAAA-MM-DD", () => {

@@ -31,6 +31,14 @@ const BASE = "https://www.pilarsoft.com.br";
 
 const ROTAS = [
   "/",
+  "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
+  "/controle-de-margem-de-obra",
+  "/ferramentas/calculadora-de-margem-de-obra",
+  "/vs/vobi",
+  "/vs/sienge",
+  "/vs/origamiflow",
+  "/vs/rio-system",
+  "/vs/planno",
   "/engenharia",
   "/arquitetura",
   "/gestao",

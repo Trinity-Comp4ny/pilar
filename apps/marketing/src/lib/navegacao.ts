@@ -52,6 +52,11 @@ export const COMPARATIVOS_NAV: ComparativoNav[] = [
   { slug: "software-de-arquitetura", adversario: "Software só de arquitetura" },
   { slug: "sistema-simples", adversario: "Sistema simples e barato" },
   { slug: "plataforma-por-usuario", adversario: "Plataforma que cobra por usuário" },
+  { slug: "vobi", adversario: "Vobi" },
+  { slug: "sienge", adversario: "Sienge" },
+  { slug: "origamiflow", adversario: "OrigamiFlow" },
+  { slug: "rio-system", adversario: "Rio System" },
+  { slug: "planno", adversario: "Planno" },
 ];
 
 /**

@@ -42,7 +42,7 @@ export function Planos() {
   usePageMeta({
     titulo: "Preço do software de gestão para engenharia | Pilar",
     descricao:
-      "Preço por escritório, sem cobrar por usuário: planos a partir de R$ 299 por mês, com a plataforma inteira. Muda o número de projetos, obras e leads ativos.",
+      "Planos da Pilar a partir de R$ 299 por mês, por escritório e sem cobrança por usuário. Essencial, Profissional e Escala. A plataforma inteira em todos eles.",
     caminho: "/planos",
   });
 

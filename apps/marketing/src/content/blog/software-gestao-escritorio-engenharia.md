@@ -1,7 +1,7 @@
 ---
 titulo: Software de gestão para escritório de engenharia: o que avaliar antes de contratar
 tituloSeo: Software de gestão de escritório de engenharia: checklist
-descricao: Software de gestão para escritório de engenharia: o que avaliar em proposta, disciplinas, prazo, financeiro e preço antes de trocar a planilha.
+descricao: Checklist para escolher um software de gestão para escritório de engenharia. Compare como cada sistema trata proposta, disciplinas, prazos e financeiro.
 palavraChave: software de gestão para escritório de engenharia
 categoria: Gestão
 modulo: gestao
@@ -109,3 +109,5 @@ Não é preciso parar o escritório. O caminho mais seguro é cadastrar os proje
 ### O software de gestão emite ART?
 
 Não. A ART é registrada no sistema do CREA, e a RRT no do CAU. O software de gestão organiza projeto, prazo e contrato em volta desse registro, que continua sendo feito no conselho.
+
+[Veja como a Pilar funciona como software de gestão para escritórios de engenharia e arquitetura](/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura).

@@ -20,7 +20,7 @@ export function Demonstracao() {
   usePageMeta({
     titulo: "Agende uma demonstração da Pilar",
     descricao:
-      "Escolha um horário e veja a Pilar aplicada ao seu negócio: proposta, projeto, obra, financeiro e agentes de IA.",
+      "Agende uma demonstração da Pilar e veja o sistema com o fluxo do seu escritório. Proposta, projeto, obra e financeiro em um só lugar. Sem compromisso.",
     caminho: "/demonstracao",
   });
 

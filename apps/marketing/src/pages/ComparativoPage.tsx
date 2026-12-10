@@ -75,17 +75,28 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
                 >
                   <div className="px-4 py-4 text-[13.5px] font-medium text-ink md:px-6">{l.criterio}</div>
                   <div className="flex items-start gap-2 px-4 py-4 text-[12.5px] leading-snug text-ink-muted md:px-6">
-                    <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted/60" strokeWidth={2.2} />
+                    {!c.fonte && <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted/60" strokeWidth={2.2} />}
                     <span>{l.alternativa || "Não tem."}</span>
                   </div>
                   <div className="flex items-start gap-2 bg-card-brand-soft/50 px-4 py-4 text-[12.5px] leading-snug text-ink md:px-6">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-modulo-gestao-strong" strokeWidth={2.4} />
+                    {!c.fonte && (
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-modulo-gestao-strong" strokeWidth={2.4} />
+                    )}
                     <span>{l.pilar}</span>
                   </div>
                 </div>
               ))}
             </div>
           </Reveal>
+          {c.fonte && (
+            <p className="mt-4 text-sm text-ink-muted">
+              Informações sobre {c.adversario} consultadas em 10 de dezembro de 2026 no{" "}
+              <a className="underline underline-offset-2" href={c.fonte}>
+                site oficial
+              </a>
+              .
+            </p>
+          )}
         </div>
       </section>
 

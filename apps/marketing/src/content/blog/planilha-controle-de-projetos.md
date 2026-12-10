@@ -1,7 +1,7 @@
 ---
 titulo: Planilha de controle de projetos: modelo de colunas e quando ela deixa de servir
 tituloSeo: Planilha de controle de projetos: modelo de colunas
-descricao: Planilha de controle de projetos: modelo de colunas para começar, regras para mantê-la confiável e os sinais de que o escritório já passou dela.
+descricao: Planilha de controle de projetos: modelo de colunas e quando ela deixa de servir. O que organizar na planilha e quando passar para um sistema.
 palavraChave: planilha de controle de projetos
 categoria: Projetos
 modulo: projetos
