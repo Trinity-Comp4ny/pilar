@@ -41,6 +41,16 @@ const buttonVariants = cva(
       variant: "brand",
       size: "default",
     },
+    compoundVariants: [
+      {
+        // R17 (Q7): botão primário nunca mais estreito que 120px (token
+        // --button-primary-min-width, via min-w-btn-primary). Só nas sizes com
+        // texto: icon/icon-sm têm largura fixa própria e não podem herdar o mínimo.
+        variant: ["default", "brand", "orange"],
+        size: ["default", "sm", "lg"],
+        class: "min-w-btn-primary",
+      },
+    ],
   }
 );
 
