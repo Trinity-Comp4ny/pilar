@@ -1,3 +1,4 @@
+import { usePermissions } from "@/hooks/usePermissions";
 import { useRef, useState, type ReactNode } from "react";
 import { FileBox, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -104,6 +105,8 @@ function Soltar({ ativo, onSoltar, className, children }: SoltarProps) {
 }
 
 export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
+  // empresa de Ultra Admin não tem limite de leitura (migration obra_projeto_cota_ultra)
+  const { isUltraAdmin } = usePermissions();
   const { data: arquivos = [], isLoading, isError, refetch } = useObraProjetoArquivos(obraId);
   const { data: leituras } = useLeiturasDoMes(obraId);
   const { data: planta } = usePlantaDaObra(obraId, empresaId, arquivos);
@@ -214,7 +217,9 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {leituras !== undefined && (
           <p className="text-sm text-muted-foreground">
-            {leituras} de {LEITURAS_POR_OBRA} leituras usadas neste mês
+            {isUltraAdmin
+              ? `${leituras} ${leituras === 1 ? "leitura" : "leituras"} neste mês, sem limite`
+              : `${leituras} de ${LEITURAS_POR_OBRA} leituras usadas neste mês`}
           </p>
         )}
         {arquivos.some(emLeitura) && (

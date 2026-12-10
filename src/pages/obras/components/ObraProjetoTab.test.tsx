@@ -12,6 +12,8 @@ const estado = vi.hoisted(() => ({
   planta: null as unknown,
 }));
 
+const permissoes = vi.hoisted(() => ({ isUltraAdmin: false }));
+vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => permissoes }));
 vi.mock("@/pages/obras/hooks/usePlantaDaObra", () => ({
   usePlantaDaObra: () => ({ data: estado.planta }),
 }));
@@ -47,11 +49,18 @@ const campo = (nome = "Projeto arquitetônico") => screen.getByLabelText(`Arquiv
 
 describe("ObraProjetoTab", () => {
   beforeEach(() => {
+    permissoes.isUltraAdmin = false;
     estado.arquivos = [];
     estado.isError = false;
     estado.planta = null;
     estado.enviar.mockReset().mockResolvedValue(undefined);
     estado.remover.mockReset().mockResolvedValue(undefined);
+  });
+
+  it("empresa de Ultra Admin não mostra limite de leituras", () => {
+    permissoes.isUltraAdmin = true;
+    tela();
+    expect(screen.getByText("1 leitura neste mês, sem limite")).toBeInTheDocument();
   });
 
   it("pede o arquitetônico primeiro e recusa o que não é DWG ou IFC", async () => {
