@@ -1,7 +1,7 @@
 ---
 titulo: Quanto cobrar por projeto elétrico: método para chegar ao preço
-tituloSeo: Quanto cobrar por projeto elétrico? Veja um exemplo
-descricao: Calcule o preço do projeto elétrico por hora técnica, entregáveis e margem. Confira um exemplo de orçamento e use a calculadora de honorários.
+tituloSeo: Quanto cobrar por projeto elétrico: conta passo a passo
+descricao: Quanto cobrar por projeto elétrico, em 4 passos, com exemplo resolvido: clínica de 400 m², 106 horas de trabalho e a fórmula do preço final.
 palavraChave: quanto cobrar projeto elétrico
 categoria: Financeiro
 modulo: gestao
