@@ -1,3 +1,5 @@
+import { ambienteDaEntradaExterna } from "./entradasExternas";
+
 /**
  * Domínio do site de marketing (apps/marketing, ADR 0021/0025). Hardcoded como
  * o resto dos links entre os dois apps: não há env var de domínio no front
@@ -36,5 +38,5 @@ export function appEnvironmentFromHost(): "production" | "staging" | null {
   const host = window.location.hostname;
   if (host === PRODUCTION_APP_HOST) return "production";
   if (host === STAGING_APP_HOST) return "staging";
-  return null;
+  return ambienteDaEntradaExterna(host);
 }
