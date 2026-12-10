@@ -96,7 +96,9 @@ def avaliar(path):
     _ar=_dd(set)
     for s in S:_ar[s['n'].strip().upper()].add(round(s['a'],1))
     NAOCOMODO=re.compile(r'cnpj|cpf|ltda|\bcrea\b|\bcau\b|propriet|requerente|terras d|\bterreno\b|\bprojeto\b|\bobra\b|taxa|ocupa|permeab|total|quadro|\bart\b|resp\.?\s*t[eé]c',re.I)
-    S=[s for s in S if not NAOCOMODO.search(s['n']) and len(_ar[s['n'].strip().upper()])<3 and len(s['n'].split())<=5]
+    # nome com 3 áreas diferentes costuma ser linha de quadro de áreas, mas casa tem vários banheiros (251: quatro)
+    from paredes import AMB
+    S=[s for s in S if not NAOCOMODO.search(s['n']) and (len(_ar[s['n'].strip().upper()])<3 or AMB.match(s['n'])) and len(s['n'].split())<=5]
     TXL=[re.sub(r'\\[A-Za-z][^;\\]*;|[{}]','',tx).replace('\\P',' ').strip() for _,_,tx in T]
     notas=[]
     if any(re.search(r'mezanin',s,re.I) for s in TXL):notas.append('mezanino')

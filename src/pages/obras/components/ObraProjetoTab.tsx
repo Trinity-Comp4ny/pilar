@@ -11,6 +11,7 @@ import { PageLoader } from "@/components/motion/PageLoader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeituraDialog } from "./LeituraDialog";
 import { PlantaViewer } from "./PlantaViewer";
+import { useNomesDosAmbientes, useRenomearAmbiente } from "@/pages/obras/hooks/useNomesDosAmbientes";
 import { usePlantaDaObra } from "@/pages/obras/hooks/usePlantaDaObra";
 import {
   DISCIPLINAS_PROJETO,
@@ -110,6 +111,8 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
   const { data: arquivos = [], isLoading, isError, refetch } = useObraProjetoArquivos(obraId);
   const { data: leituras } = useLeiturasDoMes(obraId);
   const { data: planta } = usePlantaDaObra(obraId, empresaId, arquivos);
+  const { data: nomes = [] } = useNomesDosAmbientes(obraId);
+  const renomear = useRenomearAmbiente(obraId);
   const enviar = useEnviarArquivo(obraId, empresaId);
   const remover = useRemoverArquivo(obraId);
   const [enviando, setEnviando] = useState<DisciplinaProjeto | null>(null);
@@ -306,7 +309,18 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
     <>
       {temPlanta ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <PlantaViewer planta={planta} />
+          <PlantaViewer
+            planta={planta}
+            nomes={nomes}
+            onRenomear={
+              canEdit
+                ? (pavimento, ambiente, nome) =>
+                    renomear
+                      .mutateAsync({ pavimento, ambiente, nome, salvos: nomes })
+                      .catch(() => toast.error("O nome não foi salvo", { description: "Tente de novo em instantes." }))
+                : undefined
+            }
+          />
           <aside aria-label="Arquivos do projeto">{painel}</aside>
         </div>
       ) : (

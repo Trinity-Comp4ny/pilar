@@ -171,6 +171,8 @@ def tirar_eixos(base):
 
 def _mapa(pv, fn):
     """Aplica fn(x, y) -> (x, y) em toda coordenada do pavimento."""
+    # guarda a transformação (origem e os dois eixos): quem lê o DXF depois precisa dela
+    pv['afim'] = [list(fn(*p)) for p in pv.get('afim') or [(0, 0), (1, 0), (0, 1)]]
     P2 = lambda q: [r2(v) for v in fn(q[0], q[1])]
     pv['base'] = [P2(s[:2]) + P2(s[2:]) for s in pv['base']]
     for c in pv['comodos']:
@@ -206,7 +208,8 @@ def _alinha_andares(pavs):
             continue
         r = None
         try:
-            r = registrar(ref['base'], p['base'], tol=0.05)
+            # andar de cima nunca é o de baixo espelhado: fachada simétrica enganava o encaixe (251)
+            r = registrar(ref['base'], p['base'], tol=0.05, espelhos=(False,))
         except Exception:
             r = None
         if r and r['acerto'] >= 0.2:
@@ -227,7 +230,7 @@ def obra(path):
             continue
         k = escala(P['base'])
         f = lambda x, y: [r2(x * k), r2(y * k)]
-        pv = dict(nome=pav, base=tirar_eixos([f(a, b) + f(c, e) for a, b, c, e in P['base']]), comodos=[], pilares=[], vigas=[], rotas=[], equip=[], textos=[], fontes=[])
+        pv = dict(nome=pav, k=k, base=tirar_eixos([f(a, b) + f(c, e) for a, b, c, e in P['base']]), comodos=[], pilares=[], vigas=[], rotas=[], equip=[], textos=[], fontes=[])
         for c in P['camadas']:
             dd = c['dados']; pv['fontes'].append(dict(disc=c['disc'], arquivo=c['arquivo']))
             if c['tipo'] == 'arquitetura':
@@ -239,7 +242,7 @@ def obra(path):
                         continue
                     v = [x for x in (q.get('face'), q.get('comp')) if x]
                     err = min((abs(x - q['a']) / q['a'] for x in v), default=None) if q.get('a') else None
-                    pv['comodos'].append(dict(n=q['n'], a=q.get('a'), am=q.get('a_med'), x=r2(q['x'] * k), y=r2(q['y'] * k), err=None if err is None else round(err, 3),
+                    pv['comodos'].append(dict(n=q['n'], a=q.get('a'), am=q.get('a_med'), x=r2(q['x'] * k), y=r2(q['y'] * k), texto=[r2(q['x'] * k), r2(q['y'] * k)], err=None if err is None else round(err, 3),
                                              inf=bool(q.get('inf')), poly=[[f(*p) for p in anel] for anel in (q.get('poly') or [])][:3]))
                 if not pv['base']:
                     pv['base'] = [f(a, b) + f(cc, e) for a, b, cc, e in (dd.get('paredes') or [])]

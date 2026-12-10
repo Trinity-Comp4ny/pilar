@@ -17,6 +17,10 @@ export type PlantaAmbiente = {
   poly?: Ponto[][];
 };
 
+/** Retângulo [x0, y0, x1, y1]. */
+type Retangulo = number[];
+export type PlantaVao = { t: "porta" | "janela" | "passagem"; r: Retangulo };
+
 type PlantaRota = { s: string; p: Ponto[] };
 type PlantaEquip = { t: string; s?: string | null; x: number; y: number };
 type PlantaPilar = { n?: string | null; poly: Ponto[] };
@@ -27,6 +31,11 @@ export type PlantaPavimento = {
   base: number[][];
   /** Bancada, louça e outras linhas soltas: fora da arquitetura limpa, ligadas só por escolha. */
   detalhes?: number[][];
+  /** Paredes lidas do DXF, uma peça por trecho. Presente só quando o desenho separa a parede em camada própria. */
+  paredes?: Retangulo[];
+  /** Emendas entre paredes: desenhadas, mas não são parede para clicar. */
+  cantos?: Retangulo[];
+  vaos?: PlantaVao[];
   comodos: PlantaAmbiente[];
   rotas: PlantaRota[];
   equip: PlantaEquip[];
@@ -118,10 +127,14 @@ export function deitar(p: PlantaPavimento): PlantaPavimento {
   if (c.h <= c.w * 1.3) return p;
   const g = ([x, y]: Ponto): Ponto => [y, -x];
   const linha = ([a, b, x, y]: number[]) => [b, -a, y, -x];
+  const ret = ([a, b, x, y]: number[]) => [b, -x, y, -a];
   return {
     ...p,
     base: p.base.map(linha),
     detalhes: p.detalhes?.map(linha),
+    paredes: p.paredes?.map(ret),
+    cantos: p.cantos?.map(ret),
+    vaos: p.vaos?.map((v) => ({ ...v, r: ret(v.r) })),
     comodos: p.comodos.map((q) => ({ ...q, x: q.y, y: -q.x, poly: q.poly?.map((anel) => anel.map(g)) })),
     rotas: p.rotas.map((r) => ({ ...r, p: r.p.map(g) })),
     equip: p.equip.map((e) => ({ ...e, x: e.y, y: -e.x })),
@@ -148,4 +161,52 @@ export function situacaoDaArea(c: PlantaAmbiente): SituacaoArea {
   const dif = Math.abs(c.am - c.a) / c.a;
   if (dif <= 0.03) return "confere";
   return dif <= 0.08 ? "revisar" : "nao_fecha";
+}
+
+type NomeSalvo = { pavimento: string; nome_lido: string; x: number; y: number; nome: string };
+
+/** O nome salvo deste ambiente: mesmo pavimento e nome lido, a menos de 1,5 m (a leitura pode mover um pouco). */
+export function nomeSalvo<T extends NomeSalvo>(salvos: T[], pavimento: string, c: PlantaAmbiente): T | undefined {
+  const dist = (s: T) => Math.hypot(Number(s.x) - c.x, Number(s.y) - c.y);
+  return salvos
+    .filter((s) => s.pavimento === pavimento && s.nome_lido === c.n && dist(s) < 1.5)
+    .sort((a, b) => dist(a) - dist(b))[0];
+}
+
+/** Os ambientes que encostam na parede, para dizer entre o que ela está. */
+export function ambientesDaParede(p: PlantaPavimento, [x0, y0, x1, y1]: number[]): PlantaAmbiente[] {
+  const folga = 0.2;
+  const deitada = x1 - x0 >= y1 - y0;
+  // pontos ao longo das duas faces, um pouco para fora
+  const pontos: Ponto[] = [];
+  for (let i = 1; i < 10; i++) {
+    const t = i / 10;
+    if (deitada) pontos.push([x0 + (x1 - x0) * t, y0 - folga], [x0 + (x1 - x0) * t, y1 + folga]);
+    else pontos.push([x0 - folga, y0 + (y1 - y0) * t], [x1 + folga, y0 + (y1 - y0) * t]);
+  }
+  const dentro = ([x, y]: Ponto, anel: Ponto[]) =>
+    anel.reduce((d, [xi, yi], i) => {
+      const [xj, yj] = anel[(i + anel.length - 1) % anel.length];
+      return yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi ? !d : d;
+    }, false);
+  return p.comodos.filter((c) => c.poly?.some((anel) => pontos.some((q) => dentro(q, anel))));
+}
+
+/**
+ * Tamanho do texto que cabe dentro do ambiente, sem passar do tamanho normal da planta. null: nem pequeno cabe,
+ * e o nome aparece ao aproximar ou ao tocar. A caixa é a do maior anel.
+ */
+export function textoQueCabe(c: PlantaAmbiente, normal: number): { tamanho: number; comArea: boolean } | null {
+  const anel = c.poly?.[0];
+  if (!anel?.length) return { tamanho: normal, comArea: true };
+  const xs = anel.map((q) => q[0]);
+  const ys = anel.map((q) => q[1]);
+  const w = (Math.max(...xs) - Math.min(...xs)) * 0.92;
+  const h = (Math.max(...ys) - Math.min(...ys)) * 0.92;
+  // 0,58: largura média de uma letra em relação ao tamanho da fonte
+  const largura = w / (Math.max(c.n.length, 7) * 0.58);
+  const comArea = Math.min(normal, largura, h / 2.3);
+  if (comArea >= normal * 0.55) return { tamanho: comArea, comArea: true };
+  const soNome = Math.min(normal, w / (c.n.length * 0.58), h / 1.2);
+  return soNome >= normal * 0.5 ? { tamanho: soNome, comArea: false } : null;
 }
