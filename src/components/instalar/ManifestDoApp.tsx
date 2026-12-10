@@ -2,12 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { MANIFEST_POR_PUBLICO, publicoDaRota } from "@/lib/instalarApp";
 
-/**
- * Troca o manifest conforme o público da rota: o escritório instala o Pilar que
- * abre em /inicio; o cliente do portal instala o que abre em /cliente. Sem isso,
- * o cliente que instala pelo portal abriria o app na tela de login do escritório.
- * O título da tela inicial no iPhone (`apple-mobile-web-app-title`) acompanha.
- */
+/** Mantém o manifest e o título de instalação na experiência da rota atual. */
 export function ManifestDoApp() {
   const { pathname } = useLocation();
   const publico = publicoDaRota(pathname);

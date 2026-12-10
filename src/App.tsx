@@ -28,6 +28,7 @@ import { ImpersonationBanner } from "./components/ImpersonationBanner";
 import { TrialBanner } from "./components/TrialBanner";
 import { SettingsModalProvider, useSettingsModal, type SettingsSection } from "./contexts/SettingsModalContext";
 import { ValoresOcultosProvider } from "./contexts/ValoresOcultosContext";
+import { entradaExternaPorHost } from "./lib/entradasExternas";
 import { MARKETING_URL, isProductionAppHost } from "./lib/marketingSite";
 import { env } from "./lib/env";
 import { CADASTRO_ABERTO } from "./lib/contato";
@@ -269,7 +270,51 @@ function SoltaBoot() {
   return null;
 }
 
+const rotasPortal = (
+  <>
+    <Route path="/portal/*" element={<Navigate to="/cliente/login" replace />} />
+    <Route path="/cliente/login" element={<ClienteLogin />} />
+    <Route path="/cliente/convite" element={<ClienteConvite />} />
+    <Route path="/cliente" element={<ClientePrivateRoute />}>
+      <Route path="dashboard" element={<ClienteDashboard />} />
+      <Route path="projeto/:id" element={<ClienteProjetoDetail />} />
+      <Route path="projeto/:id/financeiro" element={<ClienteProjetoDetail />} />
+      <Route path="projeto/:id/entregas" element={<ClienteProjetoDetail />} />
+      <Route path="projeto/:id/arquivos" element={<ClienteProjetoDetail />} />
+      <Route path="obra/:id" element={<ClienteObraDetail />} />
+    </Route>
+  </>
+);
+
+const rotasCampo = (
+  <>
+    <Route path="/campo/login" element={<CampoLogin />} />
+    <Route path="/campo/convite" element={<CampoConvite />} />
+    <Route path="/campo/senha" element={<CampoTrocarSenha />} />
+    <Route path="/campo" element={<CampoPrivateRoute />}>
+      <Route index element={<CampoHome />} />
+      <Route path="dia" element={<CampoRegistrarDia />} />
+      <Route path="gravar" element={<CampoGravar />} />
+    </Route>
+  </>
+);
+
+function RotasDaEntradaExterna({ entrada }: { entrada: "campo" | "portal" }) {
+  const destino = entrada === "campo" ? "/campo" : "/cliente/dashboard";
+
+  return (
+    <Suspense fallback={<EntryVeil />}>
+      <Routes>
+        {entrada === "campo" ? rotasCampo : rotasPortal}
+        <Route path="*" element={<Navigate to={destino} replace />} />
+      </Routes>
+    </Suspense>
+  );
+}
+
 const App = () => {
+  const entrada = entradaExternaPorHost(window.location.hostname);
+
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
@@ -285,7 +330,8 @@ const App = () => {
               </Suspense>
             )}
             <ManifestDoApp />
-            <AuthProvider>
+            {entrada && <RotasDaEntradaExterna entrada={entrada} />}
+            {!entrada && <AuthProvider>
               <ImpersonationProvider>
                 <SettingsModalProvider>
                   <ValoresOcultosProvider>
@@ -521,33 +567,12 @@ const App = () => {
                           element={<Navigate to="/gestao/financeiro?tab=rentabilidade" replace />}
                         />
 
-                        {/* Portal do Cliente — Autenticado. O splat cobre o portal público
-                        por token legado (/portal/:token/*), removido em 2026-05-06:
-                        cliente com link antigo salvo cai aqui em vez de 404. */}
-                        <Route path="/portal/*" element={<Navigate to="/cliente/login" replace />} />
-                        <Route path="/cliente/login" element={<ClienteLogin />} />
-                        <Route path="/cliente/convite" element={<ClienteConvite />} />
-                        <Route path="/cliente" element={<ClientePrivateRoute />}>
-                          <Route path="dashboard" element={<ClienteDashboard />} />
-                          <Route path="projeto/:id" element={<ClienteProjetoDetail />} />
-                          <Route path="projeto/:id/financeiro" element={<ClienteProjetoDetail />} />
-                          <Route path="projeto/:id/entregas" element={<ClienteProjetoDetail />} />
-                          <Route path="projeto/:id/arquivos" element={<ClienteProjetoDetail />} />
-                          <Route path="obra/:id" element={<ClienteObraDetail />} />
-                        </Route>
+                        {rotasPortal}
 
                         {/* Cotação por link (SPEC 144): o fornecedor preenche preço e prazo, sem login */}
                         <Route path="/cotar/:token" element={<CotarPage />} />
 
-                        {/* Pilar Campo — app de campo (conta própria, escopo por obra) */}
-                        <Route path="/campo/login" element={<CampoLogin />} />
-                        <Route path="/campo/convite" element={<CampoConvite />} />
-                        <Route path="/campo/senha" element={<CampoTrocarSenha />} />
-                        <Route path="/campo" element={<CampoPrivateRoute />}>
-                          <Route index element={<CampoHome />} />
-                          <Route path="dia" element={<CampoRegistrarDia />} />
-                          <Route path="gravar" element={<CampoGravar />} />
-                        </Route>
+                        {rotasCampo}
 
                         <Route path="*" element={<NotFound />} />
                       </Routes>
@@ -556,7 +581,7 @@ const App = () => {
                   </ValoresOcultosProvider>
                 </SettingsModalProvider>
               </ImpersonationProvider>
-            </AuthProvider>
+            </AuthProvider>}
           </BrowserRouter>
         </TooltipProvider>
       </QueryClientProvider>
