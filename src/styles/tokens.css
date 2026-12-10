@@ -192,6 +192,17 @@
   --shadow-elegant: 0 4px 24px -4px hsl(var(--c-ink-900) / 0.1);
   --shadow-popover: 0 8px 32px -4px hsl(var(--c-ink-900) / 0.12);
 
+  /* ── Botões: 5 estados (Memorisely R37) ───────────────────────
+   * Enabled usa sombra como sinal de "clica" (o sinal mais acessível);
+   * Hover cresce a sombra + muda o fundo; Pressed some com a sombra
+   * externa e ganha sombra interna leve (afundar); Focused usa o anel
+   * (ver button.tsx); Disabled some com a sombra (ver button.tsx).
+   * Consumir via `shadow-btn` / `shadow-btn-hover` / `shadow-btn-pressed`
+   * (tailwind.config.ts). */
+  --shadow-btn: 0 1px 2px 0 hsl(var(--c-ink-900) / 0.08), 0 1px 3px 0 hsl(var(--c-ink-900) / 0.06);
+  --shadow-btn-hover: 0 4px 12px -2px hsl(var(--c-ink-900) / 0.16), 0 2px 4px 0 hsl(var(--c-ink-900) / 0.08);
+  --shadow-btn-pressed: inset 0 1px 2px hsl(var(--c-ink-900) / 0.12);
+
   /* ── Financeiro ──────────────────────────────────────────── */
   /* FILL — fundos, barras de progresso, ícones sobre superfície escura.
    * NÃO usar como cor de texto sobre fundo claro: verde-500 dá ~2.3:1 e

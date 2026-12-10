@@ -258,6 +258,10 @@ export default {
         elegant: "var(--shadow-elegant)",
         card: "var(--shadow-card)",
         popover: "var(--shadow-popover)",
+        // 5 estados do botão (R37, tokens em tokens.css)
+        btn: "var(--shadow-btn)",
+        "btn-hover": "var(--shadow-btn-hover)",
+        "btn-pressed": "var(--shadow-btn-pressed)",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -293,6 +297,10 @@ export default {
       card: "var(--shadow-card)",
       popover: "var(--shadow-popover)",
       soft: "0 20px 25px -5px rgba(0, 0, 0, 0.05)",
+      // 5 estados do botão (R37, tokens em tokens.css) — espelha o extend acima
+      btn: "var(--shadow-btn)",
+      "btn-hover": "var(--shadow-btn-hover)",
+      "btn-pressed": "var(--shadow-btn-pressed)",
     },
   },
   plugins: [tailwindcssAnimate],
