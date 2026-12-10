@@ -159,6 +159,7 @@ export function AppSidebar() {
     return !maisEspecifico;
   };
 
+  // R6 (Q8): ícone 20×20 = line-height do texto (text-sm), gap 8px entre ícone e texto.
   const renderItem = (item: MenuItem, navProps: { disabled: boolean; title: string }) => {
     const [itemPath, itemQuery] = item.url.split("?");
     const itemView = itemQuery ? new URLSearchParams(itemQuery).get("view") : null;
@@ -169,11 +170,11 @@ export function AppSidebar() {
       return (
         <span
           key={item.title}
-          className="flex items-center gap-3 px-3 py-2 rounded-full text-sm cursor-not-allowed opacity-40"
+          className="flex items-center gap-2 px-3 py-2 rounded-full text-sm cursor-not-allowed opacity-40"
           title={navProps.title || item.title}
           aria-disabled
         >
-          <Icon size={18} strokeWidth={1.5} className="w-[18px] h-[18px] shrink-0" />
+          <Icon size={20} strokeWidth={1.5} className="h-5 w-5 shrink-0" />
           <span className="tracking-tight">{item.title}</span>
         </span>
       );
@@ -185,20 +186,20 @@ export function AppSidebar() {
         to={item.url}
         end={false}
         className={cn(
-          "flex items-center gap-3 px-3 py-2 rounded-full text-sm transition-all duration-200",
+          "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-all duration-200",
           isActive ? "bg-brand text-black/80 font-medium" : "text-black/70 hover:bg-brand/30"
         )}
       >
-        <Icon size={18} strokeWidth={1.5} className="w-[18px] h-[18px] shrink-0" />
+        <Icon size={20} strokeWidth={1.5} className="h-5 w-5 shrink-0" />
         <span className="tracking-tight flex-1">{item.title}</span>
         {itemPath === "/obras" && <ContadorPendencias total={pendenciasObras?.total ?? 0} />}
         {item.badge === "novo" && (
-          <span className="text-[10px] leading-none font-medium tracking-wide uppercase px-1.5 py-0.5 rounded-full bg-brand text-ink">
+          <span className="text-xs leading-none font-medium tracking-wide uppercase px-1.5 py-0.5 rounded-full bg-brand text-ink">
             Novo
           </span>
         )}
         {item.badge === "em breve" && (
-          <span className="text-[10px] leading-none font-medium tracking-wide uppercase px-1.5 py-0.5 rounded-full bg-black/5 text-black/50">
+          <span className="text-xs leading-none font-medium tracking-wide uppercase px-1.5 py-0.5 rounded-full bg-black/5 text-black/50">
             Em breve
           </span>
         )}
@@ -208,7 +209,7 @@ export function AppSidebar() {
 
   const railItemClass = (active: boolean) =>
     cn(
-      "group flex w-14 flex-col items-center gap-1 rounded-xl py-1 text-[10.5px] leading-none tracking-tight transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black/10",
+      "group flex w-14 flex-col items-center gap-1 rounded-xl py-1 text-xs leading-none tracking-tight transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black/10",
       active ? "font-medium text-ink" : "text-black/60 hover:text-ink"
     );
   const railIconClass = (active: boolean) =>
@@ -291,7 +292,7 @@ export function AppSidebar() {
               <span className={railIconClass(isActive)}>
                 <Icon size={18} strokeWidth={1.5} />
                 {pendencias > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-brand px-1 text-center text-[10px] font-semibold leading-4 text-ink ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-brand px-1 text-center text-xs font-semibold leading-4 text-ink ring-2 ring-white">
                     {pendencias}
                   </span>
                 )}
@@ -448,7 +449,7 @@ export function AppSidebar() {
               <div key={group} className="space-y-1">
                 {/* Grupo de um item só (Time) dispensa o título: o item já se chama assim. */}
                 {secoes.length > 1 && (
-                  <p className="px-3 pt-1 text-[10px] font-medium uppercase tracking-wider text-black/35">{group}</p>
+                  <p className="px-3 pt-1 text-[11px] font-medium uppercase tracking-wider text-black/35">{group}</p>
                 )}
                 {secoes.map((secao) => {
                   const Icon = secao.icon;
@@ -461,14 +462,14 @@ export function AppSidebar() {
                       end={secao.id === "visao-geral"}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 px-3 py-2 rounded-full text-sm transition-all duration-200",
+                        "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-all duration-200",
                         isActive ? "bg-brand text-black/80 font-medium" : "text-black/70 hover:bg-brand/30"
                       )}
                     >
-                      <Icon size={18} strokeWidth={1.5} className="w-[18px] h-[18px] shrink-0" />
+                      <Icon size={20} strokeWidth={1.5} className="h-5 w-5 shrink-0" />
                       <span className="tracking-tight flex-1">{secao.title}</span>
                       {contador > 0 && (
-                        <span className="min-w-5 rounded-full bg-brand px-1.5 text-center text-[10px] font-semibold leading-5 text-ink tabular-nums">
+                        <span className="min-w-5 rounded-full bg-brand px-1.5 text-center text-xs font-semibold leading-5 text-ink tabular-nums">
                           {contador}
                         </span>
                       )}
@@ -488,7 +489,7 @@ export function AppSidebar() {
           {moduleGroups.map((group, i) => (
             <div key={group.label ?? `grupo-${i}`} className="space-y-1">
               {group.label && (
-                <p className="px-3 pt-1 text-[10px] font-medium uppercase tracking-wider text-black/35">
+                <p className="px-3 pt-1 text-[11px] font-medium uppercase tracking-wider text-black/35">
                   {group.label}
                 </p>
               )}
