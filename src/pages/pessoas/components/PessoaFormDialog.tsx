@@ -20,6 +20,7 @@ import {
   type PessoaStatus,
 } from "@/constants";
 import { DatePicker } from "@/components/ui/date-picker";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -273,7 +274,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
         <form onSubmit={(e) => e.preventDefault()} className="divide-y">
           {/* Dados Pessoais */}
           <div className="px-6 py-4 space-y-3">
-            <Label className="text-3xs uppercase text-muted-foreground tracking-wider">Dados Pessoais</Label>
+            <Label className="text-xs uppercase text-muted-foreground tracking-wider">Dados Pessoais</Label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="primeiro_nome" className="text-xs">
@@ -378,7 +379,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                   className={cn(form.formState.errors.cpf && "border-destructive focus-visible:ring-destructive")}
                 />
                 {!canEditSensitive && (
-                  <p className="text-3xs text-muted-foreground">CPF completo restrito a quem tem acesso à folha</p>
+                  <p className="text-xs text-muted-foreground">CPF completo restrito a quem tem acesso à folha</p>
                 )}
                 {form.formState.errors.cpf && (
                   <p className="text-xs text-danger-mid">{form.formState.errors.cpf.message}</p>
@@ -409,54 +410,40 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
 
           {/* Vínculo */}
           <div className="px-6 py-4 space-y-3">
-            <Label className="text-3xs uppercase text-muted-foreground tracking-wider">Vínculo</Label>
+            <Label className="text-xs uppercase text-muted-foreground tracking-wider">Vínculo</Label>
             <div className="grid grid-cols-2 gap-3">
+              {/* Tipo de contrato (S3/R14): 5 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label htmlFor="tipo_contrato" className="text-xs">
-                  Tipo de Contrato
-                </Label>
-                <Select
+                <Label className="text-xs">Qual o tipo de contrato?</Label>
+                <EscolhaChips
+                  ariaLabel="Tipo de contrato"
+                  opcoes={Object.values(CONTRACT_TYPES).map((type) => ({
+                    value: type,
+                    label: CONTRACT_TYPE_LABELS[type],
+                  }))}
                   value={form.watch("tipo_contrato")}
-                  onValueChange={(value) => form.setValue("tipo_contrato", value as ContractType)}
-                >
-                  <SelectTrigger id="tipo_contrato">
-                    <SelectValue placeholder="Selecione o tipo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.values(CONTRACT_TYPES).map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {CONTRACT_TYPE_LABELS[type]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(value) => form.setValue("tipo_contrato", value as ContractType)}
+                />
               </div>
+              {/* Status (S3/R14): 3 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label htmlFor="status_pessoa" className="text-xs">
-                  Status
-                </Label>
-                <Select
+                <Label className="text-xs">Qual a situação da pessoa?</Label>
+                <EscolhaChips
+                  ariaLabel="Status"
+                  opcoes={Object.values(PESSOA_STATUS).map((status) => ({
+                    value: status,
+                    label: PESSOA_STATUS_LABELS[status],
+                  }))}
                   value={form.watch("status")}
-                  onValueChange={(value) => form.setValue("status", value as PessoaStatus)}
-                >
-                  <SelectTrigger id="status_pessoa">
-                    <SelectValue placeholder="Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.values(PESSOA_STATUS).map((status) => (
-                      <SelectItem key={status} value={status}>
-                        {PESSOA_STATUS_LABELS[status]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(value) => form.setValue("status", value as PessoaStatus)}
+                />
               </div>
             </div>
           </div>
 
           {isPJ && (
             <div className="px-6 py-4 space-y-3 bg-highlight-soft/30">
-              <Label className="text-3xs uppercase text-muted-foreground tracking-wider">Dados PJ</Label>
+              <Label className="text-xs uppercase text-muted-foreground tracking-wider">Dados PJ</Label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="cnpj" className="text-xs">
@@ -490,7 +477,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
 
           {/* Remuneração e Datas */}
           <div className="px-6 py-4 space-y-3">
-            <Label className="text-3xs uppercase text-muted-foreground tracking-wider">Remuneração e Datas</Label>
+            <Label className="text-xs uppercase text-muted-foreground tracking-wider">Remuneração e Datas</Label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {canEditSensitive && <RemuneracaoCampos form={form} isEstagio={isEstagio} />}
               <div className="space-y-1.5">
@@ -541,7 +528,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pb-4 space-y-4">
                   <div className="space-y-3">
-                    <Label className="text-3xs uppercase text-muted-foreground tracking-wider">Contas Bancárias</Label>
+                    <Label className="text-xs uppercase text-muted-foreground tracking-wider">Contas Bancárias</Label>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
                       <div className="space-y-1">
                         <Label className="text-xs">Banco</Label>
@@ -618,7 +605,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                               </span>
                               <span className="text-xs text-muted-foreground capitalize shrink-0">{conta.tipo}</span>
                               {conta.is_primary && (
-                                <span className="text-3xs text-foreground font-medium">Principal</span>
+                                <span className="text-xs text-foreground font-medium">Principal</span>
                               )}
                             </div>
                             <Button
@@ -638,7 +625,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                   </div>
 
                   <div className="space-y-3">
-                    <Label className="text-3xs uppercase text-muted-foreground tracking-wider">Chaves PIX</Label>
+                    <Label className="text-xs uppercase text-muted-foreground tracking-wider">Chaves PIX</Label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <Input
@@ -648,7 +635,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddChavePix())}
                         />
                         {newChavePix && (
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-3xs text-muted-foreground">
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                             {(() => {
                               const t = detectTipoChavePix(newChavePix);
                               return t ? TIPO_CHAVE_PIX_LABEL[t] : "...";
@@ -675,7 +662,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                             variant="secondary"
                             className="flex items-center gap-1.5 pl-2 pr-1 py-1 text-xs"
                           >
-                            <span className="text-3xs text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {TIPO_CHAVE_PIX_LABEL[c.tipo as keyof typeof TIPO_CHAVE_PIX_LABEL] ?? c.tipo}
                             </span>
                             <span className="font-medium">{c.chave}</span>
@@ -695,7 +682,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
               </Collapsible>
             ) : (
               <div className="py-4">
-                <Label className="text-3xs uppercase text-muted-foreground tracking-wider">Dados bancários</Label>
+                <Label className="text-xs uppercase text-muted-foreground tracking-wider">Dados bancários</Label>
                 <p className="text-sm text-muted-foreground mt-2">
                   Dados bancários e PIX são restritos a quem tem acesso à folha.
                 </p>

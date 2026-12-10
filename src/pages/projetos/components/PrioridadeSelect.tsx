@@ -1,34 +1,25 @@
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { PRIORITY_OPTIONS, PROJECT_PRIORITY_CONFIG } from "@/constants";
-import { cn } from "@/lib/utils";
-import { getPriorityDotColor } from "../lib/priorityColors";
 
 interface Props {
   value: string;
   onChange: (value: string) => void;
 }
 
-/** Seletor de prioridade do projeto, com a bolinha de cor de cada nível. */
+/** Seletor de prioridade do projeto (S3/R14): 3 níveis à vista, em chips.
+  A bolinha de cor de cada nível existia só no dropdown — os chips mostram
+  só o texto do nível, que é o que decide. Usado só pelo ProjetoFormDialog. */
 export function PrioridadeSelect({ value, onChange }: Props) {
   return (
     <div className="space-y-2">
-      <Label>Prioridade</Label>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger>
-          <SelectValue placeholder="Selecione" />
-        </SelectTrigger>
-        <SelectContent>
-          {PRIORITY_OPTIONS.map((p) => (
-            <SelectItem key={p} value={p}>
-              <span className="flex items-center gap-2">
-                <span className={cn("h-2 w-2 rounded-full", getPriorityDotColor(p))} />
-                {PROJECT_PRIORITY_CONFIG[p].label}
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Label>Qual a prioridade?</Label>
+      <EscolhaChips
+        ariaLabel="Prioridade"
+        opcoes={PRIORITY_OPTIONS.map((p) => ({ value: p, label: PROJECT_PRIORITY_CONFIG[p].label }))}
+        value={value}
+        onChange={onChange}
+      />
     </div>
   );
 }
