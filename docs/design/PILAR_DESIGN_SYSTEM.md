@@ -570,3 +570,21 @@ Regras no `SKILL.md` §12. Cada item diz onde foi implementado.
   ícones: sim. Busca com atalho `/`: sim, mas no `PageHeader`, não no
   topo da sidebar. ≤5 primários e secundários no rodapé: não verificados
   — o painel tem muitos itens por módulo. Não inventado.
+
+### Decisões pendentes do PR #1208
+
+Registradas para o Matheus decidir. Até lá vale o comportamento atual.
+
+| # | Decisão | Hoje | O que trava |
+| --- | --- | --- | --- |
+| 1 | Selo "Em breve" em item de módulo (R32) | Mantido | Tirar faria o módulo parecer disponível |
+| 2 | FAB como aba central com rótulo (R13/R33) | `MobileFab` flutuante | Conflita com a SPEC 134 e com a decisão de R13 |
+| 3 | Aba de perfil dedicada (R33) | Perfil no Menu, com avatar | Conflita com a ordem de 5 itens e com o ADR 0040 |
+| 4 | Título menor e alinhado nas telas de auth (R34) | Composição centralizada | Exige redesenhar a página; não foi feito |
+| 5 | Resumo colorido nas listas de planos do site (R36) | Um ícone e uma linha por item | As frases não se dividem sem reescrever a copy |
+
+### Onde vive o detalhe das regras
+
+- [`regras-design.md`](regras-design.md): R1–R38, com porquê, fonte e status.
+- [`base-conhecimento-programming.md`](base-conhecimento-programming.md):
+  regras de produto, segurança e arquitetura, e nº 95–96.
