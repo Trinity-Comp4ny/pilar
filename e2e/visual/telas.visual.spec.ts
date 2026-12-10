@@ -229,6 +229,25 @@ test.describe("Telas do app (desktop 1280×720)", () => {
   }
 });
 
+test.describe("Avisos por cima da tela", () => {
+  // A janela dos Termos precisa cobrir tudo, inclusive sidebar e canto. O auth.setup já
+  // aceita a versão atual, então a leitura do aceite é zerada só aqui.
+  test("termos-janela", async ({ page }) => {
+    await page.route(/rest\/v1\/terms_acceptances\?/, (route) => route.fulfill({ json: [] }));
+    await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
+    await expect(page.getByRole("dialog", { name: "Novos Termos de Uso" })).toBeVisible();
+    await expect(page).toHaveScreenshot("termos-janela.png", opcoes(page));
+  });
+
+  test("primeiros-passos-minimizado", async ({ page }) => {
+    await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
+    const minimizar = page.getByRole("button", { name: "Minimizar" });
+    if (await minimizar.isVisible()) await minimizar.click();
+    const pilula = page.getByRole("button", { name: /^Primeiros passos/ });
+    await expect(pilula).toHaveScreenshot("primeiros-passos-minimizado.png", opcoes(page));
+  });
+});
+
 test.describe("Planta da obra", () => {
   // O seed não tem projeto lido: o arquivo pronto e o planta.json são fixados aqui.
   test("obra-projeto-planta", async ({ page }) => {

@@ -74,6 +74,7 @@ export function OnboardingChecklist() {
         <span className="text-xs font-semibold tabular-nums">
           {doneSteps}/{totalSteps}
         </span>
+        <ChevronUp className="h-4 w-4" aria-hidden />
       </button>
     );
   }
