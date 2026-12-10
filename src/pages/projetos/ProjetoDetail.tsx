@@ -138,8 +138,8 @@ export default function ProjetoDetail() {
       {pausado && pausaAberta && (
         <div role="status" className="rounded-lg border border-status-paused bg-muted px-4 py-3 text-sm">
           <p className="font-semibold text-foreground">
-            Projeto pausado desde {formatDateDisplay(pausaAberta.pausado_em)} (
-            {diasDePausa(pausaAberta.pausado_em)} dias)
+            Projeto pausado desde {formatDateDisplay(pausaAberta.pausado_em)} ({diasDePausa(pausaAberta.pausado_em)}{" "}
+            dias)
           </p>
           <p className="text-muted-foreground">Motivo: {pausaAberta.motivo}</p>
           <p className="text-muted-foreground">Os prazos ficam congelados até você retomar.</p>
