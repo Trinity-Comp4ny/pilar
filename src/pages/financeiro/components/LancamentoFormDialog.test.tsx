@@ -676,7 +676,7 @@ describe("LancamentoFormDialog: edição", () => {
 
   it("lançamento Atrasado carrega como Pendente no select (opção que existe)", () => {
     setup({ lancamento: { ...lancamentoBase, status: "Atrasado", data_efetivacao: null } });
-    expect(campoSelect("Status")).toHaveValue("Pendente");
+    expect(screen.getByRole("radio", { name: "Pendente" })).toBeChecked();
   });
 
   it("adiar o vencimento de um Atrasado para o futuro volta a Pendente", async () => {
@@ -698,7 +698,7 @@ describe("LancamentoFormDialog: edição", () => {
       contraparte_tipo: "cliente",
     };
     const { onSaved } = setup({ tipo: "receita", lancamento: receita });
-    expect(campoSelect("Status")).toHaveValue("Recebida");
+    expect(screen.getByRole("radio", { name: "Recebida" })).toBeChecked();
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(sb.de("receitas", "update")[0].args[0]).toMatchObject({
