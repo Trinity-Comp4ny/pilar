@@ -1,5 +1,6 @@
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PROJECT_STATUS_CONFIG } from "@/constants";
+import { formatDate } from "@/lib/format";
 
 const statusConfig = PROJECT_STATUS_CONFIG;
 
@@ -33,7 +34,7 @@ export function ReopenProjetoDialog({ pending, onOpenChange, onConfirm }: Reopen
           {pending?.dataFinal && (
             <>
               {" "}
-              em <strong>{new Date(pending.dataFinal + "T00:00:00").toLocaleDateString("pt-BR")}</strong>
+              em <strong>{formatDate(pending.dataFinal)}</strong>
             </>
           )}
           . Movê-lo para <strong>{novoStatusLabel}</strong> vai <strong>remover a data de conclusão</strong>.

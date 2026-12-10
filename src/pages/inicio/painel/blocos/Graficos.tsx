@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { formatCurrency, formatDateShort } from "@/lib/format";
 import {
   Area,
   AreaChart,
@@ -215,10 +216,7 @@ export function ThroughputChart({ dados, media }: { dados: { semana: string; n: 
   const linhas = useMemo(
     () =>
       dados.map((d, i) => {
-        const semana = new Date(`${d.semana}T00:00:00`).toLocaleDateString("pt-BR", {
-          day: "2-digit",
-          month: "2-digit",
-        });
+        const semana = formatDateShort(d.semana);
         return {
           // Rótulo de 3 em 3 e sempre na última: 12 datas seguidas viram borrão.
           rotulo: i === dados.length - 1 ? "esta" : i % 3 === 0 ? semana : "",
@@ -297,8 +295,7 @@ export function FaturamentoChart({ dados }: { dados: { mes: string; previsto: nu
   );
 
   const emMil = (v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : String(Math.round(v)));
-  const emReais = (v: number) =>
-    v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const emReais = (v: number) => formatCurrency(v, { decimals: 0 });
 
   return (
     <ResponsiveContainer width="100%" height={168}>
