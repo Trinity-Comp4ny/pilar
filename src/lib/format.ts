@@ -7,7 +7,7 @@
  * novos usos deles nem instanciar `Intl.NumberFormat` em página.
  */
 
-export { formatDate, formatDateShort } from "./dateUtils";
+export { formatDate, formatDateShort, formatDateDisplay } from "./dateUtils";
 
 const BRL_2 = new Intl.NumberFormat("pt-BR", {
   style: "currency",
