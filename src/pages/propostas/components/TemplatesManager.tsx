@@ -145,9 +145,7 @@ export function TemplatesManager() {
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{t.nome}</p>
               {t.descricao && <p className="text-xs text-muted-foreground truncate">{t.descricao}</p>}
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {formatDateDisplay(t.created_at)}
-              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">{formatDateDisplay(t.created_at)}</p>
             </div>
           </div>
           <Button
