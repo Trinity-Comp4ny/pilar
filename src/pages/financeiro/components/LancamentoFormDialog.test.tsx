@@ -501,7 +501,7 @@ describe("LancamentoFormDialog: duplicata", () => {
     valor("500000");
     salvar();
 
-    expect(await screen.findByText("Possível duplicata")).toBeInTheDocument();
+    expect(await screen.findByText("Salvar possível duplicata?")).toBeInTheDocument();
     expect(screen.getByText("Descrição parecida, mesmo valor e vencimento próximo")).toBeInTheDocument();
     expect(screen.getByText("Você está lançando")).toBeInTheDocument();
     expect(checkDuplicates).toHaveBeenCalledWith(
@@ -554,7 +554,7 @@ describe("LancamentoFormDialog: duplicata", () => {
     descricao("Material");
     valor("48000");
     salvar();
-    expect(await screen.findByText("Este lançamento parece já existir")).toBeInTheDocument();
+    expect(await screen.findByText("Salvar lançamento duplicado?")).toBeInTheDocument();
     expect(screen.getByText("Quase certo")).toBeInTheDocument();
     expect(screen.getByText("Mesma nota fiscal")).toBeInTheDocument();
   });
@@ -579,7 +579,7 @@ describe("LancamentoFormDialog: duplicata", () => {
     salvar();
     const alerta = await screen.findByRole("alertdialog");
     fireEvent.click(within(alerta).getByRole("button", { name: "Não salvar" }));
-    await waitFor(() => expect(screen.queryByText("Possível duplicata")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Salvar possível duplicata?")).not.toBeInTheDocument());
     expect(chamadasCriar("despesas")).toHaveLength(0);
     expect(onSaved).not.toHaveBeenCalled();
   });

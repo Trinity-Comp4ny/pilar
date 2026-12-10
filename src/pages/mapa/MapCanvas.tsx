@@ -145,7 +145,7 @@ export default function MapCanvas({ filtrados, tileKey, selectedProjeto, mapRef,
                   {STATUS_SYMBOLS[projeto.status] ?? ""} {projeto.status}
                 </span>
                 {projeto.placa_status !== "sem_placa" && (
-                  <span className="text-2xs text-muted-foreground">Placa: {PLACA_LABEL[projeto.placa_status]}</span>
+                  <span className="text-xs text-muted-foreground">Placa: {PLACA_LABEL[projeto.placa_status]}</span>
                 )}
               </span>
             </Tooltip>

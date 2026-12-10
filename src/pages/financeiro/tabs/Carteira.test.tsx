@@ -239,7 +239,7 @@ describe("Carteira: exclusão", () => {
     const dialog = screen.getByRole("alertdialog");
     expect(within(dialog).getByText("Excluir conta?")).toBeInTheDocument();
     expect(mutations.deleteConta.mutate).not.toHaveBeenCalled();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Excluir" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Excluir conta" }));
     expect(mutations.deleteConta.mutate).toHaveBeenCalledWith("conta-1", expect.anything());
   });
 
@@ -255,7 +255,7 @@ describe("Carteira: exclusão", () => {
     setup();
     fireEvent.click(screen.getAllByText("Visa Empresa")[0]);
     fireEvent.click(screen.getByRole("button", { name: /Excluir/ }));
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir cartão" }));
     expect(mutations.deleteCartao.mutate).toHaveBeenCalledWith("cartao-1", expect.anything());
   });
 });

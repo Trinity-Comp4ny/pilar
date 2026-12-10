@@ -259,9 +259,7 @@ export default function CampoHome() {
         </Button>
 
         <div className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Últimos dias (formulário)
-          </p>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Últimos dias (formulário)</p>
           {isLoading ? (
             <div className="space-y-2">
               <Skeleton className="h-16 w-full rounded-2xl" />
@@ -343,9 +341,7 @@ export default function CampoHome() {
               </DialogHeader>
               <div className="space-y-3 text-sm">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    O que foi feito
-                  </p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">O que foi feito</p>
                   <p className="mt-1 whitespace-pre-wrap text-ink">
                     {rdoAberto.atividades || "Nada escrito neste dia."}
                   </p>

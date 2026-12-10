@@ -295,8 +295,8 @@ describe("DisciplinaDetailDialog", () => {
   it("excluir pede confirmação", () => {
     const h = montar();
     fireEvent.click(screen.getByRole("button", { name: /Excluir/ }));
-    expect(screen.getByText("Excluir disciplina")).toBeInTheDocument();
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
+    expect(screen.getByText("Excluir disciplina?")).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir disciplina" }));
     expect(h.onDelete).toHaveBeenCalled();
   });
 

@@ -583,7 +583,6 @@ export default function ProjetosKanban() {
       <ReopenProjetoDialog
         pending={pendingReopen}
         onOpenChange={(open) => !open && setPendingReopen(null)}
-        onCancel={() => setPendingReopen(null)}
         onConfirm={async () => {
           if (!pendingReopen) return;
           const { projetoId, newStatus, etapaId } = pendingReopen;

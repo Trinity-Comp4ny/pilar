@@ -105,9 +105,7 @@ function CartaoComodos() {
 
   return (
     <Cartao className="bg-card-brand">
-      <span className="mb-3 self-start rounded-full bg-ink px-3 py-1 text-[11px] font-semibold text-white">
-        Em breve
-      </span>
+      <span className="mb-3 self-start rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">Em breve</span>
       <CabecalhoCartao
         rotulo="Obra por cômodo"
         titulo="A planta mostra o que avançou"
@@ -129,7 +127,7 @@ function CartaoComodos() {
               className="absolute inset-x-0 bottom-0 bg-brand/45"
               style={{ height: `${pct}%` }}
             />
-            <span className="relative text-[11px] font-medium text-ink">{nome}</span>
+            <span className="relative text-xs font-medium text-ink">{nome}</span>
             <span className="relative text-[13px] font-semibold tabular-nums text-ink">{pct}%</span>
           </m.div>
         ))}
@@ -176,7 +174,7 @@ function CartaoFinanceiro() {
         <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper-alt">
           <span className="block h-full w-2/3 rounded-full bg-brand" />
         </div>
-        <span className="text-[10.5px] text-ink-muted">2 de 3 parcelas recebidas</span>
+        <span className="text-xs text-ink-muted">2 de 3 parcelas recebidas</span>
       </div>
     </Cartao>
   );

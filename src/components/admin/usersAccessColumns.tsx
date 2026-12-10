@@ -42,10 +42,7 @@ export function buildUsersColumns({
           <span className="line-clamp-1">{u.name}</span>
           {u.isPending && <Badge variant="secondary">Pendente</Badge>}
           {u.id === currentUserId && (
-            <Badge
-              variant="outline"
-              className="h-5 rounded-full border-black/10 bg-black/5 px-2 text-xs text-black/60"
-            >
+            <Badge variant="outline" className="h-5 rounded-full border-black/10 bg-black/5 px-2 text-xs text-black/60">
               Você
             </Badge>
           )}

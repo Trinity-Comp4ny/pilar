@@ -16,7 +16,7 @@ interface Props {
 export function ProjetoFinanceiroCampos({ form, porEtapa }: Props) {
   return (
     <div className="space-y-3">
-      <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+      <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
         <DollarSign size={12} /> Financeiro
       </Label>
       <div className="grid grid-cols-2 gap-3">
@@ -89,7 +89,7 @@ export function ProjetoFinanceiroCampos({ form, porEtapa }: Props) {
             onChange={(e) => form.handleInputChange("dia_pagamento", e.target.value)}
             placeholder="Ex: 25"
           />
-          <p className="text-3xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Gera parcelas automáticas vencendo neste dia de cada mês. Pula fim de semana.
           </p>
         </div>

@@ -278,7 +278,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
                                     title={duracaoTravada ? "Resolvida pela soma dos dias das tarefas" : undefined}
                                     className="h-6 w-9 border-none p-0 text-xs text-right shadow-none focus-visible:ring-0 disabled:opacity-100"
                                   />
-                                  <span className="flex items-center gap-1 text-2xs text-muted-foreground whitespace-nowrap">
+                                  <span className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
                                     dias úteis
                                     {duracaoTravada && <Lock className="h-3 w-3" />}
                                   </span>
@@ -300,7 +300,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
                                 onChange={(ids, externa) => updateResponsaveis(disc._key, ids, externa)}
                               />
                               <div className="border-t pt-2">
-                                <Label className="text-2xs text-muted-foreground mb-1 flex items-center gap-1">
+                                <Label className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
                                   <ListChecks className="h-3 w-3" /> Tarefas (responsável e dias úteis por tarefa)
                                 </Label>
                                 <TarefasEditor

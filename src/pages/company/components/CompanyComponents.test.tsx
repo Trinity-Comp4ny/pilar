@@ -309,7 +309,7 @@ describe("CompanyDialogs", () => {
     const user = userEvent.setup();
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     expect(onConfirm).not.toHaveBeenCalled();
-    await user.click(within(dialog).getByRole("button", { name: "Remover" }));
+    await user.click(within(dialog).getByRole("button", { name: "Remover usuário" }));
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 });

@@ -183,6 +183,8 @@ export function PrivacidadePanel() {
                 }
                 confirmText="Solicitar exclusão"
                 loading={submitting}
+                loadingText="Enviando..."
+                keepOpen
               />
             </div>
           </div>
