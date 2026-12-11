@@ -92,31 +92,49 @@ Ficam dropdown:
 
 `RdoFormDialog.tsx` e `ObraFormDialog.tsx` já tinham sido tratados no lote 2.
 
+## Lote 3 — Leads, clientes, pessoas, campo e escritório (P2-C)
+
+Migrados para `EscolhaChips`:
+
+| Arquivo (`src/`)                               | Campo               | Opções |
+| ---------------------------------------------- | ------------------- | ------ |
+| `pages/campo/CampoRegistrarDia.tsx`            | tipo de impedimento | 5      |
+| `components/tarefas/TarefaDialog.tsx`          | prioridade          | 3      |
+| `components/portal/EntregaFormDialog.tsx`      | tipo de entrega     | 3      |
+| `pages/metas/components/MetaFormDialog.tsx`    | unidade             | 3      |
+| `pages/metas/components/MetaFormDialog.tsx`    | período             | 4      |
+| `pages/company/components/CompanyDataTab.tsx`  | situação da empresa | 3      |
+| `pages/company/components/CompanyUsersTab.tsx` | função do convite   | 2      |
+| `pages/company/components/CompanyDialogs.tsx`  | função do usuário   | 2      |
+
+Ficam dropdown:
+
+| Arquivo (`src/`)                                                                                                                            | Campo                                         | Motivo                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `pages/leads/components/LeadFormDialog.tsx`                                                                                                 | responsável, origem (`OrigemField`, 8 opções) | lista longa (lote 2)                                                                                      |
+| `pages/leads/components/NovaEtapaInline.tsx`                                                                                                | tipo da etapa                                 | 6 opções                                                                                                  |
+| `pages/clientes/ClienteFormDialog.tsx`, `pages/pessoas/components/PessoaFormDialog.tsx`                                                     | tipo da conta bancária                        | linha densa de 4 colunas (lote 2)                                                                         |
+| `pages/pessoas/components/PessoaAcessoSecao.tsx`                                                                                            | conta de login                                | lista longa                                                                                               |
+| `pages/campo/CampoRegistrarDia.tsx`                                                                                                         | resultado por tarefa; fornecedor (2)          | linha densa; lista longa                                                                                  |
+| `pages/propostas/components/TemplatesManager.tsx`                                                                                           | tipo do template                              | uma única opção hoje; chip sozinho não é escolha                                                          |
+| `pages/propostas/components/DisciplinasEditor.tsx`, `CalculadoraMargem.tsx`, `GerarPropostaDialog.tsx`                                      | disciplina, meio de recebimento, template     | catálogo ou lista dinâmica                                                                                |
+| `pages/propostas/index.tsx`                                                                                                                 | filtros; lead e cliente                       | barra de filtro; listas longas                                                                            |
+| `pages/chat/*` (8 arquivos)                                                                                                                 | todos                                         | card compacto dentro da conversa, com os campos pré-preenchidos para conferência; filtros e listas longas |
+| `pages/metas/components/MetaFormDialog.tsx`                                                                                                 | para quem, o que medir, área (8 opções)       | listas longas                                                                                             |
+| `pages/metas/tabs/MetasDashboard.tsx`, `pages/Timesheet.tsx`, `pages/relatorios/RelatoriosRentabilidade.tsx`, `pages/fornecedores/[id].tsx` | filtros                                       | barra de filtro                                                                                           |
+| `pages/Relatorios.tsx`                                                                                                                      | tipo de relatório, filtros                    | seletor compacto de tela estreita (o desktop usa cards); filtros                                          |
+| `pages/meu-trabalho/components/ReuniaoDialog.tsx`                                                                                           | agenda, aviso (7 opções)                      | lista dinâmica; mais de 5                                                                                 |
+| `pages/meu-trabalho/components/NovaTarefaNoDia.tsx`                                                                                         | responsável, projeto                          | listas longas                                                                                             |
+| `components/settings/panels/IntegracoesPanel.tsx`                                                                                           | compartilhamento da agenda, aviso             | ajuste que grava na hora, com explicação por opção; mais de 5                                             |
+| `components/tarefas/TarefaDialog.tsx`                                                                                                       | disciplina, etapa, projeto, serviço           | listas dinâmicas                                                                                          |
+| `components/portal/EntregaFormDialog.tsx`                                                                                                   | etapa                                         | lista dinâmica                                                                                            |
+| `components/LancarHorasDialog.tsx`, `pages/fornecedores/ReconciliarDialog.tsx`                                                              | fase, fornecedor                              | lista dinâmica; linha densa                                                                               |
+
 ## Pendente — classificar por formulário (não verificado campo a campo)
 
 Cada arquivo abaixo precisa de leitura do formulário antes de trocar: contar
 as opções de cada Select, decidir chips vs. dropdown e agrupar em blocos.
-Ordem sugerida: os formulários de cadastro mais usados primeiro
-(ProjetoFormDialog, LeadFormDialog, LancamentoFormDialog, PessoaFormDialog,
-ClienteFormDialog), depois os demais.
-
-### Propostas (5)
-
-`TemplatesManager.tsx`, `DisciplinasEditor.tsx`, `CalculadoraMargem.tsx`,
-`GerarPropostaDialog.tsx`, `index.tsx`.
-
-### Leads, clientes, pessoas, campo (6)
-
-`leads/components/LeadFormDialog.tsx`, `leads/components/NovaEtapaInline.tsx`,
-`clientes/ClienteFormDialog.tsx`, `pessoas/components/PessoaAcessoSecao.tsx`,
-`pessoas/components/PessoaFormDialog.tsx`, `campo/CampoRegistrarDia.tsx`.
-
-### Chat / confirmações (8)
-
-`chat/index.tsx`, `chat/AcaoCard.tsx`, `chat/CartaoCard.tsx`,
-`chat/AditivoCard.tsx`, `chat/LancamentoCard.tsx`,
-`chat/SimpleEntityCard.tsx`, `chat/LeadConfirmationCard.tsx`,
-`chat/ProjetoConfirmationCard.tsx`.
+Falta só o Ultra-admin (telas internas), que vai em PR próprio.
 
 ### Ultra-admin (12)
 
@@ -128,23 +146,11 @@ ClienteFormDialog), depois os demais.
 `ultra-admin/components/CubImportacao.tsx`,
 `ultra-admin/components/EmpresaDialogs.tsx`.
 
-### Empresa, metas, meu-trabalho, outros (16)
-
-`company/components/CompanyDataTab.tsx`, `company/components/CompanyDialogs.tsx`,
-`company/components/CompanyUsersTab.tsx`, `metas/tabs/MetasDashboard.tsx`,
-`metas/components/MetaFormDialog.tsx`, `meu-trabalho/components/ReuniaoDialog.tsx`,
-`meu-trabalho/components/NovaTarefaNoDia.tsx`, `pages/Timesheet.tsx`,
-`pages/Relatorios.tsx`, `components/forms/OrigemField.tsx`,
-`components/placa/PlacaSelect.tsx`, `components/LancarHorasDialog.tsx`,
-`components/tarefas/TarefaDialog.tsx`,
-`components/portal/EntregaFormDialog.tsx`,
-`pages/fornecedores/ReconciliarDialog.tsx`,
-`pages/relatorios/RelatoriosRentabilidade.tsx`,
-`components/settings/panels/IntegracoesPanel.tsx`,
-`components/filters/CalendarCaption.tsx`,
-`pages/fornecedores/[id].tsx`.
-
 ### Não é Select de formulário
+
+`components/placa/PlacaSelect.tsx` (4 opções, compartilhado por obra, mapa e
+projeto) segue como está; se migrar, é PR próprio.
+`components/filters/CalendarCaption.tsx` é o seletor de mês do calendário.
 
 `components/ui/calendar.tsx` — o próprio componente de calendário importa o
 primitivo; não migrar.

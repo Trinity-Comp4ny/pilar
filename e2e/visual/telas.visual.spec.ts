@@ -220,6 +220,14 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     await expect(dialogo).toHaveScreenshot("financeiro-importar-lancamentos.png", opcoes(page));
   });
 
+  test("tarefa-nova", async ({ page }) => {
+    await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
+    await page.getByRole("button", { name: "Nova tarefa" }).first().click();
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Prioridade" });
+    await expect(dialogo.getByRole("radio", { name: "Média" })).toBeVisible();
+    await expect(dialogo).toHaveScreenshot("tarefa-nova.png", opcoes(page));
+  });
+
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
       if (nome === "inicio") await fixarResumoSemanal(page);

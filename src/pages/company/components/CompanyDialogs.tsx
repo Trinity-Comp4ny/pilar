@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { ROLES } from "../types";
 import { useObjectUrl } from "@/pages/company/hooks/useObjectUrl";
 
@@ -97,19 +97,13 @@ export function EditUserDialog({
             <Input value={contact} onChange={(e) => onContactChange(e.target.value)} placeholder="(11) 99999-9999" />
           </div>
           <div className="space-y-2">
-            <Label>Função</Label>
-            <Select value={role} onValueChange={(v) => onRoleChange(v as (typeof ROLES)[number])}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione" />
-              </SelectTrigger>
-              <SelectContent>
-                {ROLES.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {r}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label>Qual a função?</Label>
+            <EscolhaChips
+              ariaLabel="Qual a função?"
+              opcoes={ROLES.map((r) => ({ value: r, label: r }))}
+              value={role}
+              onChange={(v) => onRoleChange(v as (typeof ROLES)[number])}
+            />
           </div>
         </div>
         <DialogFooter className="mt-4">
