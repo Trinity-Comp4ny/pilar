@@ -61,7 +61,9 @@ const BUDGETS = {
   // 2026-12-01: 64 B de margem para deriva do gzip/hash após integrar as PRs
   // de dependências e propostas. CI: 136193 B vs 136192 B (excesso de 1 B);
   // o planejador novo ainda não é importado no app. Demais budgets mantidos.
-  entry: 133 * 1024 + 64,
+  // 2026-12-11: 133,5 kB (era 133,06). Link do WhatsApp oficial no Feedback (carregado no Layout)
+  // e constante de suporte: ~0,25 kB gzip na entrada, que já estava colada no teto.
+  entry: 133 * 1024 + 512,
   // Tudo que o navegador baixa antes da primeira tela: a entrada mais os chunks que o
   // index.html pré-carrega (modulepreload) e o CSS. O limite só da entrada não via o
   // vendor-pdf e o vendor-charts sendo pré-carregados em toda página (~860 kB brutos),
