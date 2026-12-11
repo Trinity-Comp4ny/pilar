@@ -119,9 +119,9 @@ pergunta é um job, e todos rodam em paralelo: uma falha não esconde as outras.
 - **coverage** — junta os 8 shards (`vitest --merge-reports`) e aplica os pisos do
   `vite.config.ts` sobre o total. Shard isolado não aplica piso (`VITEST_SHARD_SEM_PISO`).
 - **build** — Knip (código morto não cresce), build do app, budget de bundle, build da LP.
-- **e2e-local** — Playwright contra Supabase local, em 3 shards, cada um com o próprio
-  banco. Regressão visual só no shard 1. Mesmo comando local: `npm run test:e2e:local`
-  (precisa `supabase start`; `E2E_SHARD=1/3` reproduz um shard).
+- **e2e-local** — Playwright contra Supabase local, em 3 shards do app e 2 da
+  regressão visual, cada um com o próprio banco. Mesmo comando local: `npm run test:e2e:local`
+  (precisa `supabase start`; `E2E_SUITE=app E2E_SHARD=1/3` reproduz um shard).
 - **commits** — mensagens dos commits do PR no padrão `tipo(escopo): descrição`, sem
   `wip` nem `fixup!` esquecido (o merge é por rebase, então viram histórico). O hook
   `commit-msg` confere o mesmo padrão no commit.
