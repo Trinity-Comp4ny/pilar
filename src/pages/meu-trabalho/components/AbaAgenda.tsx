@@ -56,6 +56,7 @@ import {
 import { buildEventosReunioes, conectarGoogleAgenda, sincronizarAgenda, type EventoAgenda } from "@/lib/googleAgenda";
 import { ReuniaoDialog } from "./ReuniaoDialog";
 import { getSafeErrorMessage } from "@/lib/safeError";
+import { formatDiaMesLongo, formatDiaMesAnoCurto } from "@/lib/format";
 
 type Props = {
   pessoaIds: string[] | null;
@@ -272,8 +273,8 @@ export function AbaAgenda({
           }}
         >
           <NovaTarefaNoDia
-            rotuloDia={dia.toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}
-            rotuloPrazo={dia.toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" })}
+            rotuloDia={formatDiaMesLongo(dia)}
+            rotuloPrazo={formatDiaMesAnoCurto(dia)}
             pessoas={pessoas ?? []}
             projetos={projetos ?? []}
             minhaPessoaId={minhaPessoaId}

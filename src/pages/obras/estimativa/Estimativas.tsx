@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePermissions } from "@/hooks/usePermissions";
-import { formatCurrency, formatDateTime } from "@/lib/format";
+import { formatCurrency, formatDateTime, formatNumber } from "@/lib/format";
 import { SUBTIPOS } from "@/schemas/estimativaObra";
 import { toDataSourceResult } from "@/types/dataSource";
 import { useEstimativas, type EstimativaResumo } from "./hooks";
@@ -56,7 +56,7 @@ const COLUNAS: ColumnDef<EstimativaResumo>[] = [
     header: "Área",
     align: "end",
     getSortValue: (e) => e.ficha?.area ?? 0,
-    cell: (e) => (e.ficha ? `${e.ficha.area.toLocaleString("pt-BR")} m²` : "-"),
+    cell: (e) => (e.ficha ? `${formatNumber(e.ficha.area)} m²` : "-"),
     className: "tabular-nums",
   },
   {

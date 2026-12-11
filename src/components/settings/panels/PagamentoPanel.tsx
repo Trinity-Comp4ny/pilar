@@ -13,16 +13,12 @@ import { AtivarPlano } from "@/components/trial/AtivarPlano";
 import { capacidadeDoPlano, INCLUSO_EM_TODOS } from "@/hooks/usePlans";
 import { ehConvidada, podeAtivarPlano } from "@/lib/cobranca";
 
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDataPorExtenso } from "@/lib/format";
 import { ReadingRing } from "@/components/motion/ReadingRing";
 
 function formatDate(value: string | null): string {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
+  return formatDataPorExtenso(new Date(value));
 }
 
 const BILLING_TYPE_LABELS: Record<string, string> = {

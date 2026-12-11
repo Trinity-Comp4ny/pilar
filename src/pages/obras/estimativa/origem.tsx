@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { formatValorToInput, parseCurrencyString } from "@/lib/currencyUtils";
 import { rotuloMesBase, rotuloRegime } from "@/lib/estimativaObra";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ResultadoEstimativa } from "@/schemas/estimativaObra";
 import { ORIGEM_INFO, type TipoDeOrigem } from "./origemInfo";
@@ -90,14 +90,14 @@ function detalheDaBase(r: ResultadoEstimativa): Detalhe {
   const f: Fonte = r.fonte;
   return {
     chip: "cub",
-    titulo: `Base do CUB (${r.area.toLocaleString("pt-BR")} m²)`,
+    titulo: `Base do CUB (${formatNumber(r.area)} m²)`,
     valor: r.base,
     linhas: [
       ["Tabela", `${f.texto.split(" · ")[0]}, ${r.subtipoNome.toLowerCase()}`],
       ["UF e mês", `${f.uf} · ${rotuloMesBase(f.mesBase)}${f.origem === "uf_vizinha" ? " (UF vizinha)" : ""}`],
       ["Regime", rotuloRegime(f.regime)],
       ["Valor", `${reais2(f.valorM2)} por m²`],
-      ["Como entra", `${r.area.toLocaleString("pt-BR")} m² × ${reais2(f.valorM2)}`],
+      ["Como entra", `${formatNumber(r.area)} m² × ${reais2(f.valorM2)}`],
     ],
     nota: "O CUB cobre estrutura, alvenaria, instalações básicas e o acabamento do padrão. O que ele não cobre aparece como item à parte.",
   };
@@ -105,7 +105,7 @@ function detalheDaBase(r: ResultadoEstimativa): Detalhe {
 
 function detalheDoItem(a: Adicional): Detalhe {
   const o = a.origem;
-  const quantidade = a.quantidade.toLocaleString("pt-BR");
+  const quantidade = formatNumber(a.quantidade);
   const base = { titulo: a.rotulo, valor: a.valor };
   const porUnidade =
     a.valorUnitario !== null ? `${reais2(a.valorUnitario)}${a.unidade ? ` por ${a.unidade}` : ""}` : null;
@@ -144,7 +144,7 @@ function detalheDoItem(a: Adicional): Detalhe {
           ["Regime", rotuloRegime(o.regime)],
           ...o.insumos.map((i): [string, ReactNode] => [
             `SINAPI ${i.codigo}`,
-            `${i.rotulo}: ${i.quantidade.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ${i.unidade.toLowerCase()} × ${reais2(i.valorUnitario)}`,
+            `${i.rotulo}: ${formatNumber(i.quantidade, 1)} ${i.unidade.toLowerCase()} × ${reais2(i.valorUnitario)}`,
           ]),
         ],
         nota: "Os preços dos insumos são do SINAPI. As quantidades por m², a mão de obra e os equipamentos são referência da Pilar: informe o seu valor para trocar.",
@@ -342,7 +342,7 @@ function FormularioDoValor({ item, atual, onFechar, onConfirmar, onRemover }: Di
             item && (
               <p className="mt-1.5 text-xs text-ink-soft">
                 {item.unidade
-                  ? `${item.quantidade.toLocaleString("pt-BR")} ${item.unidade} na estimativa. O total é a quantidade vezes o valor.`
+                  ? `${formatNumber(item.quantidade)} ${item.unidade} na estimativa. O total é a quantidade vezes o valor.`
                   : "O valor vale para o item inteiro."}
               </p>
             )

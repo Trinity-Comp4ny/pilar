@@ -1,6 +1,6 @@
 // Documento da estimativa por escopo para o cliente (SPEC 176, requisito 19). O conteúdo é montado por função
 // pura, usada pela prévia na tela e pelo PDF, para os dois dizerem a mesma coisa. Preço unitário e BDI não saem.
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { BRAND, BRAND_SOFT, decorarPaginas, INK, MARGIN, PAGE_H, PAGE_W } from "@/lib/pdfMarca";
 import type { FichaEscopo } from "@/schemas/estimativaEscopo";
 import { calcularEscopo } from "./motor";
@@ -44,7 +44,7 @@ export function montarDocumento({ nome, clienteNome, ficha }: DadosDoDocumento):
       total: e.total,
       servicos: somadas
         .filter((l) => l.etapa === e.etapa)
-        .map((l) => `${l.descricao} (${l.quantidade!.toLocaleString("pt-BR")} ${l.unidade})`),
+        .map((l) => `${l.descricao} (${formatNumber(l.quantidade!)} ${l.unidade})`),
     })),
     total: r.total,
     premissas: somadas.filter((l) => l.origem === "premissa").map((l) => `${l.descricao}: ${l.base}`),

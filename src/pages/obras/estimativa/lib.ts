@@ -13,6 +13,7 @@ import {
   type TipoObra,
   type Uf,
 } from "@/schemas/estimativaObra";
+import { formatNumber } from "@/lib/format";
 
 export const TIPO_INFO: Record<TipoObra, { nome: string; descricao: string }> = {
   residencial: { nome: "Residencial", descricao: "Casa, sobrado ou edifício de apartamentos" },
@@ -145,7 +146,7 @@ export function rotuloMes(anoMes: string): string {
 }
 
 export function resumoDaFicha(ficha: Ficha, subtipoNome: string): string {
-  return `${subtipoNome} · padrão ${rotuloPadrao(ficha.padrao)} · ${ficha.area.toLocaleString("pt-BR")} m² · ${ficha.uf}`;
+  return `${subtipoNome} · padrão ${rotuloPadrao(ficha.padrao)} · ${formatNumber(ficha.area)} m² · ${ficha.uf}`;
 }
 
 // Leitura do que vem do banco (jsonb): falha vira null, e a tela mostra um estado de erro em vez de quebrar.
@@ -193,7 +194,7 @@ export function fraseDoCenario(
   const custo =
     d.custo === 0
       ? "não muda o custo"
-      : `${d.custo < 0 ? "economiza" : "acrescenta"} ${formatarReais(Math.abs(d.custo))} (${Math.abs(d.custoPct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)`;
+      : `${d.custo < 0 ? "economiza" : "acrescenta"} ${formatarReais(Math.abs(d.custo))} (${formatNumber(Math.abs(d.custoPct), 1)}%)`;
   const meses = Math.abs(d.meses);
   const prazo =
     d.meses === 0

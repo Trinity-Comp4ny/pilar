@@ -2,12 +2,20 @@
  * Biblioteca ÚNICA de formatação (ADR 0008, spec 003 onda 1).
  *
  * Toda formatação de moeda, data, percentual e número importa daqui.
- * Os módulos antigos (`lib/utils.formatCurrency`, `lib/currencyUtils.formatCurrency`,
- * `lib/currency.formatBRL`) delegam para cá e estão deprecados; não adicionar
+ * Os módulos antigos (`lib/utils.formatCurrency` e `lib/currencyUtils.formatCurrency`)
+ * delegam para cá e estão deprecados; não adicionar
  * novos usos deles nem instanciar `Intl.NumberFormat` em página.
  */
 
-export { formatDate, formatDateShort, formatDateDisplay } from "./dateUtils";
+export {
+  formatDate,
+  formatDateShort,
+  formatDateDisplay,
+  formatDiaMesLongo,
+  formatDiaMesCurto,
+  formatDiaMesAnoCurto,
+  formatDataPorExtenso,
+} from "./dateUtils";
 
 const BRL_2 = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -46,8 +54,10 @@ export function formatCurrency(value: number, opts: CurrencyOptions = {}): strin
   return (opts.decimals === 0 ? BRL_0 : BRL_2).format(v);
 }
 
-export function formatNumber(value: number): string {
-  return new Intl.NumberFormat("pt-BR").format(Number.isFinite(value) ? value : 0);
+/** Número em pt-BR. `maxDecimais` limita as casas (padrão do Intl: 3), sem completar com zero. */
+export function formatNumber(value: number, maxDecimais?: number): string {
+  const opcoes = maxDecimais === undefined ? undefined : { maximumFractionDigits: maxDecimais };
+  return new Intl.NumberFormat("pt-BR", opcoes).format(Number.isFinite(value) ? value : 0);
 }
 
 /** "1,2 mil" / "3,4 mi" para eixos de gráfico. */
@@ -93,6 +103,14 @@ export function formatDateTime(iso: string | null | undefined): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+/** Horário de mensagem: só a hora se for de hoje, senão "dd/mm hh:mm". */
+export function formatDateTimeCurto(iso: string, agora: Date = new Date()): string {
+  const d = new Date(iso);
+  const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === agora.toDateString()) return hora;
+  return `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${hora}`;
 }
 
 /** Tamanho de arquivo em pt-BR: "850 KB", "12,4 MB", "1,2 GB". Vazio vira "-". */

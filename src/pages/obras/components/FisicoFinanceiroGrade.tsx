@@ -12,6 +12,7 @@ import {
   type MesChave,
 } from "@/pages/obras/lib/fisicoFinanceiro";
 import { NIVEL_COR, NIVEL_NOME } from "./cronograma/estado";
+import { formatNumber } from "@/lib/format";
 
 interface Props {
   ff: FisicoFinanceiro;
@@ -29,7 +30,7 @@ interface Props {
 }
 
 /** 51.6 → "51,6%" */
-const pct = (v: number): string => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+const pct = (v: number): string => `${formatNumber(v, 1)}%`;
 
 const COL_NOME = "min-w-[220px] max-w-[320px]";
 const COL_VALOR = "min-w-[104px]";
@@ -243,8 +244,8 @@ export function FisicoFinanceiroGrade({
                           {l.faltaPct != null && Math.abs(l.faltaPct) > 0.05 && (
                             <span className="text-danger-strong">
                               {l.faltaPct > 0
-                                ? ` · faltam ${l.faltaPct.toLocaleString("pt-BR")}%`
-                                : ` · passou ${Math.abs(l.faltaPct).toLocaleString("pt-BR")}%`}
+                                ? ` · faltam ${formatNumber(l.faltaPct)}%`
+                                : ` · passou ${formatNumber(Math.abs(l.faltaPct))}%`}
                             </span>
                           )}
                         </p>
