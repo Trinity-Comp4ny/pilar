@@ -164,8 +164,7 @@ describe("Feedback: detalhe", () => {
     );
     expect(h.signed).not.toHaveBeenCalled();
 
-    await user.click(within(painel).getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: /Planejado/ }));
+    await user.click(within(painel).getByRole("radio", { name: /Planejado/ }));
     expect(h.mutate).toHaveBeenCalledWith({ id: "f1", status: "planejado" });
   });
 

@@ -3,7 +3,6 @@ import { FormDialog } from "@/components/FormDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import type { SubscriptionPlanSlug } from "@/lib/features";
@@ -298,18 +297,15 @@ export function EditarEmpresaDialog({
         </div>
         <div className="space-y-1.5">
           <Label>Plano</Label>
-          <Select value={plano} onValueChange={(v) => setPlano(v as SubscriptionPlanSlug)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(PLAN_LABEL) as SubscriptionPlanSlug[]).map((p) => (
-                <SelectItem key={p} value={p}>
-                  {PLAN_LABEL[p]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <EscolhaChips
+            ariaLabel="Plano"
+            opcoes={(Object.keys(PLAN_LABEL) as SubscriptionPlanSlug[]).map((p) => ({
+              value: p,
+              label: PLAN_LABEL[p],
+            }))}
+            value={plano}
+            onChange={(v) => setPlano(v as SubscriptionPlanSlug)}
+          />
         </div>
       </div>
       <Collapsible defaultOpen={temLimite}>
