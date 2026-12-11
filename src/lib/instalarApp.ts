@@ -165,10 +165,10 @@ export function dispensarConvite(agora = Date.now()): void {
 
 export type PublicoApp = "escritorio" | "portal" | "campo";
 
-export const MANIFEST_POR_PUBLICO: Record<PublicoApp, { href: string; titulo: string }> = {
-  escritorio: { href: "/manifest.webmanifest", titulo: "Pilar" },
-  campo: { href: "/manifest-campo.webmanifest", titulo: "Pilar Campo" },
-  portal: { href: "/manifest-portal.webmanifest", titulo: "Pilar Portal" },
+export const MANIFEST_POR_PUBLICO: Record<PublicoApp, { href: string; titulo: string; appleTouchIcon: string }> = {
+  escritorio: { href: "/manifest.webmanifest", titulo: "Pilar", appleTouchIcon: "/apple-touch-icon.png" },
+  campo: { href: "/manifest-campo.webmanifest", titulo: "Pilar Campo", appleTouchIcon: "/icons/campo-180.png" },
+  portal: { href: "/manifest-portal.webmanifest", titulo: "Pilar Portal", appleTouchIcon: "/icons/portal-180.png" },
 };
 
 export function publicoDaRota(pathname: string): PublicoApp {
