@@ -180,9 +180,9 @@ describe("DisciplinasSection: cartões das disciplinas", () => {
     expect(screen.getByText("Alta")).toBeInTheDocument();
     expect(screen.getByText("Urgente")).toBeInTheDocument();
     expect(screen.getByText(/Em Atraso \(\d+d\)/)).toBeInTheDocument();
-    expect(screen.getByText("Em Andamento")).toHaveClass("text-info-mid");
-    expect(screen.getByText("Concluído")).toHaveClass("text-positive-strong");
-    expect(screen.getByText("Não Iniciado")).toHaveClass("text-ink-muted");
+    expect(screen.getByText("Em andamento")).toHaveClass("text-info-mid");
+    expect(screen.getByText("Concluída")).toHaveClass("text-positive-strong");
+    expect(screen.getByText("Aguardando")).toHaveClass("text-ink-muted");
     // Atenção no dia (0 dias) não mostra contagem.
     expect(screen.getByText(/^Atenção\s*$/)).toBeInTheDocument();
 

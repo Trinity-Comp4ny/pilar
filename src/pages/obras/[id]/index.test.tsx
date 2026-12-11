@@ -158,7 +158,7 @@ describe("ObraDetalhePage", () => {
     expect(screen.getByRole("link", { name: "Projeto Silva" })).toHaveAttribute("href", "/projetos/proj-1");
     expect(screen.getByText("Ana")).toBeInTheDocument();
     expect(screen.getByText("Campinas")).toBeInTheDocument();
-    expect(screen.getByText(/—\s*\?/)).toBeInTheDocument();
+    expect(screen.getByText(/—\s*Sem fim definido/)).toBeInTheDocument();
     expect(screen.getByTestId("aba-timeline")).toBeInTheDocument();
     expect(titulo).toHaveBeenCalledWith("Residência Silva");
   });

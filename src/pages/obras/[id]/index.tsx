@@ -201,8 +201,8 @@ export default function ObraDetalhePage() {
           {(obra.data_inicio_prevista || obra.data_fim_prevista) && (
             <span className="inline-flex items-center gap-1.5">
               <CalendarClock className="h-3.5 w-3.5" />
-              {obra.data_inicio_prevista ? formatDate(obra.data_inicio_prevista) : "?"} —{" "}
-              {obra.data_fim_prevista ? formatDate(obra.data_fim_prevista) : "?"}
+              {obra.data_inicio_prevista ? formatDate(obra.data_inicio_prevista) : "Sem início definido"} —{" "}
+              {obra.data_fim_prevista ? formatDate(obra.data_fim_prevista) : "Sem fim definido"}
             </span>
           )}
         </div>

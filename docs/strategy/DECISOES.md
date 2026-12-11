@@ -11,6 +11,14 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-11 · Criar conta só depois de assinar; sem teste grátis aberto
+
+**Decisão:** a tela de cadastro continua bloqueada. A conta é liberada pela compra da assinatura, e teste
+grátis só quando o CEO concede. Não há por ora o que juntar entre login e cadastro numa tela só.
+
+**Contexto:** levantado ao revisar a regra de design de login unificado. Confirma 2026-10-19
+(cadastro por convite) e deixa explícito o caminho pelo pagamento.
+
 ## 2026-12-10 · O site vai para produção sozinho, por um botão a partir de staging
 
 **Decisão:** a landing (`apps/marketing`) é publicada em produção por disparo manual a partir de

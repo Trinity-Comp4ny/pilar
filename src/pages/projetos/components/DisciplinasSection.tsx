@@ -1,3 +1,4 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -283,7 +284,7 @@ export function DisciplinasSection({
                               : "text-ink-muted"
                         }`}
                       >
-                        {pd.status || "Não Iniciado"}
+                        {rotuloStatusDisciplina(pd.status)}
                       </span>
                     </div>
 

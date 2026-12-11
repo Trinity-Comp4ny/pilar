@@ -1,3 +1,4 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { disciplinaStatusOptions } from "@/types/projetos";
@@ -44,7 +45,7 @@ export function DisciplinaStatusSelect({ status, canEdit, disciplina, onChange }
     return (
       <span className="flex shrink-0 items-center gap-1.5 px-2 text-xs text-muted-foreground">
         {ponto}
-        {atual}
+        {rotuloStatusDisciplina(atual)}
       </span>
     );
   }
@@ -62,7 +63,7 @@ export function DisciplinaStatusSelect({ status, canEdit, disciplina, onChange }
       <SelectContent align="end">
         {disciplinaStatusOptions.map((opt) => (
           <SelectItem key={opt} value={opt} disabled={opt === "Pausada"} className="text-xs">
-            {opt}
+            {rotuloStatusDisciplina(opt)}
           </SelectItem>
         ))}
       </SelectContent>

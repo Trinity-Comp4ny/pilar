@@ -11,7 +11,7 @@ import { reportInvokeError } from "@/lib/monitoring";
 import { cn } from "@/lib/utils";
 import { getPortalToken } from "@/hooks/useClienteAuth";
 import { EmptyState } from "@/components/EmptyState";
-import { formatDateDisplay } from "@/lib/format";
+import { formatDateDisplay, formatDateTime } from "@/lib/format";
 import { callUntypedRpc } from "@/lib/supabaseRpc";
 
 import { ReadingRing } from "@/components/motion/ReadingRing";
@@ -366,7 +366,7 @@ function EntregaCard({
         {entrega.status !== "pendente" && entrega.respondido_em && (
           <p className="text-xs text-muted-foreground">
             {entrega.status === "aprovado" ? "Aprovado" : "Revisão solicitada"} em{" "}
-            {new Date(entrega.respondido_em).toLocaleString("pt-BR")}
+            {formatDateTime(entrega.respondido_em)}
             {entrega.respondido_por && ` · ${entrega.respondido_por}`}
           </p>
         )}
