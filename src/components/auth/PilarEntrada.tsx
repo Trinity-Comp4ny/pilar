@@ -1,10 +1,11 @@
+import "./pilar-entrada.css";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
  * O símbolo da Pilar como coluna em perspectiva, imagem das telas de entrada.
  * Projeção oblíqua: a frente é o símbolo, a profundidade recua a 45°. Monta ao abrir e
- * continua em movimento lento (keyframes em motion.css). Cada peça tem face da frente, topo e lateral.
+ * continua em movimento lento (keyframes em pilar-entrada.css). Cada peça tem face da frente, topo e lateral.
  */
 
 type Peca = { frente: string; topo: string; lado: string };
