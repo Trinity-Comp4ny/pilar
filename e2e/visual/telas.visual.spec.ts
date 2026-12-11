@@ -398,6 +398,23 @@ test.describe("Login (sem sessão)", () => {
       mask: [...mascaras(page), page.locator("iframe")],
     });
   });
+
+  test("recuperar-senha", async ({ page }) => {
+    await abrir(page, "/forgot-password");
+    await expect(page.getByRole("heading", { name: "Recuperar a senha" })).toBeVisible();
+    await expect(page).toHaveScreenshot("recuperar-senha.png", opcoes(page));
+  });
+
+  for (const [nome, rota] of [
+    ["recuperar-senha-campo", "/campo/esqueci-senha"],
+    ["recuperar-senha-portal", "/cliente/esqueci-senha"],
+  ]) {
+    test(nome, async ({ page }) => {
+      await abrir(page, rota);
+      await expect(page.getByRole("heading", { name: "Recuperar a senha" })).toBeVisible();
+      await expect(page).toHaveScreenshot(`${nome}.png`, opcoes(page));
+    });
+  }
 });
 
 test.describe("Portal do cliente", () => {

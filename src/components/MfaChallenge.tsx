@@ -3,11 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { ShieldCheck, HelpCircle, RefreshCw, KeyRound } from "lucide-react";
+import { ShieldCheck, RefreshCw, KeyRound } from "lucide-react";
 import { useMfa } from "@/hooks/useMfa";
 import { translateAuthError } from "@/lib/authErrors";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { MfaHelpModal } from "@/components/MfaHelpModal";
+import { TituloAuth, botaoAuth, linkAuth } from "@/components/auth/campos";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { ReadingRing } from "@/components/motion/ReadingRing";
@@ -214,64 +215,41 @@ export function MfaChallenge({ onVerified }: MfaChallengeProps) {
     <>
       <MfaHelpModal open={helpOpen} onOpenChange={setHelpOpen} />
 
-      <div className="space-y-8">
-        <div className="text-center space-y-2">
-          <div className="flex justify-center mb-4">
-            <div className="p-3 rounded-2xl bg-brand/10 border border-brand/20">
-              <ShieldCheck className="h-8 w-8 text-ink" />
-            </div>
-          </div>
-          <h2 className="text-2xl font-semibold tracking-tight text-ink">Verificação de dois fatores</h2>
-          <p className="text-sm text-ink-soft leading-relaxed">
-            Abra seu app autenticador e digite o código de 6 dígitos
-            <br />
-            <span className="text-ink/40 text-xs">(Google Authenticator, Authy, 1Password)</span>
+      <TituloAuth titulo="Confirme que é você">Digite o código de 6 dígitos do seu app autenticador.</TituloAuth>
+
+      <div className="space-y-5">
+        <InputOTP maxLength={6} value={code} onChange={handleCodeChange} autoFocus disabled={submitting}>
+          <InputOTPGroup className="gap-2">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <InputOTPSlot
+                key={i}
+                index={i}
+                className="h-14! w-12! text-2xl! font-semibold! rounded-xl! border! border-border! bg-surface-card text-ink"
+              />
+            ))}
+          </InputOTPGroup>
+        </InputOTP>
+
+        <Button
+          onClick={() => handleVerify(code)}
+          variant="brand"
+          className={botaoAuth}
+          disabled={submitting || code.length !== 6}
+        >
+          {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
+          Verificar
+        </Button>
+
+        <div className="space-y-2 text-sm text-ink-soft">
+          <p>
+            Sem o celular?{" "}
+            <button type="button" onClick={() => setBackupMode(true)} className={linkAuth}>
+              Usar um código de recuperação
+            </button>
           </p>
-        </div>
-
-        <div className="space-y-5">
-          <div className="flex justify-center">
-            <InputOTP maxLength={6} value={code} onChange={handleCodeChange} autoFocus disabled={submitting}>
-              <InputOTPGroup className="gap-2">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <InputOTPSlot
-                    key={i}
-                    index={i}
-                    className="h-14! w-11! text-xl! font-semibold! rounded-xl! border! border-paper-border! bg-paper-alt text-ink transition-all"
-                  />
-                ))}
-              </InputOTPGroup>
-            </InputOTP>
-          </div>
-
-          <Button
-            onClick={() => handleVerify(code)}
-            variant="brand"
-            className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
-            disabled={submitting || code.length !== 6}
-          >
-            {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
-            Verificar
-          </Button>
-
-          <div className="flex flex-col items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-ink hover:text-ink/70 transition-colors border border-paper-border hover:border-ink/30 bg-paper-alt hover:bg-paper-border px-3 py-1.5 rounded-full"
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-              Como usar o app autenticador?
-            </button>
-            <button
-              type="button"
-              onClick={() => setBackupMode(true)}
-              className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink transition-colors"
-            >
-              <KeyRound className="h-3 w-3" />
-              Não tenho acesso ao autenticador
-            </button>
-          </div>
+          <button type="button" onClick={() => setHelpOpen(true)} className={linkAuth}>
+            Como usar o app autenticador?
+          </button>
         </div>
       </div>
     </>

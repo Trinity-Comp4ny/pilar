@@ -12,7 +12,6 @@ const { resetPasswordForEmail, toastError } = vi.hoisted(() => ({
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { resetPasswordForEmail } } }));
 vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
-vi.mock("@/components/AuthPromessa", () => ({ AuthPromessa: () => null }));
 
 function renderPage() {
   return render(
@@ -51,7 +50,7 @@ describe("ForgotPassword", () => {
     const user = userEvent.setup();
     await user.type(screen.getByPlaceholderText("seu@empresa.com"), " Ana@Escritorio.com ");
     await user.click(botao());
-    expect(await screen.findByText("Email enviado!")).toBeInTheDocument();
+    expect(await screen.findByText("Confira seu e-mail")).toBeInTheDocument();
     expect(screen.getByText("ana@escritorio.com")).toBeInTheDocument();
     expect(resetPasswordForEmail).toHaveBeenCalledWith("ana@escritorio.com", {
       redirectTo: expect.stringMatching(/\/reset-password$/),
@@ -72,7 +71,7 @@ describe("ForgotPassword", () => {
         description: "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.",
       })
     );
-    expect(screen.queryByText("Email enviado!")).not.toBeInTheDocument();
+    expect(screen.queryByText("Confira seu e-mail")).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText("seu@empresa.com")).toHaveValue("ana@escritorio.com");
     expect(botao()).toBeEnabled();
   });
@@ -99,6 +98,6 @@ describe("ForgotPassword", () => {
     await user.click(botao());
     expect(resetPasswordForEmail).toHaveBeenCalledTimes(1);
     resolver({ error: null });
-    expect(await screen.findByText("Email enviado!")).toBeInTheDocument();
+    expect(await screen.findByText("Confira seu e-mail")).toBeInTheDocument();
   });
 });

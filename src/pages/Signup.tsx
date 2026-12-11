@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Mail, Lock, ArrowLeft, CheckCircle2, Eye, EyeOff, User, UserCheck, Building2, Phone } from "lucide-react";
+import { Mail, UserCheck } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { PasswordStrengthIndicator } from "@/components/PasswordStrengthIndicator";
 import { PasswordRequirements } from "@/components/PasswordRequirements";
@@ -20,7 +20,8 @@ import { translateAuthError } from "@/lib/authErrors";
 import { analytics } from "@/lib/analytics";
 import { AvisoMedicaoUso } from "@/components/AvisoMedicaoUso";
 import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legalVersions";
-import { Logo } from "@/components/Logo";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { Divisor, SenhaInput, TituloAuth, botaoAuth, campoAuth, linkAuth } from "@/components/auth/campos";
 import { guardarOrigemCadastro, lerOrigemCadastro } from "@/lib/origemCadastro";
 import { emailJaTemConta } from "@/lib/signupResultado";
 
@@ -31,7 +32,7 @@ export default function Signup() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [passo, setPasso] = useState<1 | 2>(1);
   const [resultado, setResultado] = useState<"enviado" | "ja_existe" | null>(null);
   const [reenviando, setReenviando] = useState(false);
   // Anti-abuso do cadastro aberto (spam de tenants): captcha só é exigido quando há
@@ -116,6 +117,11 @@ export default function Signup() {
     toast.success("E-mail reenviado", { description: "Confira também a caixa de spam." });
   };
 
+  const avancar = async () => {
+    const ok = await form.trigger(["nome", "email", "telefone", "password", "confirmPassword", "termsAccepted"]);
+    if (ok) setPasso(2);
+  };
+
   const handleGoogle = async () => {
     setIsGoogleLoading(true);
     const { error } = await supabase.auth.signInWithOAuth({
@@ -129,188 +135,167 @@ export default function Signup() {
     // Em sucesso o browser redireciona para o Google; não há o que fazer aqui.
   };
 
+  const passoAtual = resultado ? 3 : passo;
+  const painel = {
+    1: { titulo: "Primeiro, você.", texto: "Cada passo levanta uma parte da estrutura." },
+    2: { titulo: "Agora, o escritório.", texto: "É o nome que aparece nas propostas e no portal do cliente." },
+    3: { titulo: "Falta só confirmar.", texto: "Com o e-mail confirmado, a estrutura fica de pé." },
+  }[passoAtual];
+  const nomesDosPassos = ["Você", "Seu escritório", "Confirmar e-mail"];
+
   return (
-    <div className="min-h-dvh w-full flex overflow-hidden bg-paper">
-      {/* Lado Esquerdo - Formulário de Cadastro */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative">
-        <Link
-          to="/"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Voltar
-        </Link>
+    <AuthShell {...painel} passo={passoAtual}>
+      {resultado !== "ja_existe" && (
+        <ol aria-label="Passos do cadastro" className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          {nomesDosPassos.map((nome, i) => (
+            <li
+              key={nome}
+              aria-current={passoAtual === i + 1 ? "step" : undefined}
+              className={passoAtual === i + 1 ? "font-semibold text-ink" : "text-muted-foreground"}
+            >
+              {i + 1}. {nome}
+            </li>
+          ))}
+        </ol>
+      )}
 
-        <div className="w-full max-w-[400px] space-y-8 animate-in fade-in slide-in-from-left-8 duration-700">
-          <div className="text-center space-y-2">
-            <div className="flex justify-center mb-6">
-              <Logo size="lg" animate="draw" />
-            </div>
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-ink">Criar conta</h1>
-            <p className="text-sm text-ink-soft">3 dias grátis, sem cartão</p>
+      {resultado === "ja_existe" ? (
+        <div className="animate-in fade-in duration-500">
+          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-soft">
+            <UserCheck className="h-6 w-6 text-ink" />
           </div>
-
-          {resultado === "ja_existe" ? (
-            <div className="space-y-6 text-center animate-in fade-in duration-500">
-              <div className="flex justify-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand/15">
-                  <UserCheck className="h-7 w-7 text-ink" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <h2 className="text-lg font-semibold text-ink">Esse e-mail já tem conta</h2>
-                <p className="text-sm text-ink-soft">
-                  <span className="font-medium text-ink">{form.getValues("email")}</span> já está cadastrado na Pilar.
-                  Entre com sua senha ou crie uma nova se não lembrar.
-                </p>
-              </div>
-              <div className="space-y-3">
-                <Button variant="brand" className="w-full h-10" asChild>
-                  <Link to="/login">Entrar</Link>
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full h-10 border-paper-border text-ink-soft hover:text-ink hover:bg-muted text-sm font-medium"
-                  asChild
-                >
-                  <Link to="/forgot-password">Recuperar senha</Link>
-                </Button>
-              </div>
-            </div>
-          ) : resultado === "enviado" ? (
-            <div className="space-y-6 text-center animate-in fade-in duration-500">
-              <div className="flex justify-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand/15">
-                  <Mail className="h-7 w-7 text-ink" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <h2 className="text-lg font-semibold text-ink">Confira seu e-mail</h2>
-                <p className="text-sm text-ink-soft">
-                  Enviamos um link de confirmação para{" "}
-                  <span className="font-medium text-ink">{form.getValues("email")}</span>. Clique nele para ativar sua
-                  conta e continuar.
-                </p>
-              </div>
-              <p className="text-xs text-ink/40">Não chegou em alguns minutos? Confira o spam ou peça um novo link.</p>
-              <div className="space-y-3">
-                <Button
-                  variant="outline"
-                  className="w-full h-10 border-paper-border text-ink-soft hover:text-ink hover:bg-muted text-sm font-medium"
-                  onClick={handleReenviar}
-                  disabled={reenviando}
-                >
-                  {reenviando ? <BusyMark className="h-4 w-4" /> : "Reenviar e-mail"}
-                </Button>
-                <Button variant="ghost" className="w-full h-10 text-ink-soft text-sm" asChild>
-                  <Link to="/login">Ir para o login</Link>
-                </Button>
-              </div>
-            </div>
-          ) : (
+          <TituloAuth titulo="Esse e-mail já tem conta">
+            <strong className="font-semibold text-ink">{form.getValues("email")}</strong> já está cadastrado na Pilar.
+            Entre com sua senha ou crie uma nova se não lembrar.
+          </TituloAuth>
+          <div className="space-y-3">
+            <Button variant="brand" className={botaoAuth} asChild>
+              <Link to="/login">Entrar</Link>
+            </Button>
+            <Button variant="outline" className={botaoAuth} asChild>
+              <Link to="/forgot-password">Recuperar senha</Link>
+            </Button>
+          </div>
+        </div>
+      ) : resultado === "enviado" ? (
+        <div className="animate-in fade-in duration-500">
+          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-soft">
+            <Mail className="h-6 w-6 text-ink" />
+          </div>
+          <TituloAuth titulo="Confira seu e-mail">
+            Enviamos um link de confirmação para{" "}
+            <strong className="font-semibold text-ink">{form.getValues("email")}</strong>. Clique nele para ativar sua
+            conta e continuar.
+          </TituloAuth>
+          <p className="mb-5 text-sm text-muted-foreground">
+            Não chegou em alguns minutos? Confira o spam ou peça um novo link.
+          </p>
+          <Button variant="outline" className={botaoAuth} onClick={handleReenviar} disabled={reenviando}>
+            {reenviando ? <BusyMark className="h-4 w-4" /> : "Reenviar e-mail"}
+          </Button>
+        </div>
+      ) : (
+        <>
+          {passo === 1 ? (
             <>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleSignup)} className="space-y-5">
+              <TituloAuth titulo="Criar sua conta">3 dias grátis, sem cartão.</TituloAuth>
+              <GoogleButton
+                onClick={handleGoogle}
+                loading={isGoogleLoading}
+                disabled={isLoading || !termsAccepted}
+                className={botaoAuth}
+              />
+              {!termsAccepted && (
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  Aceite os Termos abaixo para usar o Google.
+                </p>
+              )}
+              <Divisor>ou com e-mail</Divisor>
+            </>
+          ) : (
+            <TituloAuth titulo="Seu escritório">Como a sua empresa se chama?</TituloAuth>
+          )}
+
+          <Form {...form}>
+            <form
+              onSubmit={(e) => {
+                if (passo === 1) {
+                  e.preventDefault();
+                  avancar();
+                  return;
+                }
+                form.handleSubmit(handleSignup)(e);
+              }}
+              className="space-y-4"
+            >
+              {passo === 1 ? (
+                <>
                   <FormField
                     control={form.control}
                     name="nome"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">
-                          Nome <span className="text-danger-mid">*</span>
-                        </FormLabel>
+                        <FormLabel className="text-ink-soft">Seu nome</FormLabel>
                         <FormControl>
-                          <div className="relative group">
-                            <User className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              autoFocus
-                              placeholder="Seu nome"
-                              className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            />
-                          </div>
+                          <Input
+                            {...field}
+                            autoFocus
+                            autoComplete="name"
+                            placeholder="Seu nome"
+                            className={campoAuth}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
                     name="email"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">
-                          Email <span className="text-danger-mid">*</span>
-                        </FormLabel>
+                        <FormLabel className="text-ink-soft">E-mail de trabalho</FormLabel>
                         <FormControl>
-                          <div className="relative group">
-                            <Mail className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              type="email"
-                              placeholder="seu@empresa.com"
-                              className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            />
-                          </div>
+                          <Input
+                            {...field}
+                            type="email"
+                            autoComplete="email"
+                            placeholder="seu@empresa.com"
+                            className={campoAuth}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
                     name="telefone"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">
-                          Celular <span className="text-danger-mid">*</span>
-                        </FormLabel>
+                        <FormLabel className="text-ink-soft">Celular</FormLabel>
                         <FormControl>
-                          <div className="relative group">
-                            <Phone className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              type="tel"
-                              inputMode="tel"
-                              autoComplete="tel"
-                              placeholder="(11) 90000-0000"
-                              className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            />
-                          </div>
+                          <Input
+                            {...field}
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel"
+                            placeholder="(11) 90000-0000"
+                            className={campoAuth}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
                     name="password"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">
-                          Senha <span className="text-danger-mid">*</span>
-                        </FormLabel>
+                        <FormLabel className="text-ink-soft">Senha</FormLabel>
                         <FormControl>
-                          <div className="relative group">
-                            <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              type={showPassword ? "text" : "password"}
-                              placeholder="••••••••"
-                              className="pl-10 pr-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword((v) => !v)}
-                              className="absolute right-3 top-3 text-ink/40 hover:text-ink transition-colors"
-                              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                            >
-                              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                            </button>
-                          </div>
+                          <SenhaInput {...field} autoComplete="new-password" />
                         </FormControl>
                         {password && <PasswordStrengthIndicator password={password} />}
                         <PasswordRequirements password={password ?? ""} />
@@ -318,66 +303,19 @@ export default function Signup() {
                       </FormItem>
                     )}
                   />
-
                   <FormField
                     control={form.control}
                     name="confirmPassword"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">
-                          Confirmar senha <span className="text-danger-mid">*</span>
-                        </FormLabel>
+                        <FormLabel className="text-ink-soft">Confirmar senha</FormLabel>
                         <FormControl>
-                          <div className="relative group">
-                            <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              type={showPassword ? "text" : "password"}
-                              placeholder="••••••••"
-                              className="pl-10 pr-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword((v) => !v)}
-                              className="absolute right-3 top-3 text-ink/40 hover:text-ink transition-colors"
-                              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                            >
-                              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                            </button>
-                          </div>
+                          <SenhaInput {...field} autoComplete="new-password" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
-                  <FormField
-                    control={form.control}
-                    name="companyName"
-                    render={({ field }) => (
-                      <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">
-                          Nome da empresa <span className="text-danger-mid">*</span>
-                        </FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <Building2 className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              placeholder="Sua empresa"
-                              className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {captchaRequerido && (
-                    <TurnstileWidget onToken={setCaptchaToken} onError={() => setCaptchaToken(null)} />
-                  )}
-
                   <FormField
                     control={form.control}
                     name="termsAccepted"
@@ -419,107 +357,77 @@ export default function Signup() {
 
                   <AvisoMedicaoUso />
 
-                  <Button
-                    variant="brand"
-                    className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
-                    type="submit"
-                    disabled={!form.formState.isValid || isLoading || (captchaRequerido && !captchaToken)}
-                  >
-                    {isLoading ? (
-                      <>
-                        <BusyMark className="mr-2 h-4 w-4" /> Criando conta...
-                      </>
-                    ) : (
-                      "Criar conta"
-                    )}
+                  <Button variant="brand" className={botaoAuth} type="submit">
+                    Continuar
                   </Button>
-                </form>
-              </Form>
+                </>
+              ) : (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="companyName"
+                    render={({ field }) => (
+                      <FormItem className="space-y-2">
+                        <FormLabel className="text-ink-soft">Nome da empresa</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            autoFocus
+                            autoComplete="organization"
+                            placeholder="Sua empresa"
+                            className={campoAuth}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  {captchaRequerido && (
+                    <TurnstileWidget onToken={setCaptchaToken} onError={() => setCaptchaToken(null)} />
+                  )}
 
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-paper-border" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-paper px-2 text-ink-muted">ou</span>
-                </div>
-              </div>
+                  <div className="flex gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className={`${botaoAuth} w-auto px-7`}
+                      onClick={() => setPasso(1)}
+                    >
+                      Voltar
+                    </Button>
+                    <Button
+                      variant="brand"
+                      className={botaoAuth}
+                      type="submit"
+                      disabled={!form.formState.isValid || isLoading || (captchaRequerido && !captchaToken)}
+                    >
+                      {isLoading ? (
+                        <>
+                          <BusyMark className="mr-2 h-4 w-4" /> Criando conta...
+                        </>
+                      ) : (
+                        "Criar conta"
+                      )}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </form>
+          </Form>
 
-              <GoogleButton onClick={handleGoogle} loading={isGoogleLoading} disabled={isLoading || !termsAccepted} />
-
-              <p className="text-center text-sm text-ink-soft">
-                Já tem conta?{" "}
-                <Link to="/login" className="font-medium text-ink decoration-brand underline-offset-2 hover:underline">
-                  Entrar
-                </Link>
-                {/* R34: "esqueci a senha" no rodapé do cadastro. */}
-                {" · "}
-                <Link
-                  to="/forgot-password"
-                  className="font-medium text-ink decoration-brand underline-offset-2 hover:underline"
-                >
-                  Esqueci a senha
-                </Link>
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Lado Direito - Visual e Branding (Escondido no Mobile) */}
-      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <video
-            src="/video-login.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-60 scale-105 grayscale contrast-125"
-            style={{ animationDuration: "20s" }}
-          />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
-          <div className="animate-in fade-in slide-in-from-top-8 duration-700 flex justify-end">
-            <div className="opacity-80">
-              <Logo tone="inverted" size="sm" />
-            </div>
-          </div>
-
-          <div className="space-y-8 max-w-lg ml-auto text-right animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
-            <div className="flex justify-end">
-              <span className="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                3 dias grátis
-              </span>
-            </div>
-
-            <blockquote className="text-3xl font-light leading-snug">
-              "Gestão para quem entrega projetos e obras."
-            </blockquote>
-
-            <div className="flex flex-col items-end gap-3 pt-4 border-t border-white/20">
-              <div className="flex items-center gap-2 text-sm font-medium text-white/80">
-                <span>Controle financeiro por projeto</span>
-                <CheckCircle2 className="w-5 h-5 text-brand" />
-              </div>
-              <div className="flex items-center gap-2 text-sm font-medium text-white/80">
-                <span>Gestão de projetos e obras</span>
-                <CheckCircle2 className="w-5 h-5 text-brand" />
-              </div>
-              <div className="flex items-center gap-2 text-sm font-medium text-white/80">
-                <span>Sem cartão para começar</span>
-                <CheckCircle2 className="w-5 h-5 text-brand" />
-              </div>
-            </div>
-          </div>
-
-          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
-            © {new Date().getFullYear()} Pilar. Todos os direitos reservados.
-          </div>
-        </div>
-      </div>
-    </div>
+          <p className="mt-6 text-sm text-ink-soft">
+            Já tem conta?{" "}
+            <Link to="/login" className={linkAuth}>
+              Entrar
+            </Link>
+            {/* R34: "esqueci a senha" no rodapé do cadastro. */}
+            {" · "}
+            <Link to="/forgot-password" className={linkAuth}>
+              Esqueci a senha
+            </Link>
+          </p>
+        </>
+      )}
+    </AuthShell>
   );
 }

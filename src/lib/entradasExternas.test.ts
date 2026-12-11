@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ambienteDaEntradaExterna, entradaExternaPorHost } from "./entradasExternas";
+import { ambienteDaEntradaExterna, entradaExternaPorHost, urlDoLoginExterno } from "./entradasExternas";
 
 describe("subdomínios do Campo e Portal", () => {
   it.each([
@@ -19,4 +19,15 @@ describe("subdomínios do Campo e Portal", () => {
       expect(ambienteDaEntradaExterna(host)).toBeNull();
     }
   );
+});
+
+describe("urlDoLoginExterno", () => {
+  it.each([
+    ["app.pilarsoft.com.br", "campo", "https://campo.pilarsoft.com.br/campo/login"],
+    ["app.pilarsoft.com.br", "portal", "https://portal.pilarsoft.com.br/cliente/login"],
+    ["staging.app.pilarsoft.com.br", "portal", "https://staging.portal.pilarsoft.com.br/cliente/login"],
+    ["localhost", "campo", "/campo/login"],
+  ] as const)("de %s para %s", (host, entrada, esperado) => {
+    expect(urlDoLoginExterno(entrada, host)).toBe(esperado);
+  });
 });

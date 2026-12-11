@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -7,12 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Mail, CheckCircle2, ArrowLeft } from "lucide-react";
+import { Mail } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { translateAuthError } from "@/lib/authErrors";
 import { forgotPasswordSchema, forgotPasswordDefaultValues, type ForgotPasswordFormData } from "@/schemas";
-import { Logo } from "@/components/Logo";
-import { AuthPromessa } from "@/components/AuthPromessa";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { TituloAuth, botaoAuth, campoAuth, VoltarAuth } from "@/components/auth/campos";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 
@@ -46,125 +45,64 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
-      {/* Lado Esquerdo - Formulário */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
-        <Link
-          to="/login"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Voltar
-        </Link>
-
-        <div className="w-full max-w-[400px] space-y-8 animate-in fade-in slide-in-from-left-8 duration-700">
-          <div className="text-center space-y-2">
-            <div className="flex justify-center mb-6">
-              <Logo size="lg" className="text-ink" />
-            </div>
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-ink">Recuperar senha</h1>
-            <p className="text-sm text-ink-soft">Informe seu email e enviaremos um link para redefinir sua senha.</p>
+    <AuthShell titulo="Acontece com todo mundo." texto="O link chega no seu e-mail e leva direto para a senha nova.">
+      {sent ? (
+        <div className="animate-in fade-in duration-500">
+          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-soft">
+            <Mail className="h-6 w-6 text-ink" />
           </div>
-
-          {sent ? (
-            <div className="flex flex-col items-center gap-4 py-6 text-center animate-in fade-in duration-500">
-              <CheckCircle2 className="w-12 h-12 text-positive-strong" />
-              <p className="text-base font-medium text-ink">Email enviado!</p>
-              <p className="text-sm text-ink-soft">
-                Verifique sua caixa de entrada em <strong>{sentEmail}</strong> e clique no link para redefinir sua
-                senha.
-              </p>
-              <Link
-                to="/login"
-                className="mt-2 inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 text-sm font-medium text-ink hover:opacity-90 transition-opacity"
-              >
-                Voltar para o login
-              </Link>
-            </div>
-          ) : (
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field, fieldState }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-ink-soft font-medium">
-                        Email <span className="text-danger-mid">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative group">
-                          <Mail className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                          <Input
-                            {...field}
-                            type="email"
-                            placeholder="seu@empresa.com"
-                            className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            autoFocus
-                          />
-                        </div>
-                      </FormControl>
-                      {fieldState.error ? (
-                        <FormMessage />
-                      ) : (
-                        <FormDescription className="text-xs text-ink-soft">
-                          Use o email cadastrado da sua conta.
-                        </FormDescription>
-                      )}
-                    </FormItem>
-                  )}
-                />
-
-                <Button
-                  variant="brand"
-                  className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
-                  type="submit"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <>
-                      <BusyMark className="mr-2 h-4 w-4" /> Enviando...
-                    </>
-                  ) : (
-                    "Enviar link de recuperação"
-                  )}
-                </Button>
-              </form>
-            </Form>
-          )}
+          <TituloAuth titulo="Confira seu e-mail">
+            Mandamos o link para criar uma senha nova para{" "}
+            <strong className="font-semibold text-ink">{sentEmail}</strong>.
+          </TituloAuth>
+          <p className="text-sm text-muted-foreground">Não chegou em alguns minutos? Confira o spam.</p>
         </div>
-      </div>
+      ) : (
+        <>
+          <TituloAuth titulo="Recuperar a senha">
+            Informe seu e-mail e mandamos um link para criar uma senha nova.
+          </TituloAuth>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field, fieldState }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-ink-soft">E-mail de trabalho</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        type="email"
+                        autoComplete="email"
+                        placeholder="seu@empresa.com"
+                        className={campoAuth}
+                        autoFocus
+                      />
+                    </FormControl>
+                    {fieldState.error ? (
+                      <FormMessage />
+                    ) : (
+                      <FormDescription className="text-xs">Use o e-mail cadastrado da sua conta.</FormDescription>
+                    )}
+                  </FormItem>
+                )}
+              />
 
-      {/* Lado Direito - Visual (igual ao Login) */}
-      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <video
-            src="/video-login.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-70 scale-105 grayscale"
-            style={{ animationDuration: "20s" }}
-          />
-          <div className="absolute inset-0 bg-black/20" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
-          <div className="animate-in fade-in slide-in-from-top-8 duration-700 flex justify-end">
-            <div className="opacity-80">
-              <Logo tone="inverted" size="sm" />
-            </div>
-          </div>
-
-          <AuthPromessa />
-
-          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
-            © {new Date().getFullYear()} Pilar. Todos os direitos reservados.
-          </div>
-        </div>
-      </div>
-    </div>
+              <Button variant="brand" className={botaoAuth} type="submit" disabled={isLoading}>
+                {isLoading ? (
+                  <>
+                    <BusyMark className="mr-2 h-4 w-4" /> Enviando...
+                  </>
+                ) : (
+                  "Enviar link de recuperação"
+                )}
+              </Button>
+            </form>
+          </Form>
+        </>
+      )}
+      <VoltarAuth to="/login">Voltar para o login</VoltarAuth>
+    </AuthShell>
   );
 }

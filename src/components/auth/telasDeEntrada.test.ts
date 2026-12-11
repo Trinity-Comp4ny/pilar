@@ -1,18 +1,20 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { AuthPromessa } from "./AuthPromessa";
 
-// BEZ-401: as telas de entrada diziam o discurso antigo (financeiro, projetos e CRM). Agora dizem a
-// promessa da marca v1 (brand/messaging.md), num componente só.
+// As telas de entrada têm um visual só (o pilar, sem vídeo) e não repetem o discurso antigo (BEZ-401).
 
 const TELAS_DE_ENTRADA = [
   "src/pages/Login.tsx",
+  "src/pages/Signup.tsx",
   "src/pages/ForgotPassword.tsx",
   "src/pages/PasswordReset.tsx",
   "src/pages/MfaSetupPage.tsx",
   "src/pages/MfaChallengePage.tsx",
+  "src/pages/ProfileSetup.tsx",
+  "src/pages/CompanySetup.tsx",
+  "src/pages/cliente/ClienteLogin.tsx",
+  "src/pages/campo/CampoLogin.tsx",
 ];
 
 const raiz = process.cwd();
@@ -25,19 +27,17 @@ function fontes(dir: string): string[] {
   });
 }
 
-describe("AuthPromessa", () => {
-  it("mostra a frase da marca e os dois pontos, sem o slogan dos agentes", () => {
-    render(<AuthPromessa />);
-
-    expect(screen.getByText("Gestão para quem entrega projetos e obras.")).toBeInTheDocument();
-    expect(screen.queryByText(/IA prepara|você aprova/i)).not.toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+describe("telas de entrada", () => {
+  it.each(TELAS_DE_ENTRADA)("%s usa o pilar, sem vídeo", (rel) => {
+    const fonte = readFileSync(join(raiz, rel), "utf8");
+    expect(fonte).toMatch(/<(AuthShell|PainelPilar)\b/);
+    expect(fonte).not.toContain("<video");
   });
-});
 
-describe("telas de entrada usam a promessa da marca", () => {
-  it.each(TELAS_DE_ENTRADA)("%s usa o AuthPromessa", (rel) => {
-    expect(readFileSync(join(raiz, rel), "utf8")).toContain("<AuthPromessa />");
+  it("o login diz a frase da marca", () => {
+    expect(readFileSync(join(raiz, "src/pages/Login.tsx"), "utf8")).toContain(
+      "Gestão para quem entrega projetos e obras."
+    );
   });
 
   it("o discurso antigo não aparece mais em nenhuma tela", () => {
