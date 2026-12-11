@@ -12,7 +12,7 @@ import { Secao } from "./Secao";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const iniciaisDe = (nome: string) =>
+const iniciaisDe = (nome: string) =>
   nome
     .split(/\s+/)
     .filter(Boolean)
