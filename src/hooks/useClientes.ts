@@ -47,6 +47,15 @@ export interface ChavePix {
 export type TipoPessoa = "PF" | "PJ";
 export type PortalStatus = "sem_acesso" | "convite_pendente" | "ativo";
 
+/** Pessoa de contato de um cliente (ex.: o diretor de obras da construtora). */
+export interface ContatoCliente {
+  id: string;
+  nome: string;
+  cargo?: string;
+  email?: string;
+  telefone?: string;
+}
+
 export interface Cliente {
   id: string;
   /** Empresa dona do cliente (select("*") já traz); o ultra_admin usa para agir em outra empresa. */
@@ -62,6 +71,7 @@ export interface Cliente {
   origem?: string;
   contas_bancarias?: ContaBancaria[];
   chaves_pix?: ChavePix[];
+  contatos?: ContatoCliente[];
 }
 
 export interface ClienteFormData {

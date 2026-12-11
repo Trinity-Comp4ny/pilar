@@ -36,7 +36,15 @@ export function supabaseMock() {
         if (url.pathname.startsWith("/auth/v1/user")) return send(200, session.user);
         if (url.pathname.startsWith("/auth/v1/")) return send(200, session);
         if (url.pathname.endsWith("/rpc/get_google_agenda_status"))
-          return send(200, [{ conectado: true, google_email: "dev@local.test", erro: null, lembrete_minutos: 10, compartilhamento: "ocupado" }]);
+          return send(200, [
+            {
+              conectado: true,
+              google_email: "dev@local.test",
+              erro: null,
+              lembrete_minutos: 10,
+              compartilhamento: "ocupado",
+            },
+          ]);
         if (url.pathname.endsWith("/rpc/listar_agendas_colegas"))
           return send(200, [
             { usuario_id: "col-ana", nome: "Ana Souza", compartilhamento: "detalhes" },
@@ -47,15 +55,68 @@ export function supabaseMock() {
         const rpc = url.pathname.split("/rpc/")[1];
         if (rpc === "buscar_composicoes_sinapi") return send(200, composicoesSinapi);
         if (rpc === "get_finance_stats")
-          return send(200, { receitas_total: 84000, despesas_total: 52000, receitas_total_geral: 84000, despesas_total_geral: 52000,
-            receitas_prev_total: 70000, despesas_prev_total: 50000, a_receber_total: 26000, a_receber_count: 3,
-            a_pagar_total: 18000, a_pagar_count: 4, top_receitas: [], top_despesas: [] });
-        if (rpc === "get_finance_chart_mensal" || rpc === "get_finance_chart_periodo" || rpc === "get_finance_categorias")
+          return send(200, {
+            receitas_total: 84000,
+            despesas_total: 52000,
+            receitas_total_geral: 84000,
+            despesas_total_geral: 52000,
+            receitas_prev_total: 70000,
+            despesas_prev_total: 50000,
+            a_receber_total: 26000,
+            a_receber_count: 3,
+            a_pagar_total: 18000,
+            a_pagar_count: 4,
+            top_receitas: [],
+            top_despesas: [],
+          });
+        if (
+          rpc === "get_finance_chart_mensal" ||
+          rpc === "get_finance_chart_periodo" ||
+          rpc === "get_finance_categorias"
+        )
           return send(200, []);
+        if (rpc === "listar_clientes_paginado") {
+          // Aplica os filtros que a tela manda (o servidor real faz isso no Postgres).
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => {
+            const f = JSON.parse(corpo || "{}");
+            const t = tabelas(nLeads);
+            const contas = new Set((t.cliente_portal_accounts ?? []).map((a) => a.cliente_id));
+            const comProjeto = new Set((t.projetos_safe ?? []).map((x) => x.cliente_id));
+            const busca = String(f.p_search ?? "").toLowerCase();
+            const lista = t.clientes_lista.filter(
+              (c) =>
+                (!f.p_origem || c.origem === f.p_origem) &&
+                (!f.p_tipo_pessoa || c.tipo_pessoa === f.p_tipo_pessoa) &&
+                (f.p_tem_portal == null || contas.has(c.id) === f.p_tem_portal) &&
+                (f.p_com_projeto == null || comProjeto.has(c.id) === f.p_com_projeto) &&
+                (!busca || `${c.nome} ${c.email} ${c.cpf_cnpj}`.toLowerCase().includes(busca))
+            );
+            send(
+              200,
+              lista.map((c) => ({ ...c, total_count: lista.length }))
+            );
+          });
+          return;
+        }
+        if (rpc === "listar_origens_clientes")
+          return send(200, [{ origem: "indicação" }, { origem: "site" }, { origem: "Instagram" }]);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
         const tabela = url.pathname.split("/").pop() ?? "";
-        const dados = tabelas(nLeads)[tabela] ?? [];
+        let dados = tabelas(nLeads)[tabela] ?? [];
+        // Filtros simples do PostgREST (col=eq.valor, col=in.(a,b)) para a tela achar a linha certa.
+        for (const [col, cond] of url.searchParams) {
+          if (cond.startsWith("eq.")) dados = dados.filter((l) => String(l[col]) === cond.slice(3));
+          else if (cond.startsWith("in.(")) {
+            const vals = cond
+              .slice(4, -1)
+              .split(",")
+              .map((v) => v.replace(/^"|"$/g, ""));
+            dados = dados.filter((l) => vals.includes(String(l[col])));
+          }
+        }
         const unico = String(req.headers.accept ?? "").includes("vnd.pgrst.object");
         if (req.method !== "GET" && req.method !== "HEAD") return send(200, []);
         const faixa = { "content-range": `0-${Math.max(dados.length - 1, 0)}/${dados.length}` };

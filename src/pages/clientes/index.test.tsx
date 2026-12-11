@@ -90,11 +90,13 @@ const ultimaChamadaLista = () =>
   supabaseFake.rpcCalls.filter((c) => c.fn === "listar_clientes_paginado").at(-1)?.args as Record<string, unknown>;
 
 describe("Clientes: lista e estados", () => {
-  it("mostra os clientes com documento formatado", async () => {
+  it("mostra a relação de cada cliente com a empresa", async () => {
     abrir();
     const linha = await linhaDe("Ana Lima");
-    expect(within(linha).getByText("529.982.247-25")).toBeInTheDocument();
-    expect(await screen.findByText("11.222.333/0001-81")).toBeInTheDocument();
+    expect(within(linha).getByText("Sem projeto")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /Projetos e obras/ })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /Em aberto/ })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /Última interação/ })).toBeInTheDocument();
   });
 
   it("lista vazia sem filtros oferece criar o primeiro cliente", async () => {

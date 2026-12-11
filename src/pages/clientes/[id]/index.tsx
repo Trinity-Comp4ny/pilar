@@ -1,38 +1,15 @@
 import { useState, useEffect } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { formatDate, formatDateDisplay } from "@/lib/format";
-import { useMoneyMask } from "@/hooks/useMoneyMask";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { mensagemDaFunction } from "@/lib/edgeError";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { useRecentes } from "@/hooks/useRecentes";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
-import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Globe,
-  Mail,
-  MapPin,
-  Pencil,
-  Phone,
-  Trash2,
-  User,
-  Users,
-  Landmark,
-  ChevronDown,
-  ChevronRight,
-  FolderOpen,
-  Banknote,
-  Package,
-  FileSignature,
-} from "lucide-react";
-import { formatDocument, formatPhone } from "@/lib/maskUtils";
+import { Mail, Pencil, Trash2, User, FolderOpen, Banknote, Package, FileSignature, History } from "lucide-react";
 import { useClienteDetalhe } from "@/pages/clientes/hooks/useClienteDetalhe";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -40,319 +17,16 @@ import { useClientes } from "@/hooks/useClientes";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ClienteMessageDialog } from "@/pages/clientes/ClienteMessageDialog";
 import { ClienteFormDialog } from "@/pages/clientes/ClienteFormDialog";
-import { FinanceiroContent } from "@/pages/portal/PortalFinanceiro";
-import type { ClienteReceita } from "@/pages/cliente/useClienteProjetoData";
-import { EntregasContent } from "@/components/portal/PortalEntregas";
 import { EntregaFormDialog } from "@/components/portal/EntregaFormDialog";
-import { AcessoPortalDialog } from "@/components/portal/AcessoPortalDialog";
-import { PROJECT_STATUS_CONFIG } from "@/constants";
-import { PROPOSTA_STATUS_CONFIG } from "@/hooks/usePropostas";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { reportInvokeError } from "@/lib/monitoring";
-import type { Cliente } from "@/hooks/useClientes";
-import type { ProjetoResumo, PropostaResumo } from "@/pages/clientes/hooks/useClienteDetalhe";
-
-import { BusyMark } from "@/components/motion/BusyMark";
 
 import { PageLoader } from "@/components/motion/PageLoader";
-const TIPO_NF_LABELS: Record<string, string> = {
-  servico: "Serviço",
-  produto: "Produto",
-  misto: "Misto",
-};
-
-// ─── Admin Financeiro Wrapper ────────────────────────────────────────────────
-
-function AdminFinanceiroContent({ projetoId }: { projetoId: string }) {
-  const [receitas, setReceitas] = useState<ClienteReceita[]>([]);
-
-  useEffect(() => {
-    supabase
-      .from("receitas")
-      .select("id, descricao, valor, data_vencimento, data_recebimento, status")
-      .eq("projeto_id", projetoId)
-      .is("deleted_at", null)
-      .order("data_vencimento", { ascending: true })
-      .then(({ data, error }) => {
-        if (error) {
-          toast.error("Erro ao carregar receitas");
-          return;
-        }
-        setReceitas((data ?? []) as ClienteReceita[]);
-      });
-  }, [projetoId]);
-
-  return <FinanceiroContent receitas={receitas} />;
-}
-
-// ─── Projeto Card ────────────────────────────────────────────────────────────
-
-function ProjetoCard({ projeto }: { projeto: ProjetoResumo }) {
-  const formatCurrency = useMoneyMask();
-  const config = PROJECT_STATUS_CONFIG[projeto.status as keyof typeof PROJECT_STATUS_CONFIG];
-  const progress =
-    projeto.total_disciplinas > 0 ? Math.round((projeto.disciplinas_concluidas / projeto.total_disciplinas) * 100) : 0;
-
-  return (
-    <Link to={`/projetos/${projeto.id}`}>
-      <Card className="hover:shadow-md transition-shadow cursor-pointer group">
-        <CardContent className="p-4 space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{projeto.nome}</p>
-            </div>
-            {config && <Badge className={cn("text-xs shrink-0", config.color)}>{config.label}</Badge>}
-          </div>
-
-          {projeto.total_disciplinas > 0 && (
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Progresso</span>
-                <span>{progress}%</span>
-              </div>
-              <Progress value={progress} className="h-1.5" />
-            </div>
-          )}
-
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{projeto.valor_contrato ? formatCurrency(projeto.valor_contrato) : "Sem valor"}</span>
-            <span>
-              {projeto.data_previsao
-                ? `Previsão: ${formatDate(projeto.data_previsao)}`
-                : formatDate(projeto.data_inicio)}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
-  );
-}
-
-// ─── Proposta Card ─────────────────────────────────────────────────────────
-
-function PropostaCard({ proposta, onOpen }: { proposta: PropostaResumo; onOpen: () => void }) {
-  const formatCurrency = useMoneyMask();
-  const config = PROPOSTA_STATUS_CONFIG[proposta.status];
-
-  return (
-    <button type="button" onClick={onOpen} className="text-left">
-      <Card className="hover:shadow-md transition-shadow cursor-pointer group h-full">
-        <CardContent className="p-4 space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              {proposta.codigo && <p className="text-xs font-mono text-muted-foreground">{proposta.codigo}</p>}
-              <p className="text-sm font-medium truncate">{proposta.titulo}</p>
-            </div>
-            {config && <Badge className={cn("text-xs shrink-0", config.color)}>{config.label}</Badge>}
-          </div>
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{proposta.valor_proposto != null ? formatCurrency(proposta.valor_proposto) : "Sem valor"}</span>
-            <span>
-              {proposta.validade
-                ? `Validade: ${formatDate(proposta.validade)}`
-                : proposta.created_at
-                  ? formatDateDisplay(proposta.created_at)
-                  : "—"}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
-    </button>
-  );
-}
-
-// ─── Projeto Accordion ───────────────────────────────────────────────────────
-
-function ProjetoAccordion({ projeto, children }: { projeto: ProjetoResumo; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const config = PROJECT_STATUS_CONFIG[projeto.status as keyof typeof PROJECT_STATUS_CONFIG];
-
-  return (
-    <div className="border rounded-xl overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/40 transition-colors text-left"
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          {open ? (
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-          ) : (
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-          )}
-          <div className="min-w-0">
-            <span className="text-sm font-medium">{projeto.nome}</span>
-          </div>
-        </div>
-        {config && <Badge className={cn("text-xs shrink-0", config.color)}>{config.label}</Badge>}
-      </button>
-      {open && <div className="px-4 pb-4 pt-2 border-t">{children}</div>}
-    </div>
-  );
-}
-
-// ─── Visão Geral ─────────────────────────────────────────────────────────────
-
-function VisaoGeralTab({ cliente, podeGerirPortal }: { cliente: Cliente; podeGerirPortal: boolean }) {
-  const [confirmPortalOpen, setConfirmPortalOpen] = useState(false);
-  const { portalStatus, isLoadingPortal } = useClienteDetalhe(cliente.id);
-  const emailsPortal = portalStatus?.emails ?? (portalStatus?.email ? [portalStatus.email] : []);
-
-  return (
-    // Duas colunas no desktop: travado em 672 px, sobravam ~300 px vazios ao lado num notebook 13"
-    // (auditoria de espaço, 2026-11). No celular segue uma coluna.
-    <div className="grid items-start gap-4 lg:grid-cols-2">
-      {/* Dados */}
-      <Card>
-        <CardContent className="p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            <div>
-              <p className="text-xs uppercase text-muted-foreground tracking-wider mb-1">CPF / CNPJ</p>
-              <p className="text-sm font-medium">{formatDocument(cliente.cpf_cnpj)}</p>
-            </div>
-            {cliente.origem && (
-              <div>
-                <p className="text-xs uppercase text-muted-foreground tracking-wider mb-1">Origem</p>
-                <p className="text-sm font-medium">{cliente.origem}</p>
-              </div>
-            )}
-            {cliente.tipo_nf && (
-              <div>
-                <p className="text-xs uppercase text-muted-foreground tracking-wider mb-1">Tipo NF</p>
-                <p className="text-sm font-medium capitalize">
-                  {TIPO_NF_LABELS[cliente.tipo_nf.toLowerCase()] ?? cliente.tipo_nf}
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="pt-2 border-t space-y-2">
-            <p className="text-xs font-medium flex items-center gap-2 text-muted-foreground">
-              <User className="h-3.5 w-3.5" /> Contato
-            </p>
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-sm">
-                <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                {cliente.email || <span className="text-muted-foreground italic">Não informado</span>}
-              </div>
-              <div className="flex items-center gap-2 text-sm">
-                <Phone className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                {cliente.contato ? (
-                  formatPhone(cliente.contato)
-                ) : (
-                  <span className="text-muted-foreground italic">Não informado</span>
-                )}
-              </div>
-              {cliente.endereco && (
-                <div className="flex items-center gap-2 text-sm">
-                  <MapPin className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                  {cliente.endereco}
-                </div>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Contas bancárias */}
-      {cliente.contas_bancarias && cliente.contas_bancarias.length > 0 && (
-        <Card>
-          <CardContent className="p-6 space-y-3">
-            <p className="text-xs font-medium flex items-center gap-2 text-muted-foreground">
-              <Landmark className="h-3.5 w-3.5" /> Contas Bancárias
-            </p>
-            <div className="space-y-2">
-              {cliente.contas_bancarias.map((conta, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "flex items-center gap-3 border rounded-lg px-3 py-2 text-sm",
-                    conta.is_primary && "border-brand/40 bg-brand/5"
-                  )}
-                >
-                  <Landmark
-                    className={cn("h-4 w-4 shrink-0", conta.is_primary ? "text-ink" : "text-muted-foreground")}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium truncate">{conta.banco}</span>
-                      {conta.is_primary && (
-                        <span className="text-xs bg-brand text-ink px-1.5 py-0.5 rounded">Principal</span>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Ag. {conta.agencia} · Cc. {conta.conta} · <span className="capitalize">{conta.tipo}</span>
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Portal do Cliente */}
-      {podeGerirPortal && (
-        <Card>
-          <CardContent className="p-6 space-y-3">
-            <p className="text-xs font-medium flex items-center gap-2 text-muted-foreground">
-              <Globe className="h-3.5 w-3.5" /> Portal do Cliente
-            </p>
-
-            {isLoadingPortal && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <BusyMark className="h-4 w-4" /> Verificando...
-              </div>
-            )}
-
-            {!isLoadingPortal && portalStatus?.exists && (
-              <div className="space-y-3">
-                <div className="flex items-start gap-2 bg-positive/10 border border-positive/20 rounded-lg px-3 py-2 text-sm text-positive-strong">
-                  <Globe className="mt-0.5 h-4 w-4 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <p>
-                      {emailsPortal.length === 1
-                        ? "1 pessoa com acesso ao portal"
-                        : `${emailsPortal.length} pessoas com acesso ao portal`}
-                    </p>
-                    <p className="truncate text-xs">{emailsPortal.join(", ")}</p>
-                  </div>
-                </div>
-                <Button size="sm" variant="outline" onClick={() => setConfirmPortalOpen(true)}>
-                  <Users className="h-3.5 w-3.5 mr-1.5" />
-                  Gerenciar acessos
-                </Button>
-              </div>
-            )}
-
-            {!isLoadingPortal && !portalStatus?.exists && (
-              <div className="space-y-2">
-                <p className="text-xs text-muted-foreground">
-                  O cliente recebe um link para criar a senha e acompanha os projetos dele. Dá para dar acesso a mais de
-                  uma pessoa.
-                </p>
-                <Button size="sm" onClick={() => setConfirmPortalOpen(true)} variant="brand">
-                  <Globe className="h-3.5 w-3.5 mr-1.5" />
-                  Criar acesso ao portal
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      <AcessoPortalDialog
-        open={confirmPortalOpen}
-        onOpenChange={setConfirmPortalOpen}
-        clienteId={cliente.id}
-        clienteNome={`${cliente.nome}${cliente.sobrenome ? ` ${cliente.sobrenome}` : ""}`}
-        clienteEmail={cliente.email}
-        empresaId={cliente.empresa_id}
-      />
-    </div>
-  );
-}
+import { ClienteVisaoGeral } from "./ClienteVisaoGeral";
+import { ClienteHistorico } from "./ClienteHistorico";
+import { AbaEntregas, AbaFinanceiro, AbaProjetos, AbaPropostas } from "./ClienteAbas";
+import { useClienteRelacao } from "@/pages/clientes/hooks/useClienteRelacao";
 
 // ─── Página Principal ─────────────────────────────────────────────────────────
 
@@ -369,6 +43,11 @@ export default function ClienteDetalhePage() {
 
   const { cliente, projetos, isLoadingProjetos, propostas, isLoadingPropostas, isLoadingCliente } = useClienteDetalhe(
     id!
+  );
+
+  const { data: relacao } = useClienteRelacao(
+    id!,
+    projetos.map((p) => p.id)
   );
 
   const clienteNomeCompleto = cliente
@@ -460,7 +139,8 @@ export default function ClienteDetalhePage() {
       badge: !isLoadingPropostas && propostas.length > 0 ? propostas.length : undefined,
     },
     { id: "financeiro", label: "Financeiro", icon: Banknote },
-    { id: "entregas", label: "Entregas", icon: Package },
+    { id: "entregas", label: "Solicitações", icon: Package },
+    { id: "historico", label: "Histórico", icon: History },
   ];
 
   return (
@@ -518,108 +198,58 @@ export default function ClienteDetalhePage() {
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         {/* Visão Geral */}
         <TabsContent value="visao-geral">
-          <VisaoGeralTab cliente={cliente} podeGerirPortal={isAdmin || role === "coordenador"} />
+          <ClienteVisaoGeral
+            cliente={cliente}
+            podeGerirPortal={isAdmin || role === "coordenador"}
+            projetos={projetos}
+            propostas={propostas}
+          />
         </TabsContent>
 
-        {/* Projetos */}
         <TabsContent value="projetos">
-          {isLoadingProjetos ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-32 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : projetos.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center text-muted-foreground">
-                <FolderOpen className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                <p className="text-sm">Nenhum projeto vinculado a este cliente.</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {projetos.map((p) => (
-                <ProjetoCard key={p.id} projeto={p} />
-              ))}
-            </div>
-          )}
+          <AbaProjetos
+            projetos={projetos}
+            carregando={isLoadingProjetos}
+            onNovo={can("projetos", "create") ? () => navigate("/projetos?new=1") : undefined}
+          />
         </TabsContent>
 
-        {/* Propostas */}
         <TabsContent value="propostas">
-          {isLoadingPropostas ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-28 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : propostas.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center text-muted-foreground">
-                <FileSignature className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                <p className="text-sm">Nenhuma proposta vinculada a este cliente.</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {propostas.map((p) => (
-                <PropostaCard key={p.id} proposta={p} onOpen={() => navigate("/gestao/propostas")} />
-              ))}
-            </div>
-          )}
+          <AbaPropostas
+            propostas={propostas}
+            carregando={isLoadingPropostas}
+            onAbrir={() => navigate("/gestao/propostas")}
+            onNova={can("propostas", "create") ? () => navigate("/gestao/propostas") : undefined}
+          />
         </TabsContent>
 
-        {/* Financeiro */}
         <TabsContent value="financeiro">
-          {isLoadingProjetos ? (
-            <Skeleton className="h-48 w-full rounded-xl" />
-          ) : projetos.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center text-muted-foreground">
-                <Banknote className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                <p className="text-sm">Nenhum projeto para exibir financeiro.</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {projetos.map((p) => (
-                <ProjetoAccordion key={p.id} projeto={p}>
-                  <AdminFinanceiroContent projetoId={p.id} />
-                </ProjetoAccordion>
-              ))}
-            </div>
-          )}
+          <AbaFinanceiro
+            recebiveis={relacao?.recebiveis ?? []}
+            carregando={isLoadingProjetos}
+            onAbrir={() => navigate("/financeiro")}
+            onLancar={can("financeiro", "create") ? () => navigate("/financeiro?new=receita") : undefined}
+          />
         </TabsContent>
 
-        {/* Entregas */}
+        <TabsContent value="historico">
+          <ClienteHistorico
+            projetos={projetos}
+            propostas={propostas}
+            obras={relacao?.obras ?? []}
+            recebiveis={relacao?.recebiveis ?? []}
+            acessos={relacao?.acessosPortal ?? []}
+          />
+        </TabsContent>
+
         <TabsContent value="entregas">
-          {isLoadingProjetos ? (
-            <Skeleton className="h-48 w-full rounded-xl" />
-          ) : projetos.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center text-muted-foreground">
-                <Package className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                <p className="text-sm">Nenhum projeto para exibir entregas.</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {projetos.map((p) => (
-                <ProjetoAccordion key={p.id} projeto={p}>
-                  <div className="space-y-3">
-                    {canEditEntregas && (
-                      <div className="flex justify-end">
-                        <Button size="sm" variant="outline" onClick={() => setNovaEntregaProjetoId(p.id)}>
-                          Nova entrega
-                        </Button>
-                      </div>
-                    )}
-                    <EntregasContent key={entregasRefreshKey[p.id] ?? 0} projetoId={p.id} readOnly />
-                  </div>
-                </ProjetoAccordion>
-              ))}
-            </div>
-          )}
+          <AbaEntregas
+            projetos={projetos}
+            carregando={isLoadingProjetos}
+            podeEditar={canEditEntregas}
+            refreshKey={entregasRefreshKey}
+            onNova={setNovaEntregaProjetoId}
+          />
         </TabsContent>
       </Tabs>
 

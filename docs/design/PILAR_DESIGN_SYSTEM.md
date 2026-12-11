@@ -286,6 +286,14 @@ Precisa de mais que `lg`? Não é modal, é página. Larguras fora dessa escala 
 
 ---
 
+### Criar dentro de um bloco: só o "+" (regra do dono, 12/2026)
+
+Bloco com lista dentro de uma página (Propostas, Financeiro, Contatos na página do
+cliente) cria item com um botão só de ícone no canto do título: `Button variant="ghost"
+size="icon"` redondo com `Plus` e `aria-label` ("Nova proposta"). Nada de botão com texto
+"Nova ...". Botão com texto fica para a ação principal da página (`PilarPage`) e para o
+estado vazio.
+
 ## 7. Receitas (o caminho único para tarefas comuns)
 
 **Criar uma página de lista** → `PilarPage` com `title`, `search`, `primaryAction` (com `feature`). Conteúdo em `DataTable`. Vazio com `EmptyState`. Loading com `TableSkeleton`.
