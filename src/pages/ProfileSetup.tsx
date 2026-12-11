@@ -31,6 +31,7 @@ import { ROTULOS_CADASTRO_CONVIDADO, ROTULOS_CADASTRO_DONO } from "@/lib/onboard
 import { ROLE_LABEL } from "@/lib/permissions";
 import { analytics } from "@/lib/analytics";
 import { AvisoMedicaoUso } from "@/components/AvisoMedicaoUso";
+import { PainelPilar } from "@/components/auth/PainelPilar";
 
 /**
  * Quem está entrando (SPEC 149). O dono configura o escritório depois desta
@@ -550,47 +551,11 @@ export default function ProfileSetup() {
         </div>
       </div>
 
-      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <video
-            src="/video-login.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-70 scale-105 grayscale"
-            style={{ animationDuration: "20s" }}
-          />
-          <div className="absolute inset-0 bg-black/20" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
-          <div className="animate-in fade-in slide-in-from-top-8 duration-700 flex justify-end">
-            <div className="opacity-80">
-              <Logo tone="inverted" size="sm" />
-            </div>
-          </div>
-
-          <div className="space-y-6 max-w-lg ml-auto text-right animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
-            <div className="flex justify-end">
-              <span className="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                Perfil e empresa em minutos
-              </span>
-            </div>
-
-            <blockquote className="text-3xl font-light leading-snug">
-              "Gestão para quem entrega projetos e obras."
-            </blockquote>
-
-            <p className="text-sm text-white/70">Vamos deixar sua conta pronta com o essencial. Leva poucos minutos.</p>
-          </div>
-
-          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
-            © {new Date().getFullYear()} Pilar. Todos os direitos reservados.
-          </div>
-        </div>
-      </div>
+      <PainelPilar
+        className="w-1/2 shrink-0"
+        titulo="Quase pronto."
+        texto="Vamos deixar sua conta pronta com o essencial. Leva poucos minutos."
+      />
     </div>
   );
 }

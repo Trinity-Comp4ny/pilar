@@ -11,10 +11,9 @@ import { MfaBackupCodes } from "@/components/MfaBackupCodes";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
-import { AuthPromessa } from "@/components/AuthPromessa";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { VideoLateral } from "@/components/auth/VideoLateral";
+import { PainelPilar } from "@/components/auth/PainelPilar";
 
 // ─── OTP Input ────────────────────────────────────────────────────────────────
 
@@ -465,29 +464,11 @@ export default function MfaSetupPage() {
           )}
         </div>
       </div>
-
-      {/* Lado Direito - Visual */}
-      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <VideoLateral className="w-full h-full object-cover opacity-70 scale-105 grayscale" />
-          <div className="absolute inset-0 bg-black/20" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
-          <div className="animate-in fade-in slide-in-from-top-8 duration-700 flex justify-end">
-            <div className="opacity-80">
-              <Logo tone="inverted" size="sm" />
-            </div>
-          </div>
-
-          <AuthPromessa />
-
-          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
-            © {new Date().getFullYear()} Pilar. Todos os direitos reservados.
-          </div>
-        </div>
-      </div>
+      <PainelPilar
+        className="w-1/2 shrink-0"
+        titulo="Mais uma camada de segurança."
+        texto="Com duas etapas, a senha sozinha não abre a sua conta."
+      />
 
       <MfaHelpModal open={helpOpen} onOpenChange={setHelpOpen} />
     </div>

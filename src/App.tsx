@@ -112,6 +112,7 @@ const FluxoEditorPage = lazy(() => import("./pages/projetos/fluxos/FluxoEditorPa
 const PropostaPublica = lazy(() => import("./pages/propostas/PropostaPublica"));
 const ClienteLogin = lazy(() => import("./pages/cliente/ClienteLogin"));
 const ClienteConvite = lazy(() => import("./pages/cliente/ClienteConvite"));
+const EsqueciSenhaConvidado = lazy(() => import("./pages/convidado/EsqueciSenhaConvidado"));
 const CotarPage = lazy(() => import("./pages/cotar/CotarPage"));
 const CampoLogin = lazy(() => import("./pages/campo/CampoLogin"));
 const CampoConvite = lazy(() => import("./pages/campo/CampoConvite"));
@@ -275,6 +276,7 @@ const rotasPortal = (
     <Route path="/portal/*" element={<Navigate to="/cliente/login" replace />} />
     <Route path="/cliente/login" element={<ClienteLogin />} />
     <Route path="/cliente/convite" element={<ClienteConvite />} />
+    <Route path="/cliente/esqueci-senha" element={<EsqueciSenhaConvidado produto="portal" />} />
     <Route path="/cliente" element={<ClientePrivateRoute />}>
       <Route path="dashboard" element={<ClienteDashboard />} />
       <Route path="projeto/:id" element={<ClienteProjetoDetail />} />
@@ -290,6 +292,7 @@ const rotasCampo = (
   <>
     <Route path="/campo/login" element={<CampoLogin />} />
     <Route path="/campo/convite" element={<CampoConvite />} />
+    <Route path="/campo/esqueci-senha" element={<EsqueciSenhaConvidado produto="campo" />} />
     <Route path="/campo/senha" element={<CampoTrocarSenha />} />
     <Route path="/campo" element={<CampoPrivateRoute />}>
       <Route index element={<CampoHome />} />

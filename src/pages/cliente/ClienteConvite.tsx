@@ -31,6 +31,7 @@ export default function ClienteConvite() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
+  const novaSenha = searchParams.get("motivo") === "senha";
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -48,7 +49,7 @@ export default function ClienteConvite() {
           setEstado({ fase: "invalido" });
           return;
         }
-        setEstado({ fase: "boas-vindas", info });
+        setEstado({ fase: novaSenha ? "senha" : "boas-vindas", info });
       } catch {
         if (ativo) setEstado({ fase: "invalido" });
       }
@@ -57,7 +58,7 @@ export default function ClienteConvite() {
     return () => {
       ativo = false;
     };
-  }, [token]);
+  }, [token, novaSenha]);
 
   const form = useForm<PasswordResetFormData>({
     resolver: zodResolver(passwordResetSchema),
@@ -162,7 +163,9 @@ export default function ClienteConvite() {
           <div className="flex justify-center mb-6">
             <Logo size="lg" className="text-ink" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-ink">Crie sua conta</h1>
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-ink">
+            {novaSenha ? "Crie sua senha nova" : "Crie sua conta"}
+          </h1>
           <p className="text-sm text-ink-soft">Defina a senha do seu acesso ao portal do cliente.</p>
         </div>
 
@@ -253,6 +256,8 @@ export default function ClienteConvite() {
                 <>
                   <BusyMark className="mr-2 h-4 w-4" /> Criando conta...
                 </>
+              ) : novaSenha ? (
+                "Salvar nova senha"
               ) : (
                 "Criar conta"
               )}

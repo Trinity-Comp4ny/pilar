@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -7,25 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { getPortalToken, setPortalToken } from "@/hooks/useClienteAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { clienteLoginSchema, clienteLoginDefaultValues, type ClienteLoginFormData } from "@/schemas";
-import { Logo } from "@/components/Logo";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { AvisoPrivacidadeConvidado } from "@/components/legal/AvisoPrivacidadeConvidado";
-
-// Sem contexto de empresa antes do login, a recuperação de acesso cai no suporte
-// da Pilar, que encaminha ao escritório responsável pela conta.
-const SUPORTE_EMAIL = "suporte@pilarsoft.com.br";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { SenhaInput, TituloAuth, botaoAuth, campoAuth, linkDiscreto } from "@/components/auth/campos";
 
 export default function ClienteLogin() {
   usePageTitle("Portal | Login");
   const navigate = useNavigate();
   const location = useLocation();
   const [isLoading, setIsLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     // Sessão expirou e o ClientePrivateRoute redirecionou pra cá: explica o motivo
@@ -98,157 +93,72 @@ export default function ClienteLogin() {
   };
 
   return (
-    <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
-      {/* Lado Esquerdo — Formulário */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
-        <div className="w-full max-w-[400px] space-y-8 animate-in fade-in slide-in-from-left-8 duration-700">
-          <div className="text-center space-y-2">
-            <div className="flex justify-center mb-6">
-              <Logo size="lg" className="text-ink" />
-            </div>
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-ink">Portal do Cliente</h1>
-            <p className="text-sm text-ink-soft">Acompanhe seus projetos em tempo real</p>
-          </div>
+    <AuthShell
+      produto="portal"
+      titulo="Sua obra, às claras."
+      texto="Acompanhe o progresso, veja as etapas e confira as entregas em um só lugar."
+      avisos={["Etapa concluída", "Fotos novas da obra", "Documento disponível"]}
+      pilarNoCelular
+    >
+      <TituloAuth titulo="Entrar no portal">Acompanhe seus projetos em tempo real.</TituloAuth>
 
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleLogin)} className="space-y-5">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-ink-soft font-medium">
-                      Email <span className="text-danger-mid">*</span>
-                    </FormLabel>
-                    <div className="relative group">
-                      <Mail
-                        aria-hidden="true"
-                        className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors"
-                      />
-                      <FormControl>
-                        <Input
-                          {...field}
-                          autoComplete="username"
-                          type="email"
-                          placeholder="seu@email.com"
-                          className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                        />
-                      </FormControl>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-ink-soft font-medium">
-                      Senha <span className="text-danger-mid">*</span>
-                    </FormLabel>
-                    <div className="relative group">
-                      <Lock
-                        aria-hidden="true"
-                        className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors"
-                      />
-                      <FormControl>
-                        <Input
-                          {...field}
-                          autoComplete="current-password"
-                          type={showPassword ? "text" : "password"}
-                          placeholder="••••••••"
-                          className="pl-10 pr-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                        />
-                      </FormControl>
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                        aria-pressed={showPassword}
-                        className="absolute right-3 top-3 text-ink/40 hover:text-ink-soft transition-colors"
-                      >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <Button
-                variant="brand"
-                className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
-                type="submit"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <BusyMark className="mr-2 h-4 w-4" /> Entrando...
-                  </>
-                ) : (
-                  "Entrar"
-                )}
-              </Button>
-            </form>
-          </Form>
-
-          <div className="text-center space-y-1.5">
-            <p className="text-xs text-ink-soft">
-              Esqueceu a senha?{" "}
-              <a
-                href={`mailto:${SUPORTE_EMAIL}?subject=${encodeURIComponent(
-                  "Recuperar acesso ao portal do cliente"
-                )}&body=${encodeURIComponent("Olá, preciso recuperar o acesso ao portal. Meu e-mail de cadastro é: ")}`}
-                className="font-medium text-ink hover:underline"
-              >
-                Recuperar acesso
-              </a>
-            </p>
-            <p className="text-xs text-ink-muted">Acesso exclusivo para clientes convidados pelo escritório.</p>
-            <AvisoPrivacidadeConvidado />
-          </div>
-        </div>
-      </div>
-
-      {/* Lado Direito — Visual Branding */}
-      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <video
-            src="/video-login.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-70 scale-105 grayscale"
-            style={{ animationDuration: "20s" }}
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleLogin)} className="space-y-5">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className="text-ink-soft">E-mail</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    autoComplete="username"
+                    type="email"
+                    placeholder="seu@email.com"
+                    className={campoAuth}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          <div className="absolute inset-0 bg-black/20" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
-        </div>
 
-        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
-          <div className="flex justify-end animate-in fade-in slide-in-from-top-8 duration-700">
-            <div className="opacity-80">
-              <Logo tone="inverted" size="sm" />
-            </div>
-          </div>
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem className="relative space-y-2">
+                <FormLabel className="block text-ink-soft">Senha</FormLabel>
+                <FormControl>
+                  <SenhaInput {...field} autoComplete="current-password" />
+                </FormControl>
+                <FormMessage />
+                {/* Depois do campo no documento: o Tab vai do e-mail para a senha. */}
+                <Link
+                  to="/cliente/esqueci-senha"
+                  className={`absolute right-0 top-0 !mt-0 text-[13px] ${linkDiscreto}`}
+                >
+                  Esqueci a senha
+                </Link>
+              </FormItem>
+            )}
+          />
 
-          <div className="space-y-6 max-w-lg ml-auto text-right animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
-            <blockquote className="text-3xl font-light leading-snug">
-              "Transparência e acompanhamento em cada etapa do seu projeto."
-            </blockquote>
-            <p className="text-sm text-white/60">
-              Acompanhe o progresso, visualize etapas e gerencie entregas em um só lugar.
-            </p>
-          </div>
+          <Button variant="brand" className={botaoAuth} type="submit" disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <BusyMark className="mr-2 h-4 w-4" /> Entrando...
+              </>
+            ) : (
+              "Entrar"
+            )}
+          </Button>
+        </form>
+      </Form>
 
-          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
-            &copy; {new Date().getFullYear()} Pilar. Todos os direitos reservados.
-          </div>
-        </div>
-      </div>
-    </div>
+      <p className="mt-6 text-sm text-muted-foreground">Acesso exclusivo para clientes convidados pelo escritório.</p>
+      <AvisoPrivacidadeConvidado className="mt-3 text-left" />
+    </AuthShell>
   );
 }

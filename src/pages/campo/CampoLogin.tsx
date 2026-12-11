@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Eye, EyeOff, HardHat } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +10,8 @@ import { getCampoToken, setCampoToken } from "./useCampoAuth";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { AvisoPrivacidadeConvidado } from "@/components/legal/AvisoPrivacidadeConvidado";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { SenhaInput, TituloAuth, botaoAuth, campoAuth, linkDiscreto } from "@/components/auth/campos";
 
 type LoginResp = { ok: boolean; token?: string; nome?: string; must_change_senha?: boolean; erro?: string };
 
@@ -19,7 +20,6 @@ export default function CampoLogin() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [showSenha, setShowSenha] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Já tem sessão? vai direto.
@@ -52,65 +52,56 @@ export default function CampoLogin() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col justify-center bg-background px-6 py-10">
-      <div className="mx-auto w-full max-w-sm space-y-8">
-        <div className="space-y-2 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-ink">
-            <HardHat className="h-7 w-7" />
-          </div>
-          <h1 className="text-2xl font-semibold text-ink">Pilar Campo</h1>
-          <p className="text-sm text-muted-foreground">Registre o dia da obra pelo celular.</p>
+    <AuthShell
+      produto="campo"
+      titulo="O dia da obra, direto do canteiro."
+      texto="Registre fotos, equipe e andamento pelo celular. O escritório vê na hora."
+      avisos={["Diário enviado", "Fotos anexadas", "Equipe registrada"]}
+      pilarNoCelular
+    >
+      <TituloAuth titulo="Entrar no Pilar Campo">Registre o dia da obra pelo celular.</TituloAuth>
+
+      <form onSubmit={entrar} className="space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="email" className="text-ink-soft">
+            E-mail
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            inputMode="email"
+            autoCapitalize="none"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="seu@email.com"
+            className={campoAuth}
+          />
+        </div>
+        <div className="relative space-y-2">
+          <Label htmlFor="senha" className="text-ink-soft">
+            Senha
+          </Label>
+          <SenhaInput
+            id="senha"
+            autoComplete="current-password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
+          {/* Depois do campo no documento: o Tab vai do e-mail para a senha. */}
+          <Link to="/campo/esqueci-senha" className={`absolute right-0 top-0 !mt-0 text-[13px] ${linkDiscreto}`}>
+            Esqueci a senha
+          </Link>
         </div>
 
-        <form onSubmit={entrar} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              inputMode="email"
-              autoCapitalize="none"
-              autoComplete="username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="seu acesso"
-              className="h-12 text-base"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="senha">Senha</Label>
-            <div className="relative">
-              <Input
-                id="senha"
-                type={showSenha ? "text" : "password"}
-                autoComplete="current-password"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                placeholder="••••••••"
-                className="h-12 pr-11 text-base"
-              />
-              <button
-                type="button"
-                onClick={() => setShowSenha((v) => !v)}
-                aria-label={showSenha ? "Ocultar senha" : "Mostrar senha"}
-                className="absolute right-3 top-3.5 text-muted-foreground"
-              >
-                {showSenha ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-              </button>
-            </div>
-          </div>
+        <Button type="submit" variant="brand" className={botaoAuth} disabled={loading}>
+          {loading && <BusyMark className="mr-2 h-5 w-5" />}
+          Entrar
+        </Button>
+      </form>
 
-          <Button type="submit" variant="brand" className="h-12 w-full text-base" disabled={loading}>
-            {loading && <BusyMark className="mr-2 h-5 w-5" />}
-            Entrar
-          </Button>
-        </form>
-
-        <p className="text-center text-xs text-muted-foreground">
-          O acesso é criado pelo escritório. Perdeu a senha? Fale com o responsável pela obra.
-        </p>
-        <AvisoPrivacidadeConvidado />
-      </div>
-    </div>
+      <p className="mt-6 text-sm text-muted-foreground">O acesso é criado pelo escritório.</p>
+      <AvisoPrivacidadeConvidado className="mt-3 text-left" />
+    </AuthShell>
   );
 }

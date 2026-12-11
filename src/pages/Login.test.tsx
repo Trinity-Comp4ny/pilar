@@ -28,7 +28,6 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("sonner", () => ({ toast: { error: toastError, success: toastSuccess, info: vi.fn() } }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
 vi.mock("@/lib/analytics", () => ({ analytics: { track: vi.fn() } }));
-vi.mock("@/components/AuthPromessa", () => ({ AuthPromessa: () => null }));
 
 // Checkbox do Radix mede o tamanho com ResizeObserver; o jsdom não tem.
 globalThis.ResizeObserver ??= class {
@@ -246,6 +245,6 @@ describe("Login", () => {
 
   it("link de esqueci a senha aponta para /forgot-password", () => {
     renderLogin();
-    expect(screen.getByRole("link", { name: "Esqueceu a senha?" })).toHaveAttribute("href", "/forgot-password");
+    expect(screen.getByRole("link", { name: "Esqueci a senha" })).toHaveAttribute("href", "/forgot-password");
   });
 });

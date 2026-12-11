@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 
@@ -29,12 +30,14 @@ export function GoogleButton({
   loading = false,
   disabled = false,
   destaque = false,
+  className,
 }: {
   onClick: () => void;
   loading?: boolean;
   disabled?: boolean;
   /** Selo "usado por último" (tag do método anterior, spec 039). */
   destaque?: boolean;
+  className?: string;
 }) {
   return (
     <Button
@@ -42,7 +45,10 @@ export function GoogleButton({
       variant="outline"
       onClick={onClick}
       disabled={disabled || loading}
-      className="relative w-full h-11 gap-2 border-paper-border text-ink-soft hover:text-ink hover:border-brand/50 hover:bg-brand/5 transition-all text-sm font-medium"
+      className={cn(
+        "relative w-full h-11 gap-2 border-paper-border text-ink-soft hover:text-ink hover:border-brand/50 hover:bg-brand/5 transition-all text-sm font-medium",
+        className
+      )}
     >
       {loading ? <BusyMark className="h-4 w-4" /> : <GoogleLogo />}
       Continuar com Google

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Check, Eye, EyeOff, HelpCircle, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { Check, HelpCircle, KeyRound, ShieldCheck } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { translateAuthError } from "@/lib/authErrors";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -16,11 +16,10 @@ import { useMfa } from "@/hooks/useMfa";
 import { passwordChecks } from "@/lib/passwordPolicy";
 import { PasswordStrengthIndicator } from "@/components/PasswordStrengthIndicator";
 import { passwordResetSchema, passwordResetDefaultValues, type PasswordResetFormData } from "@/schemas";
-import { Logo } from "@/components/Logo";
-import { AuthPromessa } from "@/components/AuthPromessa";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { SenhaInput, TituloAuth, botaoAuth, VoltarAuth } from "@/components/auth/campos";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { VideoLateral } from "@/components/auth/VideoLateral";
 
 type Step = "loading" | "mfa" | "password" | "expired";
 
@@ -33,8 +32,6 @@ export default function PasswordReset() {
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [backupMode, setBackupMode] = useState(false);
   const [backupCode, setBackupCode] = useState("");
@@ -162,292 +159,203 @@ export default function PasswordReset() {
   };
 
   return (
-    <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
-      {/* Lado Esquerdo - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
-        <Link
-          to="/login"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Voltar para o login
-        </Link>
+    <AuthShell titulo="Senha nova, mesma base." texto="Depois de salvar, é só entrar de novo.">
+      {step === "loading" && (
+        <div className="flex flex-col items-center gap-3 py-8">
+          <BusyMark className="h-8 w-8 text-muted-foreground" />
+          <p className="text-sm text-ink-soft">Validando link de recuperação...</p>
+        </div>
+      )}
 
-        <div className="w-full max-w-[400px] space-y-8 animate-in fade-in slide-in-from-left-8 duration-700">
-          <div className="flex justify-center">
-            <Logo size="lg" className="text-ink" />
+      {step === "expired" && (
+        <div className="flex flex-col items-center gap-4 py-6 text-center">
+          <p className="text-xl font-semibold text-ink">Link expirado</p>
+          <p className="text-sm text-ink-soft">O link de recuperação é válido por tempo limitado. Solicite um novo.</p>
+          <Button variant="brand" className={botaoAuth} onClick={() => navigate("/forgot-password")}>
+            Solicitar novo link
+          </Button>
+        </div>
+      )}
+
+      {step === "mfa" && backupMode && (
+        <div className="space-y-8">
+          <div className="text-center space-y-2">
+            <div className="flex justify-center mb-4">
+              <div className="p-3 rounded-2xl bg-warning-soft border border-warning-mid-border">
+                <KeyRound className="h-8 w-8 text-warning-mid" />
+              </div>
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">Código de recuperação</h1>
+            <p className="text-sm text-ink-soft leading-relaxed">
+              Digite um dos códigos de recuperação gerados durante o setup do MFA.
+              <br />
+              <span className="text-ink/40 text-xs">O código será invalidado após o uso.</span>
+            </p>
           </div>
 
-          {step === "loading" && (
-            <div className="flex flex-col items-center gap-3 py-8">
-              <BusyMark className="h-8 w-8 text-muted-foreground" />
-              <p className="text-sm text-ink-soft">Validando link de recuperação...</p>
-            </div>
-          )}
+          <div className="space-y-4">
+            <Input
+              value={backupCode}
+              onChange={(e) => setBackupCode(e.target.value)}
+              placeholder="XXXX-XXXX"
+              className="text-center font-mono text-lg tracking-widest h-12"
+              disabled={backupSubmitting}
+              onKeyDown={(e) => e.key === "Enter" && handleBackupCode()}
+              autoFocus
+            />
 
-          {step === "expired" && (
-            <div className="flex flex-col items-center gap-4 py-6 text-center">
-              <p className="text-xl font-semibold text-ink">Link expirado</p>
-              <p className="text-sm text-ink-soft">
-                O link de recuperação é válido por tempo limitado. Solicite um novo.
-              </p>
-              <Button variant="brand" className="w-full h-11 font-medium" onClick={() => navigate("/forgot-password")}>
-                Solicitar novo link
-              </Button>
-            </div>
-          )}
+            <Button
+              onClick={handleBackupCode}
+              variant="default"
+              className="w-full h-11 bg-fill-warning hover:bg-fill-warning/90 text-fill-warning-foreground font-medium"
+              disabled={backupSubmitting || !backupCode.trim()}
+            >
+              {backupSubmitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
+              Usar código de recuperação
+            </Button>
 
-          {step === "mfa" && backupMode && (
-            <div className="space-y-8">
-              <div className="text-center space-y-2">
-                <div className="flex justify-center mb-4">
-                  <div className="p-3 rounded-2xl bg-warning-soft border border-warning-mid-border">
-                    <KeyRound className="h-8 w-8 text-warning-mid" />
-                  </div>
-                </div>
-                <h1 className="text-2xl font-semibold tracking-tight text-ink">Código de recuperação</h1>
-                <p className="text-sm text-ink-soft leading-relaxed">
-                  Digite um dos códigos de recuperação gerados durante o setup do MFA.
-                  <br />
-                  <span className="text-ink/40 text-xs">O código será invalidado após o uso.</span>
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <Input
-                  value={backupCode}
-                  onChange={(e) => setBackupCode(e.target.value)}
-                  placeholder="XXXX-XXXX"
-                  className="text-center font-mono text-lg tracking-widest h-12"
-                  disabled={backupSubmitting}
-                  onKeyDown={(e) => e.key === "Enter" && handleBackupCode()}
-                  autoFocus
-                />
-
-                <Button
-                  onClick={handleBackupCode}
-                  variant="default"
-                  className="w-full h-11 bg-fill-warning hover:bg-fill-warning/90 text-fill-warning-foreground font-medium"
-                  disabled={backupSubmitting || !backupCode.trim()}
-                >
-                  {backupSubmitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
-                  Usar código de recuperação
-                </Button>
-
-                <div className="flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBackupMode(false);
-                      setBackupCode("");
-                    }}
-                    className="text-xs text-ink-soft hover:text-ink transition-colors underline"
-                  >
-                    Voltar para autenticador
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === "mfa" && !backupMode && (
-            <div className="space-y-8">
-              <MfaHelpModal open={helpOpen} onOpenChange={setHelpOpen} />
-
-              <div className="text-center space-y-2">
-                <div className="flex justify-center mb-4">
-                  <div className="p-3 rounded-2xl bg-brand/10 border border-brand/20">
-                    <ShieldCheck className="h-8 w-8 text-ink" />
-                  </div>
-                </div>
-                <h1 className="text-2xl font-semibold tracking-tight text-ink">Verificação em dois fatores</h1>
-                <p className="text-sm text-ink-soft leading-relaxed">
-                  Digite o código do seu app autenticador
-                  <br />
-                  <span className="text-ink/40 text-xs">(Google Authenticator, Authy, 1Password)</span>
-                </p>
-              </div>
-
-              <div className="flex justify-center">
-                <InputOTP maxLength={6} value={mfaCode} onChange={handleMfaChange} autoFocus disabled={submitting}>
-                  <InputOTPGroup className="gap-2">
-                    {[0, 1, 2, 3, 4, 5].map((i) => (
-                      <InputOTPSlot
-                        key={i}
-                        index={i}
-                        className="h-14! w-11! text-xl! font-semibold! rounded-xl! border! border-paper-border! bg-paper-alt text-ink transition-all"
-                      />
-                    ))}
-                  </InputOTPGroup>
-                </InputOTP>
-              </div>
-
-              <Button
-                onClick={() => handleVerifyMfa(mfaCode)}
-                variant="brand"
-                className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98]"
-                disabled={submitting || mfaCode.length !== 6}
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setBackupMode(false);
+                  setBackupCode("");
+                }}
+                className="text-xs text-ink-soft hover:text-ink transition-colors underline"
               >
-                {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
-                Verificar
-              </Button>
+                Voltar para autenticador
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
-              <div className="flex flex-col items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setHelpOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-ink hover:text-ink/70 transition-colors border border-paper-border hover:border-ink/30 bg-paper-alt hover:bg-paper-border px-3 py-1.5 rounded-full"
-                >
-                  <HelpCircle className="h-3.5 w-3.5" />
-                  Como usar o app autenticador?
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBackupMode(true)}
-                  className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink transition-colors"
-                >
-                  <KeyRound className="h-3 w-3" />
-                  Não tenho acesso ao autenticador
-                </button>
+      {step === "mfa" && !backupMode && (
+        <div className="space-y-8">
+          <MfaHelpModal open={helpOpen} onOpenChange={setHelpOpen} />
+
+          <div className="text-center space-y-2">
+            <div className="flex justify-center mb-4">
+              <div className="p-3 rounded-2xl bg-brand/10 border border-brand/20">
+                <ShieldCheck className="h-8 w-8 text-ink" />
               </div>
             </div>
-          )}
-
-          {step === "password" && (
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(handleUpdatePassword)} className="space-y-6">
-                <div className="text-center space-y-2">
-                  <h1 className="text-2xl font-semibold tracking-tight text-ink">Nova senha</h1>
-                  <p className="text-sm text-ink-soft">Defina uma senha forte para sua conta.</p>
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-ink-soft font-medium">
-                        Nova senha <span className="text-danger-mid">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative group">
-                          <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                          <Input
-                            {...field}
-                            type={showPassword ? "text" : "password"}
-                            className="pl-10 pr-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            placeholder="••••••••••••"
-                            autoFocus
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword((v) => !v)}
-                            className="absolute right-3 top-3 text-ink/40 hover:text-ink-soft transition-colors"
-                            // R38: o botão entra na ordem de tabulação (como no
-                            // cadastro) e tem nome acessível — antes era
-                            // tabIndex={-1} sem aria-label.
-                            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                            aria-pressed={showPassword}
-                          >
-                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </button>
-                        </div>
-                      </FormControl>
-                      {/* R34: medidor de força (Fraca → Excelente) junto da
-                          checklist de requisitos — o reset só tinha a lista. */}
-                      {password && <PasswordStrengthIndicator password={password} />}
-                      <ul className="grid grid-cols-2 gap-x-6 gap-y-2 pt-1">
-                        {requirements.map(({ label, ok }) => (
-                          <li key={label} className="flex items-center gap-2">
-                            <Check
-                              className={`w-3.5 h-3.5 shrink-0 transition-all duration-200 ${ok ? "text-positive-strong" : "text-ink/20"}`}
-                              strokeWidth={2.5}
-                            />
-                            <span
-                              className={`text-xs transition-colors duration-200 ${ok ? "text-positive-strong font-medium" : "text-ink-soft"}`}
-                            >
-                              {label}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-ink-soft font-medium">
-                        Confirmar senha <span className="text-danger-mid">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative group">
-                          <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                          <Input
-                            {...field}
-                            type={showConfirm ? "text" : "password"}
-                            className="pl-10 pr-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            placeholder="••••••••••••"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowConfirm((v) => !v)}
-                            className="absolute right-3 top-3 text-ink/40 hover:text-ink-soft transition-colors"
-                            // R38: entra na ordem de tabulação e tem nome
-                            // acessível — antes era tabIndex={-1} sem aria-label.
-                            aria-label={showConfirm ? "Ocultar senha" : "Mostrar senha"}
-                            aria-pressed={showConfirm}
-                          >
-                            {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </button>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button
-                  type="submit"
-                  variant="brand"
-                  className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98]"
-                  disabled={submitting || !form.formState.isValid}
-                >
-                  {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
-                  Salvar nova senha
-                </Button>
-              </form>
-            </Form>
-          )}
-        </div>
-      </div>
-
-      {/* Lado Direito - Visual */}
-      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <VideoLateral className="w-full h-full object-cover opacity-70 scale-105 grayscale" />
-          <div className="absolute inset-0 bg-black/20" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
-          <div className="animate-in fade-in slide-in-from-top-8 duration-700 flex justify-end">
-            <div className="opacity-80">
-              <Logo tone="inverted" size="sm" />
-            </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">Verificação em dois fatores</h1>
+            <p className="text-sm text-ink-soft leading-relaxed">
+              Digite o código do seu app autenticador
+              <br />
+              <span className="text-ink/40 text-xs">(Google Authenticator, Authy, 1Password)</span>
+            </p>
           </div>
 
-          <AuthPromessa />
+          <div className="flex justify-center">
+            <InputOTP maxLength={6} value={mfaCode} onChange={handleMfaChange} autoFocus disabled={submitting}>
+              <InputOTPGroup className="gap-2">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <InputOTPSlot
+                    key={i}
+                    index={i}
+                    className="h-14! w-11! text-xl! font-semibold! rounded-xl! border! border-paper-border! bg-paper-alt text-ink transition-all"
+                  />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+          </div>
 
-          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
-            © {new Date().getFullYear()} Pilar. Todos os direitos reservados.
+          <Button
+            onClick={() => handleVerifyMfa(mfaCode)}
+            variant="brand"
+            className={botaoAuth}
+            disabled={submitting || mfaCode.length !== 6}
+          >
+            {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
+            Verificar
+          </Button>
+
+          <div className="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-ink hover:text-ink/70 transition-colors border border-paper-border hover:border-ink/30 bg-paper-alt hover:bg-paper-border px-3 py-1.5 rounded-full"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              Como usar o app autenticador?
+            </button>
+            <button
+              type="button"
+              onClick={() => setBackupMode(true)}
+              className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink transition-colors"
+            >
+              <KeyRound className="h-3 w-3" />
+              Não tenho acesso ao autenticador
+            </button>
           </div>
         </div>
-      </div>
-    </div>
+      )}
+
+      {step === "password" && (
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleUpdatePassword)} className="space-y-5">
+            <TituloAuth titulo="Nova senha">Defina uma senha forte para sua conta.</TituloAuth>
+
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-ink-soft">Nova senha</FormLabel>
+                  <FormControl>
+                    <SenhaInput {...field} autoComplete="new-password" placeholder="••••••••••••" autoFocus />
+                  </FormControl>
+                  {/* R34: medidor de força junto da checklist de requisitos. */}
+                  {password && <PasswordStrengthIndicator password={password} />}
+                  <ul className="grid grid-cols-1 gap-x-6 gap-y-2 pt-1 sm:grid-cols-2">
+                    {requirements.map(({ label, ok }) => (
+                      <li key={label} className="flex items-center gap-2">
+                        <Check
+                          className={`w-3.5 h-3.5 shrink-0 transition-all duration-200 ${ok ? "text-positive-strong" : "text-ink/20"}`}
+                          strokeWidth={2.5}
+                        />
+                        <span
+                          className={`text-xs transition-colors duration-200 ${ok ? "text-positive-strong font-medium" : "text-ink-soft"}`}
+                        >
+                          {label}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-ink-soft">Confirmar senha</FormLabel>
+                  <FormControl>
+                    <SenhaInput {...field} autoComplete="new-password" placeholder="••••••••••••" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button
+              type="submit"
+              variant="brand"
+              className={botaoAuth}
+              disabled={submitting || !form.formState.isValid}
+            >
+              {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
+              Salvar nova senha
+            </Button>
+          </form>
+        </Form>
+      )}
+      <VoltarAuth to="/login">Voltar para o login</VoltarAuth>
+    </AuthShell>
   );
 }

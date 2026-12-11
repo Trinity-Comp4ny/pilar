@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Mail, Lock, ArrowLeft, Eye, EyeOff, Fingerprint } from "lucide-react";
+import { Fingerprint } from "lucide-react";
 import { entrarComPasskey, passkeyDisponivel } from "@/lib/passkey";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { GoogleButton } from "@/components/GoogleButton";
@@ -16,13 +16,21 @@ import { loginSchema, loginDefaultValues, type LoginFormData } from "@/schemas";
 import { STORAGE_KEYS } from "@/constants";
 import { translateAuthError } from "@/lib/authErrors";
 import { marcarLogin, ultimoMetodo } from "@/lib/ultimoLogin";
-import { Logo } from "@/components/Logo";
-import { AuthPromessa } from "@/components/AuthPromessa";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { AtalhoProduto } from "@/components/auth/AtalhoProduto";
+import {
+  Divisor,
+  SenhaInput,
+  TituloAuth,
+  botaoAuth,
+  campoAuth,
+  linkAuth,
+  linkDiscreto,
+} from "@/components/auth/campos";
 import { analytics } from "@/lib/analytics";
-import { DEMO_URL } from "@/lib/contato";
+import { CADASTRO_ABERTO, DEMO_URL } from "@/lib/contato";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { VideoLateral } from "@/components/auth/VideoLateral";
 
 export default function Login() {
   usePageTitle("Login");
@@ -30,7 +38,6 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isPasskeyLoading, setIsPasskeyLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const ultimo = ultimoMetodo();
 
@@ -143,197 +150,135 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-dvh w-full flex overflow-hidden bg-paper">
-      {/* Lado Esquerdo - Formulário de Login */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative">
-        <Link
-          to="/"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Voltar
-        </Link>
+    <AuthShell
+      titulo="A estrutura que sustenta o escritório."
+      texto="Proposta, projeto, obra e financeiro sobre a mesma base."
+      avisos={["Proposta aprovada", "Diário de obra recebido", "Parcela recebida"]}
+      pilarNoCelular
+    >
+      <TituloAuth titulo="Entrar na Pilar">Gestão para quem entrega projetos e obras.</TituloAuth>
 
-        <div className="w-full max-w-[400px] space-y-8 animate-in fade-in slide-in-from-left-8 duration-700">
-          <div className="text-center space-y-2">
-            <div className="flex justify-center mb-6">
-              <Logo size="lg" animate="draw" />
-            </div>
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-ink">Bem-vindo</h1>
-            <p className="text-sm text-ink-soft">Acesse sua conta</p>
-          </div>
-
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleLogin)} className="space-y-5">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-ink-soft font-medium">
-                      Email <span className="text-danger-mid">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <div className="relative group">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                        <Input
-                          {...field}
-                          type="email"
-                          autoFocus
-                          placeholder="seu@empresa.com"
-                          className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                        />
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem className="relative space-y-2">
-                    <FormLabel className="block text-ink-soft font-medium">
-                      Senha <span className="text-danger-mid">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <div className="relative group">
-                        <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                        <Input
-                          {...field}
-                          type={showPassword ? "text" : "password"}
-                          placeholder="••••••••"
-                          className="pl-10 pr-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((v) => !v)}
-                          className="absolute right-3 top-3 text-ink/40 hover:text-ink transition-colors"
-                          aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                        >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                    {/* Depois do campo no documento: o Tab vai do e-mail para a senha. */}
-                    <Link
-                      to="/forgot-password"
-                      className="absolute right-0 top-0 !mt-0 text-xs font-medium text-ink-soft decoration-brand underline-offset-2 hover:underline"
-                    >
-                      Esqueceu a senha?
-                    </Link>
-                  </FormItem>
-                )}
-              />
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="remember-me"
-                    checked={rememberMe}
-                    onCheckedChange={(v) => setRememberMe(!!v)}
-                    className="data-[state=checked]:bg-brand data-[state=checked]:border-brand data-[state=checked]:text-ink"
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleLogin)} className="space-y-5">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className="text-ink-soft">E-mail de trabalho</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    type="email"
+                    autoComplete="email"
+                    autoFocus
+                    placeholder="seu@empresa.com"
+                    className={campoAuth}
                   />
-                  <label
-                    htmlFor="remember-me"
-                    className="text-sm text-ink-soft cursor-pointer select-none leading-none"
-                  >
-                    Lembre-me
-                  </label>
-                </div>
-                {ultimo === "senha" && (
-                  <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-ink">
-                    usado por último
-                  </span>
-                )}
-              </div>
-
-              <Button
-                variant="brand"
-                className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
-                type="submit"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <BusyMark className="mr-2 h-4 w-4" /> Entrando...
-                  </>
-                ) : (
-                  "Entrar"
-                )}
-              </Button>
-            </form>
-          </Form>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-paper-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-paper px-2 text-ink-muted">ou</span>
-            </div>
-          </div>
-
-          {passkeyDisponivel() && (
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              loading={isPasskeyLoading}
-              disabled={isLoading || isGoogleLoading}
-              onClick={handlePasskey}
-            >
-              <Fingerprint className="mr-2 h-4 w-4" />
-              Entrar com biometria
-            </Button>
-          )}
-
-          <GoogleButton
-            onClick={handleGoogle}
-            loading={isGoogleLoading}
-            disabled={isLoading}
-            destaque={ultimo === "google"}
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
 
-          <p className="text-center text-sm text-ink-soft">
-            Ainda não tem conta?{" "}
-            <a
-              href={DEMO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => analytics.track("demo_agendar_clicado", { origem: "login" })}
-              className="font-medium text-ink decoration-brand underline-offset-2 hover:underline"
-            >
-              Agendar demonstração
-            </a>
-          </p>
-        </div>
-      </div>
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem className="relative space-y-2">
+                <FormLabel className="block text-ink-soft">Senha</FormLabel>
+                <FormControl>
+                  <SenhaInput {...field} autoComplete="current-password" />
+                </FormControl>
+                <FormMessage />
+                {/* Depois do campo no documento: o Tab vai do e-mail para a senha. */}
+                <Link to="/forgot-password" className={`absolute right-0 top-0 !mt-0 text-[13px] ${linkDiscreto}`}>
+                  Esqueci a senha
+                </Link>
+              </FormItem>
+            )}
+          />
 
-      {/* Lado Direito - Visual e Branding (Escondido no Mobile) */}
-      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <VideoLateral className="w-full h-full object-cover opacity-60 scale-105 grayscale contrast-125" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
-          <div className="animate-in fade-in slide-in-from-top-8 duration-700 flex justify-end">
-            <div className="opacity-80">
-              <Logo tone="inverted" size="sm" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Checkbox
+                id="remember-me"
+                checked={rememberMe}
+                onCheckedChange={(v) => setRememberMe(!!v)}
+                className="h-[18px] w-[18px]"
+              />
+              <label htmlFor="remember-me" className="cursor-pointer select-none text-sm text-ink-soft">
+                Manter conectado neste computador
+              </label>
             </div>
+            {ultimo === "senha" && (
+              <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-ink">usado por último</span>
+            )}
           </div>
 
-          <AuthPromessa />
+          <Button variant="brand" className={botaoAuth} type="submit" disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <BusyMark className="mr-2 h-4 w-4" /> Entrando...
+              </>
+            ) : (
+              "Entrar"
+            )}
+          </Button>
+        </form>
+      </Form>
 
-          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
-            © {new Date().getFullYear()} Pilar. Todos os direitos reservados.
-          </div>
-        </div>
+      <Divisor>ou</Divisor>
+
+      <div className="space-y-3">
+        {passkeyDisponivel() && (
+          <Button
+            type="button"
+            variant="outline"
+            className={botaoAuth}
+            loading={isPasskeyLoading}
+            disabled={isLoading || isGoogleLoading}
+            onClick={handlePasskey}
+          >
+            <Fingerprint className="mr-2 h-4 w-4" />
+            Entrar com biometria
+          </Button>
+        )}
+
+        <GoogleButton
+          onClick={handleGoogle}
+          loading={isGoogleLoading}
+          disabled={isLoading}
+          destaque={ultimo === "google"}
+          className={botaoAuth}
+        />
       </div>
-    </div>
+
+      <p className="mt-6 text-sm text-ink-soft">
+        Ainda não usa a Pilar?{" "}
+        {CADASTRO_ABERTO ? (
+          <>
+            <Link to="/cadastro" className={linkAuth}>
+              Criar conta
+            </Link>{" "}
+            · 3 dias grátis, sem cartão
+          </>
+        ) : (
+          <a
+            href={DEMO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => analytics.track("demo_agendar_clicado", { origem: "login" })}
+            className={linkAuth}
+          >
+            Agendar demonstração
+          </a>
+        )}
+      </p>
+      <nav aria-label="Outros acessos" className="mt-4 space-y-1.5 text-[13px] text-muted-foreground">
+        <AtalhoProduto produto="portal" pergunta="É cliente?" acao="Acessar o portal" />
+        <AtalhoProduto produto="campo" pergunta="Está na obra?" acao="Acessar o Pilar Campo" />
+      </nav>
+    </AuthShell>
   );
 }
