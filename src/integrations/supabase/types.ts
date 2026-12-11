@@ -1483,6 +1483,7 @@ export type Database = {
           chaves_pix: Json | null
           contas_bancarias: Json | null
           contato: string | null
+          contatos: Json
           cpf_cnpj: string | null
           created_at: string | null
           created_by: string | null
@@ -1503,6 +1504,7 @@ export type Database = {
           chaves_pix?: Json | null
           contas_bancarias?: Json | null
           contato?: string | null
+          contatos?: Json
           cpf_cnpj?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -1523,6 +1525,7 @@ export type Database = {
           chaves_pix?: Json | null
           contas_bancarias?: Json | null
           contato?: string | null
+          contatos?: Json
           cpf_cnpj?: string | null
           created_at?: string | null
           created_by?: string | null

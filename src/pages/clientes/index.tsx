@@ -7,11 +7,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { mensagemDaFunction } from "@/lib/edgeError";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
+import { FilterBar, FilterClear } from "@/components/filters/FilterBar";
+import { FiltrosClientes } from "./FiltrosClientes";
+import { useResumoClientes, resumoOuVazio } from "./hooks/useResumoClientes";
+import { formatCurrency } from "@/lib/format";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { Plus, ChevronLeft, ChevronRight, Mail, Trash2, Pencil, UsersRound, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { formatDocument, formatPhone } from "@/lib/maskUtils";
 import { PilarPage } from "@/components/PilarPage";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAbrirCriacaoPelaUrl } from "@/hooks/useAbrirCriacaoPelaUrl";
@@ -91,6 +95,7 @@ export default function Clientes() {
   });
 
   const { data: origens = [] } = useOrigensClientes();
+  const { data: resumos } = useResumoClientes(clientes.map((c) => c.id));
 
   const totalPages = getTotalPages(total, CLIENTES_PAGE_SIZE);
   const range = getPageRange(page, CLIENTES_PAGE_SIZE, total);
@@ -273,33 +278,64 @@ export default function Clientes() {
     {
       key: "nome",
       mobile: "title",
-      header: "Nome",
+      header: "Cliente",
       getSortValue: (cliente) => cliente.nome,
       cell: (cliente) => (
-        <span className="font-medium">
-          {cliente.nome}
-          {cliente.sobrenome ? ` ${cliente.sobrenome}` : ""}
-        </span>
+        <div className="min-w-0">
+          <p className="truncate font-medium">
+            {cliente.nome}
+            {cliente.sobrenome ? ` ${cliente.sobrenome}` : ""}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {[
+              cliente.tipo_pessoa === "PJ" ? "Empresa" : cliente.tipo_pessoa === "PF" ? "Pessoa física" : null,
+              cliente.origem,
+            ]
+              .filter(Boolean)
+              .join(" · ") || "Sem origem informada"}
+          </p>
+        </div>
       ),
     },
     {
-      key: "cpf_cnpj",
+      key: "relacao",
       mobile: "subtitle",
-      header: "CPF/CNPJ",
-      getSortValue: (cliente) => cliente.cpf_cnpj ?? "",
-      cell: (cliente) => formatDocument(cliente.cpf_cnpj),
+      header: "Projetos e obras",
+      className: "hidden md:table-cell text-sm",
+      cell: (cliente) => {
+        const r = resumoOuVazio(resumos, cliente.id);
+        const partes = [
+          r.projetos > 0 ? `${r.projetos} ${r.projetos === 1 ? "projeto" : "projetos"}` : null,
+          r.obras > 0 ? `${r.obras} ${r.obras === 1 ? "obra" : "obras"}` : null,
+        ].filter(Boolean);
+        return partes.length > 0 ? partes.join(" · ") : <span className="text-muted-foreground">Sem projeto</span>;
+      },
     },
     {
-      key: "email",
-      header: "Email",
-      className: "hidden md:table-cell text-sm text-muted-foreground",
-      cell: (cliente) => cliente.email,
+      key: "em_aberto",
+      header: "Em aberto",
+      align: "end",
+      className: "hidden md:table-cell text-sm tabular-nums",
+      cell: (cliente) => {
+        const { emAberto } = resumoOuVazio(resumos, cliente.id);
+        return emAberto > 0 ? formatCurrency(emAberto) : <span className="text-muted-foreground">-</span>;
+      },
     },
     {
-      key: "contato",
-      header: "Contato",
-      className: "hidden lg:table-cell",
-      cell: (cliente) => formatPhone(cliente.contato),
+      key: "ultima_interacao",
+      header: "Última interação",
+      className: "hidden md:table-cell text-sm",
+      cell: (cliente) => {
+        const ultima = resumoOuVazio(resumos, cliente.id).ultimaInteracao;
+        if (!ultima) return <span className="text-muted-foreground">Sem registro</span>;
+        const quando = formatDistanceToNow(new Date(ultima.em), { addSuffix: true, locale: ptBR });
+        return (
+          <span>
+            {quando}
+            <span className="text-muted-foreground"> · {ultima.texto}</span>
+          </span>
+        );
+      },
     },
     {
       key: "portal",
@@ -310,7 +346,7 @@ export default function Clientes() {
         const status = portalStatusPorCliente.get(cliente.id);
         if (status === "ativo") return <Badge variant="success">Ativo</Badge>;
         if (status === "convite_pendente") return <Badge variant="warning">Convite pendente</Badge>;
-        return <Badge variant="neutral">Sem acesso</Badge>;
+        return <Badge variant="neutral">Sem portal</Badge>;
       },
     },
     ...(canShowActions ? [acoesColumn] : []),
@@ -328,7 +364,7 @@ export default function Clientes() {
     setFilterPortal("all");
   };
 
-  // Toolbar padrão (SPEC 124). Busca de texto fica no header.
+  // Um botão Filtros; só o que está ativo aparece como "Limpar".
   const toolbar = (
     <FilterBar
       end={
@@ -337,47 +373,15 @@ export default function Clientes() {
         </span>
       }
     >
-      <FilterSelect
-        label="Tipo"
-        value={filterTipo}
-        emptyValue="all"
-        onChange={setFilterTipo}
-        options={[
-          { value: "all", label: "Todos os tipos" },
-          { value: "PF", label: "Pessoa física" },
-          { value: "PJ", label: "Pessoa jurídica" },
-        ]}
-      />
-      {origens.length > 0 && (
-        <FilterSelect
-          label="Origem"
-          value={filterOrigem}
-          emptyValue="all"
-          onChange={setFilterOrigem}
-          options={[{ value: "all", label: "Todas as origens" }, ...origens.map((o) => ({ value: o, label: o }))]}
-        />
-      )}
-      <FilterSelect
-        label="Projeto"
-        value={filterProjeto}
-        emptyValue="all"
-        onChange={(v) => setFilterProjeto(v as FiltroTriplo)}
-        options={[
-          { value: "all", label: "Todos" },
-          { value: "com", label: "Com projeto" },
-          { value: "sem", label: "Sem projeto" },
-        ]}
-      />
-      <FilterSelect
-        label="Portal"
-        value={filterPortal}
-        emptyValue="all"
-        onChange={(v) => setFilterPortal(v as FiltroTriplo)}
-        options={[
-          { value: "all", label: "Todos" },
-          { value: "com", label: "Com portal" },
-          { value: "sem", label: "Sem portal" },
-        ]}
+      <FiltrosClientes
+        valor={{ tipo: filterTipo, origem: filterOrigem, projeto: filterProjeto, portal: filterPortal }}
+        origens={origens}
+        onChange={(v) => {
+          setFilterTipo(v.tipo);
+          setFilterOrigem(v.origem);
+          setFilterProjeto(v.projeto);
+          setFilterPortal(v.portal);
+        }}
       />
       <FilterClear count={filtrosAtivos} onClick={limparFiltros} />
     </FilterBar>
