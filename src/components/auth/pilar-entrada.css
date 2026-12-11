@@ -1,0 +1,120 @@
+/* ── Pilar das telas de entrada (components/auth/PilarEntrada.tsx) ──────────
+ * Monta ao abrir a tela e continua vivo, devagar: o topo flutua, uma luz sobe pelas
+ * caneluras, o chão desliza e os avisos se revezam. Só transform e opacity.
+ * Fica fora do CSS global para não pesar o carregamento inicial do app. */
+.pilar-entrada {
+  overflow: visible;
+}
+.pilar-entrada path {
+  stroke: hsl(var(--text-ink));
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+}
+.pilar-entrada .pe-chao path {
+  stroke: hsl(var(--border-default));
+  stroke-width: 1px;
+  fill: none;
+}
+.pilar-entrada .pe-chao {
+  animation: veil-in 0.8s var(--ease-out-expo) both;
+}
+.pilar-entrada .pe-chao-desliza {
+  animation: pe-desliza 7s linear infinite;
+}
+.pilar-entrada .pe-frente {
+  fill: hsl(var(--brand-accent));
+}
+.pilar-entrada .pe-topo {
+  fill: color-mix(in srgb, hsl(var(--brand-accent)), white 45%);
+}
+.pilar-entrada .pe-lado {
+  fill: color-mix(in srgb, hsl(var(--brand-accent)), black 18%);
+}
+.pilar-entrada .pe-tracejada path {
+  fill: none;
+  stroke: hsl(var(--border-strong));
+  stroke-width: 1.2px;
+  stroke-dasharray: 4 4;
+}
+.pilar-entrada .pe-sobe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pe-sobe 0.7s var(--ease-out-expo) both;
+}
+.pilar-entrada .pe-assenta {
+  animation: pe-assenta 0.8s var(--ease-out-expo) both;
+}
+.pilar-entrada .pe-flutua {
+  animation: pe-flutua 5s ease-in-out 2.1s infinite;
+  --pe-altura: -7px;
+}
+.pilar-entrada .pe-flutua-alto {
+  --pe-altura: -15px;
+}
+.pilar-entrada .pe-luz {
+  fill: white;
+  opacity: 0.45;
+  animation: pe-luz 5s ease-in-out 1.8s infinite backwards;
+}
+.pe-aviso {
+  animation: pe-aviso 9s var(--ease-out-expo) infinite both;
+}
+@keyframes pe-sobe {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pe-assenta {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pe-flutua {
+  50% {
+    transform: translateY(var(--pe-altura));
+  }
+}
+@keyframes pe-desliza {
+  to {
+    transform: translateX(32px);
+  }
+}
+@keyframes pe-luz {
+  60%,
+  100% {
+    transform: translateY(-340px);
+  }
+}
+@keyframes pe-aviso {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  8%,
+  58% {
+    opacity: 1;
+    transform: none;
+  }
+  68%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pilar-entrada *,
+  .pe-aviso {
+    animation: none !important;
+  }
+  .pilar-entrada .pe-luz {
+    display: none;
+  }
+}
