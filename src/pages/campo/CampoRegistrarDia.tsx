@@ -34,6 +34,7 @@ import type {
 } from "./campoOfflineQueue";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 
 interface TarefaCronograma {
   id: string;
@@ -833,21 +834,13 @@ export default function CampoRegistrarDia() {
             </div>
           ))}
           <div className="flex flex-col gap-2">
-            <Select
+            <p className="text-sm font-medium text-ink">O que travou a obra?</p>
+            <EscolhaChips
+              ariaLabel="O que travou a obra?"
+              opcoes={TIPO_IMPEDIMENTO_OPCOES}
               value={novoImpedimento.tipo}
-              onValueChange={(v) => setNovoImpedimento((p) => ({ ...p, tipo: v as TipoImpedimento }))}
-            >
-              <SelectTrigger className="h-10">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIPO_IMPEDIMENTO_OPCOES.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={(v) => setNovoImpedimento((p) => ({ ...p, tipo: v as TipoImpedimento }))}
+            />
             <div className="flex items-center gap-2">
               <Input
                 className="h-10 flex-1 text-sm"

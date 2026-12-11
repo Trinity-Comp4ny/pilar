@@ -191,6 +191,7 @@ describe("CampoRegistrarDia", () => {
     montar();
     const campo = screen.getByPlaceholderText("O que travou (ex: falta de cimento)");
     fireEvent.change(campo, { target: { value: "Falta de cimento" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Clima" }));
     const adicionar = screen.getAllByRole("button", { name: "Adicionar" });
     fireEvent.click(adicionar[1]);
     salvar();
@@ -198,9 +199,7 @@ describe("CampoRegistrarDia", () => {
     expect(toast.warning).toHaveBeenCalledWith("Dia salvo, mas 1 item não subiu", expect.anything());
     expect(fila.itens).toHaveLength(1);
     expect(fila.itens[0].rdoId).toBe("rdo-1");
-    expect(fila.itens[0].impedimentos).toEqual([
-      { descricao: "Falta de cimento", tipo: "falta_material", enviada: false },
-    ]);
+    expect(fila.itens[0].impedimentos).toEqual([{ descricao: "Falta de cimento", tipo: "clima", enviada: false }]);
   });
 
   it("criar tarefa nova sem internet avisa e não chama o servidor", async () => {

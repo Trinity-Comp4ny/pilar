@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
@@ -118,23 +119,17 @@ export function EntregaFormDialog({ open, onOpenChange, projetoId, obraId, onCre
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label>Tipo</Label>
-            <Select value={tipo} onValueChange={setTipo}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione" />
-              </SelectTrigger>
-              <SelectContent>
-                {TIPO_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="col-span-2 space-y-2">
+            <Label>O que o cliente vai receber?</Label>
+            <EscolhaChips
+              ariaLabel="O que o cliente vai receber?"
+              opcoes={TIPO_OPTIONS}
+              value={tipo}
+              onChange={setTipo}
+            />
           </div>
           {projetoId && (
-            <div className="space-y-2">
+            <div className="col-span-2 space-y-2">
               <Label>Etapa</Label>
               <Select value={disciplinaId} onValueChange={setDisciplinaId}>
                 <SelectTrigger>

@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Pencil, Trash2, Users as UsersIcon } from "lucide-react";
 import { isValidEmail } from "@/lib/emailValidator";
 import type { CompanyUser } from "../types";
@@ -136,19 +136,13 @@ export function CompanyUsersTab({
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="invite-role">Função</Label>
-                <Select value={inviteRole} onValueChange={(v) => onInviteRoleChange(v as (typeof ROLES)[number])}>
-                  <SelectTrigger id="invite-role">
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ROLES.map((r) => (
-                      <SelectItem key={r} value={r}>
-                        {r}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label>Qual a função?</Label>
+                <EscolhaChips
+                  ariaLabel="Qual a função?"
+                  opcoes={ROLES.map((r) => ({ value: r, label: r }))}
+                  value={inviteRole}
+                  onChange={(v) => onInviteRoleChange(v as (typeof ROLES)[number])}
+                />
               </div>
             </div>
             <div className="flex items-center justify-between gap-3 flex-wrap">

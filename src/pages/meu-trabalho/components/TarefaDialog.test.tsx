@@ -77,6 +77,15 @@ describe("TarefaDialog: nome obrigatório", () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it("a prioridade escolhida nos chips vai para a gravação", async () => {
+    const onSave = abrirNova();
+    fireEvent.change(screen.getByRole("textbox", { name: "Nome da tarefa" }), { target: { value: "Revisar" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Alta" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toMatchObject({ prioridade: "alta" });
+  });
+
   it("com nome, grava e não mostra erro", async () => {
     const onSave = abrirNova();
     fireEvent.change(screen.getByRole("textbox", { name: "Nome da tarefa" }), {

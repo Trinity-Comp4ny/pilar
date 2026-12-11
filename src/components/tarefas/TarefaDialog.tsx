@@ -28,7 +28,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  PRIORIDADE_DOT_CLASS,
   PRIORIDADE_LABEL,
   PRIORIDADE_ORDER,
   corDaEtapa,
@@ -40,6 +39,7 @@ import type { Comentario, PessoaOpcao, TarefaInput, TarefaItem } from "@/hooks/t
 import type { ServicoObra } from "@/lib/tarefas/servicoObra";
 import { apagarNotificacoesComentario, notificarMencao } from "@/lib/notificarMencao";
 import { ComentariosLista } from "@/components/atividades/ComentariosLista";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useComentarioAutoria } from "@/hooks/useComentarioAutoria";
 
 const SEM = "__none__";
@@ -340,21 +340,13 @@ function TarefaFormBody({
               </Prop>
 
               <Prop icon={Flag} label="Prioridade">
-                <Select value={prioridade} onValueChange={(v) => setPrioridade(v as Prioridade)} disabled={readOnly}>
-                  <SelectTrigger className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRIORIDADE_ORDER.map((p) => (
-                      <SelectItem key={p} value={p}>
-                        <span className="flex items-center gap-1.5">
-                          <span className={cn("h-2 w-2 rounded-full", PRIORIDADE_DOT_CLASS[p])} />
-                          {PRIORIDADE_LABEL[p]}
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <EscolhaChips
+                  ariaLabel="Qual a prioridade?"
+                  opcoes={PRIORIDADE_ORDER.map((p) => ({ value: p, label: PRIORIDADE_LABEL[p] }))}
+                  value={prioridade}
+                  onChange={(v) => setPrioridade(v as Prioridade)}
+                  disabled={readOnly}
+                />
               </Prop>
 
               <Prop icon={User} label="Responsáveis">
