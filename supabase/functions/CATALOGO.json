@@ -53,6 +53,10 @@
     "dominio": "cobranca-cliente",
     "descricao": "Envia ao cliente o e-mail de cobrança que o agente de acompanhamento preparou, só depois da aprovação do usuário (SPEC 148)."
   },
+  "convidado-esqueci-senha": {
+    "dominio": "auth",
+    "descricao": "Público: \"Esqueci a senha\" do Portal do Cliente e do Pilar Campo. Envia link de 1 hora sem mexer na senha atual; resposta igual exista a conta ou não."
+  },
   "cotacao-link": {
     "dominio": "obras",
     "descricao": "Cotação por link (SPEC 144): o fornecedor consulta a cotação e envia preço e prazo sem login. Autorizado pelo token no corpo (só o hash fica no banco); token inexistente, expirado ou revogado responde igual."
