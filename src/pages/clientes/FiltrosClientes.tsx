@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { FilterPopover } from "@/components/filters/FilterBar";
 import type { FiltroTriplo } from "@/hooks/useClientes";
 
-export interface FiltrosClientesValor {
+interface FiltrosClientesValor {
   tipo: string;
   origem: string;
   projeto: FiltroTriplo;
