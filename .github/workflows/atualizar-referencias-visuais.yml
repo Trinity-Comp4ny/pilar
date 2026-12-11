@@ -33,6 +33,12 @@ jobs:
     if: github.event.label.name == 'atualizar-visual' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Duas fatias em paralelo, como no ci.yml: cada uma com o próprio Supabase. Antes eram
+    # ~7 min numa máquina só.
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: ["1/2", "2/2"]
     permissions:
       contents: read
     env:
@@ -65,13 +71,16 @@ jobs:
         run: npm run test:e2e:local
         env:
           E2E_VISUAL_ATUALIZAR: "1"
-          E2E_SO_VISUAL: "1"
+          E2E_SUITE: visual
+          E2E_SHARD: ${{ matrix.shard }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: referencias-visuais
+          name: referencias-visuais-${{ strategy.job-index }}
           path: e2e/visual/telas.visual.spec.ts-snapshots/*.png
           retention-days: 1
-          if-no-files-found: error
+          # Uma fatia em que nenhuma tela mudou não escreve PNG (o Playwright só regrava o
+          # que diferiu): não é erro, o commit sai só com o que as outras mudaram.
+          if-no-files-found: ignore
 
   commitar:
     name: Commitar, disparar o CI e tirar a label
@@ -86,20 +95,27 @@ jobs:
     env:
       BRANCH: ${{ github.event.pull_request.head.ref }}
       PR: ${{ github.event.pull_request.number }}
-      GH_TOKEN: ${{ github.token }}
+      # Opcional: um PAT fino (contents: write) em CI_PUSH_TOKEN faz o push sair com a
+      # identidade de uma pessoa, e aí o CI do PR dispara sozinho e sem "Approve and run".
+      # Sem o secret, vale o GITHUB_TOKEN e o caminho abaixo (aprovar ou disparar).
+      GH_TOKEN: ${{ secrets.CI_PUSH_TOKEN || github.token }}
+      TOKEN_PROPRIO: ${{ secrets.CI_PUSH_TOKEN != '' }}
       PASTA: e2e/visual/telas.visual.spec.ts-snapshots
     steps:
       # Só git a partir daqui: nenhum script, dependência ou action do PR roda neste job.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.CI_PUSH_TOKEN || github.token }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: referencias-visuais
+          pattern: referencias-visuais-*
+          merge-multiple: true
           path: ${{ runner.temp }}/referencias
       - name: Copiar só os PNGs, commitar e disparar o CI
         run: |
           set -euo pipefail
+          shopt -s nullglob
           # O artifact vem de um job que rodou código do PR: entra só arquivo comum, com nome
           # de referência e assinatura de PNG de verdade. Nada dele é executado.
           for f in "$RUNNER_TEMP"/referencias/*-visual-linux.png; do
@@ -108,7 +124,7 @@ jobs:
               || { echo "::error::$f não é PNG"; exit 1; }
             cp "$f" "$PASTA/"
           done
-          git add "$PASTA"/*.png
+          git add -- "$PASTA"
           if git diff --cached --quiet; then
             echo "Nenhuma referência mudou."
           else
@@ -127,6 +143,26 @@ jobs:
               [ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha)" = "$NOVO" ] && break
               sleep 2
             done
+            # Com token próprio o push já gera o CI do PR, sem aprovação: nada a disparar.
+            if [ "$TOKEN_PROPRIO" = "true" ]; then
+              echo "CI do PR sai sozinho (push com token próprio) em $NOVO."
+              exit 0
+            fi
+            # Push do github-actions[bot] gera a execução do PR em `action_required`: é o botão
+            # "Approve and run" que obrigava a pessoa a clicar e esperar um CI inteiro de novo
+            # (PR #1231, 11/12). Tenta aprovar daqui; se a API recusar, cai no dispatch abaixo.
+            for _ in $(seq 1 10); do
+              RUN="$(gh run list --workflow ci.yml --branch "$BRANCH" --event pull_request --limit 5 \
+                --json databaseId,headSha,conclusion \
+                --jq "map(select(.headSha == \"$NOVO\" and .conclusion == \"action_required\")) | .[0].databaseId // empty")"
+              [ -n "$RUN" ] && break
+              sleep 3
+            done
+            if [ -n "${RUN:-}" ] && gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/approve" >/dev/null 2>&1; then
+              echo "Execução $RUN do CI do PR aprovada em $NOVO."
+              exit 0
+            fi
+            echo "::notice::Não deu para aprovar a execução do PR (${RUN:-nenhuma}); disparando o CI por dispatch."
             ultimo_run() {
               gh run list --workflow ci.yml --branch "$BRANCH" --event workflow_dispatch \
                 --limit 1 --json databaseId,headSha --jq '.[0] // {} | "\(.databaseId // 0) \(.headSha // "")"'
