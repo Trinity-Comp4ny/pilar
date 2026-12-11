@@ -10,12 +10,11 @@ import { toast } from "sonner";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Phone, User } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { PasswordStrengthIndicator } from "@/components/PasswordStrengthIndicator";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legalVersions";
-import { Logo } from "@/components/Logo";
 import {
   profileSetupSchema,
   profileSetupOAuthSchema,
@@ -31,7 +30,9 @@ import { ROTULOS_CADASTRO_CONVIDADO, ROTULOS_CADASTRO_DONO } from "@/lib/onboard
 import { ROLE_LABEL } from "@/lib/permissions";
 import { analytics } from "@/lib/analytics";
 import { AvisoMedicaoUso } from "@/components/AvisoMedicaoUso";
-import { PainelPilar } from "@/components/auth/PainelPilar";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { SenhaInput, TituloAuth, botaoAuth, campoAuth } from "@/components/auth/campos";
+import { Label } from "@/components/ui/label";
 
 /**
  * Quem está entrando (SPEC 149). O dono configura o escritório depois desta
@@ -46,7 +47,7 @@ export default function ProfileSetup() {
   usePageTitle("Configuração do Perfil");
   const [isLoading, setIsLoading] = useState(false);
   const [passo, setPasso] = useState<1 | 2>(1);
-  const [showPassword, setShowPassword] = useState(false);
+  const [emailDoConvite, setEmailDoConvite] = useState("");
   // Quem já tem senha (OAuth do Google, ou self-serve que definiu no /cadastro)
   // não redefine senha aqui: escondemos o campo e pulamos o updateUser({ password }).
   // Só o dono que chega por magic link do checkout (com invite_token) ainda define.
@@ -123,6 +124,7 @@ export default function ProfileSetup() {
           .single();
 
         if (profile) {
+          setEmailDoConvite(profile.email ?? user.email ?? "");
           form.reset({
             firstName: profile.first_name ?? "",
             lastName: profile.last_name ?? "",
@@ -239,323 +241,304 @@ export default function ProfileSetup() {
     }
   };
 
+  const empresaDoConvite = entrada.tipo === "convidado" ? entrada.empresaNome : null;
+  const quemConvidou = entrada.tipo === "convidado" ? entrada.convidadoPor : null;
+  const iniciais = quemConvidou
+    ?.split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0]?.toUpperCase())
+    .join("");
+
   return (
-    <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
-        <Link
-          to="/inicio"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Voltar
-        </Link>
+    <AuthShell
+      titulo={empresaDoConvite ? `A equipe do ${empresaDoConvite} está aqui.` : "Quase pronto."}
+      texto={
+        empresaDoConvite
+          ? "Projetos, obras e financeiro do escritório no mesmo lugar."
+          : "Vamos deixar sua conta pronta com o essencial. Leva poucos minutos."
+      }
+    >
+      <div className="animate-in fade-in duration-500">
+        <div className="mb-8">
+          <EtapasProgress etapa={passo} rotulos={rotulos} />
+        </div>
 
-        <div className="w-full max-w-[460px] space-y-8 animate-in fade-in slide-in-from-left-8 duration-700">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <Logo variant="mark" size="md" />
-              <div className="text-sm font-semibold text-ink">Pilar</div>
-            </div>
-            <EtapasProgress etapa={passo} rotulos={rotulos} />
-          </div>
-
-          <div className="space-y-2">
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-ink">
-              {entrada.tipo === "convidado" && entrada.empresaNome
-                ? `Boas-vindas ao ${entrada.empresaNome}`
-                : passo === 2
-                  ? "Como falamos com você"
-                  : "Seu acesso"}
-            </h1>
-            {entrada.tipo === "convidado" && (entrada.convidadoPor || entrada.papel) && (
-              <p className="text-sm text-ink">
-                {entrada.convidadoPor ? (
-                  <>
-                    <span className="font-medium">{entrada.convidadoPor}</span> convidou você
-                  </>
-                ) : (
-                  "Você foi convidado"
-                )}
-                {entrada.papel && (
-                  <>
-                    {" "}
-                    como <span className="font-medium">{entrada.papel}</span>
-                  </>
-                )}
-                .
-              </p>
+        {entrada.tipo === "convidado" && (entrada.convidadoPor || entrada.papel) && (
+          <div className="mb-5 flex items-center gap-3">
+            {iniciais && (
+              <span
+                aria-hidden="true"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-ink"
+              >
+                {iniciais}
+              </span>
             )}
-            <p className="text-sm text-ink-soft">
-              {passo === 2
-                ? "Usamos o celular só para avisos importantes da sua conta."
-                : pulaSenha
-                  ? "Confirme seu nome para continuar."
-                  : "Seu nome e uma senha. Leva menos de um minuto."}
-            </p>
-          </div>
-
-          <Form {...form}>
-            <form
-              onSubmit={(e) => {
-                // Enter no passo 1 avança em vez de tentar salvar com o contato vazio.
-                if (passo === 1) {
-                  e.preventDefault();
-                  void avancar();
-                  return;
-                }
-                void form.handleSubmit(handleUpdate)(e);
-              }}
-              className="space-y-5"
-            >
-              {passo === 1 ? (
+            <p className="text-sm text-ink">
+              {entrada.convidadoPor ? (
                 <>
-                  <div className="grid grid-cols-2 gap-3">
-                    <FormField
-                      control={form.control}
-                      name="firstName"
-                      render={({ field }) => (
-                        <FormItem className="space-y-2">
-                          <FormLabel className="text-ink-soft font-medium">
-                            Nome <span className="text-danger-mid">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <div className="relative group">
-                              <User className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                              <Input
-                                {...field}
-                                placeholder="Ex: Maria"
-                                className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                              />
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="lastName"
-                      render={({ field }) => (
-                        <FormItem className="space-y-2">
-                          <FormLabel className="text-ink-soft font-medium">
-                            Sobrenome <span className="text-danger-mid">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              placeholder="Ex: Souza"
-                              className="h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {!pulaSenha && (
-                    <>
-                      <FormField
-                        control={form.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem className="space-y-2">
-                            <FormLabel className="text-ink-soft font-medium">
-                              Nova senha <span className="text-danger-mid">*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <div className="relative group">
-                                <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                                <Input
-                                  {...field}
-                                  type={showPassword ? "text" : "password"}
-                                  placeholder="••••••••"
-                                  className="pl-10 pr-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => setShowPassword((v) => !v)}
-                                  className="absolute right-3 top-3 text-ink/40 hover:text-ink transition-colors"
-                                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                                >
-                                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                </button>
-                              </div>
-                            </FormControl>
-                            {password && <PasswordStrengthIndicator password={password} />}
-                            <p className="text-xs text-ink-soft">
-                              Mínimo 12 caracteres, com maiúscula, minúscula, número e símbolo.
-                            </p>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </>
-                  )}
-
-                  {hasAcceptedTerms === false && (
-                    <FormField
-                      control={form.control}
-                      name="termsAccepted"
-                      render={({ field }) => (
-                        <FormItem className="space-y-0">
-                          <div className="flex items-start gap-2">
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                                className="mt-0.5 data-[state=checked]:bg-brand data-[state=checked]:border-brand data-[state=checked]:text-ink"
-                              />
-                            </FormControl>
-                            <FormLabel className="text-sm font-normal text-ink-soft leading-snug cursor-pointer select-none">
-                              Li e concordo com os{" "}
-                              <Link
-                                to="/termos"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-ink underline underline-offset-2"
-                              >
-                                Termos de Uso
-                              </Link>{" "}
-                              e a{" "}
-                              <Link
-                                to="/privacidade"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-ink underline underline-offset-2"
-                              >
-                                Política de Privacidade
-                              </Link>
-                            </FormLabel>
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                  )}
-
-                  {hasAcceptedTerms === false && <AvisoMedicaoUso />}
-
-                  {hasAcceptedTerms === true && (
-                    <p className="text-xs text-ink-soft">
-                      Você já aceitou os{" "}
-                      <Link to="/termos" target="_blank" rel="noopener noreferrer" className="text-ink underline">
-                        Termos de Uso
-                      </Link>{" "}
-                      e a{" "}
-                      <Link to="/privacidade" target="_blank" rel="noopener noreferrer" className="text-ink underline">
-                        Política de Privacidade
-                      </Link>
-                      .
-                    </p>
-                  )}
-
-                  <Button
-                    variant="brand"
-                    className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
-                    type="button"
-                    onClick={avancar}
-                    disabled={hasAcceptedTerms === null || (hasAcceptedTerms === false && !termsAccepted)}
-                  >
-                    Continuar
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
+                  <span className="font-medium">{entrada.convidadoPor}</span> convidou você
                 </>
               ) : (
+                "Você foi convidado"
+              )}
+              {entrada.papel && (
                 <>
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">
-                          Celular (WhatsApp) <span className="text-danger-mid">*</span>
-                        </FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <Phone className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              type="tel"
-                              placeholder="(00) 00000-0000"
-                              className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                              onChange={(e) => {
-                                const value = e.target.value.replace(/\D/g, "");
-                                const formatted = value
-                                  .replace(/^(\d{2})/, "($1) ")
-                                  .replace(/(\d{5})(\d)/, "$1-$2")
-                                  .slice(0, 15);
-                                field.onChange(formatted);
-                              }}
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="funcao"
-                    render={({ field }) => (
-                      <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">
-                          Sua função no escritório <span className="text-danger-mid">*</span>
-                        </FormLabel>
-                        <FormControl>
-                          <EscolhaChips
-                            ariaLabel="Sua função no escritório"
-                            opcoes={FUNCOES}
-                            value={field.value || null}
-                            onChange={field.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <Button
-                    variant="brand"
-                    className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
-                    type="submit"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <>
-                        <BusyMark className="mr-2 h-4 w-4" /> Salvando...
-                      </>
-                    ) : (
-                      <>
-                        Continuar
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </>
-                    )}
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={() => setPasso(1)}
-                    className="flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink transition-colors"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                    Voltar
-                  </button>
+                  {" "}
+                  como <span className="font-medium">{entrada.papel}</span>
                 </>
               )}
-            </form>
-          </Form>
-
-          <div className="text-xs text-ink/40">
-            Ao continuar, você confirma que as informações acima estão corretas.
+              .
+            </p>
           </div>
-        </div>
-      </div>
+        )}
 
-      <PainelPilar
-        className="w-1/2 shrink-0"
-        titulo="Quase pronto."
-        texto="Vamos deixar sua conta pronta com o essencial. Leva poucos minutos."
-      />
-    </div>
+        <TituloAuth
+          titulo={
+            empresaDoConvite
+              ? `Boas-vindas ao ${empresaDoConvite}`
+              : passo === 2
+                ? "Como falamos com você"
+                : "Seu acesso"
+          }
+        >
+          {passo === 2
+            ? "Usamos o celular só para avisos importantes da sua conta."
+            : pulaSenha
+              ? "Confirme seu nome para continuar."
+              : "Seu nome e uma senha. Leva menos de um minuto."}
+        </TituloAuth>
+
+        <Form {...form}>
+          <form
+            onSubmit={(e) => {
+              // Enter no passo 1 avança em vez de tentar salvar com o contato vazio.
+              if (passo === 1) {
+                e.preventDefault();
+                void avancar();
+                return;
+              }
+              void form.handleSubmit(handleUpdate)(e);
+            }}
+            className="space-y-5"
+          >
+            {passo === 1 ? (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem className="space-y-2">
+                        <FormLabel className="text-ink-soft font-medium">
+                          Nome <span className="text-danger-mid">*</span>
+                        </FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Ex: Maria" className={campoAuth} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem className="space-y-2">
+                        <FormLabel className="text-ink-soft font-medium">
+                          Sobrenome <span className="text-danger-mid">*</span>
+                        </FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Ex: Souza" className={campoAuth} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {ehConvidado && emailDoConvite && (
+                  <div className="space-y-2">
+                    <Label htmlFor="email-convite" className="text-ink-soft">
+                      E-mail
+                    </Label>
+                    <Input id="email-convite" value={emailDoConvite} readOnly disabled className={campoAuth} />
+                    <p className="text-xs text-muted-foreground">É o e-mail do convite. Não dá para trocar aqui.</p>
+                  </div>
+                )}
+
+                {!pulaSenha && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem className="space-y-2">
+                          <FormLabel className="text-ink-soft font-medium">
+                            Nova senha <span className="text-danger-mid">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <SenhaInput {...field} autoComplete="new-password" />
+                          </FormControl>
+                          {password && <PasswordStrengthIndicator password={password} />}
+                          <p className="text-xs text-ink-soft">
+                            Mínimo 12 caracteres, com maiúscula, minúscula, número e símbolo.
+                          </p>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
+
+                {hasAcceptedTerms === false && (
+                  <FormField
+                    control={form.control}
+                    name="termsAccepted"
+                    render={({ field }) => (
+                      <FormItem className="space-y-0">
+                        <div className="flex items-start gap-2">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              className="mt-0.5 data-[state=checked]:bg-brand data-[state=checked]:border-brand data-[state=checked]:text-ink"
+                            />
+                          </FormControl>
+                          <FormLabel className="text-sm font-normal text-ink-soft leading-snug cursor-pointer select-none">
+                            Li e concordo com os{" "}
+                            <Link
+                              to="/termos"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-ink underline underline-offset-2"
+                            >
+                              Termos de Uso
+                            </Link>{" "}
+                            e a{" "}
+                            <Link
+                              to="/privacidade"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-ink underline underline-offset-2"
+                            >
+                              Política de Privacidade
+                            </Link>
+                          </FormLabel>
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                )}
+
+                {hasAcceptedTerms === false && <AvisoMedicaoUso />}
+
+                {hasAcceptedTerms === true && (
+                  <p className="text-xs text-ink-soft">
+                    Você já aceitou os{" "}
+                    <Link to="/termos" target="_blank" rel="noopener noreferrer" className="text-ink underline">
+                      Termos de Uso
+                    </Link>{" "}
+                    e a{" "}
+                    <Link to="/privacidade" target="_blank" rel="noopener noreferrer" className="text-ink underline">
+                      Política de Privacidade
+                    </Link>
+                    .
+                  </p>
+                )}
+
+                <Button
+                  variant="brand"
+                  className={botaoAuth}
+                  type="button"
+                  onClick={avancar}
+                  disabled={hasAcceptedTerms === null || (hasAcceptedTerms === false && !termsAccepted)}
+                >
+                  Continuar
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </>
+            ) : (
+              <>
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-ink-soft font-medium">
+                        Celular (WhatsApp) <span className="text-danger-mid">*</span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="tel"
+                          placeholder="(00) 00000-0000"
+                          className={campoAuth}
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, "");
+                            const formatted = value
+                              .replace(/^(\d{2})/, "($1) ")
+                              .replace(/(\d{5})(\d)/, "$1-$2")
+                              .slice(0, 15);
+                            field.onChange(formatted);
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="funcao"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-ink-soft font-medium">
+                        Sua função no escritório <span className="text-danger-mid">*</span>
+                      </FormLabel>
+                      <FormControl>
+                        <EscolhaChips
+                          ariaLabel="Sua função no escritório"
+                          opcoes={FUNCOES}
+                          value={field.value || null}
+                          onChange={field.onChange}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <Button variant="brand" className={botaoAuth} type="submit" disabled={isLoading}>
+                  {isLoading ? (
+                    <>
+                      <BusyMark className="mr-2 h-4 w-4" /> Salvando...
+                    </>
+                  ) : (
+                    <>
+                      Continuar
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setPasso(1)}
+                  className="flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Voltar
+                </button>
+              </>
+            )}
+          </form>
+        </Form>
+
+        <p className="mt-5 text-xs text-muted-foreground">
+          Ao continuar, você confirma que as informações acima estão corretas.
+        </p>
+      </div>
+    </AuthShell>
   );
 }
