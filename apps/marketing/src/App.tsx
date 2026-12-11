@@ -13,6 +13,7 @@ import { isEntryVeilMounted } from "../../../src/components/motion/veilState";
 import { dismissBoot } from "../../../src/components/motion/boot";
 import { useRouteEnter } from "../../../src/components/motion/useRouteEnter";
 import { conteudoProntoDe } from "./lib/htmlPronto";
+import { WHATSAPP_COMERCIAL_URL } from "./lib/contato";
 
 // Só a home entra no bundle inicial. Páginas de módulo e FAQ viram chunks
 // próprios: ninguém que cai na landing paga por elas no primeiro carregamento.
@@ -208,6 +209,20 @@ export default function App() {
         </main>
 
         <LandingFooter />
+        <a
+          href={WHATSAPP_COMERCIAL_URL + "?text=" + encodeURIComponent("Olá! Gostaria de conhecer a Pilar.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Conversar com a Pilar pelo WhatsApp"
+          title="Conversar pelo WhatsApp"
+          className="fixed right-4 bottom-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[#12805C] text-white shadow-lg transition-colors hover:bg-[#096846] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#12805C] sm:right-6 sm:bottom-6"
+          style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
+        >
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+            <path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.8a8.5 8.5 0 1 1 16.2-4Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            <path d="M8.5 7.5c-.5-.2-1 .1-1.2.6-.7 1.5.2 3.5 1.9 5.2 1.7 1.7 3.7 2.6 5.2 1.9.5-.2.8-.7.6-1.2l-2.1-1.1-.9 1c-1.4-.6-2.4-1.6-3-3l1-.9-1.5-2.5Z" fill="currentColor" />
+          </svg>
+        </a>
         <CookieConsentBanner />
       </div>
     </LazyMotion>

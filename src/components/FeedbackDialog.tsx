@@ -1,3 +1,4 @@
+import { WHATSAPP_SUPORTE_PILAR } from "@/lib/contatosPilar";
 import { useRef, useState } from "react";
 import { Bug, ImagePlus, Lightbulb, MonitorUp } from "lucide-react";
 import { toast } from "sonner";
@@ -158,6 +159,13 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
       onSubmit={handleSubmit}
     >
       <div className="space-y-4" onPaste={handlePaste}>
+        <p className="text-sm text-ink-muted">
+          Precisa conversar com a equipe?{" "}
+          <a className="underline" href={WHATSAPP_SUPORTE_PILAR} target="_blank" rel="noopener noreferrer">
+            Falar com o suporte pelo WhatsApp
+          </a>
+          .
+        </p>
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipo de feedback">
           <button
             type="button"

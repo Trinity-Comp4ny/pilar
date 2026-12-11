@@ -15,7 +15,16 @@ export const DEMO_URL = "https://calendar.app.google/SGrmJrzqrmGykdjT9";
 export const DEMO_EMBED_URL =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ01YQzEtGslbNt73mFm68wrSvD-KTBhdHzJMpw70Bgxnh9sNxWFO9IttDU5iMssIVFn3bb-8m26?gv=true";
 
-export const WHATSAPP_COMERCIAL_URL = "https://wa.me/5514998721100";
+export const WHATSAPP_COMERCIAL_URL = "https://wa.me/5514998781100";
+
+// Numero oficial compartilhado entre comercial, relacionamento e suporte.
+export const WHATSAPP_TELEFONE = "+55 (14) 99878-1100";
+export const WHATSAPP_SUPORTE_URL = "https://wa.me/5514998781100?text=" + encodeURIComponent("Olá! Preciso de suporte técnico na Pilar.");
+export const WHATSAPP_RELACIONAMENTO_URL = "https://wa.me/5514998781100?text=" + encodeURIComponent("Olá! Já sou cliente da Pilar e preciso de atendimento.");
+export const WHATSAPP_FINANCEIRO_URL = "https://wa.me/5514998781100?text=" + encodeURIComponent("Olá! Preciso tratar de um assunto financeiro da Pilar.");
+export const EMAIL_SUPORTE = "suporte@pilarsoft.com.br";
+export const EMAIL_CONTATO = "contato@pilarsoft.com.br";
+export const EMAIL_FINANCEIRO = "financeiro@pilarsoft.com.br";
 
 /**
  * Perfis oficiais da Pilar. Os mesmos endereços entram no `sameAs` do JSON-LD
