@@ -143,7 +143,7 @@ describe("DisciplinaDetailDialog", () => {
     const h = montar();
     const status = screen.getAllByRole("combobox")[0];
     fireEvent.keyDown(status, { key: "Enter" });
-    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluído" }));
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluída" }));
     expect(h.onUpdateField).toHaveBeenCalledWith("status", "Concluído");
 
     // Prioridade (S3/R14): chips em vez de dropdown.
@@ -163,7 +163,7 @@ describe("DisciplinaDetailDialog", () => {
     montar();
     expect(screen.getByText("1/2")).toBeInTheDocument();
     fireEvent.keyDown(screen.getAllByRole("combobox")[0], { key: "Enter" });
-    expect(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluído" })).toHaveAttribute(
+    expect(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluída" })).toHaveAttribute(
       "aria-disabled",
       "true"
     );

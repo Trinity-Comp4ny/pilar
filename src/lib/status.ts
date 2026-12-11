@@ -201,6 +201,7 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     atrasado: { label: "Atrasada", tone: "danger" },
     nao_iniciado: { label: "Aguardando", tone: "neutral" },
     pausado: { label: "Pausada", tone: "warning" },
+    pendente: { label: "Pendente", tone: "warning" },
   },
   // Triagem de feedback do app (SPEC 112/116).
   feedback: {

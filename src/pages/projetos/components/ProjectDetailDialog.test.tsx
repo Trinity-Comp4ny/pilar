@@ -183,7 +183,8 @@ describe("ProjectDetailDialog", () => {
     expect(screen.getByText("Disciplinas (3)")).toBeInTheDocument();
     expect(screen.getByText("Atrasada")).toBeInTheDocument();
     expect(screen.getAllByText("Sem responsável").length).toBe(2);
-    expect(screen.getByText(/Concluída/)).toBeInTheDocument();
+    // A data de conclusão e o status da disciplina concluída usam a mesma palavra.
+    expect(screen.getAllByText(/Concluída/)).toHaveLength(2);
     expect(screen.getByText("Cliente prefere reuniões às sextas")).toBeInTheDocument();
   });
 
@@ -316,7 +317,7 @@ describe("ProjectDetailDialog", () => {
 
   it("concluir pede a data real e grava com ela", async () => {
     montar();
-    escolherStatus("Hidráulica", "Concluído");
+    escolherStatus("Hidráulica", "Concluída");
     expect(await screen.findByText("Confirmar conclusão")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(disc.status).toHaveBeenCalled());
@@ -329,7 +330,7 @@ describe("ProjectDetailDialog", () => {
 
   it("disciplina atrasada exige justificativa antes de mudar o status", async () => {
     montar();
-    escolherStatus("Estrutural", "Não Iniciado");
+    escolherStatus("Estrutural", "Aguardando");
     expect(await screen.findByText("Justificativa de atraso obrigatória")).toBeInTheDocument();
     const confirmar = screen.getByRole("button", { name: "Confirmar" });
     expect(confirmar).toBeDisabled();
@@ -351,7 +352,7 @@ describe("ProjectDetailDialog", () => {
   it("disciplina em dia muda direto; erro do servidor avisa", async () => {
     disc.status.mockRejectedValue(new Error("RLS"));
     montar();
-    escolherStatus("Hidráulica", "Em Andamento");
+    escolherStatus("Hidráulica", "Em andamento");
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao atualizar"));
   });
 

@@ -1,3 +1,4 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { createPortal } from "react-dom";
 import { filterTriggerClass } from "@/components/filters/filterStyles";
 import { useState, useMemo } from "react";
@@ -48,10 +49,10 @@ function StatusDistributionBar({ grupo }: { grupo: DisciplinaAgrupada }) {
   if (total === 0) return null;
 
   const segments = [
-    { count: grupo.totalConcluido, color: "bg-brand", label: "Concluído" },
-    { count: grupo.totalEmAndamento, color: "bg-status-progress", label: "Em Andamento" },
+    { count: grupo.totalConcluido, color: "bg-brand", label: rotuloStatusDisciplina("Concluído") },
+    { count: grupo.totalEmAndamento, color: "bg-status-progress", label: rotuloStatusDisciplina("Em Andamento") },
     { count: grupo.totalPendente, color: "bg-status-planning", label: "Pendente" },
-    { count: grupo.totalNaoIniciado, color: "bg-gray-300", label: "Não Iniciado" },
+    { count: grupo.totalNaoIniciado, color: "bg-gray-300", label: rotuloStatusDisciplina("Não Iniciado") },
   ].filter((s) => s.count > 0);
 
   return (
@@ -368,9 +369,9 @@ export function DisciplinasTab({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="todos">Todos os status</SelectItem>
-          <SelectItem value="Não Iniciado">Não Iniciado</SelectItem>
-          <SelectItem value="Em Andamento">Em Andamento</SelectItem>
-          <SelectItem value="Concluído">Concluído</SelectItem>
+          <SelectItem value="Não Iniciado">Aguardando</SelectItem>
+          <SelectItem value="Em Andamento">Em andamento</SelectItem>
+          <SelectItem value="Concluído">Concluída</SelectItem>
           <SelectItem value="Pendente">Pendente</SelectItem>
         </SelectContent>
       </Select>
@@ -516,7 +517,7 @@ export function DisciplinasTab({
                                   {grupo.totalEmAndamento}
                                 </span>
                               </TooltipTrigger>
-                              <TooltipContent>Em Andamento</TooltipContent>
+                              <TooltipContent>Em andamento</TooltipContent>
                             </Tooltip>
                           )}
                           {grupo.totalPendente > 0 && (

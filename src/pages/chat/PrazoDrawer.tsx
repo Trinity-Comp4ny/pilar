@@ -1,3 +1,4 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -172,7 +173,7 @@ export function PrazoDrawer({ pendencia, onOpenChange, canEdit }: PrazoDrawerPro
                       <li key={d.nome} className="flex justify-between gap-3 text-sm">
                         <span className="text-foreground">{d.nome}</span>
                         <span className="text-muted-foreground">
-                          {d.status ?? "sem status"}
+                          {d.status ? rotuloStatusDisciplina(d.status) : "sem status"}
                           {d.data_fim ? ` · prazo ${formatDateShort(d.data_fim)}` : ""}
                         </span>
                       </li>

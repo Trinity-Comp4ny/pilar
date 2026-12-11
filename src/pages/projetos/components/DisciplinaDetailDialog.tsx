@@ -1,3 +1,4 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { earlierOf, isoSlice, laterOf } from "../lib/limitesDeData";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { AutodeskDisciplina } from "@/components/settings/Autodesk";
@@ -282,7 +283,7 @@ function DisciplinaDetailBody({
                                 : undefined
                           }
                         >
-                          {opt}
+                          {rotuloStatusDisciplina(opt)}
                         </SelectItem>
                       ))}
                     </SelectContent>

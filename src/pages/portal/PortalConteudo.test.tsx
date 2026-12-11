@@ -110,7 +110,7 @@ describe("TimelineContent", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "25");
     expect(screen.getByText("25% concluído · 1 de 4 etapas")).toBeInTheDocument();
     expect(screen.queryByText(/Início:|Previsão:|Responsável:/)).not.toBeInTheDocument();
-    expect(screen.getByText("Não iniciado")).toBeInTheDocument();
+    expect(screen.getByText("Aguardando")).toBeInTheDocument();
   });
 
   it("sem etapas: 0% e mensagem de vazio", () => {

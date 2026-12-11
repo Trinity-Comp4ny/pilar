@@ -1,3 +1,4 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ZoomSwitcher } from "@/components/gantt/ZoomSwitcher";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -613,7 +614,7 @@ export function CronogramaTab({
                                       variant="secondary"
                                       className={cn("text-xs", row.colors.bg, row.colors.text)}
                                     >
-                                      {row.status}
+                                      {rotuloStatusDisciplina(row.status)}
                                     </Badge>
                                     {row.deadlineStatus && (
                                       <Badge className={cn("text-xs", row.deadlineStatus.color)}>
@@ -681,7 +682,7 @@ export function CronogramaTab({
         {Object.entries(DISCIPLINA_STATUS_COLORS).map(([status, colors]) => (
           <div key={status} className="flex items-center gap-1.5">
             <div className={cn("h-2.5 w-6 rounded-sm", colors.bar)} />
-            <span>{status}</span>
+            <span>{rotuloStatusDisciplina(status)}</span>
           </div>
         ))}
         {timelineMarkers.map((marker) => (

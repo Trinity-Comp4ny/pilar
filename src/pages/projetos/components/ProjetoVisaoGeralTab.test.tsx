@@ -118,11 +118,11 @@ describe("ProjetoVisaoGeralTab", () => {
     );
     expect(screen.getByText("1 de 5 disciplinas concluídas")).toBeInTheDocument();
     expect(screen.getByText("2 disciplinas atrasadas")).toBeInTheDocument();
-    for (const status of ["Concluído", "Em Andamento", "Pausada", "Pendente", "Não Iniciado"]) {
+    for (const status of ["Concluída", "Em andamento", "Pausada", "Pendente", "Aguardando"]) {
       expect(itemDaLegenda(status).getByText("1")).toBeInTheDocument();
     }
     expect(screen.queryByText(/Sem horas lançadas/)).not.toBeInTheDocument();
-    expect(await screen.findByRole("img", { name: "Concluído: 1" })).toHaveAttribute("aria-label", "Concluído: 1");
+    expect(await screen.findByRole("img", { name: "Concluída: 1" })).toHaveAttribute("aria-label", "Concluída: 1");
     rerender(<ProjetoVisaoGeralTab projetoId="projeto-1" disciplinas={disciplinas.slice(0, 3)} progresso={33} />);
     expect(screen.getByText("1 disciplina atrasada")).toBeInTheDocument();
   });

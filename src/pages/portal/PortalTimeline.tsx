@@ -1,3 +1,4 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/EmptyState";
@@ -59,7 +60,7 @@ export function TimelineContent({ disciplinas }: { disciplinas: TimelineDiscipli
                           {d.disciplina}
                         </p>
                         <Badge variant={isConcluido ? "default" : "secondary"} className="text-xs">
-                          {d.status || "Não iniciado"}
+                          {rotuloStatusDisciplina(d.status)}
                         </Badge>
                       </div>
                     </div>
