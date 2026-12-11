@@ -76,6 +76,7 @@ export function CartaoFormDialog({
         submitLabel={selectedCartao ? "Atualizar cartão" : "Salvar cartão"}
       >
         <div className="space-y-4">
+          <p className="text-sm font-semibold text-ink">O cartão</p>
           <div className="space-y-2">
             <Label>Qual o tipo do cartão?</Label>
             <EscolhaChips
@@ -94,6 +95,7 @@ export function CartaoFormDialog({
             </Label>
             <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Nubank Platinum" />
           </div>
+          <p className="text-sm font-semibold text-ink">Fatura</p>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>

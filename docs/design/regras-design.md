@@ -21,16 +21,16 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 | Regra                                                | Essência                                      | Status                  |
 | ---------------------------------------------------- | --------------------------------------------- | ----------------------- |
 | [R1](#r1--hierarquia-111)                            | Um dado principal, um secundário, um contexto | Aplicada                |
-| [R2](#r2--redesign-em-5-mudanças-com-porquê)         | Redesign em 5 mudanças com porquê             | Parcial                 |
-| [R3](#r3--toda-decisão-tem-motivo-legível)           | Toda decisão tem motivo legível               | Parcial                 |
+| [R2](#r2--redesign-em-5-mudanças-com-porquê)         | Redesign em 5 mudanças com porquê             | Aplicada                |
+| [R3](#r3--toda-decisão-tem-motivo-legível)           | Toda decisão tem motivo legível               | Aplicada                |
 | [R4](#r4--escala-de-hero)                            | Escala de hero, só no site                    | Aplicada                |
-| [R5](#r5--fonte-pela-anatomia)                       | Avaliar fonte pela anatomia                   | Parcial                 |
+| [R5](#r5--fonte-pela-anatomia)                       | Avaliar fonte pela anatomia                   | Documentada             |
 | [R6](#r6--ícone-na-altura-da-linha)                  | Ícone na altura da linha                      | Parcial                 |
 | [R7](#r7--cor-da-marca-não-é-cor-de-ui)              | Cor da marca não é cor de UI                  | Aplicada                |
 | [R8](#r8--modo-escuro-não-é-inversão)                | Modo escuro não é inversão                    | Decidida                |
 | [R9](#r9--não-sobrecarregar-a-cor-da-marca)          | Um só elemento verde                          | Aplicada                |
 | [R10](#r10--grade-de-4px)                            | Grade de 4px                                  | Aplicada                |
-| [R11](#r11--raio-concêntrico)                        | Raio concêntrico                              | Parcial                 |
+| [R11](#r11--raio-concêntrico)                        | Raio concêntrico                              | Aplicada                |
 | [R12](#r12--menu-mobile-em-coluna-única)             | Menu mobile em coluna única                   | Aplicada                |
 | [R13](#r13--tab-bar-só-navega)                       | Tab bar só navega                             | Parcial / decidida      |
 | [R14](#r14--dropdown-é-a-assinatura-da-ia)           | Poucas opções viram chips                     | Parcial                 |
@@ -39,7 +39,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 | [R17](#r17--largura-mínima-do-botão-primário)        | Botão primário com 120px no mínimo            | Aplicada                |
 | [R18](#r18--cards-sem-fundo)                         | Cards sem fundo, só no site                   | Parcial                 |
 | [R19](#r19--modal-com-verbo-e-substantivo)           | Modal com verbo e substantivo                 | Aplicada                |
-| [R20](#r20--empty-state-com-personalidade)           | Empty state com personalidade                 | Parcial                 |
+| [R20](#r20--empty-state-com-personalidade)           | Empty state com personalidade                 | Aplicada                |
 | [R21](#r21--carregamento-com-feedback-imediato)      | Feedback imediato de carregamento             | Aplicada                |
 | [R22](#r22--fluxo-rolável-não-frame-fixo)            | Fluxo rolável                                 | Aplicada                |
 | [R23](#r23--os-3-sinais-de-ia)                       | Os 3 sinais de IA                             | Aplicada (checklist)    |
@@ -49,7 +49,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 | [R27](#r27--nome-base-propósito-tamanho-estado)      | Nome Base, Propósito, Tamanho, Estado         | Parcial                 |
 | [R28](#r28--primitivos-e-semânticos)                 | Primitivos e semânticos                       | Parcial                 |
 | [R29](#r29--uma-só-biblioteca-de-ícones)             | Uma só biblioteca de ícones                   | Aplicada                |
-| [R30](#r30--três-tipos-de-transição)                 | Três tipos de transição                       | Parcial                 |
+| [R30](#r30--três-tipos-de-transição)                 | Três tipos de transição                       | Aplicada                |
 | [R31](#r31--card-de-conteúdo-vende-confiança)        | Card vende confiança                          | Aplicada                |
 | [R32](#r32--sidebar-sem-painel-cinza)                | Sidebar sem painel cinza                      | Aplicada                |
 | [R33](#r33--tab-bar-funcional)                       | Tab bar funcional                             | Aplicada                |
@@ -82,8 +82,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
   no escuro não é.
 - **Onde aplica:** revisão de qualquer tela (app, portal e site).
 - **Fonte:** <https://www.instagram.com/p/DPgsvT4jOgl/>
-- **Status:** parcial. Só a mudança 1 está registrada como implementada; as
-  outras 4 estavam documentadas no DS §13 (S7). Não verificado nesta passada.
+- **Status:** aplicada. As 5 mudanças do Dashboard estão em código (DS §13, "Fechamento dos parciais").
 
 ## R3 — Toda decisão tem motivo legível
 
@@ -94,7 +93,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 - **Onde aplica:** app web, em especial cadastro de obra e medição por blocos de
   decisão.
 - **Fonte:** <https://www.instagram.com/reel/Dac7dyXMEWa/>
-- **Status:** parcial. Falta um checklist de revisão por tela.
+- **Status:** aplicada. Checklist em `docs/design/checklist-revisao-tela.md`.
 
 ## R4 — Escala de hero
 
@@ -118,7 +117,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 - **Onde aplica:** método para avaliar uma eventual fonte display. A fonte do
   produto já está decidida (Geist em título, Inter na UI): não trocar.
 - **Fonte:** <https://www.instagram.com/reel/DfSLyVguSzO/>
-- **Status:** parcial (só documentada).
+- **Status:** documentada, sem aplicação prevista: a fonte do produto está decidida.
 
 ## R6 — Ícone na altura da linha
 
@@ -186,8 +185,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
   visualmente irregular.
 - **Onde aplica:** app web e portal, nos pares aninhados.
 - **Fonte:** <https://www.instagram.com/reel/DZ9_00lsxzQ/>
-- **Status:** parcial. Decisão Q9: painéis internos em `rounded-none` em vez de
-  levar o modal global a 36px; o modal segue `rounded-lg`.
+- **Status:** aplicada pela decisão Q9 (DS §13): painéis internos a 0.
 
 ## R12 — Menu mobile em coluna única
 
@@ -289,8 +287,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 - **Porquê:** a tela vazia é o primeiro uso, e precisa dizer o que fazer.
 - **Onde aplica:** app web e portal.
 - **Fonte:** <https://www.instagram.com/reel/DZFZBEjMxLV/>
-- **Status:** parcial. `EmptyState` adotado em `PortalTimeline`,
-  `ClienteDashboard` e `CampoHome`; falta a ilustração com movimento.
+- **Status:** aplicada. `EmptyState` usa `EmptyStateIllustration`, com movimento leve.
 
 ## R21 — Carregamento com feedback imediato
 
@@ -388,8 +385,7 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 - **Porquê:** o movimento explica de onde a tela veio.
 - **Onde aplica:** app web e portal.
 - **Fonte:** <https://www.instagram.com/reel/DV8TpwcDM4_/>
-- **Status:** parcial. Tipologia documentada; easing e timing únicos não
-  verificados nesta passada.
+- **Status:** aplicada. Curvas unificadas em `tokens.css`; exceções no DS §13.
 
 ## R31 — Card de conteúdo vende confiança
 

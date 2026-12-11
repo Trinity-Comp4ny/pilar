@@ -15,7 +15,7 @@ const MoreSheet = lazy(() => carregarMoreSheet().then((m) => ({ default: m.MoreS
 const PILAR_ORDER: ModuleId[] = ["gestao", "projetos", "obras"];
 
 const ITEM_CLASS =
-  "relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[26px] outline-hidden transition-[color,transform] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-90 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+  "relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[26px] outline-hidden transition-[color,transform] duration-300 ease-spring active:scale-90 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
 
 /** Item ativo: ícone e texto pretos sobre a lente verde; inativo: cinza. */
 const itemTone = (active: boolean) => (active ? "text-ink" : "text-muted-foreground");

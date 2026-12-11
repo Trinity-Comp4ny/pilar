@@ -52,16 +52,16 @@ a decisão mais recente registrada no DS §13.
   `--color-*` (§ "Intenção") para uso fora do Tailwind.
 - Mapeamento canônico (intenção → variável → utilitário Tailwind):
 
-  | Intenção | Variável | Tailwind |
-  | --- | --- | --- |
-  | marca primária | `--color-brand-primary` | `bg-brand` |
-  | marca suave (grandes superfícies) | `--color-brand-soft` | `bg-brand-soft` |
-  | superfície de card/modal | `--color-bg-surface` | `bg-surface-card` |
-  | fundo do app | `--color-bg-app` | `bg-surface-app` |
-  | texto primário | `--color-text-primary` | `text-ink` |
-  | texto secundário | `--color-text-muted` | `text-muted-foreground` |
-  | borda padrão | `--color-border-default` | `border-border` |
-  | verde forte p/ texto/ação | `--color-action-strong` | `text-positive-strong` |
+  | Intenção                          | Variável                 | Tailwind                |
+  | --------------------------------- | ------------------------ | ----------------------- |
+  | marca primária                    | `--color-brand-primary`  | `bg-brand`              |
+  | marca suave (grandes superfícies) | `--color-brand-soft`     | `bg-brand-soft`         |
+  | superfície de card/modal          | `--color-bg-surface`     | `bg-surface-card`       |
+  | fundo do app                      | `--color-bg-app`         | `bg-surface-app`        |
+  | texto primário                    | `--color-text-primary`   | `text-ink`              |
+  | texto secundário                  | `--color-text-muted`     | `text-muted-foreground` |
+  | borda padrão                      | `--color-border-default` | `border-border`         |
+  | verde forte p/ texto/ação         | `--color-action-strong`  | `text-positive-strong`  |
 
 - **Componentes: Base → Propósito → Tamanho → Estado** (R27):
   `button-primary-large-hover`, `card-obra-compact`, `input-text-error`.
@@ -116,6 +116,9 @@ a decisão mais recente registrada no DS §13.
 - **Toda decisão de UI tem um motivo legível** (R3): não sobrecarregar a
   cor da marca; ícones em bloco para escanear; superfícies sutis em vez
   de borda gritando; raio fechado para unir inputs num container.
+
+Antes de mostrar uma tela, passe pelo checklist em
+`docs/design/checklist-revisao-tela.md` (R3).
 
 ## 5. Formulários (R14/R15/R16)
 
@@ -185,8 +188,8 @@ a decisão mais recente registrada no DS §13.
 - **Tab bar (R33):** rótulos em title case, nunca CAIXA ALTA; grade com
   espaçamento uniforme (`flex-1` por item, alvo de toque); estados ativos
   claros; aba de perfil com avatar + bolinha de notificação; blur de fundo
-  + mudança sutil de opacidade. O FAB mobile segue como desvio documentado
-  (SPEC 134, R13) — virar aba central é decisão, não correção.
+  - mudança sutil de opacidade. O FAB mobile segue como desvio documentado
+    (SPEC 134, R13) — virar aba central é decisão, não correção.
 - **Desenhar primeiro para a menor tela (R35):** começar pelo menor viewport
   (ex.: iPhone SE) e escalar para cima — nunca desenhar na maior tela e
   consertar depois. O portal do cliente é a referência: header enxuto,

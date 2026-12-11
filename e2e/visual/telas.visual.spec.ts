@@ -228,6 +228,13 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     await expect(dialogo).toHaveScreenshot("tarefa-nova.png", opcoes(page));
   });
 
+  test("transferencia-nova", async ({ page }) => {
+    await abrir(page, "/gestao/financeiro?new=transferencia", { esperarAvisos: true });
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Nova transferência" });
+    await expect(dialogo.getByText("De onde para onde")).toBeVisible();
+    await expect(dialogo).toHaveScreenshot("transferencia-nova.png", opcoes(page));
+  });
+
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
       if (nome === "inicio") await fixarResumoSemanal(page);

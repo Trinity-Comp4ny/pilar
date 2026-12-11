@@ -475,7 +475,7 @@ export default function Signup() {
             loop
             muted
             playsInline
-            className="w-full h-full object-cover opacity-60 scale-105 animate-pulse-slow grayscale contrast-125"
+            className="w-full h-full object-cover opacity-60 scale-105 grayscale contrast-125"
             style={{ animationDuration: "20s" }}
           />
           <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
