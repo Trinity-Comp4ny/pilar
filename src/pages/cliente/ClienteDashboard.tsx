@@ -1,3 +1,4 @@
+import { CONTATOS_PILAR } from "@/lib/contatosPilar";
 import { Link, useOutletContext } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,7 +17,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { ReadingRing } from "@/components/motion/ReadingRing";
 
 // Suporte da Pilar encaminha o cliente ao escritório responsável pela conta.
-const SUPORTE_EMAIL = "suporte@pilarsoft.com.br";
+const SUPORTE_EMAIL = CONTATOS_PILAR.suporte;
 
 function calcProgress(disciplinas: ClienteProjeto["disciplinas"]): number {
   if (!Array.isArray(disciplinas) || disciplinas.length === 0) return 0;
