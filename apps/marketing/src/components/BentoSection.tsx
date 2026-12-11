@@ -199,7 +199,7 @@ function CartaoProjetos() {
           href="/projetos"
         />
 
-        <div className="mt-6 rounded-2xl border border-paper-border/70 bg-frame p-4">
+        <div aria-hidden="true" className="mt-6 rounded-2xl border border-paper-border/70 bg-frame p-4">
           {/* Régua de meses: sem ela as barras não significam prazo. */}
           <div className="mb-2.5 flex gap-2 pl-[80px]">
             {["ago", "set", "out", "nov"].map((mes) => (
@@ -272,7 +272,7 @@ function CartaoCampo() {
           href="/campo"
         />
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-white/6 p-4">
+        <div aria-hidden="true" className="mt-6 rounded-2xl border border-white/10 bg-white/6 p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.09em] text-white/50">
               <WifiOff className="h-3 w-3" strokeWidth={2.2} />
@@ -331,7 +331,7 @@ function CartaoPortal() {
           href="/portal"
         />
 
-        <div className="mt-6 rounded-2xl border border-paper-border/70 bg-frame p-4">
+        <div aria-hidden="true" className="mt-6 rounded-2xl border border-paper-border/70 bg-frame p-4">
           <div className="mb-3.5 flex items-center gap-2 rounded-full bg-paper-alt px-3.5 py-2">
             <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
             <span className="truncate text-xs text-ink-soft">pilar.app/portal/centro-cirurgico</span>

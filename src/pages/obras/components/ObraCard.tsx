@@ -1,7 +1,7 @@
 import { ContadorPendencias } from "@/components/ContadorPendencias";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowRight, ExternalLink, Globe, MapPin } from "lucide-react";
+import { AlertTriangle, ArrowRight, ArrowUp, ExternalLink, Globe, MapPin } from "lucide-react";
 import { AvatarStack } from "@/components/AvatarStack";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -118,7 +118,7 @@ export function ObraCard({
         <div className="flex w-full flex-col gap-1">
           <div className="flex w-full items-center gap-2">
             <Progress value={obra.avanco} className="h-1 flex-1" aria-label="Avanço da obra" />
-            <span className="w-8 text-right text-xs tabular-nums">{obra.avanco}%</span>
+            <span className="w-12 text-right text-xs tabular-nums">{obra.avanco}%</span>
           </div>
           {leitura && custo && (
             <div
@@ -133,7 +133,23 @@ export function ObraCard({
                 indicatorClassName={COR_SEMAFORO[leitura.semaforo].barra}
                 aria-label="Custo realizado sobre o orçado"
               />
-              <span className={cn("w-8 text-right text-xs tabular-nums", COR_SEMAFORO[leitura.semaforo].texto)}>
+              <span
+                className={cn(
+                  "flex w-12 items-center justify-end gap-0.5 text-xs tabular-nums",
+                  COR_SEMAFORO[leitura.semaforo].texto
+                )}
+              >
+                {/* Ícone além da cor: âmbar e vermelho se confundem (daltonismo). */}
+                {leitura.semaforo !== "verde" && (
+                  <>
+                    {leitura.semaforo === "vermelho" ? (
+                      <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <ArrowUp className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="sr-only">{COR_SEMAFORO[leitura.semaforo].rotulo}</span>
+                  </>
+                )}
                 {leitura.gastoPct}%
               </span>
             </div>
