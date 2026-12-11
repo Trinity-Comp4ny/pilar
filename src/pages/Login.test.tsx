@@ -68,6 +68,14 @@ beforeEach(() => {
 });
 
 describe("Login", () => {
+  it("o Tab vai do e-mail para a senha, antes do link de recuperação", async () => {
+    const user = userEvent.setup();
+    renderLogin();
+    screen.getByPlaceholderText("seu@empresa.com").focus();
+    await user.tab();
+    expect(screen.getByPlaceholderText("••••••••")).toHaveFocus();
+  });
+
   it("já autenticado é levado para /inicio", async () => {
     getSession.mockResolvedValue({ data: { session: { user: { id: "u" } } } });
     renderLogin();

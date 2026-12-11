@@ -1,6 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 import { formatNumberCompact } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { hachuraSaida } from "@/lib/graficoHachura";
 
 interface ChartDatum {
   mes: string;
@@ -24,6 +25,7 @@ export default function RelatoriosChart({ chartData, tipoRelatorio }: Relatorios
       <p className="text-sm font-medium text-muted-foreground mb-3">Evolução mensal</p>
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={chartData} barGap={4}>
+          {hachuraSaida("saida-relatorios")}
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" />
           <XAxis dataKey="mes" tick={{ fontSize: 12 }} />
           <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => formatNumberCompact(v)} />
@@ -35,7 +37,13 @@ export default function RelatoriosChart({ chartData, tipoRelatorio }: Relatorios
             <Bar dataKey="Receitas" fill="hsl(var(--chart-success-alt))" radius={[4, 4, 0, 0]} />
           )}
           {tipoRelatorio !== "receitas" && (
-            <Bar dataKey="Despesas" fill="hsl(var(--chart-danger))" radius={[4, 4, 0, 0]} />
+            <Bar
+              dataKey="Despesas"
+              fill="url(#saida-relatorios)"
+              stroke="hsl(var(--chart-danger))"
+              legendType="diamond"
+              radius={[4, 4, 0, 0]}
+            />
           )}
           {hasBoth && <Legend />}
         </BarChart>

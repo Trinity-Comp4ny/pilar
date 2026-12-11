@@ -19,7 +19,6 @@ import { EscolherInicioObraDialog } from "./components/EscolherInicioObraDialog"
 import { ObraFormDialog } from "./components/ObraFormDialog";
 import { ObrasQuadro } from "./components/ObrasQuadro";
 import { FluxosObraDialog } from "./components/FluxosObraDialog";
-import { Button } from "@/components/ui/button";
 
 export default function ObrasPage() {
   usePageTitle("Obras");
@@ -74,26 +73,12 @@ export default function ObrasPage() {
         feature: "obras",
         dataTour: "onb-nova-obra",
       }}
-      actions={
-        <>
-          {can("mapa", "view") && (
-            <Button
-              variant="outline"
-              className="h-9 rounded-full text-sm"
-              onClick={() => navigate("/projetos/mapa?ver=obras")}
-            >
-              <MapPin className="mr-2 h-4 w-4" aria-hidden="true" />
-              Mapa
-            </Button>
-          )}
-          {canCreate && (
-            <Button variant="outline" className="h-9 rounded-full text-sm" onClick={() => setFluxosOpen(true)}>
-              <GitBranch className="mr-2 h-4 w-4" aria-hidden="true" />
-              Fluxos
-            </Button>
-          )}
-        </>
-      }
+      acoes={[
+        ...(can("mapa", "view")
+          ? [{ label: "Mapa", icon: MapPin, onClick: () => navigate("/projetos/mapa?ver=obras") }]
+          : []),
+        ...(canCreate ? [{ label: "Fluxos", icon: GitBranch, onClick: () => setFluxosOpen(true) }] : []),
+      ]}
       toolbar={
         <FilterBar>
           <FilterSelect

@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { CustomTooltip } from "./CustomTooltip";
+import { hachuraSaida } from "@/lib/graficoHachura";
 import type { PendenciaMes } from "../hooks/usePendenciasMensais";
 
 export type GraficoView = "comparativo" | "performance" | "pendencias" | "margem";
@@ -97,6 +98,7 @@ export function FluxoFinanceiroCard({
               )}
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chartData}>
+                  {hachuraSaida("saida-comparativo")}
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} />
                   <XAxis
                     dataKey={visualizacao === "dia" ? "dia" : "mes"}
@@ -118,7 +120,9 @@ export function FluxoFinanceiroCard({
                   <Bar
                     dataKey="despesas"
                     name="Despesas"
-                    fill="hsl(var(--chart-danger))"
+                    fill="url(#saida-comparativo)"
+                    stroke="hsl(var(--chart-danger))"
+                    legendType="diamond"
                     radius={[4, 4, 0, 0]}
                     barSize={20}
                   />
@@ -142,6 +146,7 @@ export function FluxoFinanceiroCard({
               )}
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={pendencias}>
+                  {hachuraSaida("saida-pendencias")}
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} />
                   <XAxis
                     dataKey="mes"
@@ -170,7 +175,9 @@ export function FluxoFinanceiroCard({
                   <Bar
                     dataKey="aPagar"
                     name="A pagar"
-                    fill="hsl(var(--chart-danger))"
+                    fill="url(#saida-pendencias)"
+                    stroke="hsl(var(--chart-danger))"
+                    legendType="diamond"
                     radius={[4, 4, 0, 0]}
                     barSize={20}
                   />
@@ -248,6 +255,9 @@ export function FluxoFinanceiroCard({
                     name="Despesas"
                     stackId="2"
                     stroke="hsl(var(--chart-danger))"
+                    strokeDasharray="6 4"
+                    strokeWidth={2}
+                    legendType="diamond"
                     fill="hsl(var(--chart-danger))"
                     fillOpacity={0.6}
                   />

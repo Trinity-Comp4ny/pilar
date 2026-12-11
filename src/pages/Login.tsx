@@ -194,18 +194,10 @@ export default function Login() {
                 control={form.control}
                 name="password"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <FormLabel className="text-ink-soft font-medium">
-                        Senha <span className="text-danger-mid">*</span>
-                      </FormLabel>
-                      <Link
-                        to="/forgot-password"
-                        className="text-xs font-medium text-ink-soft decoration-brand underline-offset-2 hover:underline"
-                      >
-                        Esqueceu a senha?
-                      </Link>
-                    </div>
+                  <FormItem className="relative space-y-2">
+                    <FormLabel className="block text-ink-soft font-medium">
+                      Senha <span className="text-danger-mid">*</span>
+                    </FormLabel>
                     <FormControl>
                       <div className="relative group">
                         <Lock className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
@@ -226,6 +218,13 @@ export default function Login() {
                       </div>
                     </FormControl>
                     <FormMessage />
+                    {/* Depois do campo no documento: o Tab vai do e-mail para a senha. */}
+                    <Link
+                      to="/forgot-password"
+                      className="absolute right-0 top-0 !mt-0 text-xs font-medium text-ink-soft decoration-brand underline-offset-2 hover:underline"
+                    >
+                      Esqueceu a senha?
+                    </Link>
                   </FormItem>
                 )}
               />
