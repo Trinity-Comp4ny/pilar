@@ -260,3 +260,8 @@ verify_jwt = true
 # As ações POST autenticam o usuário na própria função.
 [functions.autodesk]
 verify_jwt = false
+
+# "Esqueci a senha" do Portal do Cliente e do Pilar Campo: quem pede ainda não tem
+# sessão. Limite por IP e por e-mail na função; resposta igual exista a conta ou não.
+[functions.convidado-esqueci-senha]
+verify_jwt = false
