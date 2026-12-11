@@ -15,6 +15,9 @@ const TELAS_DE_ENTRADA = [
   "src/pages/CompanySetup.tsx",
   "src/pages/cliente/ClienteLogin.tsx",
   "src/pages/campo/CampoLogin.tsx",
+  "src/pages/cliente/ClienteConvite.tsx",
+  "src/pages/campo/CampoConvite.tsx",
+  "src/pages/convidado/EsqueciSenhaConvidado.tsx",
 ];
 
 const raiz = process.cwd();

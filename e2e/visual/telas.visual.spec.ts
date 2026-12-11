@@ -243,6 +243,21 @@ test.describe("Telas do app (desktop 1280×720)", () => {
       await expect(page).toHaveScreenshot(`${nome}.png`, opcoes(page));
     });
   }
+
+  test("criar-senha-campo", async ({ page }) => {
+    await abrir(page, "/campo/convite?token=exemplo&motivo=senha");
+    await expect(page.getByRole("heading", { name: "Crie sua senha nova" })).toBeVisible();
+    await expect(page).toHaveScreenshot("criar-senha-campo.png", opcoes(page));
+  });
+
+  test("criar-senha-portal", async ({ page }) => {
+    await page.route("**/rest/v1/rpc/portal_convite_consultar", (rota) =>
+      rota.fulfill({ json: { ok: true, nome: "Cliente Teste", email: "cliente@teste.com", empresa: "Escritório" } })
+    );
+    await abrir(page, "/cliente/convite?token=exemplo&motivo=senha");
+    await expect(page.getByRole("heading", { name: "Crie sua senha nova" })).toBeVisible();
+    await expect(page).toHaveScreenshot("criar-senha-portal.png", opcoes(page));
+  });
 });
 
 /**
