@@ -57,28 +57,29 @@ export function Divisor({ children }: { children: ReactNode }) {
 }
 
 /** Campo de senha com "Mostrar/Ocultar". Repassa as props ao input (id e aria do FormControl). */
-export const SenhaInput = forwardRef<HTMLInputElement, Omit<ComponentProps<"input">, "type">>(
-  ({ className, ...props }, ref) => {
-    const [visivel, setVisivel] = useState(false);
-    return (
-      <div className="relative">
-        <Input
-          ref={ref}
-          type={visivel ? "text" : "password"}
-          placeholder="••••••••"
-          className={cn(campoAuth, "pr-20", className)}
-          {...props}
-        />
-        <button
-          type="button"
-          onClick={() => setVisivel((v) => !v)}
-          aria-label={visivel ? "Ocultar senha" : "Mostrar senha"}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-ink-soft hover:text-ink"
-        >
-          {visivel ? "Ocultar" : "Mostrar"}
-        </button>
-      </div>
-    );
-  }
-);
+export const SenhaInput = forwardRef<
+  HTMLInputElement,
+  Omit<ComponentProps<"input">, "type"> & { /** Nome do campo no rótulo do botão. */ nomeCampo?: string }
+>(({ className, nomeCampo = "senha", ...props }, ref) => {
+  const [visivel, setVisivel] = useState(false);
+  return (
+    <div className="relative">
+      <Input
+        ref={ref}
+        type={visivel ? "text" : "password"}
+        placeholder="••••••••"
+        className={cn(campoAuth, "pr-20", className)}
+        {...props}
+      />
+      <button
+        type="button"
+        onClick={() => setVisivel((v) => !v)}
+        aria-label={`${visivel ? "Ocultar" : "Mostrar"} ${nomeCampo}`}
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-ink-soft hover:text-ink"
+      >
+        {visivel ? "Ocultar" : "Mostrar"}
+      </button>
+    </div>
+  );
+});
 SenhaInput.displayName = "SenhaInput";
