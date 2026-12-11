@@ -217,7 +217,7 @@ export default function ComprarTokens() {
   };
 
   return (
-    <CheckoutShell backTo="/inicio" logoTo="/inicio" badgeLabel="Compra segura">
+    <CheckoutShell backTo="/inicio" logoTo="/inicio">
       <div className={cn("grid gap-8 items-start", result ? "max-w-md mx-auto" : "lg:grid-cols-[1fr_360px]")}>
         <section className="bg-white rounded-2xl border border-paper-border p-8 shadow-sm">
           {paid && result ? (

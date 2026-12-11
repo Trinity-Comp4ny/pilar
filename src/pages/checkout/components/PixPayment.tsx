@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Copy, Check, QrCode, AlertTriangle } from "lucide-react";
+import { Copy, Check, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/format";
@@ -78,10 +78,10 @@ export function PixPayment({
   return (
     <div className="space-y-6">
       <header className="text-center">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-brand/10 text-ink mb-3">
-          <QrCode className="w-6 h-6" />
-        </div>
-        <h2 className="text-2xl font-medium text-ink">{recorrente ? "Autorize o Pix Automático" : "Pague com PIX"}</h2>
+        <h2 className="text-3xl font-medium tracking-tight text-ink">
+          {recorrente ? "Autorize o Pix Automático" : "Pague com PIX"}
+        </h2>
+        <p className="text-sm text-ink-muted mt-1">Abra o app do banco, escolha Pix e leia o código.</p>
         <p className="text-sm text-ink-muted mt-1">Valor: {formatCurrency(value)}</p>
         {recorrente && (
           <p className="text-sm text-ink-muted mt-1">
@@ -105,30 +105,30 @@ export function PixPayment({
         </div>
       </div>
 
-      <div>
-        <p className="text-xs text-ink-muted mb-2">Ou copie o código:</p>
-        <div className="flex gap-2">
-          {/* min-w-0: sem isso, um flex item com texto longo em nowrap (truncate) não
-              encolhe abaixo do próprio conteúdo — o container inteiro estica pra caber
-              o payload Pix inteiro, empurrando tudo pra fora em containers estreitos
-              (ex.: dentro de um Dialog max-w-sm; nunca aparecia na página cheia do checkout). */}
-          <div className="flex-1 min-w-0 px-3 py-2 bg-muted border border-border rounded-lg text-xs font-mono text-ink-soft truncate">
-            {payload}
-          </div>
-          <Button type="button" variant="outline" onClick={handleCopy} className="shrink-0">
-            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-          </Button>
-        </div>
+      <div className="space-y-3">
+        {/* min-w-0 e truncate: o código Pix é longo e não pode esticar o diálogo da compra de tokens. */}
+        <p className="min-w-0 truncate rounded-full border border-border bg-muted px-5 py-3 font-mono text-xs text-ink-soft">
+          {payload}
+        </p>
+        <Button type="button" variant="brand" onClick={handleCopy} className="h-12 w-full rounded-full font-semibold">
+          {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+          Copiar código
+        </Button>
       </div>
 
-      <div className="flex items-center justify-center gap-2 text-sm text-ink-muted pt-2">
-        {isPolling ? (
-          <>
-            <BusyMark className="w-4 h-4" /> Aguardando pagamento...
-          </>
-        ) : (
-          <span>Verificando pagamento...</span>
-        )}
+      <div className="rounded-2xl border border-border bg-paper p-4 text-center">
+        <p className="flex items-center justify-center gap-2 text-sm font-medium text-ink">
+          {isPolling ? (
+            <>
+              <BusyMark className="w-4 h-4" /> Aguardando pagamento...
+            </>
+          ) : (
+            <span>Verificando pagamento...</span>
+          )}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Esta tela muda sozinha quando o Pix cair. Pode deixar aberta.
+        </p>
       </div>
     </div>
   );

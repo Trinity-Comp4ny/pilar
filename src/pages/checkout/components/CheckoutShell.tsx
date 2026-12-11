@@ -1,58 +1,50 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 interface CheckoutShellProps {
-  /** Rota do link "Voltar" no header — /planos no checkout público, /inicio no de tokens. */
+  /** Rota do link "Voltar": /planos no checkout público, /inicio no de tokens. */
   backTo: string;
   backLabel?: string;
-  /** Destino do clique na logo — "/" (site público) ou "/inicio" (app autenticado). */
+  /** Destino do clique na logo: "/" (site público) ou "/inicio" (app autenticado). */
   logoTo: string;
-  /** Texto do selo de segurança no canto direito do header. */
-  badgeLabel?: string;
   children: ReactNode;
 }
 
-// Casco visual comum aos dois checkouts da Pilar: o de assinatura (público,
-// /checkout) e o de compra de tokens (autenticado, /comprar-tokens). Extraído
-// pra garantir que os dois sempre pareçam o mesmo produto — cabeçalho, fundo
-// aurora e container ficam aqui; cada página monta o próprio grid de conteúdo.
-export function CheckoutShell({
-  backTo,
-  backLabel = "Voltar",
-  logoTo,
-  badgeLabel = "Checkout seguro",
-  children,
-}: CheckoutShellProps) {
+// Casco dos dois checkouts da Pilar: o de assinatura (público, /checkout) e o de
+// compra de tokens (autenticado, /comprar-tokens), para parecerem o mesmo produto.
+// Mesmo fundo e mesmo topo das telas de entrada.
+export function CheckoutShell({ backTo, backLabel = "Voltar", logoTo, children }: CheckoutShellProps) {
   return (
-    <div className="landing-grain min-h-dvh bg-paper text-ink-soft font-sans">
-      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-brand/5 rounded-full blur-[120px]" />
-      </div>
-
-      <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur-md border-b border-paper-border">
-        <div className="container mx-auto px-6 md:px-10 py-4 flex items-center justify-between">
-          <Link
-            to={backTo}
-            className="flex items-center gap-2 text-ink-muted hover:text-ink transition-colors text-sm font-medium group"
-          >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            {backLabel}
+    <div className="min-h-dvh bg-surface-card text-ink-soft">
+      <header className="border-b border-border">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
+          <Link to={logoTo} aria-label="Pilar, página inicial" className="inline-flex">
+            <Logo size="xs" />
           </Link>
-
-          <Link to={logoTo}>
-            <Logo size="xs" className="text-ink-soft" />
-          </Link>
-
-          <div className="flex items-center gap-1 text-xs text-ink-disabled">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{badgeLabel}</span>
-          </div>
+          <p className="text-sm text-muted-foreground">
+            <span className="hidden sm:inline">Dúvida? </span>
+            <a
+              href="mailto:suporte@pilarsoft.com.br"
+              className="font-medium text-ink underline-offset-4 hover:underline"
+            >
+              Falar com a gente
+            </a>
+          </p>
         </div>
       </header>
 
-      <main className="container mx-auto px-6 md:px-10 py-10 max-w-5xl">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-6 py-8">
+        <Link
+          to={backTo}
+          className="group mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-ink"
+        >
+          <ArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+          {backLabel}
+        </Link>
+        {children}
+      </main>
     </div>
   );
 }

@@ -414,6 +414,37 @@ test.describe("Login (sem sessão)", () => {
     });
   });
 
+  test("checkout", async ({ page }) => {
+    // Planos fixos: a tela não muda quando o preço do banco mudar.
+    await page.route("**/rest/v1/pilar_subscription_plans*", (rota) =>
+      rota.fulfill({
+        json: [
+          ["starter", "Essencial", 290, 15],
+          ["pro", "Profissional", 490, 40],
+          ["enterprise", "Escala", 990, null],
+        ].map(([slug, nome, preco, projetos], i) => ({
+          id: slug,
+          slug,
+          nome,
+          descricao: null,
+          preco_mensal: preco,
+          preco_anual: Number(preco) * 10,
+          max_usuarios: null,
+          max_projetos: projetos,
+          max_obras: 5,
+          max_leads: 200,
+          tokens_mensais: 2_000_000,
+          features: [],
+          destaque: false,
+          ordem: i,
+        })),
+      })
+    );
+    await abrir(page, "/checkout?plano=pro");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page).toHaveScreenshot("checkout.png", opcoes(page));
+  });
+
   test("recuperar-senha", async ({ page }) => {
     await abrir(page, "/forgot-password");
     await expect(page.getByRole("heading", { name: "Recuperar a senha" })).toBeVisible();
