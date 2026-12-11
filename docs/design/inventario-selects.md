@@ -130,21 +130,21 @@ Ficam dropdown:
 | `components/portal/EntregaFormDialog.tsx`                                                                                                   | etapa                                         | lista dinâmica                                                                                            |
 | `components/LancarHorasDialog.tsx`, `pages/fornecedores/ReconciliarDialog.tsx`                                                              | fase, fornecedor                              | lista dinâmica; linha densa                                                                               |
 
-## Pendente — classificar por formulário (não verificado campo a campo)
+## Lote 3 — Ultra admin (telas internas)
 
-Cada arquivo abaixo precisa de leitura do formulário antes de trocar: contar
-as opções de cada Select, decidir chips vs. dropdown e agrupar em blocos.
-Falta só o Ultra-admin (telas internas), que vai em PR próprio.
-
-### Ultra-admin (12)
-
-`ultra-admin/Cerebro.tsx`, `ultra-admin/Releases.tsx`,
-`ultra-admin/Feedback.tsx`, `ultra-admin/Usuarios.tsx`,
-`ultra-admin/Atividade.tsx`, `ultra-admin/Incidentes.tsx`,
-`ultra-admin/Comunicados.tsx`, `ultra-admin/Testes.tsx`,
-`ultra-admin/ReuniaoDetalhe.tsx`, `ultra-admin/ProspeccaoLeads.tsx`,
-`ultra-admin/components/CubImportacao.tsx`,
-`ultra-admin/components/EmpresaDialogs.tsx`.
+| Campo                                             | Arquivo                                               | Decisão                           |
+| ------------------------------------------------- | ----------------------------------------------------- | --------------------------------- |
+| Impacto da novidade (3)                           | `ultra-admin/Releases.tsx`                            | chips                             |
+| Impacto do incidente (3)                          | `ultra-admin/Incidentes.tsx`                          | chips                             |
+| Etapa do incidente (4)                            | `ultra-admin/Incidentes.tsx`                          | chips                             |
+| Formato do comunicado (2)                         | `ultra-admin/Comunicados.tsx`                         | chips                             |
+| Nível de teste (4)                                | `ultra-admin/Testes.tsx`                              | chips                             |
+| Regime do CUB (2)                                 | `ultra-admin/components/CubImportacao.tsx`            | chips                             |
+| Plano do escritório (3)                           | `ultra-admin/components/EmpresaDialogs.tsx`           | chips                             |
+| Status do feedback (5)                            | `ultra-admin/Feedback.tsx`                            | chips                             |
+| Tipo da reunião (8)                               | `ultra-admin/ReuniaoDetalhe.tsx`                      | dropdown: opções demais           |
+| Módulo, escritório, plano do comunicado, mês-base | vários                                                | dropdown: lista longa ou dinâmica |
+| Filtros e status em linha de tabela               | `Cerebro`, `Usuarios`, `Atividade`, `ProspeccaoLeads` | dropdown: filtro ou linha densa   |
 
 ### Não é Select de formulário
 

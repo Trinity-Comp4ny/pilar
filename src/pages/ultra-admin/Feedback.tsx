@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Link } from "react-router-dom";
 import { Bug, Copy, Image as ImageIcon, Lightbulb, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
@@ -8,7 +9,6 @@ import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -245,18 +245,12 @@ function DetalheFeedback({ item, onStatus }: { item: Linha; onStatus: (s: Feedba
 
       <div className="space-y-1.5">
         <p className="text-xs font-medium text-ink-muted">Status</p>
-        <Select value={item.status} onValueChange={(v) => onStatus(v as FeedbackStatus)}>
-          <SelectTrigger className="w-48" aria-label="Status do feedback">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {STATUS.map((s) => (
-              <SelectItem key={s} value={s}>
-                {statusLabel("feedback", s)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <EscolhaChips
+          ariaLabel="Status do feedback"
+          opcoes={STATUS.map((s) => ({ value: s, label: statusLabel("feedback", s) }))}
+          value={item.status}
+          onChange={(v) => v !== item.status && onStatus(v as FeedbackStatus)}
+        />
       </div>
 
       <div className="space-y-1.5">
