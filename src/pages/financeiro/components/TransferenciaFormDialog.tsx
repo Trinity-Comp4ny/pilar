@@ -157,6 +157,7 @@ export function TransferenciaFormDialog({ open, onOpenChange, transferencia, onS
       isPending={saving}
       submitLabel={isEdit ? "Atualizar" : "Criar"}
     >
+      <p className="text-sm font-semibold text-ink">De onde para onde</p>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <Label>Conta de origem *</Label>
@@ -190,6 +191,7 @@ export function TransferenciaFormDialog({ open, onOpenChange, transferencia, onS
         </div>
       </div>
 
+      <p className="text-sm font-semibold text-ink">Valor e data</p>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <Label>Valor *</Label>
@@ -206,6 +208,7 @@ export function TransferenciaFormDialog({ open, onOpenChange, transferencia, onS
         </div>
       </div>
 
+      <p className="text-sm font-semibold text-ink">Detalhes</p>
       <div>
         <Label>Descrição</Label>
         <Input value={form.descricao} onChange={(e) => set("descricao", e.target.value)} placeholder="Opcional" />

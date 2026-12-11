@@ -244,6 +244,7 @@ export default {
       transitionTimingFunction: {
         "out-expo": "var(--ease-out-expo)",
         "out-quint": "var(--ease-out-quint)",
+        spring: "var(--ease-spring)",
       },
       transitionDuration: {
         fast: "var(--dur-fast)",
@@ -256,6 +257,7 @@ export default {
       },
       boxShadow: {
         elegant: "var(--shadow-elegant)",
+        clay: "var(--shadow-clay)",
         card: "var(--shadow-card)",
         popover: "var(--shadow-popover)",
         // 5 estados do botão (R37, tokens em tokens.css)
@@ -277,6 +279,10 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "clay-float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-4px)" },
+        },
         "fade-up": {
           from: { opacity: "0", transform: "translateY(20px)" },
           to: { opacity: "1", transform: "translateY(0)" },
@@ -286,6 +292,7 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-up": "fade-up 0.65s ease-out both",
+        "clay-float": "clay-float 3.6s ease-in-out infinite",
       },
     },
     fontFamily: {

@@ -182,9 +182,8 @@ padding entre eles: **externo = interno + padding**.
   ex. seção `rounded-xl` (12px) com `p-3` (12px) → linhas internas com raio 0
   (`RdoFormDialog`, seções Tarefas/Equipes/Impedimentos/Visitas).
 - A regra vale só para **aninhados** — card isolado não muda.
-- Pendente de decisão: o modal (`DialogContent`, `sm:rounded-lg` = 12px, padding
-  `sm:p-6` = 24px) com card interno de 12px não fecha a conta (12 ≠ 12 + 24);
-  ou o modal vai a 36px, ou os painéis internos vão a 0 — ver backlog §12 item 10.
+- Modal com card interno: decidido em 10/12/2026 (§13, Q9) que os painéis
+  internos vão a 0 e o modal segue `rounded-lg`. Essa é a interpretação oficial.
 
 ### Tabela
 
@@ -347,19 +346,19 @@ O ADR 0008 fecha o escopo. Ficam de fora: DataTable genérico além do que exist
 
 ## 12. Backlog de padronização (por impacto)
 
-| #   | Ação                                                                   | Estado   |
-| --- | ---------------------------------------------------------------------- | -------- |
-| 1   | Subir ESLint de `warn` para `error` + regra `supabase` em `pages/`     | pendente |
-| 2   | Criar `FormDialog` e `PilarPage`                                       | entregue |
-| 3   | Espalhar `MoneyInput`/`NumberInput`/`PercentInput` (10 telas hoje)     | em curso |
-| 4   | Migrar mapas de status locais (~27 arquivos) para o registry           | em curso |
-| 5   | Matar defs locais de moeda (~25) e datas à mão (~38 arquivos)          | em curso |
-| 6   | Adotar `DataTable` nas listas grandes (Receitas, Despesas, Pessoas)    | pendente |
-| 7   | Migrar `useFinanceItems` (teto de 2000) para `useLancamentosPaginados` | pendente |
-| 8   | Extrair `useTimelineDrag` (dedup do motor de Gantt)                    | pendente |
-| 9   | Criar `/dev/ui` + visual regression no Playwright existente            | pendente |
+| #   | Ação                                                                                                                                                                               | Estado   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | Subir ESLint de `warn` para `error` + regra `supabase` em `pages/`                                                                                                                 | pendente |
+| 2   | Criar `FormDialog` e `PilarPage`                                                                                                                                                   | entregue |
+| 3   | Espalhar `MoneyInput`/`NumberInput`/`PercentInput` (10 telas hoje)                                                                                                                 | em curso |
+| 4   | Migrar mapas de status locais (~27 arquivos) para o registry                                                                                                                       | em curso |
+| 5   | Matar defs locais de moeda (~25) e datas à mão (~38 arquivos)                                                                                                                      | em curso |
+| 6   | Adotar `DataTable` nas listas grandes (Receitas, Despesas, Pessoas)                                                                                                                | pendente |
+| 7   | Migrar `useFinanceItems` (teto de 2000) para `useLancamentosPaginados`                                                                                                             | pendente |
+| 8   | Extrair `useTimelineDrag` (dedup do motor de Gantt)                                                                                                                                | pendente |
+| 9   | Criar `/dev/ui` + visual regression no Playwright existente                                                                                                                        | pendente |
 | 10  | Decidir o raio do modal vs. card interno (R11, Q9): `DialogContent` 12px + padding 24px não fecha com card interno de 12px — ou o modal vai a 36px, ou os painéis internos vão a 0 | pendente |
-| 11  | Varredura dos pares de ação lado a lado no mobile (R17, Q7): confirmar que todo par empilha em vez de encolher; footers de `FormDialog`/`DialogFooter` já empilham | pendente |
+| 11  | Varredura dos pares de ação lado a lado no mobile (R17, Q7): confirmar que todo par empilha em vez de encolher; footers de `FormDialog`/`DialogFooter` já empilham                 | pendente |
 
 Manter esta tabela viva conforme os itens fecham.
 
@@ -413,6 +412,7 @@ Revisão por componente de `src/pages/inicio/index.tsx`, `KPICard.tsx` e
    receitas/despesas ficam depois do fluxo, com resumo em texto (`sr-only`)
    para leitor de tela. Porquê (R2): informação-chave na superfície, detalhe
    depois — e o gráfico nunca é a única fonte do número.
+
 - A barra "Pergunte aos agentes" segue em 2º lugar no Início — ver S8.
 
 ### S8 — Decidido: manter a IA como recurso central (10/12/2026)
@@ -467,6 +467,29 @@ derivam do registry, ex.: `usePropostas.ts`); moeda local medida por
 migração. Migração em lotes por tipo, um PR por lote, com revisão — nunca
 tudo de uma vez.
 
+### Fechamento dos parciais (11/12/2026)
+
+- **R2:** as 5 mudanças do Dashboard (S7) estão em código (`VisaoGeral.tsx`:
+  `emphasis="primary"`, margem no subtítulo, `CollapsibleKpiSection`,
+  `FluxoFinanceiroCard`, top 5). Item fechado.
+- **R3:** checklist em `docs/design/checklist-revisao-tela.md`.
+- **R5:** método documentado, sem aplicação prevista. A fonte do produto está
+  decidida e não há proposta de fonte display no repo.
+- **R11:** vale a decisão Q9 (painéis internos a 0).
+- **R15:** blocos de decisão também em cartão e transferência. Os outros
+  formulários seguem sem blocos até serem revistos um a um.
+- **R18:** teste feito na grade "Para quem" do site: sem fundo nem borda, fundo
+  no hover. A BentoSection não mudou.
+- **R20:** `EmptyStateIllustration` (relevo em CSS, flutuação de 4px, parada
+  com `prefers-reduced-motion`).
+- **R27:** nenhum nome de componente abreviado ou genérico encontrado; nada
+  renomeado.
+- **R30:** curvas em um só lugar (`--ease-out-expo`, `--ease-out-quint`,
+  `--ease-spring`). Ficam de fora a respiração da marca (`pm-breathe`) e a
+  entrada de rota, que usa a Web Animations API e não lê variável CSS.
+- **Q10:** `animate-pulse-slow` das telas de entrada era uma classe sem
+  animação definida; removida. Nenhum gradiente "aurora" restante no app.
+
 ### R31–R38 — Lote Memorisely (10/12/2026)
 
 Fonte: `~/workspace/instagram/memorisely/cobertura-regras.md` (Frente B).
@@ -499,7 +522,7 @@ Regras no `SKILL.md` §12. Cada item diz onde foi implementado.
 - Verificado já aplicado: rótulos em title case (`BottomNav.tsx`,
   "Início", "Gestão", "Projetos", "Obra", "Menu"), grade uniforme
   (`flex-1` por item), blur de fundo (`vidro-liquido`, `backdrop-filter:
-  blur(16px) saturate(180%)`), estado ativo claro (lente verde). Aplicado
+blur(16px) saturate(180%)`), estado ativo claro (lente verde). Aplicado
   neste lote: bolinha de novidades no avatar do `MoreSheet.tsx` (perfil),
   espelhando a sidebar desktop.
 - **Pendentes (decisões):** FAB como aba central com rótulo (conflita com
@@ -536,7 +559,7 @@ Regras no `SKILL.md` §12. Cada item diz onde foi implementado.
   ícone por item e 1 linha cada.
 - **Pendente (copy):** o resumo colorido nas listas de planos do site —
   as strings (`"Até 10 projetos ativos"`, `"Suporte por e-mail e
-  WhatsApp"`) não se dividem em resumo + resto sem reescrever a copy.
+WhatsApp"`) não se dividem em resumo + resto sem reescrever a copy.
   Não inventado neste lote.
 
 ### R37 — 5 estados do botão
@@ -575,13 +598,13 @@ Regras no `SKILL.md` §12. Cada item diz onde foi implementado.
 
 Registradas para o Matheus decidir. Até lá vale o comportamento atual.
 
-| # | Decisão | Hoje | O que trava |
-| --- | --- | --- | --- |
-| 1 | Selo "Em breve" em item de módulo (R32) | Mantido | Tirar faria o módulo parecer disponível |
-| 2 | FAB como aba central com rótulo (R13/R33) | `MobileFab` flutuante | Conflita com a SPEC 134 e com a decisão de R13 |
-| 3 | Aba de perfil dedicada (R33) | Perfil no Menu, com avatar | Conflita com a ordem de 5 itens e com o ADR 0040 |
-| 4 | Título menor e alinhado nas telas de auth (R34) | Composição centralizada | Exige redesenhar a página; não foi feito |
-| 5 | Resumo colorido nas listas de planos do site (R36) | Um ícone e uma linha por item | As frases não se dividem sem reescrever a copy |
+| #   | Decisão                                            | Hoje                          | O que trava                                      |
+| --- | -------------------------------------------------- | ----------------------------- | ------------------------------------------------ |
+| 1   | Selo "Em breve" em item de módulo (R32)            | Mantido                       | Tirar faria o módulo parecer disponível          |
+| 2   | FAB como aba central com rótulo (R13/R33)          | `MobileFab` flutuante         | Conflita com a SPEC 134 e com a decisão de R13   |
+| 3   | Aba de perfil dedicada (R33)                       | Perfil no Menu, com avatar    | Conflita com a ordem de 5 itens e com o ADR 0040 |
+| 4   | Título menor e alinhado nas telas de auth (R34)    | Composição centralizada       | Exige redesenhar a página; não foi feito         |
+| 5   | Resumo colorido nas listas de planos do site (R36) | Um ícone e uma linha por item | As frases não se dividem sem reescrever a copy   |
 
 ### Onde vive o detalhe das regras
 

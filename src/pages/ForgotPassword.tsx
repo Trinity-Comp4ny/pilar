@@ -144,7 +144,7 @@ export default function ForgotPassword() {
             loop
             muted
             playsInline
-            className="w-full h-full object-cover opacity-70 scale-105 animate-pulse-slow grayscale"
+            className="w-full h-full object-cover opacity-70 scale-105 grayscale"
             style={{ animationDuration: "20s" }}
           />
           <div className="absolute inset-0 bg-black/20" />

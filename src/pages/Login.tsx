@@ -317,7 +317,7 @@ export default function Login() {
       {/* Lado Direito - Visual e Branding (Escondido no Mobile) */}
       <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <VideoLateral className="w-full h-full object-cover opacity-60 scale-105 animate-pulse-slow grayscale contrast-125" />
+          <VideoLateral className="w-full h-full object-cover opacity-60 scale-105 grayscale contrast-125" />
           <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
         </div>
 

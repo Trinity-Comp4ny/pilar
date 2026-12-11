@@ -324,6 +324,10 @@
    */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); /* arranca e assenta suave */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1); /* snappy, p/ hover */
+  /* Relevo de argila do ícone de tela vazia (R20). */
+  --shadow-clay:
+    inset 0 -4px 8px rgb(0 0 0 / 0.07), inset 0 3px 4px rgb(255 255 255 / 0.75), 0 8px 16px rgb(0 0 0 / 0.08);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa do ponto e volta (lente do vidro) */
   --dur-fast: 300ms;
   --dur-base: 500ms;
   --dur-slow: 700ms;
