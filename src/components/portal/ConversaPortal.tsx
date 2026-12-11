@@ -14,14 +14,7 @@ import {
   type LadoConversa,
   type MensagemPortal,
 } from "@/components/portal/useConversaPortal";
-
-function horario(iso: string) {
-  const d = new Date(iso);
-  const hoje = new Date();
-  const mesmoDia = d.toDateString() === hoje.toDateString();
-  const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  return mesmoDia ? hora : `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${hora}`;
-}
+import { formatDateTimeCurto } from "@/lib/format";
 
 function Balao({ m, lado }: { m: MensagemPortal; lado: LadoConversa }) {
   // O lado de quem olha fica à direita: o cliente vê as dele à direita, a equipe vê as do escritório.
@@ -47,7 +40,7 @@ function Balao({ m, lado }: { m: MensagemPortal; lado: LadoConversa }) {
         {m.texto}
       </div>
       <span className="px-1 text-xs text-muted-foreground">
-        {minha ? "Você" : m.autor_nome} · {horario(m.created_at)}
+        {minha ? "Você" : m.autor_nome} · {formatDateTimeCurto(m.created_at)}
       </span>
     </li>
   );

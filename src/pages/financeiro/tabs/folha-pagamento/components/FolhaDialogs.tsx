@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { CheckCircle2, FileDown } from "lucide-react";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
-import { formatPercent } from "@/lib/format";
+import { formatPercent, formatNumber } from "@/lib/format";
 import type { AdicionalFolha, FolhaItem, HistoryItem } from "../types";
 import { getMonthLabel } from "../types";
 import { calcularVariavel, calcularTotal, subtotalProjeto, totalAdicionais } from "../folhaCalc";
@@ -241,9 +241,7 @@ export function DetailEditDialog({
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {[
-                          temM2
-                            ? `${(p.area_m2 || 0).toLocaleString("pt-BR")} m² × ${formatCurrency(person.p_valor_m2)}`
-                            : null,
+                          temM2 ? `${formatNumber(p.area_m2 || 0)} m² × ${formatCurrency(person.p_valor_m2)}` : null,
                           temPercentual ? `${formatPercent(percentual)} de ${formatCurrency(p.valor_base ?? 0)}` : null,
                         ]
                           .filter(Boolean)

@@ -69,13 +69,29 @@ export const formatDate = (dateString: string | null | undefined): string => {
 };
 
 /**
- * Formata data curta (dd/MM) corrigindo timezone
+ * Formata data curta (dd/MM). String é data pura (corrige o timezone); Date é usado como está.
  */
-export const formatDateShort = (dateString: string | null | undefined): string => {
-  if (!dateString) return "-";
-  const date = new Date(dateString + "T00:00:00");
+export const formatDateShort = (value: string | Date | null | undefined): string => {
+  if (!value) return "-";
+  const date = typeof value === "string" ? new Date(value + "T00:00:00") : value;
   return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
 };
+
+/** "5 de março" */
+export const formatDiaMesLongo = (date: Date): string =>
+  date.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+
+/** "05 de mar." */
+export const formatDiaMesCurto = (date: Date): string =>
+  date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+
+/** "5 de mar. de 2026" */
+export const formatDiaMesAnoCurto = (date: Date): string =>
+  date.toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });
+
+/** "05 de março de 2026" */
+export const formatDataPorExtenso = (date: Date): string =>
+  date.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
 
 /**
  * Formata data para exibição no formato dd/MM/yyyy

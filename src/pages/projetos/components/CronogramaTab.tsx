@@ -28,6 +28,7 @@ import {
   getDiscDeadlineStatus,
   getResponsaveisList,
 } from "@/types/projetos";
+import { formatDateShort } from "@/lib/format";
 
 interface CronogramaTabProps {
   disciplinas: DisciplinaResponsavel[];
@@ -52,10 +53,6 @@ function formatDateBR(d: string | undefined | Date): string {
   if (!d) return "—";
   const date = typeof d === "string" ? new Date(d + "T00:00:00") : d;
   return date.toLocaleDateString("pt-BR");
-}
-
-function formatDateShort(d: Date): string {
-  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
 }
 
 export function CronogramaTab({

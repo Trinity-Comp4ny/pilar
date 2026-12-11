@@ -7,7 +7,7 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { STATUS_MARKER_COLORS, type ProjetoMapa } from "@/pages/mapa/constants";
 import type { PlacaStatus } from "@/lib/placa";
-import { formatDate as formatDateLib } from "@/lib/format";
+import { formatDate as formatDateLib, formatNumber } from "@/lib/format";
 
 // Fallback próprio (null) preservado: o lib devolve "-" para vazio.
 // Parse local (T00:00:00) fica dentro do lib: sem isso, uma data-only em
@@ -105,7 +105,7 @@ export function MapaDetalheSheet({ item, onClose, onTrocarPlaca, onAbrir }: Prop
                     <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div>
                       <p className="text-xs text-muted-foreground uppercase tracking-wide">Área</p>
-                      <p className="text-sm">{item.area_m2.toLocaleString("pt-BR")} m²</p>
+                      <p className="text-sm">{formatNumber(item.area_m2)} m²</p>
                     </div>
                   </div>
                 )}

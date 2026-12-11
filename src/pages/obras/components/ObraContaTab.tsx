@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import type { ObraResumo } from "@/pages/obras/hooks/useObras";
 import { useFornecedoresLite } from "@/pages/obras/hooks/useFornecedoresLite";
@@ -174,7 +174,7 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
                           {l.descricao}
                           {l.quantidade != null && (
                             <span className="text-muted-foreground">
-                              {` · ${Number(l.quantidade).toLocaleString("pt-BR")}${l.unidade ? ` ${l.unidade}` : ""}`}
+                              {` · ${formatNumber(Number(l.quantidade))}${l.unidade ? ` ${l.unidade}` : ""}`}
                             </span>
                           )}
                         </p>

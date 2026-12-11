@@ -1,6 +1,7 @@
 // Itens que o CUB não cobre, como aparecem no passo "O que a obra tem" (SPEC 137). O preço e a origem de cada
 // um vêm do motor (`previaDoItem`); aqui só há agrupamento, controle e texto. Ids são os de `ADICIONAIS_IDS`.
 import type { AdicionalId, Ficha } from "@/schemas/estimativaObra";
+import { formatNumber } from "@/lib/format";
 
 type Controle = "contador" | "alternar" | "metros" | "marcenaria" | "relevo";
 
@@ -154,20 +155,20 @@ export function resumoDosItens(ficha: Ficha): string[] {
       if (item.so && !residencial) continue;
       const n = quantidadeNaFicha(item, ficha);
       if (n <= 0) continue;
-      if (item.id === "piscina") linhas.push(`piscina de ${n.toLocaleString("pt-BR")} m²`);
+      if (item.id === "piscina") linhas.push(`piscina de ${formatNumber(n)} m²`);
       else if (item.id === "marcenaria")
         linhas.push(`marcenaria ${ficha.marcenaria === "basica" ? "básica" : "completa"}`);
       else if (item.id === "terraplenagem") {
         linhas.push(
           ficha.arrimo > 0
-            ? `terreno inclinado, ${ficha.arrimo.toLocaleString("pt-BR")} m² de muro de arrimo`
+            ? `terreno inclinado, ${formatNumber(ficha.arrimo)} m² de muro de arrimo`
             : "terreno inclinado, muro de arrimo a medir"
         );
       } else if (item.controle === "contador")
         linhas.push(
-          `${n.toLocaleString("pt-BR")} ${item.unidade === "kWp" ? "kWp de energia solar" : `× ${item.nome.toLowerCase()}`}`
+          `${formatNumber(n)} ${item.unidade === "kWp" ? "kWp de energia solar" : `× ${item.nome.toLowerCase()}`}`
         );
-      else if (item.controle === "metros") linhas.push(`${item.nome.toLowerCase()}, ${n.toLocaleString("pt-BR")} m²`);
+      else if (item.controle === "metros") linhas.push(`${item.nome.toLowerCase()}, ${formatNumber(n)} m²`);
       else linhas.push(item.nome.toLowerCase());
     }
   }

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useAcaoPendente } from "@/hooks/useAcaoPendente";
-import { formatPercent } from "@/lib/format";
+import { formatPercent, formatNumber } from "@/lib/format";
 import type { FolhaItem } from "../types";
 
 interface FolhaTableProps {
@@ -100,7 +100,7 @@ export function FolhaTable({
             {temM2 && (
               <>
                 <span className="font-medium">
-                  {(item.soma_area ?? 0).toLocaleString("pt-BR")} m² {isEdited(item, "area") && "*"}
+                  {formatNumber(item.soma_area ?? 0)} m² {isEdited(item, "area") && "*"}
                 </span>
                 <span className="text-xs text-muted-foreground">x {formatCurrency(item.p_valor_m2)}/m²</span>
               </>

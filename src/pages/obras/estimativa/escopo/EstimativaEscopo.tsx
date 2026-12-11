@@ -17,7 +17,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePermissions } from "@/hooks/usePermissions";
 import { calcularEscopo, type LinhaCalculada, type ResultadoDoEscopo } from "@/pages/obras/estimativa/escopo/motor";
 import { errorMessage } from "@/lib/errors";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatNumber } from "@/lib/format";
 import type { FichaEscopo, LinhaSalva } from "@/schemas/estimativaEscopo";
 import { UFS, type Regime, type Uf } from "@/schemas/estimativaObra";
 import { useLeadParaEstimar, usePropostaParaEstimar } from "../hooks";
@@ -83,7 +83,7 @@ function Linha({
         <p className="text-sm text-ink">{linha.descricao}</p>
         <p className="text-xs text-ink-soft tabular-nums">
           {linha.codigo ? `SINAPI ${linha.codigo}` : "Item próprio"}
-          {linha.quantidade !== null && ` · ${linha.quantidade.toLocaleString("pt-BR")} ${linha.unidade}`}
+          {linha.quantidade !== null && ` · ${formatNumber(linha.quantidade)} ${linha.unidade}`}
           {linha.precoUsado !== null && ` × ${formatCurrency(linha.precoUsado)}`}
           {linha.precoInformado ? " (preço próprio)" : ""}
         </p>

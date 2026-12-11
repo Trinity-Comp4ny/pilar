@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatCurrency, formatDate, formatPercent } from "@/lib/format";
+import { formatCurrency, formatDate, formatPercent, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { rotuloMesBase, rotuloPadrao } from "@/lib/estimativaObra";
 import type { ResultadoEstimativa } from "@/schemas/estimativaObra";
@@ -57,7 +57,7 @@ function ResumoDoCusto({ r }: { r: ResultadoEstimativa }) {
           <strong className="font-semibold tabular-nums text-ink">{r.meses} meses</strong> de obra
         </span>
         <span>
-          {r.area.toLocaleString("pt-BR")} m² · {r.subtipoNome.toLowerCase()} · padrão {rotuloPadrao(r.padrao)}
+          {formatNumber(r.area)} m² · {r.subtipoNome.toLowerCase()} · padrão {rotuloPadrao(r.padrao)}
         </span>
       </p>
       <div>

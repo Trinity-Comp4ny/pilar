@@ -34,6 +34,7 @@ import {
   type ErrosDaFicha,
   type Passo,
 } from "./lib";
+import { formatNumber } from "@/lib/format";
 
 type InsumosProntos = Extract<Insumos, { estado: "ok" }>;
 
@@ -492,7 +493,7 @@ export function PassoRevisao({
         />
         <LinhaRevisao
           rotulo="Tamanho"
-          valor={`${ficha.area.toLocaleString("pt-BR")} m² em ${ficha.pavimentos} pavimento${ficha.pavimentos > 1 ? "s" : ""} · terreno de ${ficha.terreno.toLocaleString("pt-BR")} m²`}
+          valor={`${formatNumber(ficha.area)} m² em ${ficha.pavimentos} pavimento${ficha.pavimentos > 1 ? "s" : ""} · terreno de ${ficha.terreno.toLocaleString("pt-BR")} m²`}
           passo="local"
           onEditar={onEditar}
         />

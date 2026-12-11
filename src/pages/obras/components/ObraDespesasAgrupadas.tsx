@@ -9,6 +9,7 @@ import {
   type ClasseAbc,
   type DespesaAgrupavel,
 } from "@/pages/obras/lib/despesasAgrupadas";
+import { formatNumber } from "@/lib/format";
 
 type Por = "fornecedor" | "item";
 const OPCOES: ViewOption<Por>[] = [
@@ -82,8 +83,7 @@ export function ObraDespesasAgrupadas({
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {g.lancamentos} {g.lancamentos === 1 ? "lançamento" : "lançamentos"}
-                  {g.quantidade != null &&
-                    ` · ${g.quantidade.toLocaleString("pt-BR")}${g.unidade ? ` ${g.unidade}` : ""}`}
+                  {g.quantidade != null && ` · ${formatNumber(g.quantidade)}${g.unidade ? ` ${g.unidade}` : ""}`}
                   {total > 0 && ` · ${Math.round(pct)}%`}
                 </p>
               </li>
