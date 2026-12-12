@@ -9,6 +9,7 @@ Atualizado em 10 de dezembro de 2026.
 ## Para quem
 
 - [Software de gestão para escritório de engenharia e arquitetura](https://www.pilarsoft.com.br/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura)
+- [Software de gestão para escritório de engenharia e arquitetura: proposta, projeto, obra e financeiro](https://www.pilarsoft.com.br/software-gestao-escritorio-engenharia-arquitetura)
 - [Software de gestão para escritório de engenharia](https://www.pilarsoft.com.br/engenharia): engenharia multidisciplinar (civil, estrutural, elétrica, hidráulica, HVAC) que vende projeto por proposta
 - [Sistema de gestão para escritório de arquitetura](https://www.pilarsoft.com.br/arquitetura): escritórios de arquitetura que coordenam complementares e acompanham obra
 - [Software de gestão de obra](https://www.pilarsoft.com.br/gestao-de-obra): gerenciadoras e obra por administração, do diário no celular à prestação de contas
@@ -41,6 +42,7 @@ Atualizado em 10 de dezembro de 2026.
 - [Pilar vs plataforma que cobra por usuário](https://www.pilarsoft.com.br/vs/plataforma-por-usuario): plano por faixa de usuários ou preço por escritório, sem limite de acessos
 
 - [Pilar vs Vobi](https://www.pilarsoft.com.br/vs/vobi)
+- [Pilar vs Mais Controle](https://www.pilarsoft.com.br/vs/mais-controle)
 - [Pilar vs Sienge](https://www.pilarsoft.com.br/vs/sienge)
 - [Pilar vs OrigamiFlow](https://www.pilarsoft.com.br/vs/origamiflow)
 - [Pilar vs Rio System](https://www.pilarsoft.com.br/vs/rio-system)

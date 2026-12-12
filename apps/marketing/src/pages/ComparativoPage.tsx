@@ -6,6 +6,7 @@ import { HeroBackdrop } from "../components/hero/HeroBackdrop";
 import { Reveal } from "../components/Reveal";
 
 import { BotoesCta } from "../components/BotoesCta";
+import { Link } from "react-router-dom";
 
 /**
  * Página "Pilar vs X". Mesmo esqueleto das páginas de módulo (hero com a
@@ -15,6 +16,7 @@ import { BotoesCta } from "../components/BotoesCta";
  */
 export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
   const c = COMPARATIVOS_POR_SLUG[slug];
+  const comparacaoDireta = c.comparacaoDireta;
 
   usePageMeta({
     titulo: `${c.seo.titulo} | Pilar`,
@@ -56,7 +58,7 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
         <div className="mx-auto max-w-5xl">
           <Reveal variant="up" className="mb-10 max-w-2xl">
             <h2 className="text-[36px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[30px] max-[850px]:text-[25px]">
-              Lado a lado
+              {comparacaoDireta ? "Compare os recursos lado a lado" : "Lado a lado"}
             </h2>
           </Reveal>
 
@@ -75,11 +77,13 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
                 >
                   <div className="px-4 py-4 text-[13.5px] font-medium text-ink md:px-6">{l.criterio}</div>
                   <div className="flex items-start gap-2 px-4 py-4 text-[12.5px] leading-snug text-ink-muted md:px-6">
-                    {!c.fonte && <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted/60" strokeWidth={2.2} />}
+                    {!c.fonte && !comparacaoDireta && (
+                      <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted/60" strokeWidth={2.2} />
+                    )}
                     <span>{l.alternativa || "Não tem."}</span>
                   </div>
                   <div className="flex items-start gap-2 bg-card-brand-soft/50 px-4 py-4 text-[12.5px] leading-snug text-ink md:px-6">
-                    {!c.fonte && (
+                    {!c.fonte && !comparacaoDireta && (
                       <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-modulo-gestao-strong" strokeWidth={2.4} />
                     )}
                     <span>{l.pilar}</span>
@@ -88,43 +92,103 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
               ))}
             </div>
           </Reveal>
-          {c.fonte && (
+          {comparacaoDireta ? (
+            <p className="mt-4 text-sm leading-relaxed text-ink-muted">
+              Informações sobre {c.adversario} consultadas em {comparacaoDireta.consultadoEm} nos sites oficiais:{" "}
+              {comparacaoDireta.fontes.map((fonte, i) => (
+                <span key={fonte.url}>
+                  {i > 0 && "; "}
+                  <a className="underline underline-offset-2" href={fonte.url} target="_blank" rel="noreferrer">
+                    {fonte.rotulo}
+                  </a>
+                </span>
+              ))}
+              .
+            </p>
+          ) : c.fonte ? (
             <p className="mt-4 text-sm text-ink-muted">
               Informações sobre {c.adversario} consultadas em 10 de dezembro de 2026 no{" "}
-              <a className="underline underline-offset-2" href={c.fonte}>
+              <a className="underline underline-offset-2" href={c.fonte} target="_blank" rel="noreferrer">
                 site oficial
               </a>
               .
             </p>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="bg-paper px-5 pb-16 md:px-10 md:pb-24">
+        <div className="mx-auto max-w-5xl">
+          <Reveal variant="up" className="mb-8 max-w-2xl">
+            <h2 className="text-[32px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[850px]:text-[25px]">
+              Quando vale{" "}
+              <span className="italic text-ink/45">{comparacaoDireta ? "avaliar o encaixe" : "a pena migrar"}</span>
+            </h2>
+          </Reveal>
+
+          {comparacaoDireta ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {[comparacaoDireta.escolhaPilar, comparacaoDireta.escolhaAlternativa].map((item) => (
+                <article key={item.titulo} className="h-full rounded-[20px] bg-card-brand-soft p-6">
+                  <h3 className="mb-3 text-base font-medium text-ink">{item.titulo}</h3>
+                  <p className="text-[13.5px] leading-relaxed text-ink-soft">{item.texto}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-3">
+              {c.quandoMigrar.map((texto, i) => (
+                <Reveal key={texto} variant="up" delay={i * 0.06}>
+                  <div className="h-full rounded-[20px] bg-card-brand-soft p-6">
+                    <p className="text-[13.5px] leading-relaxed text-ink">{texto}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
           )}
         </div>
       </section>
 
-      <section className="bg-paper px-5 pb-16 md:px-10 md:pb-24">
-        <div className="mx-auto max-w-5xl">
-          <Reveal variant="up" className="mb-8 max-w-2xl">
-            <h2 className="text-[32px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[850px]:text-[25px]">
-              Quando vale <span className="italic text-ink/45">a pena migrar</span>
-            </h2>
-          </Reveal>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {c.quandoMigrar.map((texto, i) => (
-              <Reveal key={texto} variant="up" delay={i * 0.06}>
-                <div className="h-full rounded-[20px] bg-card-brand-soft p-6">
-                  <p className="text-[13.5px] leading-relaxed text-ink">{texto}</p>
-                </div>
-              </Reveal>
-            ))}
+      {comparacaoDireta?.mostrarPlanos && (
+        <section className="bg-paper px-5 pb-16 md:px-10 md:pb-24">
+          <div className="mx-auto max-w-5xl">
+            <Reveal variant="up" className="mb-8 max-w-2xl">
+              <h2 className="text-[32px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[850px]:text-[25px]">
+                Preços da Pilar por escritório
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                Os três planos incluem usuários ilimitados. Consulte os limites de capacidade e os detalhes na página de
+                planos.
+              </p>
+            </Reveal>
+            <div className="grid gap-4 md:grid-cols-3">
+              {[
+                { nome: "Essencial", valor: "R$ 299" },
+                { nome: "Profissional", valor: "R$ 499" },
+                { nome: "Escala", valor: "R$ 899" },
+              ].map((plano) => (
+                <article
+                  key={plano.nome}
+                  className="rounded-[20px] border border-paper-border/80 bg-card-brand-soft p-6"
+                >
+                  <h3 className="mb-3 text-sm font-medium text-ink">{plano.nome}</h3>
+                  <p className="text-3xl font-medium tracking-tight text-ink">{plano.valor}</p>
+                  <p className="mt-1 text-sm text-ink-soft">por mês, por escritório</p>
+                </article>
+              ))}
+            </div>
+            <Link to="/planos" className="mt-5 inline-flex text-sm font-medium text-ink underline underline-offset-2">
+              Ver limites e detalhes dos planos
+            </Link>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="bg-paper px-5 pb-16 md:px-10 md:pb-24">
         <div className="mx-auto max-w-5xl">
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className="text-[32px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[850px]:text-[25px]">
-              Antes de migrar
+              Perguntas frequentes
             </h2>
           </Reveal>
 

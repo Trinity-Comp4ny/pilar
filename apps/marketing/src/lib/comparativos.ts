@@ -20,6 +20,7 @@ export type ComparativoSlug =
   | "sistema-simples"
   | "plataforma-por-usuario"
   | "vobi"
+  | "mais-controle"
   | "sienge"
   | "origamiflow"
   | "rio-system"
@@ -43,6 +44,14 @@ export interface Comparativo {
   /** Title (sem " | Pilar"), meta description e H1 com a palavra-chave (ver Modulo.seo). */
   seo: { titulo: string; descricao: string; h1: string };
   linhas: LinhaComparacao[];
+  /** Layout de comparação com recorte, fontes e preços transparentes. */
+  comparacaoDireta?: {
+    escolhaPilar: { titulo: string; texto: string };
+    escolhaAlternativa: { titulo: string; texto: string };
+    mostrarPlanos: boolean;
+    fontes: { rotulo: string; url: string }[];
+    consultadoEm: string;
+  };
   /** Sinais de que vale a pena migrar, ditos sem prometer autonomia mágica. */
   quandoMigrar: string[];
   faq: { pergunta: string; resposta: string }[];
@@ -664,28 +673,56 @@ export const COMPARATIVOS: Comparativo[] = [
   {
     slug: "vobi",
     adversario: "Vobi",
-    fonte: "https://www.vobi.com.br/funcionalidades/gestao-de-obras",
-    headline: "Pilar ou Vobi?",
-    headlineFim: "Compare o fluxo da sua equipe.",
-    lede: "Conheça o foco das duas plataformas em gestão de obras e orçamento e veja o que testar antes de contratar.",
+    headline: "Pilar x Vobi",
+    headlineFim: "Compare a gestão do escritório e da obra.",
+    lede: "Qual dos dois sistemas acompanha melhor o trabalho de um escritório de engenharia ou arquitetura? Compare os recursos descritos nos sites oficiais.",
     seo: {
-      titulo: "Pilar vs Vobi: compare os sistemas de gestão",
+      titulo: "Pilar x Vobi: gestão para escritório de engenharia e arquitetura | Pilar",
       descricao:
-        "Compare Pilar e Vobi para gestão de obras e orçamento. Veja as diferenças de foco, operação e financeiro antes de escolher um software.",
-      h1: "Pilar vs Vobi",
+        "Pilar x Vobi: compare gestão para escritório de engenharia e arquitetura. Fluxo do lead à margem, preço por escritório e portal do cliente. Veja a diferença.",
+      h1: "Pilar x Vobi",
     },
     linhas: [
       {
-        criterio: "Operação",
-        pilar:
-          "Propostas por disciplina, responsáveis e prazos por entrega, com diário de obra para a equipe de campo.",
-        alternativa: "A Vobi apresenta orçamentos de obra com composições e versões.",
+        criterio: "Público principal",
+        pilar: "Escritórios de projeto, gestão e execução de obra, e projeto e fabricação sob medida.",
+        alternativa: "A Vobi apresenta a plataforma para arquitetos e negócios de arquitetura e construção.",
       },
       {
-        criterio: "Orçamento e financeiro",
-        pilar:
-          "Acompanhamento de parcelas, receitas e despesas por projeto. Na obra por administração, conta da obra para prestação de contas.",
-        alternativa: "A Vobi divulga acompanhamento de entradas e saídas por obra.",
+        criterio: "Fluxo de lead a margem",
+        pilar: "Lead, proposta, projeto, obra e financeiro conectados no mesmo sistema.",
+        alternativa:
+          "Gestão de projetos, obras e financeiro aparece no portfólio de funcionalidades; o fluxo de lead à margem não é informado no site.",
+      },
+      {
+        criterio: "Previsto x realizado por obra",
+        pilar: "Acompanhe orçamento e lançamentos da obra no sistema.",
+        alternativa: "A Vobi divulga acompanhamento orçado x realizado integrado a compras e financeiro.",
+      },
+      {
+        criterio: "Diário de obra",
+        pilar: "Registro de obra pelo celular com fotos e informações do canteiro.",
+        alternativa: "A Vobi divulga diário de obra com condições climáticas e relatórios.",
+      },
+      {
+        criterio: "Medição",
+        pilar: "Acompanhe medições e evidências da execução da obra.",
+        alternativa: "A Vobi lista medição de obra entre as funcionalidades.",
+      },
+      {
+        criterio: "Portal do cliente",
+        pilar: "Disponibilidade na Pilar a confirmar.",
+        alternativa: "A Vobi divulga portal para compartilhar planejamento e cronograma com o cliente.",
+      },
+      {
+        criterio: "Preço",
+        pilar: "Essencial R$ 299, Profissional R$ 499 e Escala R$ 899 por mês, por escritório.",
+        alternativa: "Não informado no site.",
+      },
+      {
+        criterio: "Cobrança por usuário",
+        pilar: "Sem cobrança por usuário.",
+        alternativa: "Não informado no site.",
       },
     ],
     quandoMigrar: [
@@ -695,41 +732,203 @@ export const COMPARATIVOS: Comparativo[] = [
     ],
     faq: [
       {
-        pergunta: "O que vale testar em uma demonstração do Vobi?",
-        resposta: "Montar um orçamento com composições de serviços e acompanhar o financeiro da execução.",
+        pergunta: "Qual é melhor, Pilar ou Vobi, para escritório de arquitetura?",
+        resposta:
+          "Compare o fluxo que seu escritório precisa. A Vobi divulga recursos para projetos e obras de arquitetura. A Pilar conecta proposta, projeto, obra e financeiro. Leve um trabalho real para a demonstração das duas.",
       },
       {
-        pergunta: "O que vale testar na Pilar?",
+        pergunta: "A Pilar cobra por usuário como outros sistemas?",
+        resposta: "Não. Os planos da Pilar são cobrados por escritório e incluem usuários ilimitados.",
+      },
+      {
+        pergunta: "A Pilar atende obra e escritório no mesmo fluxo?",
         resposta:
-          "Use um trabalho típico do escritório para testar proposta, disciplinas, prazos e parcelas. Se também executa obras, confira o diário e a prestação de contas.",
+          "Sim. Proposta, projeto, obra e financeiro ficam conectados no mesmo sistema, do lead ao acompanhamento dos custos.",
       },
     ],
+    comparacaoDireta: {
+      escolhaPilar: {
+        titulo: "Quando a Pilar pode ser a escolha certa",
+        texto:
+          "Para o escritório que precisa ligar proposta, disciplinas, obra e financeiro e prefere preço por escritório, sem cobrança por usuário.",
+      },
+      escolhaAlternativa: {
+        titulo: "Quando a Vobi pode ser a escolha certa",
+        texto:
+          "Para equipes que priorizam o conjunto de recursos de arquitetura e construção divulgado pela Vobi, como gestão de projetos, obras, diário e portal do cliente.",
+      },
+      mostrarPlanos: true,
+      consultadoEm: "12 de dezembro de 2026",
+      fontes: [
+        { rotulo: "Gestão de projetos", url: "https://www.vobi.com.br/funcionalidades/gestao-de-projetos" },
+        { rotulo: "Gestão de obras", url: "https://www.vobi.com.br/funcionalidades/gestao-de-obras" },
+        { rotulo: "Portal do cliente", url: "https://www.vobi.com.br/funcionalidades/portal-do-cliente" },
+      ],
+    },
+  },
+  {
+    slug: "mais-controle",
+    adversario: "Mais Controle",
+    headline: "Pilar x Mais Controle",
+    headlineFim: "Compare obra e escritório.",
+    lede: "Qual sistema atende uma obra pequena e também organiza o escritório? Compare os recursos e os preços publicados nos sites oficiais.",
+    seo: {
+      titulo: "Pilar x Mais Controle: gestão de obra pequena e escritório | Pilar",
+      descricao:
+        "Pilar x Mais Controle: compare gestão para obra pequena e escritório de engenharia e arquitetura. Previsto x realizado, diário e margem em um só lugar.",
+      h1: "Pilar x Mais Controle",
+    },
+    linhas: [
+      {
+        criterio: "Público principal",
+        pilar: "Escritórios de projeto, gestão e execução de obra, e projeto e fabricação sob medida.",
+        alternativa: "O Mais Controle apresenta ferramentas para gestão de obras e empresas da construção civil.",
+      },
+      {
+        criterio: "Gestão da obra",
+        pilar: "Acompanhe orçamento, cronograma, diário, medições e despesas da obra.",
+        alternativa:
+          "Gestão de obras conecta orçamento, financeiro e execução física, com projeção de custo no término.",
+      },
+      {
+        criterio: "Gestão do escritório",
+        pilar: "Funil de leads, propostas, projetos e financeiro no mesmo sistema.",
+        alternativa: "O site apresenta funil de vendas, propostas e gestão financeira ligados às obras.",
+      },
+      {
+        criterio: "Previsto x realizado",
+        pilar: "Consulte orçamento e lançamentos associados à obra.",
+        alternativa: "O Mais Controle descreve o acompanhamento por etapa e insumo, com projeção de custo no término.",
+      },
+      {
+        criterio: "Diário de obra",
+        pilar: "Registro de campo pelo celular com fotos e informações da execução.",
+        alternativa:
+          "Recurso adicional de R$ 60,00 por mês, conforme o site de planos; o diário registra atividades, mão de obra, clima e ocorrências.",
+      },
+      {
+        criterio: "Medição",
+        pilar: "Acompanhe medições e evidências da execução da obra.",
+        alternativa:
+          "Medição de obras e medição de contratos aparecem como módulos adicionais, cada um por R$ 60,00 por mês.",
+      },
+      {
+        criterio: "Portal do cliente",
+        pilar: "Disponibilidade na Pilar a confirmar.",
+        alternativa: "Módulo adicional por R$ 69,00 por mês; divulga pagamentos, fotos, vídeos e cronograma da obra.",
+      },
+      {
+        criterio: "Preço",
+        pilar: "Essencial R$ 299, Profissional R$ 499 e Escala R$ 899 por mês, por escritório.",
+        alternativa:
+          "Plano inicial a partir de R$ 269,00 por mês no anual, com 2 usuários; adicionais são cobrados à parte.",
+      },
+      {
+        criterio: "Cobrança por usuário",
+        pilar: "Sem cobrança por usuário.",
+        alternativa:
+          "Dois usuários no plano inicial; cada usuário extra custa R$ 40,00 por mês, segundo a página de planos.",
+      },
+    ],
+    quandoMigrar: [],
+    faq: [
+      {
+        pergunta: "Qual é melhor para obra pequena, Pilar ou Mais Controle?",
+        resposta:
+          "Depende do que precisa acompanhar junto da obra. O Mais Controle divulga gestão detalhada de custos e módulos adicionais. A Pilar reúne escritório, proposta, projeto, obra e financeiro por escritório. Compare os fluxos com uma obra típica.",
+      },
+      {
+        pergunta: "A Pilar serve para escritório que tem poucas obras ao mesmo tempo?",
+        resposta:
+          "Sim. Os planos da Pilar atendem diferentes capacidades de projetos e obras ativas, mantendo o fluxo do escritório e da execução no mesmo sistema.",
+      },
+      {
+        pergunta: "Como a Pilar mostra a margem da obra pequena?",
+        resposta:
+          "Acompanhe receitas, despesas e custos registrados na obra para consultar o resultado conforme os dados são lançados.",
+      },
+    ],
+    comparacaoDireta: {
+      escolhaPilar: {
+        titulo: "Quando a Pilar pode ser a escolha certa",
+        texto:
+          "Para o escritório que precisa da gestão da obra e do escritório no mesmo fluxo, com proposta, projetos e financeiro conectados.",
+      },
+      escolhaAlternativa: {
+        titulo: "Quando a Mais Controle pode ser a escolha certa",
+        texto:
+          "Para operações focadas em gestão de obras que querem contratar módulos conforme a necessidade, como diário, medição, compras e portal do cliente.",
+      },
+      mostrarPlanos: true,
+      consultadoEm: "12 de dezembro de 2026",
+      fontes: [
+        { rotulo: "Planos e adicionais", url: "https://maiscontroleerp.com.br/planos/" },
+        {
+          rotulo: "Gestão de obras",
+          url: "https://maiscontroleerp.com.br/funcionalidades/gestao-de-obras-mais-controle/",
+        },
+        { rotulo: "Diário de obras", url: "https://maiscontroleerp.com.br/funcionalidades/diario-de-obras/" },
+        { rotulo: "Portal do cliente", url: "https://maiscontroleerp.com.br/funcionalidades/portal-do-cliente/" },
+      ],
+    },
   },
   {
     slug: "sienge",
     adversario: "Sienge",
-    fonte: "https://sienge.com.br/sienge-plataforma/",
-    headline: "Pilar ou Sienge?",
-    headlineFim: "Compare o fluxo da sua equipe.",
-    lede: "Conheça o foco das duas plataformas em gestão da construção e veja o que testar antes de contratar.",
+    headline: "Pilar x Sienge",
+    headlineFim: "Gestão para escritórios e obras.",
+    lede: "Qual sistema serve para um escritório de engenharia ou arquitetura que não opera como uma grande construtora? Compare o foco e os recursos descritos nos sites oficiais.",
     seo: {
-      titulo: "Pilar vs Sienge: compare os sistemas de gestão",
+      titulo: "Pilar x Sienge: gestão leve para escritório de engenharia | Pilar",
       descricao:
-        "Compare Pilar e Sienge para gestão da construção. Veja as diferenças de foco, operação e financeiro antes de escolher um software.",
-      h1: "Pilar vs Sienge",
+        "Pilar x Sienge: compare gestão para escritório de engenharia e arquitetura. Fluxo do lead à margem, sem ERP pesado, preço por escritório. Veja a diferença.",
+      h1: "Pilar x Sienge",
     },
     linhas: [
       {
-        criterio: "Operação",
-        pilar:
-          "Propostas por disciplina, responsáveis e prazos por entrega, com diário de obra para a equipe de campo.",
-        alternativa: "O Sienge Plataforma reúne processos de construção, incorporação e backoffice.",
+        criterio: "Público principal",
+        pilar: "Escritórios de projeto, gestão e execução de obra, e projeto e fabricação sob medida.",
+        alternativa:
+          "A plataforma Sienge conecta incorporação, construção e backoffice e atende empresas de diferentes portes.",
       },
       {
-        criterio: "Orçamento e financeiro",
-        pilar:
-          "Acompanhamento de parcelas, receitas e despesas por projeto. Na obra por administração, conta da obra para prestação de contas.",
-        alternativa: "O Sienge destaca viabilidade e acompanhamento financeiro dos empreendimentos.",
+        criterio: "Tamanho da operação",
+        pilar: "Planos por capacidade de projetos e obras ativos, com preço por escritório.",
+        alternativa:
+          "A plataforma declara atender diferentes portes e níveis de maturidade; escopo e configuração variam conforme a operação.",
+      },
+      {
+        criterio: "Fluxo de lead a margem",
+        pilar: "Lead, proposta, projeto, obra e financeiro conectados no mesmo sistema.",
+        alternativa:
+          "A Sienge divulga uma plataforma que conecta processos da construção, incorporação e backoffice. Fluxo de lead à margem não informado no site.",
+      },
+      {
+        criterio: "Previsto x realizado",
+        pilar: "Acompanhe orçamento e lançamentos vinculados à obra.",
+        alternativa:
+          "A plataforma divulga vínculo entre orçamento, planejamento e execução, além de acompanhamento físico e financeiro da obra.",
+      },
+      {
+        criterio: "Diário de obra",
+        pilar: "Registro de campo pelo celular com fotos e informações da execução.",
+        alternativa: "Diário de obras consta entre as funcionalidades da plataforma na loja oficial Sienge.",
+      },
+      {
+        criterio: "Portal do cliente",
+        pilar: "Disponibilidade na Pilar a confirmar.",
+        alternativa: "Não informado no site da página da plataforma consultada.",
+      },
+      {
+        criterio: "Preço",
+        pilar: "Essencial R$ 299, Profissional R$ 499 e Escala R$ 899 por mês, por escritório.",
+        alternativa: "Preço sob consulta; a página oficial direciona para demonstração e proposta.",
+      },
+      {
+        criterio: "Cobrança por usuário",
+        pilar: "Sem cobrança por usuário.",
+        alternativa:
+          "O preço é calculado conforme os módulos e o número de usuários simultâneos; o valor é sob consulta.",
       },
     ],
     quandoMigrar: [
@@ -739,15 +938,46 @@ export const COMPARATIVOS: Comparativo[] = [
     ],
     faq: [
       {
-        pergunta: "O que vale testar em uma demonstração do Sienge?",
-        resposta: "Integrar a gestão da obra ao backoffice e à operação de uma incorporadora.",
+        pergunta: "Qual é melhor, Pilar ou Sienge, para escritório pequeno?",
+        resposta:
+          "A Pilar foi desenhada para conectar a rotina de escritório, projetos e obras. O Sienge apresenta uma plataforma ampla para a cadeia da construção. Compare o escopo e o custo adequados ao tamanho da sua operação.",
       },
       {
-        pergunta: "O que vale testar na Pilar?",
+        pergunta: "A Pilar é um ERP de construtora?",
         resposta:
-          "Use um trabalho típico do escritório para testar proposta, disciplinas, prazos e parcelas. Se também executa obras, confira o diário e a prestação de contas.",
+          "A Pilar atende escritórios de projeto, gestão e execução de obra e negócios sob medida. Ela conecta propostas, projetos, obras e financeiro do escritório.",
+      },
+      {
+        pergunta: "A Pilar atende construtora grande?",
+        resposta:
+          "A Pilar é voltada ao escritório que vende projetos e acompanha a execução. Uma construtora com operação ampla pode precisar avaliar uma plataforma de gestão da construção como o Sienge.",
       },
     ],
+    comparacaoDireta: {
+      escolhaPilar: {
+        titulo: "Quando a Pilar pode ser a escolha certa",
+        texto:
+          "Para escritórios pequenos e médios que precisam conectar propostas, projetos, obras e financeiro em um fluxo de gestão por escritório.",
+      },
+      escolhaAlternativa: {
+        titulo: "Quando a Sienge pode ser a escolha certa",
+        texto:
+          "Para construtoras e incorporadoras que precisam integrar áreas da cadeia da construção, como orçamento, planejamento, gestão de obras e backoffice.",
+      },
+      mostrarPlanos: true,
+      consultadoEm: "12 de dezembro de 2026",
+      fontes: [
+        { rotulo: "Sienge Plataforma", url: "https://sienge.com.br/sienge-plataforma/" },
+        {
+          rotulo: "Preços do Sienge Plataforma",
+          url: "https://sienge.com.br/precos-do-sienge-plataforma-sob-medida-para-sua-construtora/",
+        },
+        {
+          rotulo: "Como o preço é calculado",
+          url: "https://materiais.sienge.com.br/levantada-de-mao-demonstracao-preco-growth-variacao",
+        },
+      ],
+    },
   },
   {
     slug: "origamiflow",
