@@ -138,12 +138,17 @@ export default function App() {
               <Route path="/vs/sistema-simples" element={<ComparativoPage slug="sistema-simples" />} />
               <Route path="/vs/plataforma-por-usuario" element={<ComparativoPage slug="plataforma-por-usuario" />} />
               <Route
+                path="/software-gestao-escritorio-engenharia-arquitetura"
+                element={<SeoLanding tipo="comparativo" />}
+              />
+              <Route
                 path="/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura"
                 element={<SeoLanding tipo="escritorio" />}
               />
               <Route path="/controle-de-margem-de-obra" element={<SeoLanding tipo="margem" />} />
               <Route path="/ferramentas/calculadora-de-margem-de-obra" element={<CalculadoraMargem />} />
               <Route path="/vs/vobi" element={<ComparativoPage slug="vobi" />} />
+              <Route path="/vs/mais-controle" element={<ComparativoPage slug="mais-controle" />} />
               <Route path="/vs/sienge" element={<ComparativoPage slug="sienge" />} />
               <Route path="/vs/origamiflow" element={<ComparativoPage slug="origamiflow" />} />
               <Route path="/vs/rio-system" element={<ComparativoPage slug="rio-system" />} />

@@ -35,6 +35,10 @@ describe("roteamento da landing", () => {
       "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
       /Software de gestão para escritório de engenharia e arquitetura/,
     ],
+    [
+      "/software-gestao-escritorio-engenharia-arquitetura",
+      /Software de gestão para escritório de engenharia e arquitetura/,
+    ],
     ["/controle-de-margem-de-obra", /Controle de margem de obra/],
     ["/ferramentas/calculadora-de-margem-de-obra", /Calculadora de margem de obra/],
     ["/engenharia", /Software de gestão para escritório de engenharia/],

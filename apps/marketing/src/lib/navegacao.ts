@@ -53,6 +53,7 @@ export const COMPARATIVOS_NAV: ComparativoNav[] = [
   { slug: "sistema-simples", adversario: "Sistema simples e barato" },
   { slug: "plataforma-por-usuario", adversario: "Plataforma que cobra por usuário" },
   { slug: "vobi", adversario: "Vobi" },
+  { slug: "mais-controle", adversario: "Mais Controle" },
   { slug: "sienge", adversario: "Sienge" },
   { slug: "origamiflow", adversario: "OrigamiFlow" },
   { slug: "rio-system", adversario: "Rio System" },
