@@ -94,6 +94,7 @@ describe("COMPARATIVOS", () => {
       "sistema-simples",
       "plataforma-por-usuario",
       "vobi",
+      "mais-controle",
       "sienge",
       "origamiflow",
       "rio-system",
@@ -115,7 +116,7 @@ describe("COMPARATIVOS", () => {
         if (l.alternativa !== false) expect(preenchido(l.alternativa)).toBe(true);
       }
       expect(new Set(c.linhas.map((l) => l.criterio)).size).toBe(c.linhas.length);
-      expect(c.quandoMigrar.length).toBeGreaterThan(0);
+      expect(c.quandoMigrar.length > 0 || c.comparacaoDireta).toBeTruthy();
       expect(c.faq.length).toBeGreaterThan(0);
       for (const f of c.faq) {
         expect(preenchido(f.pergunta)).toBe(true);
