@@ -71,6 +71,7 @@ function confereDestinos(raiz: HTMLElement) {
       href.startsWith(`${APP_URL}/`) ||
       href.startsWith("https://wa.me/") ||
       COMPARATIVOS.some((c) => c.fonte === href) ||
+      COMPARATIVOS.some((c) => c.comparacaoDireta?.fontes.some((fonte) => fonte.url === href)) ||
       REDES_SOCIAIS.some((r) => r.url === href);
     expect(conhecido, `link "${a.textContent}" para destino desconhecido ${href}`).toBe(true);
   }
