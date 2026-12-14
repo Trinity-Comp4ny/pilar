@@ -25,7 +25,7 @@ import { reportInvokeError } from "@/lib/monitoring";
 import { PageLoader } from "@/components/motion/PageLoader";
 import { ClienteVisaoGeral } from "./ClienteVisaoGeral";
 import { ClienteHistorico } from "./ClienteHistorico";
-import { linkDoLancamento } from "@/pages/financeiro/hooks/useAbrirLancamentoPelaUrl";
+import { linkDoLancamento } from "@/lib/linkLancamento";
 import { AbaEntregas, AbaFinanceiro, AbaProjetos, AbaPropostas } from "./ClienteAbas";
 import { useClienteRelacao } from "@/pages/clientes/hooks/useClienteRelacao";
 

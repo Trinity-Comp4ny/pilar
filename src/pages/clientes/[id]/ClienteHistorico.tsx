@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/format";
 import type { ProjetoResumo, PropostaResumo } from "@/pages/clientes/hooks/useClienteDetalhe";
 import type { AcessoPortalResumo, ObraResumo, RecebivelResumo } from "@/pages/clientes/hooks/useClienteRelacao";
 import { IconeCaixa, LINHA, Parcela, Secao } from "./Secao";
-import { linkDoLancamento } from "@/pages/financeiro/hooks/useAbrirLancamentoPelaUrl";
+import { linkDoLancamento } from "@/lib/linkLancamento";
 
 type Tipo = "portal" | "proposta" | "financeiro" | "projeto";
 

@@ -10,7 +10,8 @@ vi.mock("@/integrations/supabase/client", async () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: h.toastError } }));
 
-import { linkDoLancamento, useAbrirLancamentoPelaUrl } from "./useAbrirLancamentoPelaUrl";
+import { linkDoLancamento } from "@/lib/linkLancamento";
+import { useAbrirLancamentoPelaUrl } from "./useAbrirLancamentoPelaUrl";
 
 function montar(url: string, abrir: (l: unknown) => void) {
   const wrapper = ({ children }: { children: ReactNode }) => (
