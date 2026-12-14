@@ -5,7 +5,8 @@ import { ptBR } from "date-fns/locale";
 import { Banknote, FileText, FolderOpen, Globe, HardHat, Landmark, MapPin, Plus, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { IconeCaixa, Indicador, LINHA, Secao } from "./Secao";
+import { IconeCaixa, Indicador, LINHA, Parcela, Secao } from "./Secao";
+import { linkDoLancamento } from "@/pages/financeiro/hooks/useAbrirLancamentoPelaUrl";
 import { ContatosCliente } from "./ContatosCliente";
 import { usePermissions } from "@/hooks/usePermissions";
 import { linkDoPortal } from "@/hooks/useAcessoPortal";
@@ -241,8 +242,11 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
               <ul className="space-y-0.5">
                 {proximos.map((r) => (
                   <li key={r.id}>
-                    <button type="button" className={LINHA} onClick={() => navigate("/financeiro")}>
-                      <span className="min-w-0 flex-1 truncate text-sm">{r.descricao ?? "Recebimento"}</span>
+                    <button type="button" className={LINHA} onClick={() => navigate(linkDoLancamento(r.id))}>
+                      <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+                        <span className="truncate">{r.descricao ?? "Recebimento"}</span>
+                        <Parcela valor={r.parcela} />
+                      </span>
                       <span className="shrink-0 text-sm tabular-nums">{formatMoney(r.valor, { decimals: 0 })}</span>
                       <span className="hidden w-24 shrink-0 text-right text-xs text-muted-foreground sm:block">
                         vence {formatDate(r.vencimento).slice(0, 5)}

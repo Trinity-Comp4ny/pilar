@@ -25,6 +25,7 @@ import { reportInvokeError } from "@/lib/monitoring";
 import { PageLoader } from "@/components/motion/PageLoader";
 import { ClienteVisaoGeral } from "./ClienteVisaoGeral";
 import { ClienteHistorico } from "./ClienteHistorico";
+import { linkDoLancamento } from "@/pages/financeiro/hooks/useAbrirLancamentoPelaUrl";
 import { AbaEntregas, AbaFinanceiro, AbaProjetos, AbaPropostas } from "./ClienteAbas";
 import { useClienteRelacao } from "@/pages/clientes/hooks/useClienteRelacao";
 
@@ -227,7 +228,7 @@ export default function ClienteDetalhePage() {
           <AbaFinanceiro
             recebiveis={relacao?.recebiveis ?? []}
             carregando={isLoadingProjetos}
-            onAbrir={() => navigate("/financeiro")}
+            onAbrir={(lancamentoId) => navigate(linkDoLancamento(lancamentoId))}
             onLancar={can("financeiro", "create") ? () => navigate("/financeiro?new=receita") : undefined}
           />
         </TabsContent>

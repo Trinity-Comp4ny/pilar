@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Banknote, FileText, FolderOpen, Globe, HardHat, type LucideIcon } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -7,7 +8,8 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDate } from "@/lib/format";
 import type { ProjetoResumo, PropostaResumo } from "@/pages/clientes/hooks/useClienteDetalhe";
 import type { AcessoPortalResumo, ObraResumo, RecebivelResumo } from "@/pages/clientes/hooks/useClienteRelacao";
-import { IconeCaixa, Secao } from "./Secao";
+import { IconeCaixa, LINHA, Parcela, Secao } from "./Secao";
+import { linkDoLancamento } from "@/pages/financeiro/hooks/useAbrirLancamentoPelaUrl";
 
 type Tipo = "portal" | "proposta" | "financeiro" | "projeto";
 
@@ -18,6 +20,9 @@ interface Evento {
   texto: string;
   detalhe?: string;
   futuro?: boolean;
+  parcela?: string;
+  /** Destino do item (hoje só o financeiro tem link direto). */
+  para?: string;
 }
 
 const ICONE: Record<Tipo | "obra", LucideIcon> = {
@@ -80,6 +85,8 @@ export function ClienteHistorico({ projetos, propostas, obras, recebiveis, acess
         tipo: "financeiro",
         texto: `Recebido ${valor}`,
         detalhe: nome,
+        parcela: r.parcela,
+        para: linkDoLancamento(r.id),
       });
     else if (r.vencimento)
       eventos.push({
@@ -88,6 +95,8 @@ export function ClienteHistorico({ projetos, propostas, obras, recebiveis, acess
         tipo: "financeiro",
         texto: r.vencimento < hoje ? `Atrasada: ${valor}` : `Vence ${valor}`,
         detalhe: nome,
+        parcela: r.parcela,
+        para: linkDoLancamento(r.id),
         futuro: r.vencimento >= hoje,
       });
   }
@@ -146,21 +155,35 @@ export function ClienteHistorico({ projetos, propostas, obras, recebiveis, acess
       ) : (
         ordenados.map(([mes, lista]) => (
           <Secao key={mes} titulo={mes === "Próximos" ? mes : mes.charAt(0).toUpperCase() + mes.slice(1)}>
-            <ul className="space-y-3">
+            <ul className="space-y-0.5">
               {(mes === "Próximos" ? [...lista].reverse() : lista).map((e) => {
                 const Icone = e.icone ?? ICONE[e.tipo];
-                return (
-                  <li key={e.id} className="flex items-start gap-3">
+                const conteudo = (
+                  <>
                     <IconeCaixa>
                       <Icone className="h-4 w-4" />
                     </IconeCaixa>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm">{e.texto}</p>
+                      <p className="flex items-center gap-2 text-sm">
+                        <span className="min-w-0">{e.texto}</span>
+                        {e.parcela && <Parcela valor={e.parcela} />}
+                      </p>
                       {e.detalhe && <p className="truncate text-xs text-muted-foreground">{e.detalhe}</p>}
                     </div>
                     <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                       {formatDate(e.em.slice(0, 10))}
                     </span>
+                  </>
+                );
+                return (
+                  <li key={e.id}>
+                    {e.para ? (
+                      <Link to={e.para} className={LINHA}>
+                        {conteudo}
+                      </Link>
+                    ) : (
+                      <div className="flex items-center gap-3 py-2.5">{conteudo}</div>
+                    )}
                   </li>
                 );
               })}
