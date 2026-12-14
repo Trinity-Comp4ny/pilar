@@ -391,6 +391,85 @@ test.describe("Configurações (desktop 1280×720)", () => {
   });
 });
 
+// Os chamados do seed não existem: a lista e a conversa são fixadas aqui. Como o conteúdo
+// é fixo, a tabela aparece na foto (as datas viram "0000" em fixarTextoVariavel).
+const CHAMADO_ABERTO = "00000000-0000-0000-0000-0000000000c1";
+
+function chamado(id: string, protocolo: string, categoria: string, titulo: string, status: string) {
+  return {
+    id,
+    protocolo,
+    categoria,
+    tipo: categoria === "bug" ? "bug" : "sugestao",
+    titulo,
+    descricao: "Ao exportar o relatório do mês, o arquivo sai sem a coluna de saldo.",
+    status_atendimento: status,
+    print_path: null,
+    created_at: "2026-01-05T12:00:00Z",
+    ultima_interacao_em: "2026-01-06T12:00:00Z",
+    resolvido_em: null,
+  };
+}
+
+async function fixarChamados(page: Page) {
+  await page.route(/rest\/v1\/feature_suggestions\?/, (route) =>
+    route.fulfill({
+      json: [
+        chamado(CHAMADO_ABERTO, "CH-2026-000003", "bug", "Relatório sem a coluna de saldo", "aguardando_cliente"),
+        chamado("00000000-0000-0000-0000-0000000000c2", "CH-2026-000002", "duvida", "Como convidar o cliente", "novo"),
+        chamado(
+          "00000000-0000-0000-0000-0000000000c3",
+          "CH-2026-000001",
+          "sugestao",
+          "Filtro por disciplina",
+          "resolvido"
+        ),
+      ],
+    })
+  );
+  await page.route(/rest\/v1\/feature_suggestion_mensagens\?/, (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: "00000000-0000-0000-0000-0000000000d1",
+          autor_id: null,
+          tipo_autor: "pilar",
+          conteudo: "Conseguimos reproduzir. Qual mês você estava exportando?",
+          visibilidade: "publica",
+          anexos: [],
+          created_at: "2026-01-05T15:00:00Z",
+        },
+        {
+          id: "00000000-0000-0000-0000-0000000000d2",
+          autor_id: null,
+          tipo_autor: "cliente",
+          conteudo: "O de dezembro.",
+          visibilidade: "publica",
+          anexos: [],
+          created_at: "2026-01-06T12:00:00Z",
+        },
+      ],
+    })
+  );
+}
+
+test.describe("Meus chamados (desktop 1280×720)", () => {
+  test("meus-chamados", async ({ page }) => {
+    await fixarChamados(page);
+    await abrir(page, "/meus-chamados", { esperarAvisos: true });
+    await expect(page.getByText("Relatório sem a coluna de saldo")).toBeVisible();
+    await expect(page).toHaveScreenshot("meus-chamados.png", { ...opcoes(page), mask: [] });
+  });
+
+  test("meus-chamados-conversa", async ({ page }) => {
+    await fixarChamados(page);
+    await abrir(page, `/meus-chamados?chamado=${CHAMADO_ABERTO}`, { esperarAvisos: true });
+    const conversa = page.getByRole("dialog");
+    await expect(conversa.getByText("O de dezembro.")).toBeVisible();
+    await expect(conversa).toHaveScreenshot("meus-chamados-conversa.png", opcoes(page));
+  });
+});
+
 test.describe("Celular (390×844)", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
@@ -399,6 +478,13 @@ test.describe("Celular (390×844)", () => {
     await abrir(page, "/inicio", { esperarAvisos: true });
     await expect(page.locator("#main-content")).toBeVisible();
     await expect(page).toHaveScreenshot("inicio-celular.png", opcoes(page));
+  });
+
+  test("meus-chamados-celular", async ({ page }) => {
+    await fixarChamados(page);
+    await abrir(page, "/meus-chamados", { esperarAvisos: true });
+    await expect(page.getByText("Relatório sem a coluna de saldo")).toBeVisible();
+    await expect(page).toHaveScreenshot("meus-chamados-celular.png", { ...opcoes(page), mask: [] });
   });
 });
 
