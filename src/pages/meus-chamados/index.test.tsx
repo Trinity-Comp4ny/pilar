@@ -71,6 +71,13 @@ beforeEach(() => {
 });
 
 describe("Meus chamados", () => {
+  it("mostra o dia da última interação", () => {
+    h.chamados = [chamado({ ultima_interacao_em: "2026-11-06T12:30:00Z" })];
+    montar();
+    expect(screen.getByText(/06\/11\/2026/)).toBeInTheDocument();
+    expect(screen.queryByText("Invalid Date")).not.toBeInTheDocument();
+  });
+
   it("separa em aberto de resolvidos e abre o formulário", async () => {
     const user = userEvent.setup();
     montar();
