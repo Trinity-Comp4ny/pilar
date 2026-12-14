@@ -84,7 +84,7 @@ export function FiltroPessoa({
                     <AvatarStack pessoas={[p]} size="xs" />
                     <span className="flex-1 truncate">{p.nome}</span>
                     {p.id === minhaPessoaId && <span className="text-xs text-muted-foreground">(você)</span>}
-                    {marcada && <Check className="h-4 w-4 text-brand" />}
+                    {marcada && <Check className="h-4 w-4 text-positive-strong" />}
                   </CommandItem>
                 );
               })}

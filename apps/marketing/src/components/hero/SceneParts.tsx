@@ -32,7 +32,7 @@ export function CursorAgente({ ato, x, y, rotulo }: { ato: number; x: number; y:
 
       {/* Perto da borda direita o rótulo vira para a esquerda, senão é cortado. */}
       <m.span
-        className={`absolute ${x > 900 ? "right-[2px]" : "left-[18px]"} top-[18px] whitespace-nowrap rounded-full bg-ink text-white text-[10px] font-medium px-2.5 py-1 shadow-md`}
+        className={`absolute ${x > 900 ? "right-[2px]" : "left-[18px]"} top-[18px] whitespace-nowrap rounded-full bg-ink text-white text-xs font-medium px-2.5 py-1 shadow-md`}
         animate={{ opacity: rotulo ? 1 : 0, scale: rotulo ? 1 : 0.85, x: rotulo ? 0 : -5 }}
         transition={{ duration: 0.28, ease: EASE.out }}
       >

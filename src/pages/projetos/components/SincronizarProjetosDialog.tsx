@@ -25,12 +25,14 @@ export function SincronizarProjetosDialog({
   );
   const aplicar = useAplicarSincronizacoesProjetos();
 
-  const linhas: LinhaSincronizacao[] = data.map(({ projeto, plano, mudamDeColuna, temAlgo }) => {
+  const linhas: LinhaSincronizacao[] = data.map(({ projeto, plano, mudamDeColuna, mantidas, concluido, temAlgo }) => {
     const partes = [
       plano.novas.length > 0 ? frase(plano.novas.length, "disciplina nova", "disciplinas novas") : null,
-      mudamDeColuna > 0 ? `${frase(mudamDeColuna, "muda", "mudam")} de coluna` : null,
+      mudamDeColuna > 0 ? `${frase(mudamDeColuna, "muda", "mudam")} de etapa` : null,
+      mantidas > 0 ? `${frase(mantidas, "mantida", "mantidas")} onde está` : null,
     ].filter(Boolean);
-    return { id: projeto.id, nome: projeto.nome, temAlgo, resumo: temAlgo ? partes.join(" · ") : "Já está em dia" };
+    const resumo = concluido ? "Projeto concluído, não é alterado" : partes.join(" · ") || "Já está em dia";
+    return { id: projeto.id, nome: projeto.nome, temAlgo, resumo };
   });
 
   const confirmar = async (ids: string[]) => {

@@ -43,6 +43,9 @@ export interface Lead {
   empresa_lead?: string;
   cnpj?: string;
   notas?: string;
+  proximo_passo?: string | null;
+  proximo_passo_em?: string | null;
+  created_at?: string;
 }
 
 // Na edição, null limpa o campo; ausente mantém o valor atual.
@@ -60,6 +63,8 @@ export interface LeadInsert {
   empresa_lead?: string;
   cnpj?: string;
   notas?: string;
+  proximo_passo?: string;
+  proximo_passo_em?: string;
 }
 
 // ---------------------------------------------------------------------------

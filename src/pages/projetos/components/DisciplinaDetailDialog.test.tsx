@@ -7,9 +7,11 @@ import type { DisciplinaResponsavel } from "@/types/projetos";
 // com menção, observação pré-save, excluir com confirmação e a disciplina ainda não salva.
 
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
+vi.mock("@/components/settings/Autodesk", () => ({ AutodeskDisciplina: () => null }));
 vi.mock("@/hooks/useComentarioAutoria", () => ({
   useComentarioAutoria: () => ({ autorId: "u-eu", podeExcluir: () => false }),
 }));
+vi.mock("./DisciplinaEtapaCampo", () => ({ DisciplinaEtapaCampo: () => null }));
 vi.mock("sonner", () => ({ toast }));
 const pausas = vi.hoisted(() => ({
   data: [] as unknown[],
@@ -141,11 +143,11 @@ describe("DisciplinaDetailDialog", () => {
     const h = montar();
     const status = screen.getAllByRole("combobox")[0];
     fireEvent.keyDown(status, { key: "Enter" });
-    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluído" }));
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluída" }));
     expect(h.onUpdateField).toHaveBeenCalledWith("status", "Concluído");
 
-    fireEvent.keyDown(comboDe("Prioridade"), { key: "Enter" });
-    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: /Baixa/ }));
+    // Prioridade (S3/R14): chips em vez de dropdown.
+    fireEvent.click(screen.getByRole("radio", { name: "Baixa" }));
     expect(h.onUpdateField).toHaveBeenCalledWith("prioridade", "Baixa");
 
     fireEvent.keyDown(comboDe("Disciplina"), { key: "Enter" });
@@ -161,7 +163,7 @@ describe("DisciplinaDetailDialog", () => {
     montar();
     expect(screen.getByText("1/2")).toBeInTheDocument();
     fireEvent.keyDown(screen.getAllByRole("combobox")[0], { key: "Enter" });
-    expect(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluído" })).toHaveAttribute(
+    expect(within(screen.getByRole("listbox")).getByRole("option", { name: "Concluída" })).toHaveAttribute(
       "aria-disabled",
       "true"
     );
@@ -293,8 +295,8 @@ describe("DisciplinaDetailDialog", () => {
   it("excluir pede confirmação", () => {
     const h = montar();
     fireEvent.click(screen.getByRole("button", { name: /Excluir/ }));
-    expect(screen.getByText("Excluir disciplina")).toBeInTheDocument();
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
+    expect(screen.getByText("Excluir disciplina?")).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir disciplina" }));
     expect(h.onDelete).toHaveBeenCalled();
   });
 

@@ -14,17 +14,28 @@ const h = vi.hoisted(() => ({
   erro: null as Error | null,
   mutate: vi.fn(),
   signed: vi.fn(),
+  responder: vi.fn(),
+  atualizar: vi.fn(),
+  mensagens: [] as unknown[],
+}));
+vi.mock("@/hooks/useChamados", () => ({
+  urlAnexoChamado: (p: string) => h.signed(p),
+  useMensagensChamado: () => ({ data: h.mensagens, isLoading: false, isError: false }),
+  useResponderChamado: () => ({ mutate: h.responder, isPending: false }),
+  useAtualizarAtendimento: () => ({ mutate: h.atualizar }),
 }));
 vi.mock("./hooks", () => ({
-  useFeedback: () => ({ data: h.feedback, isLoading: false, error: h.erro }),
+  useFeedback: () => ({
+    data: h.feedback,
+    isLoading: false,
+    error: h.erro,
+    dataUpdatedAt: Date.parse("2026-11-10T10:00:00Z"),
+  }),
   useUsuariosPlataforma: () => ({
     data: [{ id: "u1", nome: "Ana Lima", email: "ana@alfa.test" }] as UsuarioPlataforma[],
   }),
   useEmpresas: () => ({ data: [{ id: "e1", nome: "Alfa Engenharia" }] as EmpresaRow[] }),
   useMudarStatusFeedback: () => ({ mutate: h.mutate }),
-}));
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { storage: { from: () => ({ createSignedUrl: h.signed }) } },
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
@@ -32,10 +43,12 @@ vi.mock("@/components/PilarPage", () => ({
   PilarPage: ({
     title,
     search,
+    toolbar,
     children,
   }: {
     title: string;
     search?: { value: string; onChange: (v: string) => void; placeholder: string };
+    toolbar?: React.ReactNode;
     children: React.ReactNode;
   }) => (
     <main>
@@ -47,6 +60,7 @@ vi.mock("@/components/PilarPage", () => ({
           onChange={(e) => search.onChange(e.target.value)}
         />
       )}
+      {toolbar}
       {children}
     </main>
   ),
@@ -78,6 +92,14 @@ function item(over: Partial<FeedbackItem>): FeedbackItem {
     printPath: null,
     sentryEventId: null,
     status: "novo",
+    protocolo: "CH-2026-000001",
+    categoria: over.tipo ?? "bug",
+    atendimento: "novo",
+    prioridade: "normal",
+    responsavelId: null,
+    primeiraRespostaEm: null,
+    resolvidoEm: null,
+    ultimaInteracaoEm: "2026-11-05T10:00:00Z",
     ...over,
   };
 }
@@ -93,6 +115,7 @@ function montar() {
 beforeEach(() => {
   vi.clearAllMocks();
   h.erro = null;
+  h.mensagens = [];
   h.feedback = [
     item({}),
     item({
@@ -103,8 +126,9 @@ beforeEach(() => {
       createdBy: "uX",
       empresaId: null,
       status: "planejado",
+      atendimento: "aguardando_pilar",
     }),
-    item({ id: "f3", titulo: null, descricao: "Antigo", status: "resolvido" }),
+    item({ id: "f3", titulo: null, descricao: "Antigo", status: "resolvido", atendimento: "resolvido" }),
   ];
 });
 
@@ -117,14 +141,16 @@ describe("Feedback: lista", () => {
     expect(screen.queryByText("Antigo")).not.toBeInTheDocument();
   });
 
-  it("status específico, todos e tipo filtram a lista", async () => {
+  it("status de atendimento filtra e marca quem respondeu", async () => {
     const user = userEvent.setup();
     montar();
+    expect(screen.getByRole("img", { name: "Cliente respondeu" })).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Resolvido\s*1/ }));
     expect(screen.getByText("Problema relatado")).toBeInTheDocument();
     expect(screen.queryByText("Exportar DRE")).not.toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Todos\s*3/ }));
-    await user.click(screen.getByRole("radio", { name: "Sugestões" }));
+    await user.click(screen.getByRole("combobox", { name: "Categoria" }));
+    await user.click(await screen.findByRole("option", { name: "Sugestão" }));
     expect(screen.getByText("Exportar DRE")).toBeInTheDocument();
     expect(screen.queryByText("Erro ao salvar lançamento")).not.toBeInTheDocument();
   });
@@ -132,13 +158,13 @@ describe("Feedback: lista", () => {
   it("busca por autor e empresa; sem resultado mostra o vazio do filtro", async () => {
     const user = userEvent.setup();
     montar();
-    const busca = screen.getByPlaceholderText("Buscar no feedback");
+    const busca = screen.getByPlaceholderText("Buscar chamado");
     await user.type(busca, "alfa eng");
     expect(screen.getByText("Erro ao salvar lançamento")).toBeInTheDocument();
     expect(screen.queryByText("Exportar DRE")).not.toBeInTheDocument();
     await user.clear(busca);
     await user.type(busca, "nada disso");
-    expect(screen.getByText("Nenhum feedback em aberto")).toBeInTheDocument();
+    expect(screen.getByText("Nenhum chamado em aberto")).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Todos/ }));
     expect(screen.getByText("Nada com esses filtros")).toBeInTheDocument();
   });
@@ -146,7 +172,7 @@ describe("Feedback: lista", () => {
   it("erro ao carregar mostra a mensagem", () => {
     h.erro = new Error("x");
     montar();
-    expect(screen.getByText("Não foi possível carregar o feedback")).toBeInTheDocument();
+    expect(screen.getByText("Não foi possível carregar os chamados")).toBeInTheDocument();
   });
 });
 
@@ -164,8 +190,7 @@ describe("Feedback: detalhe", () => {
     );
     expect(h.signed).not.toHaveBeenCalled();
 
-    await user.click(within(painel).getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: /Planejado/ }));
+    await user.click(within(painel).getByRole("radio", { name: /Planejado/ }));
     expect(h.mutate).toHaveBeenCalledWith({ id: "f1", status: "planejado" });
   });
 
@@ -180,20 +205,20 @@ describe("Feedback: detalhe", () => {
 
   it("print abre por URL assinada de 10 minutos e mostra o Sentry", async () => {
     h.feedback = [item({ printPath: "e1/print.png", sentryEventId: "abc123" })];
-    h.signed.mockResolvedValue({ data: { signedUrl: "https://signed/print.png" }, error: null });
+    h.signed.mockResolvedValue("https://signed/print.png");
     const user = userEvent.setup();
     montar();
     expect(screen.getByLabelText("Tem print")).toBeInTheDocument();
     await user.click(screen.getByText("Erro ao salvar lançamento"));
     const img = await screen.findByAltText("Print enviado por Ana Lima");
     expect(img).toHaveAttribute("src", "https://signed/print.png");
-    expect(h.signed).toHaveBeenCalledWith("e1/print.png", 600);
+    expect(h.signed).toHaveBeenCalledWith("e1/print.png");
     expect(screen.getByText("abc123")).toBeInTheDocument();
   });
 
   it("falha ao assinar o print mostra aviso em vez da imagem", async () => {
     h.feedback = [item({ printPath: "e1/print.png" })];
-    h.signed.mockResolvedValue({ data: null, error: new Error("not found") });
+    h.signed.mockRejectedValue(new Error("not found"));
     const user = userEvent.setup();
     montar();
     await user.click(screen.getByText("Erro ao salvar lançamento"));
@@ -214,5 +239,64 @@ describe("Feedback: detalhe", () => {
     writeText.mockRejectedValueOnce(new Error("negado"));
     await user.click(screen.getByRole("button", { name: /Copiar linha do commit/ }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível copiar"));
+  });
+});
+
+describe("Feedback: conversa", () => {
+  async function abrir() {
+    const user = userEvent.setup();
+    montar();
+    await user.click(screen.getByText("Erro ao salvar lançamento"));
+    return { user, painel: await screen.findByRole("dialog") };
+  }
+
+  it("nota interna aparece marcada e é enviada como interna", async () => {
+    h.mensagens = [
+      {
+        id: "m1",
+        tipo_autor: "pilar",
+        conteudo: "Reproduzi aqui",
+        visibilidade: "interna",
+        anexos: [],
+        created_at: "2026-11-05T11:00:00Z",
+      },
+    ];
+    const { user, painel } = await abrir();
+    expect(within(painel).getByText(/Nota interna · Equipe Pilar/)).toBeInTheDocument();
+    await user.click(within(painel).getByRole("radio", { name: "Nota interna" }));
+    await user.type(within(painel).getByRole("textbox", { name: "Nota interna" }), " ver log ");
+    await user.click(within(painel).getByRole("button", { name: "Salvar nota" }));
+    expect(h.responder).toHaveBeenCalledWith(
+      expect.objectContaining({ chamadoId: "f1", conteudo: "ver log", visibilidade: "interna" }),
+      expect.anything()
+    );
+  });
+
+  it("resposta começa como pública e não envia vazia", async () => {
+    const { painel } = await abrir();
+    expect(within(painel).getByRole("button", { name: "Enviar resposta" })).toBeDisabled();
+  });
+
+  it("prioridade salva pela triagem", async () => {
+    const { user, painel } = await abrir();
+    await user.click(within(painel).getByRole("combobox", { name: "Prioridade" }));
+    await user.click(await screen.findByRole("option", { name: "Urgente" }));
+    expect(h.atualizar).toHaveBeenCalledWith({ id: "f1", mudanca: { prioridade: "urgente" } }, expect.anything());
+  });
+});
+
+describe("indicadores", () => {
+  it("troca para a visão de indicadores e diz o que não dá para medir", async () => {
+    h.feedback = [
+      item({ atendimento: "aguardando_pilar", primeiraRespostaEm: "2026-11-05T12:00:00Z" }),
+      item({ id: "f2", protocolo: "CH-2026-000002" }),
+    ];
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Indicadores" }));
+
+    expect(screen.getByRole("heading", { name: "Fila agora" })).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Buscar chamado")).not.toBeInTheDocument();
+    expect(screen.getByText("O banco não registra")).toBeInTheDocument();
+    expect(screen.getAllByTitle("2 h")).toHaveLength(2);
   });
 });

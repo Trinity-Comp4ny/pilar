@@ -82,8 +82,24 @@ describe("MODULOS", () => {
 });
 
 describe("COMPARATIVOS", () => {
-  it("tem os cinco comparativos, indexados por slug", () => {
-    expect(COMPARATIVOS.map((c) => c.slug)).toEqual(["planilha", "trello", "whatsapp", "notion", "erp-construtora"]);
+  it("tem os comparativos, indexados por slug", () => {
+    expect(COMPARATIVOS.map((c) => c.slug)).toEqual([
+      "planilha",
+      "trello",
+      "whatsapp",
+      "notion",
+      "erp-construtora",
+      "omie-conta-azul",
+      "software-de-arquitetura",
+      "sistema-simples",
+      "plataforma-por-usuario",
+      "vobi",
+      "mais-controle",
+      "sienge",
+      "origamiflow",
+      "rio-system",
+      "planno",
+    ]);
     for (const c of COMPARATIVOS) expect(COMPARATIVOS_POR_SLUG[c.slug]).toBe(c);
   });
 
@@ -100,7 +116,7 @@ describe("COMPARATIVOS", () => {
         if (l.alternativa !== false) expect(preenchido(l.alternativa)).toBe(true);
       }
       expect(new Set(c.linhas.map((l) => l.criterio)).size).toBe(c.linhas.length);
-      expect(c.quandoMigrar.length).toBeGreaterThan(0);
+      expect(c.quandoMigrar.length > 0 || c.comparacaoDireta).toBeTruthy();
       expect(c.faq.length).toBeGreaterThan(0);
       for (const f of c.faq) {
         expect(preenchido(f.pergunta)).toBe(true);

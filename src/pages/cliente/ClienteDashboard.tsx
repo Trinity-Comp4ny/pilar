@@ -1,6 +1,9 @@
+import { CONTATOS_PILAR } from "@/lib/contatosPilar";
 import { Link, useOutletContext } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/EmptyState";
+import { formatDate } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
 import { FolderKanban, ArrowRight, Building2 } from "lucide-react";
 import { ClienteShell } from "./ClienteShell";
@@ -14,17 +17,12 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { ReadingRing } from "@/components/motion/ReadingRing";
 
 // Suporte da Pilar encaminha o cliente ao escritório responsável pela conta.
-const SUPORTE_EMAIL = "suporte@pilarsoft.com.br";
+const SUPORTE_EMAIL = CONTATOS_PILAR.suporte;
 
 function calcProgress(disciplinas: ClienteProjeto["disciplinas"]): number {
   if (!Array.isArray(disciplinas) || disciplinas.length === 0) return 0;
   const concluidas = disciplinas.filter((d) => d.status === "Concluído").length;
   return Math.round((concluidas / disciplinas.length) * 100);
-}
-
-function formatDate(d: string | null): string {
-  if (!d) return "—";
-  return new Date(d + "T00:00:00").toLocaleDateString("pt-BR");
 }
 
 export default function ClienteDashboard() {
@@ -78,24 +76,25 @@ export default function ClienteDashboard() {
           </Card>
         )}
 
-        {/* Empty state: só quando não há nada liberado (nem projeto nem obra). */}
+        {/* Empty state: só quando não há nada liberado (nem projeto nem obra).
+            Ação primária "Falar com o escritório" (S4): sem projeto liberado
+            não há escopo para o ConversaPortal, então a ação abre o e-mail
+            do suporte; liberado o primeiro projeto, o botão flutuante do
+            ClienteShell assume a conversa. */}
         {!loading && !error && projetos.length === 0 && obras.length === 0 && (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <FolderKanban className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-40" />
-              <p className="text-sm font-medium text-ink">Você ainda não tem projetos liberados</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Fale com o escritório para liberar seu acesso ou{" "}
-                <a
-                  href={`mailto:${SUPORTE_EMAIL}?subject=${encodeURIComponent("Liberar acesso ao portal do cliente")}`}
-                  className="font-medium text-ink hover:underline"
-                >
-                  entre em contato com o suporte
-                </a>
-                .
-              </p>
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={FolderKanban}
+            title="Você ainda não tem projetos liberados"
+            description="Fale com o escritório para liberar seu acesso."
+            action={{
+              label: "Falar com o escritório",
+              onClick: () => {
+                window.location.href = `mailto:${SUPORTE_EMAIL}?subject=${encodeURIComponent(
+                  "Liberar acesso ao portal do cliente"
+                )}`;
+              },
+            }}
+          />
         )}
 
         {/* Grid de projetos */}
@@ -113,7 +112,7 @@ export default function ClienteDashboard() {
                         <div className="min-w-0">
                           <h3 className="text-sm font-semibold text-ink truncate mt-0.5">{projeto.projeto_nome}</h3>
                         </div>
-                        <StatusBadge domain="projeto" status={projeto.projeto_status} className="text-3xs shrink-0" />
+                        <StatusBadge domain="projeto" status={projeto.projeto_status} className="text-xs shrink-0" />
                       </div>
 
                       {/* Barra de progresso */}
@@ -172,7 +171,7 @@ export default function ClienteDashboard() {
                           <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
                           <h3 className="text-sm font-semibold text-ink truncate">{obra.nome}</h3>
                         </div>
-                        <StatusBadge domain="obra" status={obra.status} className="text-3xs shrink-0" />
+                        <StatusBadge domain="obra" status={obra.status} className="text-xs shrink-0" />
                       </div>
                       <div>
                         <div className="flex items-center justify-between mb-1.5">

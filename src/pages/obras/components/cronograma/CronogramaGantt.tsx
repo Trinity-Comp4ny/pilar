@@ -246,8 +246,8 @@ export function CronogramaGantt({
           <div className="flex min-w-0 items-center gap-2">
             <CalendarClock className="h-4 w-4 shrink-0 text-muted-foreground" />
             <h3 className="text-sm font-semibold text-ink">Linha do tempo</h3>
-            {isSaving && <span className="animate-pulse text-3xs text-muted-foreground">Salvando…</span>}
-            {isDragging && <span className="text-3xs text-muted-foreground">Esc cancela</span>}
+            {isSaving && <span className="animate-pulse text-xs text-muted-foreground">Salvando…</span>}
+            {isDragging && <span className="text-xs text-muted-foreground">Esc cancela</span>}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <Button
@@ -271,7 +271,7 @@ export function CronogramaGantt({
           {/* Coluna fixa com a árvore */}
           <div className={cn("shrink-0 border-r bg-muted/30", GANTT_LABEL_W)}>
             <div className="flex h-10 items-center border-b px-3">
-              <span className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">Item</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Item</span>
             </div>
             {linhas.map((l) => (
               <div
@@ -307,7 +307,7 @@ export function CronogramaGantt({
                         {l.arvore.no.nome}
                       </span>
                       {!isMobile && (
-                        <span className="truncate text-3xs text-muted-foreground">
+                        <span className="truncate text-xs text-muted-foreground">
                           {/* Com custo, a linha troca nível e % (a cor e a barra já dizem) por orçado e gasto. */}
                           {(custoDoNo.get(l.arvore.no.id)?.previsto ?? 0) > 0 ? (
                             <>
@@ -338,7 +338,7 @@ export function CronogramaGantt({
                     />
                     <span
                       className={cn(
-                        "truncate text-2xs",
+                        "truncate text-xs",
                         l.tarefa.status === "concluida" ? "text-muted-foreground line-through" : "text-ink"
                       )}
                     >
@@ -350,10 +350,10 @@ export function CronogramaGantt({
             ))}
             {custoColunas && (
               <>
-                <div className="flex h-8 items-center border-b border-t-2 px-3 text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex h-8 items-center border-b border-t-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Previsto no período
                 </div>
-                <div className="flex h-8 items-center border-b px-3 text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex h-8 items-center border-b px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Gasto no período
                 </div>
               </>
@@ -368,14 +368,14 @@ export function CronogramaGantt({
                   reguaCurta ? (
                     <div key={i} className={cn("relative flex-1", i % passo === 0 && "border-l first:border-l-0")}>
                       {i % passo === 0 && i + passo <= columns.length && (
-                        <span className="absolute left-1 top-1/2 -translate-y-1/2 whitespace-nowrap text-3xs font-medium text-muted-foreground">
+                        <span className="absolute left-1 top-1/2 -translate-y-1/2 whitespace-nowrap text-xs font-medium text-muted-foreground">
                           {rotuloCurtoDoMes(col.start)}
                         </span>
                       )}
                     </div>
                   ) : (
                     <div key={i} className="flex flex-1 items-center justify-center border-r last:border-r-0">
-                      <span className="text-3xs font-medium capitalize text-muted-foreground">{col.label}</span>
+                      <span className="text-xs font-medium capitalize text-muted-foreground">{col.label}</span>
                     </div>
                   )
                 )}
@@ -425,7 +425,7 @@ export function CronogramaGantt({
                       {custoColunas.previsto.map((v, i) => (
                         <div
                           key={i}
-                          className="flex flex-1 items-center justify-center px-0.5 text-3xs tabular-nums text-muted-foreground"
+                          className="flex flex-1 items-center justify-center px-0.5 text-xs tabular-nums text-muted-foreground"
                           title={v > 0 ? formatCurrency(v) : undefined}
                         >
                           {v > 0 ? formatCurrency(v, { compact: true }) : ""}
@@ -436,7 +436,7 @@ export function CronogramaGantt({
                       {custoColunas.realizado.map((v, i) => (
                         <div
                           key={i}
-                          className="flex flex-1 items-center justify-center px-0.5 text-3xs font-medium tabular-nums text-ink"
+                          className="flex flex-1 items-center justify-center px-0.5 text-xs font-medium tabular-nums text-ink"
                           title={v > 0 ? formatCurrency(v) : undefined}
                         >
                           {v > 0 ? formatCurrency(v, { compact: true }) : ""}
@@ -542,7 +542,7 @@ function Barra({
       !tarefa && linha.arvore.periodo ? intervalo(linha.arvore.periodo.inicio, linha.arvore.periodo.fim) : null;
     if (!resumo) {
       return (
-        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-3xs italic text-muted-foreground">
+        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs italic text-muted-foreground">
           sem período
         </span>
       );
@@ -612,7 +612,7 @@ function Barra({
           canEdit && "mx-2 cursor-grab active:cursor-grabbing"
         )}
       >
-        <span className="truncate text-3xs font-medium text-white">
+        <span className="truncate text-xs font-medium text-white">
           {!tarefa && linha.arvore.total > 0 ? `${linha.arvore.progresso}%` : titulo}
         </span>
       </button>

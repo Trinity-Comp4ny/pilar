@@ -6,20 +6,20 @@ import { CalendarClock, LayoutGrid, List, Plus, TrendingUp, Search, AlertCircle 
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
 import { EmptyState } from "@/components/EmptyState";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { parseCurrencyString, formatCurrency } from "@/lib/currencyUtils";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
-import { PageLayout } from "@/components/PageLayout";
-import { PageHeader } from "@/components/PageHeader";
+import { PilarPage } from "@/components/PilarPage";
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRegistrarPagina } from "@/hooks/useRecentes";
 import { LeadsKPIs, LeadsKPIsResumo } from "./LeadsKPIs";
-import { LeadDetailDialog } from "./components/LeadDetailDialog";
+import { LeadPagina } from "./components/LeadPagina";
+import { PageLoader } from "@/components/motion/PageLoader";
 import { LeadFormDialog, EMPTY_LEAD_FORM, type LeadFormData } from "./components/LeadFormDialog";
-import { LeadKanbanCard } from "./components/LeadKanbanCard";
 import { LeadsMobile } from "./components/LeadsMobile";
+import { QuadroLeads } from "./components/QuadroLeads";
 import { ListaLeads } from "./components/ListaLeads";
 import { LeadMotivoPerdasDialog, LeadCreatePropostaDialog } from "./components/LeadActionDialogs";
 import { LeadCnpjConvertDialog, type ConvertEnrichment } from "./components/LeadCnpjConvertDialog";
@@ -34,10 +34,7 @@ import { useLeadEtapas, type LeadEtapa } from "@/pages/leads/hooks/useLeadEtapas
 import { useEtapasDoFunil } from "@/pages/leads/hooks/useEtapasDoFunil";
 import { KanbanSkeleton } from "./components/KanbanSkeleton";
 import { EtapaDialogs } from "./components/EtapaDialogs";
-import { NovaEtapaInline } from "./components/NovaEtapaInline";
 import { KanbanSortControl } from "@/components/kanban/KanbanSortControl";
-import { KanbanColumn, KanbanDraggable } from "@/components/kanban/KanbanColumn";
-import { KANBAN_BOARD_CLASS } from "@/components/kanban/kanbanLayout";
 import { useKanbanSort } from "@/hooks/useKanbanSort";
 import { ordenarKanban, type KanbanSort, type KanbanSortAccessors, type KanbanSortKey } from "@/lib/kanbanSort";
 import {
@@ -53,6 +50,8 @@ import {
 } from "@/hooks/useLeads";
 import { usePropostas, useConverterProposta } from "@/hooks/usePropostas";
 import { propostaPrimaria, propostasPorLead } from "@/pages/leads/lib/comercial";
+import { situacaoDoLead } from "@/pages/leads/lib/proximoPasso";
+import { useUltimoRegistro } from "@/pages/leads/hooks/useUltimoRegistro";
 import {
   acaoDoDrop,
   agruparPorEtapa,
@@ -64,9 +63,9 @@ import { CONTAINER_TELA_DADOS } from "@/lib/shellLayout";
 
 type PeriodoFilter = "todos" | "prox7" | "atrasados" | "mes";
 const PERIODO_OPTIONS: { value: PeriodoFilter; label: string }[] = [
-  { value: "todos", label: "Qualquer previsão" },
+  { value: "todos", label: "Qualquer fechamento" },
   { value: "prox7", label: "Fecham em 7 dias" },
-  { value: "atrasados", label: "Previsão vencida" },
+  { value: "atrasados", label: "Fechamento vencido" },
   { value: "mes", label: "Fecham este mês" },
 ];
 
@@ -93,6 +92,7 @@ export default function Leads() {
   const createProposta = useCreatePropostaFromLead();
   const updateLead = useUpdateLead();
   const { data: members = [] } = useLeadMembers();
+  const { data: ultimas } = useUltimoRegistro();
   const { canEdit } = useFeatureAccess("leads");
   const { can } = usePermissions();
   const podeVerValor = can("financeiro");
@@ -126,9 +126,10 @@ export default function Leads() {
   // lead novo e aqui abre o mesmo diálogo de limite de projetos e obras.
   const [capacidadeErro, setCapacidadeErro] = useState<CapacidadeErro | null>(null);
   const { isAdmin } = useNivelConfianca();
-  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const { onOpenChangeDetalhe, comentarioDestacado } = useLeadAtividadeLink(leads, setSelectedLead, setIsDetailOpen);
+  // /gestao/leads/:id é a página do lead; sem id, é o quadro.
+  const { id: paginaId } = useParams();
+  const selectedLead = leads.find((l) => l.id === paginaId) ?? null;
+  const comentarioDestacado = useLeadAtividadeLink();
   const [isEditOpen, setIsEditOpen] = useState(false);
   // Lead em edição, separado do selectedLead (detalhe): o "Editar" do menu do
   // card abre o formulário sem passar pelo detalhe.
@@ -142,7 +143,8 @@ export default function Leads() {
   const [isCreatePropostaOpen, setIsCreatePropostaOpen] = useState(false);
   const [isConvertProjetoOpen, setIsConvertProjetoOpen] = useState(false);
   const [leadToDelete, setLeadToDelete] = useState<{ id: string; nome: string } | null>(null);
-  const [collapsedColumns, setCollapsedColumns] = useState<Set<string>>(new Set());
+  // Ganho e Perdido começam minimizadas; o que a pessoa abrir ou fechar vale por cima.
+  const [alternadas, setAlternadas] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [origemFilter, setOrigemFilter] = useState("");
   const [responsavelFilter, setResponsavelFilter] = useState("");
@@ -166,7 +168,7 @@ export default function Leads() {
   };
 
   const toggleColumn = (etapaId: string) => {
-    setCollapsedColumns((prev) => {
+    setAlternadas((prev) => {
       const next = new Set(prev);
       if (next.has(etapaId)) next.delete(etapaId);
       else next.add(etapaId);
@@ -235,8 +237,7 @@ export default function Leads() {
     (sortAtivo ? 1 : 0);
 
   const handleCardClick = (lead: Lead) => {
-    setSelectedLead(lead);
-    setIsDetailOpen(true);
+    navigate(`/gestao/leads/${lead.id}`);
   };
 
   const handleSubmit = () => {
@@ -310,7 +311,6 @@ export default function Leads() {
       { id: leadId, data: payload },
       {
         onSuccess: () => {
-          setSelectedLead((prev) => (prev?.id === leadId ? ({ ...prev, ...payload } as Lead) : prev));
           setEditingLead(null);
           setIsEditOpen(false);
         },
@@ -390,7 +390,6 @@ export default function Leads() {
         onSuccess: () => {
           setIsAutoConvertOpen(false);
           setPendingDrop(null);
-          setIsDetailOpen(false);
         },
       }
     );
@@ -439,8 +438,8 @@ export default function Leads() {
     if (!leadToDelete) return;
     deleteLead.mutate(leadToDelete.id, {
       onSuccess: () => {
-        setIsDetailOpen(false);
         setLeadToDelete(null);
+        if (paginaId) navigate("/gestao/leads");
       },
     });
   };
@@ -448,7 +447,6 @@ export default function Leads() {
   const handleCriarProposta = (lead: Lead) => {
     createProposta.mutate(lead, {
       onSuccess: (proposta) => {
-        setIsDetailOpen(false);
         navigate(`/gestao/propostas?edit=${proposta.id}`);
       },
     });
@@ -467,7 +465,6 @@ export default function Leads() {
       onSuccess: (projetoId) => {
         queryClient.invalidateQueries({ queryKey: ["leads"] });
         setIsConvertProjetoOpen(false);
-        setIsDetailOpen(false);
         toast.success("Projeto criado", { description: "Projeto gerado a partir da proposta." });
         navigate(`/projetos/${projetoId}`);
       },
@@ -523,7 +520,7 @@ export default function Leads() {
         ]}
       />
       <FilterSelect
-        label="Previsão"
+        label="Fechamento"
         icon={CalendarClock}
         value={periodo}
         emptyValue="todos"
@@ -534,154 +531,8 @@ export default function Leads() {
     </FilterBar>
   );
 
-  return (
-    <PageLayout
-      toolbar={toolbar}
-      className="md:overflow-y-hidden"
-      containerClassName={CONTAINER_TELA_DADOS}
-      density="compact"
-      header={
-        <PageHeader
-          title="Leads"
-          search={{ value: searchQuery, onChange: setSearchQuery, placeholder: "Buscar por nome, empresa ou email" }}
-          primaryAction={{ label: "Novo lead", onClick: () => setIsDialogOpen(true), icon: Plus, feature: "leads" }}
-        />
-      }
-    >
-      <CollapsibleKpiSection
-        storageKey="leads"
-        resumo={<LeadsKPIsResumo leads={leads} propostasByLead={propostasByLead} />}
-      >
-        <LeadsKPIs
-          leads={leads}
-          propostasByLead={propostasByLead}
-          onFilterProximos={() => setPeriodo((p) => (p === "prox7" ? "todos" : "prox7"))}
-          proximosAtivo={periodo === "prox7"}
-        />
-      </CollapsibleKpiSection>
-
-      {isLoading || etapasLoading ? (
-        <KanbanSkeleton />
-      ) : isError || etapasError || etapas.length === 0 ? (
-        <div className="flex-1 min-h-0 flex items-center justify-center">
-          <EmptyState
-            icon={AlertCircle}
-            title="Não foi possível carregar os leads"
-            description="Verifique sua conexão e tente novamente."
-            action={{
-              label: "Tentar de novo",
-              onClick: () => {
-                refetch();
-                refetchEtapas();
-              },
-              variant: "outline",
-            }}
-          />
-        </div>
-      ) : hasNoLeads ? (
-        <div className="flex-1 min-h-0 flex items-center justify-center">
-          <EmptyState
-            icon={TrendingUp}
-            title="Nenhum lead cadastrado"
-            description="Comece capturando seu primeiro lead para acompanhar oportunidades no pipeline."
-            action={canEdit ? { label: "Criar primeiro lead", onClick: () => setIsDialogOpen(true) } : undefined}
-          />
-        </div>
-      ) : hasNoResults ? (
-        <div className="flex-1 min-h-0 flex items-center justify-center">
-          <EmptyState
-            icon={Search}
-            title="Nenhum resultado para esses filtros"
-            description="Tente ajustar ou limpar os filtros aplicados para ver seus leads."
-            action={{ label: "Limpar filtros", onClick: handleClearFilters, variant: "outline" }}
-          />
-        </div>
-      ) : (
-        <DragDropContext onDragEnd={onDragEnd}>
-          <div className="flex-1 min-h-0 overflow-y-auto md:overflow-visible">
-            {/* Desktop: lista (toggle) ou kanban */}
-            {viewMode === "lista" ? (
-              <ListaLeads
-                leads={getAllFilteredLeads()}
-                leadNome={leadNome}
-                responsavelNome={responsavelNome}
-                primariaDoLead={primariaDoLead}
-                etapaDe={etapaDe}
-                onRowClick={handleCardClick}
-              />
-            ) : (
-              <div className={`hidden md:flex ${KANBAN_BOARD_CLASS}`}>
-                {etapas.map((etapa, idx) => {
-                  const items = getLeadsByEtapa(etapa.id);
-                  return (
-                    <KanbanColumn
-                      key={etapa.id}
-                      id={etapa.id}
-                      title={etapa.nome}
-                      color={corDaEtapaLead(etapa.cor, etapa.bucket)}
-                      count={items.length}
-                      collapsed={collapsedColumns.has(etapa.id)}
-                      onCollapse={() => toggleColumn(etapa.id)}
-                      actions={
-                        canEdit
-                          ? {
-                              primeira: idx === 0,
-                              ultima: idx >= etapas.length - 1,
-                              onEditar: () =>
-                                gestao.setEditandoEtapa({
-                                  id: etapa.id,
-                                  nome: etapa.nome,
-                                  cor: corDaEtapaLead(etapa.cor, etapa.bucket),
-                                }),
-                              onMover: (dir) => gestao.reordenarEtapa(etapa.id, dir),
-                              onExcluir: () => gestao.pedirExcluirEtapa(etapa),
-                            }
-                          : undefined
-                      }
-                    >
-                      {items.map((lead, index) => (
-                        <KanbanDraggable key={lead.id} id={lead.id} index={index}>
-                          {(isDragging) => (
-                            <LeadKanbanCard
-                              lead={lead}
-                              leadNome={leadNome}
-                              onClick={() => handleCardClick(lead)}
-                              canEdit={canEdit}
-                              onEdit={handleOpenEdit}
-                              onDelete={handleDelete}
-                              dragging={isDragging}
-                              proposta={primariaDoLead(lead.id)}
-                              responsavelNome={responsavelNome(lead.responsavel_id)}
-                            />
-                          )}
-                        </KanbanDraggable>
-                      ))}
-                    </KanbanColumn>
-                  );
-                })}
-
-                {canEdit && <NovaEtapaInline busy={gestao.criando} onCreate={gestao.criarEtapa} />}
-              </div>
-            )}
-
-            {/* Quadro do celular (colunas lado a lado, independe do toggle Quadro/Lista) */}
-            <LeadsMobile
-              etapas={etapas}
-              leadsDaEtapa={getLeadsByEtapa}
-              leadNome={leadNome}
-              canEdit={canEdit}
-              proposta={primariaDoLead}
-              responsavelNome={responsavelNome}
-              onAbrir={handleCardClick}
-              onEdit={handleOpenEdit}
-              onDelete={handleDelete}
-              onMover={moverLead}
-            />
-          </div>
-        </DragDropContext>
-      )}
-
-      {/* Dialogs */}
+  const dialogos = (
+    <>
       {capacidadeErro && (
         <DesbloqueioNivel
           open
@@ -712,36 +563,6 @@ export default function Leads() {
         onSubmit={handleEditSubmit}
         isPending={updateLead.isPending}
         members={members}
-      />
-
-      <LeadDetailDialog
-        open={isDetailOpen}
-        onOpenChange={onOpenChangeDetalhe}
-        comentarioDestacado={comentarioDestacado}
-        lead={selectedLead}
-        etapaNome={selectedLead ? etapaDoLead(selectedLead, etapas)?.nome : undefined}
-        canEdit={canEdit}
-        members={members}
-        onEdit={handleOpenEdit}
-        onDelete={handleDelete}
-        onCreateProposta={() => setIsCreatePropostaOpen(true)}
-        onConvert={handleOpenConvert}
-        createPropostaPending={createProposta.isPending}
-        proposta={selectedLead ? primariaDoLead(selectedLead.id) : null}
-        onOpenProposta={(id) => {
-          setIsDetailOpen(false);
-          navigate(`/gestao/propostas?edit=${id}`);
-        }}
-        onConvertProjeto={() => setIsConvertProjetoOpen(true)}
-        convertProjetoPending={converterProposta.isPending}
-        onEstimar={
-          selectedLead && podeEstimar
-            ? () => {
-                setIsDetailOpen(false);
-                navigate(`/obras/estimativas/nova?lead=${selectedLead.id}`);
-              }
-            : undefined
-        }
       />
 
       <LeadMotivoPerdasDialog
@@ -818,6 +639,157 @@ export default function Leads() {
         onExcluir={gestao.confirmarExcluirEtapa}
         excluindo={gestao.excluindo}
       />
-    </PageLayout>
+    </>
+  );
+
+  if (paginaId) {
+    return (
+      <>
+        {!selectedLead ? (
+          <PilarPage title="Lead" breadcrumbs={[{ label: "Leads", to: "/gestao/leads" }]}>
+            {isLoading ? <PageLoader size="page" /> : <p className="text-sm">Lead não encontrado.</p>}
+          </PilarPage>
+        ) : (
+          <LeadPagina
+            lead={selectedLead}
+            etapas={etapas}
+            onMoverEtapa={(etapa) => moverLead(selectedLead.id, etapa)}
+            comentarioDestacado={comentarioDestacado}
+            canEdit={canEdit}
+            members={members}
+            onEdit={handleOpenEdit}
+            onDelete={handleDelete}
+            salvandoPasso={updateLead.isPending}
+            onSalvarPasso={(dados) => updateLead.mutate({ id: selectedLead.id, data: dados })}
+            onPerder={() => {
+              const destino = primeiraEtapaDoBucket(etapas, "Perdido");
+              if (destino) moverLead(selectedLead.id, destino);
+            }}
+            onCreateProposta={() => setIsCreatePropostaOpen(true)}
+            onConvert={handleOpenConvert}
+            createPropostaPending={createProposta.isPending}
+            proposta={primariaDoLead(selectedLead.id)}
+            onOpenProposta={(id) => navigate(`/gestao/propostas?edit=${id}`)}
+            onConvertProjeto={() => setIsConvertProjetoOpen(true)}
+            convertProjetoPending={converterProposta.isPending}
+            onEstimar={podeEstimar ? () => navigate(`/obras/estimativas/nova?lead=${selectedLead.id}`) : undefined}
+          />
+        )}
+        {dialogos}
+      </>
+    );
+  }
+
+  return (
+    <PilarPage
+      title="Leads"
+      search={{ value: searchQuery, onChange: setSearchQuery, placeholder: "Buscar por nome, empresa ou email" }}
+      primaryAction={{ label: "Novo lead", onClick: () => setIsDialogOpen(true), icon: Plus, feature: "leads" }}
+      toolbar={toolbar}
+      className="md:overflow-y-hidden"
+      containerClassName={CONTAINER_TELA_DADOS}
+      density="compact"
+    >
+      <CollapsibleKpiSection
+        storageKey="leads"
+        resumo={<LeadsKPIsResumo leads={leads} propostasByLead={propostasByLead} />}
+      >
+        <LeadsKPIs
+          leads={leads}
+          propostasByLead={propostasByLead}
+          onFilterProximos={() => setPeriodo((p) => (p === "prox7" ? "todos" : "prox7"))}
+          proximosAtivo={periodo === "prox7"}
+        />
+      </CollapsibleKpiSection>
+
+      {isLoading || etapasLoading ? (
+        <KanbanSkeleton />
+      ) : isError || etapasError || etapas.length === 0 ? (
+        <div className="flex-1 min-h-0 flex items-center justify-center">
+          <EmptyState
+            icon={AlertCircle}
+            title="Não foi possível carregar os leads"
+            description="Verifique sua conexão e tente novamente."
+            action={{
+              label: "Tentar de novo",
+              onClick: () => {
+                refetch();
+                refetchEtapas();
+              },
+              variant: "outline",
+            }}
+          />
+        </div>
+      ) : hasNoLeads ? (
+        <div className="flex-1 min-h-0 flex items-center justify-center">
+          <EmptyState
+            icon={TrendingUp}
+            title="Nenhum lead cadastrado"
+            description="Comece capturando seu primeiro lead para acompanhar oportunidades no pipeline."
+            action={canEdit ? { label: "Criar primeiro lead", onClick: () => setIsDialogOpen(true) } : undefined}
+          />
+        </div>
+      ) : hasNoResults ? (
+        <div className="flex-1 min-h-0 flex items-center justify-center">
+          <EmptyState
+            icon={Search}
+            title="Nenhum resultado para esses filtros"
+            description="Tente ajustar ou limpar os filtros aplicados para ver seus leads."
+            action={{ label: "Limpar filtros", onClick: handleClearFilters, variant: "outline" }}
+          />
+        </div>
+      ) : (
+        <DragDropContext onDragEnd={onDragEnd}>
+          <div className="flex-1 min-h-0 overflow-y-auto md:overflow-visible">
+            {/* Desktop: lista (toggle) ou kanban */}
+            {viewMode === "lista" ? (
+              <ListaLeads
+                leads={getAllFilteredLeads()}
+                leadNome={leadNome}
+                responsavelNome={responsavelNome}
+                primariaDoLead={primariaDoLead}
+                etapaDe={etapaDe}
+                onRowClick={handleCardClick}
+              />
+            ) : (
+              <QuadroLeads
+                etapas={etapas}
+                leadsDaEtapa={getLeadsByEtapa}
+                alternadas={alternadas}
+                onAlternar={toggleColumn}
+                gestao={gestao}
+                canEdit={canEdit}
+                podeVerValor={podeVerValor}
+                leadNome={leadNome}
+                proposta={primariaDoLead}
+                responsavelNome={responsavelNome}
+                situacao={(lead) => situacaoDoLead(lead, ultimas?.get(lead.id))}
+                onAbrir={handleCardClick}
+                onEdit={handleOpenEdit}
+                onDelete={handleDelete}
+                onNovo={() => setIsDialogOpen(true)}
+              />
+            )}
+
+            {/* Quadro do celular (colunas lado a lado, independe do toggle Quadro/Lista) */}
+            <LeadsMobile
+              etapas={etapas}
+              leadsDaEtapa={getLeadsByEtapa}
+              leadNome={leadNome}
+              canEdit={canEdit}
+              proposta={primariaDoLead}
+              responsavelNome={responsavelNome}
+              situacao={(lead) => situacaoDoLead(lead, ultimas?.get(lead.id))}
+              onAbrir={handleCardClick}
+              onEdit={handleOpenEdit}
+              onDelete={handleDelete}
+              onMover={moverLead}
+            />
+          </div>
+        </DragDropContext>
+      )}
+
+      {dialogos}
+    </PilarPage>
   );
 }

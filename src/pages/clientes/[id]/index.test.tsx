@@ -209,13 +209,13 @@ describe("ClienteDetalhePage: estados", () => {
     expect(screen.getByText("Banco Seed")).toBeInTheDocument();
   });
 
-  it("sem email nem telefone mostra 'Não informado' e ainda oferece o portal", () => {
+  it("sem email nem telefone mostra contato vazio e ainda oferece o portal", () => {
     h.detalhe = detalhe({ cliente: { ...ANA, email: "", contato: "", contas_bancarias: [], tipo_nf: "outro" } });
     renderPagina();
-    expect(screen.getAllByText("Não informado")).toHaveLength(2);
+    expect(screen.getByText("Nenhum contato ainda.")).toBeInTheDocument();
     expect(screen.getByText("outro")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Criar acesso ao portal" })).toBeInTheDocument();
-    expect(screen.queryByText("Contas Bancárias")).not.toBeInTheDocument();
+    expect(screen.queryByText("Contas bancárias")).not.toBeInTheDocument();
   });
 });
 
@@ -226,7 +226,7 @@ describe("ClienteDetalhePage: ações do cabeçalho", () => {
     expect(screen.queryByRole("button", { name: "Mensagem" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Excluir" })).not.toBeInTheDocument();
-    expect(screen.queryByText("Portal do Cliente")).not.toBeInTheDocument();
+    expect(screen.queryByText("Portal do cliente")).not.toBeInTheDocument();
   });
 
   it("no mobile os botões ficam só com ícone, mas acessíveis pelo nome", () => {
@@ -313,7 +313,7 @@ describe("ClienteDetalhePage: portal do cliente", () => {
     h.perm.isAdmin = false;
     h.perm.role = "coordenador";
     renderPagina();
-    expect(screen.getByText("Portal do Cliente")).toBeInTheDocument();
+    expect(screen.getByText("Portal do cliente")).toBeInTheDocument();
   });
 
   it("com acesso: mostra quem entra e abre o diálogo para gerenciar", async () => {
@@ -321,8 +321,7 @@ describe("ClienteDetalhePage: portal do cliente", () => {
       portalStatus: { exists: true, email: "ana@seed.test", emails: ["ana@seed.test", "maria@seed.test"] },
     });
     const user = renderPagina();
-    expect(screen.getByText("2 pessoas com acesso ao portal")).toBeInTheDocument();
-    expect(screen.getByText("ana@seed.test, maria@seed.test")).toBeInTheDocument();
+    expect(screen.getByText(/2 pessoas com acesso/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Gerenciar acessos" }));
     expect(await screen.findByRole("dialog")).toHaveTextContent("acesso-portal:ana@seed.test");
   });
@@ -335,7 +334,7 @@ describe("ClienteDetalhePage: abas", () => {
     const link = screen.getByRole("link", { name: /Casa Ipê/ });
     expect(link).toHaveAttribute("href", "/projetos/pj1");
     expect(link).toHaveTextContent("25%");
-    expect(link).toHaveTextContent("Previsão: 20/12/2026");
+    expect(link).toHaveTextContent("entrega 20/12/2026");
   });
 
   it("projeto sem disciplinas, valor ou previsão usa os rótulos de vazio", async () => {
@@ -346,15 +345,14 @@ describe("ClienteDetalhePage: abas", () => {
     await user.click(aba(/Projetos/));
     const link = screen.getByRole("link", { name: /Casa Ipê/ });
     expect(link).toHaveTextContent("Sem valor");
-    expect(link).toHaveTextContent("10/01/2026");
-    expect(link).not.toHaveTextContent("Progresso");
+    expect(link).toHaveTextContent("início 10/01/2026");
+    expect(link).not.toHaveTextContent("%");
   });
 
   it("propostas: card abre a lista de propostas", async () => {
     const user = renderPagina();
     await user.click(aba(/Propostas/));
-    expect(screen.getByText("PRP-001")).toBeInTheDocument();
-    expect(screen.getByText("01/10/2026")).toBeInTheDocument();
+    expect(screen.getByText(/PRP-001/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Projeto executivo/ }));
     expect(screen.getByTestId("local")).toHaveTextContent("/gestao/propostas");
   });
@@ -363,8 +361,8 @@ describe("ClienteDetalhePage: abas", () => {
     h.detalhe = detalhe({ propostas: [{ ...PROPOSTA, validade: "2026-11-30", valor_proposto: 5000, codigo: null }] });
     const user = renderPagina();
     await user.click(aba(/Propostas/));
-    expect(screen.getByText("Validade: 30/11/2026")).toBeInTheDocument();
-    expect(screen.getByText(/R\$\s?5\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/validade 30\/11\/2026/)).toBeInTheDocument();
+    expect(screen.getAllByText(/R\$\s?5\.000/).length).toBeGreaterThan(0);
   });
 
   it("sem projetos nem propostas mostra os vazios de cada aba", async () => {
@@ -375,47 +373,57 @@ describe("ClienteDetalhePage: abas", () => {
     await user.click(aba(/Propostas/));
     expect(screen.getByText("Nenhuma proposta vinculada a este cliente.")).toBeInTheDocument();
     await user.click(aba(/Financeiro/));
-    expect(screen.getByText("Nenhum projeto para exibir financeiro.")).toBeInTheDocument();
-    await user.click(aba(/Entregas/));
-    expect(screen.getByText("Nenhum projeto para exibir entregas.")).toBeInTheDocument();
+    expect(screen.getByText("Nenhuma parcela registrada.")).toBeInTheDocument();
+    await user.click(aba(/Solicitações/));
+    expect(screen.getByText("Nenhum projeto para exibir solicitações.")).toBeInTheDocument();
   });
 
   it("carregando projetos/propostas não mostra vazio", async () => {
     h.detalhe = detalhe({ projetos: [], propostas: [], isLoadingProjetos: true, isLoadingPropostas: true });
     const user = renderPagina();
-    for (const nome of [/Projetos/, /Propostas/, /Financeiro/, /Entregas/]) {
+    for (const nome of [/Projetos/, /Propostas/, /Financeiro/, /Solicitações/, /Histórico/]) {
       await user.click(aba(nome));
       expect(screen.queryByText(/^Nenhum/)).not.toBeInTheDocument();
     }
   });
 
-  it("financeiro: abre o projeto e carrega as receitas dele", async () => {
+  it("financeiro: lista as parcelas do cliente com o total", async () => {
     h.resolve.mockImplementation((q) =>
-      q.table === "receitas" ? { data: [{ id: "r1", descricao: "Parcela 1", valor: 1000 }] } : { data: [] }
+      q.table === "lancamentos"
+        ? {
+            data: [
+              {
+                id: "r1",
+                descricao: "Parcela 1",
+                valor: 1000,
+                data_vencimento: "2099-01-10",
+                data_efetivacao: null,
+                status: "Pendente",
+              },
+              {
+                id: "r2",
+                descricao: "Parcela 0",
+                valor: 500,
+                data_vencimento: "2026-01-10",
+                data_efetivacao: "2026-01-09",
+                status: "Recebido",
+              },
+            ],
+          }
+        : { data: [] }
     );
     const user = renderPagina();
     await user.click(aba(/Financeiro/));
-    await user.click(screen.getByRole("button", { name: /Casa Ipê/ }));
     expect(await screen.findByText("Parcela 1")).toBeInTheDocument();
-    const q = h.calls.find((c) => c.table === "receitas")!;
-    expect(q.filters).toContainEqual(["eq", "projeto_id", "pj1"]);
-    expect(q.filters).toContainEqual(["is", "deleted_at", null]);
-  });
-
-  it("financeiro: erro ao carregar receitas avisa", async () => {
-    h.resolve.mockReturnValue({ data: null, error: { message: "permission denied" } });
-    const user = renderPagina();
-    await user.click(aba(/Financeiro/));
-    await user.click(screen.getByRole("button", { name: /Casa Ipê/ }));
-    await waitFor(() => expect(h.toastError).toHaveBeenCalledWith("Erro ao carregar receitas"));
+    expect(screen.getByText("Parcela 0")).toBeInTheDocument();
+    expect(screen.getByText(/pago 09\/01/)).toBeInTheDocument();
   });
 
   it("entregas: quem pode editar cria entrega no projeto", async () => {
     const user = renderPagina();
-    await user.click(aba(/Entregas/));
-    await user.click(screen.getByRole("button", { name: /Casa Ipê/ }));
+    await user.click(aba(/Solicitações/));
     expect(screen.getByText("Entregas de pj1")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Nova entrega" }));
+    await user.click(screen.getByRole("button", { name: /Nova entrega em Casa Ipê/ }));
     const dialog = screen.getByRole("dialog", { name: "Nova entrega" });
     expect(dialog).toHaveTextContent("pj1");
     await user.click(within(dialog).getByRole("button", { name: "Criar entrega" }));
@@ -425,8 +433,35 @@ describe("ClienteDetalhePage: abas", () => {
   it("entregas: sem permissão do portal não oferece nova entrega", async () => {
     h.perm = { isAdmin: false, edit: true, entregas: false, role: "user" };
     const user = renderPagina();
-    await user.click(aba(/Entregas/));
-    await user.click(screen.getByRole("button", { name: /Casa Ipê/ }));
-    expect(screen.queryByRole("button", { name: "Nova entrega" })).not.toBeInTheDocument();
+    await user.click(aba(/Solicitações/));
+    expect(screen.queryByRole("button", { name: /Nova entrega/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("ClienteDetalhePage: histórico", () => {
+  it("junta parcelas, propostas e projetos e filtra por assunto", async () => {
+    h.resolve.mockImplementation((q) =>
+      q.table === "lancamentos"
+        ? {
+            data: [
+              {
+                id: "r2",
+                descricao: "Parcela 0",
+                valor: 500,
+                data_vencimento: "2026-01-10",
+                data_efetivacao: "2026-01-09",
+                status: "Recebido",
+              },
+            ],
+          }
+        : { data: [] }
+    );
+    const user = renderPagina();
+    await user.click(aba(/Histórico/));
+    expect(await screen.findByText(/Recebido R\$\s?500/)).toBeInTheDocument();
+    expect(screen.getByText(/Proposta "Projeto executivo" criada/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Portal" }));
+    expect(screen.queryByText(/Recebido R\$/)).not.toBeInTheDocument();
+    expect(screen.getByText("Nada registrado ainda para este assunto.")).toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PilarPage } from "@/components/PilarPage";
@@ -271,21 +272,12 @@ export default function Releases() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Impacto</Label>
-              <Select
+              <EscolhaChips
+                ariaLabel="Impacto"
+                opcoes={IMPACTOS.map((i) => ({ value: i, label: statusLabel("novidade", i) }))}
                 value={itemForm.impacto}
-                onValueChange={(v) => setItemForm((f) => ({ ...f, impacto: v as Impacto }))}
-              >
-                <SelectTrigger aria-label="Impacto">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {IMPACTOS.map((i) => (
-                    <SelectItem key={i} value={i}>
-                      {statusLabel("novidade", i)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onChange={(v) => setItemForm((f) => ({ ...f, impacto: v as Impacto }))}
+              />
               <p className="text-xs text-ink-muted">{DICA_IMPACTO[itemForm.impacto]}</p>
             </div>
             <div className="space-y-2">

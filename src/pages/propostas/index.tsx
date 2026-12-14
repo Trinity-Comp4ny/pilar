@@ -109,7 +109,7 @@ export default function Propostas() {
   usePageTitle("Propostas");
   useRegistrarPagina("pagina", "/documentos", "Documentos");
   const queryClient = useQueryClient();
-  const { data: propostas = [], isLoading } = usePropostas();
+  const { data: propostas = [], isLoading, isError: propostasErro, refetch: refetchPropostas } = usePropostas();
   const createProposta = useCreateProposta();
   const updateProposta = useUpdateProposta();
   const deleteProposta = useDeleteProposta();
@@ -262,6 +262,15 @@ export default function Propostas() {
   const handleSubmit = () => {
     if (!form.titulo.trim()) {
       toast.error("Título é obrigatório");
+      return;
+    }
+    // Linhas totalmente vazias são rascunhos descartáveis; uma linha com valores
+    // não pode entrar no total e desaparecer ao salvar a proposta.
+    const temLinhaSemDescricao = disciplinasRows.some(
+      (d) => !d.disciplina.trim() && (d.horas_estimadas !== 0 || d.custo_hora !== 0 || d.valor_venda !== 0)
+    );
+    if (temLinhaSemDescricao) {
+      toast.error("Preencha a descrição das linhas com valores ou remova essas linhas.");
       return;
     }
     const disciplinasValidas = disciplinasRows.filter((d) => d.disciplina.trim() !== "");
@@ -674,6 +683,23 @@ export default function Propostas() {
     );
   }
 
+  // S5: o erro de carga da lista vivia só no hook (`usePropostas` joga o
+  // erro para cima) e a página lia só `isLoading` — a falha caía no vazio
+  // "Nenhuma proposta cadastrada". Agora há estado de erro com retry, no
+  // mesmo padrão de Início/Obras/Projetos. Nunca tela branca parada.
+  if (propostasErro) {
+    return (
+      <PageLayout header={header} toolbar={toolbar} density="compact">
+        <div className="rounded-3xl border border-danger-soft-border bg-danger-soft px-4 py-3 text-sm text-danger-strong">
+          Não foi possível carregar as propostas.{" "}
+          <button type="button" onClick={() => void refetchPropostas()} className="underline">
+            Tentar de novo
+          </button>
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     // Tabela preenche a altura que sobra e rola por dentro no desktop (auditoria de espaço, 2026-11).
     <PageLayout header={header} toolbar={toolbar} density="compact" containerClassName={CONTAINER_TELA_DADOS}>
@@ -738,7 +764,7 @@ export default function Propostas() {
                           <p className="text-sm font-medium truncate">{p.titulo}</p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <Badge className={`text-3xs ${PROPOSTA_STATUS_CONFIG[displayStatus]?.color || ""}`}>
+                          <Badge className={`text-xs ${PROPOSTA_STATUS_CONFIG[displayStatus]?.color || ""}`}>
                             {PROPOSTA_STATUS_CONFIG[displayStatus]?.label || displayStatus}
                           </Badge>
                           {canDelete && (
@@ -941,7 +967,7 @@ export default function Propostas() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-2xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Ao converter em projeto, o lead será automaticamente promovido a cliente.
                   </p>
                 </div>
@@ -962,7 +988,7 @@ export default function Propostas() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-2xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Opcional. Você pode criar a proposta sem vínculo e associar depois.
                   </p>
                 </div>
@@ -1013,7 +1039,7 @@ export default function Propostas() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>{form.tipo === "obra" ? "Itens do escopo" : "Disciplinas"}</Label>
-                <span className="text-2xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {form.tipo === "obra"
                     ? "Opcional. Descreva o que está incluso e o valor."
                     : "Opcional. Detalha horas, custo e valor."}
@@ -1044,7 +1070,7 @@ export default function Propostas() {
                 value={form.validade || ""}
                 onChange={(v) => setForm({ ...form, validade: v || undefined })}
               />
-              <p className="text-2xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Após esta data a proposta aparece como expirada. Padrão: 30 dias a partir da criação.
               </p>
             </div>

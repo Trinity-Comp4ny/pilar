@@ -107,9 +107,8 @@ describe("EntregaFormDialog", () => {
     fireEvent.change(screen.getByLabelText("Link do Google Drive"), {
       target: { value: "https://docs.google.com/document/d/abc" },
     });
-    const [tipo, etapa] = screen.getAllByRole("combobox");
-    escolher(tipo, "Aprovação");
-    escolher(etapa, "Estrutural");
+    fireEvent.click(screen.getByRole("radio", { name: "Aprovação" }));
+    escolher(screen.getByRole("combobox"), "Estrutural");
     fireEvent.click(criar());
     await waitFor(() => expect(h.onCreated).toHaveBeenCalled());
     expect(fake.escritas("portal_entregas")[0].payload).toEqual({

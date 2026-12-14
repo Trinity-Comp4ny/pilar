@@ -102,7 +102,7 @@ export function Faq() {
               </h2>
               <div className="grid sm:grid-cols-2 gap-8">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-ink-muted font-medium mb-4">Feito para</p>
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted font-medium mb-4">Feito para</p>
                   <ul className="flex flex-col gap-3">
                     {FEITO_PARA.map((item) => (
                       <li key={item} className="flex gap-2.5 items-start">
@@ -113,7 +113,7 @@ export function Faq() {
                   </ul>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-ink-muted font-medium mb-4">Não é para</p>
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted font-medium mb-4">Não é para</p>
                   <ul className="flex flex-col gap-3">
                     {NAO_E_PARA.map((item) => (
                       <li key={item} className="flex gap-2.5 items-start">

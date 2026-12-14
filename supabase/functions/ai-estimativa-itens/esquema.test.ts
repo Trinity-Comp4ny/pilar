@@ -23,10 +23,56 @@ Deno.test("saída: id fora do catálogo reprova (a IA não inventa item)", () =>
   assertEquals(SaidaSchema.safeParse({ itens: [{ id: "terraplenagem", quantidade: 1 }] }).success, false);
 });
 
-Deno.test("saída: quantidade zero, negativa ou absurda reprova", () => {
-  for (const quantidade of [0, -2, 100_001]) {
+Deno.test("saída: quantidade negativa ou absurda reprova", () => {
+  for (const quantidade of [-2, 100_001]) {
     assertEquals(SaidaSchema.safeParse({ itens: [{ id: "ac12", quantidade }] }).success, false);
   }
+});
+
+Deno.test("conferir: item sem quantidade vira pergunta, sem derrubar o resto da resposta", () => {
+  for (const quantidade of [0, null, undefined]) {
+    const r = conferirSaida(
+      SaidaSchema.parse({
+        itens: [
+          { id: "piscina", quantidade },
+          { id: "ac12", quantidade: 2 },
+        ],
+      }),
+      TODOS
+    );
+    assertEquals(
+      r.itens.map((i) => i.id),
+      ["ac12"]
+    );
+    assertEquals(r.perguntas, [{ id: "piscina", pergunta: "Qual a área da piscina, em m²?" }]);
+  }
+});
+
+Deno.test("conferir: não repete a pergunta do modelo nem pergunta sobre item de existência", () => {
+  const r = conferirSaida(
+    SaidaSchema.parse({
+      itens: [
+        { id: "fv", quantidade: 0 },
+        { id: "elevador", quantidade: 0 },
+      ],
+      perguntas: [{ id: "fv", pergunta: "Quantos kWp?" }],
+    }),
+    TODOS
+  );
+  assertEquals(r.itens, []);
+  assertEquals(r.perguntas, [{ id: "fv", pergunta: "Quantos kWp?" }]);
+});
+
+Deno.test("conferir: item de existência sem o campo quantidade vale 1", () => {
+  const r = conferirSaida(
+    SaidaSchema.parse({ itens: [{ id: "aqsolar" }, { id: "elevador", quantidade: null }] }),
+    TODOS
+  );
+  assertEquals(
+    r.itens.map((i) => i.quantidade),
+    [1, 1]
+  );
+  assertEquals(r.perguntas, []);
 });
 
 Deno.test("saída: objeto vazio vale e traz os padrões", () => {

@@ -71,7 +71,7 @@ describe("Configurações › Privacidade (LGPD)", () => {
     render(<PrivacidadePanel />);
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /Solicitar exclusão de dados/ }));
-    expect(await screen.findByText("Confirmar solicitação de exclusão")).toBeInTheDocument();
+    expect(await screen.findByText("Excluir meus dados?")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(h.rpc).not.toHaveBeenCalled();
   });
@@ -81,18 +81,18 @@ describe("Configurações › Privacidade (LGPD)", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /Solicitar exclusão de dados/ }));
     await user.type(await screen.findByLabelText("Motivo (opcional)"), "  Encerrando o escritório  ");
-    await user.click(screen.getByRole("button", { name: "Confirmar solicitação" }));
+    await user.click(screen.getByRole("button", { name: "Solicitar exclusão" }));
     await waitFor(() =>
       expect(h.rpc).toHaveBeenCalledWith("request_data_deletion", { p_motivo: "Encerrando o escritório" })
     );
-    await waitFor(() => expect(screen.queryByText("Confirmar solicitação de exclusão")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Excluir meus dados?")).not.toBeInTheDocument());
   });
 
   it("motivo vazio vai como null", async () => {
     render(<PrivacidadePanel />);
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /Solicitar exclusão de dados/ }));
-    await user.click(await screen.findByRole("button", { name: "Confirmar solicitação" }));
+    await user.click(await screen.findByRole("button", { name: "Solicitar exclusão" }));
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("request_data_deletion", { p_motivo: null }));
   });
 
@@ -102,7 +102,7 @@ describe("Configurações › Privacidade (LGPD)", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /Solicitar exclusão de dados/ }));
     await user.type(await screen.findByLabelText("Motivo (opcional)"), "Teste");
-    await user.click(screen.getByRole("button", { name: "Confirmar solicitação" }));
+    await user.click(screen.getByRole("button", { name: "Solicitar exclusão" }));
     await waitFor(() =>
       expect(h.toastError).toHaveBeenCalledWith("Não foi possível registrar a solicitação", {
         description: "Você não tem permissão para realizar esta ação.",

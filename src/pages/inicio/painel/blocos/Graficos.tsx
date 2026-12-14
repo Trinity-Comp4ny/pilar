@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { formatCurrency, formatDateShort } from "@/lib/format";
 import {
   Area,
   AreaChart,
@@ -64,7 +65,7 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
 
   return (
     <div className="flex flex-col">
-      <p className="mb-1 text-[10.5px] uppercase tracking-wide text-muted-foreground">propostas decididas no mês</p>
+      <p className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">propostas decididas no mês</p>
       <ResponsiveContainer width="100%" height={132}>
         <BarChart data={linhas} margin={{ top: 4, right: 10, left: 0, bottom: 0 }} barCategoryGap="26%">
           <CartesianGrid stroke={GRID} vertical={false} />
@@ -89,7 +90,7 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
         </BarChart>
       </ResponsiveContainer>
 
-      <p className="mb-1 mt-2 text-[10.5px] uppercase tracking-wide text-muted-foreground">taxa de conversão</p>
+      <p className="mb-1 mt-2 text-xs uppercase tracking-wide text-muted-foreground">taxa de conversão</p>
       <ResponsiveContainer width="100%" height={64}>
         <LineChart data={linhas} margin={{ top: 6, right: 10, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
@@ -215,10 +216,7 @@ export function ThroughputChart({ dados, media }: { dados: { semana: string; n: 
   const linhas = useMemo(
     () =>
       dados.map((d, i) => {
-        const semana = new Date(`${d.semana}T00:00:00`).toLocaleDateString("pt-BR", {
-          day: "2-digit",
-          month: "2-digit",
-        });
+        const semana = formatDateShort(d.semana);
         return {
           // Rótulo de 3 em 3 e sempre na última: 12 datas seguidas viram borrão.
           rotulo: i === dados.length - 1 ? "esta" : i % 3 === 0 ? semana : "",
@@ -297,8 +295,7 @@ export function FaturamentoChart({ dados }: { dados: { mes: string; previsto: nu
   );
 
   const emMil = (v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : String(Math.round(v)));
-  const emReais = (v: number) =>
-    v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const emReais = (v: number) => formatCurrency(v, { decimals: 0 });
 
   return (
     <ResponsiveContainer width="100%" height={168}>

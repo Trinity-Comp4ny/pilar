@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
-import { FileSpreadsheet, GanttChart, GitBranch, List, ListTree, Save } from "lucide-react";
+import { Calculator, FileSpreadsheet, GanttChart, GitBranch, List, ListTree, Save, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/EmptyState";
@@ -9,7 +9,7 @@ import { useObraFrentes } from "@/pages/obras/hooks/useObraFrentes";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useObraConta } from "@/pages/obras/hooks/useObraConta";
-import { useObraOrcamento } from "@/pages/obras/hooks/useObraOrcamento";
+import { useObraOrcamento, useSaveOrcamentoEtapa } from "@/pages/obras/hooks/useObraOrcamento";
 import { achatarOrcado, montarOrcadoRealizado } from "@/lib/orcadoRealizado";
 import { calcularSaldoConta, realizadoPorEtapa, SEM_ETAPA } from "@/lib/obras";
 import { agruparPlanejamentoManual, useObraPlanejamentoMes } from "@/pages/obras/hooks/useObraPlanejamentoMes";
@@ -20,11 +20,14 @@ import { AplicarFluxoObraDialog } from "./AplicarFluxoObraDialog";
 import { SalvarComoFluxoDialog } from "./SalvarComoFluxoDialog";
 import { useFluxosObra } from "@/pages/obras/hooks/useFluxosObra";
 import { ImportarCronogramaDialog } from "./ImportarCronogramaDialog";
+import { PreencherOrcadoDialog } from "./PreencherOrcadoDialog";
+import { ObraOrcadoRealizadoCard } from "./ObraOrcadoRealizado";
+import { ObraFisicoFinanceiro } from "./ObraFisicoFinanceiro";
 import { CronogramaLista } from "./cronograma/CronogramaLista";
 import { CronogramaGantt } from "./cronograma/CronogramaGantt";
 import { useCronogramaAcoes } from "./cronograma/useCronogramaAcoes";
 
-type Visao = "lista" | "gantt";
+type Visao = "lista" | "gantt" | "orcamento";
 const VISAO_KEY = "pilar:obra-cronograma-visao";
 
 function visaoSalva(): Visao {
@@ -40,10 +43,12 @@ function visaoSalva(): Visao {
  * A Lista é onde se monta e marca o checklist; o Gantt é onde se lê e ajusta prazo.
  * As duas leem a mesma árvore e o mesmo estado de recolhido.
  */
-const CRONOGRAMA_VISOES: ViewOption<"lista" | "gantt">[] = [
+const CRONOGRAMA_VISOES: ViewOption<Visao>[] = [
   { value: "lista", label: "Lista", icon: List },
   { value: "gantt", label: "Gantt", icon: GanttChart },
 ];
+/** Orçado x realizado + físico-financeiro: só aparece para quem vê dinheiro da obra. */
+const VISAO_ORCAMENTO: ViewOption<Visao> = { value: "orcamento", label: "Orçamento", icon: Wallet };
 
 export function ObraCronogramaTab({
   obraId,
@@ -71,6 +76,8 @@ export function ObraCronogramaTab({
   const { data: lancamentos = [] } = useObraConta(veFinanceiro ? obraId : undefined);
   const { data: orcamentos = [] } = useObraOrcamento(veFinanceiro ? obraId : undefined);
   const { data: planejamentoManual } = useObraPlanejamentoMes(veFinanceiro ? obraId : undefined);
+  const saveOrcamento = useSaveOrcamentoEtapa(obraId);
+  const [preenchendo, setPreenchendo] = useState(false);
   const orcado = useMemo(() => {
     if (!veFinanceiro) return null;
     const prev = new Map(orcamentos.map((o) => [o.obra_frente_id, Number(o.valor_previsto)]));
@@ -89,7 +96,9 @@ export function ObraCronogramaTab({
     [orcado]
   );
 
-  const [visao, setVisao] = useState<Visao>(visaoSalva);
+  const [visaoEscolhida, setVisao] = useState<Visao>(visaoSalva);
+  // Sem permissão financeira a visão Orçamento some, e quem a tinha escolhida volta para a lista.
+  const visao: Visao = visaoEscolhida === "orcamento" && !orcado ? "lista" : visaoEscolhida;
   // Recolhidos por id. Vazio = tudo aberto.
   const [recolhidos, setRecolhidos] = useState<Set<string>>(new Set());
   const [importando, setImportando] = useState(false);
@@ -208,7 +217,7 @@ export function ObraCronogramaTab({
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <ViewSwitcher
-          options={CRONOGRAMA_VISOES}
+          options={orcado ? [...CRONOGRAMA_VISOES, VISAO_ORCAMENTO] : CRONOGRAMA_VISOES}
           value={visao}
           onChange={trocarVisao}
           ariaLabel="Visão do cronograma"
@@ -260,7 +269,35 @@ export function ObraCronogramaTab({
         </div>
       )}
 
-      {visao === "lista" ? (
+      {visao === "orcamento" && orcado ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              Orçado, realizado e desembolso planejado por mês, na mesma árvore do cronograma.
+            </p>
+            {canEdit && (
+              <Button variant="outline" size="sm" onClick={() => setPreenchendo(true)}>
+                <Calculator className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                Orçado pela estimativa
+              </Button>
+            )}
+          </div>
+          <ObraOrcadoRealizadoCard
+            dados={orcado}
+            canEdit={canEdit}
+            onSave={(id, v) => saveOrcamento.mutate({ obraFrenteId: id, valorPrevisto: v })}
+          />
+          <ObraFisicoFinanceiro
+            obraId={obraId}
+            onIrParaCronograma={() => trocarVisao("lista")}
+            canEdit={canEdit}
+            obraNome={nomeDaObra}
+          />
+          {preenchendo && (
+            <PreencherOrcadoDialog open onOpenChange={(v) => !v && setPreenchendo(false)} obraId={obraId} />
+          )}
+        </div>
+      ) : visao === "lista" ? (
         <CronogramaLista
           fases={fases}
           soltas={soltas}

@@ -7,6 +7,8 @@ export interface PendenciaMes {
   mes: string;
   aReceber: number;
   aPagar: number;
+  /** Etapas de cobrança por etapa previstas no mês (prazo limite); preenchido pela tela. */
+  previstas?: number;
 }
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];

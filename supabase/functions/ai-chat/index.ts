@@ -33,6 +33,7 @@ import {
 } from "../_shared/ai-client.ts";
 import { streamConsulta } from "./consulta.ts";
 import { carregarHistorico } from "./contexto.ts";
+import { processarAtualizacao, responderIndisponivel } from "./atualizar.ts";
 import { processarCriacao } from "./criacao.ts";
 import { ENTIDADE_CFG } from "./entidades.ts";
 import { prepararConsulta } from "./preparar.ts";
@@ -137,6 +138,21 @@ serve(
       const agente = rota.data.agente;
       const modo = rota.data.modo;
 
+      const turno = {
+        db: authClient,
+        admin: adminClient,
+        req,
+        wantsStream,
+        sessionId,
+        userId: user.id,
+        empresaId,
+        message,
+        agente,
+        label: AGENTE_LABEL[agente],
+        motivo: rota.data.motivo,
+        tokens: { in: rota.tokensEntrada, out: rota.tokensSaida, calls: rota.attempts },
+      };
+
       // ─── MODO AÇÃO ─── Dispatch por entidade (config em ENTIDADE_CFG).
       if (modo === "acao") {
         const cfg = rota.data.entidade ? ENTIDADE_CFG[rota.data.entidade] : undefined;
@@ -157,43 +173,14 @@ serve(
           });
         }
 
-        const aviso =
-          "Ainda não sei criar isso. Sei criar: lead, projeto, receita, despesa e cartão. " +
-          "Para consultar dados, é só perguntar.";
-        await authClient.from("chat_messages").insert({
-          session_id: sessionId,
-          role: "assistant",
-          content: aviso,
-          meta: {
-            agente,
-            agente_label: AGENTE_LABEL[agente],
-            motivo: rota.data.motivo,
-            model: modeloEmUso(FEATURE_KEY),
-          },
-        });
-        const saldo = await recordAndSaldo(
-          adminClient,
-          empresaId,
-          user.id,
-          undefined,
-          rota.tokensEntrada,
-          rota.tokensSaida,
-          rota.attempts
-        );
-        return respondFinal(
-          {
-            sessionId,
-            tipo: "resposta",
-            resposta: aviso,
-            agentes: [{ agente, agente_label: AGENTE_LABEL[agente] }],
-            saldo,
-          },
-          req,
-          wantsStream
-        );
+        return await responderIndisponivel(turno);
       }
 
       // ─── MODO OPERAÇÃO ─── Ação sobre entidade existente. O card lista candidatos e escolhe o alvo.
+      if (rota.data.operacao === "nao_suportada" && modo === "operacao") return await responderIndisponivel(turno);
+      if (rota.data.operacao === "atualizar" && modo === "operacao") {
+        return await processarAtualizacao({ ...turno, historico, focoProjeto });
+      }
       if (modo === "operacao" && rota.data.operacao) {
         const label = AGENTE_LABEL[agente];
         const { data: run, error: runErr } = await authClient

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
 import type { Tables } from "@/integrations/supabase/types";
@@ -42,7 +42,7 @@ it("exige confirmação antes de revogar e envia somente o ID da versão", async
   montar({ link_token: "token" });
   fireEvent.click(screen.getByRole("button", { name: "Revogar link" }));
   expect(rpc).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Confirmar revogação" }));
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Revogar link" }));
   await waitFor(() => expect(rpc).toHaveBeenCalledWith("revogar_link_proposta", { p_versao_id: "v-2" }));
 });
 it("mantém o link aceito disponível para consulta", () => {

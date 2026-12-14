@@ -16,6 +16,22 @@ Grupos de destinatário usados no roteamento:
 | Vê financeiro      | todo papel exceto coordenador e colaborador                         | `_notif_ve_financeiro()`, espelha `can_view_financeiro()` |
 | Responsáveis       | pessoas com conta vinculadas ao projeto, disciplina, tarefa ou obra | `_notif_resp_*()`                                         |
 
+
+## Canais oficiais e identidades de envio
+
+A operação da BEZ Company usa uma única caixa Google Workspace. A identidade comercial da Pilar é independente da identidade institucional da holding.
+
+- Fundador: `matheus.rezende@pilarsoft.com.br` (Pilar) e `matheus.rezende@bezcompany.com.br` (holding).
+- Contato público: `contato@pilarsoft.com.br`; suporte: `suporte@pilarsoft.com.br`; financeiro: `financeiro@pilarsoft.com.br`.
+- Privacidade: `privacidade@pilarsoft.com.br`; segurança: `seguranca@pilarsoft.com.br`.
+- WhatsApp oficial único: +55 (14) 99878-1100 (`https://wa.me/5514998781100`). Comercial, relacionamento, suporte e financeiro podem usar textos iniciais distintos, sem chatbot ou disparo automático.
+- Remetentes transacionais desejados: `no-reply@pilarsoft.com.br` (autenticação), `notificacoes@pilarsoft.com.br` (eventos), `cobranca@pilarsoft.com.br` (mensalidade da própria Pilar).
+- Antes de ativar os novos remetentes, validar domínio no Resend, SPF/DKIM/DMARC, recebimento e Reply-To em staging. Os endereços notificacoes, cobranca e comercial ainda precisam ser provisionados quando necessários; não presumir que recebem mensagens.
+- Preservar o Reply-To do escritório em mensagens da classe escritório, inclusive cobranças do escritório para seus clientes. Não encaminhar essas respostas ao financeiro da Pilar.
+- Histórico humano no Gmail; histórico transacional em `email_envios` e nos eventos do Resend. Não copiar tokens de autenticação ou corpo sensível para logs. O log atual é best-effort; monitorar divergências.
+- Configurar `RESEND_REPLY_TO` para suporte após teste de recebimento. Não alterar os secrets de produção sem teste.
+- Nenhum endereço dev, marketing ou status adicional é necessário. Manter DMARC se referenciado pelo DNS. Revisar dependências antes de remover aliases existentes da Ekoai.
+
 ## 1. Conta e plataforma (Pilar para o usuário)
 
 | E-mail                             | Dispara quando                        | Quem recebe                                     | Conteúdo sensível                          |

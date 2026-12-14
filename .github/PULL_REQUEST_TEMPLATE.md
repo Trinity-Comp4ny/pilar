@@ -70,6 +70,8 @@ use `Interno: <motivo>` no commit quando o cliente não vê a mudança.
 
 ### Antes de mergear
 
+- [ ] Matheus (`MRezende0`) está no campo Assignees
+
 - [ ] Todos os checks verdes, nenhum contornado com `--no-verify`
 - [ ] Branch saiu de `origin/staging` e o PR aponta pra `staging`, nunca pra `main`
 - [ ] Commits curados (sem "wip"/"typo"), porque o merge é rebase e reaplica tudo no log

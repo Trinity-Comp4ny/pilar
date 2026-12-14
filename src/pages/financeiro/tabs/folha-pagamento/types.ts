@@ -10,7 +10,15 @@ export interface ProjetoDetalhe {
   concluido_em?: string;
 }
 
+export type AdicionalFolha = {
+  motivo: string;
+  valor: number;
+  projeto_id?: string;
+  projeto_nome?: string;
+};
+
 export interface FolhaItem {
+  adicionais_manuais?: AdicionalFolha[];
   p_id: string;
   p_nome: string;
   p_cargo: string;

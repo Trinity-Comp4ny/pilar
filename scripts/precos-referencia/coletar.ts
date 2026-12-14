@@ -22,12 +22,20 @@ import * as XLSX from "xlsx";
 import { getDocumentProxy } from "unpdf";
 import { lerParametros } from "@/lib/estimativaObra";
 import { UFS, type Regime, type Uf } from "@/schemas/estimativaObra";
-import { codigosDoCatalogo, interpretarSinapi, type AbaSinapi } from "@/pages/ultra-admin/estimativaSinapiImport";
+import {
+  celulasDeComposicao,
+  codigosDoCatalogo,
+  interpretarComposicoes,
+  interpretarBaseDeComposicoes,
+  interpretarSinapi,
+  type AbaSinapi,
+} from "@/pages/ultra-admin/estimativaSinapiImport";
 import {
   acharZipsSinapi,
   arquivoDoMes,
   atraso,
   fonteDaColeta,
+  mesEmDia,
   mesesPendentes,
   mesValido,
   planilhaDoZip,
@@ -200,6 +208,17 @@ async function buscar(url: string, tempo = 180_000): Promise<Response> {
   throw new RedirecionamentoDemais();
 }
 
+/**
+ * A Caixa respondeu 403. Desde nov/2026 o site recusa os runners do GitHub, inclusive para mês já publicado
+ * (a sondagem do PR #1113 levou 403 no zip de outubro, que já estava no ar). Não é "ainda não publicado" nem
+ * arquivo quebrado: é a fonte fora do alcance daqui.
+ */
+class CaixaRecusou extends Error {
+  constructor(nome: string) {
+    super(`Download de ${nome} respondeu 403: a Caixa recusou o pedido.`);
+  }
+}
+
 /** Lê a página da Caixa atrás dos links. Página fora do ar não impede a coleta: sobra o endereço direto. */
 async function linksDaPagina(paginaUrl: string): Promise<Map<MesBase, ArquivoSinapi>> {
   try {
@@ -239,6 +258,10 @@ async function baixarZip(arquivo: ArquivoSinapi): Promise<Uint8Array | null> {
     await r.body?.cancel();
     return null;
   }
+  if (r.status === 403) {
+    await r.body?.cancel();
+    throw new CaixaRecusou(arquivo.nome);
+  }
   if (!r.ok) throw new Error(`Download de ${arquivo.nome} respondeu ${r.status}.`);
   if ((r.headers.get("content-type") ?? "").includes("text/html")) {
     await r.body?.cancel();
@@ -258,10 +281,15 @@ function abasDoZip(zip: Uint8Array, mes: MesBase): AbaSinapi[] {
       `O zip deveria ter uma planilha SINAPI_Referência_${mes.slice(0, 4)}_${mes.slice(5, 7)}.xlsx e tem ${nomes.length}.`
     );
   }
-  const livro = XLSX.read(conteudo[nomes[0]], { type: "array", sheets: ["ISD", "ICD"] });
-  return ["ISD", "ICD"].flatMap((aba) => {
+  const livro = XLSX.read(conteudo[nomes[0]], {
+    type: "array",
+    sheets: ["ISD", "ICD", "CSD", "CCD"],
+    cellFormula: true,
+  });
+  return ["ISD", "ICD", "CSD", "CCD"].flatMap((aba) => {
     const folha = livro.Sheets[aba];
     if (!folha) return [];
+    if (aba === "CSD" || aba === "CCD") return [{ nome: aba, celulas: celulasDeComposicao(folha, XLSX.utils) }];
     return [{ nome: aba, celulas: XLSX.utils.sheet_to_json<unknown[]>(folha, { header: 1, raw: true, defval: "" }) }];
   });
 }
@@ -271,6 +299,8 @@ async function coletarSinapi(db: Banco): Promise<void> {
   if (!lido.ok) throw new Error(lido.mensagem);
   const catalogo = codigosDoCatalogo(lido.parametros.adicionais);
 
+  // Ambiente que ainda não recebeu a migration das composições segue só com os insumos, sem falhar.
+  const comComposicoes = await db.temComposicoes();
   const forcado = env("SINAPI_MES");
   const achados = await linksDaPagina(env("SINAPI_PAGINA_URL") || PAGINA_PADRAO);
   const base = env("SINAPI_DOWNLOAD_BASE") || DOWNLOAD_PADRAO;
@@ -281,7 +311,11 @@ async function coletarSinapi(db: Banco): Promise<void> {
     if (!mesValido(mes)) throw new Error(`SINAPI_MES deve ser AAAA-MM (veio "${forcado}").`);
     meses = [mes];
   } else {
-    meses = mesesPendentes(await db.ultimoMes("sinapi_precos_insumo"), new Date());
+    // O mês só está em dia quando insumos e composições chegaram: o que estiver mais atrás manda.
+    const ultimos = [await db.ultimoMes("sinapi_precos_insumo")];
+    if (comComposicoes) ultimos.push(await db.ultimoMes("sinapi_composicoes"));
+    const emDia = mesEmDia(ultimos);
+    meses = mesesPendentes(emDia, new Date());
     // Retificação de um mês já gravado: a Caixa republica com o sufixo _RetificacaoNN.
     for (const achado of achados.values()) {
       if (meses.includes(achado.mes) || achado.retificacao === 0) continue;
@@ -299,12 +333,29 @@ async function coletarSinapi(db: Banco): Promise<void> {
 
   for (const mes of meses) {
     const arquivo = arquivoDoMes(mes, achados, base);
-    const zip = await baixarZip(arquivo);
+    let zip: Uint8Array | null;
+    try {
+      zip = await baixarZip(arquivo);
+    } catch (e) {
+      // Mês forçado à mão: quem disparou quer ver a falha. No cron, a recusa não derruba o job todo dia; o
+      // `conferir` abre a issue quando o mês passa do prazo sem chegar.
+      if (!(e instanceof CaixaRecusou) || forcado) throw e;
+      resumo(
+        `- ${arquivo.nome}: a Caixa recusou o download (403). Nada gravado; o alerta de atraso avisa se o mês não chegar.`
+      );
+      console.warn(`::warning::${e.message} O mês segue pendente.`);
+      continue;
+    }
     if (!zip) {
       resumo(`- ${arquivo.nome}: ainda não publicado.`);
       continue;
     }
-    const resultado = interpretarSinapi(abasDoZip(zip, mes), catalogo);
+    const abas = abasDoZip(zip, mes);
+    const resultado = interpretarSinapi(abas, catalogo, { guardarTodos: true });
+    const composicoes = interpretarComposicoes(abas, catalogo);
+    if (composicoes.erroGeral) throw new Error(`${arquivo.nome}: ${composicoes.erroGeral}`);
+    resultado.erros.push(...composicoes.erros);
+    resultado.linhas.push(...composicoes.linhas);
     if (resultado.erroGeral) throw new Error(`${arquivo.nome}: ${resultado.erroGeral}`);
     if (resultado.erros.length > 0) {
       const primeiros = resultado.erros.slice(0, 10).map((e) => `aba ${e.aba}, linha ${e.linha}: ${e.mensagem}`);
@@ -318,9 +369,22 @@ async function coletarSinapi(db: Banco): Promise<void> {
     if (resultado.regimes.length < 2) {
       throw new Error(`${arquivo.nome} só tem o regime ${resultado.regimes.join(", ")}. Nada gravado.`);
     }
-    if (!dryRun) await db.gravarSinapi(resultado.linhas, fonteDaColeta(arquivo));
+    // Base inteira de composições para a estimativa por escopo (SPEC 176). Aba fora do formato trava o mês, como
+    // os insumos; linha estranha é descartada pelo leitor sem travar.
+    const completas = comComposicoes ? interpretarBaseDeComposicoes(abas) : { composicoes: [], erroGeral: null };
+    if (completas.erroGeral) throw new Error(`${arquivo.nome}: ${completas.erroGeral}`);
+    if (completas.composicoes.some((c) => c.mes_base !== mes)) {
+      throw new Error(`${arquivo.nome}: as composições não são de ${mes}. Nada gravado.`);
+    }
+    if (comComposicoes && new Set(completas.composicoes.map((c) => c.regime)).size < 2) {
+      throw new Error(`${arquivo.nome}: as composições não trazem os dois regimes. Nada gravado.`);
+    }
+    if (!dryRun) {
+      await db.gravarSinapi(resultado.linhas, fonteDaColeta(arquivo), [...catalogo.keys()]);
+      if (comComposicoes) await db.gravarComposicoes(completas.composicoes, fonteDaColeta(arquivo));
+    }
     resumo(
-      `- ${arquivo.nome}: ${resultado.linhas.length} preços ${dryRun ? "lidos" : "gravados"}` +
+      `- ${arquivo.nome}: ${resultado.linhas.length} preços${comComposicoes ? ` e ${completas.composicoes.length} composições` : " (tabela de composições ainda não existe aqui)"} ${dryRun ? "lidos" : "gravados"}` +
         (resultado.semPreco.length
           ? `; sem preço em nenhuma UF: ${resultado.semPreco.map((s) => `${s.codigo} (${s.rotulo})`).join(", ")}`
           : "") +

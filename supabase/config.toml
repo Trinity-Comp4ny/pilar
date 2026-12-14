@@ -125,6 +125,10 @@ verify_jwt = false
 [functions.notificacoes-email-cron]
 verify_jwt = false
 
+# Chamada pelo gatilho de notificacoes com CRON_SECRET (Web Push).
+[functions.notificacoes-push]
+verify_jwt = false
+
 [functions.trial-expiry-cron]
 verify_jwt = false
 
@@ -251,3 +255,13 @@ verify_jwt = true
 
 [functions.upload-portal-entrega]
 verify_jwt = true
+
+# O callback OAuth da Autodesk é GET e valida um estado de uso único.
+# As ações POST autenticam o usuário na própria função.
+[functions.autodesk]
+verify_jwt = false
+
+# "Esqueci a senha" do Portal do Cliente e do Pilar Campo: quem pede ainda não tem
+# sessão. Limite por IP e por e-mail na função; resposta igual exista a conta ou não.
+[functions.convidado-esqueci-senha]
+verify_jwt = false

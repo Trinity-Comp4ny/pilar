@@ -1,7 +1,7 @@
 ---
 titulo: Compatibilização de projetos: como organizar as rodadas entre disciplinas
-tituloSeo: Compatibilização de projetos: como organizar as rodadas
-descricao: Compatibilização de projetos sem perder versão: como organizar rodadas entre arquitetura, estrutura e instalações, com responsável, prazo e registro.
+tituloSeo: Compatibilização de projetos: o que é e como fazer
+descricao: O que é compatibilização de projetos e como fazer em 8 passos, com quadro de interferências e os conflitos mais comuns entre as disciplinas.
 palavraChave: compatibilização de projetos
 categoria: Projetos
 modulo: projetos

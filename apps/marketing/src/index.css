@@ -126,3 +126,26 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+
+/* Anel do botão de WhatsApp: um pulso curto e uma pausa, para chamar sem incomodar. */
+@media (prefers-reduced-motion: no-preference) {
+  .whats-pulso {
+    animation: whats-pulso 2.6s ease-out infinite;
+  }
+}
+
+.whats-pulso {
+  opacity: 0;
+}
+
+@keyframes whats-pulso {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  55%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35, 1.6);
+  }
+}

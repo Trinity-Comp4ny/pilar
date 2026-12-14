@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { OnboardingChecklist } from "./OnboardingChecklist";
 
 const h = vi.hoisted(() => ({
+  temAviso: false,
+  isMobile: false,
   navigate: vi.fn(),
   isAdmin: true,
   progress: {} as Record<string, unknown>,
@@ -12,6 +14,8 @@ const h = vi.hoisted(() => ({
   setCompleted: vi.fn(),
 }));
 
+vi.mock("@/lib/avisosCanto", () => ({ useTemAvisoNoCanto: () => h.temAviso }));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => h.isMobile }));
 vi.mock("react-router-dom", () => ({ useNavigate: () => h.navigate }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: h.isAdmin }) }));
 vi.mock("@/hooks/useOnboardingProgress", () => ({ useOnboardingProgress: () => h.progress }));
@@ -69,6 +73,7 @@ const SECOES = [
 beforeEach(() => {
   vi.clearAllMocks();
   h.isAdmin = true;
+  h.isMobile = false;
   h.state = { dismissed: false, completed_at: null };
   h.progress = {
     hasEmpresa: true,
@@ -82,6 +87,15 @@ beforeEach(() => {
 });
 
 describe("OnboardingChecklist", () => {
+  it("no celular nasce minimizado e abre no toque", async () => {
+    h.isMobile = true;
+    const user = userEvent.setup();
+    render(<OnboardingChecklist />);
+    expect(screen.queryByText(/2 de 3 concluídos/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Primeiros passos/ }));
+    expect(screen.getByText(/2 de 3 concluídos/)).toBeInTheDocument();
+  });
+
   it("convidado (não admin) também vê os primeiros passos (SPEC 149)", () => {
     h.isAdmin = false;
     render(<OnboardingChecklist />);
@@ -141,6 +155,16 @@ describe("OnboardingChecklist", () => {
     expect(pilula).toHaveTextContent("2/3");
     await user.click(pilula);
     expect(screen.getByRole("button", { name: "Dispensar" })).toBeInTheDocument();
+  });
+
+  it("com aviso no canto vira pílula, e o clique abre mesmo assim", async () => {
+    h.temAviso = true;
+    const user = userEvent.setup();
+    render(<OnboardingChecklist />);
+    const pilula = screen.getByRole("button", { name: /Primeiros passos/ });
+    await user.click(pilula);
+    expect(screen.getByRole("button", { name: "Dispensar" })).toBeInTheDocument();
+    h.temAviso = false;
   });
 
   it("dispensar grava no banco", async () => {

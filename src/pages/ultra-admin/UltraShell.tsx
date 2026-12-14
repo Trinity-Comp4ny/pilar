@@ -9,9 +9,12 @@ import { cn } from "@/lib/utils";
  */
 export default function UltraShell() {
   const location = useLocation();
-  const legado = rotaDaAbaLegada(new URLSearchParams(location.search).get("tab"));
+  const params = new URLSearchParams(location.search);
+  const legado = rotaDaAbaLegada(params.get("tab"));
+  // O resto da query segue junto: o aviso de chamado manda `?chamado=<id>`.
+  params.delete("tab");
   if (legado && location.pathname.replace(/\/+$/, "") === "/ultra-admin") {
-    return <Navigate to={legado} replace />;
+    return <Navigate to={{ pathname: legado, search: params.toString() }} replace />;
   }
 
   const ativa = ultraSecaoAtiva(location.pathname);

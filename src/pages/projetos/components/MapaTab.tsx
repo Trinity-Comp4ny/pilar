@@ -297,7 +297,7 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
             <Search className="h-4 w-4" />
             Localizar
             {filtrados.length > 0 && (
-              <span className="ml-0.5 rounded-full bg-muted px-1.5 py-0.5 text-3xs font-medium text-muted-foreground leading-none">
+              <span className="ml-0.5 rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground leading-none">
                 {filtrados.length}
               </span>
             )}
@@ -329,7 +329,7 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
                   >
                     <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                     <span className="truncate">{c.nome}</span>
-                    <span className="ml-auto text-3xs text-muted-foreground shrink-0">{c.projetos.length}p</span>
+                    <span className="ml-auto text-xs text-muted-foreground shrink-0">{c.projetos.length}p</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -419,7 +419,7 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
                   {semCoordenadas.length === 1 ? "projeto não aparece" : "projetos não aparecem"} no mapa: o endereço
                   cadastrado ainda não tem latitude e longitude. Abra o projeto e salve o endereço para posicioná-lo.
                 </span>
-                <span className="ml-auto text-3xs text-muted-foreground/70">
+                <span className="ml-auto text-xs text-muted-foreground/70">
                   {semCoordenadasExpanded ? "ocultar ▲" : "ver projetos ▼"}
                 </span>
               </button>

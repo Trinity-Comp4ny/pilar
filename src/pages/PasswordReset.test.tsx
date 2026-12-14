@@ -21,7 +21,6 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
 vi.mock("@/hooks/useMfa", () => ({ useMfa: () => ({ recoverWithBackupCode }) }));
 vi.mock("sonner", () => ({ toast: { error: toastError, success: toastSuccess } }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
-vi.mock("@/components/AuthPromessa", () => ({ AuthPromessa: () => null }));
 vi.mock("@/components/MfaHelpModal", () => ({ MfaHelpModal: () => null }));
 
 // input-otp usa ResizeObserver e elementFromPoint; o jsdom não tem.

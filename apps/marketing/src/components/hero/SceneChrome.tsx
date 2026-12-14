@@ -64,7 +64,7 @@ export function BarraNavegador() {
       <span className="w-2.5 h-2.5 rounded-full bg-black/10" />
       <span className="w-2.5 h-2.5 rounded-full bg-black/10" />
       <span className="w-2.5 h-2.5 rounded-full bg-black/10" />
-      <span className="ml-3 px-3 py-[3px] rounded-md bg-white border border-black/5 text-[10px] text-ink-muted">
+      <span className="ml-3 px-3 py-[3px] rounded-md bg-white border border-black/5 text-xs text-ink-muted">
         app.pilarsoft.com.br
       </span>
     </div>
@@ -88,7 +88,7 @@ function ItemTrilho({
 }) {
   return (
     <div
-      className={`flex w-14 flex-col items-center gap-1 py-1 text-[10.5px] leading-none tracking-tight ${
+      className={`flex w-14 flex-col items-center gap-1 py-1 text-xs leading-none tracking-tight ${
         ativo ? "font-medium text-ink" : "text-black/60"
       }`}
     >
@@ -103,7 +103,7 @@ function ItemTrilho({
         )}
         <Icone className="relative w-[18px] h-[18px] text-black/80" strokeWidth={1.5} />
         {!!contador && (
-          <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-brand px-1 text-center text-[10px] font-semibold leading-4 text-ink ring-2 ring-white">
+          <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-brand px-1 text-center text-xs font-semibold leading-4 text-ink ring-2 ring-white">
             {contador}
           </span>
         )}
@@ -163,7 +163,7 @@ export function AppSidebar({ ato }: { ato: number }) {
           {grupos.map((grupo) => (
             <div key={grupo || "sem-grupo"} className="space-y-1">
               {grupo && (
-                <p className="px-3 pt-1 text-[10px] font-medium uppercase tracking-wider text-black/60">{grupo}</p>
+                <p className="px-3 pt-1 text-[11px] font-medium uppercase tracking-wider text-black/60">{grupo}</p>
               )}
               {itens
                 .filter((n) => (n.grupo ?? "") === grupo)
@@ -297,7 +297,7 @@ export function KPICard({
       <p className={`${compacto ? "text-[17px]" : "text-[19px]"} font-bold tabular-nums leading-none ${cor}`}>
         {valor}
       </p>
-      {sub && <p className="text-[10px] text-ink-muted mt-1.5">{sub}</p>}
+      {sub && <p className="text-xs text-ink-muted mt-1.5">{sub}</p>}
     </div>
   );
 }

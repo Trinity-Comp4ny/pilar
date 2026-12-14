@@ -27,6 +27,12 @@ describe("ObraCard: custo", () => {
   it("sem orçado não mostra a linha de custo", () => {
     ver({ previsto: 0, realizado: 100 });
     expect(screen.queryByTestId("obra-custo")).toBeNull();
+    expect(screen.queryByText(/Orçado/)).toBeNull();
+  });
+
+  it("com orçado, o rodapé diz que o valor é o orçado", () => {
+    ver({ previsto: 1240000, realizado: 520000 });
+    expect(screen.getByText(/^Orçado/)).toHaveTextContent("1,2 mi");
   });
 
   it("gasto muito acima do avanço acende vermelho e mostra o percentual", () => {

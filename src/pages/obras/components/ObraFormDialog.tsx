@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useProjetosLite, usePessoasEmpresa } from "@/hooks/tarefas/useTarefas";
 import { useCreateObra, useObras, useUpdateObra, type ObraResumo } from "@/pages/obras/hooks/useObras";
@@ -52,7 +53,7 @@ const schema = z
     data_inicio_prevista: z.string(),
     data_fim_prevista: z.string(),
     observacoes: z.string(),
-    placa_status: z.enum(["nao_instalada", "instalada", "retirada"]),
+    placa_status: z.enum(["sem_placa", "nao_instalada", "instalada", "retirada"]),
   })
   .superRefine((d, ctx) => {
     if (d.data_inicio_prevista && d.data_fim_prevista && d.data_fim_prevista < d.data_inicio_prevista) {
@@ -74,7 +75,7 @@ const VAZIO: FormData = {
   data_inicio_prevista: "",
   data_fim_prevista: "",
   observacoes: "",
-  placa_status: "nao_instalada",
+  placa_status: "sem_placa",
 };
 
 type Local = { cidade: string; localizacao: string; latitude: number | null; longitude: number | null };
@@ -272,21 +273,17 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
           {formState.errors.nome && <p className="text-xs text-danger-strong">{formState.errors.nome.message}</p>}
         </div>
 
+        {/* Bloco de decisão — Situação (S3/R14): poucas opções à vista. */}
+        <p className="text-sm font-semibold text-ink">Situação</p>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="status">Status</Label>
-            <Select value={watch("status")} onValueChange={(v) => setValue("status", v as FormData["status"])}>
-              <SelectTrigger id="status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUS_OBRA_OPCOES.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label>Em que fase está a obra?</Label>
+            <EscolhaChips
+              ariaLabel="Status da obra"
+              opcoes={STATUS_OBRA_OPCOES}
+              value={watch("status")}
+              onChange={(v) => setValue("status", v as FormData["status"])}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="responsavel">Responsável</Label>
@@ -306,21 +303,20 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
           </div>
         </div>
 
+        {/* Bloco de decisão — Cobrança (S3/R14): 2 opções, rádio visível. */}
+        <p className="text-sm font-semibold text-ink">Cobrança</p>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="modelo_cobranca">Cobrança</Label>
-            <Select
+            <Label>Como é a cobrança?</Label>
+            <EscolhaChips
+              ariaLabel="Modelo de cobrança"
+              opcoes={[
+                { value: "administracao", label: "Administração" },
+                { value: "preco_fechado", label: "Preço fechado" },
+              ]}
               value={watch("modelo_cobranca")}
-              onValueChange={(v) => setValue("modelo_cobranca", v as FormData["modelo_cobranca"])}
-            >
-              <SelectTrigger id="modelo_cobranca">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="administracao">Administração</SelectItem>
-                <SelectItem value="preco_fechado">Preço fechado</SelectItem>
-              </SelectContent>
-            </Select>
+              onChange={(v) => setValue("modelo_cobranca", v as FormData["modelo_cobranca"])}
+            />
           </div>
           {watch("modelo_cobranca") === "administracao" && (
             <div className="space-y-1.5">
@@ -343,6 +339,8 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
           </p>
         )}
 
+        {/* Bloco de decisão — Localização (S3/R15). */}
+        <p className="text-sm font-semibold text-ink">Localização</p>
         <div className="grid grid-cols-3 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="cep">CEP da obra</Label>
@@ -385,13 +383,16 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
               }
             />
             {local && local.localizacao && local.latitude == null && (
-              <p className="text-2xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Sem coordenadas pra este endereço — a previsão de tempo na aba Clima fica indisponível.
               </p>
             )}
           </div>
         </div>
 
+        {/* Bloco de decisão — Vínculos (S3/R15). Projeto e cliente seguem de
+            dropdown: são listas longas, não poucas opções (R14). */}
+        <p className="text-sm font-semibold text-ink">Vínculos</p>
         {mostrarProjeto && (
           <div className="space-y-1.5">
             <Label htmlFor="projeto">Projeto (opcional)</Label>
@@ -447,6 +448,8 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
           />
         </div>
 
+        {/* Bloco de decisão — Prazos (S3/R15). */}
+        <p className="text-sm font-semibold text-ink">Prazos</p>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="inicio">Início previsto</Label>

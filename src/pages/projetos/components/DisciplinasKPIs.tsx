@@ -43,7 +43,7 @@ export function DisciplinasKPIs({ metrics }: { metrics: DisciplinasMetricas }) {
         <KPICard
           density="compact"
           icon={Clock}
-          label="Em Andamento"
+          label="Em andamento"
           value={metrics.emAndamento.toString()}
           tone="info"
         />

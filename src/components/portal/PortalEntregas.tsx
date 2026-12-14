@@ -11,6 +11,7 @@ import { reportInvokeError } from "@/lib/monitoring";
 import { cn } from "@/lib/utils";
 import { getPortalToken } from "@/hooks/useClienteAuth";
 import { EmptyState } from "@/components/EmptyState";
+import { formatDateDisplay, formatDateTime } from "@/lib/format";
 import { callUntypedRpc } from "@/lib/supabaseRpc";
 
 import { ReadingRing } from "@/components/motion/ReadingRing";
@@ -65,10 +66,6 @@ export function EntregasContent({
   mostrarOrigem,
   apenasPendentes,
   vazioTexto,
-  apenasRevisoes,
-  onPublicarRevisao,
-  onCriarTarefa,
-  acoesEntrega,
 }: {
   projetoId?: string;
   obraId?: string;
@@ -78,10 +75,6 @@ export function EntregasContent({
   /** Só o que aguarda resposta (Início e visão geral); sem nada, mostra `vazioTexto` ou não mostra nada. */
   apenasPendentes?: boolean;
   vazioTexto?: string;
-  apenasRevisoes?: boolean;
-  onPublicarRevisao?: (entrega: Entrega) => void;
-  onCriarTarefa?: (entrega: Entrega) => void;
-  acoesEntrega?: (entrega: Entrega) => React.ReactNode;
 }) {
   const [entregas, setEntregas] = useState<Entrega[]>([]);
   const [loading, setLoading] = useState(true);
@@ -211,23 +204,18 @@ export function EntregasContent({
     );
   }
 
-  const visiveis = apenasRevisoes ? entregas.filter((e) => e.numero_revisao != null) : entregas;
-  if (visiveis.length === 0) {
+  if (entregas.length === 0) {
     return (
       <Card>
         <CardContent className="p-0">
-          <EmptyState
-            icon={FileText}
-            title={apenasRevisoes ? "Nenhuma revisão publicada" : "Nenhuma solicitação no momento"}
-          />
+          <EmptyState icon={FileText} title="Nenhuma solicitação no momento" />
         </CardContent>
       </Card>
     );
   }
 
-  const pendentes = visiveis.filter((e) => e.status === "pendente");
-  const concluidos = apenasPendentes ? [] : visiveis.filter((e) => e.status !== "pendente");
-  const substituidas = new Set(entregas.map((e) => e.revisao_anterior_id).filter(Boolean));
+  const pendentes = entregas.filter((e) => e.status === "pendente");
+  const concluidos = apenasPendentes ? [] : entregas.filter((e) => e.status !== "pendente");
 
   return (
     <div className="space-y-6">
@@ -257,7 +245,6 @@ export function EntregasContent({
                 }}
                 onAprovar={() => handleAprovar(e.id)}
                 onSolicitar={() => handleSolicitarRevisao(e.id)}
-                acoes={acoesEntrega?.(e)}
                 saving={saving}
                 readOnly={readOnly}
                 mostrarOrigem={mostrarOrigem}
@@ -282,25 +269,6 @@ export function EntregasContent({
                 onCancelRevisao={() => undefined}
                 onAprovar={() => undefined}
                 onSolicitar={() => undefined}
-                acoes={
-                  <>
-                    {readOnly && !substituidas.has(e.id) && (
-                      <div className="flex flex-wrap gap-2">
-                        {e.status === "revisao_solicitada" && onCriarTarefa && (
-                          <Button variant="outline" size="sm" onClick={() => onCriarTarefa(e)}>
-                            Criar tarefa de ajuste
-                          </Button>
-                        )}
-                        {onPublicarRevisao && e.numero_revisao != null && (
-                          <Button variant="outline" size="sm" onClick={() => onPublicarRevisao(e)}>
-                            Publicar nova versão
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                    {acoesEntrega?.(e)}
-                  </>
-                }
                 saving={false}
                 readOnly={readOnly}
                 mostrarOrigem={mostrarOrigem}
@@ -325,10 +293,8 @@ function EntregaCard({
   saving,
   readOnly,
   mostrarOrigem,
-  acoes,
 }: {
   entrega: Entrega;
-  acoes?: React.ReactNode;
   isResponding: boolean;
   resposta: string;
   setResposta: (v: string) => void;
@@ -357,20 +323,22 @@ function EntregaCard({
                 <Badge variant="outline">R{String(entrega.numero_revisao).padStart(2, "0")}</Badge>
               )}
               {mostrarOrigem && origem && (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {entrega.obra_nome ? "Obra" : "Projeto"}: {origem}
                 </Badge>
               )}
               {entrega.disciplina_nome && (
-                <Badge variant="secondary" className="text-3xs" title="Etapa do projeto">
+                <Badge variant="secondary" className="text-xs" title="Etapa do projeto">
                   {entrega.disciplina_nome}
                 </Badge>
               )}
             </div>
-            {entrega.descricao && <p className="text-xs text-muted-foreground mt-1">{entrega.descricao}</p>}
-            <div className="flex items-center gap-3 mt-1.5 text-2xs text-muted-foreground flex-wrap">
+            {entrega.descricao && (
+              <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">{entrega.descricao}</p>
+            )}
+            <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground flex-wrap">
               {tipoLabel && <span className="font-medium text-ink-muted">{tipoLabel}</span>}
-              <span>{new Date(entrega.created_at).toLocaleDateString("pt-BR")}</span>
+              <span>{formatDateDisplay(entrega.created_at)}</span>
               {entrega.drive_url && (
                 <a
                   href={entrega.drive_url}
@@ -383,28 +351,28 @@ function EntregaCard({
               )}
             </div>
           </div>
-          <Badge className={cn("text-3xs border shrink-0", config.color)}>
+          <Badge className={cn("text-xs border shrink-0", config.color)}>
             <StatusIcon className="h-3 w-3 mr-1" />
             {rotulo}
           </Badge>
         </div>
 
         {entrega.resposta_cliente && (
-          <div className="rounded p-2 bg-attention-soft border border-attention-soft-border text-2xs text-attention-strong">
+          <div className="rounded p-2 bg-attention-soft border border-attention-soft-border text-xs text-attention-strong">
             <span className="font-medium">Solicitação do cliente:</span> {entrega.resposta_cliente}
           </div>
         )}
 
         {entrega.status !== "pendente" && entrega.respondido_em && (
-          <p className="text-3xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {entrega.status === "aprovado" ? "Aprovado" : "Revisão solicitada"} em{" "}
-            {new Date(entrega.respondido_em).toLocaleString("pt-BR")}
+            {formatDateTime(entrega.respondido_em)}
             {entrega.respondido_por && ` · ${entrega.respondido_por}`}
           </p>
         )}
 
         {readOnly && entrega.aprovado_ip && (
-          <details className="text-3xs text-muted-foreground">
+          <details className="text-xs text-muted-foreground">
             <summary className="cursor-pointer">Dados técnicos da aprovação</summary>
             <p>IP {entrega.aprovado_ip}</p>
           </details>
@@ -448,7 +416,6 @@ function EntregaCard({
             )}
           </div>
         )}
-        {acoes}
       </CardContent>
     </Card>
   );

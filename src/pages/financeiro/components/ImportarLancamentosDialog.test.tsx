@@ -86,9 +86,9 @@ async function colarEExtrair(texto = "05/10 CIMENTO 150,00") {
   });
 }
 const linhas = () => within(screen.getByRole("table")).getAllByRole("row").slice(1);
-// Extrato entra efetivado e exige a conta; o 2º combobox do preview é a conta.
+// Extrato entra efetivado e exige a conta; o 1º combobox do preview é a conta.
 const escolherContaDoExtrato = (id = "conta-1") =>
-  fireEvent.change(screen.getAllByRole("combobox")[1], { target: { value: id } });
+  fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: id } });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -115,7 +115,7 @@ describe("ImportarLancamentosDialog: entrada", () => {
 
   it("PDF: lê o texto no navegador e manda para a IA com o tipo de documento", async () => {
     setup();
-    fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: "extrato" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Extrato bancário" }));
     const f = await escolherArquivo("extrato.PDF");
     expect(extrairTextoPdf).toHaveBeenCalledWith(f);
     expect(hook.extrairTextoIA).toHaveBeenCalledWith("texto do pdf", "extrato", aux);
@@ -176,7 +176,7 @@ describe("ImportarLancamentosDialog: entrada", () => {
     const f = await escolherArquivo("gastos.xlsx");
     expect(hook.extrairArquivo).not.toHaveBeenCalled();
     expect(screen.getByText("2 abas")).toBeInTheDocument();
-    const selectAba = screen.getAllByRole("combobox")[1];
+    const selectAba = screen.getAllByRole("combobox")[0];
     expect(selectAba).toHaveValue("Resumo");
     fireEvent.change(selectAba, { target: { value: "Lançamentos" } });
     await act(async () => {
@@ -207,7 +207,7 @@ describe("ImportarLancamentosDialog: entrada", () => {
 
   it("fatura de cartão força tudo como saída", async () => {
     setup();
-    fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: "fatura" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Fatura de cartão" }));
     await colarEExtrair();
     expect(within(linhas()[1]).getByRole("button", { name: /Saída/ })).toBeInTheDocument();
   });
@@ -290,7 +290,7 @@ describe("ImportarLancamentosDialog: revisão e gravação", () => {
     fireEvent.change(within(l1).getByDisplayValue("Cimento Votoran"), { target: { value: "Cimento CP-II" } });
     fireEvent.change(within(l1).getByDisplayValue("2026-10-05"), { target: { value: "2026-10-06" } });
     fireEvent.change(within(l1).getByDisplayValue(/150,00/), { target: { value: "20000" } });
-    const [, selConta, selProjeto] = screen.getAllByRole("combobox");
+    const [selConta, selProjeto] = screen.getAllByRole("combobox");
     fireEvent.change(selConta, { target: { value: "conta-1" } });
     fireEvent.change(selProjeto, { target: { value: "proj-1" } });
 
@@ -322,7 +322,7 @@ describe("ImportarLancamentosDialog: revisão e gravação", () => {
 
   it("planilha sem conta/projeto grava com nulos", async () => {
     setup();
-    fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: "planilha" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Planilha de gastos" }));
     await colarEExtrair();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Importar 2 lançamento(s)" }));
