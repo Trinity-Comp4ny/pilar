@@ -1,4 +1,5 @@
 import { usePageMeta } from "../lib/seo";
+import { LinkDemo } from "../components/LinkDemo";
 import { HeroSection } from "../components/HeroSection";
 import { ParaQuemSection } from "../components/ParaQuemSection";
 import { BentoSection } from "../components/BentoSection";
@@ -26,8 +27,11 @@ export function Home() {
     <>
       <HeroSection />
       <ParaQuemSection />
+      <LinkDemo local="home_para_quem" className="px-4 pb-6 text-center" />
       <BentoSection />
+      <LinkDemo local="home_funcionalidades" className="px-4 pb-6 text-center" />
       <AgentsSection />
+      <LinkDemo local="home_agentes" className="px-4 pb-6 text-center" />
       <PricingSection />
       <CTASection />
     </>

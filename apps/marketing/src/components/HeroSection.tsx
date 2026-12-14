@@ -14,7 +14,7 @@ import { BotoesCta } from "./BotoesCta";
  */
 
 /** Os verbos que giram no destaque. O primeiro é o que o Google e as IAs leem. */
-const VERBOS = ["entrega", "projeta", "executa", "coordena", "gerencia"];
+const VERBOS = ["entrega", "executa", "coordena"];
 
 export function HeroSection() {
   const reducedMotion = useReducedMotion();
@@ -46,7 +46,7 @@ export function HeroSection() {
           </p>
 
           {/* Lado a lado também no celular: empilhados, comiam um terço da primeira tela. */}
-          <BotoesCta local="hero" className="justify-center" />
+          <BotoesCta local="hero" className="justify-center" demoPrimeiro />
         </div>
       </div>
 

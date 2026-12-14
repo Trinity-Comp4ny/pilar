@@ -11,6 +11,20 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-14 · Demonstração é o botão principal da hero da home
+
+**Decisão:** na hero da home, "Agendar demonstração" passa a ser o botão principal e "Ver planos" o secundário. A home
+repete o convite de demonstração em linha discreta no fim das seções, e a página `/demonstracao` oferece o WhatsApp
+para quem não quer marcar horário.
+
+Contexto: a análise de gaps de distribuição apontou que a captura de quem ainda não vai assinar é o gap mais urgente.
+Preços, textos aprovados e a assinatura direta pelos planos não mudam.
+
+**Supera:** a prioridade de CTA na hero da home das decisões de 2026-11-13 e 2026-11-24. Nas demais páginas "Ver planos"
+segue como principal.
+
+---
+
 ## 2026-12-14 · O feedback vira o chamado de suporte, com conversa nos dois sentidos
 
 **Decisão:** o atendimento usa a própria `feature_suggestions` como chamado, com mensagens append-only, nota

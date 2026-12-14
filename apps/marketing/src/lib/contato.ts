@@ -17,6 +17,10 @@ export const DEMO_EMBED_URL =
 
 export const WHATSAPP_COMERCIAL_URL = "https://wa.me/5514998781100";
 
+/** Conversa já aberta com a saudação, para o visitante só apertar enviar. */
+export function linkWhatsapp(): string {
+  return `${WHATSAPP_COMERCIAL_URL}?text=${encodeURIComponent("Olá! Gostaria de conhecer a Pilar.")}`;
+}
 
 /**
  * Perfis oficiais da Pilar. Os mesmos endereços entram no `sameAs` do JSON-LD
