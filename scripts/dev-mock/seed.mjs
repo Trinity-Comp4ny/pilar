@@ -357,9 +357,11 @@ export function tabelas(nLeads) {
     lancamentos: [
       {
         id: "lc4",
+        parcela_numero: 3,
+        parcela_total: 4,
         tipo: "receita",
         projeto_id: PROJ,
-        descricao: "Parcela 4 · Edifício Seed",
+        descricao: "Projeto executivo · Edifício Seed",
         valor: 32000,
         data_vencimento: mes(0, 29),
         data_efetivacao: null,
@@ -367,6 +369,8 @@ export function tabelas(nLeads) {
       },
       {
         id: "lc5",
+        parcela_numero: 1,
+        parcela_total: 1,
         tipo: "receita",
         projeto_id: PROJ,
         descricao: "Aditivo 1 · revisões extras",
@@ -377,9 +381,11 @@ export function tabelas(nLeads) {
       },
       {
         id: "lc6",
+        parcela_numero: 2,
+        parcela_total: 4,
         tipo: "receita",
         projeto_id: PROJ,
-        descricao: "Parcela 3 · Edifício Seed",
+        descricao: "Estudo preliminar · Edifício Seed",
         valor: 32000,
         data_vencimento: mes(-1, 15),
         data_efetivacao: mes(-1, 15),

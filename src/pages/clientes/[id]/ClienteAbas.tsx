@@ -13,7 +13,7 @@ import { formatDate, formatDateDisplay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ProjetoResumo, PropostaResumo } from "@/pages/clientes/hooks/useClienteDetalhe";
 import type { RecebivelResumo } from "@/pages/clientes/hooks/useClienteRelacao";
-import { IconeCaixa, Indicador, LINHA, Secao } from "./Secao";
+import { IconeCaixa, Indicador, LINHA, Parcela, Secao } from "./Secao";
 
 const BotaoMais = ({ rotulo, onClick }: { rotulo: string; onClick: () => void }) => (
   <Button
@@ -187,7 +187,7 @@ export function AbaFinanceiro({
   recebiveis: RecebivelResumo[];
   carregando: boolean;
   onLancar?: () => void;
-  onAbrir: () => void;
+  onAbrir: (lancamentoId: string) => void;
 }) {
   const dinheiro = useMoneyMask();
   const hoje = new Date().toISOString().slice(0, 10);
@@ -225,8 +225,11 @@ export function AbaFinanceiro({
               const status = r.recebido ? "Pago" : r.vencimento && r.vencimento < hoje ? "Atrasado" : "Pendente";
               return (
                 <li key={r.id}>
-                  <button type="button" onClick={onAbrir} className={LINHA}>
-                    <span className="min-w-0 flex-1 truncate text-sm">{r.descricao}</span>
+                  <button type="button" onClick={() => onAbrir(r.id)} className={LINHA}>
+                    <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+                      <span className="truncate">{r.descricao}</span>
+                      <Parcela valor={r.parcela} />
+                    </span>
                     <span className="shrink-0 text-sm tabular-nums">{dinheiro(r.valor, { decimals: 0 })}</span>
                     <span className="hidden w-28 shrink-0 text-right text-xs text-muted-foreground sm:block">
                       {r.recebido && r.recebidoEm

@@ -23,6 +23,8 @@ export interface RecebivelResumo {
   vencimento: string | null;
   recebidoEm: string | null;
   recebido: boolean;
+  /** "3/4": qual parcela é; lançamento avulso é 1/1. */
+  parcela: string;
 }
 
 /**
@@ -49,7 +51,7 @@ export function useClienteRelacao(clienteId: string, projetoIds: string[]) {
         projetoIds.length > 0
           ? supabase
               .from("lancamentos")
-              .select("id, descricao, valor, data_vencimento, data_efetivacao, status")
+              .select("id, descricao, valor, data_vencimento, data_efetivacao, status, parcela_numero, parcela_total")
               .eq("tipo", "receita")
               .in("projeto_id", projetoIds)
               .order("data_vencimento", { ascending: true })
@@ -70,6 +72,7 @@ export function useClienteRelacao(clienteId: string, projetoIds: string[]) {
         vencimento: l.data_vencimento,
         recebidoEm: l.data_efetivacao,
         recebido: l.status === "Recebido" || l.status === "Pago",
+        parcela: `${l.parcela_numero ?? 1}/${l.parcela_total ?? 1}`,
       }));
 
       const acessosPortal: AcessoPortalResumo[] = (portal.data ?? []).map((a) => ({
