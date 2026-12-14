@@ -2,8 +2,10 @@ import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { PARAM_LANCAMENTO } from "@/lib/linkLancamento";
 import type { Lancamento } from "./useLancamentosUnified";
+
+/** Param de URL do link direto (a página do cliente monta a mesma rota). */
+const PARAM_LANCAMENTO = "lancamento";
 
 /**
  * Abre o painel do lançamento quando a URL traz `?lancamento=<id>` e tira o param com

@@ -187,7 +187,7 @@ export function AbaFinanceiro({
   recebiveis: RecebivelResumo[];
   carregando: boolean;
   onLancar?: () => void;
-  onAbrir: (lancamentoId: string) => void;
+  onAbrir: (link: string) => void;
 }) {
   const dinheiro = useMoneyMask();
   const hoje = new Date().toISOString().slice(0, 10);
@@ -225,7 +225,7 @@ export function AbaFinanceiro({
               const status = r.recebido ? "Pago" : r.vencimento && r.vencimento < hoje ? "Atrasado" : "Pendente";
               return (
                 <li key={r.id}>
-                  <button type="button" onClick={() => onAbrir(r.id)} className={LINHA}>
+                  <button type="button" onClick={() => onAbrir(r.link)} className={LINHA}>
                     <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
                       <span className="truncate">{r.descricao}</span>
                       <Parcela valor={r.parcela} />
