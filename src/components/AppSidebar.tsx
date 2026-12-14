@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Home,
   ShieldCheck,
@@ -7,6 +7,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  Inbox,
   MessageSquare,
   Megaphone,
   HelpCircle,
@@ -394,6 +395,12 @@ export function AppSidebar() {
                 {novidades.temDestaque && <span aria-label="Há novidades" className="h-2 w-2 rounded-full bg-brand" />}
                 <Megaphone size={16} className="text-muted-foreground" />
               </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className="justify-between">
+              <Link to="/meus-chamados">
+                Meus chamados
+                <Inbox size={16} className="text-muted-foreground" />
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setFeedbackOpen(true)} className="justify-between">
               Feedback

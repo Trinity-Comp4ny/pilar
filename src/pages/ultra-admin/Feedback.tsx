@@ -21,7 +21,7 @@ import {
 import { quandoRelativo } from "./lib";
 import { FiltroChips } from "./components/FiltroChips";
 import { bugVencido, diasAtePrazoDoBug, PRAZO_BUG_DIAS } from "./feedbackPrazo";
-import { ATENDIMENTOS, CATEGORIAS, PRIORIDADES, iconeDaCategoria, rotuloDe } from "./chamadoLib";
+import { ATENDIMENTOS, CATEGORIAS, PRIORIDADES, iconeDaCategoria, rotuloDe } from "@/lib/chamado";
 import { DetalheChamado } from "./components/DetalheChamado";
 
 const STATUS: FeedbackStatus[] = ["novo", "em_analise", "planejado", "resolvido", "descartado"];

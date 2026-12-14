@@ -62,6 +62,7 @@ export type StatusDomain =
   | "tipo"
   | "obra"
   | "atendimento"
+  | "atendimentoCliente"
   | "projeto_arquivo"
   | "estimativa_obra"
   | "cotacao"
@@ -218,6 +219,15 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     em_atendimento: { label: "Em atendimento", tone: "info" },
     aguardando_cliente: { label: "Aguardando cliente", tone: "neutral" },
     aguardando_pilar: { label: "Aguardando Pilar", tone: "attention" },
+    resolvido: { label: "Resolvido", tone: "positive" },
+    encerrado: { label: "Encerrado", tone: "neutral" },
+  },
+  // O mesmo atendimento, dito para quem abriu o chamado.
+  atendimentoCliente: {
+    novo: { label: "Recebido", tone: "brand" },
+    em_atendimento: { label: "Em atendimento", tone: "info" },
+    aguardando_cliente: { label: "Aguardando você", tone: "attention" },
+    aguardando_pilar: { label: "Aguardando a Pilar", tone: "neutral" },
     resolvido: { label: "Resolvido", tone: "positive" },
     encerrado: { label: "Encerrado", tone: "neutral" },
   },

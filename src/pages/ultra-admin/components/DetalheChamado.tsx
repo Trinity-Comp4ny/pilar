@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Copy, Lock } from "lucide-react";
+import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Button } from "@/components/ui/button";
@@ -8,18 +8,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  urlAnexoChamado,
-  useAtualizarAtendimento,
-  useMensagensChamado,
-  useResponderChamado,
-} from "@/pages/ultra-admin/useChamados";
-import type { MensagemChamado, MudancaAtendimento } from "@/pages/ultra-admin/useChamados";
+import { useAtualizarAtendimento, useMensagensChamado, useResponderChamado } from "@/hooks/useChamados";
+import type { MensagemChamado, MudancaAtendimento } from "@/hooks/useChamados";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { formatDateTime } from "@/lib/format";
 import { statusLabel } from "@/lib/status";
 import { cn } from "@/lib/utils";
-import { ATENDIMENTOS, CATEGORIAS, PRIORIDADES, rotuloDe } from "../chamadoLib";
+import { Anexo, Balao } from "@/components/chamados/Conversa";
+import { ATENDIMENTOS, CATEGORIAS, PRIORIDADES, rotuloDe } from "@/lib/chamado";
 import type { FeedbackItem, FeedbackStatus } from "../hooks";
 
 export type ChamadoDetalhe = FeedbackItem & { autor: string | null; empresaNome: string | null };
@@ -171,36 +167,6 @@ function Campo({
   );
 }
 
-function Balao({
-  autor,
-  quando,
-  tom = "cliente",
-  children,
-}: {
-  autor: string;
-  quando: string;
-  tom?: "cliente" | "pilar" | "interna";
-  children: React.ReactNode;
-}) {
-  return (
-    <article
-      className={cn(
-        "space-y-1.5 rounded-lg p-3 text-sm leading-relaxed text-ink",
-        tom === "cliente" && "mr-6 bg-muted/60",
-        tom === "pilar" && "ml-6 border border-black/10",
-        tom === "interna" && "ml-6 border border-dashed border-black/20 bg-warning-soft"
-      )}
-    >
-      <p className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-        {tom === "interna" && <Lock size={12} aria-hidden />}
-        {tom === "interna" && "Nota interna · "}
-        {autor} · {formatDateTime(quando)}
-      </p>
-      {children}
-    </article>
-  );
-}
-
 function Mensagem({ m, autorCliente }: { m: MensagemChamado; autorCliente: string | null }) {
   const interna = m.visibilidade === "interna";
   const anexos = (Array.isArray(m.anexos) ? m.anexos : []) as { path: string }[];
@@ -215,31 +181,6 @@ function Mensagem({ m, autorCliente }: { m: MensagemChamado; autorCliente: strin
         <Anexo key={a.path} path={a.path} alt="Anexo da mensagem" />
       ))}
     </Balao>
-  );
-}
-
-/** Bucket privado: a imagem só existe por URL assinada, gerada na hora. */
-function Anexo({ path, alt }: { path: string; alt: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [erro, setErro] = useState(false);
-
-  useEffect(() => {
-    let vivo = true;
-    urlAnexoChamado(path).then(
-      (u) => vivo && setUrl(u),
-      () => vivo && setErro(true)
-    );
-    return () => {
-      vivo = false;
-    };
-  }, [path]);
-
-  if (erro) return <p className="text-ink-muted">Não deu pra abrir o print. Feche e abra de novo.</p>;
-  if (!url) return <Skeleton className="h-40 w-full" />;
-  return (
-    <a href={url} target="_blank" rel="noreferrer" className="block">
-      <img src={url} alt={alt} className="w-full rounded-lg border border-black/10 object-contain" />
-    </a>
   );
 }
 
