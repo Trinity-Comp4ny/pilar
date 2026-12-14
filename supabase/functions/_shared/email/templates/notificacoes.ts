@@ -86,10 +86,18 @@ export function agruparPorCategoria(itens: NotifItem[]): Array<{ categoria: Noti
   return ORDEM.filter((c) => map.has(c)).map((c) => ({ categoria: c, itens: map.get(c)! }));
 }
 
+/** Lote só de respostas de chamado: não é "alerta", é conversa com o suporte. */
+function soRespostasDeChamado(modo: string, itens: NotifItem[]): boolean {
+  return modo === "imediato" && itens.every((i) => i.url.includes("/meus-chamados?"));
+}
+
 export function assuntoNotificacoes(params: Pick<NotificacoesParams, "modo" | "itens" | "totalOculto">): string {
   const total = params.itens.length + params.totalOculto;
   if (params.modo === "mencao") {
     return total === 1 ? params.itens[0].titulo : `${total} menções para você na ${BRAND.nome}`;
+  }
+  if (total > 1 && soRespostasDeChamado(params.modo, params.itens)) {
+    return `${total} respostas nos seus chamados`;
   }
   if (params.modo === "imediato") {
     return total === 1 ? params.itens[0].titulo : `${total} alertas importantes na ${BRAND.nome}`;
@@ -102,8 +110,11 @@ export function templateNotificacoes(params: NotificacoesParams, agora = new Dat
   const total = itens.length + totalOculto;
   const saudacao = nome ? html`Olá, ${strong(nome)}.` : html`Olá.`;
 
-  const tituloHtml =
-    modo === "mencao"
+  const soChamado = soRespostasDeChamado(modo, itens);
+
+  const tituloHtml = soChamado
+    ? html`Responderam seu ${em("chamado")}`
+    : modo === "mencao"
       ? total === 1
         ? html`Marcaram ${em("você")}`
         : html`${total} ${em("menções")} para você`
@@ -113,8 +124,9 @@ export function templateNotificacoes(params: NotificacoesParams, agora = new Dat
           : html`${total} alertas ${em("importantes")}`
         : html`Seu ${em("resumo")} da semana`;
 
-  const leadHtml =
-    modo === "mencao"
+  const leadHtml = soChamado
+    ? html`${saudacao} A equipe da ${BRAND.nome} respondeu. Abra o chamado para ler e continuar a conversa.`
+    : modo === "mencao"
       ? html`${saudacao} ${total === 1 ? "Alguém marcou você numa conversa" : "Marcaram você em conversas"} da
         ${BRAND.nome}. Clique para abrir e responder.`
       : modo === "imediato"
@@ -125,17 +137,22 @@ export function templateNotificacoes(params: NotificacoesParams, agora = new Dat
 
   const grupos = agruparPorCategoria(itens);
   const lista = grupos.flatMap((g, i) => [
-    sectionHeading(CATEGORIA_LABEL[g.categoria], {
-      modulo: CATEGORIA_MODULO[g.categoria],
-      count: g.itens.length,
-      mt: i === 0 ? 0 : 30,
-    }),
+    // Resposta de chamado não leva o cabeçalho "Sistema": o título do e-mail já diz o que é.
+    ...(soChamado
+      ? []
+      : [
+          sectionHeading(CATEGORIA_LABEL[g.categoria], {
+            modulo: CATEGORIA_MODULO[g.categoria],
+            count: g.itens.length,
+            mt: i === 0 ? 0 : 30,
+          }),
+        ]),
     ...g.itens.map((it) =>
       listItem({
         titulo: it.titulo,
         mensagem: it.mensagem ?? undefined,
         href: it.url,
-        tone: severidadeTone(it.severidade),
+        tone: soChamado ? "neutral" : severidadeTone(it.severidade),
         meta: tempoRelativo(it.criadoEm, agora),
       })
     ),
@@ -153,8 +170,9 @@ export function templateNotificacoes(params: NotificacoesParams, agora = new Dat
     subject: assuntoNotificacoes(params),
     html: shell({
       preview: itens[0]?.titulo ?? assuntoNotificacoes(params),
-      footerNote:
-        modo === "mencao"
+      footerNote: soChamado
+        ? `Você recebe este e-mail quando o suporte responde um chamado seu e a resposta ainda não foi vista.`
+        : modo === "mencao"
           ? `Você recebe este e-mail quando alguém marca você com @ num comentário.`
           : modo === "imediato"
             ? `Alerta de alta prioridade sai por e-mail quando não é lido no aplicativo em alguns minutos.`
@@ -164,7 +182,9 @@ export function templateNotificacoes(params: NotificacoesParams, agora = new Dat
       content: [
         ...lista,
         ...(oculto ? [oculto] : []),
-        button(`Abrir ${BRAND.nome}`, sinoUrl, { variant: total > 1 ? "brand" : "quiet" }),
+        soChamado && total === 1
+          ? button("Abrir chamado", itens[0].url, { variant: "brand" })
+          : button(`Abrir ${BRAND.nome}`, sinoUrl, { variant: total > 1 ? "brand" : "quiet" }),
       ],
     }),
   };
