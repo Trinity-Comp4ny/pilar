@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ComentariosLista } from "@/components/atividades/ComentariosLista";
 import { AtividadeComposer } from "@/components/atividades/AtividadeComposer";
@@ -6,6 +6,8 @@ import { useLeadPessoas } from "../hooks/useLeadPessoas";
 import { useLeadAtividades } from "../hooks/useLeadAtividades";
 import { useAuth } from "@/contexts/AuthContext";
 import { BusyMark } from "@/components/motion/BusyMark";
+
+const VISIVEIS = 5;
 
 export function LeadAtividadesPanel({
   leadId,
@@ -23,6 +25,7 @@ export function LeadAtividadesPanel({
   const { data = [], isLoading, isError, refetch, adicionar, excluir } = useLeadAtividades(leadId);
   const { data: pessoas = [] } = useLeadPessoas();
   const autorNome = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
+  const [verTudo, setVerTudo] = useState(false);
   const comentarios = data.map((a) => ({
     id: a.id,
     texto: a.texto,
@@ -31,22 +34,26 @@ export function LeadAtividadesPanel({
     data: a.ocorrido_em,
     mencionados: a.mencionados,
   }));
+  // Mais recentes primeiro. O link de notificação pode apontar para uma antiga: mostra tudo.
+  const recentes = [...comentarios].reverse();
+  const visiveis = verTudo || comentarioDestacado ? recentes : recentes.slice(0, VISIVEIS);
 
   return (
     <section aria-label="Atividades do lead" className="flex flex-col gap-3 p-4">
       <h3 className="text-sm font-semibold">Histórico</h3>
       {canEdit && (
-        <div className="space-y-3 border-b pb-3">
+        <div>
           <AtividadeComposer
             pessoas={pessoas}
-            placeholder="O que aconteceu com este lead?"
+            placeholder="Anote uma ligação, reunião ou @mencione alguém"
+            compacto
             onSubmit={async (texto, mencionados) => {
               await adicionar.mutateAsync({ texto, mencionados });
             }}
           />
         </div>
       )}
-      <div className="space-y-2" aria-live="polite">
+      <div className="divide-y divide-border/60" aria-live="polite">
         {isLoading ? (
           <BusyMark />
         ) : isError ? (
@@ -58,15 +65,21 @@ export function LeadAtividadesPanel({
           </div>
         ) : (
           <ComentariosLista
-            comentarios={comentarios}
+            comentarios={visiveis}
+            plano
             pessoas={pessoas}
             autorNome={autorNome}
             destacadoId={comentarioDestacado}
-            vazio="Nenhuma atividade registrada"
+            vazio="Nada registrado ainda. Anote a ligação, a reunião ou o que ficou combinado."
             onExcluir={canEdit ? (id) => excluir.mutateAsync(id) : undefined}
           />
         )}
       </div>
+      {visiveis.length < recentes.length && (
+        <Button size="sm" variant="ghost" className="self-start" onClick={() => setVerTudo(true)}>
+          Ver tudo ({recentes.length})
+        </Button>
+      )}
       {rodape}
     </section>
   );

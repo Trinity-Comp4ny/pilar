@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  ArrowRight,
   Calculator,
   Calendar,
   CheckCircle2,
@@ -9,6 +10,7 @@ import {
   MoreHorizontal,
   Pencil,
   Trash2,
+  UserPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PilarPage } from "@/components/PilarPage";
@@ -21,6 +23,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BusyMark } from "@/components/motion/BusyMark";
@@ -30,11 +35,11 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { type Lead, type LeadUpdate } from "@/hooks/useLeads";
 import { PROPOSTA_STATUS_CONFIG, type Proposta } from "@/hooks/usePropostas";
 import { formatDate, formatDateDisplay } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { statusExibido } from "@/pages/leads/lib/comercial";
 import { etapaDoLead } from "@/pages/leads/lib/etapas";
 import type { LeadEtapa } from "@/pages/leads/hooks/useLeadEtapas";
 import { useLeadAtividades } from "../hooks/useLeadAtividades";
-import { EtapasDoLead } from "./EtapasDoLead";
 import { LeadAtividadesPanel } from "./LeadAtividadesPanel";
 import { LeadPropostasPanel } from "./LeadPropostasPanel";
 import { ProximoPasso } from "./ProximoPasso";
@@ -77,7 +82,7 @@ interface Props {
   onEstimar?: () => void;
 }
 
-/** Página do lead: etapa, próximo passo, histórico e propostas; dados e contato ao lado. */
+/** Página do lead: próximo passo, histórico e propostas; dados e contato ao lado. */
 export function LeadPagina({
   lead,
   etapas,
@@ -168,6 +173,20 @@ export function LeadPagina({
           </DropdownMenuItem>
           {canEdit && (
             <>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <ArrowRight className="mr-2 h-3.5 w-3.5" /> Mover para
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {etapas
+                    .filter((e) => e.id !== etapa?.id)
+                    .map((e) => (
+                      <DropdownMenuItem key={e.id} onClick={() => onMoverEtapa(e)}>
+                        {e.nome}
+                      </DropdownMenuItem>
+                    ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
               <DropdownMenuItem onClick={() => onEdit(lead)}>
                 <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
               </DropdownMenuItem>
@@ -191,10 +210,8 @@ export function LeadPagina({
           {lead.empresa_lead && <span className="truncate text-sm text-muted-foreground">{lead.empresa_lead}</span>}
         </div>
 
-        <EtapasDoLead etapas={etapas} atualId={etapa?.id} canEdit={canEdit} onMover={onMoverEtapa} />
-
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
-          <div className="min-w-0 space-y-4 lg:col-span-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="min-w-0 space-y-4">
             {emAberto && (
               <ProximoPasso
                 key={lead.id}
@@ -238,7 +255,7 @@ export function LeadPagina({
               </div>
             )}
 
-            <Card>
+            <Card className="flex min-w-0 flex-col rounded-xl shadow-none">
               <LeadAtividadesPanel
                 key={lead.id}
                 leadId={lead.id}
@@ -246,10 +263,18 @@ export function LeadPagina({
                 comentarioDestacado={comentarioDestacado}
                 rodape={
                   lead.created_at ? (
-                    <p className="text-xs text-muted-foreground">
-                      Lead criado em {formatDate(lead.created_at.slice(0, 10))}
-                      {lead.origem ? ` · origem: ${lead.origem}` : ""}
-                    </p>
+                    <div className="flex gap-3 border-t border-border pt-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted text-foreground/70">
+                        <UserPlus className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="text-sm">
+                        <p>Lead criado</p>
+                        <p className="text-xs text-muted-foreground">
+                          {lead.origem ? `origem: ${lead.origem} · ` : ""}
+                          {formatDate(lead.created_at.slice(0, 10))}
+                        </p>
+                      </div>
+                    </div>
                   ) : null
                 }
               />
@@ -257,11 +282,9 @@ export function LeadPagina({
 
             <section aria-label="Propostas" className="space-y-3">
               {proposta && (
-                <div className="space-y-2 rounded-lg border border-border p-3">
+                <div className="space-y-2 rounded-xl border border-border bg-card p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1">
-                      <FileText className="h-3 w-3" /> Proposta
-                    </Label>
+                    <h3 className="text-sm font-semibold">Proposta</h3>
                     {propStatusConfig && <Badge className={propStatusConfig.color}>{propStatusConfig.label}</Badge>}
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -293,38 +316,43 @@ export function LeadPagina({
           </div>
 
           <div className="min-w-0 space-y-4">
-            <Card className="space-y-3 p-4">
+            <Card className="rounded-xl p-4 shadow-none">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Dados</h3>
                 {canEdit && (
                   <Button size="xs" variant="ghost" onClick={() => onEdit(lead)}>
-                    <Pencil className="mr-1.5 h-3.5 w-3.5" /> Editar
+                    Editar
                   </Button>
                 )}
               </div>
-              <dl className="space-y-2">
-                {dados.map(([rotulo, valor]) => (
-                  <div key={rotulo} className="flex gap-3 text-sm">
+              <dl className="mt-1 divide-y divide-border/60">
+                {dados.map(([rotulo, valor], i) => (
+                  <div key={rotulo} className="flex gap-3 py-3 text-xs last:pb-0">
                     <dt className="w-28 shrink-0 text-muted-foreground">{rotulo}</dt>
-                    <dd className="min-w-0 truncate font-medium tabular-nums">{valor || "—"}</dd>
+                    <dd className={cn("min-w-0 truncate tabular-nums", i === 0 && valor && "font-semibold")}>
+                      {valor || "—"}
+                    </dd>
                   </div>
                 ))}
               </dl>
             </Card>
 
-            <Card className="space-y-1 p-4">
-              <h3 className="mb-2 text-sm font-semibold">Contato</h3>
-              <p className="text-sm font-medium">{lead.empresa_lead || nomeCompleto}</p>
-              {lead.empresa_lead && <p className="text-sm text-muted-foreground">{nomeCompleto}</p>}
-              {lead.contato && <p className="text-sm">{lead.contato}</p>}
-              {lead.email && <p className="break-all text-sm">{lead.email}</p>}
+            <Card className="rounded-xl p-4 shadow-none">
+              <h3 className="text-sm font-semibold">Contato</h3>
+              <p className="mt-3 text-sm font-semibold">{nomeCompleto}</p>
+              {lead.empresa_lead && <p className="text-xs text-muted-foreground">{lead.empresa_lead}</p>}
+              {(lead.contato || lead.email) && (
+                <p className="mt-2 break-all text-xs">{[lead.contato, lead.email].filter(Boolean).join(" · ")}</p>
+              )}
               {lead.notas && (
-                <p className="whitespace-pre-wrap border-t pt-2 text-sm text-muted-foreground">{lead.notas}</p>
+                <p className="mt-3 whitespace-pre-wrap border-t border-border/60 pt-3 text-xs text-muted-foreground">
+                  {lead.notas}
+                </p>
               )}
             </Card>
 
             {onEstimar && lead.status !== "Perdido" && (
-              <div className="space-y-2 rounded-lg border border-brand/40 bg-brand/10 p-3">
+              <div className="space-y-2 rounded-xl border border-border bg-card p-4">
                 <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                   <Calculator className="h-4 w-4" aria-hidden="true" /> Estimar a obra
                 </p>
