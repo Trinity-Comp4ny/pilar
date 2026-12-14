@@ -14,7 +14,8 @@ Regras de manutenção:
 ## 2026-12-14 · Demonstração é o botão principal da hero da home
 
 **Decisão:** na hero da home, "Agendar demonstração" passa a ser o botão principal e "Ver planos" o secundário. A home
-repete o convite de demonstração em linha discreta no fim das seções, e a página `/demonstracao` oferece o WhatsApp
+não repete o convite entre as seções (testado e retirado no mesmo dia: as linhas repetidas pesaram na página): o botão do
+topo, a hero, os cards de plano e o bloco final bastam. A página `/demonstracao` oferece o WhatsApp
 para quem não quer marcar horário.
 
 Contexto: a análise de gaps de distribuição apontou que a captura de quem ainda não vai assinar é o gap mais urgente.
