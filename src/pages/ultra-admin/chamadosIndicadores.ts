@@ -17,7 +17,7 @@ export type ChamadoIndicavel = {
 const HORA_MS = 3_600_000;
 const DIA_MS = 24 * HORA_MS;
 
-export const fechado = (atendimento: string) => atendimento === "resolvido" || atendimento === "encerrado";
+const fechado = (atendimento: string) => atendimento === "resolvido" || atendimento === "encerrado";
 
 export type Fila = {
   novos: number;
@@ -129,7 +129,7 @@ export type Granularidade = "dia" | "semana" | "mes";
 
 export type Faixa = { inicio: number; total: number };
 
-export function granularidadeDe(periodoDias: number | null): Granularidade {
+function granularidadeDe(periodoDias: number | null): Granularidade {
   if (periodoDias === null || periodoDias > 120) return "mes";
   return periodoDias > 14 ? "semana" : "dia";
 }
