@@ -36,12 +36,15 @@ export function ProximoPasso({ lead, canEdit, salvando, onSalvar, onConcluir, ex
   return (
     <section
       aria-label="Próximo passo"
-      className={cn("rounded-lg border p-3", passo ? "border-brand/40 bg-brand/10" : "border-border")}
+      className={cn("rounded-xl border p-4", passo ? "border-brand/40 bg-brand/10" : "border-border bg-card")}
     >
-      <p className="text-xs text-muted-foreground">Próximo passo</p>
+      <h3 className="text-sm font-semibold">Próximo passo</h3>
+      <p className="text-xs text-muted-foreground">
+        O que você combinou fazer com este lead e quando. Aparece no card do quadro.
+      </p>
       {editando ? (
         <form
-          className="mt-2 flex flex-wrap gap-2"
+          className="mt-3 flex flex-wrap gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             onSalvar({ proximo_passo: texto.trim() || null, proximo_passo_em: dia || null });
@@ -72,10 +75,11 @@ export function ProximoPasso({ lead, canEdit, salvando, onSalvar, onConcluir, ex
         </form>
       ) : passo ? (
         <>
-          <div className="mt-1 flex items-baseline justify-between gap-3">
-            <p className="min-w-0 text-sm font-semibold">{passo}</p>
+          <div className="mt-3 flex items-baseline justify-between gap-3">
+            <p className="min-w-0 text-base font-semibold">{passo}</p>
             {lead.proximo_passo_em && (
               <p className={cn("shrink-0 text-sm tabular-nums", atrasado && "text-danger-strong")}>
+                {atrasado && "Atrasado · "}
                 {formatDate(lead.proximo_passo_em)}
               </p>
             )}
