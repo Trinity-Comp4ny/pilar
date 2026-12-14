@@ -1,7 +1,10 @@
+import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
+import { trackCta } from "../analytics";
+import { IconeWhatsapp } from "../components/IconeWhatsapp";
 import { HeroBackdrop } from "../components/hero/HeroBackdrop";
 import { Reveal } from "../components/Reveal";
-import { DEMO_EMBED_URL, DEMO_URL } from "../lib/contato";
+import { DEMO_EMBED_URL, DEMO_URL, linkWhatsapp } from "../lib/contato";
 import { usePageMeta } from "../lib/seo";
 
 const ROTEIRO = [
@@ -17,6 +20,22 @@ const ROTEIRO = [
  * o link externo de reserva para quem bloqueia iframe de terceiros.
  */
 export function Demonstracao() {
+  const agendaRef = useRef<HTMLIFrameElement>(null);
+
+  // A agenda é um iframe do Google: não dá para ouvir o clique lá dentro. Quando
+  // a janela perde o foco para o iframe, a pessoa começou a agendar. A conclusão
+  // não é visível daqui.
+  useEffect(() => {
+    let registrado = false;
+    const aoPerderFoco = () => {
+      if (registrado || document.activeElement !== agendaRef.current) return;
+      registrado = true;
+      trackCta("agendamento_iniciado", "demonstracao");
+    };
+    window.addEventListener("blur", aoPerderFoco);
+    return () => window.removeEventListener("blur", aoPerderFoco);
+  }, []);
+
   usePageMeta({
     titulo: "Agende uma demonstração da Pilar",
     descricao:
@@ -54,6 +73,7 @@ export function Demonstracao() {
         <Reveal variant="up" delay={0.1} className="min-w-0">
           <div className="overflow-hidden rounded-[22px] border border-paper-border bg-white">
             <iframe
+              ref={agendaRef}
               title="Agenda da demonstração da Pilar"
               src={DEMO_EMBED_URL}
               loading="lazy"
@@ -66,12 +86,30 @@ export function Demonstracao() {
               href={DEMO_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackCta("agendamento_iniciado", "demonstracao_link_externo")}
               className="text-ink underline underline-offset-2 hover:text-ink/70"
             >
               Abra no Google Agenda
             </a>
             .
           </p>
+
+          <div className="mt-6 flex flex-col items-start gap-4 rounded-[22px] border border-paper-border bg-frame p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-[15px] font-medium text-ink">Ainda não quer marcar horário?</p>
+              <p className="text-[13px] leading-snug text-ink-soft">Mande sua dúvida pelo WhatsApp.</p>
+            </div>
+            <a
+              href={linkWhatsapp()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackCta("whatsapp", "demonstracao")}
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-medium text-ink transition-colors hover:bg-brand/85"
+            >
+              <IconeWhatsapp className="h-5 w-5" />
+              Chamar no WhatsApp
+            </a>
+          </div>
         </Reveal>
       </div>
     </section>

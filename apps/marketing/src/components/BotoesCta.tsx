@@ -9,15 +9,30 @@ import { SplitButton } from "./ui/SplitButton";
  * procurar, e o espaço de destaque vai para quem ainda está decidindo
  * (DECISOES.md, 2026-11-24).
  */
-export function BotoesCta({ local, className }: { local: string; className?: string }) {
+export function BotoesCta({
+  local,
+  className,
+  demoPrimeiro = false,
+}: {
+  local: string;
+  className?: string;
+  /** Na hero da home a demonstração é o primário (DECISOES.md, 2026-12-14). */
+  demoPrimeiro?: boolean;
+}) {
+  const planos = (
+    <SplitButton to="/planos" onClick={() => trackCta("ver_planos", local)} fantasma={demoPrimeiro}>
+      Ver planos
+    </SplitButton>
+  );
+  const demo = (
+    <SplitButton to={DEMO_PATH} onClick={() => trackCta("agende_demo", local)} fantasma={!demoPrimeiro}>
+      Agendar demonstração
+    </SplitButton>
+  );
   return (
     <div className={`flex flex-wrap items-center gap-2.5 sm:gap-3 ${className ?? ""}`}>
-      <SplitButton to="/planos" onClick={() => trackCta("ver_planos", local)}>
-        Ver planos
-      </SplitButton>
-      <SplitButton to={DEMO_PATH} onClick={() => trackCta("agende_demo", local)} fantasma>
-        Agendar demonstração
-      </SplitButton>
+      {demoPrimeiro ? demo : planos}
+      {demoPrimeiro ? planos : demo}
     </div>
   );
 }
