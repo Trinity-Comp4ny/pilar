@@ -25,7 +25,12 @@ vi.mock("@/hooks/useChamados", () => ({
   useAtualizarAtendimento: () => ({ mutate: h.atualizar }),
 }));
 vi.mock("./hooks", () => ({
-  useFeedback: () => ({ data: h.feedback, isLoading: false, error: h.erro }),
+  useFeedback: () => ({
+    data: h.feedback,
+    isLoading: false,
+    error: h.erro,
+    dataUpdatedAt: Date.parse("2026-11-10T10:00:00Z"),
+  }),
   useUsuariosPlataforma: () => ({
     data: [{ id: "u1", nome: "Ana Lima", email: "ana@alfa.test" }] as UsuarioPlataforma[],
   }),
@@ -38,10 +43,12 @@ vi.mock("@/components/PilarPage", () => ({
   PilarPage: ({
     title,
     search,
+    toolbar,
     children,
   }: {
     title: string;
     search?: { value: string; onChange: (v: string) => void; placeholder: string };
+    toolbar?: React.ReactNode;
     children: React.ReactNode;
   }) => (
     <main>
@@ -53,6 +60,7 @@ vi.mock("@/components/PilarPage", () => ({
           onChange={(e) => search.onChange(e.target.value)}
         />
       )}
+      {toolbar}
       {children}
     </main>
   ),
@@ -89,6 +97,8 @@ function item(over: Partial<FeedbackItem>): FeedbackItem {
     atendimento: "novo",
     prioridade: "normal",
     responsavelId: null,
+    primeiraRespostaEm: null,
+    resolvidoEm: null,
     ultimaInteracaoEm: "2026-11-05T10:00:00Z",
     ...over,
   };
@@ -272,5 +282,21 @@ describe("Feedback: conversa", () => {
     await user.click(within(painel).getByRole("combobox", { name: "Prioridade" }));
     await user.click(await screen.findByRole("option", { name: "Urgente" }));
     expect(h.atualizar).toHaveBeenCalledWith({ id: "f1", mudanca: { prioridade: "urgente" } }, expect.anything());
+  });
+});
+
+describe("indicadores", () => {
+  it("troca para a visão de indicadores e diz o que não dá para medir", async () => {
+    h.feedback = [
+      item({ atendimento: "aguardando_pilar", primeiraRespostaEm: "2026-11-05T12:00:00Z" }),
+      item({ id: "f2", protocolo: "CH-2026-000002" }),
+    ];
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Indicadores" }));
+
+    expect(screen.getByRole("heading", { name: "Fila agora" })).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Buscar chamado")).not.toBeInTheDocument();
+    expect(screen.getByText("O banco não registra")).toBeInTheDocument();
+    expect(screen.getAllByTitle("2 h")).toHaveLength(2);
   });
 });
