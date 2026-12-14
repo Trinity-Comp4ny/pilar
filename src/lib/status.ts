@@ -63,6 +63,7 @@ export type StatusDomain =
   | "obra"
   | "atendimento"
   | "atendimentoCliente"
+  | "emailEnvio"
   | "projeto_arquivo"
   | "estimativa_obra"
   | "cotacao"
@@ -230,6 +231,18 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     aguardando_pilar: { label: "Aguardando a Pilar", tone: "neutral" },
     resolvido: { label: "Resolvido", tone: "positive" },
     encerrado: { label: "Encerrado", tone: "neutral" },
+  },
+  // Situação de cada e-mail transacional (email_envios), atualizada pelo webhook do Resend.
+  emailEnvio: {
+    enviando: { label: "Enviando", tone: "neutral" },
+    enviado: { label: "Enviado", tone: "info" },
+    entregue: { label: "Entregue", tone: "positive" },
+    atrasado: { label: "Atrasado", tone: "warning" },
+    bounce: { label: "Devolvido", tone: "danger" },
+    reclamacao: { label: "Marcado como spam", tone: "danger" },
+    falhou: { label: "Falhou", tone: "danger" },
+    suprimido: { label: "Bloqueado", tone: "neutral" },
+    dry_run: { label: "Teste, não enviado", tone: "neutral" },
   },
   // Novidades do produto (SPEC 152): situação da release no Ultra admin e impacto do item.
   release: {
