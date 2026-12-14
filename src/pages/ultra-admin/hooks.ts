@@ -215,6 +215,12 @@ export type FeedbackItem = {
   printPath: string | null;
   sentryEventId: string | null;
   status: FeedbackStatus;
+  protocolo: string;
+  categoria: string;
+  atendimento: string;
+  prioridade: string;
+  responsavelId: string | null;
+  ultimaInteracaoEm: string;
 };
 
 export function useFeedback() {
@@ -225,7 +231,7 @@ export function useFeedback() {
       const { data, error } = await supabase
         .from("feature_suggestions")
         .select(
-          "id, tipo, titulo, descricao, created_at, status_interno, created_by, empresa_id, print_path, contexto, sentry_event_id"
+          "id, tipo, titulo, descricao, created_at, status_interno, created_by, empresa_id, print_path, contexto, sentry_event_id, protocolo, categoria, status_atendimento, prioridade, responsavel_id, ultima_interacao_em"
         )
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -245,6 +251,12 @@ export function useFeedback() {
           printPath: s.print_path,
           sentryEventId: s.sentry_event_id,
           status: s.status_interno as FeedbackStatus,
+          protocolo: s.protocolo,
+          categoria: s.categoria,
+          atendimento: s.status_atendimento,
+          prioridade: s.prioridade,
+          responsavelId: s.responsavel_id,
+          ultimaInteracaoEm: s.ultima_interacao_em,
         };
       });
     },
