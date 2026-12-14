@@ -138,6 +138,7 @@ const UltraTestes = lazy(() => ultraAdmin().then((m) => ({ default: m.Testes }))
 const UltraFuncionalidades = lazy(() => ultraAdmin().then((m) => ({ default: m.Funcionalidades })));
 const UltraFeedback = lazy(() => ultraAdmin().then((m) => ({ default: m.Feedback })));
 const UltraEmails = lazy(() => import("./pages/ultra-admin/Emails"));
+const UltraComunicacao = lazy(() => import("./pages/ultra-admin/Comunicacao"));
 const UltraReleases = lazy(() => ultraAdmin().then((m) => ({ default: m.Releases })));
 const UltraAjudaLacunas = lazy(() => ultraAdmin().then((m) => ({ default: m.AjudaLacunas })));
 const UltraSatisfacao = lazy(() => ultraAdmin().then((m) => ({ default: m.Satisfacao })));
@@ -549,6 +550,7 @@ const App = () => {
                                 <Route path="funcionalidades" element={<UltraFuncionalidades />} />
                                 <Route path="feedback" element={<UltraFeedback />} />
                                 <Route path="emails" element={<UltraEmails />} />
+                                <Route path="comunicacao" element={<UltraComunicacao />} />
                                 <Route path="releases" element={<UltraReleases />} />
                                 <Route path="ajuda" element={<UltraAjudaLacunas />} />
                                 <Route path="satisfacao" element={<UltraSatisfacao />} />

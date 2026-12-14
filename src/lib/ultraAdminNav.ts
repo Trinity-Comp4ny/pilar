@@ -9,6 +9,7 @@ import {
   Brain,
   Mic,
   Send,
+  Settings,
   Building2,
   Calculator,
   Coins,
@@ -40,6 +41,7 @@ export type UltraSecaoId =
   | "funcionalidades"
   | "feedback"
   | "emails"
+  | "comunicacao"
   | "releases"
   | "ajuda"
   | "satisfacao"
@@ -87,6 +89,13 @@ export const ULTRA_SECOES: readonly UltraSecao[] = [
     group: "Comunicação",
   },
   { id: "emails", title: "E-mails", url: `${ULTRA_ADMIN_BASE}/emails`, icon: Mail, group: "Comunicação" },
+  {
+    id: "comunicacao",
+    title: "Configurações",
+    url: `${ULTRA_ADMIN_BASE}/comunicacao`,
+    icon: Settings,
+    group: "Comunicação",
+  },
   {
     id: "funcionalidades",
     title: "Funcionalidades",
