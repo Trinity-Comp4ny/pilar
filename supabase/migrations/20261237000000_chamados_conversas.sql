@@ -108,6 +108,9 @@ DROP TRIGGER IF EXISTS chamado_defaults ON public.feature_suggestions;
 CREATE TRIGGER chamado_defaults
   BEFORE INSERT ON public.feature_suggestions
   FOR EACH ROW EXECUTE FUNCTION public.tg_chamado_defaults();
+-- Protocolo e categoria não têm default válido: o trigger vale também em carga com
+-- session_replication_role = replica (restore, fixtures).
+ALTER TABLE public.feature_suggestions ENABLE ALWAYS TRIGGER chamado_defaults;
 
 -- No update (só ultra admin e service role chegam aqui): identidade do chamado não muda,
 -- o responsável é da Pilar e o horário de resolução acompanha o status.
