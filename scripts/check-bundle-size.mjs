@@ -109,7 +109,9 @@ const BUDGETS = {
   // 2026-11-23: 343 kB (era 342). A tag de origem na telemetria e o funil do portal e do Campo
   // somaram uns poucos bytes ao boot (342,0 kB medidos no CI, colado no teto).
   // Mesma data, contagens do onboarding adiadas até a primeira pintura (perf): +0,1 kB gzip.
-  initialLoad: 343 * 1024,
+  // 2026-12-14: 343,5 kB (era 343). Rótulos de status do atendimento (chamados) no registry de
+  // status, que vai no boot: 343,1 kB medidos no CI.
+  initialLoad: 343 * 1024 + 512,
   // Qualquer chunk individual (vendor-*, página lazy)
   perChunk: 600 * 1024,
   // Soma de todos JS gzipped — proxy pra peso total app
