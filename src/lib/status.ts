@@ -61,6 +61,7 @@ export type StatusDomain =
   | "financeiro"
   | "tipo"
   | "obra"
+  | "atendimento"
   | "projeto_arquivo"
   | "estimativa_obra"
   | "cotacao"
@@ -210,6 +211,15 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     planejado: { label: "Planejado", tone: "highlight" },
     resolvido: { label: "Resolvido", tone: "positive" },
     descartado: { label: "Descartado", tone: "neutral" },
+  },
+  // Atendimento do chamado, separado do desenvolvimento (domínio `feedback`).
+  atendimento: {
+    novo: { label: "Novo", tone: "brand" },
+    em_atendimento: { label: "Em atendimento", tone: "info" },
+    aguardando_cliente: { label: "Aguardando cliente", tone: "neutral" },
+    aguardando_pilar: { label: "Aguardando Pilar", tone: "attention" },
+    resolvido: { label: "Resolvido", tone: "positive" },
+    encerrado: { label: "Encerrado", tone: "neutral" },
   },
   // Novidades do produto (SPEC 152): situação da release no Ultra admin e impacto do item.
   release: {
