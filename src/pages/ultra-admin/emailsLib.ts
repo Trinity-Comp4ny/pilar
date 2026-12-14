@@ -67,3 +67,13 @@ export function rotuloTipo(tipo: string): string {
     .join(" ");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
+
+/** Sinais de que o envio está vivo: o provedor confirma a entrega pelo webhook. */
+export function saudeDoEmail(envios: Envio[]) {
+  const maisRecente = (datas: string[]) => datas.reduce<string | null>((m, d) => (!m || d > m ? d : m), null);
+  return {
+    ultimoEnvio: maisRecente(envios.filter((e) => !SITUACOES.nao_enviados.includes(e.status)).map((e) => e.created_at)),
+    ultimaEntrega: maisRecente(envios.filter((e) => e.status === "entregue").map((e) => e.updated_at)),
+    comProblema: envios.filter((e) => SITUACOES.problema.includes(e.status)).length,
+  };
+}
