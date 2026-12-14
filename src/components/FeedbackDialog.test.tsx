@@ -82,7 +82,7 @@ describe("FeedbackDialog", () => {
     expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
     await user.type(screen.getByLabelText("O que aconteceu?"), "  Botão não salva  ");
     await user.click(screen.getByRole("button", { name: "Enviar" }));
-    await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Relato enviado. Obrigado!"));
+    await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Chamado aberto", expect.anything()));
     expect(h.submitBug).toHaveBeenCalledWith("Botão não salva", { email: "dev@local.test", name: "Dev Seed" });
     const insert = findCall(h.sb.calls, "feature_suggestions", "insert");
     expect(insert?.payload).toMatchObject({
@@ -103,7 +103,7 @@ describe("FeedbackDialog", () => {
     expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
     await user.type(screen.getByLabelText("Título"), "PDF");
     await user.click(screen.getByRole("button", { name: "Enviar" }));
-    await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Sugestão enviada. Obrigado!"));
+    await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Chamado aberto", expect.anything()));
     expect(h.submitBug).not.toHaveBeenCalled();
     expect(findCall(h.sb.calls, "feature_suggestions", "insert")?.payload).toMatchObject({
       tipo: "sugestao",

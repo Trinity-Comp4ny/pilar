@@ -5,6 +5,7 @@ import {
   MessageCircleQuestion,
   LogOut,
   Megaphone,
+  Inbox,
   MessageSquare,
   Settings,
   Smartphone,
@@ -173,6 +174,7 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
             dot={novidades.temDestaque}
             onClick={closeAnd(() => navigate("/novidades"))}
           />
+          <MoreSheetRow icon={Inbox} label="Meus chamados" onClick={closeAnd(() => navigate("/meus-chamados"))} />
           <MoreSheetRow icon={MessageSquare} label="Feedback" onClick={closeAnd(() => setFeedbackOpen(true))} />
           {instalarApp.disponivel && (
             <MoreSheetRow

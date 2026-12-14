@@ -63,7 +63,9 @@ const BUDGETS = {
   // o planejador novo ainda não é importado no app. Demais budgets mantidos.
   // 2026-12-11: 133,5 kB (era 133,06). Link do WhatsApp oficial no Feedback (carregado no Layout)
   // e constante de suporte: ~0,25 kB gzip na entrada, que já estava colada no teto.
-  entry: 133 * 1024 + 512,
+  // 2026-12-14: 134 kB (era 133,5). "Meus chamados" no menu e no Mais, mais a rota: ~0,1 kB
+  // gzip sobre o teto.
+  entry: 134 * 1024,
   // Tudo que o navegador baixa antes da primeira tela: a entrada mais os chunks que o
   // index.html pré-carrega (modulepreload) e o CSS. O limite só da entrada não via o
   // vendor-pdf e o vendor-charts sendo pré-carregados em toda página (~860 kB brutos),

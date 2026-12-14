@@ -67,6 +67,7 @@ const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Inicio = lazy(() => import("./pages/inicio"));
 const Novidades = lazy(() => import("./pages/novidades"));
 const Ajuda = lazy(() => import("./pages/ajuda"));
+const MeusChamados = lazy(() => import("./pages/meus-chamados"));
 const ArtigoAjuda = lazy(() => import("./pages/ajuda/Artigo"));
 const ComprarTokens = lazy(() => import("./pages/comprar-tokens"));
 const AutorizarApp = lazy(() => import("./pages/oauth/Autorizar"));
@@ -378,6 +379,7 @@ const App = () => {
                             <Route path="/inicio" element={<Inicio />} />
                             <Route path="/novidades" element={<Novidades />} />
                             <Route path="/ajuda" element={<Ajuda />} />
+                            <Route path="/meus-chamados" element={<MeusChamados />} />
                             <Route path="/ajuda/:slug" element={<ArtigoAjuda />} />
 
                             {/* ===== Rotas aninhadas por módulo (ADR 0016) ===== */}

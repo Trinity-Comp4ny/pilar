@@ -18,7 +18,7 @@ const h = vi.hoisted(() => ({
   atualizar: vi.fn(),
   mensagens: [] as unknown[],
 }));
-vi.mock("@/pages/ultra-admin/useChamados", () => ({
+vi.mock("@/hooks/useChamados", () => ({
   urlAnexoChamado: (p: string) => h.signed(p),
   useMensagensChamado: () => ({ data: h.mensagens, isLoading: false, isError: false }),
   useResponderChamado: () => ({ mutate: h.responder, isPending: false }),

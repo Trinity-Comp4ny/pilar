@@ -108,6 +108,9 @@ export default function Ajuda() {
             <p className="text-xs text-ink-muted">Converse com o suporte da Pilar pelo WhatsApp.</p>
           </div>
           <Button asChild variant="outline" size="sm">
+            <Link to="/meus-chamados">Meus chamados</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
             <a href={WHATSAPP_SUPORTE_PILAR} target="_blank" rel="noopener noreferrer">
               Falar pelo WhatsApp
             </a>
