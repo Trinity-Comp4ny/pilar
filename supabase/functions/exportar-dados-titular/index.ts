@@ -76,6 +76,7 @@ async function buscarFontes(admin: SupabaseClient, userId: string): Promise<Font
     cobranca,
     notificacoes,
     feedbacks,
+    mensagensChamados,
     horas,
     usoIa,
     acoes,
@@ -96,7 +97,17 @@ async function buscarFontes(admin: SupabaseClient, userId: string): Promise<Font
         .limit(LIMITES.notificacoes)
     ),
     linhas(
-      admin.from("feature_suggestions").select("tipo, titulo, descricao, contexto, created_at").eq("created_by", userId)
+      admin
+        .from("feature_suggestions")
+        .select("protocolo, categoria, tipo, titulo, descricao, contexto, status_atendimento, created_at")
+        .eq("created_by", userId)
+    ),
+    linhas(
+      admin
+        .from("feature_suggestion_mensagens")
+        .select("tipo_autor, conteudo, anexos, created_at, feature_suggestions!inner(protocolo, created_by)")
+        .eq("feature_suggestions.created_by", userId)
+        .eq("visibilidade", "publica")
     ),
     linhas(
       admin
@@ -136,6 +147,7 @@ async function buscarFontes(admin: SupabaseClient, userId: string): Promise<Font
     notificacoes,
     conversasIa: sessoes.map((s) => ({ ...s, mensagens: mensagens.filter((m) => m.session_id === s.id) })),
     feedbacks,
+    mensagensChamados,
     horasLancadas: horas,
     usoIa,
     acoes,

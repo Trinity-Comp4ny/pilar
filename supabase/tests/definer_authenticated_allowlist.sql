@@ -36,7 +36,7 @@ SELECT unnest(ARRAY[
   'campo_registrar_impedimento', 'campo_registrar_medicao', 'campo_registrar_tarefa_rdo',
   'campo_registrar_visita', 'campo_responder_efetivo', 'campo_revogar_acesso',
   'campo_salvar_rdo', 'campo_trocar_senha', 'campo_verify_session', 'can_manage_equipe',
-  'can_view_financeiro', 'can_view_folha', 'cerebro_resumo', 'check_convite_rate_limit',
+  'can_view_financeiro', 'can_view_folha', 'cerebro_resumo', 'chamado_responder', 'check_convite_rate_limit',
   'cobranca_decidir', 'comunicados_para_mim', 'create_convite', 'create_portal_token',
   'create_projeto_completo', 'criar_aditivo_agente', 'criar_cartao_agente',
   'criar_categoria_agente', 'criar_centro_custo_agente', 'criar_cliente_agente',

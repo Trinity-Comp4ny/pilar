@@ -11,6 +11,13 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-14 · O feedback vira o chamado de suporte, com conversa nos dois sentidos
+
+**Decisão:** o atendimento usa a própria `feature_suggestions` como chamado, com mensagens append-only, nota
+interna só da Pilar e um status de atendimento separado do status de desenvolvimento.
+Contexto: Onda 2 da central de atendimento. O WhatsApp segue manual. **Supera:** o "sem histórico pro
+usuário" da SPEC 056 (o autor passa a acompanhar os próprios chamados; a tela vem na onda 4).
+
 ## 2026-12-11 · Criar conta só depois de assinar; sem teste grátis aberto
 
 **Decisão:** a tela de cadastro continua bloqueada. A conta é liberada pela compra da assinatura, e teste
