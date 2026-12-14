@@ -68,7 +68,7 @@ export function KanbanColumn({
       <button
         type="button"
         onClick={onCollapse}
-        aria-label={`Expandir coluna ${title}`}
+        aria-label={`Expandir coluna ${title} · ${count}`}
         className="flex min-h-0 w-10 shrink-0 cursor-pointer flex-col rounded-xl bg-muted/40 transition-colors hover:bg-muted/70"
       >
         <span className="flex flex-col items-center gap-2 py-3">
