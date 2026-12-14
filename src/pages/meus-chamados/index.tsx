@@ -69,7 +69,11 @@ export default function MeusChamados() {
       header: "Última interação",
       mobile: "trailing",
       getSortValue: (c) => c.ultima_interacao_em,
-      cell: (c) => <span className="whitespace-nowrap text-ink-soft">{formatDate(c.ultima_interacao_em)}</span>,
+      cell: (c) => (
+        <span className="whitespace-nowrap text-ink-soft">
+          {formatDate(new Date(c.ultima_interacao_em).toLocaleDateString("en-CA"))}
+        </span>
+      ),
     },
     {
       key: "situacao",
