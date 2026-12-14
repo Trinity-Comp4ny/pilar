@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ComentariosLista } from "@/components/atividades/ComentariosLista";
 import { AtividadeComposer } from "@/components/atividades/AtividadeComposer";
@@ -10,10 +11,13 @@ export function LeadAtividadesPanel({
   leadId,
   canEdit,
   comentarioDestacado,
+  rodape,
 }: {
   leadId: string;
   canEdit: boolean;
   comentarioDestacado?: string | null;
+  /** Última linha do histórico (quando o lead nasceu). */
+  rodape?: ReactNode;
 }) {
   const { profile } = useAuth();
   const { data = [], isLoading, isError, refetch, adicionar, excluir } = useLeadAtividades(leadId);
@@ -29,12 +33,20 @@ export function LeadAtividadesPanel({
   }));
 
   return (
-    <section aria-label="Atividades do lead" className="flex h-full min-h-0 flex-col gap-3 p-4">
-      <h3 className="text-sm font-semibold">Atividades</h3>
-      <p className="text-xs text-muted-foreground">
-        Registre reuniões, contatos e o que ficou combinado. As notas do cadastro continuam no resumo.
-      </p>
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto" aria-live="polite">
+    <section aria-label="Atividades do lead" className="flex flex-col gap-3 p-4">
+      <h3 className="text-sm font-semibold">Histórico</h3>
+      {canEdit && (
+        <div className="space-y-3 border-b pb-3">
+          <AtividadeComposer
+            pessoas={pessoas}
+            placeholder="O que aconteceu com este lead?"
+            onSubmit={async (texto, mencionados) => {
+              await adicionar.mutateAsync({ texto, mencionados });
+            }}
+          />
+        </div>
+      )}
+      <div className="space-y-2" aria-live="polite">
         {isLoading ? (
           <BusyMark />
         ) : isError ? (
@@ -55,17 +67,7 @@ export function LeadAtividadesPanel({
           />
         )}
       </div>
-      {canEdit && (
-        <div className="space-y-3 border-t pt-3">
-          <AtividadeComposer
-            pessoas={pessoas}
-            placeholder="O que aconteceu com este lead?"
-            onSubmit={async (texto, mencionados) => {
-              await adicionar.mutateAsync({ texto, mencionados });
-            }}
-          />
-        </div>
-      )}
+      {rodape}
     </section>
   );
 }

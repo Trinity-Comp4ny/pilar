@@ -1,13 +1,23 @@
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Lead } from "@/hooks/useLeads";
-import { LeadDetailDialog } from "./LeadDetailDialog";
+import { LeadPagina } from "./LeadPagina";
 
 /** Botão "Estimar obra" do lead (SPEC 136, BEZ-24): só aparece com a estimativa ligada e em lead ainda vivo. */
 
 vi.mock("./LeadAtividadesPanel", () => ({ LeadAtividadesPanel: () => <div>Histórico do lead</div> }));
 vi.mock("./LeadPropostasPanel", () => ({ LeadPropostasPanel: () => <div>PDFs do lead</div> }));
+vi.mock("../hooks/useLeadAtividades", () => ({ useLeadAtividades: () => ({ adicionar: { mutate: vi.fn() } }) }));
+vi.mock("@/components/PilarPage", () => ({
+  PilarPage: ({ actions, children }: { actions?: ReactNode; children: ReactNode }) => (
+    <div>
+      {actions}
+      {children}
+    </div>
+  ),
+}));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: () => true }) }));
 
@@ -15,21 +25,23 @@ const lead = (status: Lead["status"]): Lead => ({ id: "l1", nome: "Família", so
 
 const abrir = (status: Lead["status"], onEstimar?: () => void) =>
   render(
-    <LeadDetailDialog
-      open
-      onOpenChange={vi.fn()}
+    <LeadPagina
+      etapas={[]}
+      onMoverEtapa={vi.fn()}
       lead={lead(status)}
       canEdit
       members={[]}
       onEdit={vi.fn()}
       onDelete={vi.fn()}
+      onSalvarPasso={vi.fn()}
+      onPerder={vi.fn()}
       onCreateProposta={vi.fn()}
       onConvert={vi.fn()}
       onEstimar={onEstimar}
     />
   );
 
-describe("LeadDetailDialog: estimar obra", () => {
+describe("LeadPagina: estimar obra", () => {
   it("oferece Estimar obra e chama a ação", async () => {
     const onEstimar = vi.fn();
     const user = userEvent.setup();

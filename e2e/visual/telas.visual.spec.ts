@@ -196,6 +196,7 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     ["obra-projeto", "/obras/00000000-0000-0000-0000-000000000a01?tab=projeto"],
     ["tarefas", "/gestao/tarefas"],
     ["leads", "/gestao/leads"],
+    ["lead-detalhe", "/gestao/leads/00000000-0000-0000-0000-000000000201"],
     ["clientes-lista", "/gestao/clientes"],
     ["cliente-detalhe", "/gestao/clientes/00000000-0000-0000-0000-000000000101"],
     ["propostas", "/gestao/propostas"],

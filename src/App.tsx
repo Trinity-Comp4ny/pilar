@@ -413,6 +413,7 @@ const App = () => {
                             </Route>
                             <Route element={<FeatureRoute feature="leads" />}>
                               <Route path="/gestao/leads" element={<Leads />} />
+                              <Route path="/gestao/leads/:id" element={<Leads />} />
                             </Route>
                             <Route element={<FeatureRoute feature="clientes" />}>
                               <Route path="/gestao/clientes" element={<Clientes />} />
