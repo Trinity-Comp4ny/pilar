@@ -28,6 +28,8 @@ type Props = {
   /** Cor do ponto (hex da etapa). */
   color: string;
   count: number;
+  /** Linha sob o nome (ex.: soma em reais). */
+  resumo?: ReactNode;
   /** Menu da coluna (editar, mover, excluir). Omitir quando o usuário não edita. */
   actions?: KanbanColumnActions;
   /** Quando existe, mostra o botão de minimizar; a tela guarda o estado. */
@@ -52,6 +54,7 @@ export function KanbanColumn({
   title,
   color,
   count,
+  resumo,
   actions,
   onCollapse,
   collapsed,
@@ -106,6 +109,7 @@ export function KanbanColumn({
           )}
         </div>
       </header>
+      {resumo && <p className="-mt-2 px-1 pb-1.5 pl-5 text-xs tabular-nums text-muted-foreground">{resumo}</p>}
 
       <Droppable droppableId={id} isDropDisabled={dropDisabled}>
         {(provided, snapshot) => (

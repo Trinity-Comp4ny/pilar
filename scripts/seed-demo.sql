@@ -38,6 +38,8 @@ begin
     ('00000000-0000-0000-0000-000000000203', v_emp, 'Fernanda', 'Souza', 'Vale Verde', 'fernanda@valeverde.com.br', '(11) 98555-6666', 'Ganho', 'Site', 210000, d - 10, null, 'Convertido em cliente PJ.', '00000000-0000-0000-0000-000000000102', now() - interval '10 days', v_usr),
     ('00000000-0000-0000-0000-000000000204', v_emp, 'Carlos', 'Pereira', 'CP Construções', 'carlos@cpconstrucoes.com.br', '(11) 98777-8888', 'Perdido', 'Evento', 60000, d - 20, null, 'Optou por concorrente.', null, null, v_usr);
 
+  update public.leads set proximo_passo = 'Visita técnica' where id = '00000000-0000-0000-0000-000000000201';
+
   -- =====================================================================
   -- PESSOAS (equipe) + folha
   -- =====================================================================

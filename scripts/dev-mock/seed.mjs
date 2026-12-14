@@ -37,6 +37,8 @@ export function gerarLeads(n) {
     valor_estimado: 10000 + i * 500,
     responsavel_id: UID,
     previsao_fechamento: "2026-12-15",
+    proximo_passo: ["Primeiro contato", "Ligar", null, "Visita técnica", null, "Enviar proposta"][i % 6],
+    proximo_passo_em: ["2026-12-14", "2026-12-15", null, "2026-12-10", null, "2026-12-21"][i % 6],
     created_at: new Date(Date.UTC(2026, 10, 1) - i * 864e5).toISOString(),
     empresa_id: EMPRESA,
   }));

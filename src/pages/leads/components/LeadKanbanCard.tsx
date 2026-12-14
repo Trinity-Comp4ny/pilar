@@ -7,7 +7,8 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { KanbanCard } from "@/components/kanban/KanbanCard";
-import { ArrowRight, Pencil, Trash2 } from "lucide-react";
+import { ArrowRight, Calendar, Clock, Pencil, Trash2 } from "lucide-react";
+import type { Situacao } from "@/pages/leads/lib/proximoPasso";
 import { cn } from "@/lib/utils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -32,6 +33,7 @@ type Props = {
   dragging?: boolean;
   proposta?: Proposta | null;
   responsavelNome?: string | null;
+  situacao?: Situacao | null;
 };
 
 /**
@@ -51,6 +53,7 @@ export function LeadKanbanCard({
   dragging,
   proposta,
   responsavelNome,
+  situacao,
 }: Props) {
   const formatCurrency = useMoneyMask();
   const { can } = usePermissions();
@@ -120,6 +123,27 @@ export function LeadKanbanCard({
       }
       title={leadNome(lead)}
       subtitle={lead.empresa_lead}
+      className={situacao && situacao.tom !== "normal" ? "border-danger-soft-border" : undefined}
+      meta={
+        situacao ? (
+          <span className={cn("flex items-center gap-1.5", situacao.tom !== "normal" && "text-danger-strong")}>
+            {situacao.tom === "parado" ? (
+              <Clock className="h-3.5 w-3.5 shrink-0" />
+            ) : (
+              <Calendar className="h-3.5 w-3.5 shrink-0" />
+            )}
+            <span>
+              {situacao.texto}
+              {situacao.quando && (
+                <>
+                  {" · "}
+                  <b className="font-medium">{situacao.quando}</b>
+                </>
+              )}
+            </span>
+          </span>
+        ) : undefined
+      }
       footer={
         valor != null || responsavelNome ? (
           <>

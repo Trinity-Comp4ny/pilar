@@ -4255,6 +4255,8 @@ export type Database = {
           notas: string | null
           origem: string | null
           previsao_fechamento: string | null
+          proximo_passo: string | null
+          proximo_passo_em: string | null
           responsavel_id: string | null
           sobrenome: string | null
           status: string | null
@@ -4279,6 +4281,8 @@ export type Database = {
           notas?: string | null
           origem?: string | null
           previsao_fechamento?: string | null
+          proximo_passo?: string | null
+          proximo_passo_em?: string | null
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
@@ -4303,6 +4307,8 @@ export type Database = {
           notas?: string | null
           origem?: string | null
           previsao_fechamento?: string | null
+          proximo_passo?: string | null
+          proximo_passo_em?: string | null
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
@@ -10991,6 +10997,8 @@ export type Database = {
           origem: string | null
           pode_ver_valor: boolean | null
           previsao_fechamento: string | null
+          proximo_passo: string | null
+          proximo_passo_em: string | null
           responsavel_id: string | null
           sobrenome: string | null
           status: string | null
@@ -11016,6 +11024,8 @@ export type Database = {
           origem?: string | null
           pode_ver_valor?: never
           previsao_fechamento?: string | null
+          proximo_passo?: string | null
+          proximo_passo_em?: string | null
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
@@ -11041,6 +11051,8 @@ export type Database = {
           origem?: string | null
           pode_ver_valor?: never
           previsao_fechamento?: string | null
+          proximo_passo?: string | null
+          proximo_passo_em?: string | null
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
