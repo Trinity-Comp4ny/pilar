@@ -73,13 +73,26 @@ jobs:
           E2E_VISUAL_ATUALIZAR: "1"
           E2E_SUITE: visual
           E2E_SHARD: ${{ matrix.shard }}
+      # Cada fatia tem a pasta inteira no checkout: sobe só o que ela mudou, senão a cópia
+      # velha de uma sobrescreve no merge o PNG que a outra regravou.
+      - name: Separar as referências que mudaram
+        # Inline, e não em script: o checkout é o head do PR, que pode ser mais antigo que
+        # este workflow. Testado por scripts/referencias-visuais.test.ts.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/referencias-mudadas"
+          git ls-files -z --modified --others --exclude-standard -- 'e2e/visual/telas.visual.spec.ts-snapshots/*.png' |
+            while IFS= read -r -d '' arquivo; do
+              cp "$arquivo" "$RUNNER_TEMP/referencias-mudadas/"
+              echo "$arquivo"
+            done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: referencias-visuais-${{ strategy.job-index }}
-          path: e2e/visual/telas.visual.spec.ts-snapshots/*.png
+          path: ${{ runner.temp }}/referencias-mudadas/*.png
           retention-days: 1
-          # Uma fatia em que nenhuma tela mudou não escreve PNG (o Playwright só regrava o
-          # que diferiu): não é erro, o commit sai só com o que as outras mudaram.
+          # Uma fatia em que nenhuma tela mudou não tem PNG para subir: não é erro, o commit
+          # sai só com o que as outras mudaram.
           if-no-files-found: ignore
 
   commitar:
