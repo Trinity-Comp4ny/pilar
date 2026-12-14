@@ -7,7 +7,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(33);
+SELECT plan(35);
 
 CREATE OR REPLACE FUNCTION test_set_auth(p_user_id UUID, p_aal TEXT DEFAULT 'aal2')
 RETURNS VOID LANGUAGE plpgsql AS $$
@@ -184,6 +184,22 @@ SELECT is(
    FROM public.feature_suggestions WHERE id = 'f2370000-0000-4000-8000-0000000000f1'),
   'aguardando_pilar/true',
   'resposta do cliente reabre o chamado resolvido');
+
+-- Anexo de resposta pública: o autor do chamado lê o objeto na pasta da Pilar; outros não.
+SELECT test_set_postgres();
+INSERT INTO storage.objects (bucket_id, name)
+VALUES ('feedback-prints', 'f2370000-0000-4000-8000-00000000000d/resposta.png');
+SELECT test_set_auth('f2370000-0000-4000-8000-00000000000d');
+SELECT public.chamado_responder('f2370000-0000-4000-8000-0000000000f1', 'Veja a imagem', 'publica',
+  '[{"path":"f2370000-0000-4000-8000-00000000000d/resposta.png"}]'::jsonb);
+SELECT test_set_auth('f2370000-0000-4000-8000-00000000000a');
+SELECT is((SELECT count(*)::int FROM storage.objects
+  WHERE bucket_id = 'feedback-prints' AND name = 'f2370000-0000-4000-8000-00000000000d/resposta.png'),
+  1, 'A lê o anexo da resposta pública');
+SELECT test_set_auth('f2370000-0000-4000-8000-00000000000c');
+SELECT is((SELECT count(*)::int FROM storage.objects
+  WHERE bucket_id = 'feedback-prints' AND name = 'f2370000-0000-4000-8000-00000000000d/resposta.png'),
+  0, 'C não lê o anexo');
 
 -- Trocou de empresa: deixa de ver o histórico.
 SELECT test_set_postgres();
