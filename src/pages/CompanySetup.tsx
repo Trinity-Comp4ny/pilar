@@ -31,7 +31,7 @@ import { useOnboardingRespostas } from "@/hooks/useOnboardingRespostas";
 import { ROTULOS_CADASTRO_DONO } from "@/lib/onboarding/etapasCadastro";
 import { dorPrincipalDe, type RespostasOnboarding } from "@/lib/onboarding/dores";
 import type { PlanoOnboarding } from "@/lib/onboarding/plano";
-import { VideoLateral } from "@/components/auth/VideoLateral";
+import { PainelPilar } from "@/components/auth/PainelPilar";
 
 type Etapa = "escritorio" | "wizard";
 
@@ -216,13 +216,9 @@ export default function CompanySetup() {
   return (
     <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
       <div className="w-full lg:w-1/2 flex items-start lg:items-center justify-center p-8 lg:p-16 bg-paper relative overflow-y-auto">
-        {/* Aurora sutil */}
-        <div className="absolute inset-0 -z-10 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-brand/6 rounded-full blur-[100px] animate-aurora" />
-        </div>
         <Link
           to="/profile-setup"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-brand transition-colors font-medium text-sm group"
+          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           Voltar
@@ -257,7 +253,7 @@ export default function CompanySetup() {
                       </FormLabel>
                       <FormControl>
                         <div className="relative group">
-                          <Building2 className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                          <Building2 className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                           <Input
                             {...field}
                             className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
@@ -278,7 +274,7 @@ export default function CompanySetup() {
                         <FormLabel className="text-ink-soft font-medium">CNPJ</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Hash className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                            <Hash className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                             <Input
                               {...field}
                               placeholder="00.000.000/0000-00"
@@ -302,7 +298,7 @@ export default function CompanySetup() {
                         <FormLabel className="text-ink-soft font-medium">Site</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Globe className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-brand transition-colors" />
+                            <Globe className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
                             <Input
                               {...field}
                               placeholder="meusite.com.br"
@@ -339,7 +335,7 @@ export default function CompanySetup() {
 
                 <Button
                   variant="brand"
-                  className="w-full h-11 font-medium shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all active:scale-[0.98] text-sm"
+                  className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
                   type="submit"
                   disabled={isLoading}
                 >
@@ -360,39 +356,11 @@ export default function CompanySetup() {
         </div>
       </div>
 
-      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <VideoLateral className="w-full h-full object-cover opacity-70 scale-105 animate-pulse-slow grayscale" />
-          <div className="absolute inset-0 bg-black/20" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
-          <div className="animate-in fade-in slide-in-from-top-8 duration-700 flex justify-end">
-            <div className="opacity-80">
-              <Logo tone="inverted" size="sm" />
-            </div>
-          </div>
-
-          <div className="space-y-6 max-w-lg ml-auto text-right animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
-            <div className="flex justify-end">
-              <span className="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                Seu escritório
-              </span>
-            </div>
-
-            <blockquote className="text-3xl font-light leading-snug">
-              "Gestão com agentes de IA para escritórios de engenharia e arquitetura."
-            </blockquote>
-
-            <p className="text-sm text-white/70">Gestão, projetos e obras no mesmo lugar. Comece por onde dói mais.</p>
-          </div>
-
-          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
-            © {new Date().getFullYear()} Pilar. Todos os direitos reservados.
-          </div>
-        </div>
-      </div>
+      <PainelPilar
+        className="w-1/2 shrink-0"
+        titulo="Agora, o escritório."
+        texto="Gestão, projetos e obras no mesmo lugar. Comece por onde dói mais."
+      />
     </div>
   );
 }

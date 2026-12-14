@@ -50,17 +50,17 @@ describe("PNGs saem do ícone oficial", () => {
     expect(dimensoesPng(rel)).toEqual([lado, lado]);
   });
 
-  it.each(["public/og-image-v2.jpg", "apps/marketing/public/og-image-v2.jpg"])("%s existe", (rel) => {
+  it.each(["public/og-image-v3.jpg", "apps/marketing/public/og-image-v3.jpg"])("%s existe", (rel) => {
     expect(readFileSync(join(raiz, rel)).length).toBeGreaterThan(10_000);
   });
 
   it.each(["index.html", "apps/marketing/index.html"])(
-    "%s declara favicon.ico, apple-touch-icon e a og:image v2",
+    "%s declara favicon.ico, apple-touch-icon e a og:image v3",
     (rel) => {
       const html = ler(rel);
       expect(html).toContain('href="/favicon.ico"');
       expect(html).toContain('href="/apple-touch-icon.png"');
-      expect(html).toMatch(/og:image" content="https:\/\/[^"]+\/og-image-v2\.jpg"/);
+      expect(html).toMatch(/og:image" content="https:\/\/[^"]+\/og-image-v3\.jpg"/);
       expect(html).not.toContain("/og-image.jpg");
     }
   );

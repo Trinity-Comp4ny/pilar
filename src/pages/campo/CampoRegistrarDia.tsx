@@ -34,6 +34,7 @@ import type {
 } from "./campoOfflineQueue";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 
 interface TarefaCronograma {
   id: string;
@@ -571,7 +572,7 @@ export default function CampoRegistrarDia() {
         <div className="space-y-2 rounded-xl border border-black/5 p-3">
           <div className="flex items-center justify-between">
             <Label className="text-sm">Tarefas do cronograma</Label>
-            <span className="text-2xs text-muted-foreground">Marque o que andou</span>
+            <span className="text-xs text-muted-foreground">Marque o que andou</span>
           </div>
 
           {tarefas.length === 0 ? (
@@ -591,7 +592,7 @@ export default function CampoRegistrarDia() {
                       />
                       <label htmlFor={`ct-${t.id}`} className="min-w-0 flex-1 cursor-pointer">
                         <span className="block truncate text-sm text-ink">{t.titulo}</span>
-                        {t.frente_nome && <span className="block text-2xs text-muted-foreground">{t.frente_nome}</span>}
+                        {t.frente_nome && <span className="block text-xs text-muted-foreground">{t.frente_nome}</span>}
                       </label>
                     </div>
                     {marcada && (
@@ -759,7 +760,7 @@ export default function CampoRegistrarDia() {
               className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-black/15 bg-muted/40 text-muted-foreground"
             >
               <Camera className="h-6 w-6" />
-              <span className="text-2xs">Foto</span>
+              <span className="text-xs">Foto</span>
             </button>
           </div>
         </div>
@@ -767,7 +768,7 @@ export default function CampoRegistrarDia() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label>Medição (opcional)</Label>
-            <span className="text-2xs text-muted-foreground">Ex: concreto, tijolo, área de reboco</span>
+            <span className="text-xs text-muted-foreground">Ex: concreto, tijolo, área de reboco</span>
           </div>
           {medicoes.map((m, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -833,21 +834,13 @@ export default function CampoRegistrarDia() {
             </div>
           ))}
           <div className="flex flex-col gap-2">
-            <Select
+            <p className="text-sm font-medium text-ink">O que travou a obra?</p>
+            <EscolhaChips
+              ariaLabel="O que travou a obra?"
+              opcoes={TIPO_IMPEDIMENTO_OPCOES}
               value={novoImpedimento.tipo}
-              onValueChange={(v) => setNovoImpedimento((p) => ({ ...p, tipo: v as TipoImpedimento }))}
-            >
-              <SelectTrigger className="h-10">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIPO_IMPEDIMENTO_OPCOES.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={(v) => setNovoImpedimento((p) => ({ ...p, tipo: v as TipoImpedimento }))}
+            />
             <div className="flex items-center gap-2">
               <Input
                 className="h-10 flex-1 text-sm"

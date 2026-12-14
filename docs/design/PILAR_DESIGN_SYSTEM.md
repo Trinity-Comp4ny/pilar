@@ -155,6 +155,36 @@ O celular tem casca própria, não é o desktop encolhido. O desktop não muda.
 - **`Button`** (`src/components/ui/button.tsx`): sem variant = `brand` (verde, ação primária). Outras: `outline`, `ghost`, `destructive`, `secondary`. **Nunca** `<Button className="bg-brand ...">`, isso reaplica o default e o ESLint barra.
 - **`Badge`** (`src/components/ui/badge.tsx`): variants semânticas `brand | success | warning | info | attention | highlight | danger | neutral`. Para status de domínio, prefira `StatusBadge`.
 
+### Ícone amarrado à altura de linha (R6)
+
+- Menu e lista com texto `text-sm` (line-height 20px): ícone **20×20**, centralizado
+  verticalmente, **gap 8px** (`gap-2`) entre ícone e texto. Não ajuste ícone por ícone.
+- Onde vive: itens do painel da `AppSidebar` (`renderItem` + seções do ultra admin) e
+  abas do `SectionTabs`. Não há token/utilitário próprio para isso — o padrão são estes
+  três valores literais (`size={20}`, `h-5 w-5`, `gap-2`) no ponto de uso.
+- Fora do escopo: trilho colapsado da sidebar (ícone em pílula, rótulo 10,5px),
+  `BottomNav`/`MoreSheet` (mobile, SPEC 134), itens de `DropdownMenu` (16px, padrão
+  do sistema de dropdown) e ícones de meta em `text-xs` (ex.: `ObraCard`, 12/14px).
+
+### Raio concêntrico (R11)
+
+Para elementos aninhados parecerem certos, o raio externo é o interno mais o
+padding entre eles: **externo = interno + padding**.
+
+| Interno | Padding | Externo |
+| ------- | ------- | ------- |
+| 12px    | 8px     | 20px    |
+| 16px    | 20px    | 36px    |
+| 20px    | 24px    | 44px    |
+| 24px    | 32px    | 56px    |
+
+- Se a conta der zero ou negativa, o elemento interno é quadrado (`rounded-none`):
+  ex. seção `rounded-xl` (12px) com `p-3` (12px) → linhas internas com raio 0
+  (`RdoFormDialog`, seções Tarefas/Equipes/Impedimentos/Visitas).
+- A regra vale só para **aninhados** — card isolado não muda.
+- Modal com card interno: decidido em 10/12/2026 (§13, Q9) que os painéis
+  internos vão a 0 e o modal segue `rounded-lg`. Essa é a interpretação oficial.
+
 ### Tabela
 
 - **`DataTable`** (`src/components/data/DataTable.tsx`): tabela declarativa com `ColumnDef<T>`, sort, sticky column e os três estados (loading/erro/vazio). É a peça oficial de tabela read-only. Padrão para toda lista plana nova. Listas antigas com `<Table>` à mão estão numa lista de exceções com motivo em `src/components/navegacaoPadrao.test.ts`; arquivo novo com tabela à mão reprova.
@@ -256,6 +286,14 @@ Precisa de mais que `lg`? Não é modal, é página. Larguras fora dessa escala 
 
 ---
 
+### Criar dentro de um bloco: só o "+" (regra do dono, 12/2026)
+
+Bloco com lista dentro de uma página (Propostas, Financeiro, Contatos na página do
+cliente) cria item com um botão só de ícone no canto do título: `Button variant="ghost"
+size="icon"` redondo com `Plus` e `aria-label` ("Nova proposta"). Nada de botão com texto
+"Nova ...". Botão com texto fica para a ação principal da página (`PilarPage`) e para o
+estado vazio.
+
 ## 7. Receitas (o caminho único para tarefas comuns)
 
 **Criar uma página de lista** → `PilarPage` com `title`, `search`, `primaryAction` (com `feature`). Conteúdo em `DataTable`. Vazio com `EmptyState`. Loading com `TableSkeleton`.
@@ -316,16 +354,268 @@ O ADR 0008 fecha o escopo. Ficam de fora: DataTable genérico além do que exist
 
 ## 12. Backlog de padronização (por impacto)
 
-| #   | Ação                                                                   | Estado   |
-| --- | ---------------------------------------------------------------------- | -------- |
-| 1   | Subir ESLint de `warn` para `error` + regra `supabase` em `pages/`     | pendente |
-| 2   | Criar `FormDialog` e `PilarPage`                                       | entregue |
-| 3   | Espalhar `MoneyInput`/`NumberInput`/`PercentInput` (10 telas hoje)     | em curso |
-| 4   | Migrar mapas de status locais (~27 arquivos) para o registry           | em curso |
-| 5   | Matar defs locais de moeda (~25) e datas à mão (~38 arquivos)          | em curso |
-| 6   | Adotar `DataTable` nas listas grandes (Receitas, Despesas, Pessoas)    | pendente |
-| 7   | Migrar `useFinanceItems` (teto de 2000) para `useLancamentosPaginados` | pendente |
-| 8   | Extrair `useTimelineDrag` (dedup do motor de Gantt)                    | pendente |
-| 9   | Criar `/dev/ui` + visual regression no Playwright existente            | pendente |
+| #   | Ação                                                                                                                                                                               | Estado   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | Subir ESLint de `warn` para `error` + regra `supabase` em `pages/`                                                                                                                 | pendente |
+| 2   | Criar `FormDialog` e `PilarPage`                                                                                                                                                   | entregue |
+| 3   | Espalhar `MoneyInput`/`NumberInput`/`PercentInput` (10 telas hoje)                                                                                                                 | em curso |
+| 4   | Migrar mapas de status locais (~27 arquivos) para o registry                                                                                                                       | em curso |
+| 5   | Matar defs locais de moeda (~25) e datas à mão (~38 arquivos)                                                                                                                      | em curso |
+| 6   | Adotar `DataTable` nas listas grandes (Receitas, Despesas, Pessoas)                                                                                                                | pendente |
+| 7   | Migrar `useFinanceItems` (teto de 2000) para `useLancamentosPaginados`                                                                                                             | pendente |
+| 8   | Extrair `useTimelineDrag` (dedup do motor de Gantt)                                                                                                                                | pendente |
+| 9   | Criar `/dev/ui` + visual regression no Playwright existente                                                                                                                        | pendente |
+| 10  | Decidir o raio do modal vs. card interno (R11, Q9): `DialogContent` 12px + padding 24px não fecha com card interno de 12px — ou o modal vai a 36px, ou os painéis internos vão a 0 | pendente |
+| 11  | Varredura dos pares de ação lado a lado no mobile (R17, Q7): confirmar que todo par empilha em vez de encolher; footers de `FormDialog`/`DialogFooter` já empilham                 | pendente |
 
 Manter esta tabela viva conforme os itens fecham.
+
+**Lote estrutural dez/2026 (S1–S10, regras Memorisely R1–R30):** recontagem
+em `staging` (77d357b7, busca por código): `toLocaleDateString` em 20 arquivos
+de `src/pages/` (o §12 citava ~38 — número antigo, não recontado); `STATUS_CONFIG`
+citado em 25 arquivos (inclui o registry e mapas que já derivam dele); o lote
+migra por tipo (datas → moeda → status → `DataTable`), um PR por lote, e
+atualiza esta tabela a cada lote fechado. Ver `SKILL.md` (raiz) e §13.
+
+---
+
+## 13. Decisões estruturais — lote Memorisely (dez/2026)
+
+Registro das decisões do lote S1–S10 (plano
+`~/workspace/instagram/memorisely/plano-melhorias-pilar-ui.md`). Cada item
+diz onde foi implementado; o PR é o registro de revisão.
+
+### S1 + S2 — SKILL.md e tokens por intenção
+
+- `SKILL.md` na raiz do repo (escolha registrada: SKILL.md, não seção no
+  `CLAUDE.md` — arquivo próprio, lido antes de gerar qualquer tela).
+- Tokens por intenção em `src/styles/tokens.css` (§ "Intenção"):
+  `--color-brand-primary`, `--color-bg-surface`, `--color-text-muted` etc.
+  O Tailwind já expunha os mesmos usos com nomes curtos (`bg-brand`,
+  `bg-surface-card`); não foram criados utilitários novos para não gerar
+  código morto — a tabela canônica intenção → variável → utilitário está no
+  `SKILL.md` §2. Estrutura Figma (Primitives + semânticos) documentada no
+  `SKILL.md` §2 — o Figma não é editável por código.
+- Componentes nomeados Base → Propósito → Tamanho → Estado (R27).
+
+### S7 — Dashboard, 5 mudanças (R2)
+
+Revisão por componente de `src/pages/inicio/index.tsx`, `KPICard.tsx` e
+`src/pages/financeiro/tabs/VisaoGeral.tsx`:
+
+1. **Lucro líquido como primário, maior** (`VisaoGeral.tsx`): o `KPICard`
+   ganhou `emphasis="primary"` (número um degrau maior) e só o Lucro líquido
+   usa — é a margem do mês como número grande. Porquê (R1): um só número
+   domina a leitura; os demais KPIs ficam no tamanho padrão.
+2. **Margem no subtítulo do primário, não num card próprio**: "Margem de X%"
+   continua no subtítulo do Lucro líquido. Porquê: a margem é a leitura do
+   número primário, não um segundo primário competindo com ele.
+3. **Linha secundária escaneável**: receitas / despesas / a receber / a pagar
+   numa só faixa (`CollapsibleKpiSection` + resumo recolhível). Porquê (R1):
+   apoio comprimido numa linha, sem roubar o primário.
+4. **Gráfico orçado × realizado como terciário** (`FluxoFinanceiroCard`,
+   abaixo dos KPIs, com o mês relevante destacado). Porquê (R1): contexto
+   visual depois dos números, não antes.
+5. **Detalhe por categoria e top 5 como terciário tardio**: rosca + top 5
+   receitas/despesas ficam depois do fluxo, com resumo em texto (`sr-only`)
+   para leitor de tela. Porquê (R2): informação-chave na superfície, detalhe
+   depois — e o gráfico nunca é a única fonte do número.
+
+- A barra "Pergunte aos agentes" segue em 2º lugar no Início — ver S8.
+
+### S8 — Decidido: manter a IA como recurso central (10/12/2026)
+
+Decisão do Matheus: **manter** o item fixo "Agentes" na navegação desktop
+(`src/lib/modules.ts`, `/agentes`, ícone `Sparkles`) e a barra "Pergunte aos
+agentes" em 2º lugar no Início, assumindo a IA como recurso central. Não
+remover nenhum dos dois. O slogan novo ("Gestão para quem entrega projetos
+e obras.") continua valendo — a decisão foi só sobre a navegação, não sobre
+voltar o headline de IA. Nenhuma mudança de código neste item.
+
+### S9 — Hero com tokens fluidos
+
+Títulos do hero usam `text-display`/`text-h1` (tokens com `clamp()`), nunca
+`text-[62px]` arbitrário; o teto de `display` foi alinhado ao maior título
+real (64px). Valores de hero de site — não transplantar para telas densas.
+
+### S10 — Mobile: coluna única e fluxo rolável
+
+Regra de desenho (não código em massa): todo menu mobile novo em coluna
+única com grupos e títulos de seção (R12); toda tela mobile do portal como
+fluxo rolável completo, não pôster (R22). Revisão em dez/2026:
+**nenhum menu em 2 colunas encontrado** (`MoreSheet.tsx`, `BottomNav.tsx`
+— linhas de 52px, texto 17px, coluna única). As duas regras estão no
+`SKILL.md` §7.
+
+### Q9 — Raio concêntrico: painéis internos a 0 (decisão 10/12/2026)
+
+Modal a 36px seria global (todo `DialogContent`); painéis internos a 0 é
+localizado (só as linhas internas aninhadas). Escolha: **painéis internos
+a 0** (`rounded-none` nas linhas internas do `RdoFormDialog.tsx`, mesmo
+padrão já aplicado no lote de quick wins). O modal segue `rounded-lg`.
+Fórmula R11 registrada na seção 4 do DS pelo lote de quick wins.
+
+### Q10 — BentoSection mantida (decisão 10/12/2026)
+
+A grade de funcionalidades do marketing é orientada a conteúdo: cada cartão
+desenha o que o recurso faz e só entra o que está no ar. Um sinal isolado
+de "cara de IA" não condena; converter para grade simples perderia os
+desenhos por recurso. Mantida como está. Sombra colorida `shadow-brand/20`
+trocada por `shadow-elegant`/`shadow-popover` nas telas de auth (padrão do
+Login do lote de quick wins).
+
+### S6 — Deriva: recontagem em staging (10/12/2026)
+
+Números do §12 (~27 status / ~25 moedas / ~38 datas) eram do próprio DS e
+não tinham sido recontados. Recontagem por busca no `staging` (77d357b7):
+`toLocaleDateString` em **20 arquivos** de `src/pages/`; `STATUS_CONFIG`
+citado em **25 arquivos** (inclui `src/lib/status.ts` e mapas que já
+derivam do registry, ex.: `usePropostas.ts`); moeda local medida por
+`style: "currency"`/`NumberFormat` fora de `@/lib/format` no lote de
+migração. Migração em lotes por tipo, um PR por lote, com revisão — nunca
+tudo de uma vez.
+
+### Fechamento dos parciais (11/12/2026)
+
+- **R2:** as 5 mudanças do Dashboard (S7) estão em código (`VisaoGeral.tsx`:
+  `emphasis="primary"`, margem no subtítulo, `CollapsibleKpiSection`,
+  `FluxoFinanceiroCard`, top 5). Item fechado.
+- **R3:** checklist em `docs/design/checklist-revisao-tela.md`.
+- **R5:** método documentado, sem aplicação prevista. A fonte do produto está
+  decidida e não há proposta de fonte display no repo.
+- **R11:** vale a decisão Q9 (painéis internos a 0).
+- **R15:** blocos de decisão também em cartão e transferência. Os outros
+  formulários seguem sem blocos até serem revistos um a um.
+- **R18:** teste feito na grade "Para quem" do site: sem fundo nem borda, fundo
+  no hover. A BentoSection não mudou.
+- **R20:** `EmptyStateIllustration` (relevo em CSS, flutuação de 4px, parada
+  com `prefers-reduced-motion`).
+- **R27:** nenhum nome de componente abreviado ou genérico encontrado; nada
+  renomeado.
+- **R30:** curvas em um só lugar (`--ease-out-expo`, `--ease-out-quint`,
+  `--ease-spring`). Ficam de fora a respiração da marca (`pm-breathe`) e a
+  entrada de rota, que usa a Web Animations API e não lê variável CSS.
+- **Q10:** `animate-pulse-slow` das telas de entrada era uma classe sem
+  animação definida; removida. Nenhum gradiente "aurora" restante no app.
+
+### R31–R38 — Lote Memorisely (10/12/2026)
+
+Fonte: `~/workspace/instagram/memorisely/cobertura-regras.md` (Frente B).
+Regras no `SKILL.md` §12. Cada item diz onde foi implementado.
+
+### R31 — Card de conteúdo vende confiança
+
+- Preço visível + dado de confiança à direita (leitura em F). Aplicado:
+  `ObraCard.tsx` mostra o orçado (previsto) compacto no rodapé, com o
+  exato (previsto/realizado) no tooltip; `ProjectCard.tsx` mostra a margem
+  bruta à direita, só com acesso a financeiro (mesma trava do valor do
+  contrato) e só quando a rentabilidade já foi calculada. O resto do card
+  já cumpria a regra (`KanbanCard`: título em até 2 linhas, subtítulo em 1,
+  `rounded-lg`, `shadow-sm`/`hover:shadow-md`, sem botões desnecessários).
+
+### R32 — Sidebar sem painel cinza
+
+- Trilho sem `bg-muted/50`: mesmo branco do painel, só a borda separa
+  (`AppSidebar.tsx`). Texto à esquerda, ícones 18–20px, avatar pequeno,
+  itens menos importantes no menu do avatar e tooltips no trilho e no
+  painel (expandido e recolhido). Selos com contraste AA: Ink sobre brand
+  12,4:1; `ContadorPendencias` usa `danger-strong` sobre `danger-soft`.
+- **Pendente (decisão):** o selo "Em breve" em item de módulo
+  (`renderItem`, `item.badge === "em breve"`) foi mantido. Tirar o selo
+  faria o módulo parecer disponível; é decisão de produto do Matheus,
+  não correção de código.
+
+### R33 — Tab bar funcional
+
+- Verificado já aplicado: rótulos em title case (`BottomNav.tsx`,
+  "Início", "Gestão", "Projetos", "Obra", "Menu"), grade uniforme
+  (`flex-1` por item), blur de fundo (`vidro-liquido`, `backdrop-filter:
+blur(16px) saturate(180%)`), estado ativo claro (lente verde). Aplicado
+  neste lote: bolinha de novidades no avatar do `MoreSheet.tsx` (perfil),
+  espelhando a sidebar desktop.
+- **Pendentes (decisões):** FAB como aba central com rótulo (conflita com
+  SPEC 134 / decisão R13 de manter o `MobileFab` — ver item 24 do backlog);
+  aba de perfil dedicada (conflita com a ordem de 5 itens decidida pelo
+  dono em 12/11 e com o ADR 0040 — o perfil vive no Menu, com avatar).
+
+### R34 — Formulário de senha
+
+- Cadastro e reset já tinham mostrar/ocultar + requisitos em tempo real +
+  medidor (cadastro). Lacunas fechadas neste lote: `TrocarSenhaForm.tsx`
+  (portal) ganhou medidor + checklist ao vivo no lugar da dica estática e
+  mostrar/ocultar na confirmação; `PasswordReset.tsx` ganhou o medidor;
+  `Signup.tsx` ganhou o link "Esqueci a senha" no rodapé. Rótulo visível
+  sempre — nunca o placeholder como único rótulo (ressalva da fonte).
+- **Pendente (decisão de desenho):** título menor e alinhado ao formulário
+  — as telas de auth usam composição centralizada (logo + título + form
+  centralizados); alinhar o título à esquerda seria redesenhar a página,
+  não aplicar a regra. Não feito neste lote.
+
+### R35 — Menor tela primeiro
+
+- Regra de desenho, sem código em massa: começar pelo menor viewport (ex.:
+  iPhone SE) e escalar para cima. Referência aplicada: o portal do cliente
+  (`ClienteShell.tsx` — subtítulo some no mobile, nomes truncados, botões
+  que viram ícone). Vale para toda tela nova do portal e do app mobile.
+
+### R36 — Lista com marcadores
+
+- Ícone por item, resumo de 3–4 palavras destacado com cor, máx. 3 linhas.
+  Referência aplicada: `PasswordRequirements` (ícone por requisito, cor
+  quando atendido) e `TrocarSenhaForm` (a checklist ao vivo substitui a
+  dica estática). Listas do site (`PlanCards`, `IncluidoEmTodos`) já têm
+  ícone por item e 1 linha cada.
+- **Pendente (copy):** o resumo colorido nas listas de planos do site —
+  as strings (`"Até 10 projetos ativos"`, `"Suporte por e-mail e
+WhatsApp"`) não se dividem em resumo + resto sem reescrever a copy.
+  Não inventado neste lote.
+
+### R37 — 5 estados do botão
+
+- Tokens `--shadow-btn` / `--shadow-btn-hover` / `--shadow-btn-pressed`
+  (`tokens.css`, expostos em `tailwind.config.ts` como `shadow-btn` etc.)
+  e aplicação em `button.tsx` nas variantes com elevação (primário,
+  secundário, destrutivo): sombra no enabled, maior no hover, interna no
+  pressed, nenhuma no disabled; Focused mantém o anel `ring-2`
+  (obrigatório p/ teclado, ver R38). Outline/ghost/link não levam sombra:
+  o sinal deles é borda/fundo.
+
+### R38 — Acessibilidade prática
+
+- Procedimento em `docs/design/checklist-acessibilidade.md`: simular os 8
+  tipos de deficiência de visão de cores nas cores de status (verde/
+  vermelho de margem e prazos, semáforo de custo) e anotar a ordem de
+  foco/tabulação dos formulários antes de publicar uma tela. Aplicado
+  neste lote: botões mostrar/ocultar de `PasswordReset.tsx` entraram na
+  ordem de tabulação (antes `tabIndex={-1}`) e ganharam `aria-label` +
+  `aria-pressed`, como no cadastro.
+
+### nº 95–96 — Base Programming (10/12/2026)
+
+- **nº 95 — Um só botão primário por tela + progressive disclosure
+  ("Mais"):** entra no checklist do `SKILL.md` §10, item 9, com a fonte
+  (post https://www.instagram.com/p/DgsJW_qti_g/). Auditoria das telas
+  com muitos botões (obra, financeiro) ainda por fazer — a regra é
+  diretriz, não migração em massa neste lote.
+- **nº 96 — Checklist da sidebar:** parcial. Trilho colapsado só com
+  ícones: sim. Busca com atalho `/`: sim, mas no `PageHeader`, não no
+  topo da sidebar. ≤5 primários e secundários no rodapé: não verificados
+  — o painel tem muitos itens por módulo. Não inventado.
+
+### Decisões pendentes do PR #1208
+
+Registradas para o Matheus decidir. Até lá vale o comportamento atual.
+
+| #   | Decisão                                            | Hoje                          | O que trava                                      |
+| --- | -------------------------------------------------- | ----------------------------- | ------------------------------------------------ |
+| 1   | Selo "Em breve" em item de módulo (R32)            | Mantido                       | Tirar faria o módulo parecer disponível          |
+| 2   | FAB como aba central com rótulo (R13/R33)          | `MobileFab` flutuante         | Conflita com a SPEC 134 e com a decisão de R13   |
+| 3   | Aba de perfil dedicada (R33)                       | Perfil no Menu, com avatar    | Conflita com a ordem de 5 itens e com o ADR 0040 |
+| 4   | Título menor e alinhado nas telas de auth (R34)    | Composição centralizada       | Exige redesenhar a página; não foi feito         |
+| 5   | Resumo colorido nas listas de planos do site (R36) | Um ícone e uma linha por item | As frases não se dividem sem reescrever a copy   |
+
+### Onde vive o detalhe das regras
+
+- [`regras-design.md`](regras-design.md): R1–R38, com porquê, fonte e status.
+- [`base-conhecimento-programming.md`](base-conhecimento-programming.md):
+  regras de produto, segurança e arquitetura, e nº 95–96.

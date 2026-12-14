@@ -114,7 +114,7 @@ interface BadgePendenciasProps {
 export function BadgePendencias({ count }: BadgePendenciasProps) {
   if (count === 0) return null;
   return (
-    <Badge variant="warning" className="text-3xs">
+    <Badge variant="warning" className="text-xs">
       {count} pendente{count === 1 ? "" : "s"}
     </Badge>
   );

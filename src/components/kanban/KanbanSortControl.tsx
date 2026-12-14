@@ -51,7 +51,7 @@ export function KanbanSortControl({ sort, onChange, keys }: Props) {
             className={cn("text-[13px]", sort.key === key && "font-medium")}
           >
             {KANBAN_SORT_LABELS[key]}
-            {sort.key === key && <Check className="ml-auto h-4 w-4 text-brand" />}
+            {sort.key === key && <Check className="ml-auto h-4 w-4 text-positive-strong" />}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
@@ -62,7 +62,7 @@ export function KanbanSortControl({ sort, onChange, keys }: Props) {
             className={cn("text-[13px]", sort.dir === dir && "font-medium")}
           >
             {KANBAN_SORT_DIR_LABELS[sort.key][dir]}
-            {sort.dir === dir && <Check className="ml-auto h-4 w-4 text-brand" />}
+            {sort.dir === dir && <Check className="ml-auto h-4 w-4 text-positive-strong" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

@@ -223,6 +223,46 @@ describe("Propostas: criar", () => {
     expect(payload.tipo).toBe("obra");
   });
 
+  it("impede salvar item sem descrição com valor e preserva o formulário para correção", async () => {
+    const user = userEvent.setup();
+    abrir();
+    await user.click(novaProposta());
+    const f = form();
+    await user.click(within(f).getByRole("radio", { name: "Obra / serviço" }));
+    await user.type(within(f).getByLabelText("Título *"), "Reforma");
+    await user.click(within(f).getByRole("button", { name: "Adicionar item" }));
+    const descricao = within(f).getByPlaceholderText("Ex.: Marcenaria, Instalação");
+    const linha = descricao.closest("tr")!;
+    const [, valor] = within(linha).getAllByRole("textbox");
+    await user.type(valor, "150000");
+    await user.click(within(f).getByRole("button", { name: "Criar proposta" }));
+
+    expect(toastError).toHaveBeenCalledWith("Preencha a descrição das linhas com valores ou remova essas linhas.");
+    expect(mocks.create.mutate).not.toHaveBeenCalled();
+    expect(mocks.disciplinas.mutate).not.toHaveBeenCalled();
+
+    await user.type(descricao, "Instalação");
+    await user.click(within(f).getByRole("button", { name: "Criar proposta" }));
+    const payload = mocks.create.mutate.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.valor_proposto).toBe(1500);
+    const payloadDisciplinas = mocks.disciplinas.mutate.mock.calls[0][0];
+    const item = expect.objectContaining({ disciplina: "Instalação", valor_venda: 1500 });
+    expect(payloadDisciplinas).toMatchObject({ disciplinas: [item] });
+  });
+
+  it("ignora uma linha de rascunho totalmente vazia", async () => {
+    const user = userEvent.setup();
+    abrir();
+    await user.click(novaProposta());
+    const f = form();
+    await user.type(within(f).getByLabelText("Título *"), "Residência");
+    await user.click(within(f).getByRole("button", { name: "Adicionar disciplina" }));
+    await user.click(within(f).getByRole("button", { name: "Criar proposta" }));
+
+    expect(mocks.create.mutate).toHaveBeenCalledTimes(1);
+    expect(mocks.disciplinas.mutate).not.toHaveBeenCalled();
+  });
+
   it("valor e prazo não aceitam negativo", async () => {
     const user = userEvent.setup();
     abrir();

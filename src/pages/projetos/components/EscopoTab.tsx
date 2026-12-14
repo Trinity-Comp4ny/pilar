@@ -170,7 +170,7 @@ export function EscopoTab({
         </CardHeader>
         <CardContent className="divide-y divide-border pt-0">
           {disciplinas.length > 0 && (
-            <div className="hidden grid-cols-[minmax(0,1fr)_6rem_8rem_8rem_4.5rem] gap-2 pb-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground md:grid">
+            <div className="hidden grid-cols-[minmax(0,1fr)_6rem_8rem_8rem_4.5rem] gap-2 pb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground md:grid">
               <span>Disciplina</span>
               <span>Horas previstas</span>
               <span>Custo da hora</span>

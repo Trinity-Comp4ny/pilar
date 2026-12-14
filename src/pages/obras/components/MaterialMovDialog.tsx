@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { TIPO_MOVIMENTO_OPCOES } from "@/lib/obras";
 import type { ObraFrenteRow } from "@/pages/obras/hooks/useObraFrentes";
 import {
@@ -195,21 +196,15 @@ export function MaterialMovDialog({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="space-y-3">
         <div className="space-y-1.5">
-          <Label htmlFor="tipo">Tipo *</Label>
-          <Select value={tipo} onValueChange={(v) => setValue("tipo", v as "entrada" | "baixa")}>
-            <SelectTrigger id="tipo">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {TIPO_MOVIMENTO_OPCOES.map((o) => (
-                <SelectItem key={o.value} value={o.value}>
-                  {o.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label>É entrada ou baixa? *</Label>
+          <EscolhaChips
+            ariaLabel="É entrada ou baixa?"
+            opcoes={TIPO_MOVIMENTO_OPCOES}
+            value={tipo}
+            onChange={(v) => setValue("tipo", v as "entrada" | "baixa")}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="quantidade">Quantidade *</Label>

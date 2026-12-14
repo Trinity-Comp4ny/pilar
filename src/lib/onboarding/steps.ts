@@ -241,7 +241,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     pilar: "projetos",
     titulo: "Monte um fluxo de disciplinas",
     descricao: "A sequência de disciplinas que seus projetos costumam seguir.",
-    rota: "/projetos",
+    rota: "/projetos/fluxos",
     feature: "projetos",
     opcional: true,
     check: { tipo: "tabela", source: "fluxos_disciplinas", ativos: "deleted_at" },

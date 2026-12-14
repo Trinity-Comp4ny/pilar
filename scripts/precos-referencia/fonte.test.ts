@@ -4,6 +4,7 @@ import {
   arquivoDoMes,
   atraso,
   fonteDaColeta,
+  mesEmDia,
   mesesPendentes,
   planilhaDoZip,
   precisaReimportar,
@@ -13,6 +14,17 @@ import {
 const PAGINA = "https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx";
 const BASE = "https://www.caixa.gov.br/Downloads/sinapi-relatorios-mensais";
 const dia = (iso: string) => new Date(`${iso}T12:00:00Z`);
+
+describe("mesEmDia", () => {
+  it("vale o mês mais antigo entre as tabelas", () => {
+    expect(mesEmDia(["2026-10-01", "2026-09-01"])).toBe("2026-09-01");
+    expect(mesEmDia(["2026-10-01", "2026-10-01"])).toBe("2026-10-01");
+  });
+  it("tabela vazia deixa tudo pendente", () => {
+    expect(mesEmDia(["2026-10-01", null])).toBeNull();
+    expect(mesEmDia([])).toBeNull();
+  });
+});
 
 describe("mesesPendentes", () => {
   it("busca do mês seguinte ao gravado até o mês anterior a hoje", () => {

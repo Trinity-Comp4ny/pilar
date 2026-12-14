@@ -102,10 +102,12 @@ function Controle({
       <div className="w-36">
         <CampoNumero
           id={`item-${item.id}`}
-          valor={ficha.piscina}
-          onChange={(n) => atualizar("piscina", n)}
+          valor={quantidade}
+          onChange={(n) =>
+            item.id === "piscina" ? atualizar("piscina", n) : atualizar("itens", itensSemZero(ficha.itens, item.id, n))
+          }
           sufixo="m²"
-          erro={erros.piscina}
+          erro={item.id === "piscina" ? erros.piscina : undefined}
         />
       </div>
     );
@@ -177,10 +179,11 @@ function LinhaDoItem({
           <p className="text-sm font-medium text-ink">{item.nome}</p>
           {origem && (
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
-              <ChipOrigem tipo={origem.tipo} className="px-2 py-0 text-2xs" />
+              <ChipOrigem tipo={origem.tipo} className="px-2 py-0 text-xs" />
               {origem.texto}
             </div>
           )}
+          {item.ajuda && <p className="mt-1 text-xs text-ink-soft">{item.ajuda}</p>}
           {item.controle === "relevo" && (
             <p className="mt-1 text-xs text-ink-soft">Soma o muro de arrimo e deixa terraplenagem a definir.</p>
           )}
@@ -212,7 +215,10 @@ function LinhaDoItem({
 /** Resumo do que já entrou e de quanto tem fonte, para a pessoa ver o efeito das escolhas antes de continuar. */
 function Resumo({ resultado }: { resultado: ResultadoEstimativa | null }) {
   if (!resultado) return null;
-  const itens = resultado.adicionais.filter((a) => a.id !== "fundacao");
+  // Fundação e os itens que toda obra tem (urbanização, ligações, legalização) não são escolha da pessoa.
+  const itens = resultado.adicionais.filter(
+    (a) => !["fundacao", "urbanizacao", "ligacoes", "legalizacao"].includes(a.id)
+  );
   const semPreco = itens.filter((a) => a.aDefinir).length;
   const verificavel = resultado.origens?.verificavelPct;
   return (
@@ -245,11 +251,15 @@ export function ItensDaObra({ ficha, atualizar, erros, insumos, premissas, resul
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-ink-soft">
         <span>Origem do preço:</span>
         {(["sinapi", "empresa", "usuario", "referencia_pilar", "a_definir"] as const).map((t) => (
-          <ChipOrigem key={t} tipo={t} className="px-2 py-0 text-2xs" />
+          <ChipOrigem key={t} tipo={t} className="px-2 py-0 text-xs" />
         ))}
       </div>
       {GRUPOS.map((g) => {
-        const itens = g.itens.filter((i) => !i.so || residencial);
+        const itens = g.itens.filter(
+          (i) =>
+            (!i.so || residencial) &&
+            (!i.padroes || i.padroes.includes(ficha.padrao) || quantidadeNaFicha(i, ficha) > 0)
+        );
         if (itens.length === 0) return null;
         return (
           <section

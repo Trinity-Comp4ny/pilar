@@ -6,6 +6,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useObraFrentes } from "@/pages/obras/hooks/useObraFrentes";
 import { achatarOrcado, montarOrcadoRealizado } from "@/lib/orcadoRealizado";
 import { useFornecedoresLite } from "@/pages/obras/hooks/useFornecedoresLite";
@@ -198,19 +199,13 @@ export function LancamentoContaDialog({ open, onOpenChange, obraId, tipo, lancam
             </div>
 
             <div className="space-y-1.5">
-              <Label>Pago com</Label>
-              <Select value={pagoPor} onValueChange={(v) => setPagoPor(v as PagoPor)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAGO_POR_OPCOES.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
-                      {o.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label>Com que dinheiro foi pago?</Label>
+              <EscolhaChips
+                ariaLabel="Com que dinheiro foi pago?"
+                opcoes={PAGO_POR_OPCOES}
+                value={pagoPor}
+                onChange={(v) => setPagoPor(v as PagoPor)}
+              />
             </div>
 
             <div className="space-y-1.5">

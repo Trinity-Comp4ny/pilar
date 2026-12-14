@@ -1,3 +1,4 @@
+import { AUTOR } from "./autor";
 import type { ModuloSlug } from "./modules";
 
 /**
@@ -71,7 +72,7 @@ export function lerArtigo(slug: string, fonte: string): Artigo {
     publicadoEm: campos.publicadoEm,
     atualizadoEm: campos.atualizadoEm || campos.publicadoEm,
     resumo: campos.resumo,
-    autor: campos.autor || "Time Pilar",
+    autor: campos.autor || AUTOR.nome,
     corpo,
     // 200 palavras por minuto: leitura de texto técnico, com tabela e lista.
     minutosLeitura: Math.max(1, Math.round(palavras / 200)),

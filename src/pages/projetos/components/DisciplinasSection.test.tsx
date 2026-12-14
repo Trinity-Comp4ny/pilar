@@ -180,9 +180,9 @@ describe("DisciplinasSection: cartões das disciplinas", () => {
     expect(screen.getByText("Alta")).toBeInTheDocument();
     expect(screen.getByText("Urgente")).toBeInTheDocument();
     expect(screen.getByText(/Em Atraso \(\d+d\)/)).toBeInTheDocument();
-    expect(screen.getByText("Em Andamento")).toHaveClass("text-info-mid");
-    expect(screen.getByText("Concluído")).toHaveClass("text-positive-strong");
-    expect(screen.getByText("Não Iniciado")).toHaveClass("text-ink-muted");
+    expect(screen.getByText("Em andamento")).toHaveClass("text-info-mid");
+    expect(screen.getByText("Concluída")).toHaveClass("text-positive-strong");
+    expect(screen.getByText("Aguardando")).toHaveClass("text-ink-muted");
     // Atenção no dia (0 dias) não mostra contagem.
     expect(screen.getByText(/^Atenção\s*$/)).toBeInTheDocument();
 
@@ -297,12 +297,13 @@ describe("DisciplinasSection: incluir disciplina", () => {
     expect(screen.getAllByText("Fora do prazo do projeto")).toHaveLength(2);
     expect(screen.getByText("Anterior ao início do projeto")).toBeInTheDocument();
 
-    const [disciplina, responsavel, prioridade] = screen.getAllByRole("combobox");
+    const [disciplina, responsavel] = screen.getAllByRole("combobox");
     escolher(disciplina, "Arquitetura");
     expect(p.onTempDisciplinaChange).toHaveBeenLastCalledWith(expect.objectContaining({ disciplina: "Arquitetura" }));
     escolher(responsavel, "Ana");
     expect(p.onTempDisciplinaChange).toHaveBeenLastCalledWith(expect.objectContaining({ responsavel_id: "p1" }));
-    escolher(prioridade, "Baixa");
+    // Prioridade (S3/R14): chips em vez de dropdown.
+    fireEvent.click(screen.getByRole("radio", { name: "Baixa" }));
     expect(p.onTempDisciplinaChange).toHaveBeenLastCalledWith(expect.objectContaining({ prioridade: "Baixa" }));
 
     const [ini, prev, fim] = screen.getAllByTestId("dp");

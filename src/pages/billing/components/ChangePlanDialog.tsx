@@ -73,7 +73,7 @@ export function ChangePlanDialog({ open, onOpenChange, current }: ChangePlanDial
               )}
             >
               {isCurrent ? (
-                <span className="absolute right-2.5 top-2.5 rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">
+                <span className="absolute right-2.5 top-2.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                   Atual
                 </span>
               ) : (

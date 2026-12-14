@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatDecimal } from "@/lib/format";
 import type { ContaItem, CartaoItem } from "../hooks/useContasCartoes";
 
 interface CartaoDetailPanelProps {
@@ -48,7 +49,7 @@ export function CartaoDetailPanel({ cartao, contas, canEdit, onEdit, onDelete }:
       <div className="border-t pt-5">
         <p className="text-xs text-muted-foreground mb-1">Disponível</p>
         <p className="text-xl font-semibold tabular-nums text-positive-strong">
-          R$ {cartao.disponivel?.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+          R$ {cartao.disponivel == null ? "" : formatDecimal(cartao.disponivel)}
         </p>
       </div>
 
@@ -57,13 +58,13 @@ export function CartaoDetailPanel({ cartao, contas, canEdit, onEdit, onDelete }:
           <span className="text-muted-foreground">
             Utilizado:{" "}
             <span className="font-medium text-foreground">
-              R$ {cartao.usado?.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+              R$ {cartao.usado == null ? "" : formatDecimal(cartao.usado)}
             </span>
           </span>
           <span className="text-muted-foreground">
             Limite:{" "}
             <span className="font-medium text-foreground">
-              R$ {cartao.limite?.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+              R$ {cartao.limite == null ? "" : formatDecimal(cartao.limite)}
             </span>
           </span>
         </div>

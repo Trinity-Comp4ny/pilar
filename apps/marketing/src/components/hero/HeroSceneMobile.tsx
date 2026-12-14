@@ -167,7 +167,7 @@ export function HeroSceneMobile({ ato, estatico }: { ato: number; estatico: bool
 
       <div className="flex items-center gap-2 px-4 py-3 border-t border-paper-border/70">
         <Sparkles className="w-3.5 h-3.5 text-ink shrink-0" strokeWidth={1.9} />
-        <p className="text-[11px] text-ink-muted leading-snug">Nada é gravado sem o seu aval.</p>
+        <p className="text-xs text-ink-muted leading-snug">Nada é gravado sem o seu aval.</p>
       </div>
     </div>
   );

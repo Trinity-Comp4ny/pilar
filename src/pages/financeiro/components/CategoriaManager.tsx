@@ -239,7 +239,7 @@ export function CategoriaCampo({ value, onChange, categorias, tipo }: CampoProps
         Categoria
         <button
           type="button"
-          className="text-3xs text-ink hover:underline inline-flex items-center gap-0.5"
+          className="text-xs text-ink hover:underline inline-flex items-center gap-0.5"
           onClick={() => {
             setJaAbriu(true);
             setOpen(true);

@@ -38,6 +38,8 @@ vi.mock("@/lib/monitoring", () => ({ reportInvokeError: h.report }));
 vi.mock("@/lib/softDelete", () => ({ softDelete: h.softDelete, softDeleteGrupo: h.softDeleteGrupo }));
 vi.mock("@/lib/analytics", () => ({ analytics: { track: h.track } }));
 
+vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
+
 import { useChat } from "./useChat";
 
 const STORAGE_KEY = "pilar.chat.v1";

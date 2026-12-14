@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Building2, CreditCard, Gauge, Lock, Plug, ShieldCheck, User } from "lucide-react";
+import { Bell, Building2, CreditCard, Gauge, Lock, Plug, ShieldCheck, User } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +11,7 @@ import { EmpresaPanel } from "./panels/EmpresaPanel";
 import { UsoPanel } from "./panels/UsoPanel";
 import { PagamentoPanel } from "./panels/PagamentoPanel";
 import { PrivacidadePanel } from "./panels/PrivacidadePanel";
+import { NotificacoesPanel } from "./panels/NotificacoesPanel";
 import { IntegracoesPanel } from "./panels/IntegracoesPanel";
 import { lerRetornoDoDrive } from "@/lib/googleDrive";
 
@@ -24,6 +25,7 @@ type SectionDef = {
 const SECTIONS: SectionDef[] = [
   { id: "conta", label: "Conta", icon: User, Panel: ContaPanel },
   { id: "seguranca", label: "Segurança", icon: ShieldCheck, Panel: SegurancaPanel },
+  { id: "notificacoes", label: "Notificações", icon: Bell, Panel: NotificacoesPanel },
   { id: "empresa", label: "Empresa", icon: Building2, Panel: EmpresaPanel },
   { id: "integracoes", label: "Integrações", icon: Plug, Panel: IntegracoesPanel },
   { id: "uso", label: "Uso", icon: Gauge, Panel: UsoPanel },
@@ -63,6 +65,17 @@ export function SettingsDialog() {
       });
     else if (retorno === "negado") toast.info("Conexão com o Google Agenda cancelada");
     else toast.error("Não foi possível conectar o Google Agenda", { description: "Tente de novo em Configurações." });
+  }, [queryClient]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const retorno = url.searchParams.get("autodesk");
+    if (retorno !== "conectado" && retorno !== "erro") return;
+    url.searchParams.delete("autodesk");
+    window.history.replaceState(window.history.state, "", url);
+    queryClient.invalidateQueries({ queryKey: ["autodesk"] });
+    if (retorno === "conectado") toast.success("Autodesk conectada");
+    else toast.error("A conexão com a Autodesk não foi concluída");
   }, [queryClient]);
 
   const active = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0];

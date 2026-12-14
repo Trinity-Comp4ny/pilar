@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { CopiarButton } from "@/components/CopiarButton";
 import { CompartilharButton } from "@/components/mobile/CompartilharButton";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Clock, Copy, Send, ShieldOff, UserPlus } from "lucide-react";
+import { CheckCircle2, Clock, Send, ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { FormDialog } from "@/components/FormDialog";
@@ -82,15 +83,6 @@ export function AcessoPortalDialog({
     queryClient.invalidateQueries({ queryKey: ["portal-status-por-cliente"] });
   };
 
-  const copiarLink = async () => {
-    try {
-      await navigator.clipboard.writeText(linkDoPortal());
-      toast.success("Link do portal copiado");
-    } catch {
-      toast.error("Não foi possível copiar", { description: linkDoPortal() });
-    }
-  };
-
   const convidar = async () => {
     const destino = email.trim().toLowerCase();
     if (!EMAIL_RE.test(destino)) return;
@@ -148,8 +140,8 @@ export function AcessoPortalDialog({
       <FormDialog
         open={open}
         onOpenChange={fechar}
-        title="Acesso ao portal do cliente"
-        description={`${clienteNome} acompanha os projetos com o escritório: andamento, entregas e parcelas. Cada pessoa entra com o próprio e-mail e senha.`}
+        title="Portal do cliente"
+        description={`Quem pode acompanhar ${clienteNome} no portal.`}
         onSubmit={convidar}
         submitLabel="Enviar convite"
         submitDisabled={isLoading || !emailValido}
@@ -163,10 +155,7 @@ export function AcessoPortalDialog({
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-medium text-ink">Quem tem acesso</p>
-                  <Button type="button" variant="ghost" size="sm" onClick={copiarLink}>
-                    <Copy className="h-3.5 w-3.5" />
-                    Copiar link do portal
-                  </Button>
+                  <CopiarButton texto={linkDoPortal()} rotulo="Copiar link do portal" variant="ghost" somenteIcone />
                   <CompartilharButton
                     variant="ghost"
                     size="sm"
@@ -199,39 +188,36 @@ export function AcessoPortalDialog({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="icon"
+                        className="h-8 w-8 rounded-full"
+                        title={a.status === "ativo" ? "Enviar novo acesso" : "Reenviar convite"}
                         onClick={() => reenviar(a)}
                         loading={reenviando === a.id}
                         disabled={!!reenviando}
                         aria-label={`${a.status === "ativo" ? "Enviar novo acesso" : "Reenviar convite"} para ${a.email}`}
                       >
                         <Send className="h-3.5 w-3.5" />
-                        {a.status === "ativo" ? "Novo acesso" : "Reenviar"}
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
-                        className="text-danger-strong"
+                        size="icon"
+                        title="Revogar acesso"
+                        className="h-8 w-8 rounded-full text-danger-strong"
                         onClick={() => setRevogar(a)}
                         aria-label={`Revogar o acesso de ${a.email}`}
                       >
                         <ShieldOff className="h-3.5 w-3.5" />
-                        Revogar
                       </Button>
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs text-muted-foreground">
-                  "Novo acesso" troca a senha da pessoa: ela cria outra pelo link do e-mail.
-                </p>
               </div>
             )}
 
             <div className="space-y-3">
-              <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
-                <UserPlus className="h-4 w-4" />
-                {acessos.length ? "Dar acesso a mais alguém" : "Convidar o cliente"}
+              <p className="text-sm font-medium text-ink">
+                {acessos.length ? "Convidar mais alguém" : "Convidar o cliente"}
               </p>
               <div className="space-y-1.5">
                 <Label htmlFor="portal-email">E-mail</Label>
@@ -261,10 +247,7 @@ export function AcessoPortalDialog({
                   />
                 </div>
               )}
-              <p className="text-xs text-muted-foreground">
-                A pessoa recebe um link por e-mail para criar a senha e vê todos os projetos de {clienteNome} neste
-                escritório.
-              </p>
+              <p className="text-xs text-muted-foreground">Ela recebe um link por e-mail para criar a senha.</p>
             </div>
           </div>
         )}

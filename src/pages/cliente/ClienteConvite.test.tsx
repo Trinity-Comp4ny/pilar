@@ -67,7 +67,7 @@ describe("ClienteConvite", () => {
   it("mostra o escritório que convidou e só entra no formulário ao clicar em Criar conta", async () => {
     renderPage();
     expect(await screen.findByText("Escritório Seed")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Portal do cliente" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Você foi convidado" })).toBeInTheDocument();
     expect(screen.queryByPlaceholderText("••••••••")).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Criar conta" }));
     expect(await screen.findByRole("heading", { name: "Crie sua conta" })).toBeInTheDocument();
@@ -97,6 +97,18 @@ describe("ClienteConvite", () => {
     renderPage();
     expect(await screen.findByText("Link inválido")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Criar conta" })).not.toBeInTheDocument();
+  });
+
+  it("link de senha nova vai direto ao formulário", async () => {
+    renderPage("/cliente/convite?token=abc&motivo=senha");
+    expect(await screen.findByRole("heading", { name: "Crie sua senha nova" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeInTheDocument();
+  });
+
+  it("link de senha vencido oferece pedir outro", async () => {
+    h.consultar.mockResolvedValue({ data: { ok: false }, error: null });
+    renderPage("/cliente/convite?token=abc&motivo=senha");
+    expect(await screen.findByRole("button", { name: "Pedir um link novo" })).toBeInTheDocument();
   });
 
   it("botão Criar conta fica desabilitado com campos vazios", async () => {

@@ -41,6 +41,12 @@ export function mesesPendentes(ultimoGravado: MesBase | null, hoje: Date, janela
   return meses;
 }
 
+/** O mês em que várias tabelas estão em dia: o mais antigo entre elas, ou null se alguma ainda não tem nada. */
+export function mesEmDia(ultimos: (MesBase | null)[]): MesBase | null {
+  if (ultimos.length === 0 || ultimos.includes(null)) return null;
+  return [...(ultimos as MesBase[])].sort()[0];
+}
+
 /** Nome do zip que a Caixa publica para o mês: `SINAPI-2026-09-formato-xlsx.zip`. */
 export function nomeDoZipSinapi(mes: MesBase): string {
   return `SINAPI-${mes.slice(0, 7)}-formato-xlsx.zip`;

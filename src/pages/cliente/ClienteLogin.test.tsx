@@ -44,7 +44,7 @@ beforeEach(() => {
 describe("ClienteLogin (portal)", () => {
   it("associa os rótulos e as mensagens de validação aos inputs de login", async () => {
     renderPage();
-    const email = screen.getByLabelText(/Email/);
+    const email = screen.getByLabelText("E-mail");
     const senha = screen.getByLabelText(/^Senha/);
     expect(email).toHaveAttribute("autocomplete", "username");
     expect(senha).toHaveAttribute("autocomplete", "current-password");
@@ -153,10 +153,8 @@ describe("ClienteLogin (portal)", () => {
     expect(screen.queryByTestId("dashboard")).not.toBeInTheDocument();
   });
 
-  it("recuperar acesso abre e-mail ao suporte", () => {
+  it("esqueci a senha leva à recuperação do portal", () => {
     renderPage();
-    expect(screen.getByRole("link", { name: "Recuperar acesso" }).getAttribute("href")).toMatch(
-      /^mailto:suporte@pilarsoft\.com\.br/
-    );
+    expect(screen.getByRole("link", { name: "Esqueci a senha" })).toHaveAttribute("href", "/cliente/esqueci-senha");
   });
 });

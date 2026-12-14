@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Megaphone, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -207,21 +208,18 @@ export default function Comunicados() {
                 onChange={(e) => setForm({ ...form, mensagem: e.target.value })}
               />
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-2">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2 sm:col-span-2">
                 <Label>Formato</Label>
-                <Select
+                <EscolhaChips
+                  ariaLabel="Formato"
+                  opcoes={[
+                    { value: "faixa", label: "Faixa no topo" },
+                    { value: "modal", label: "Modal (abre uma vez)" },
+                  ]}
                   value={form.formato}
-                  onValueChange={(v) => setForm({ ...form, formato: v as "faixa" | "modal" })}
-                >
-                  <SelectTrigger aria-label="Formato">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="faixa">Faixa no topo</SelectItem>
-                    <SelectItem value="modal">Modal (abre uma vez)</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onChange={(v) => setForm({ ...form, formato: v as "faixa" | "modal" })}
+                />
               </div>
               <div className="space-y-2">
                 <Label>Escritório</Label>

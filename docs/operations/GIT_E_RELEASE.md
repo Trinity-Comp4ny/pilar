@@ -33,3 +33,16 @@ O repo permite squash e rebase, mas BLOQUEIA merge commit.
 **Verificação de fecho**
 
 - Após o release, confirmar `git diff --stat origin/main origin/staging` vazio (árvore idêntica = promoção completa).
+
+## Publicar só o site
+
+O release para `main` publica só o app. A landing tem botão próprio e sai de `staging`:
+
+1. A mudança entra em `staging` por PR, como sempre. Conferir no site de staging.
+2. GitHub → Actions → **Deploy Firebase Hosting** → _Run workflow_: branch `staging`, alvo
+   `marketing`, canal `live`. No terminal: `npm run publicar:site`.
+3. Aprovar o Environment `production`.
+
+Vai ao ar tudo o que está em `apps/marketing` na `staging`. Texto do site que descreve algo que o
+app em produção ainda não tem (política de privacidade, página de recurso novo) precisa esperar o
+release do app. Depois de um release com mudança no site, apertar o botão também.

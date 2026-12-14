@@ -9,6 +9,8 @@ import type { DisciplinaResponsavel } from "@/types/projetos";
 const mutate = vi.fn();
 let pausasAbertas = false;
 
+vi.mock("./DisciplinaEtapaCampo", () => ({ DisciplinaEtapaCampo: () => null }));
+vi.mock("@/components/settings/Autodesk", () => ({ AutodeskDisciplina: () => null }));
 vi.mock("@/hooks/useComentarioAutoria", () => ({
   useComentarioAutoria: () => ({ autorId: "u-eu", podeExcluir: () => false }),
 }));

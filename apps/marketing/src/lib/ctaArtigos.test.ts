@@ -5,9 +5,10 @@ import { CTA_ARTIGOS, posicaoDoCta } from "./ctaArtigos";
 import { analisarMarkdown } from "./markdown";
 import { MODULOS_POR_SLUG } from "./modules";
 
-const ROTAS_FIXAS = ["/ferramentas/calculadora-de-honorarios", "/engenharia", "/arquitetura"];
+const ROTAS_FIXAS = ["/ferramentas/calculadora-de-honorarios", "/engenharia", "/arquitetura", "/gestao-de-obra"];
 
-function rotaExiste(para: string): boolean {
+function rotaExiste(destino: string): boolean {
+  const para = destino.split("#")[0];
   if (ROTAS_FIXAS.includes(para)) return true;
   const modulo = para.match(/^\/([a-z]+)$/)?.[1];
   if (modulo && modulo in MODULOS_POR_SLUG) return true;

@@ -84,13 +84,13 @@ export function DisciplinaProjetoLinha({
       <div className="flex items-center gap-1.5 flex-wrap">
         <DisciplinaStatusBadge status={disciplina.status} />
         {!concluida && atrasada && dlStatus && (
-          <Badge variant="destructive" className="text-3xs gap-0.5">
+          <Badge variant="destructive" className="text-xs gap-0.5">
             <AlertTriangle className="h-3 w-3" />
             {dlStatus.days > 0 ? `${dlStatus.days}d de atraso` : "Em atraso"}
           </Badge>
         )}
         {!concluida && atencao && dlStatus && (
-          <Badge className="text-3xs gap-0.5 bg-fill-warning hover:bg-fill-warning text-fill-warning-foreground">
+          <Badge className="text-xs gap-0.5 bg-fill-warning hover:bg-fill-warning text-fill-warning-foreground">
             <Clock className="h-3 w-3" />
             {dlStatus.days > 0 ? `vence em ${dlStatus.days}d` : "vence hoje"}
           </Badge>

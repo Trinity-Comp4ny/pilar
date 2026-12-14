@@ -114,7 +114,7 @@ export function CalculadoraMargem({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm font-medium">Quanto sobra no fim</p>
-          <p className="text-2xs text-muted-foreground">Depois de custo, imposto e taxa de recebimento.</p>
+          <p className="text-xs text-muted-foreground">Depois de custo, imposto e taxa de recebimento.</p>
         </div>
         {semaforo && margem !== null && (
           <span className={cn("rounded-md px-2 py-1 text-xs font-medium", ESTILO[semaforo].classe)}>
@@ -132,12 +132,12 @@ export function CalculadoraMargem({
           <div className="rounded-md bg-muted/40 p-2">
             <p className="text-muted-foreground">Desconto máximo</p>
             <p className="font-medium">{descMax === null ? "—" : pct(descMax)}</p>
-            <p className="text-2xs text-muted-foreground">mantém a margem mínima de {pct(config.margemMinimaPct)}</p>
+            <p className="text-xs text-muted-foreground">mantém a margem mínima de {pct(config.margemMinimaPct)}</p>
           </div>
           <div className="rounded-md bg-muted/40 p-2">
             <p className="text-muted-foreground">Desconto que empata</p>
             <p className="font-medium">{descEmpate === null ? "—" : pct(descEmpate)}</p>
-            <p className="text-2xs text-muted-foreground">acima disso você perde dinheiro</p>
+            <p className="text-xs text-muted-foreground">acima disso você perde dinheiro</p>
           </div>
         </div>
       ) : (
@@ -146,7 +146,7 @@ export function CalculadoraMargem({
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1 w-[120px]">
-          <Label className="text-2xs">Desconto (%)</Label>
+          <Label className="text-xs">Desconto (%)</Label>
           <NumberInput
             allowDecimal
             min={0}
@@ -184,7 +184,7 @@ export function CalculadoraMargem({
 
       <button
         type="button"
-        className="text-2xs text-ink underline underline-offset-2"
+        className="text-xs text-ink underline underline-offset-2"
         onClick={() => setAberto((a) => !a)}
         aria-expanded={aberto}
       >
@@ -195,7 +195,7 @@ export function CalculadoraMargem({
         <div className="space-y-3 border-t border-black/5 pt-3">
           <div className="grid gap-3 sm:grid-cols-4">
             <div className="space-y-1">
-              <Label className="text-2xs">Imposto (%)</Label>
+              <Label className="text-xs">Imposto (%)</Label>
               <NumberInput
                 allowDecimal
                 min={0}
@@ -208,7 +208,7 @@ export function CalculadoraMargem({
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-2xs">Meio de recebimento</Label>
+              <Label className="text-xs">Meio de recebimento</Label>
               <Select value={meio?.id ?? ""} disabled={disabled} onValueChange={(v) => set({ meioId: v })}>
                 <SelectTrigger className="h-8 text-xs">
                   <SelectValue placeholder="Selecione" />
@@ -223,7 +223,7 @@ export function CalculadoraMargem({
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-2xs">Parcelas</Label>
+              <Label className="text-xs">Parcelas</Label>
               <NumberInput
                 min={1}
                 max={24}
@@ -234,7 +234,7 @@ export function CalculadoraMargem({
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-2xs">Margem-alvo (%)</Label>
+              <Label className="text-xs">Margem-alvo (%)</Label>
               <NumberInput
                 allowDecimal
                 min={0}
@@ -248,7 +248,7 @@ export function CalculadoraMargem({
             </div>
           </div>
 
-          <p className="text-2xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Conta: {formatCurrency(precoFinal)} − custo {formatCurrency(custo)} − imposto {pct(sim.impostoPct)} − taxa{" "}
             {pct(taxaPct)} = {formatCurrency(lucro)}. A taxa de cada meio é cadastrada por você, o Pilar não consulta a
             maquininha.

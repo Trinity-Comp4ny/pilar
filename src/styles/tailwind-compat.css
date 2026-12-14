@@ -1,11 +1,9 @@
 /* Preserve the v3 defaults used by the app and marketing while compiling with
    v4. The shared JS theme remains the source of Pilar tokens. */
 @theme {
-  /* Escala auxiliar (rótulo, legenda, contador): só estes dois tamanhos abaixo de text-xs. */
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1rem;
-  --text-3xs: 0.625rem;
-  --text-3xs--line-height: 0.875rem;
+  /* Piso tipográfico (brand/typography.md §4): 12px (text-xs) é o piso.
+     Não existe tamanho abaixo dele: os tamanhos auxiliares de 10px e 11px
+     foram removidos (Q6) e todos os usos migrados para text-xs no mínimo. */
   --default-ring-width: 3px;
   --default-ring-color: var(--color-blue-500);
 }

@@ -13,11 +13,13 @@ export interface IndicadoresProjetoProps {
   tarefas?: TarefaItem[];
   atrasadas?: number;
   internas: number;
-  cliente?: number;
   disciplinas: ProjetoDisciplinaDB[];
   financeiro?: { margem: number | null; meta: number | null };
-  abrir: (destino: "cronograma" | "tarefas" | "atrasadas" | "revisoes" | "disciplinas" | "pagamentos") => void;
+  abrir: (destino: "cronograma" | "tarefas" | "atrasadas" | "disciplinas" | "pagamentos") => void;
 }
+
+/** O Button é `whitespace-nowrap`: sem quebrar linha, o texto do indicador vaza do card. */
+const LINK = "h-auto justify-start whitespace-normal rounded-none px-0 text-left";
 
 export function ProjetoIndicadoresOperacionais({
   projetoId,
@@ -25,7 +27,6 @@ export function ProjetoIndicadoresOperacionais({
   tarefas,
   atrasadas,
   internas,
-  cliente,
   disciplinas,
   financeiro,
   abrir,
@@ -77,7 +78,7 @@ export function ProjetoIndicadoresOperacionais({
               {formatDate(prazo)} · {responsaveis?.map((p) => p.nome).join(", ") || "Sem responsável"}
             </p>
           )}
-          <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("cronograma")}>
+          <Button size="sm" variant="link" className={LINK} onClick={() => abrir("cronograma")}>
             Ver cronograma
           </Button>
         </CardContent>
@@ -90,17 +91,12 @@ export function ProjetoIndicadoresOperacionais({
           </CardTitle>
         </CardHeader>
         <CardContent className="grid justify-items-start gap-1">
-          <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("atrasadas")}>
+          <Button size="sm" variant="link" className={LINK} onClick={() => abrir("atrasadas")}>
             Tarefas em atraso · {atrasadas ?? "—"}
           </Button>
-          <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("revisoes")}>
-            Revisões internas · {internas} abertas
+          <Button size="sm" variant="link" className={LINK} onClick={() => abrir("disciplinas")}>
+            Revisões abertas nas disciplinas · {internas} abertas
           </Button>
-          {cliente !== undefined && (
-            <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("revisoes")}>
-              Aguardando cliente · {cliente}
-            </Button>
-          )}
         </CardContent>
       </Card>
       <Card>
@@ -111,12 +107,12 @@ export function ProjetoIndicadoresOperacionais({
           </CardTitle>
         </CardHeader>
         <CardContent className="grid justify-items-start gap-1">
-          <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("disciplinas")}>
+          <Button size="sm" variant="link" className={LINK} onClick={() => abrir("disciplinas")}>
             Horas das disciplinas · {formatHoras(realizadas) ?? "0h"} / {formatHoras(previstas) ?? "0h"}
           </Button>
           <p className="text-xs text-muted-foreground">Realizadas / previstas</p>
           {apontadas > 0 ? (
-            <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("tarefas")}>
+            <Button size="sm" variant="link" className={LINK} onClick={() => abrir("tarefas")}>
               Retrabalho nas tarefas · {formatPercent((100 * retrabalho) / apontadas)}
             </Button>
           ) : (
@@ -143,7 +139,7 @@ export function ProjetoIndicadoresOperacionais({
                 Meta líquida da proposta · {formatPercent(financeiro.meta)}
               </p>
             )}
-            <Button size="sm" variant="link" className="h-auto px-0" onClick={() => abrir("pagamentos")}>
+            <Button size="sm" variant="link" className={LINK} onClick={() => abrir("pagamentos")}>
               Ver pagamentos
             </Button>
           </CardContent>

@@ -159,7 +159,8 @@ describe("CubImportacao", () => {
     ];
     render(<CubImportacao />);
     expect(screen.queryByText(/já tem/)).not.toBeInTheDocument();
-    expect(screen.getByText("Com desoneração")).toBeInTheDocument();
+    // O texto da tabela de cobertura, não o chip de regime.
+    expect(screen.getByText("Com desoneração", { ignore: "[role=radio]" })).toBeInTheDocument();
   });
 
   it("cobertura marca as UFs com e sem tabela", () => {

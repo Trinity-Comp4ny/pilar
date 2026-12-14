@@ -44,7 +44,7 @@ export function CompanySummaryCard({
             ) : companyData.logoUrl ? (
               <img src={companyData.logoUrl} alt="Logo" className="h-full w-full object-contain p-2" />
             ) : (
-              <span className="text-2xs text-muted-foreground">Sem logo</span>
+              <span className="text-xs text-muted-foreground">Sem logo</span>
             )}
           </div>
           <div className="min-w-0 flex-1">

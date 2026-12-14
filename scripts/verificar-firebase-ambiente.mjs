@@ -9,13 +9,16 @@ const refs = {
 const env = process.env;
 const canal = env.CANAL;
 if (!Object.hasOwn(refs, canal)) throw new Error("Canal do Firebase inválido.");
-// Live só sai de main (disparo manual nela ou CI verde dela); staging, do CI verde de staging ou de
-// disparo manual a partir de staging/main. Nenhuma outra origem publica em site fixo.
+// Live do app só sai de main (disparo manual nela ou CI verde dela). A landing também pode sair de
+// staging, por disparo manual: é o botão "publicar só o site" (DECISOES 2026-12-10). Staging sai do
+// CI verde de staging ou de disparo manual a partir de staging/main. Nenhuma outra origem publica.
 const evento = env.GITHUB_EVENT_NAME;
 const manual = evento === "workflow_dispatch";
+const siteDeStaging = env.ALVO === "marketing" && env.GITHUB_REF === "refs/heads/staging";
 const permitido = {
   live:
-    (manual && env.GITHUB_REF === "refs/heads/main") || (evento === "workflow_run" && env.CI_HEAD_BRANCH === "main"),
+    (manual && (env.GITHUB_REF === "refs/heads/main" || siteDeStaging)) ||
+    (evento === "workflow_run" && env.CI_HEAD_BRANCH === "main"),
   staging:
     (manual && ["refs/heads/main", "refs/heads/staging"].includes(env.GITHUB_REF)) ||
     (evento === "push" && env.GITHUB_REF === "refs/heads/staging"),

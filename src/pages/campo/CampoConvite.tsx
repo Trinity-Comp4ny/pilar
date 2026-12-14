@@ -3,11 +3,11 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { passwordSchema } from "@/lib/passwordPolicy";
 import { PasswordRequirements } from "@/components/PasswordRequirements";
-import { Eye, EyeOff, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { SenhaInput, TituloAuth, VoltarAuth, botaoAuth } from "@/components/auth/campos";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { setCampoToken } from "./useCampoAuth";
 
@@ -16,14 +16,21 @@ import { AvisoPrivacidadeConvidado } from "@/components/legal/AvisoPrivacidadeCo
 
 type Resp = { ok: boolean; token?: string; nome?: string; erro?: string };
 
+const PAINEL = {
+  produto: "campo",
+  titulo: "O dia da obra, direto do canteiro.",
+  texto: "Registre fotos, equipe e andamento pelo celular. O escritório vê na hora.",
+  avisos: ["Diário enviado", "Fotos anexadas", "Equipe registrada"],
+} as const;
+
 export default function CampoConvite() {
   usePageTitle("Pilar Campo | Definir senha");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
+  const novaSenha = searchParams.get("motivo") === "senha";
   const [senha, setSenha] = useState("");
   const [confirma, setConfirma] = useState("");
-  const [showSenha, setShowSenha] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const salvar = async (e: React.FormEvent) => {
@@ -59,74 +66,55 @@ export default function CampoConvite() {
     }
   };
 
+  const painel = { ...PAINEL, avisos: [...PAINEL.avisos] };
+
   if (!token) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center">
-        <h1 className="text-xl font-semibold text-ink">Link inválido</h1>
-        <p className="text-sm text-muted-foreground">
+      <AuthShell {...painel}>
+        <TituloAuth titulo="Link inválido">
           Este link de convite está incompleto. Peça ao responsável pela obra para reenviar.
-        </p>
-        <Button variant="outline" onClick={() => navigate("/campo/login")}>
+        </TituloAuth>
+        <Button variant="outline" className={botaoAuth} onClick={() => navigate("/campo/login")}>
           Ir para o login
         </Button>
-      </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="flex min-h-dvh flex-col justify-center bg-background px-6 py-10">
-      <div className="mx-auto w-full max-w-sm space-y-8">
-        <div className="space-y-2 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-ink">
-            <KeyRound className="h-7 w-7" />
-          </div>
-          <h1 className="text-2xl font-semibold text-ink">Defina sua senha</h1>
-          <p className="text-sm text-muted-foreground">Escolha a senha do seu acesso ao Pilar Campo.</p>
+    <AuthShell {...painel}>
+      <TituloAuth titulo={novaSenha ? "Crie sua senha nova" : "Defina sua senha"}>
+        Escolha a senha do seu acesso ao Pilar Campo.
+      </TituloAuth>
+
+      <form onSubmit={salvar} className="space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="nova" className="text-ink-soft">
+            Nova senha
+          </Label>
+          <SenhaInput id="nova" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+          <PasswordRequirements password={senha} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirma" className="text-ink-soft">
+            Repita a senha
+          </Label>
+          <SenhaInput
+            id="confirma"
+            nomeCampo="confirmação da senha"
+            autoComplete="new-password"
+            value={confirma}
+            onChange={(e) => setConfirma(e.target.value)}
+          />
         </div>
 
-        <form onSubmit={salvar} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="nova">Nova senha</Label>
-            <div className="relative">
-              <Input
-                id="nova"
-                type={showSenha ? "text" : "password"}
-                autoComplete="new-password"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                className="h-12 pr-11 text-base"
-              />
-              <button
-                type="button"
-                onClick={() => setShowSenha((v) => !v)}
-                aria-label={showSenha ? "Ocultar senha" : "Mostrar senha"}
-                className="absolute right-3 top-3.5 text-muted-foreground"
-              >
-                {showSenha ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-              </button>
-            </div>
-            <PasswordRequirements password={senha} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="confirma">Repita a senha</Label>
-            <Input
-              id="confirma"
-              type={showSenha ? "text" : "password"}
-              autoComplete="new-password"
-              value={confirma}
-              onChange={(e) => setConfirma(e.target.value)}
-              placeholder="••••••••"
-              className="h-12 text-base"
-            />
-          </div>
-
-          <Button type="submit" variant="brand" className="h-12 w-full text-base" disabled={loading}>
-            {loading && <BusyMark className="mr-2 h-5 w-5" />}
-            Definir senha e entrar
-          </Button>
-        </form>
-        <AvisoPrivacidadeConvidado />
-      </div>
-    </div>
+        <Button type="submit" variant="brand" className={botaoAuth} disabled={loading}>
+          {loading && <BusyMark className="mr-2 h-5 w-5" />}
+          {novaSenha ? "Salvar nova senha" : "Definir senha e entrar"}
+        </Button>
+      </form>
+      <AvisoPrivacidadeConvidado className="mt-6 text-left" />
+      {novaSenha && <VoltarAuth to="/campo/login">Voltar para o login</VoltarAuth>}
+    </AuthShell>
   );
 }

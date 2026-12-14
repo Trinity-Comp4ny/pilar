@@ -1,3 +1,4 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { useMemo, type ReactNode } from "react";
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { History } from "lucide-react";
@@ -162,14 +163,18 @@ export function ProjetoVisaoGeralTab({
                           stroke="none"
                         >
                           {porStatus.map((s) => (
-                            <Cell key={s.nome} fill={STATUS_COR[s.nome]} aria-label={`${s.nome}: ${s.valor}`} />
+                            <Cell
+                              key={s.nome}
+                              fill={STATUS_COR[s.nome]}
+                              aria-label={`${rotuloStatusDisciplina(s.nome)}: ${s.valor}`}
+                            />
                           ))}
                         </Pie>
                         <Tooltip
                           content={({ active, payload }) =>
                             active && payload?.[0] ? (
                               <CaixaTooltip>
-                                {payload[0].name}: {payload[0].value}
+                                {rotuloStatusDisciplina(String(payload[0].name))}: {payload[0].value}
                               </CaixaTooltip>
                             ) : null
                           }
@@ -179,7 +184,11 @@ export function ProjetoVisaoGeralTab({
                   </div>
                   <div className="min-w-0 flex-1">
                     <Legenda
-                      itens={porStatus.map((s) => ({ nome: s.nome, cor: STATUS_COR[s.nome], valor: String(s.valor) }))}
+                      itens={porStatus.map((s) => ({
+                        nome: rotuloStatusDisciplina(s.nome),
+                        cor: STATUS_COR[s.nome],
+                        valor: String(s.valor),
+                      }))}
                     />
                   </div>
                 </div>

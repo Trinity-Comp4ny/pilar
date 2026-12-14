@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ViewSwitcher } from "@/components/ViewSwitcher";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { format } from "date-fns";
+import { addDays as addDiasFns, format, startOfDay } from "date-fns";
 import { ChevronLeft, ChevronRight, Plus, RefreshCw, Video } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -24,6 +24,8 @@ import {
   useCamadasVisiveis,
   useDiasComEvento,
 } from "@/components/calendario/useCalendario";
+import { AgendasEquipe } from "@/components/calendario/AgendasEquipe";
+import { type ColegaSelecionado, buildEventosColegas, proximaCor } from "@/components/calendario/agendaColegas";
 import { CalendarioSidebar } from "@/components/calendario/CalendarioSidebar";
 import { CalendarioLegenda } from "@/components/calendario/EventoItem";
 import { MesView } from "@/components/calendario/MesView";
@@ -45,13 +47,16 @@ import { NovaTarefaNoDia, type NovaTarefaNoDiaDados } from "./NovaTarefaNoDia";
 import {
   CHAVE_EVENTOS_AGENDA,
   CHAVE_STATUS_AGENDA,
+  useAgendasColegas,
   useAgendasDaConta,
+  useEventosColegas,
   useEventosAgenda,
   useStatusAgenda,
 } from "@/hooks/useGoogleAgenda";
 import { buildEventosReunioes, conectarGoogleAgenda, sincronizarAgenda, type EventoAgenda } from "@/lib/googleAgenda";
 import { ReuniaoDialog } from "./ReuniaoDialog";
 import { getSafeErrorMessage } from "@/lib/safeError";
+import { formatDiaMesLongo, formatDiaMesAnoCurto } from "@/lib/format";
 
 type Props = {
   pessoaIds: string[] | null;
@@ -112,6 +117,31 @@ export function AbaAgenda({
   const { cursor, setCursor, view, setView, step, goHoje } = useCalendarioNav();
   const { visiveis, toggle } = useCamadasVisiveis({ disciplina: true, tarefa: true, reuniao: true });
 
+  // Agendas da equipe: quem foi adicionado fica salvo neste navegador, por pessoa logada.
+  const { data: colegasDisponiveis = [] } = useAgendasColegas();
+  const chaveColegas = `pilar.agenda.colegas.${minhaPessoaId ?? "eu"}`;
+  const [colegas, setColegas] = useState<ColegaSelecionado[]>(() => {
+    try {
+      const salvo = JSON.parse(localStorage.getItem(chaveColegas) ?? "[]");
+      return Array.isArray(salvo) ? salvo : [];
+    } catch {
+      return [];
+    }
+  });
+  const salvarColegas = (lista: ColegaSelecionado[]) => {
+    setColegas(lista);
+    try {
+      localStorage.setItem(chaveColegas, JSON.stringify(lista));
+    } catch {
+      // armazenamento cheio ou bloqueado: a escolha vale só nesta sessão
+    }
+  };
+  // Janela de ±30 dias em volta do cursor (o banco aceita até 62 dias).
+  const janelaInicio = startOfDay(addDiasFns(cursor, -30)).toISOString();
+  const janelaFim = startOfDay(addDiasFns(cursor, 30)).toISOString();
+  const idsVisiveis = colegas.filter((c) => c.visivel).map((c) => c.usuarioId);
+  const { data: eventosColegas } = useEventosColegas(idsVisiveis, janelaInicio, janelaFim);
+
   const [tarefaAberta, setTarefaAberta] = useState<TarefaItem | null>(null);
   // Formulário completo aberto pelo "Mais campos" do quadro curto: nasce com o prazo do dia.
   const [novaNoDia, setNovaNoDia] = useState<{ prazo: string; titulo: string } | null>(null);
@@ -146,8 +176,11 @@ export function AbaAgenda({
       }))
     );
     const eventosReuniao = agendaConectada ? buildEventosReunioes(reunioes ?? []) : [];
-    return filtrarVisiveis([...eventosReuniao, ...eventosDisc, ...eventosTar], visiveis);
-  }, [disciplinas, tarefas, reunioes, agendaConectada, visiveis]);
+    return [
+      ...filtrarVisiveis([...eventosReuniao, ...eventosDisc, ...eventosTar], visiveis),
+      ...buildEventosColegas(eventosColegas ?? [], colegas),
+    ];
+  }, [disciplinas, tarefas, reunioes, agendaConectada, visiveis, eventosColegas, colegas]);
 
   const eventosPorDia = useMemo(() => groupByDia(eventos), [eventos]);
   const diasComEvento = useDiasComEvento(eventosPorDia);
@@ -177,6 +210,8 @@ export function AbaAgenda({
   };
 
   const abrirEvento = (evento: PrazoEvento) => {
+    // Reunião de colega é só para ver quando ele está ocupado.
+    if (evento.colega) return;
     if (evento.camada === "reuniao") {
       const r = (reunioes ?? []).find((x) => x.id === evento.id);
       if (r) setReuniaoAberta(r);
@@ -238,8 +273,8 @@ export function AbaAgenda({
           }}
         >
           <NovaTarefaNoDia
-            rotuloDia={dia.toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}
-            rotuloPrazo={dia.toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" })}
+            rotuloDia={formatDiaMesLongo(dia)}
+            rotuloPrazo={formatDiaMesAnoCurto(dia)}
             pessoas={pessoas ?? []}
             projetos={projetos ?? []}
             minhaPessoaId={minhaPessoaId}
@@ -254,6 +289,19 @@ export function AbaAgenda({
         </NovoNoDia>
       )
     : undefined;
+
+  const equipe = (compacto: boolean) => (
+    <AgendasEquipe
+      compacto={compacto}
+      disponiveis={colegasDisponiveis}
+      selecionados={colegas}
+      onAdicionar={(c) =>
+        salvarColegas([...colegas, { usuarioId: c.usuarioId, nome: c.nome, cor: proximaCor(colegas), visivel: true }])
+      }
+      onRemover={(id) => salvarColegas(colegas.filter((c) => c.usuarioId !== id))}
+      onToggle={(id, visivel) => salvarColegas(colegas.map((c) => (c.usuarioId === id ? { ...c, visivel } : c)))}
+    />
+  );
 
   const navegacao = (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -314,12 +362,12 @@ export function AbaAgenda({
   );
 
   return (
-    <div className="space-y-3">
+    <div className="flex h-full min-h-0 flex-col gap-3">
       {/* Navegação do calendário: na barra de filtros da página quando há onde pôr, em vez de
           uma segunda linha de controles acima da agenda (auditoria de espaço, 2026-11). */}
       {toolbarSlot ? createPortal(navegacao, toolbarSlot) : navegacao}
 
-      <div className="flex gap-4 rounded-lg border bg-white overflow-hidden min-h-[480px]">
+      <div className="flex min-h-[480px] flex-1 gap-4 overflow-hidden rounded-lg border bg-white">
         <CalendarioSidebar
           selecionado={cursor}
           diasComEvento={diasComEvento}
@@ -327,19 +375,25 @@ export function AbaAgenda({
           camadas={camadas}
           visiveis={visiveis}
           onToggleCamada={toggle}
+          equipe={equipe(false)}
         />
-        <div className="flex-1 min-w-0 p-4 space-y-4 overflow-y-auto">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+          {isMobile && equipe(true)}
           <CalendarioLegenda camadas={camadas} />
           {view === "mes" && (
-            <MesView
-              cursor={cursor}
-              eventosPorDia={eventosPorDia}
-              onEventoClick={abrirEvento}
-              renderNovoNoDia={renderNovoNoDia}
-            />
+            <div className="min-h-[420px] flex-1">
+              <MesView
+                cursor={cursor}
+                eventosPorDia={eventosPorDia}
+                onEventoClick={abrirEvento}
+                renderNovoNoDia={renderNovoNoDia}
+              />
+            </div>
           )}
           {view === "semana" && (
-            <SemanaView cursor={cursor} eventosPorDia={eventosPorDia} onEventoClick={abrirEvento} />
+            <div className="min-h-[420px] flex-1">
+              <SemanaView cursor={cursor} eventosPorDia={eventosPorDia} onEventoClick={abrirEvento} />
+            </div>
           )}
           {view === "agenda" && (
             <AgendaView

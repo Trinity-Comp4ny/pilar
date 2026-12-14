@@ -79,7 +79,7 @@ export function TelaObra({ ato }: { ato: number }) {
             <div className="flex flex-col gap-3.5">
               {FRENTES.map((f, i) => (
                 <div key={f.nome}>
-                  <div className="mb-1 flex justify-between text-[10.5px]">
+                  <div className="mb-1 flex justify-between text-xs">
                     <span className="text-ink">{f.nome}</span>
                     <span className="font-medium tabular-nums text-ink">{f.pct}%</span>
                   </div>
@@ -96,7 +96,7 @@ export function TelaObra({ ato }: { ato: number }) {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-[10px] text-ink-muted">Atualizado pelo diário de hoje, 10h42</p>
+            <p className="mt-4 text-xs text-ink-muted">Atualizado pelo diário de hoje, 10h42</p>
           </div>
 
           {/* Diário de hoje: chega do celular do encarregado, já com fotos. */}
@@ -133,14 +133,14 @@ export function TelaObra({ ato }: { ato: number }) {
             {DIARIO.map(([chave, valor]) => (
               <div
                 key={chave}
-                className="flex justify-between gap-3 border-b border-black/5 py-[5px] text-[10.5px] last:border-0"
+                className="flex justify-between gap-3 border-b border-black/5 py-[5px] text-xs last:border-0"
               >
                 <span className="text-ink-muted">{chave}</span>
                 <span className="text-right font-medium text-ink">{valor}</span>
               </div>
             ))}
 
-            <p className="mt-2.5 text-[10px] text-ink-muted">Registrado por J. Lima no Pilar Campo</p>
+            <p className="mt-2.5 text-xs text-ink-muted">Registrado por J. Lima no Pilar Campo</p>
           </m.div>
         </div>
       </div>

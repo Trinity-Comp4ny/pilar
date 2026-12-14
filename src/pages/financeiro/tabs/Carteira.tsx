@@ -1,14 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CreditCard, ChevronRight, Receipt, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -401,31 +392,21 @@ export default function Carteira() {
         onPaid={() => setIsFaturaDetalheOpen(false)}
       />
 
-      <AlertDialog
+      <ConfirmDialog
         open={!!deleteTarget}
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir {deleteTarget?.type === "conta" ? "conta" : "cartão"}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Deseja excluir <strong>{deleteTarget?.nome}</strong>? A conta será desativada e não aparecerá mais nos
-              lançamentos.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onConfirm={confirmDelete}
+        title={`Excluir ${deleteTarget?.type === "conta" ? "conta" : "cartão"}?`}
+        itemName={deleteTarget?.nome}
+        description={
+          deleteTarget?.type === "conta"
+            ? "A conta será desativada e não aparecerá mais nos lançamentos."
+            : "O cartão será desativado e não aparecerá mais nos lançamentos."
+        }
+        confirmText={deleteTarget?.type === "conta" ? "Excluir conta" : "Excluir cartão"}
+      />
     </>
   );
 }

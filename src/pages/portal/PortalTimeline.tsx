@@ -1,5 +1,7 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/EmptyState";
 
 export interface TimelineDisciplina {
   disciplina: string;
@@ -36,7 +38,7 @@ export function TimelineContent({ disciplinas }: { disciplinas: TimelineDiscipli
         <CardContent className="p-6">
           <h3 className="text-sm font-semibold mb-4">Etapas do Projeto</h3>
           {disciplinas.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma etapa cadastrada.</p>
+            <EmptyState compact title="Nenhuma etapa cadastrada." />
           ) : (
             <div className="relative">
               {disciplinas.map((d, i) => {
@@ -57,8 +59,8 @@ export function TimelineContent({ disciplinas }: { disciplinas: TimelineDiscipli
                         <p className="text-sm font-medium" title="Área do projeto">
                           {d.disciplina}
                         </p>
-                        <Badge variant={isConcluido ? "default" : "secondary"} className="text-3xs">
-                          {d.status || "Não iniciado"}
+                        <Badge variant={isConcluido ? "default" : "secondary"} className="text-xs">
+                          {rotuloStatusDisciplina(d.status)}
                         </Badge>
                       </div>
                     </div>

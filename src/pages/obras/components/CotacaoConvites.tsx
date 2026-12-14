@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { FormDialog } from "@/components/FormDialog";
 import { StatusBadge } from "@/components/StatusBadge";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { diaDoTimestamp, estadoDoConvite, linkDaCotacao, podeRevogarConvite } from "@/lib/cotacaoConvite";
 import { useFornecedoresLite } from "@/hooks/useFornecedorDetalhe";
@@ -194,19 +195,13 @@ function GerarLinkDialog({
           </div>
         )}
         <div className="space-y-1.5">
-          <Label htmlFor="convite-validade">Validade do link</Label>
-          <Select value={validade} onValueChange={setValidade}>
-            <SelectTrigger id="convite-validade">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {VALIDADES.map((d) => (
-                <SelectItem key={d} value={String(d)}>
-                  {d} dias
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label>Por quanto tempo o link vale?</Label>
+          <EscolhaChips
+            ariaLabel="Por quanto tempo o link vale?"
+            opcoes={VALIDADES.map((d) => ({ value: String(d), label: `${d} dias` }))}
+            value={validade}
+            onChange={setValidade}
+          />
         </div>
       </div>
     </FormDialog>

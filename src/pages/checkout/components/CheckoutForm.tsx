@@ -5,12 +5,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "@/lib/format";
 import { lookupCEP } from "@/lib/brasilApi";
 import { detectCardBrand, formatCardNumber, formatExpiry, validateCreditCard } from "@/lib/creditCard";
+import { origemDoPayload } from "@/lib/origemCadastro";
 import type { BillingType, CheckoutPayload, CreditCardData, CreditCardHolderInfo } from "../hooks/useCheckoutCreate";
 import type { BillingCycle } from "@/components/CycleToggle";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { botaoAuth } from "@/components/auth/campos";
+import { TituloEtapa } from "./TituloEtapa";
 
 interface CheckoutFormProps {
   planSlug: string;
@@ -20,10 +24,6 @@ interface CheckoutFormProps {
   onSubmit: (payload: CheckoutPayload) => void;
   isSubmitting: boolean;
   errorMessage: string | null;
-}
-
-function formatBRL(value: number): string {
-  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 function onlyDigits(value: string): string {
@@ -153,6 +153,7 @@ export function CheckoutForm({
       plan_slug: planSlug,
       billing_cycle: cycle,
       billing_type: billingType,
+      ...origemDoPayload(),
     };
 
     if (billingType === "CREDIT_CARD") {
@@ -191,15 +192,19 @@ export function CheckoutForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form
+      onSubmit={handleSubmit}
+      // Campos com a mesma altura e o mesmo arredondamento das telas de entrada.
+      className="space-y-10 [&_input]:h-12 [&_input]:rounded-full [&_input]:pl-5 [&_input]:text-[15px]"
+    >
       {/* Dados pessoais */}
       <section className="space-y-5">
         <div>
-          <h2 className="text-base font-semibold text-ink">Seus dados</h2>
-          <p className="text-xs text-ink-muted mt-0.5">Use o CPF/CNPJ que vai constar na nota fiscal.</p>
+          <TituloEtapa numero={2}>Dados para a nota fiscal</TituloEtapa>
+          <p className="mt-1.5 text-sm text-muted-foreground">Use o CPF/CNPJ que vai constar na nota fiscal.</p>
         </div>
 
-        <div className="rounded-xl border border-brand/30 bg-brand/5 p-4 space-y-3">
+        <div className="space-y-3 rounded-2xl border border-border bg-paper p-4">
           <div className="space-y-1.5">
             <Label htmlFor="email">E-mail de acesso</Label>
             <Input
@@ -277,9 +282,9 @@ export function CheckoutForm({
       {/* Método de pagamento */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-base font-semibold text-ink">Pagamento</h2>
-          <p className="text-xs text-ink-muted mt-0.5">
-            {formatBRL(planValue)} — plano {planNome} {cycle === "yearly" ? "anual" : "mensal"}
+          <TituloEtapa numero={3}>Pagamento</TituloEtapa>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {formatCurrency(planValue)}, plano {planNome} {cycle === "yearly" ? "anual" : "mensal"}
           </p>
         </div>
 
@@ -290,10 +295,10 @@ export function CheckoutForm({
               type="button"
               onClick={() => setBillingType(value)}
               className={cn(
-                "flex items-center justify-center gap-2 py-3 px-4 rounded-xl border text-sm font-medium transition-all",
+                "flex items-center justify-center gap-2 rounded-full border px-3 py-3 text-sm font-medium transition-colors",
                 billingType === value
-                  ? "border-brand bg-brand/5 text-ink-soft shadow-sm"
-                  : "border-border text-ink-muted hover:border-border hover:bg-muted"
+                  ? "border-ink bg-brand-soft text-ink"
+                  : "border-border text-ink-muted hover:border-ink/30"
               )}
             >
               {icon}
@@ -320,7 +325,9 @@ export function CheckoutForm({
               <Label htmlFor="ccNumber" className="flex items-center justify-between">
                 Número do cartão
                 {cardBrand && (
-                  <span className="text-2xs font-medium text-ink-disabled uppercase tracking-wider">{cardBrand}</span>
+                  <span className="text-[11px] font-medium text-ink-disabled uppercase tracking-wider">
+                    {cardBrand}
+                  </span>
                 )}
               </Label>
               <Input
@@ -453,19 +460,19 @@ export function CheckoutForm({
       )}
 
       <div className="space-y-3">
-        <Button type="submit" variant="brand" disabled={isSubmitting} className="w-full h-12 text-sm font-semibold">
+        <Button type="submit" variant="brand" disabled={isSubmitting} className={botaoAuth}>
           {isSubmitting ? (
             <>
               <BusyMark className="w-4 h-4 mr-2" /> Processando...
             </>
           ) : (
             <>
-              <Lock className="w-4 h-4 mr-2" /> Pagar {formatBRL(planValue)}
+              <Lock className="w-4 h-4 mr-2" /> Pagar {formatCurrency(planValue)}
             </>
           )}
         </Button>
 
-        <div className="flex items-center justify-center gap-1.5 text-2xs text-ink-disabled">
+        <div className="flex items-center justify-center gap-1.5 text-xs text-ink-disabled">
           <ShieldCheck className="w-3.5 h-3.5 text-ink-disabled" />
           Pagamento 100% seguro · Criptografia SSL
         </div>

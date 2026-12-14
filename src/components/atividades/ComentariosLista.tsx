@@ -12,6 +12,8 @@ interface ComentariosListaProps {
   vazio?: string;
   /** Apaga pelo id. Sem ele, ninguém apaga (tela só leitura). */
   onExcluir?: (id: string) => void | Promise<void>;
+  /** Itens sem caixa, com ícone (ver `ComentarioCard`). */
+  plano?: boolean;
   /**
    * Item já gravado com a exclusão: depois do `onExcluir`, a notificação de menção do
    * comentário sai do sino. Omitir quando a exclusão só grava depois (tarefa, no Salvar).
@@ -31,6 +33,7 @@ export function ComentariosLista({
   vazio = "Nenhum comentário ainda",
   onExcluir,
   entidade,
+  plano,
 }: ComentariosListaProps) {
   const { podeExcluir } = useComentarioAutoria(autorNome);
 
@@ -51,6 +54,7 @@ export function ComentariosLista({
           comentario={c}
           pessoas={pessoas}
           destacado={c.id === destacadoId}
+          plano={plano}
           onExcluir={onExcluir && podeExcluir(c) ? () => excluir(c.id) : undefined}
         />
       ))}

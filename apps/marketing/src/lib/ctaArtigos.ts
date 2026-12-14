@@ -24,7 +24,7 @@ export const CTA_ARTIGOS: Record<string, CtaArtigo> = {
     titulo: "Veja a conta da obra dentro da Pilar",
     texto:
       "Aporte do cliente, despesa e comprovante da obra no mesmo lugar, sem planilha paralela para conferir a base da taxa.",
-    acao: { rotulo: "Conhecer o módulo Obra", para: "/obra" },
+    acao: { rotulo: "Ver a prestação de contas", para: "/gestao-de-obra#prestacao-de-contas" },
   },
   "quanto-cobrar-projeto-eletrico": {
     titulo: "Chegue ao valor com a calculadora de honorários",

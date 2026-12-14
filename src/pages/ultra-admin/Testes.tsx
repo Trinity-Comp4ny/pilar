@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, FlaskConical, Lock, MoreHorizontal, ShieldCheck } from "lucide-react";
@@ -14,7 +15,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   DropdownMenu,
@@ -509,17 +509,17 @@ export default function Testes() {
       >
         <div className="space-y-1.5">
           <Label>Nível</Label>
-          <Select value={novoNivel} onValueChange={setNovoNivel}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__derivar__">Automático (pelo cadastro)</SelectItem>
-              <SelectItem value="bronze">Bronze</SelectItem>
-              <SelectItem value="prata">Prata</SelectItem>
-              <SelectItem value="ouro">Ouro (limites do plano)</SelectItem>
-            </SelectContent>
-          </Select>
+          <EscolhaChips
+            ariaLabel="Nível"
+            opcoes={[
+              { value: "__derivar__", label: "Automático (pelo cadastro)" },
+              { value: "bronze", label: "Bronze" },
+              { value: "prata", label: "Prata" },
+              { value: "ouro", label: "Ouro (limites do plano)" },
+            ]}
+            value={novoNivel}
+            onChange={setNovoNivel}
+          />
         </div>
         {novoNivel !== "__derivar__" && (
           <div className="space-y-1.5">

@@ -3,6 +3,7 @@ import {
   Boxes,
   Building2,
   Calculator,
+  DraftingCompass,
   Calendar,
   ClipboardList,
   CloudSun,
@@ -52,7 +53,9 @@ export type FeatureKey =
   // Estimativa de obra (SPEC 136): feature-raiz do módulo Obras, opt-in por empresa. Diferente das
   // sub-features acima, a chave ausente do JSONB significa DESLIGADA (não herda o módulo), porque os
   // parâmetros de preço ainda estão em validação.
-  | "estimativa_obra";
+  | "estimativa_obra"
+  // Aba Projeto da obra (SPEC 174): opt-in por empresa, como a estimativa.
+  | "obras_projeto";
 
 export type FeatureGroup = "visao" | "comercial" | "operacao" | "financeiro" | "equipe" | "extras";
 
@@ -350,6 +353,16 @@ export const FEATURES: readonly FeatureDefinition[] = [
     addon: false,
   },
   {
+    key: "obras_projeto",
+    label: "Projeto da obra",
+    description: "Arquivos DWG e IFC da obra, com a leitura da planta",
+    group: "operacao",
+    icon: DraftingCompass,
+    core: false,
+    universal: false,
+    addon: false,
+  },
+  {
     key: "timesheet",
     label: "Timesheet",
     description: "Registro de horas por projeto e colaborador",
@@ -399,6 +412,7 @@ export const FEATURE_MODULE: Record<FeatureKey, FeatureModuleId | null> = {
   obras_estoque: "obras",
   obras_conta: "obras",
   estimativa_obra: "obras",
+  obras_projeto: "obras",
   // Transversal / plataforma (fora dos 3 pilares)
   dashboard: null,
   relatorios: null,

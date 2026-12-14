@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: vi.fn() }, rpc: vi.fn() } }));
 
+import { supabase } from "@/integrations/supabase/client";
 import {
   buildEventosReunioes,
+  definirCompartilhamento,
   ehGoogleMeet,
   linkDoEvento,
   rotuloAviso,
@@ -72,5 +74,15 @@ describe("googleAgenda", () => {
     expect(eventos.map((e) => e.estado)).toEqual(["concluido", "compromisso", "compromisso"]);
     expect(eventos.every((e) => e.camada === "reuniao")).toBe(true);
     expect(eventos[2].data).toBe("2026-11-21");
+  });
+});
+
+describe("definirCompartilhamento", () => {
+  it("chama a função do banco e propaga o erro", async () => {
+    vi.mocked(supabase.rpc).mockResolvedValueOnce({ error: null } as never);
+    await definirCompartilhamento("detalhes");
+    expect(supabase.rpc).toHaveBeenCalledWith("set_google_agenda_compartilhamento", { p_modo: "detalhes" });
+    vi.mocked(supabase.rpc).mockResolvedValueOnce({ error: new Error("x") } as never);
+    await expect(definirCompartilhamento("ninguem")).rejects.toThrow("x");
   });
 });

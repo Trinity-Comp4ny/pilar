@@ -17,11 +17,27 @@ interface Limite {
   inteiro?: boolean;
   sufixo: string;
   erro: string;
+  /** Uma frase que diz o que o campo faz no cálculo. */
+  ajuda: string;
 }
 
 const LIMITES: Record<CampoPremissa, Limite> = {
-  adm: { rotulo: "Taxa de administração", min: 0, max: 40, sufixo: "%", erro: "Use um valor entre 0% e 40%" },
-  faixa: { rotulo: "Margem da faixa (±)", min: 1, max: 50, sufixo: "%", erro: "Use um valor entre 1% e 50%" },
+  adm: {
+    rotulo: "Taxa de administração",
+    min: 0,
+    max: 40,
+    sufixo: "%",
+    erro: "Use um valor entre 0% e 40%",
+    ajuda: "Percentual somado ao custo da obra pela gestão. Entra no total.",
+  },
+  faixa: {
+    rotulo: "Quanto o valor pode variar (±)",
+    min: 1,
+    max: 50,
+    sufixo: "%",
+    erro: "Use um valor entre 1% e 50%",
+    ajuda: "Não muda o valor provável. Só define o mínimo e o máximo mostrados ao redor dele.",
+  },
   equipe: {
     rotulo: "Equipe na obra",
     min: 1,
@@ -29,6 +45,7 @@ const LIMITES: Record<CampoPremissa, Limite> = {
     inteiro: true,
     sufixo: "pessoas",
     erro: "Use um número inteiro de 1 a 200",
+    ajuda: "Só muda o prazo da obra, não o custo.",
   },
 };
 
@@ -41,6 +58,10 @@ interface Props {
   disponiveis: Padrao[];
   onPadrao: (p: Padrao) => void;
   onPremissa: (campo: CampoPremissa, valor: number) => void;
+  /** Mão de obra por m²: a usada, a do CUB do padrão e se foi informada. Ausente em resultado antigo. */
+  maoDeObra?: { valor: number; referencia: number; propria: boolean };
+  /** null volta à mão de obra do CUB. */
+  onMaoDeObra: (valor: number | null) => void;
   versoes: VersaoEstimativa[];
   carregandoVersoes: boolean;
   onSalvarVersao: () => void;
@@ -56,11 +77,14 @@ export function PremissasPainel({
   disponiveis,
   onPadrao,
   onPremissa,
+  maoDeObra,
+  onMaoDeObra,
   versoes,
   carregandoVersoes,
   onSalvarVersao,
 }: Props) {
   const [invalidos, setInvalidos] = useState<Partial<Record<CampoPremissa, string>>>({});
+  const [erroMao, setErroMao] = useState<string | undefined>();
 
   const mudar = (campo: CampoPremissa, n: number) => {
     if (valido(LIMITES[campo], n)) {
@@ -98,6 +122,44 @@ export function PremissasPainel({
           </div>
         </div>
 
+        {maoDeObra && (
+          <Campo id="premissa-mao-de-obra" rotulo="Mão de obra (R$ por m²)" erro={erroMao}>
+            <CampoNumero
+              id="premissa-mao-de-obra"
+              valor={maoDeObra.valor}
+              onChange={(n) => {
+                if (Number.isFinite(n) && n > 0 && n <= 100_000) {
+                  setErroMao(undefined);
+                  onMaoDeObra(n);
+                } else {
+                  setErroMao("Use um valor maior que zero");
+                }
+              }}
+              sufixo="R$/m²"
+              erro={erroMao}
+            />
+            <p className="mt-1 text-xs text-ink-soft">
+              {maoDeObra.propria ? (
+                <>
+                  Você informou este valor. O do CUB seria {formatCurrency(maoDeObra.referencia, { decimals: 0 })}.{" "}
+                  <button
+                    type="button"
+                    className="font-medium text-brand underline-offset-2 hover:underline"
+                    onClick={() => {
+                      setErroMao(undefined);
+                      onMaoDeObra(null);
+                    }}
+                  >
+                    Voltar ao CUB
+                  </button>
+                </>
+              ) : (
+                <>Valor do CUB do padrão. Mude e o custo da obra recalcula.</>
+              )}
+            </p>
+          </Campo>
+        )}
+
         {(Object.keys(LIMITES) as CampoPremissa[]).map((campo) => (
           <Campo key={campo} id={`premissa-${campo}`} rotulo={LIMITES[campo].rotulo} erro={invalidos[campo]}>
             <CampoNumero
@@ -107,6 +169,7 @@ export function PremissasPainel({
               sufixo={LIMITES[campo].sufixo}
               erro={invalidos[campo]}
             />
+            <p className="mt-1 text-xs text-ink-soft">{LIMITES[campo].ajuda}</p>
           </Campo>
         ))}
       </section>

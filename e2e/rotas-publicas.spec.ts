@@ -33,7 +33,7 @@ test.describe("Rotas públicas (React Router 7)", () => {
   });
 
   for (const { path, heading } of [
-    { path: "/forgot-password", heading: "Recuperar senha" },
+    { path: "/forgot-password", heading: "Recuperar a senha" },
     { path: "/campo/login", heading: "Pilar Campo" },
   ]) {
     test(`entrada direta em ${path} renderiza a tela`, async ({ page }) => {
@@ -56,7 +56,7 @@ test.describe("Rotas públicas (React Router 7)", () => {
     const erros = coletarErros(page);
     await page.goto("/login");
     await page.goto("/forgot-password");
-    await expect(page.getByRole("heading", { name: "Recuperar senha" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Recuperar a senha" })).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/login$/);
@@ -64,7 +64,7 @@ test.describe("Rotas públicas (React Router 7)", () => {
 
     await page.goForward();
     await expect(page).toHaveURL(/\/forgot-password$/);
-    await expect(page.getByRole("heading", { name: "Recuperar senha" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Recuperar a senha" })).toBeVisible();
     expect(erros).toHaveLength(0);
   });
 });

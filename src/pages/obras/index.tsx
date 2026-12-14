@@ -1,3 +1,4 @@
+import { usePendenciasObras } from "@/hooks/usePendenciasObras";
 import { useMemo, useState } from "react";
 import { GitBranch, HardHat, MapPin, Plus, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -16,10 +17,8 @@ import { useResumoCustoObras } from "@/pages/obras/hooks/useResumoCustoObras";
 import { useObras, useUpdateObra, type ObraResumo } from "@/pages/obras/hooks/useObras";
 import { EscolherInicioObraDialog } from "./components/EscolherInicioObraDialog";
 import { ObraFormDialog } from "./components/ObraFormDialog";
-import { FilaCotacoesPendentes } from "./components/FilaCotacoesPendentes";
 import { ObrasQuadro } from "./components/ObrasQuadro";
 import { FluxosObraDialog } from "./components/FluxosObraDialog";
-import { Button } from "@/components/ui/button";
 
 export default function ObrasPage() {
   usePageTitle("Obras");
@@ -35,6 +34,7 @@ export default function ObrasPage() {
   const iniciarObra = () => (podeEstimar ? setEscolhaOpen(true) : setDialogOpen(true));
   const { data: obras = [], isLoading, isError } = useObras();
   const { data: custos } = useResumoCustoObras();
+  const { data: pendencias } = usePendenciasObras();
   const atualizar = useUpdateObra();
   const mudarStatus = (obra: ObraResumo, status: string) =>
     atualizar.mutate(
@@ -73,26 +73,12 @@ export default function ObrasPage() {
         feature: "obras",
         dataTour: "onb-nova-obra",
       }}
-      actions={
-        <>
-          {can("mapa", "view") && (
-            <Button
-              variant="outline"
-              className="h-9 rounded-full text-sm"
-              onClick={() => navigate("/projetos/mapa?ver=obras")}
-            >
-              <MapPin className="mr-2 h-4 w-4" aria-hidden="true" />
-              Mapa
-            </Button>
-          )}
-          {canCreate && (
-            <Button variant="outline" className="h-9 rounded-full text-sm" onClick={() => setFluxosOpen(true)}>
-              <GitBranch className="mr-2 h-4 w-4" aria-hidden="true" />
-              Fluxos
-            </Button>
-          )}
-        </>
-      }
+      acoes={[
+        ...(can("mapa", "view")
+          ? [{ label: "Mapa", icon: MapPin, onClick: () => navigate("/projetos/mapa?ver=obras") }]
+          : []),
+        ...(canCreate ? [{ label: "Fluxos", icon: GitBranch, onClick: () => setFluxosOpen(true) }] : []),
+      ]}
       toolbar={
         <FilterBar>
           <FilterSelect
@@ -137,8 +123,6 @@ export default function ObrasPage() {
         </div>
       </CollapsibleKpiSection>
 
-      <FilaCotacoesPendentes />
-
       {isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
@@ -167,6 +151,7 @@ export default function ObrasPage() {
             podeEditar={can("obras", "edit")}
             onMudarStatus={mudarStatus}
             custos={custos}
+            pendencias={pendencias?.porObra}
           />
         </div>
       )}

@@ -68,7 +68,7 @@ export function AgentDemo() {
     <div ref={ref} className="rounded-2xl border border-white/12 bg-white/4 overflow-hidden">
       <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
         <Sparkles className="w-3.5 h-3.5 text-brand" strokeWidth={1.9} />
-        <span className="text-[11px] font-medium text-white">Agentes</span>
+        <span className="text-xs font-medium text-white">Agentes</span>
         <span className="ml-auto flex items-center gap-1.5 text-[9.5px] text-white/70">
           <m.span
             className="w-1.5 h-1.5 rounded-full bg-brand"

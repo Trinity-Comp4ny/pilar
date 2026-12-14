@@ -1,16 +1,17 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/forms/MoneyInput";
 import { Progress } from "@/components/ui/progress";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { formatValorToInput, parseCurrencyString } from "@/lib/currencyUtils";
 import { desvioOrcamento } from "@/lib/obras";
 import { cn } from "@/lib/utils";
 import { achatarOrcado, type LinhaOrcado, type OrcadoRealizado } from "@/lib/orcadoRealizado";
 import { NIVEL_COR, NIVEL_NOME } from "./cronograma/estado";
 
 const COLUNAS =
-  "grid grid-cols-[minmax(0,1fr)_96px_96px_88px] items-center gap-2 md:grid-cols-[minmax(0,1fr)_120px_120px_120px]";
+  "grid grid-cols-[minmax(0,1fr)_112px_96px] items-center gap-2 md:grid-cols-[minmax(0,1fr)_140px_120px_120px]";
 
 /** Previsto editável: só grava ao sair do campo e quando o valor mudou. */
 function PrevistoCampo({
@@ -23,7 +24,7 @@ function PrevistoCampo({
   onSave: (v: number) => void;
 }) {
   const formatCurrency = useMoneyMask();
-  const [rascunho, setRascunho] = useState(linha.previstoProprio ? String(linha.previstoProprio) : "");
+  const [rascunho, setRascunho] = useState(linha.previstoProprio ? formatValorToInput(linha.previstoProprio) : "");
   const somaFilhos = linha.filhos.reduce((a, f) => a + f.previsto, 0);
 
   if (!canEdit) {
@@ -34,17 +35,14 @@ function PrevistoCampo({
     );
   }
   return (
-    <Input
-      type="number"
-      step="0.01"
-      min="0"
+    <MoneyInput
       value={rascunho}
-      onChange={(e) => setRascunho(e.target.value)}
+      onChange={setRascunho}
       onBlur={() => {
-        const v = Number(rascunho) || 0;
+        const v = parseCurrencyString(rascunho);
         if (v !== linha.previstoProprio) onSave(v);
       }}
-      placeholder={somaFilhos > 0 ? String(somaFilhos) : "Previsto"}
+      placeholder={somaFilhos > 0 ? formatValorToInput(somaFilhos) : "Previsto"}
       aria-label={`Previsto de ${linha.no.nome}`}
       className="h-8 px-2 text-right text-xs"
     />
@@ -110,13 +108,16 @@ function Linha({
       />
       <span className="text-right text-xs tabular-nums text-ink">{formatCurrency(linha.realizado)}</span>
       <span
-        className={cn("text-right text-xs tabular-nums", estourou ? "text-danger-strong" : "text-muted-foreground")}
+        className={cn(
+          "hidden text-right text-xs tabular-nums md:block",
+          estourou ? "text-danger-strong" : "text-muted-foreground"
+        )}
       >
         {linha.previsto > 0 && linha.realizado > 0
           ? `${desvio.valor >= 0 ? "+" : ""}${formatCurrency(desvio.valor)}`
           : "—"}
         {linha.realizado > 0 && desvio.pct != null && (
-          <span className="block text-[10px]">{`${desvio.pct >= 0 ? "+" : ""}${desvio.pct}%`}</span>
+          <span className="block text-xs">{`${desvio.pct >= 0 ? "+" : ""}${desvio.pct}%`}</span>
         )}
       </span>
     </div>
@@ -161,13 +162,13 @@ export function ObraOrcadoRealizadoCard({
         <div
           className={cn(
             COLUNAS,
-            "mt-3 border-b bg-muted/30 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+            "mt-3 border-b bg-muted/30 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
           )}
         >
           <span className="pl-7">Fase / etapa / serviço</span>
           <span className="text-right">Previsto</span>
           <span className="text-right">Realizado</span>
-          <span className="text-right">Desvio</span>
+          <span className="hidden text-right md:block">Desvio</span>
         </div>
         {linhas.map((l) => (
           <Linha
@@ -184,7 +185,7 @@ export function ObraOrcadoRealizadoCard({
             <span className="pl-7 text-muted-foreground">Sem fase, etapa ou serviço</span>
             <span className="text-right text-muted-foreground">—</span>
             <span className="text-right tabular-nums text-ink">{formatCurrency(dados.semEtapa)}</span>
-            <span />
+            <span className="hidden md:block" />
           </div>
         )}
         <div className={cn(COLUNAS, "bg-muted/20 px-3 py-2.5 text-sm font-semibold")}>
@@ -193,7 +194,7 @@ export function ObraOrcadoRealizadoCard({
           <span className="text-right text-xs tabular-nums">{formatCurrency(dados.totalRealizado)}</span>
           <span
             className={cn(
-              "text-right text-xs tabular-nums",
+              "hidden text-right text-xs tabular-nums md:block",
               dados.totalPrevisto > 0 && desvioTotal.valor > 0 ? "text-danger-strong" : "text-muted-foreground"
             )}
           >

@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Building2, QrCode, Users } from "lucide-react";
@@ -120,20 +119,14 @@ export function CompanyDataTab({
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="company-status">Status</Label>
+                <Label>{editing ? "Qual a situação da empresa?" : "Status"}</Label>
                 {editing ? (
-                  <Select value={companyData.status} onValueChange={onStatusChange}>
-                    <SelectTrigger id="company-status" className={inputClass}>
-                      <SelectValue placeholder="Selecione" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {STATUS_OPTIONS.map((s) => (
-                        <SelectItem key={s.value} value={s.value}>
-                          {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <EscolhaChips
+                    ariaLabel="Qual a situação da empresa?"
+                    opcoes={[...STATUS_OPTIONS]}
+                    value={companyData.status}
+                    onChange={onStatusChange}
+                  />
                 ) : (
                   <div className={"h-10 rounded-md px-3 flex items-center " + readonlyClass}>
                     <Badge className={"rounded-full " + getStatusBadge(companyData.status).className}>
