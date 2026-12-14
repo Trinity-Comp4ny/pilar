@@ -3207,45 +3207,119 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_suggestion_mensagens: {
+        Row: {
+          anexos: Json
+          autor_id: string | null
+          chamado_id: string
+          client_msg_id: string | null
+          conteudo: string
+          created_at: string
+          id: string
+          notificado_em: string | null
+          tipo_autor: string
+          visibilidade: string
+        }
+        Insert: {
+          anexos?: Json
+          autor_id?: string | null
+          chamado_id: string
+          client_msg_id?: string | null
+          conteudo: string
+          created_at?: string
+          id?: string
+          notificado_em?: string | null
+          tipo_autor: string
+          visibilidade?: string
+        }
+        Update: {
+          anexos?: Json
+          autor_id?: string | null
+          chamado_id?: string
+          client_msg_id?: string | null
+          conteudo?: string
+          created_at?: string
+          id?: string
+          notificado_em?: string | null
+          tipo_autor?: string
+          visibilidade?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_suggestion_mensagens_chamado_id_fkey"
+            columns: ["chamado_id"]
+            isOneToOne: false
+            referencedRelation: "feature_suggestions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_suggestions: {
         Row: {
+          categoria: string
           contexto: Json | null
           created_at: string
           created_by: string
           descricao: string
           empresa_id: string | null
           id: string
+          origem: string
+          primeira_resposta_em: string | null
           print_path: string | null
+          prioridade: string
+          protocolo: string
+          resolvido_em: string | null
+          responsavel_id: string | null
           sentry_event_id: string | null
+          status_atendimento: string
           status_interno: string
           tipo: string
           titulo: string | null
+          ultima_interacao_em: string
         }
         Insert: {
+          categoria?: string
           contexto?: Json | null
           created_at?: string
           created_by: string
           descricao: string
           empresa_id?: string | null
           id?: string
+          origem?: string
+          primeira_resposta_em?: string | null
           print_path?: string | null
+          prioridade?: string
+          protocolo?: string
+          resolvido_em?: string | null
+          responsavel_id?: string | null
           sentry_event_id?: string | null
+          status_atendimento?: string
           status_interno?: string
           tipo?: string
           titulo?: string | null
+          ultima_interacao_em?: string
         }
         Update: {
+          categoria?: string
           contexto?: Json | null
           created_at?: string
           created_by?: string
           descricao?: string
           empresa_id?: string | null
           id?: string
+          origem?: string
+          primeira_resposta_em?: string | null
           print_path?: string | null
+          prioridade?: string
+          protocolo?: string
+          resolvido_em?: string | null
+          responsavel_id?: string | null
           sentry_event_id?: string | null
+          status_atendimento?: string
           status_interno?: string
           tipo?: string
           titulo?: string | null
+          ultima_interacao_em?: string
         }
         Relationships: [
           {
@@ -3253,6 +3327,13 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feature_suggestions_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -12111,6 +12192,16 @@ export type Database = {
       can_view_financeiro: { Args: never; Returns: boolean }
       can_view_folha: { Args: never; Returns: boolean }
       cerebro_resumo: { Args: never; Returns: Json }
+      chamado_responder: {
+        Args: {
+          p_anexos?: Json
+          p_chamado_id: string
+          p_client_msg_id?: string
+          p_conteudo: string
+          p_visibilidade?: string
+        }
+        Returns: string
+      }
       check_convite_rate_limit: {
         Args: { p_empresa_id: string }
         Returns: undefined

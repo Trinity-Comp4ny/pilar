@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 211,
+    "authenticated_chamavel": 212,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -58,9 +58,7 @@
   "_drift_2026_08_24": {
     "so_em_prod": [],
     "so_em_staging": [],
-    "diferenca_de_versao": [
-      "pg_net: 0.19.5 em prod, 0.20.3 em staging"
-    ],
+    "diferenca_de_versao": ["pg_net: 0.19.5 em prod, 0.20.3 em staging"],
     "impacto": "Drift de PRESENÇA acabou. O bloco anterior (19/08) registrava pg_graphql só em staging (~93 tabelas expostas por uma API que prod não tinha) e pgsodium só em staging, o que deixava a api_key do Asaas EM TEXTO PURO em produção. Os dois fecharam: pg_graphql não está em nenhum dos dois, pgsodium está nos dois, e a migration 20260850000000 chegou em prod no release de 24/08. Verificado em produção nesta data: asaas_config tem o segredo no Vault (api_key_secret_id preenchido) e a coluna api_key vazia. Sobra diferença de VERSÃO do pg_net, que o repo já trata como não bloqueante (commit e5c4060)."
   },
   "_mudou_em_2026_08_24": {
@@ -120,5 +118,8 @@
   },
   "_mudou_em_2026_12_02": {
     "authenticated_chamavel": "205 -> 208 em staging. Entraram 3 da agenda de colegas (20261235800000, PR de compartilhar a agenda do Google com a equipe): eventos_agenda_colegas, listar_agendas_colegas e set_google_agenda_compartilhamento. As três exigem auth.uid() e só devolvem dado da própria empresa (get_user_empresa_id()), com REVOKE de PUBLIC e anon. O PR da agenda não subiu a baseline nem a lista nomeada de definer_authenticated_allowlist.sql, e o CI de staging reprovou no job database. Prod fica em 205 até o release; ficar abaixo da baseline não reprova."
+  },
+  "_mudou_em_2026_12_14": {
+    "authenticated_chamavel": "211 -> 212 em staging. Entrou 1: chamado_responder (20261237000000, conversa dos chamados), única porta de escrita das mensagens; confere a sessão, a autoria e a empresa (ou ultra admin com MFA) no corpo."
   }
 }
