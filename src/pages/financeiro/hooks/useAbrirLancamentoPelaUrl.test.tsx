@@ -10,7 +10,6 @@ vi.mock("@/integrations/supabase/client", async () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: h.toastError } }));
 
-import { linkDoLancamento } from "@/lib/linkLancamento";
 import { useAbrirLancamentoPelaUrl } from "./useAbrirLancamentoPelaUrl";
 
 function montar(url: string, abrir: (l: unknown) => void) {
@@ -32,10 +31,6 @@ beforeEach(() => {
 });
 
 describe("useAbrirLancamentoPelaUrl", () => {
-  it("monta o link direto", () => {
-    expect(linkDoLancamento("abc")).toBe("/gestao/financeiro?tab=lancamentos&lancamento=abc");
-  });
-
   it("abre o lançamento do id e limpa o param, mantendo os demais", async () => {
     sb.resultado("lancamentos.select", { data: { id: "l1" }, error: null });
     const abrir = vi.fn();

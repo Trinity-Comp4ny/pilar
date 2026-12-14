@@ -6,7 +6,6 @@ import { Banknote, FileText, FolderOpen, Globe, HardHat, Landmark, MapPin, Plus,
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconeCaixa, Indicador, LINHA, Parcela, Secao } from "./Secao";
-import { linkDoLancamento } from "@/lib/linkLancamento";
 import { ContatosCliente } from "./ContatosCliente";
 import { usePermissions } from "@/hooks/usePermissions";
 import { linkDoPortal } from "@/hooks/useAcessoPortal";
@@ -242,7 +241,7 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
               <ul className="space-y-0.5">
                 {proximos.map((r) => (
                   <li key={r.id}>
-                    <button type="button" className={LINHA} onClick={() => navigate(linkDoLancamento(r.id))}>
+                    <button type="button" className={LINHA} onClick={() => navigate(r.link)}>
                       <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
                         <span className="truncate">{r.descricao ?? "Recebimento"}</span>
                         <Parcela valor={r.parcela} />

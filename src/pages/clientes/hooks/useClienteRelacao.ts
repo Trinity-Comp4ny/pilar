@@ -25,6 +25,8 @@ export interface RecebivelResumo {
   recebido: boolean;
   /** "3/4": qual parcela é; lançamento avulso é 1/1. */
   parcela: string;
+  /** Link direto para o painel desta cobrança no Financeiro. */
+  link: string;
 }
 
 /**
@@ -73,6 +75,7 @@ export function useClienteRelacao(clienteId: string, projetoIds: string[]) {
         recebidoEm: l.data_efetivacao,
         recebido: l.status === "Recebido" || l.status === "Pago",
         parcela: `${l.parcela_numero ?? 1}/${l.parcela_total ?? 1}`,
+        link: `/gestao/financeiro?tab=lancamentos&lancamento=${l.id}`,
       }));
 
       const acessosPortal: AcessoPortalResumo[] = (portal.data ?? []).map((a) => ({

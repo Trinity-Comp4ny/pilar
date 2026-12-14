@@ -62,6 +62,8 @@ describe("useClienteRelacao", () => {
     expect(d.obras).toHaveLength(1);
     expect(d.ultimoAcessoPortal).toBe("2026-12-09");
     expect(d.acessosPortal.map((a) => a.email)).toEqual(["a@x.com", "b@x.com", "c@x.com"]);
+    expect(d.recebiveis[0].link).toBe(`/gestao/financeiro?tab=lancamentos&lancamento=${d.recebiveis[0].id}`);
+    expect(d.recebiveis[0].parcela).toBe("1/1");
     expect(d.recebiveis.map((r) => [r.id, r.valor, r.recebido])).toEqual([
       ["l1", 1000, false],
       ["l2", 500, true],
