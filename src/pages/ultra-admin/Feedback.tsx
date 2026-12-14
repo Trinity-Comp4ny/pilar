@@ -5,6 +5,8 @@ import { PilarPage } from "@/components/PilarPage";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { EmptyState } from "@/components/EmptyState";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ViewSwitcher } from "@/components/ViewSwitcher";
+import { FilterBar, FilterSelect } from "@/components/filters/FilterBar";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -23,6 +25,7 @@ import { FiltroChips } from "./components/FiltroChips";
 import { bugVencido, diasAtePrazoDoBug, PRAZO_BUG_DIAS } from "./feedbackPrazo";
 import { ATENDIMENTOS, CATEGORIAS, PRIORIDADES, iconeDaCategoria, rotuloDe } from "@/lib/chamado";
 import { DetalheChamado } from "./components/DetalheChamado";
+import { IndicadoresChamados } from "./components/IndicadoresChamados";
 
 const STATUS: FeedbackStatus[] = ["novo", "em_analise", "planejado", "resolvido", "descartado"];
 const ABERTOS: FeedbackStatus[] = ["novo", "em_analise", "planejado"];
@@ -31,6 +34,8 @@ type FiltroAtendimento = "abertos" | "todos" | (typeof ATENDIMENTOS)[number];
 
 const FECHADOS = ["resolvido", "encerrado"];
 const DIA_MS = 86_400_000;
+// Teto de linhas por consulta da API: acima disto os indicadores ficariam parciais.
+const LIMITE_CONSULTA = 1000;
 
 type Linha = FeedbackItem & { autor: string | null; empresaNome: string | null };
 
@@ -47,9 +52,23 @@ export default function Feedback() {
   const [prioridade, setPrioridade] = useState("todos");
   const [periodo, setPeriodo] = useState("todos");
   const [busca, setBusca] = useState("");
+  const [indPeriodo, setIndPeriodo] = useState("90");
+  const [indEmpresa, setIndEmpresa] = useState("todos");
+  const [indCategoria, setIndCategoria] = useState("todos");
   // O chamado aberto mora na URL: é o que o aviso do sino manda.
   const [params, setParams] = useSearchParams();
   const abertoId = params.get("chamado");
+  const indicadores = params.get("visao") === "indicadores";
+  const mudarVisao = (v: string) =>
+    setParams(
+      (p) => {
+        const n = new URLSearchParams(p);
+        if (v === "indicadores") n.set("visao", v);
+        else n.delete("visao");
+        return n;
+      },
+      { replace: true }
+    );
   const abrir = (id: string | null) =>
     setParams(
       (p) => {
@@ -100,6 +119,20 @@ export default function Feedback() {
     .map((u) => ({ id: u.id, nome: u.nome ?? u.email ?? "Equipe Pilar" }));
   const nomeResponsavel = (id: string | null) => responsaveis.find((r) => r.id === id)?.nome ?? null;
   const empresasComChamado = [...new Map(linhas.flatMap((f) => (f.empresaId ? [[f.empresaId, f.empresaNome]] : [])))];
+
+  const doRecorte = useMemo(
+    () =>
+      linhas.filter(
+        (f) =>
+          (indEmpresa === "todos" || f.empresaId === indEmpresa) &&
+          (indCategoria === "todos" || f.categoria === indCategoria)
+      ),
+    [linhas, indEmpresa, indCategoria]
+  );
+  const opcoesEmpresa = [
+    { value: "todos", label: "Todas as empresas" },
+    ...empresasComChamado.map(([id, nome]) => ({ value: id, label: nome ?? "Sem nome" })),
+  ];
 
   const colunas: ColumnDef<Linha>[] = [
     {
@@ -211,69 +244,129 @@ export default function Feedback() {
   );
 
   return (
-    <PilarPage title="Atendimentos" search={{ value: busca, onChange: setBusca, placeholder: "Buscar chamado" }}>
-      <FiltroChips<FiltroAtendimento>
-        ariaLabel="Filtrar por atendimento"
-        value={atendimento}
-        onChange={setAtendimento}
-        opcoes={[
-          {
-            value: "abertos",
-            label: "Em aberto",
-            count: linhas.filter((f) => !FECHADOS.includes(f.atendimento)).length,
-          },
-          ...ATENDIMENTOS.map((s) => ({
-            value: s,
-            label: statusLabel("atendimento", s),
-            count: linhas.filter((f) => f.atendimento === s).length,
-          })),
-          { value: "todos", label: "Todos", count: linhas.length },
-        ]}
-      />
-      <div className="flex flex-wrap gap-2 max-md:grid max-md:grid-cols-2">
-        {filtro("Categoria", categoria, setCategoria, [
-          { value: "todos", label: "Todas as categorias" },
-          ...CATEGORIAS,
-        ])}
-        {filtro("Empresa", empresa, setEmpresa, [
-          { value: "todos", label: "Todas as empresas" },
-          ...empresasComChamado.map(([id, nome]) => ({ value: id, label: nome ?? "Sem nome" })),
-        ])}
-        {filtro("Prioridade", prioridade, setPrioridade, [
-          { value: "todos", label: "Toda prioridade" },
-          ...PRIORIDADES,
-        ])}
-        {filtro("Desenvolvimento", dev, setDev, [
-          { value: "todos", label: "Todo dev" },
-          { value: "abertos", label: "Dev em aberto" },
-          { value: "vencidos", label: `Bugs com mais de ${PRAZO_BUG_DIAS} dias` },
-          ...STATUS.map((s) => ({ value: s, label: statusLabel("feedback", s) })),
-        ])}
-        {filtro("Período", periodo, setPeriodo, [
-          { value: "todos", label: "Todo o período" },
-          { value: "7", label: "Últimos 7 dias" },
-          { value: "30", label: "Últimos 30 dias" },
-          { value: "90", label: "Últimos 90 dias" },
-        ])}
-      </div>
-
-      <DataTable
-        columns={colunas}
-        data={toDataSourceResult<Linha>({ data: visiveis, isLoading: query.isLoading, error: query.error })}
-        rowKey={(f) => f.id}
-        onRowClick={(f) => abrir(f.id)}
-        defaultSortKey="interacao"
-        defaultSortDir="desc"
-        minWidth="860px"
-        errorTitle="Não foi possível carregar os chamados"
-        emptyState={
-          <EmptyState
-            icon={MessageSquare}
-            title={atendimento === "abertos" ? "Nenhum chamado em aberto" : "Nada com esses filtros"}
-            description="Chega aqui, no sino e por e-mail quando alguém usa o botão Feedback no menu do usuário."
+    <PilarPage
+      title="Atendimentos"
+      search={indicadores ? undefined : { value: busca, onChange: setBusca, placeholder: "Buscar chamado" }}
+      toolbar={
+        <FilterBar>
+          <ViewSwitcher
+            options={[
+              { value: "chamados", label: "Chamados" },
+              { value: "indicadores", label: "Indicadores" },
+            ]}
+            value={indicadores ? "indicadores" : "chamados"}
+            onChange={mudarVisao}
           />
-        }
-      />
+          {indicadores && (
+            <>
+              <FilterSelect
+                label="Período"
+                showValue
+                value={indPeriodo}
+                onChange={setIndPeriodo}
+                options={[
+                  { value: "7", label: "Últimos 7 dias" },
+                  { value: "30", label: "Últimos 30 dias" },
+                  { value: "90", label: "Últimos 90 dias" },
+                  { value: "365", label: "Últimos 12 meses" },
+                  { value: "todos", label: "Todo o período" },
+                ]}
+              />
+              <FilterSelect
+                label="Empresa"
+                emptyValue="todos"
+                value={indEmpresa}
+                onChange={setIndEmpresa}
+                options={opcoesEmpresa}
+              />
+              <FilterSelect
+                label="Categoria"
+                emptyValue="todos"
+                value={indCategoria}
+                onChange={setIndCategoria}
+                options={[{ value: "todos", label: "Todas as categorias" }, ...CATEGORIAS]}
+              />
+            </>
+          )}
+        </FilterBar>
+      }
+    >
+      {linhas.length >= LIMITE_CONSULTA && (
+        <p className="text-xs font-medium text-warning-strong">
+          Mostrando só os {LIMITE_CONSULTA} chamados mais recentes. Contagens e indicadores estão parciais.
+        </p>
+      )}
+      {indicadores ? (
+        <IndicadoresChamados
+          lista={doRecorte}
+          periodoDias={indPeriodo === "todos" ? null : Number(indPeriodo)}
+          agora={agora}
+          carregando={query.isLoading}
+          erro={!!query.error}
+        />
+      ) : (
+        <>
+          <FiltroChips<FiltroAtendimento>
+            ariaLabel="Filtrar por atendimento"
+            value={atendimento}
+            onChange={setAtendimento}
+            opcoes={[
+              {
+                value: "abertos",
+                label: "Em aberto",
+                count: linhas.filter((f) => !FECHADOS.includes(f.atendimento)).length,
+              },
+              ...ATENDIMENTOS.map((s) => ({
+                value: s,
+                label: statusLabel("atendimento", s),
+                count: linhas.filter((f) => f.atendimento === s).length,
+              })),
+              { value: "todos", label: "Todos", count: linhas.length },
+            ]}
+          />
+          <div className="flex flex-wrap gap-2 max-md:grid max-md:grid-cols-2">
+            {filtro("Categoria", categoria, setCategoria, [
+              { value: "todos", label: "Todas as categorias" },
+              ...CATEGORIAS,
+            ])}
+            {filtro("Empresa", empresa, setEmpresa, opcoesEmpresa)}
+            {filtro("Prioridade", prioridade, setPrioridade, [
+              { value: "todos", label: "Toda prioridade" },
+              ...PRIORIDADES,
+            ])}
+            {filtro("Desenvolvimento", dev, setDev, [
+              { value: "todos", label: "Todo dev" },
+              { value: "abertos", label: "Dev em aberto" },
+              { value: "vencidos", label: `Bugs com mais de ${PRAZO_BUG_DIAS} dias` },
+              ...STATUS.map((s) => ({ value: s, label: statusLabel("feedback", s) })),
+            ])}
+            {filtro("Período", periodo, setPeriodo, [
+              { value: "todos", label: "Todo o período" },
+              { value: "7", label: "Últimos 7 dias" },
+              { value: "30", label: "Últimos 30 dias" },
+              { value: "90", label: "Últimos 90 dias" },
+            ])}
+          </div>
+
+          <DataTable
+            columns={colunas}
+            data={toDataSourceResult<Linha>({ data: visiveis, isLoading: query.isLoading, error: query.error })}
+            rowKey={(f) => f.id}
+            onRowClick={(f) => abrir(f.id)}
+            defaultSortKey="interacao"
+            defaultSortDir="desc"
+            minWidth="860px"
+            errorTitle="Não foi possível carregar os chamados"
+            emptyState={
+              <EmptyState
+                icon={MessageSquare}
+                title={atendimento === "abertos" ? "Nenhum chamado em aberto" : "Nada com esses filtros"}
+                description="Chega aqui, no sino e por e-mail quando alguém usa o botão Feedback no menu do usuário."
+              />
+            }
+          />
+        </>
+      )}
 
       <Sheet open={!!aberto} onOpenChange={(o) => !o && abrir(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
