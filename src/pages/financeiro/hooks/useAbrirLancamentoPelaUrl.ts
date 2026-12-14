@@ -2,14 +2,8 @@ import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { PARAM_LANCAMENTO } from "@/lib/linkLancamento";
 import type { Lancamento } from "./useLancamentosUnified";
-
-/** Param de URL que abre o painel de um lançamento (link direto para a parcela). */
-const PARAM_LANCAMENTO = "lancamento";
-
-/** Link direto para o detalhe de um lançamento na aba Lançamentos. */
-export const linkDoLancamento = (id: string) =>
-  `/gestao/financeiro?tab=lancamentos&${PARAM_LANCAMENTO}=${encodeURIComponent(id)}`;
 
 /**
  * Abre o painel do lançamento quando a URL traz `?lancamento=<id>` e tira o param com

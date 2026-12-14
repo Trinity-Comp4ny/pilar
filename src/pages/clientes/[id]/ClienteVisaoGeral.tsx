@@ -6,7 +6,7 @@ import { Banknote, FileText, FolderOpen, Globe, HardHat, Landmark, MapPin, Plus,
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconeCaixa, Indicador, LINHA, Parcela, Secao } from "./Secao";
-import { linkDoLancamento } from "@/pages/financeiro/hooks/useAbrirLancamentoPelaUrl";
+import { linkDoLancamento } from "@/lib/linkLancamento";
 import { ContatosCliente } from "./ContatosCliente";
 import { usePermissions } from "@/hooks/usePermissions";
 import { linkDoPortal } from "@/hooks/useAcessoPortal";
