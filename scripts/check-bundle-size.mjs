@@ -67,7 +67,9 @@ const BUDGETS = {
   // gzip sobre o teto.
   // 2026-12-14 (2): 64 B de margem. A entrada de staging está no teto e a correção de data em
   // "Meus chamados" (página lazy) só muda hashes de chunk: deriva de gzip de poucos bytes.
-  entry: 134 * 1024 + 64,
+  // 2026-12-15: 134,3 kB (era 134,06). As rotas da proposta em página e o evento do pedido de
+  // ajuste entram na entrada: 134,2 kB medidos no CI.
+  entry: 134.3 * 1024,
   // Tudo que o navegador baixa antes da primeira tela: a entrada mais os chunks que o
   // index.html pré-carrega (modulepreload) e o CSS. O limite só da entrada não via o
   // vendor-pdf e o vendor-charts sendo pré-carregados em toda página (~860 kB brutos),
