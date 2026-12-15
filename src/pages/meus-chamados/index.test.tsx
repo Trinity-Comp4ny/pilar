@@ -3,7 +3,13 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
-const h = vi.hoisted(() => ({ chamados: [] as unknown[], mensagens: [] as unknown[], responder: vi.fn() }));
+const h = vi.hoisted(() => ({
+  chamados: [] as unknown[],
+  mensagens: [] as unknown[],
+  responder: vi.fn(),
+  marcarLidos: vi.fn(),
+}));
+vi.mock("@/hooks/useNotificacoes", () => ({ useMarcarLidasPorLink: () => ({ mutate: h.marcarLidos }) }));
 vi.mock("@/hooks/useChamados", () => ({
   urlAnexoChamado: vi.fn(),
   useMeusChamados: () => ({ data: h.chamados, isLoading: false, error: null, refetch: vi.fn() }),
@@ -101,6 +107,13 @@ describe("Meus chamados", () => {
       expect.objectContaining({ chamadoId: "c1", conteudo: "Itaú" }),
       expect.anything()
     );
+  });
+
+  it("abrir o chamado marca como lidos os avisos dele no sino", async () => {
+    montar("/meus-chamados?chamado=c1");
+    await screen.findByRole("dialog");
+    expect(h.marcarLidos).toHaveBeenCalledWith("/meus-chamados?chamado=c1");
+    expect(h.marcarLidos).toHaveBeenCalledTimes(1);
   });
 
   it("chamado encerrado não aceita resposta", async () => {
