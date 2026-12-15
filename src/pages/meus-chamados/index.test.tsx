@@ -6,15 +6,21 @@ import { MemoryRouter } from "react-router-dom";
 const h = vi.hoisted(() => ({
   chamados: [] as unknown[],
   mensagens: [] as unknown[],
+  eventos: [] as unknown[],
   responder: vi.fn(),
+  anexar: vi.fn(),
   marcarLidos: vi.fn(),
 }));
 vi.mock("@/hooks/useNotificacoes", () => ({ useMarcarLidasPorLink: () => ({ mutate: h.marcarLidos }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 vi.mock("@/hooks/useChamados", () => ({
   urlAnexoChamado: vi.fn(),
+  MAX_ANEXOS_RESPOSTA: 5,
+  enviarAnexoChamado: (...a: unknown[]) => h.anexar(...a),
+  useEventosChamado: () => ({ data: h.eventos, isLoading: false, isError: false }),
   useMeusChamados: () => ({ data: h.chamados, isLoading: false, error: null, refetch: vi.fn() }),
   useMensagensChamado: () => ({ data: h.mensagens, isLoading: false, isError: false }),
-  useResponderChamado: () => ({ mutate: h.responder, isPending: false }),
+  useResponderChamado: () => ({ mutateAsync: h.responder, isPending: false }),
 }));
 vi.mock("@/components/FeedbackDialog", () => ({
   FeedbackDialog: ({ open }: { open: boolean }) => (open ? <p>formulário aberto</p> : null),
@@ -74,6 +80,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.chamados = [chamado(), chamado({ id: "c2", titulo: "Antigo", status_atendimento: "resolvido" })];
   h.mensagens = [mensagem("m1", "publica", "Qual conta?"), mensagem("m2", "interna", "segredo da equipe")];
+  h.eventos = [];
+  h.responder.mockResolvedValue("m9");
+  h.anexar.mockResolvedValue({ path: "u1/a.png" });
 });
 
 describe("Meus chamados", () => {
@@ -104,9 +113,54 @@ describe("Meus chamados", () => {
     await user.type(within(painel).getByRole("textbox", { name: "Sua resposta" }), " Itaú ");
     await user.click(within(painel).getByRole("button", { name: "Enviar resposta" }));
     expect(h.responder).toHaveBeenCalledWith(
-      expect.objectContaining({ chamadoId: "c1", conteudo: "Itaú" }),
-      expect.anything()
+      expect.objectContaining({ chamadoId: "c1", conteudo: "Itaú", anexos: [] })
     );
+  });
+
+  it("anexa imagens à resposta: sobe cada uma e manda os paths na RPC", async () => {
+    const user = userEvent.setup();
+    montar("/meus-chamados?chamado=c1");
+    const painel = await screen.findByRole("dialog");
+    await user.type(within(painel).getByRole("textbox", { name: "Sua resposta" }), "segue o print");
+    const arquivo = new File(["x"], "erro.png", { type: "image/png" });
+    await user.upload(within(painel).getByLabelText("Anexar imagem", { selector: "input" }), arquivo);
+    expect(within(painel).getByText("erro.png")).toBeInTheDocument();
+    await user.click(within(painel).getByRole("button", { name: "Enviar resposta" }));
+    expect(h.anexar).toHaveBeenCalledWith("u1", arquivo);
+    expect(h.responder).toHaveBeenCalledWith(
+      expect.objectContaining({ conteudo: "segue o print", anexos: [{ path: "u1/a.png" }] })
+    );
+  });
+
+  it("remover a imagem antes de enviar não sobe o arquivo", async () => {
+    const user = userEvent.setup();
+    montar("/meus-chamados?chamado=c1");
+    const painel = await screen.findByRole("dialog");
+    await user.type(within(painel).getByRole("textbox", { name: "Sua resposta" }), "oi");
+    await user.upload(
+      within(painel).getByLabelText("Anexar imagem", { selector: "input" }),
+      new File(["x"], "erro.png", { type: "image/png" })
+    );
+    await user.click(within(painel).getByRole("button", { name: "Remover erro.png" }));
+    await user.click(within(painel).getByRole("button", { name: "Enviar resposta" }));
+    expect(h.anexar).not.toHaveBeenCalled();
+  });
+
+  it("mostra na conversa a reabertura do chamado", async () => {
+    h.eventos = [
+      {
+        id: "e1",
+        tipo: "status",
+        de: "resolvido",
+        para: "aguardando_pilar",
+        reabertura: true,
+        tipo_autor: "cliente",
+        created_at: "2026-11-07T10:00:00Z",
+      },
+    ];
+    montar("/meus-chamados?chamado=c1");
+    const painel = await screen.findByRole("dialog");
+    expect(within(painel).getByText(/Chamado reaberto/)).toBeInTheDocument();
   });
 
   it("abrir o chamado marca como lidos os avisos dele no sino", async () => {

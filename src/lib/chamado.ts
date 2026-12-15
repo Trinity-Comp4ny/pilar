@@ -37,3 +37,13 @@ export const iconeDaCategoria = (categoria: string): LucideIcon => ICONES[catego
 
 export const rotuloDe = (opcoes: { value: string; label: string }[], valor: string) =>
   opcoes.find((o) => o.value === valor)?.label ?? valor;
+
+type ComData = { created_at: string };
+
+/** Mensagens e mudanças de status numa linha do tempo só, na ordem em que aconteceram. */
+export function intercalar<M extends ComData, E extends ComData>(mensagens: M[], eventos: E[]) {
+  return [
+    ...mensagens.map((item) => ({ tipo: "mensagem" as const, item })),
+    ...eventos.map((item) => ({ tipo: "evento" as const, item })),
+  ].sort((a, b) => a.item.created_at.localeCompare(b.item.created_at));
+}

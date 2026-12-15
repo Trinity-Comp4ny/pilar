@@ -8,14 +8,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { useAtualizarAtendimento, useMensagensChamado, useResponderChamado } from "@/hooks/useChamados";
+import {
+  useAtualizarAtendimento,
+  useEventosChamado,
+  useMensagensChamado,
+  useResponderChamado,
+} from "@/hooks/useChamados";
 import type { MensagemChamado, MudancaAtendimento } from "@/hooks/useChamados";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { formatDateTime } from "@/lib/format";
 import { statusLabel } from "@/lib/status";
 import { cn } from "@/lib/utils";
-import { Anexo, Balao } from "@/components/chamados/Conversa";
-import { ATENDIMENTOS, CATEGORIAS, PRIORIDADES, rotuloDe } from "@/lib/chamado";
+import { Anexo, Balao, EventoLinha } from "@/components/chamados/Conversa";
+import { ATENDIMENTOS, CATEGORIAS, PRIORIDADES, rotuloDe, intercalar } from "@/lib/chamado";
 import type { FeedbackItem, FeedbackStatus } from "../hooks";
 
 export type ChamadoDetalhe = FeedbackItem & { autor: string | null; empresaNome: string | null };
@@ -37,6 +42,7 @@ export function DetalheChamado({
   onStatusDev: (s: FeedbackStatus) => void;
 }) {
   const mensagens = useMensagensChamado(item.id);
+  const eventos = useEventosChamado(item.id);
   const atualizar = useAtualizarAtendimento();
   const mudar = (mudanca: MudancaAtendimento) =>
     atualizar.mutate(
@@ -88,9 +94,13 @@ export function DetalheChamado({
         </Balao>
         {mensagens.isLoading && <Skeleton className="h-16 w-full" />}
         {mensagens.isError && <p className="text-sm text-ink-muted">Não deu pra carregar a conversa.</p>}
-        {mensagens.data?.map((m) => (
-          <Mensagem key={m.id} m={m} autorCliente={item.autor} />
-        ))}
+        {intercalar(mensagens.data ?? [], eventos.data ?? []).map((e) =>
+          e.tipo === "evento" ? (
+            <EventoLinha key={e.item.id} evento={e.item} rotulo={(st) => statusLabel("atendimento", st)} />
+          ) : (
+            <Mensagem key={e.item.id} m={e.item} autorCliente={item.autor} />
+          )
+        )}
       </section>
 
       <Resposta chamadoId={item.id} />

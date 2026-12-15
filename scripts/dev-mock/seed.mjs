@@ -297,7 +297,34 @@ export function tabelas(nLeads) {
     cli(4, "Marcelo Andrade", "PF", "Instagram"),
     cli(5, "Helena Duarte", "PF", "indicação"),
   ];
+  const CH = "00000000-0000-0000-0000-0000000000c1";
+  const chamado = (id, protocolo, categoria, titulo, status) => ({
+    id,
+    protocolo,
+    categoria,
+    tipo: categoria === "bug" ? "bug" : "sugestao",
+    titulo,
+    descricao: "Ao exportar o relatório do mês, o arquivo sai sem a coluna de saldo.",
+    status_atendimento: status,
+    print_path: null,
+    created_by: UID,
+    created_at: "2026-12-05T12:00:00Z",
+    ultima_interacao_em: "2026-12-12T12:00:00Z",
+    resolvido_em: null,
+  });
   return {
+    feature_suggestions: [
+      chamado(CH, "CH-2026-000003", "bug", "Relatório sem a coluna de saldo", "aguardando_pilar"),
+      chamado("00000000-0000-0000-0000-0000000000c2", "CH-2026-000002", "duvida", "Como convidar o cliente", "novo"),
+    ],
+    feature_suggestion_mensagens: [
+      { id: "m1", chamado_id: CH, autor_id: null, tipo_autor: "pilar", conteudo: "Corrigimos o relatório. Pode conferir?", visibilidade: "publica", anexos: [], created_at: "2026-12-08T15:00:00Z" },
+      { id: "m2", chamado_id: CH, autor_id: UID, tipo_autor: "cliente", conteudo: "Ainda acontece em dezembro, segue o print.", visibilidade: "publica", anexos: [], created_at: "2026-12-12T12:00:00Z" },
+    ],
+    feature_suggestion_eventos: [
+      { id: "e1", chamado_id: CH, tipo: "status", de: "aguardando_cliente", para: "resolvido", reabertura: false, tipo_autor: "pilar", created_at: "2026-12-08T15:01:00Z" },
+      { id: "e2", chamado_id: CH, tipo: "status", de: "resolvido", para: "aguardando_pilar", reabertura: true, tipo_autor: "cliente", created_at: "2026-12-12T12:00:01Z" },
+    ],
     terms_acceptances: [{ user_id: UID, terms_version: TERMS_VERSION, accepted_at: "2026-12-01T12:00:00Z" }],
     clientes,
     clientes_lista: clientes.map((c) => ({ ...c, total_count: clientes.length })),

@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ANEXO_URL_TTL_S,
+  enviarAnexoChamado,
+  useEventosChamado,
   urlAnexoChamado,
   useAtualizarAtendimento,
   useMensagensChamado,
@@ -18,6 +20,7 @@ const h = vi.hoisted(() => ({
   eq: vi.fn(),
   update: vi.fn(),
   signed: vi.fn(),
+  upload: vi.fn(),
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -30,7 +33,7 @@ vi.mock("@/integrations/supabase/client", () => {
     supabase: {
       from: (t: string) => (h.from(t), builder),
       rpc: h.rpc,
-      storage: { from: () => ({ createSignedUrl: h.signed }) },
+      storage: { from: () => ({ createSignedUrl: h.signed, upload: h.upload }) },
     },
   };
 });
@@ -104,5 +107,34 @@ describe("useChamados", () => {
     h.signed.mockResolvedValue({ data: { signedUrl: "https://x/assinada" }, error: null });
     await expect(urlAnexoChamado("u1/a.png")).resolves.toBe("https://x/assinada");
     expect(h.signed).toHaveBeenCalledWith("u1/a.png", ANEXO_URL_TTL_S);
+  });
+
+  it("não busca eventos sem chamado e lê os do chamado escolhido", async () => {
+    const { result: idle } = renderHook(() => useEventosChamado(null), { wrapper });
+    expect(idle.current.fetchStatus).toBe("idle");
+    const { result } = renderHook(() => useEventosChamado("c1"), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual([{ id: "c1" }]));
+    expect(h.from).toHaveBeenCalledWith("feature_suggestion_eventos");
+    expect(h.eq).toHaveBeenCalledWith("chamado_id", "c1");
+  });
+
+  it("sobe o anexo na pasta de quem envia, no formato que a RPC aceita", async () => {
+    h.upload.mockResolvedValue({ error: null });
+    const anexo = await enviarAnexoChamado("u1", new File(["x"], "print.jpeg", { type: "image/jpeg" }));
+    expect(anexo.path).toMatch(/^u1\/[0-9a-f-]{36}\.jpg$/);
+    expect(h.upload).toHaveBeenCalledWith(anexo.path, expect.any(File), expect.objectContaining({ upsert: false }));
+  });
+
+  it("recusa anexo que não é imagem aceita ou passa de 5 MB, sem subir nada", async () => {
+    await expect(enviarAnexoChamado("u1", new File(["x"], "a.gif", { type: "image/gif" }))).rejects.toThrow(/PNG/);
+    const grande = new File(["x"], "a.png", { type: "image/png" });
+    Object.defineProperty(grande, "size", { value: 6 * 1024 * 1024 });
+    await expect(enviarAnexoChamado("u1", grande)).rejects.toThrow(/5 MB/);
+    expect(h.upload).not.toHaveBeenCalled();
+  });
+
+  it("propaga o erro do storage", async () => {
+    h.upload.mockResolvedValue({ error: new Error("cheio") });
+    await expect(enviarAnexoChamado("u1", new File(["x"], "a.png", { type: "image/png" }))).rejects.toThrow("cheio");
   });
 });

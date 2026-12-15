@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Lock } from "lucide-react";
+import { Lock, RotateCcw } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { urlAnexoChamado } from "@/hooks/useChamados";
 import { formatDateTime } from "@/lib/format";
@@ -57,5 +57,25 @@ export function Anexo({ path, alt }: { path: string; alt: string }) {
     <a href={url} target="_blank" rel="noreferrer" className="block">
       <img src={url} alt={alt} className="w-full rounded-lg border border-black/10 object-contain" />
     </a>
+  );
+}
+
+/** Linha discreta de mudança de status: "Chamado reaberto" quando saiu de resolvido/encerrado. */
+export function EventoLinha({
+  evento,
+  rotulo,
+}: {
+  evento: { tipo: string; para: string | null; reabertura: boolean; created_at: string };
+  rotulo: (status: string) => string;
+}) {
+  if (evento.tipo !== "status" || !evento.para) return null;
+  return (
+    <p className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
+      <RotateCcw size={12} aria-hidden className={evento.reabertura ? "" : "hidden"} />
+      <span>
+        {evento.reabertura ? `Chamado reaberto (${rotulo(evento.para)})` : rotulo(evento.para)} ·{" "}
+        {formatDateTime(evento.created_at)}
+      </span>
+    </p>
   );
 }

@@ -436,6 +436,30 @@ async function fixarChamados(page: Page) {
       ],
     })
   );
+  await page.route(/rest\/v1\/feature_suggestion_eventos\?/, (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: "00000000-0000-0000-0000-0000000000e1",
+          tipo: "status",
+          de: "aguardando_cliente",
+          para: "resolvido",
+          reabertura: false,
+          tipo_autor: "pilar",
+          created_at: "2026-01-05T15:01:00Z",
+        },
+        {
+          id: "00000000-0000-0000-0000-0000000000e2",
+          tipo: "status",
+          de: "resolvido",
+          para: "aguardando_pilar",
+          reabertura: true,
+          tipo_autor: "cliente",
+          created_at: "2026-01-06T12:00:01Z",
+        },
+      ],
+    })
+  );
   await page.route(/rest\/v1\/feature_suggestion_mensagens\?/, (route) =>
     route.fulfill({
       json: [
