@@ -27,6 +27,7 @@ import {
   useNotificacoesNaoLidas,
   useNotificacoesRealtime,
   useMarcarLida,
+  useMarcarLidasPorLink,
   useMarcarTodasLidas,
   useArquivar,
   useArquivarTodas,
@@ -159,6 +160,16 @@ describe("mutações", () => {
     expect(call.chain).toContainEqual(["eq", ["id", "n1"]]);
     expect(call.chain).toContainEqual(["is", ["lido_em", null]]);
     expect(spy).toHaveBeenCalledWith({ queryKey: ["notificacoes-nao-lidas"] });
+  });
+
+  it("marcar lidas por link: só as não lidas do link, e só invalida se mudou algo", async () => {
+    const spy = vi.spyOn(client, "invalidateQueries");
+    const { result } = renderHook(() => useMarcarLidasPorLink(), { wrapper });
+    await act(() => result.current.mutateAsync("/meus-chamados?chamado=c1"));
+    const call = supabaseFake.callsTo("notificacoes", "update")[0];
+    expect(call.chain).toContainEqual(["eq", ["link", "/meus-chamados?chamado=c1"]]);
+    expect(call.chain).toContainEqual(["is", ["lido_em", null]]);
+    expect(spy).not.toHaveBeenCalledWith({ queryKey: ["notificacoes-nao-lidas"] });
   });
 
   it("marcar todas lidas: sem filtro e com filtro", async () => {
