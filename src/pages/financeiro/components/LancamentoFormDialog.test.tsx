@@ -74,11 +74,24 @@ const descricao = (v: string) =>
 // MoneyInput: dígitos entram como centavos ("123456" → "R$ 1.234,56").
 const valor = (digitos: string) =>
   fireEvent.change(screen.getByPlaceholderText("R$ 0,00"), { target: { value: digitos } });
-const parcelas = (n: string) => fireEvent.change(screen.getByRole("spinbutton"), { target: { value: n } });
-const escolher = (rotulo: string | RegExp, value: string) =>
+// "Mais detalhes" começa recolhido; abrir é idempotente (não fecha se já está aberto).
+const abrirMais = () => {
+  const gatilho = screen.getByRole("button", { name: /Mais detalhes/ });
+  if (gatilho.getAttribute("aria-expanded") !== "true") fireEvent.click(gatilho);
+};
+const parcelas = (n: string) => {
+  abrirMais();
+  fireEvent.change(screen.getByRole("spinbutton"), { target: { value: n } });
+};
+const escolher = (rotulo: string | RegExp, value: string) => {
+  abrirMais();
   fireEvent.change(campoSelect(rotulo), { target: { value } });
+};
 // Status e periodicidade (S3/R14): chips em vez de dropdown.
-const escolherRadio = (nome: string | RegExp) => fireEvent.click(screen.getByRole("radio", { name: nome }));
+const escolherRadio = (nome: string | RegExp) => {
+  abrirMais();
+  fireEvent.click(screen.getByRole("radio", { name: nome }));
+};
 
 type Row = Record<string, unknown>;
 // Criação passa por rpc_lancamentos_criar (linhas + rateio numa transação só).
@@ -290,7 +303,7 @@ describe("LancamentoFormDialog: criação", () => {
     const { onSaved } = setup({ tipo: "receita" });
     descricao("Medição 1");
     valor("100000");
-    fireEvent.click(screen.getByRole("button", { name: /Mais opções/ }));
+    abrirMais();
     escolher("Projeto", "proj-2");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
@@ -362,7 +375,7 @@ describe("LancamentoFormDialog: criação", () => {
     const { onSaved } = setup();
     descricao("Contador");
     valor("80000");
-    fireEvent.click(screen.getByRole("button", { name: /Mais opções/ }));
+    abrirMais();
     fireEvent.click(screen.getByRole("checkbox"));
     escolherRadio("Trimestral");
     salvar();
@@ -372,7 +385,7 @@ describe("LancamentoFormDialog: criação", () => {
 
   it("receita não oferece recorrência", () => {
     setup({ tipo: "receita" });
-    fireEvent.click(screen.getByRole("button", { name: /Mais opções/ }));
+    abrirMais();
     expect(screen.queryByText("Despesa recorrente")).not.toBeInTheDocument();
   });
 
@@ -381,7 +394,7 @@ describe("LancamentoFormDialog: criação", () => {
     descricao("Plotagem");
     valor("4590");
     escolher("Fornecedor", "forn-1");
-    fireEvent.click(screen.getByRole("button", { name: /Mais opções/ }));
+    abrirMais();
     escolher("Projeto", "proj-1");
     escolher("Categoria", "cat-1");
     salvar();
@@ -397,7 +410,7 @@ describe("LancamentoFormDialog: criação", () => {
 
 describe("LancamentoFormDialog: rateio entre centros de custo", () => {
   function ligarRateio(p1: string, p2: string) {
-    fireEvent.click(screen.getByRole("button", { name: /Mais opções/ }));
+    abrirMais();
     fireEvent.click(screen.getByRole("button", { name: "OFF" }));
     const selects = Array.from(document.querySelectorAll("select")).filter((s) =>
       Array.from(s.options).some((o) => o.value === "cc-1")
@@ -530,7 +543,7 @@ describe("LancamentoFormDialog: duplicata", () => {
     setup();
     descricao("Material");
     valor("48000");
-    fireEvent.click(screen.getByRole("button", { name: /Mais opções/ }));
+    abrirMais();
     escolher("Fornecedor", "forn-1");
     fireEvent.change(screen.getByLabelText("Nº da nota fiscal"), { target: { value: "NF 1234" } });
     salvar();
@@ -676,6 +689,7 @@ describe("LancamentoFormDialog: edição", () => {
 
   it("lançamento Atrasado carrega como Pendente no select (opção que existe)", () => {
     setup({ lancamento: { ...lancamentoBase, status: "Atrasado", data_efetivacao: null } });
+    abrirMais();
     expect(screen.getByRole("radio", { name: "Pendente" })).toBeChecked();
   });
 
@@ -698,6 +712,7 @@ describe("LancamentoFormDialog: edição", () => {
       contraparte_tipo: "cliente",
     };
     const { onSaved } = setup({ tipo: "receita", lancamento: receita });
+    abrirMais();
     expect(screen.getByRole("radio", { name: "Recebida" })).toBeChecked();
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
@@ -726,5 +741,46 @@ describe("LancamentoFormDialog: edição", () => {
     salvar();
     expect(await screen.findByText("Valor deve ser maior que zero")).toBeInTheDocument();
     expect(sb.de("despesas", "update")).toHaveLength(0);
+  });
+});
+
+describe("LancamentoFormDialog: abas de tipo e campos essenciais", () => {
+  it("em novo, mostra as abas e avisa a troca de tipo", () => {
+    const onTipoChange = vi.fn();
+    setup({ onTipoChange });
+    expect(screen.getByRole("heading", { name: "Novo lançamento" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Despesa" })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "Receita" }));
+    expect(onTipoChange).toHaveBeenCalledWith("receita");
+    fireEvent.click(screen.getByRole("radio", { name: "Transferência" }));
+    expect(onTipoChange).toHaveBeenCalledWith("transferencia");
+  });
+
+  it("em edição não mostra as abas de tipo", () => {
+    setup({ onTipoChange: vi.fn(), lancamento: lancamentoBase });
+    expect(screen.queryByRole("radio", { name: "Receita" })).not.toBeInTheDocument();
+  });
+
+  it("só o essencial fica à vista: forma de pagamento e parcelas esperam em Mais detalhes", () => {
+    setup({ onTipoChange: vi.fn() });
+    expect(screen.getByLabelText("Valor total (R$) *")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Ex: Honorários projeto A")).toBeInTheDocument();
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+    expect(screen.queryByText("Forma de pagamento")).not.toBeInTheDocument();
+    abrirMais();
+    expect(screen.getByRole("spinbutton")).toBeInTheDocument();
+    expect(screen.getByText("Forma de pagamento")).toBeInTheDocument();
+  });
+
+  it("erro em campo escondido abre Mais detalhes sozinho", async () => {
+    setup();
+    descricao("Teste");
+    valor("10000");
+    parcelas("0");
+    // Recolhe de novo: o erro de parcelas cai num campo que ninguém está vendo.
+    fireEvent.click(screen.getByRole("button", { name: /Mais detalhes/ }));
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+    fireEvent.submit(screen.getByRole("button", { name: /^Salvar$/ }).closest("form") as HTMLFormElement);
+    expect(await screen.findByText("Parcelas deve ser entre 1 e 60")).toBeInTheDocument();
   });
 });

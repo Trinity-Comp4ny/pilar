@@ -99,30 +99,25 @@ vi.mock("./financeiro/tabs/Lancamentos", () => ({ default: () => <div>conteudo:l
 vi.mock("./financeiro/tabs/FolhaPagamento", () => ({ default: () => <div>conteudo:folha</div> }));
 vi.mock("./financeiro/tabs/Carteira", () => ({ default: () => <div>conteudo:carteira</div> }));
 vi.mock("./Relatorios", () => ({ default: () => <div>conteudo:relatorios</div> }));
-vi.mock("./financeiro/components/NovoLancamentoDialog", () => ({
-  NovoLancamentoDialog: ({ open, onEscolher }: { open: boolean; onEscolher: (e: string) => void }) =>
-    open ? (
-      <div>
-        {["receita", "despesa", "transferencia"].map((e) => (
-          <button key={e} type="button" onClick={() => onEscolher(e)}>
-            escolher:{e}
-          </button>
-        ))}
-      </div>
-    ) : null,
-}));
 vi.mock("./financeiro/components/LancamentoFormDialog", () => ({
   LancamentoFormDialog: ({
     tipo,
     onSaved,
     onOpenChange,
+    onTipoChange,
   }: {
     tipo: string;
     onSaved: () => void;
     onOpenChange: (v: boolean) => void;
+    onTipoChange: (t: string) => void;
   }) => (
     <div>
       form:{tipo}
+      {["receita", "despesa", "transferencia"].map((t) => (
+        <button key={t} type="button" onClick={() => onTipoChange(t)}>
+          tipo:{t}
+        </button>
+      ))}
       <button type="button" onClick={onSaved}>
         form-salvar
       </button>
@@ -133,11 +128,24 @@ vi.mock("./financeiro/components/LancamentoFormDialog", () => ({
   ),
 }));
 vi.mock("./financeiro/components/TransferenciaFormDialog", () => ({
-  TransferenciaFormDialog: ({ open, onSaved }: { open: boolean; onSaved: () => void }) =>
+  TransferenciaFormDialog: ({
+    open,
+    onSaved,
+    onTipoChange,
+  }: {
+    open: boolean;
+    onSaved: () => void;
+    onTipoChange: (t: string) => void;
+  }) =>
     open ? (
-      <button type="button" onClick={onSaved}>
-        transf-salvar
-      </button>
+      <div>
+        <button type="button" onClick={onSaved}>
+          transf-salvar
+        </button>
+        <button type="button" onClick={() => onTipoChange("despesa")}>
+          transf-tipo:despesa
+        </button>
+      </div>
     ) : null,
 }));
 
@@ -241,7 +249,7 @@ describe("Financeiro", () => {
     const { invalidate } = abrir();
     await screen.findByText("conteudo:visao");
     fireEvent.click(screen.getByRole("button", { name: "Novo lançamento" }));
-    fireEvent.click(screen.getByRole("button", { name: "escolher:despesa" }));
+    // Abre direto em Despesa: o tipo se escolhe nas abas do próprio formulário.
     expect(screen.getByText("form:despesa")).toBeInTheDocument();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "form-salvar" }));
@@ -257,7 +265,8 @@ describe("Financeiro", () => {
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: "novo-da-visao" }));
-    fireEvent.click(screen.getByRole("button", { name: "escolher:receita" }));
+    fireEvent.click(screen.getByRole("button", { name: "tipo:receita" }));
+    expect(screen.getByText("form:receita")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "form-fechar" }));
     expect(screen.queryByText("form:receita")).not.toBeInTheDocument();
   });
@@ -266,12 +275,23 @@ describe("Financeiro", () => {
     const { invalidate } = abrir();
     await screen.findByText("conteudo:visao");
     fireEvent.click(screen.getByRole("button", { name: "Novo lançamento" }));
-    fireEvent.click(screen.getByRole("button", { name: "escolher:transferencia" }));
+    fireEvent.click(screen.getByRole("button", { name: "tipo:transferencia" }));
+    expect(screen.queryByText("form:despesa")).not.toBeInTheDocument();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "transf-salvar" }));
     });
     expect(screen.queryByRole("button", { name: "transf-salvar" })).not.toBeInTheDocument();
     expect(invalidate).toHaveBeenCalledTimes(6);
+  });
+
+  it("trocar para despesa dentro da transferência volta ao formulário de despesa", async () => {
+    abrir();
+    await screen.findByText("conteudo:visao");
+    fireEvent.click(screen.getByRole("button", { name: "Novo lançamento" }));
+    fireEvent.click(screen.getByRole("button", { name: "tipo:transferencia" }));
+    fireEvent.click(screen.getByRole("button", { name: "transf-tipo:despesa" }));
+    expect(screen.getByText("form:despesa")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "transf-salvar" })).not.toBeInTheDocument();
   });
 
   it.each(["receita", "despesa"])(
@@ -280,17 +300,16 @@ describe("Financeiro", () => {
       abrir(`/financeiro?tab=lancamentos&new=${tipo}`);
       expect(await screen.findByText("conteudo:lancamentos")).toBeInTheDocument();
       expect(screen.getByText(`form:${tipo}`)).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "escolher:receita" })).not.toBeInTheDocument();
       expect(url().get("new")).toBeNull();
       expect(url().get("tab")).toBe("lancamentos");
       expect(url().get("from")).toBe("2026-11-01");
     }
   );
 
-  it("busca rápida: ?new= sem tipo conhecido abre a escolha de tipo", async () => {
+  it("busca rápida: ?new= sem tipo conhecido abre o formulário em Despesa", async () => {
     abrir("/financeiro?new=1");
     await screen.findByText("conteudo:visao");
-    expect(screen.getByRole("button", { name: "escolher:receita" })).toBeInTheDocument();
+    expect(screen.getByText("form:despesa")).toBeInTheDocument();
     expect(url().get("new")).toBeNull();
   });
 

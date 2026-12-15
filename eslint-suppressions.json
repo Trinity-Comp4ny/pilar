@@ -114,11 +114,6 @@
       "count": 1
     }
   },
-  "src/pages/financeiro/components/LancamentoFormDialog.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/pages/inicio/painel/SeletorWidget.tsx": {
     "no-restricted-syntax": {
       "count": 1
