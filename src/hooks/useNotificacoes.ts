@@ -130,6 +130,30 @@ export function useMarcarLida() {
   });
 }
 
+/**
+ * Abrir o destino do aviso já o resolve: marca como lidas as não lidas da pessoa cujo `link`
+ * é este (o aviso de resposta de chamado aponta para `/meus-chamados?chamado=<id>`). Só
+ * invalida o sino quando alguma linha mudou.
+ */
+export function useMarcarLidasPorLink() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (link: string) => {
+      const { data, error } = await supabase
+        .from("notificacoes")
+        .update({ lido_em: new Date().toISOString() })
+        .eq("link", link)
+        .is("lido_em", null)
+        .select("id");
+      if (error) throw error;
+      return data?.length ?? 0;
+    },
+    onSuccess: (alteradas) => {
+      if (alteradas > 0) invalidar(queryClient);
+    },
+  });
+}
+
 /** Marca como lidas todas as não lidas do inbox (só as do filtro, se informado). */
 export function useMarcarTodasLidas() {
   const queryClient = useQueryClient();

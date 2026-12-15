@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Anexo, Balao, EventoLinha } from "@/components/chamados/Conversa";
@@ -16,6 +16,7 @@ import {
   useResponderChamado,
   type Chamado,
 } from "@/hooks/useChamados";
+import { useMarcarLidasPorLink } from "@/hooks/useNotificacoes";
 import { CATEGORIAS, rotuloDe, intercalar } from "@/lib/chamado";
 import { whatsappDoChamado } from "@/lib/contatosPilar";
 import { formatDateTime } from "@/lib/format";
@@ -24,6 +25,11 @@ import { statusLabel } from "@/lib/status";
 
 export function ConversaChamado({ chamado }: { chamado: Chamado }) {
   const mensagens = useMensagensChamado(chamado.id);
+  // Abrir o chamado, pelo aviso ou pela lista, já lê os avisos dele no sino.
+  const { mutate: marcarAvisosLidos } = useMarcarLidasPorLink();
+  useEffect(() => {
+    marcarAvisosLidos(`/meus-chamados?chamado=${chamado.id}`);
+  }, [chamado.id, marcarAvisosLidos]);
   // O RLS já esconde a nota interna do cliente. O filtro cobre o ultra admin, que vê tudo.
   const publicas = (mensagens.data ?? []).filter((m) => m.visibilidade === "publica");
   // O RLS só entrega ao autor as mudanças de status.

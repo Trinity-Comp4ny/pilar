@@ -9,7 +9,9 @@ const h = vi.hoisted(() => ({
   eventos: [] as unknown[],
   responder: vi.fn(),
   anexar: vi.fn(),
+  marcarLidos: vi.fn(),
 }));
+vi.mock("@/hooks/useNotificacoes", () => ({ useMarcarLidasPorLink: () => ({ mutate: h.marcarLidos }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" } }) }));
 vi.mock("@/hooks/useChamados", () => ({
   urlAnexoChamado: vi.fn(),
@@ -159,6 +161,13 @@ describe("Meus chamados", () => {
     montar("/meus-chamados?chamado=c1");
     const painel = await screen.findByRole("dialog");
     expect(within(painel).getByText(/Chamado reaberto/)).toBeInTheDocument();
+  });
+
+  it("abrir o chamado marca como lidos os avisos dele no sino", async () => {
+    montar("/meus-chamados?chamado=c1");
+    await screen.findByRole("dialog");
+    expect(h.marcarLidos).toHaveBeenCalledWith("/meus-chamados?chamado=c1");
+    expect(h.marcarLidos).toHaveBeenCalledTimes(1);
   });
 
   it("chamado encerrado não aceita resposta", async () => {
