@@ -117,7 +117,9 @@ const BUDGETS = {
   // status, que vai no boot: 343,1 kB medidos no CI.
   // Mesma data: 344 kB (era 343,5). Grupo Comunicação no menu (ícone Mail) e os status de e-mail
   // no registry, ambos no boot: 343,7 kB medidos no CI.
-  initialLoad: 344 * 1024,
+  // 2026-12-15: 344,5 kB (era 344). As rotas da proposta em página (lazy) entram na tabela de
+  // preload da entrada: 344,3 kB medidos no CI.
+  initialLoad: 344.5 * 1024,
   // Qualquer chunk individual (vendor-*, página lazy)
   perChunk: 600 * 1024,
   // Soma de todos JS gzipped — proxy pra peso total app
