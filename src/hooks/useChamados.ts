@@ -76,6 +76,45 @@ export function useMensagensChamado(chamadoId: string | null) {
   });
 }
 
+export type EventoChamado = Pick<
+  Tables<"feature_suggestion_eventos">,
+  "id" | "tipo" | "de" | "para" | "reabertura" | "tipo_autor" | "created_at"
+>;
+
+/** O RLS entrega ao autor só as mudanças de status; a equipe Pilar recebe também responsável e prioridade. */
+export function useEventosChamado(chamadoId: string | null) {
+  return useQuery({
+    queryKey: [...CHAMADOS_KEY, "eventos", chamadoId],
+    enabled: !!chamadoId,
+    queryFn: async (): Promise<EventoChamado[]> => {
+      const { data, error } = await supabase
+        .from("feature_suggestion_eventos")
+        .select("id, tipo, de, para, reabertura, tipo_autor, created_at")
+        .eq("chamado_id", chamadoId!)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export const MAX_ANEXOS_RESPOSTA = 5;
+const TIPOS_ANEXO: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+const MAX_BYTES_ANEXO = 5 * 1024 * 1024;
+
+/** Sobe a imagem na pasta de quem envia (a RPC exige `<uid>/<id>.png|jpg|webp`) e devolve o path. */
+export async function enviarAnexoChamado(userId: string, arquivo: File): Promise<AnexoChamado> {
+  const extensao = TIPOS_ANEXO[arquivo.type];
+  if (!extensao) throw new Error("Use uma imagem PNG, JPG ou WebP.");
+  if (arquivo.size > MAX_BYTES_ANEXO) throw new Error("A imagem passa de 5 MB.");
+  const path = `${userId}/${crypto.randomUUID()}.${extensao}`;
+  const { error } = await supabase.storage
+    .from("feedback-prints")
+    .upload(path, arquivo, { contentType: arquivo.type, upsert: false });
+  if (error) throw error;
+  return { path };
+}
+
 export type NovaMensagem = {
   chamadoId: string;
   conteudo: string;

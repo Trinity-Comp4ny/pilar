@@ -21,6 +21,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@/hooks/useChamados", () => ({
   urlAnexoChamado: (p: string) => h.signed(p),
   useMensagensChamado: () => ({ data: h.mensagens, isLoading: false, isError: false }),
+  useEventosChamado: () => ({ data: [], isLoading: false, isError: false }),
   useResponderChamado: () => ({ mutate: h.responder, isPending: false }),
   useAtualizarAtendimento: () => ({ mutate: h.atualizar }),
 }));
