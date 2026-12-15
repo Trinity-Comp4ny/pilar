@@ -16,7 +16,7 @@ import { useAbrirCriacaoPelaUrl, PARAM_CRIACAO } from "@/hooks/useAbrirCriacaoPe
 import { useRegistrarPagina } from "@/hooks/useRecentes";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
 import { FinanceFilterProvider, type Visualizacao } from "./financeiro/contexts/FinanceFilterContext";
-import { NovoLancamentoDialog, type NovoLancamentoEscolha } from "./financeiro/components/NovoLancamentoDialog";
+import type { NovoLancamentoEscolha } from "./financeiro/components/TipoLancamentoChips";
 import { LancamentoFormDialog } from "./financeiro/components/LancamentoFormDialog";
 import { TransferenciaFormDialog } from "./financeiro/components/TransferenciaFormDialog";
 import type { TipoLancamento } from "./financeiro/hooks/useLancamentosUnified";
@@ -70,22 +70,22 @@ export default function Financeiro() {
   const [dateFrom, setDateFrom] = useState<Date | undefined>(initial.from);
   const [dateTo, setDateTo] = useState<Date | undefined>(initial.to);
 
-  const [escolhendoTipo, setEscolhendoTipo] = useState(false);
   const [newTipo, setNewTipo] = useState<TipoLancamento | null>(null);
   const [newTransferencia, setNewTransferencia] = useState(false);
 
+  // O tipo é escolhido dentro do próprio painel (abas): trocar de tipo troca o formulário montado.
   const escolherNovo = (escolha: NovoLancamentoEscolha) => {
-    if (escolha === "transferencia") setNewTransferencia(true);
-    else setNewTipo(escolha);
+    setNewTransferencia(escolha === "transferencia");
+    setNewTipo(escolha === "transferencia" ? null : escolha);
   };
 
   // "Nova receita"/"Nova despesa" da busca rápida (⌘K) chegam com ?new=receita|despesa
-  // e abrem o formulário já no tipo; outro valor abre a escolha de tipo.
+  // e abrem o formulário já no tipo; outro valor abre o formulário em Despesa.
   // Fica antes do sync abaixo: os dois gravam a URL no mesmo ciclo e o último vence.
   const { can } = usePermissions();
   useAbrirCriacaoPelaUrl(can("financeiro", "create"), (valor) => {
     if (valor === "receita" || valor === "despesa" || valor === "transferencia") escolherNovo(valor);
-    else setEscolhendoTipo(true);
+    else escolherNovo("despesa");
   });
 
   // Sync state → URL. Preserva os demais params (ex.: filtros de Lançamentos)
@@ -142,7 +142,7 @@ export default function Financeiro() {
           <PageHeader
             title={isRoot ? "Financeiro" : activeLabel}
             breadcrumbs={isRoot ? undefined : [{ label: "Financeiro", onClick: () => handleTabChange("visao-geral") }]}
-            primaryAction={{ label: "Novo lançamento", icon: Plus, onClick: () => setEscolhendoTipo(true) }}
+            primaryAction={{ label: "Novo lançamento", icon: Plus, onClick: () => escolherNovo("despesa") }}
           />
         }
         // Desktop: o período da Visão geral fica no fim da linha das abas, em vez de ocupar uma
@@ -176,7 +176,7 @@ export default function Financeiro() {
           <TabsContent value="visao-geral" className="mt-0 w-full focus-visible:ring-0">
             {activeTab === "visao-geral" && (
               <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-                <VisaoGeral onNavigateTab={handleTabChange} onNovoLancamento={() => setEscolhendoTipo(true)} />
+                <VisaoGeral onNavigateTab={handleTabChange} onNovoLancamento={() => escolherNovo("despesa")} />
               </Suspense>
             )}
           </TabsContent>
@@ -215,13 +215,12 @@ export default function Financeiro() {
         </Tabs>
       </PageLayout>
 
-      <NovoLancamentoDialog open={escolhendoTipo} onOpenChange={setEscolhendoTipo} onEscolher={escolherNovo} />
-
       {newTipo && (
         <LancamentoFormDialog
           open
           onOpenChange={(v) => !v && setNewTipo(null)}
           tipo={newTipo}
+          onTipoChange={escolherNovo}
           onSaved={() => {
             setNewTipo(null);
             invalidateFinanceiro();
@@ -232,6 +231,7 @@ export default function Financeiro() {
       <TransferenciaFormDialog
         open={newTransferencia}
         onOpenChange={setNewTransferencia}
+        onTipoChange={escolherNovo}
         onSaved={() => {
           setNewTransferencia(false);
           invalidateFinanceiro();

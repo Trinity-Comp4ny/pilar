@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
+import { TipoLancamentoChips, type NovoLancamentoEscolha } from "./TipoLancamentoChips";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,11 +32,19 @@ interface TransferenciaFormProps {
     observacao?: string | null;
   } | null;
   onSaved: () => void;
+  /** Em "nova": mostra as abas de tipo e avisa a troca. */
+  onTipoChange?: (tipo: NovoLancamentoEscolha) => void;
 }
 
 const formatDateInput = (iso: string) => iso.slice(0, 10);
 
-export function TransferenciaFormDialog({ open, onOpenChange, transferencia, onSaved }: TransferenciaFormProps) {
+export function TransferenciaFormDialog({
+  open,
+  onOpenChange,
+  transferencia,
+  onSaved,
+  onTipoChange,
+}: TransferenciaFormProps) {
   const isEdit = Boolean(transferencia);
   const [contas, setContas] = useState<Conta[]>([]);
   const [saving, setSaving] = useState(false);
@@ -151,12 +160,13 @@ export function TransferenciaFormDialog({ open, onOpenChange, transferencia, onS
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={isEdit ? "Editar transferência" : "Nova transferência"}
+      title={isEdit ? "Editar transferência" : onTipoChange ? "Novo lançamento" : "Nova transferência"}
       size="md"
       onSubmit={handleSave}
       isPending={saving}
       submitLabel={isEdit ? "Atualizar" : "Criar"}
     >
+      {!isEdit && onTipoChange && <TipoLancamentoChips value="transferencia" onChange={onTipoChange} />}
       <p className="text-sm font-semibold text-ink">De onde para onde</p>
       <div className="grid grid-cols-2 gap-3">
         <div>

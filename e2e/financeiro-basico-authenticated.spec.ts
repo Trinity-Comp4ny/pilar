@@ -46,21 +46,20 @@ test.describe("Financeiro — criar receita", () => {
 
     await page.waitForLoadState("networkidle");
 
-    // 3. "Novo lançamento" do header abre o seletor de tipo, e "Receita" abre o
-    // formulário. Achado real, 07/10: o botão "Nova Receita" deixou de existir
-    // quando o header ganhou o seletor (NovoLancamentoDialog), e ninguém viu
-    // porque este spec ficou um mês sem rodar no CI (o passo autenticado era
-    // pulado sempre que o spec de a11y da landing falhava antes dele).
+    // 3. "Novo lançamento" do header abre o formulário já em Despesa, com o tipo
+    // em abas dentro do painel; "Receita" troca o tipo. (Achado real, 07/10: o botão
+    // "Nova Receita" sumiu quando o header ganhou um seletor de tipo, e ninguém viu
+    // porque este spec ficou um mês sem rodar no CI.)
     const novoLancamentoBtn = page.getByRole("button", { name: /Novo lançamento/i }).first();
     await expect(novoLancamentoBtn).toBeVisible({ timeout: 10_000 });
     await novoLancamentoBtn.click();
-    const seletorTipo = page.getByRole("dialog", { name: /Novo lançamento/i });
-    await expect(seletorTipo).toBeVisible({ timeout: 5_000 });
-    await seletorTipo.getByRole("button", { name: /Receita/i }).click();
+    const dialogNovo = page.getByRole("dialog", { name: /Novo lançamento/i });
+    await expect(dialogNovo).toBeVisible({ timeout: 5_000 });
+    await dialogNovo.getByRole("radio", { name: /Receita/i }).click();
 
-    // 4. Dialog "Nova Receita" deve abrir
+    // 4. O formulário de receita continua no mesmo painel
     await expect(page.getByRole("dialog")).toBeVisible({ timeout: 5_000 });
-    await expect(page.getByText("Nova Receita").first()).toBeVisible();
+    await expect(page.getByText("Novo lançamento").first()).toBeVisible();
 
     // 5. Preencher descrição
     // Achado real, 17/08: o dialog "Nova Receita" aberto pela aba Lançamentos é o
