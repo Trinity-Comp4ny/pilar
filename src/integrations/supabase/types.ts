@@ -3207,6 +3207,50 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_suggestion_eventos: {
+        Row: {
+          autor_id: string | null
+          chamado_id: string
+          created_at: string
+          de: string | null
+          id: string
+          para: string | null
+          reabertura: boolean
+          tipo: string
+          tipo_autor: string
+        }
+        Insert: {
+          autor_id?: string | null
+          chamado_id: string
+          created_at?: string
+          de?: string | null
+          id?: string
+          para?: string | null
+          reabertura?: boolean
+          tipo: string
+          tipo_autor: string
+        }
+        Update: {
+          autor_id?: string | null
+          chamado_id?: string
+          created_at?: string
+          de?: string | null
+          id?: string
+          para?: string | null
+          reabertura?: boolean
+          tipo?: string
+          tipo_autor?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_suggestion_eventos_chamado_id_fkey"
+            columns: ["chamado_id"]
+            isOneToOne: false
+            referencedRelation: "feature_suggestions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_suggestion_mensagens: {
         Row: {
           anexos: Json
