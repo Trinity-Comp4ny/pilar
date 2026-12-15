@@ -1,10 +1,11 @@
 /**
  * Indicadores de atendimento dos chamados. Só usa o que o banco grava: situação atual,
- * created_at, primeira_resposta_em e resolvido_em. Tempos em horas corridas: não há
+ * created_at, primeira_resposta_em, resolvido_em e os eventos de reabertura. Tempos em horas corridas: não há
  * calendário de expediente nem SLA.
  */
 
 export type ChamadoIndicavel = {
+  id: string;
   createdAt: string;
   atendimento: string;
   categoria: string;
@@ -88,6 +89,23 @@ export function tempoDeResolucao(chamados: ChamadoIndicavel[]): Tempo & { foraDa
     fechados.flatMap((c) => (c.primeiraRespostaEm && c.resolvidoEm ? [horasEntre(c.createdAt, c.resolvidoEm)] : []))
   );
   return { ...tempo, foraDaConta: fechados.length - tempo.amostra };
+}
+
+/** Uma linha por reabertura registrada (feature_suggestion_eventos com reabertura = true). */
+export type Reabertura = { chamadoId: string };
+
+export type Reabertos = {
+  /** Chamados do recorte com ao menos uma reabertura. */
+  chamados: number;
+  /** Total de reaberturas desses chamados (um chamado pode reabrir mais de uma vez). */
+  reaberturas: number;
+};
+
+/** Reabertura de chamado que fechou: conta pelo chamado do recorte, como os demais indicadores. */
+export function contarReabertos(chamados: ChamadoIndicavel[], reaberturas: Reabertura[]): Reabertos {
+  const ids = new Set(chamados.map((c) => c.id));
+  const doRecorte = reaberturas.filter((r) => ids.has(r.chamadoId));
+  return { chamados: new Set(doRecorte.map((r) => r.chamadoId)).size, reaberturas: doRecorte.length };
 }
 
 export function formatarDuracao(horas: number | null): string {

@@ -6,6 +6,7 @@ import {
   ANEXO_URL_TTL_S,
   enviarAnexoChamado,
   useEventosChamado,
+  useReaberturasChamados,
   urlAnexoChamado,
   useAtualizarAtendimento,
   useMensagensChamado,
@@ -25,7 +26,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/integrations/supabase/client", () => {
   const builder: Record<string, unknown> = {};
-  for (const m of ["select", "order", "single"]) builder[m] = () => builder;
+  for (const m of ["select", "order", "single", "limit"]) builder[m] = () => builder;
   builder.eq = (...a: unknown[]) => (h.eq(...a), builder);
   builder.update = (...a: unknown[]) => (h.update(...a), builder);
   builder.then = (ok: (v: unknown) => unknown) => Promise.resolve(h.resultado).then(ok);
@@ -136,5 +137,14 @@ describe("useChamados", () => {
   it("propaga o erro do storage", async () => {
     h.upload.mockResolvedValue({ error: new Error("cheio") });
     await expect(enviarAnexoChamado("u1", new File(["x"], "a.png", { type: "image/png" }))).rejects.toThrow("cheio");
+  });
+
+  it("lê só as reaberturas, e só quando habilitado", async () => {
+    const { result: off } = renderHook(() => useReaberturasChamados(false), { wrapper });
+    expect(off.current.fetchStatus).toBe("idle");
+    const { result } = renderHook(() => useReaberturasChamados(true), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual([{ id: "c1" }]));
+    expect(h.from).toHaveBeenCalledWith("feature_suggestion_eventos");
+    expect(h.eq).toHaveBeenCalledWith("reabertura", true);
   });
 });

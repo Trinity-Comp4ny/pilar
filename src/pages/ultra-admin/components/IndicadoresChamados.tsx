@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import {
   abertosNoPeriodo,
   contarFila,
+  contarReabertos,
   formatarDuracao,
   porCategoria,
   porEmpresa,
@@ -21,6 +22,7 @@ import {
   type Faixa,
   type Granularidade,
   type Grupo,
+  type Reabertura,
 } from "../chamadosIndicadores";
 
 const chamados = (n: number) => `${n} ${n === 1 ? "chamado" : "chamados"}`;
@@ -131,6 +133,7 @@ export function IndicadoresChamados({
   lista,
   periodoDias,
   agora,
+  reaberturas,
   carregando,
   erro,
 }: {
@@ -138,6 +141,8 @@ export function IndicadoresChamados({
   lista: ChamadoIndicavel[];
   periodoDias: number | null;
   agora: number;
+  /** Reaberturas registradas, de todos os chamados; o recorte é aplicado aqui. */
+  reaberturas: Reabertura[] | null;
   carregando: boolean;
   erro: boolean;
 }) {
@@ -148,6 +153,7 @@ export function IndicadoresChamados({
   const doPeriodo = abertosNoPeriodo(lista, periodoDias, agora);
   const resposta = tempoDePrimeiraResposta(doPeriodo);
   const resolucao = tempoDeResolucao(doPeriodo);
+  const reabertos = reaberturas ? contarReabertos(doPeriodo, reaberturas) : null;
   const volume = volumePorPeriodo(doPeriodo, periodoDias, agora);
   const sobre = (n: number) => (n ? `Sobre ${chamados(n)}` : "Nenhum chamado para medir");
 
@@ -192,7 +198,18 @@ export function IndicadoresChamados({
             value={formatarDuracao(resolucao.mediana)}
             subtitle={resolucao.amostra ? `Média ${formatarDuracao(resolucao.media)}` : sobre(0)}
           />
-          <KPICard density="compact" label="Reabertos" value="Sem dado" subtitle="O banco não registra" />
+          <KPICard
+            density="compact"
+            label="Reabertos"
+            value={reabertos ? String(reabertos.chamados) : "Sem dado"}
+            subtitle={
+              !reabertos
+                ? "Não deu para ler as reaberturas"
+                : doPeriodo.length
+                  ? `${reabertos.reaberturas} ${reabertos.reaberturas === 1 ? "reabertura" : "reaberturas"} · de ${chamados(doPeriodo.length)}`
+                  : sobre(0)
+            }
+          />
         </div>
       </Secao>
 
@@ -223,7 +240,11 @@ export function IndicadoresChamados({
           {resolucao.foraDaConta > 0 && `; ${resolucao.foraDaConta} sem resposta ficaram de fora`}. Sem esse corte, o
           histórico entraria com data de fechamento artificial.
         </p>
-        <p>Reabertura apaga a data de resolução e não deixa registro, por isso não há contagem de reabertos.</p>
+        <p>
+          Reaberto é o chamado que voltou de resolvido ou encerrado para aberto, por resposta do cliente ou por troca de
+          situação. Só existe registro a partir de quando os eventos passaram a ser gravados; antes disso o número é
+          zero, não ausência de reabertura.
+        </p>
       </div>
     </div>
   );

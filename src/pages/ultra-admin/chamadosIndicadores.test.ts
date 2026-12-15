@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   abertosNoPeriodo,
   contarFila,
+  contarReabertos,
   formatarDuracao,
   porCategoria,
   porEmpresa,
@@ -15,7 +16,9 @@ import {
 const AGORA = new Date(2026, 11, 14, 12).getTime();
 const em = (mes: number, dia: number, hora = 9) => new Date(2026, mes - 1, dia, hora).toISOString();
 
+let seq = 0;
 const chamado = (p: Partial<ChamadoIndicavel> = {}): ChamadoIndicavel => ({
+  id: `c${++seq}`,
   createdAt: em(12, 10),
   atendimento: "novo",
   categoria: "bug",
@@ -149,5 +152,22 @@ describe("volumePorPeriodo", () => {
 
   it("sem chamado não desenha faixa", () => {
     expect(volumePorPeriodo([], 30, AGORA).faixas).toEqual([]);
+  });
+});
+
+describe("contarReabertos", () => {
+  it("conta chamados distintos e o total de reaberturas, só dos chamados do recorte", () => {
+    const lista = [chamado({ id: "a" }), chamado({ id: "b" }), chamado({ id: "c" })];
+    const r = contarReabertos(lista, [
+      { chamadoId: "a" },
+      { chamadoId: "a" },
+      { chamadoId: "b" },
+      { chamadoId: "fora-do-recorte" },
+    ]);
+    expect(r).toEqual({ chamados: 2, reaberturas: 3 });
+  });
+
+  it("sem reabertura registrada é zero", () => {
+    expect(contarReabertos([chamado()], [])).toEqual({ chamados: 0, reaberturas: 0 });
   });
 });
