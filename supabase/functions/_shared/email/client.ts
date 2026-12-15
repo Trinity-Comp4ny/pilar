@@ -45,6 +45,9 @@ const BASE_DELAY_MS = 500;
 
 export type EmailClasse = "plataforma" | "escritorio";
 
+/** Para que serve o e-mail da plataforma; decide o remetente (BRAND.remetentes). */
+export type EmailFinalidade = "autenticacao" | "notificacao" | "cobranca" | "suporte";
+
 export interface EmailEmpresa {
   id?: string;
   nome: string;
@@ -62,6 +65,8 @@ export interface SendEmailInput {
   text?: string;
   /** Sobrescreve o reply-to calculado pela classe. */
   replyTo?: string;
+  /** Só classe plataforma. Omitida, sai de `tipo` (prefixo auth_ = autenticacao; notificacao_ e aviso_ = notificacao). */
+  finalidade?: EmailFinalidade;
   /** Obrigatório na classe "escritorio". */
   empresa?: EmailEmpresa;
   /** Item do domínio a que este e-mail se refere, para auditoria. */
@@ -104,11 +109,20 @@ function safeDisplayName(nome: string): string {
   );
 }
 
-export function resolveFrom(input: Pick<SendEmailInput, "classe" | "empresa">): string {
+/** Finalidade pelo `tipo` do e-mail; o que não casa fica em autenticacao (o remetente padrão). */
+export function finalidadeDoTipo(tipo: string): EmailFinalidade {
+  if (tipo.startsWith("notificacao_") || tipo.startsWith("aviso_")) return "notificacao";
+  return "autenticacao";
+}
+
+export function resolveFrom(
+  input: Pick<SendEmailInput, "classe" | "empresa"> & Partial<Pick<SendEmailInput, "tipo" | "finalidade">>
+): string {
   if (input.classe === "escritorio" && input.empresa?.nome) {
     return `"${safeDisplayName(input.empresa.nome)} via ${BRAND.nome}" <${fromAddress(BRAND.from)}>`;
   }
-  return BRAND.from;
+  const finalidade = input.finalidade ?? finalidadeDoTipo(input.tipo ?? "");
+  return BRAND.remetentes[finalidade] ?? BRAND.from;
 }
 
 export function resolveReplyTo(input: Pick<SendEmailInput, "classe" | "empresa" | "replyTo">): string | undefined {
