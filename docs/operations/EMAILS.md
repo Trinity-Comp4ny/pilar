@@ -16,7 +16,6 @@ Grupos de destinatário usados no roteamento:
 | Vê financeiro      | todo papel exceto coordenador e colaborador                         | `_notif_ve_financeiro()`, espelha `can_view_financeiro()` |
 | Responsáveis       | pessoas com conta vinculadas ao projeto, disciplina, tarefa ou obra | `_notif_resp_*()`                                         |
 
-
 ## Canais oficiais e identidades de envio
 
 A operação da BEZ Company usa uma única caixa Google Workspace. A identidade comercial da Pilar é independente da identidade institucional da holding.
@@ -26,6 +25,7 @@ A operação da BEZ Company usa uma única caixa Google Workspace. A identidade 
 - Privacidade: `privacidade@pilarsoft.com.br`; segurança: `seguranca@pilarsoft.com.br`.
 - WhatsApp oficial único: +55 (14) 99878-1100 (`https://wa.me/5514998781100`). Comercial, relacionamento, suporte e financeiro podem usar textos iniciais distintos, sem chatbot ou disparo automático.
 - Remetentes transacionais desejados: `no-reply@pilarsoft.com.br` (autenticação), `notificacoes@pilarsoft.com.br` (eventos), `cobranca@pilarsoft.com.br` (mensalidade da própria Pilar).
+- Código pronto, ativação por secret: `RESEND_FROM_NOTIFICACOES`, `RESEND_FROM_COBRANCA` e `RESEND_FROM_SUPORTE` (formato "Nome <endereco>"). Sem o secret, o e-mail sai do `RESEND_FROM` como hoje. A finalidade vem de `finalidade` no `sendEmail` ou, sem ela, do `tipo` (`auth_*` = autenticação; `notificacao_*` e `aviso_*` = notificação). Classe escritório não muda.
 - Antes de ativar os novos remetentes, validar domínio no Resend, SPF/DKIM/DMARC, recebimento e Reply-To em staging. Os endereços notificacoes, cobranca e comercial ainda precisam ser provisionados quando necessários; não presumir que recebem mensagens.
 - Preservar o Reply-To do escritório em mensagens da classe escritório, inclusive cobranças do escritório para seus clientes. Não encaminhar essas respostas ao financeiro da Pilar.
 - Histórico humano no Gmail; histórico transacional em `email_envios` e nos eventos do Resend. Não copiar tokens de autenticação ou corpo sensível para logs. O log atual é best-effort; monitorar divergências.
