@@ -107,6 +107,7 @@ const AceiteTermosBanner = lazy(() =>
 const Timesheet = lazy(() => import("./pages/Timesheet"));
 const Chat = lazy(() => import("./pages/chat"));
 const Propostas = lazy(() => import("./pages/propostas"));
+const PropostaPagina = lazy(() => import("./pages/propostas/PropostaPagina"));
 const ProjetoDetail = lazy(() => import("./pages/projetos/ProjetoDetail"));
 const FluxosPage = lazy(() => import("./pages/projetos/fluxos/FluxosPage"));
 const FluxoEditorPage = lazy(() => import("./pages/projetos/fluxos/FluxoEditorPage"));
@@ -423,6 +424,8 @@ const App = () => {
                             </Route>
                             <Route element={<FeatureRoute feature="propostas" />}>
                               <Route path="/gestao/propostas" element={<Propostas />} />
+                              <Route path="/gestao/propostas/nova" element={<PropostaPagina />} />
+                              <Route path="/gestao/propostas/:id" element={<PropostaPagina />} />
                             </Route>
                             {/* Fornecedor é cadastro da empresa: serve a projeto e a obra. */}
                             <Route element={<FeatureRoute feature="obras_fornecedores" />}>

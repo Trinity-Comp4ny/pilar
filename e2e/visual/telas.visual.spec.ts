@@ -200,6 +200,7 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     ["clientes-lista", "/gestao/clientes"],
     ["cliente-detalhe", "/gestao/clientes/00000000-0000-0000-0000-000000000101"],
     ["propostas", "/gestao/propostas"],
+    ["proposta-nova", "/gestao/propostas/nova"],
     ["estimativa-escopo", "/obras/estimativas/escopo/00000000-0000-0000-0000-000000000e01"],
   ] as const;
 

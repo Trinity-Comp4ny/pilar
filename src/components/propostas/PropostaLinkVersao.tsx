@@ -104,6 +104,12 @@ export function PropostaLinkVersao({
           {versao.aceita_em && (
             <p className="text-xs font-medium">Versão aceita em {formatDateTime(versao.aceita_em)}</p>
           )}
+          {versao.ajuste_pedido_em && versao.ajuste_pedido && (
+            <div className="rounded-md border bg-muted/40 p-2 text-xs">
+              <p className="font-medium">Cliente pediu ajuste em {formatDateTime(versao.ajuste_pedido_em)}</p>
+              <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{versao.ajuste_pedido}</p>
+            </div>
+          )}
         </>
       ) : (
         podePublicar && (

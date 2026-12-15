@@ -19,6 +19,7 @@ Deno.env.delete("RESEND_REPLY_TO");
 const { escapeHtml, html, htmlToText, multiline, raw } = await import("./html.ts");
 const { chaveIdempotencia, ehConflitoDeIdempotencia, fromAddress, resolveFrom, resolveReplyTo, sendEmail } =
   await import("./client.ts");
+const { BRAND } = await import("./brand.ts");
 const T = await import("./index.ts");
 const N = await import("./templates/notificacoes.ts");
 
@@ -368,6 +369,31 @@ Deno.test("resolveFrom: escritório vira '<Empresa> via Pilar' no mesmo endereç
     resolveFrom({ classe: "escritorio", empresa: { nome: 'Meridiana "Eng" <x>' } }),
     '"Meridiana Eng x via Pilar" <no-reply@test.dev>'
   );
+});
+
+Deno.test("resolveFrom: finalidade usa o remetente próprio só quando o secret existe", () => {
+  const original = { ...BRAND.remetentes };
+  try {
+    // Sem secret: tudo cai no remetente padrão.
+    assertEquals(resolveFrom({ classe: "plataforma", finalidade: "cobranca" }), "Pilar <no-reply@test.dev>");
+    (BRAND.remetentes as Record<string, string | undefined>).notificacao = "Pilar <notificacoes@test.dev>";
+    (BRAND.remetentes as Record<string, string | undefined>).cobranca = "Pilar <cobranca@test.dev>";
+    assertEquals(resolveFrom({ classe: "plataforma", finalidade: "cobranca" }), "Pilar <cobranca@test.dev>");
+    // Sem finalidade, o tipo decide.
+    assertEquals(resolveFrom({ classe: "plataforma", tipo: "notificacao_semanal" }), "Pilar <notificacoes@test.dev>");
+    assertEquals(
+      resolveFrom({ classe: "plataforma", tipo: "aviso_ultra_admin_feedback" }),
+      "Pilar <notificacoes@test.dev>"
+    );
+    assertEquals(resolveFrom({ classe: "plataforma", tipo: "auth_recovery" }), "Pilar <no-reply@test.dev>");
+    // Escritório não muda: mesmo endereço padrão, nome do escritório.
+    assertEquals(
+      resolveFrom({ classe: "escritorio", tipo: "notificacao_x", empresa: { nome: "Eng" } }),
+      '"Eng via Pilar" <no-reply@test.dev>'
+    );
+  } finally {
+    Object.assign(BRAND.remetentes, original);
+  }
 });
 
 Deno.test("resolveReplyTo: explícito > e-mail da empresa > padrão da plataforma (vazio = undefined)", () => {

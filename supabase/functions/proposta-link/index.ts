@@ -12,6 +12,7 @@ interface Versao {
   numero: number;
   estado: string;
   aceita_em: string | null;
+  [campo: string]: unknown;
 }
 
 serve(
@@ -20,7 +21,8 @@ serve(
     if (req.method !== "POST") return safeErrorResponse(405, "Método indisponível", req);
     const entrada = propostaLinkSchema.safeParse(await lerJson(req));
     if (!entrada.success) return safeErrorResponse(400, "Link inválido", req);
-    const { token, acao } = entrada.data;
+    const dados = entrada.data;
+    const { token } = dados;
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const limit = await checkDbRateLimit(admin, {
       bucket: "proposta_link",
@@ -30,7 +32,10 @@ serve(
     });
     if (limit.rpcError) return safeErrorResponse(503, "Serviço temporariamente indisponível", req);
     if (!limit.allowed) return safeErrorResponse(429, "Muitas tentativas. Aguarde e tente novamente.", req);
-    const { data, error } = await admin.rpc("acessar_link_proposta", { p_token: token, p_acao: acao });
+    const { data, error } =
+      dados.acao === "ajuste"
+        ? await admin.rpc("pedir_ajuste_link_proposta", { p_token: token, p_mensagem: dados.mensagem })
+        : await admin.rpc("acessar_link_proposta", { p_token: token, p_acao: dados.acao });
     if (error) return safeErrorResponse(503, "Não foi possível processar a proposta", req);
     if (!data) return safeErrorResponse(404, "Proposta indisponível", req);
     const { arquivo_path, ...versao } = data as Versao;

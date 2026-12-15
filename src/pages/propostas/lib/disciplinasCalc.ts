@@ -12,6 +12,14 @@ export interface DisciplinaLinha {
   horas_estimadas: number;
   custo_hora: number;
   valor_venda: number;
+  /** Escopo que vai ao cliente e vira linha de base no aceite. */
+  entregaveis?: string;
+  prazo_dias?: number;
+  revisoes?: number;
+  /** Parcela digitada; vazia, vale o peso do valor no total. */
+  parcela_pct?: number;
+  /** Disciplinas com a mesma etapa correm em paralelo. */
+  etapa?: number;
 }
 
 export interface DisciplinasTotais {
