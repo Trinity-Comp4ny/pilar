@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +26,7 @@ import { clienteDoProjeto, projetoContinuaValido, projetosDoCliente } from "../l
 import type { Lancamento, TipoLancamento } from "../hooks/useLancamentosUnified";
 import { CentroCustoManager } from "./CentroCustoManager";
 import { CategoriaCampo } from "./CategoriaManager";
+import { CampoRecorrencia } from "./CampoRecorrencia";
 import { TipoLancamentoChips, type NovoLancamentoEscolha } from "./TipoLancamentoChips";
 import { registrarLancamentoCriado } from "../lib/lancamentoCriado";
 import type { Json } from "@/integrations/supabase/types";
@@ -723,33 +723,7 @@ export function LancamentoFormDialog({
                 <Input {...form.register("observacao")} placeholder="Observações adicionais" className="h-9" />
               </div>
 
-              {recorrenteApplicable && (
-                <div className="space-y-1.5 md:col-span-2">
-                  <Label className="text-xs">Recorrência</Label>
-                  <div className="flex items-center gap-4">
-                    <label className="flex items-center gap-2 text-sm cursor-pointer">
-                      <Checkbox
-                        checked={form.watch("recorrente")}
-                        onCheckedChange={(checked) => form.setValue("recorrente", checked === true)}
-                      />
-                      Despesa recorrente
-                    </label>
-                    {form.watch("recorrente") && (
-                      <EscolhaChips
-                        ariaLabel="Periodicidade"
-                        opcoes={[
-                          { value: "mensal", label: "Mensal" },
-                          { value: "trimestral", label: "Trimestral" },
-                          { value: "semestral", label: "Semestral" },
-                          { value: "anual", label: "Anual" },
-                        ]}
-                        value={form.watch("periodicidade") ?? null}
-                        onChange={(v) => form.setValue("periodicidade", v)}
-                      />
-                    )}
-                  </div>
-                </div>
-              )}
+              {recorrenteApplicable && <CampoRecorrencia form={form} />}
             </div>
           </CollapsibleContent>
         </Collapsible>
