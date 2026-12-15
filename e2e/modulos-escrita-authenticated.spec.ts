@@ -62,12 +62,13 @@ test.describe("Escrita por módulo", () => {
       .first()
       .click();
 
-    const dialog = page.getByRole("dialog", { name: /Nova proposta/i });
-    await expect(dialog).toBeVisible();
-    await dialog.getByLabel("Título *").fill(titulo);
-    await dialog.getByRole("button", { name: "Criar proposta" }).click();
+    // Proposta é página: preenche o primeiro passo, salva o rascunho e volta para a lista.
+    await expect(page).toHaveURL(/\/gestao\/propostas\/nova/);
+    await page.getByLabel("Título *").fill(titulo);
+    await page.getByRole("button", { name: "Salvar rascunho" }).click();
+    await expect(page).toHaveURL(/\/gestao\/propostas\/[0-9a-f-]{36}/, { timeout: 10_000 });
 
-    await expect(dialog).not.toBeVisible({ timeout: 10_000 });
+    await page.goto("/gestao/propostas");
     await expect(page.getByText(titulo).first()).toBeVisible({ timeout: 10_000 });
   });
 });

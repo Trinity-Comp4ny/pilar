@@ -447,7 +447,7 @@ export default function Leads() {
   const handleCriarProposta = (lead: Lead) => {
     createProposta.mutate(lead, {
       onSuccess: (proposta) => {
-        navigate(`/gestao/propostas?edit=${proposta.id}`);
+        navigate(`/gestao/propostas/${proposta.id}?passo=2`);
       },
     });
   };
@@ -669,7 +669,7 @@ export default function Leads() {
             onConvert={handleOpenConvert}
             createPropostaPending={createProposta.isPending}
             proposta={primariaDoLead(selectedLead.id)}
-            onOpenProposta={(id) => navigate(`/gestao/propostas?edit=${id}`)}
+            onOpenProposta={(id) => navigate(`/gestao/propostas/${id}`)}
             onConvertProjeto={() => setIsConvertProjetoOpen(true)}
             convertProjetoPending={converterProposta.isPending}
             onEstimar={podeEstimar ? () => navigate(`/obras/estimativas/nova?lead=${selectedLead.id}`) : undefined}
