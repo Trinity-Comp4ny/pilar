@@ -232,9 +232,16 @@ test.describe("Telas do app (desktop 1280×720)", () => {
 
   test("transferencia-nova", async ({ page }) => {
     await abrir(page, "/gestao/financeiro?new=transferencia", { esperarAvisos: true });
-    const dialogo = page.getByRole("dialog").filter({ hasText: "Nova transferência" });
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Novo lançamento" });
     await expect(dialogo.getByText("De onde para onde")).toBeVisible();
     await expect(dialogo).toHaveScreenshot("transferencia-nova.png", opcoes(page));
+  });
+
+  test("lancamento-novo", async ({ page }) => {
+    await abrir(page, "/gestao/financeiro?new=despesa", { esperarAvisos: true });
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Novo lançamento" });
+    await expect(dialogo.getByRole("radio", { name: "Despesa" })).toBeVisible();
+    await expect(dialogo).toHaveScreenshot("lancamento-novo.png", opcoes(page));
   });
 
   for (const [nome, rota] of telas) {
