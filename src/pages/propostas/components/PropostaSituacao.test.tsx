@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { PropostaDetailDialog } from "./PropostaDetailDialog";
+import { PropostaSituacao } from "./PropostaSituacao";
 
 /** Botão "Estimar obra" da proposta (SPEC 136, BEZ-143): só com a estimativa ligada e enquanto se negocia. */
 
@@ -20,9 +20,7 @@ const proposta = (status: string) => ({
 
 const abrir = (status: string, onEstimar?: () => void) =>
   render(
-    <PropostaDetailDialog
-      open
-      onOpenChange={vi.fn()}
+    <PropostaSituacao
       proposta={proposta(status)}
       canEdit
       canDelete
@@ -37,7 +35,7 @@ const abrir = (status: string, onEstimar?: () => void) =>
     />
   );
 
-describe("PropostaDetailDialog: estimar obra", () => {
+describe("PropostaSituacao: estimar obra", () => {
   it.each(["rascunho", "enviada"])("oferece Estimar obra na proposta %s e chama a ação", async (status) => {
     const onEstimar = vi.fn();
     const user = userEvent.setup();
@@ -59,7 +57,6 @@ describe("PropostaDetailDialog: estimar obra", () => {
 });
 
 const handlers = () => ({
-  onOpenChange: vi.fn(),
   onEdit: vi.fn(),
   onDelete: vi.fn(),
   onStatusChange: vi.fn(),
@@ -68,11 +65,10 @@ const handlers = () => ({
   onConverter: vi.fn(),
 });
 
-describe("PropostaDetailDialog: permissão", () => {
+describe("PropostaSituacao: permissão", () => {
   it("sem edição, contrato enviado não oferece Assinado/Recusado nem Editar", () => {
     render(
-      <PropostaDetailDialog
-        open
+      <PropostaSituacao
         proposta={{ ...proposta("aceita"), contrato_enviado: true }}
         canEdit={false}
         canDelete={false}
@@ -88,14 +84,7 @@ describe("PropostaDetailDialog: permissão", () => {
 
   it("com exclusão mas sem edição, recusada oferece Excluir e não Reabrir", () => {
     render(
-      <PropostaDetailDialog
-        open
-        proposta={proposta("recusada")}
-        canEdit={false}
-        canDelete
-        hoje="2026-10-21"
-        {...handlers()}
-      />
+      <PropostaSituacao proposta={proposta("recusada")} canEdit={false} canDelete hoje="2026-10-21" {...handlers()} />
     );
     expect(screen.getByRole("button", { name: "Excluir" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Reabrir/ })).not.toBeInTheDocument();

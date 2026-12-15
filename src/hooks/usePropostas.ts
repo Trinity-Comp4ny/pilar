@@ -31,6 +31,13 @@ export interface Proposta {
   // Joins
   cliente_nome?: string;
   lead_nome?: string;
+  /** O que ficou combinado no lead (lista de propostas). */
+  lead_proximo_passo?: string | null;
+  lead_proximo_passo_em?: string | null;
+  /** Fluxo de onde o escopo saiu; o projeto criado no aceite o herda. */
+  fluxo_id?: string | null;
+  revisao_extra_hora?: number | null;
+  revisao_extra_prancha?: number | null;
 }
 
 export interface PropostaInsert {
@@ -47,6 +54,9 @@ export interface PropostaInsert {
   prazo_estimado_dias?: number;
   validade?: string;
   observacao?: string;
+  fluxo_id?: string | null;
+  revisao_extra_hora?: number | null;
+  revisao_extra_prancha?: number | null;
 }
 
 export const PROPOSTA_STATUS = {
@@ -74,7 +84,7 @@ export const usePropostas = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("propostas")
-        .select("*, clientes(nome), leads(nome)")
+        .select("*, clientes(nome), leads(nome, proximo_passo, proximo_passo_em)")
         .is("deleted_at", null)
         .order("created_at", { ascending: false });
 
@@ -84,6 +94,8 @@ export const usePropostas = () => {
         ...p,
         cliente_nome: p.clientes?.nome || null,
         lead_nome: p.leads?.nome || null,
+        lead_proximo_passo: p.leads?.proximo_passo ?? null,
+        lead_proximo_passo_em: p.leads?.proximo_passo_em ?? null,
       })) as Proposta[];
     },
     staleTime: 1000 * 60 * 3,
@@ -185,8 +197,11 @@ export const usePropostaDisciplinas = (propostaId: string | null) => {
       if (!propostaId) return [];
       const { data, error } = await supabase
         .from("proposta_disciplinas")
-        .select("id, proposta_id, disciplina, horas_estimadas, custo_hora, valor_venda")
-        .eq("proposta_id", propostaId);
+        .select(
+          "id, proposta_id, disciplina, horas_estimadas, custo_hora, valor_venda, entregaveis, prazo_dias, revisoes_incluidas, parcela_pct, etapa"
+        )
+        .eq("proposta_id", propostaId)
+        .order("posicao");
       if (error) throw error;
       return data || [];
     },
@@ -199,6 +214,11 @@ export interface PropostaDisciplinaInput {
   horas_estimadas: number;
   custo_hora: number;
   valor_venda: number;
+  entregaveis?: string | null;
+  prazo_dias?: number | null;
+  revisoes_incluidas?: number | null;
+  parcela_pct?: number | null;
+  etapa?: number | null;
 }
 
 /**

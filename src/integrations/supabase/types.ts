@@ -8864,9 +8864,15 @@ export type Database = {
           custo_hora: number | null
           disciplina: string
           empresa_id: string
+          entregaveis: string | null
+          etapa: number | null
           horas_estimadas: number | null
           id: string
+          parcela_pct: number | null
+          posicao: number | null
+          prazo_dias: number | null
           proposta_id: string
+          revisoes_incluidas: number | null
           valor_venda: number | null
         }
         Insert: {
@@ -8874,9 +8880,15 @@ export type Database = {
           custo_hora?: number | null
           disciplina: string
           empresa_id: string
+          entregaveis?: string | null
+          etapa?: number | null
           horas_estimadas?: number | null
           id?: string
+          parcela_pct?: number | null
+          posicao?: number | null
+          prazo_dias?: number | null
           proposta_id: string
+          revisoes_incluidas?: number | null
           valor_venda?: number | null
         }
         Update: {
@@ -8884,9 +8896,15 @@ export type Database = {
           custo_hora?: number | null
           disciplina?: string
           empresa_id?: string
+          entregaveis?: string | null
+          etapa?: number | null
           horas_estimadas?: number | null
           id?: string
+          parcela_pct?: number | null
+          posicao?: number | null
+          prazo_dias?: number | null
           proposta_id?: string
+          revisoes_incluidas?: number | null
           valor_venda?: number | null
         }
         Relationships: [
@@ -9068,6 +9086,7 @@ export type Database = {
           deleted_at: string | null
           documento_path: string | null
           empresa_id: string
+          fluxo_id: string | null
           id: string
           lead_id: string | null
           localizacao: string | null
@@ -9075,6 +9094,8 @@ export type Database = {
           observacao: string | null
           prazo_estimado_dias: number | null
           projeto_id: string | null
+          revisao_extra_hora: number | null
+          revisao_extra_prancha: number | null
           status: string | null
           template_id: string | null
           tipo: string
@@ -9100,6 +9121,7 @@ export type Database = {
           deleted_at?: string | null
           documento_path?: string | null
           empresa_id: string
+          fluxo_id?: string | null
           id?: string
           lead_id?: string | null
           localizacao?: string | null
@@ -9107,6 +9129,8 @@ export type Database = {
           observacao?: string | null
           prazo_estimado_dias?: number | null
           projeto_id?: string | null
+          revisao_extra_hora?: number | null
+          revisao_extra_prancha?: number | null
           status?: string | null
           template_id?: string | null
           tipo?: string
@@ -9132,6 +9156,7 @@ export type Database = {
           deleted_at?: string | null
           documento_path?: string | null
           empresa_id?: string
+          fluxo_id?: string | null
           id?: string
           lead_id?: string | null
           localizacao?: string | null
@@ -9139,6 +9164,8 @@ export type Database = {
           observacao?: string | null
           prazo_estimado_dias?: number | null
           projeto_id?: string | null
+          revisao_extra_hora?: number | null
+          revisao_extra_prancha?: number | null
           status?: string | null
           template_id?: string | null
           tipo?: string
@@ -9149,6 +9176,13 @@ export type Database = {
           valor_proposto?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "propostas_fluxo_id_fkey"
+            columns: ["fluxo_id"]
+            isOneToOne: false
+            referencedRelation: "fluxos_disciplinas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "propostas_cliente_id_fkey"
             columns: ["cliente_id"]
