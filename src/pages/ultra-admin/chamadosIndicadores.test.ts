@@ -21,6 +21,7 @@ const chamado = (p: Partial<ChamadoIndicavel> = {}): ChamadoIndicavel => ({
   id: `c${++seq}`,
   createdAt: em(12, 10),
   atendimento: "novo",
+  prioridade: "normal",
   categoria: "bug",
   empresaId: "e1",
   empresaNome: "Escritório Exemplo",

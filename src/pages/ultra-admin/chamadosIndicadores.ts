@@ -8,6 +8,7 @@ export type ChamadoIndicavel = {
   id: string;
   createdAt: string;
   atendimento: string;
+  prioridade: string;
   categoria: string;
   empresaId: string | null;
   empresaNome: string | null;
