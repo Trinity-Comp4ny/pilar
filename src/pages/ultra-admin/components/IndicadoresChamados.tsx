@@ -24,6 +24,7 @@ import {
   type Grupo,
   type Reabertura,
 } from "../chamadosIndicadores";
+import { PRAZO_PRIMEIRA_RESPOSTA_H, resumirSla } from "../chamadosSla";
 
 const chamados = (n: number) => `${n} ${n === 1 ? "chamado" : "chamados"}`;
 
@@ -153,6 +154,8 @@ export function IndicadoresChamados({
   const doPeriodo = abertosNoPeriodo(lista, periodoDias, agora);
   const resposta = tempoDePrimeiraResposta(doPeriodo);
   const resolucao = tempoDeResolucao(doPeriodo);
+  const sla = resumirSla(doPeriodo, agora);
+  const slaFila = resumirSla(lista, agora);
   const reabertos = reaberturas ? contarReabertos(doPeriodo, reaberturas) : null;
   const volume = volumePorPeriodo(doPeriodo, periodoDias, agora);
   const sobre = (n: number) => (n ? `Sobre ${chamados(n)}` : "Nenhum chamado para medir");
@@ -213,6 +216,32 @@ export function IndicadoresChamados({
         </div>
       </Secao>
 
+      <Secao
+        titulo="Prazo de 1ª resposta"
+        legenda={`Horas úteis: segunda a sexta, 8h às 18h. Urgente ${PRAZO_PRIMEIRA_RESPOSTA_H.urgente}h, alta ${PRAZO_PRIMEIRA_RESPOSTA_H.alta}h, normal ${PRAZO_PRIMEIRA_RESPOSTA_H.normal}h, baixa ${PRAZO_PRIMEIRA_RESPOSTA_H.baixa}h.`}
+      >
+        <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
+          <KPICard
+            density="compact"
+            label="Respondidos no prazo"
+            value={sla.percentualDentro === null ? "Sem dado" : `${sla.percentualDentro}%`}
+            subtitle={sla.respondidos ? `${sla.dentro} de ${chamados(sla.respondidos)} no período` : sobre(0)}
+          />
+          <KPICard
+            density="compact"
+            label="Vencidos agora"
+            value={String(slaFila.vencidos)}
+            subtitle="Sem resposta e fora do prazo, em toda a fila"
+          />
+          <KPICard
+            density="compact"
+            label="Relógio parado"
+            value={String(slaFila.pausados)}
+            subtitle="Aguardando o cliente, sem resposta"
+          />
+        </div>
+      </Secao>
+
       {volume.faixas.length === 0 ? (
         <EmptyState
           icon={MessageSquare}
@@ -234,6 +263,10 @@ export function IndicadoresChamados({
         <p>
           A primeira resposta conta só a mensagem da Pilar enviada pelo app. Retorno por WhatsApp ou e-mail não fica
           registrado.
+        </p>
+        <p>
+          O prazo de primeira resposta usa a prioridade atual do chamado e não desconta feriados. Chamado fechado sem
+          resposta registrada não entra na conta.
         </p>
         <p>
           A resolução vale para fechado que teve resposta registrada

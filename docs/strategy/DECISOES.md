@@ -11,6 +11,20 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-15 · SLA de atendimento: 1ª resposta em horas úteis, indicador interno
+
+**Decisão:** o prazo de primeira resposta dos chamados conta em horas úteis (segunda a sexta, 8h às 18h, horário de
+Brasília) e varia com a prioridade: urgente 1h, alta 4h, normal 8h, baixa 24h. O relógio pausa enquanto o chamado está
+aguardando o cliente. Por enquanto o SLA aparece só como indicador no Ultra Admin (% dentro do prazo e vencidos agora);
+não há selo "vence em" na lista e o cliente não vê o prazo.
+
+Contexto: auditoria de 15/12 pediu SLA e horário comercial para os indicadores de atendimento. Prazo visível ao cliente
+foi deixado de fora de propósito: é compromisso público, decidir depois de medir. Feriados não entram no calendário.
+
+**Supera:** os indicadores em horas corridas, sem calendário de expediente, descritos no código dos indicadores.
+
+---
+
 ## 2026-12-14 · Demonstração é o botão principal da hero da home
 
 **Decisão:** na hero da home, "Agendar demonstração" passa a ser o botão principal e "Ver planos" o secundário. A home
