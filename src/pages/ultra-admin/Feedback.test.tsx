@@ -17,11 +17,13 @@ const h = vi.hoisted(() => ({
   responder: vi.fn(),
   atualizar: vi.fn(),
   mensagens: [] as unknown[],
+  reaberturas: [] as unknown[],
 }));
 vi.mock("@/hooks/useChamados", () => ({
   urlAnexoChamado: (p: string) => h.signed(p),
   useMensagensChamado: () => ({ data: h.mensagens, isLoading: false, isError: false }),
   useEventosChamado: () => ({ data: [], isLoading: false, isError: false }),
+  useReaberturasChamados: () => ({ data: h.reaberturas, isLoading: false, isError: false }),
   useResponderChamado: () => ({ mutate: h.responder, isPending: false }),
   useAtualizarAtendimento: () => ({ mutate: h.atualizar }),
 }));
@@ -117,6 +119,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.erro = null;
   h.mensagens = [];
+  h.reaberturas = [];
   h.feedback = [
     item({}),
     item({
@@ -297,7 +300,15 @@ describe("indicadores", () => {
 
     expect(screen.getByRole("heading", { name: "Fila agora" })).toBeInTheDocument();
     expect(screen.queryByPlaceholderText("Buscar chamado")).not.toBeInTheDocument();
-    expect(screen.getByText("O banco não registra")).toBeInTheDocument();
+    expect(screen.getByText("Reabertos")).toBeInTheDocument();
     expect(screen.getAllByTitle("2 h")).toHaveLength(2);
+  });
+
+  it("mostra quantos chamados foram reabertos e quantas reaberturas", async () => {
+    h.feedback = [item({ atendimento: "aguardando_pilar" }), item({ id: "f2", protocolo: "CH-2026-000002" })];
+    h.reaberturas = [{ chamado_id: "f1" }, { chamado_id: "f1" }];
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Indicadores" }));
+    expect(screen.getByText(/2 reaberturas/)).toBeInTheDocument();
   });
 });

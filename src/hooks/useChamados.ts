@@ -98,6 +98,26 @@ export function useEventosChamado(chamadoId: string | null) {
   });
 }
 
+export type ReaberturaChamado = { chamado_id: string };
+
+/** Reaberturas de todos os chamados, para o indicador do Ultra Admin (o RLS entrega só à equipe Pilar). */
+export function useReaberturasChamados(enabled: boolean) {
+  return useQuery({
+    queryKey: [...CHAMADOS_KEY, "reaberturas"],
+    enabled,
+    staleTime: 30_000,
+    queryFn: async (): Promise<ReaberturaChamado[]> => {
+      const { data, error } = await supabase
+        .from("feature_suggestion_eventos")
+        .select("chamado_id")
+        .eq("reabertura", true)
+        .limit(5000);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 export const MAX_ANEXOS_RESPOSTA = 5;
 const TIPOS_ANEXO: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 const MAX_BYTES_ANEXO = 5 * 1024 * 1024;

@@ -9,6 +9,7 @@ import { ViewSwitcher } from "@/components/ViewSwitcher";
 import { FilterBar, FilterSelect } from "@/components/filters/FilterBar";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useReaberturasChamados } from "@/hooks/useChamados";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { statusLabel } from "@/lib/status";
 import { toDataSourceResult } from "@/types/dataSource";
@@ -119,6 +120,13 @@ export default function Feedback() {
     .map((u) => ({ id: u.id, nome: u.nome ?? u.email ?? "Equipe Pilar" }));
   const nomeResponsavel = (id: string | null) => responsaveis.find((r) => r.id === id)?.nome ?? null;
   const empresasComChamado = [...new Map(linhas.flatMap((f) => (f.empresaId ? [[f.empresaId, f.empresaNome]] : [])))];
+
+  const reaberturasQ = useReaberturasChamados(indicadores);
+  // Falha ao ler as reaberturas vira "sem dado", nunca zero.
+  const reaberturas = useMemo(
+    () => (reaberturasQ.isError ? null : (reaberturasQ.data ?? []).map((r) => ({ chamadoId: r.chamado_id }))),
+    [reaberturasQ.data, reaberturasQ.isError]
+  );
 
   const doRecorte = useMemo(
     () =>
@@ -301,7 +309,8 @@ export default function Feedback() {
           lista={doRecorte}
           periodoDias={indPeriodo === "todos" ? null : Number(indPeriodo)}
           agora={agora}
-          carregando={query.isLoading}
+          reaberturas={reaberturas}
+          carregando={query.isLoading || reaberturasQ.isLoading}
           erro={!!query.error}
         />
       ) : (
