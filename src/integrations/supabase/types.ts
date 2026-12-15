@@ -8977,6 +8977,8 @@ export type Database = {
       proposta_versoes: {
         Row: {
           aceita_em: string | null
+          ajuste_pedido: string | null
+          ajuste_pedido_em: string | null
           arquivo_path: string
           condicoes_pagamento: string
           created_at: string
@@ -8998,6 +9000,8 @@ export type Database = {
         }
         Insert: {
           aceita_em?: string | null
+          ajuste_pedido?: string | null
+          ajuste_pedido_em?: string | null
           arquivo_path: string
           condicoes_pagamento?: string
           created_at?: string
@@ -9019,6 +9023,8 @@ export type Database = {
         }
         Update: {
           aceita_em?: string | null
+          ajuste_pedido?: string | null
+          ajuste_pedido_em?: string | null
           arquivo_path?: string
           condicoes_pagamento?: string
           created_at?: string
@@ -13033,6 +13039,10 @@ export type Database = {
           p_valor_pago?: number
         }
         Returns: undefined
+      }
+      pedir_ajuste_link_proposta: {
+        Args: { p_mensagem: string; p_token: string }
+        Returns: Json
       }
       pilar_disciplina_pausada: { Args: { p_status: string }; Returns: boolean }
       pilar_disciplina_status_canonico: {

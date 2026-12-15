@@ -102,6 +102,39 @@ export function supabaseMock() {
         }
         if (rpc === "listar_origens_clientes")
           return send(200, [{ origem: "indicação" }, { origem: "site" }, { origem: "Instagram" }]);
+        if (url.pathname.endsWith("/functions/v1/proposta-link")) {
+          // Página pública da proposta (link compartilhado): dado fixo para os prints.
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => {
+            const { acao } = JSON.parse(corpo || "{}");
+            const aceita = acao === "aceitar";
+            send(200, {
+              empresa: "Escritório Seed",
+              numero: 1,
+              pdf: "https://example.test/proposta-v1.pdf",
+              estado: aceita ? "aceita" : "disponivel",
+              aceita_em: aceita ? "2026-12-15T12:00:00Z" : null,
+              titulo: "Retrofit do 3º andar",
+              codigo: "PRP-12",
+              cliente: "Construtora Seed",
+              valor: 48000,
+              validade: "2026-12-30",
+              prazo_dias: 75,
+              condicoes_pagamento: "",
+              disciplinas: tabelas(nLeads).proposta_disciplinas.map((d) => ({
+                disciplina: d.disciplina,
+                entregaveis: d.entregaveis,
+                prazo_dias: d.prazo_dias,
+                revisoes: d.revisoes_incluidas,
+                valor: d.valor_venda,
+                parcela_pct: 10,
+              })),
+              ajuste_pedido_em: null,
+            });
+          });
+          return;
+        }
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
         const tabela = url.pathname.split("/").pop() ?? "";
