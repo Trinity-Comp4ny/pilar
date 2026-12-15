@@ -9183,13 +9183,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "propostas_fluxo_id_fkey"
-            columns: ["fluxo_id"]
-            isOneToOne: false
-            referencedRelation: "fluxos_disciplinas"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "propostas_cliente_id_fkey"
             columns: ["cliente_id"]
             isOneToOne: false
@@ -9201,6 +9194,13 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_fluxo_id_fkey"
+            columns: ["fluxo_id"]
+            isOneToOne: false
+            referencedRelation: "fluxos_disciplinas"
             referencedColumns: ["id"]
           },
           {
