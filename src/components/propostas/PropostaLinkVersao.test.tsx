@@ -49,3 +49,11 @@ it("mantém o link aceito disponível para consulta", () => {
   montar({ link_token: "token", aceita_em: "2026-11-19T12:00:00Z" });
   expect(screen.queryByRole("button", { name: "Revogar link" })).not.toBeInTheDocument();
 });
+it("mostra ao escritório o pedido de ajuste do cliente", () => {
+  montar(
+    { link_token: "token", ajuste_pedido: "Reduzir o prazo do estrutural", ajuste_pedido_em: "2026-12-15T12:00:00Z" },
+    false
+  );
+  expect(screen.getByText(/Cliente pediu ajuste em/)).toBeInTheDocument();
+  expect(screen.getByText("Reduzir o prazo do estrutural")).toBeInTheDocument();
+});
