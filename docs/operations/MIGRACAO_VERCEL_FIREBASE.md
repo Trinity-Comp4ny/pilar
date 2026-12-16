@@ -21,6 +21,11 @@ Diferença deliberada em relação ao `vercel.json`: o Firebase cacheia HTML por
 (a Vercel revalida). Os configs gerados forçam `Cache-Control: no-cache` no HTML e mantêm
 `immutable` nos assets. Sem isso, aba aberta após deploy pediria chunk que não existe mais.
 
+O app fora de produção (staging, preview e canal manual) sai com `X-Robots-Tag: noindex, nofollow`,
+acrescentado na publicação por `scripts/preparar-firebase-deploy.mjs`. Não vai no `vercel.json`: o
+Firebase não condiciona header por host, e o gerador levaria a regra também para produção. O
+`robots.txt` não bloqueia o staging, porque o Google precisa rastrear para ler o `noindex`.
+
 ## Verificado localmente (emulador do Firebase Hosting)
 
 - CSP e HSTS idênticos ao `vercel.json` (comparação byte a byte).
@@ -102,10 +107,10 @@ domínio de teste (5) e o cutover (6).
 
 ## Entradas do Campo e Portal
 
-| Ambiente | Campo | Portal |
-| --- | --- | --- |
-| Staging | `staging.campo.pilarsoft.com.br` | `staging.portal.pilarsoft.com.br` |
-| Produção | `campo.pilarsoft.com.br` | `portal.pilarsoft.com.br` |
+| Ambiente | Campo                            | Portal                            |
+| -------- | -------------------------------- | --------------------------------- |
+| Staging  | `staging.campo.pilarsoft.com.br` | `staging.portal.pilarsoft.com.br` |
+| Produção | `campo.pilarsoft.com.br`         | `portal.pilarsoft.com.br`         |
 
 Vincule os dois domínios ao site **do app** de cada ambiente no Firebase Hosting
 e crie os registros exibidos pelo assistente no provedor DNS. O mesmo bundle e
