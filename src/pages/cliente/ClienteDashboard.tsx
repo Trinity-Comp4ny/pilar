@@ -8,6 +8,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { FolderKanban, ArrowRight, Building2 } from "lucide-react";
 import { ClienteShell } from "./ClienteShell";
 import { EntregasContent } from "@/components/portal/PortalEntregas";
+import { PortalAditivos } from "@/components/portal/PortalAditivos";
+import { aguardaResposta, usePortalAditivos } from "@/components/portal/usePortalAditivos";
 import { ConviteInstalarApp } from "@/components/instalar/ConviteInstalarApp";
 import { useClienteProjetos, type ClienteProjeto } from "./useClienteProjetos";
 import { useClienteObras } from "./useClienteObraData";
@@ -30,6 +32,7 @@ export default function ClienteDashboard() {
   const account = useOutletContext<ClienteAccount>();
   const { projetos, loading, error, tentandoNovamente, refazerConsulta } = useClienteProjetos();
   const { obras } = useClienteObras();
+  const temAditivoPendente = !!usePortalAditivos().data?.some(aguardaResposta);
 
   return (
     <ClienteShell account={account}>
@@ -46,7 +49,12 @@ export default function ClienteDashboard() {
         {/* Pendências: o que o escritório pediu ao cliente, de todos os projetos e obras. */}
         <section aria-label="Pendências" className="space-y-3">
           <h2 className="text-sm font-semibold text-ink">Pendências</h2>
-          <EntregasContent apenasPendentes mostrarOrigem vazioTexto="Nada pendente. Você está em dia." />
+          <PortalAditivos apenasPendentes />
+          <EntregasContent
+            apenasPendentes
+            mostrarOrigem
+            vazioTexto={temAditivoPendente ? undefined : "Nada pendente. Você está em dia."}
+          />
         </section>
 
         {/* Loading */}

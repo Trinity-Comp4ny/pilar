@@ -1,20 +1,23 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { addDays, format } from "date-fns";
 import { FormDialog } from "@/components/FormDialog";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { parseCurrencyString } from "@/lib/currencyUtils";
 import { previaAditivoAtualizada } from "@/lib/aditivoPrevia";
-import { getSafeErrorMessage } from "@/lib/safeError";
+import { getRpcErrorMessage, getSafeErrorMessage } from "@/lib/safeError";
 import {
   useConfirmarAditivo,
   useCriarAditivoProjeto,
+  useEnviarAditivo,
   usePreviaAditivo,
   type OrigemAditivo,
 } from "@/hooks/useAditivosProjeto";
+import type { EscopoRow } from "@/hooks/useEscopos";
 
 export type DisciplinaAditivo = { id: string; nome: string };
 
@@ -113,22 +116,129 @@ export function NovoAditivoProjeto({
   );
 }
 
+/** Texto do registro de aceite quando o cliente já aceitou pelo portal. */
+export function aceiteDoPortal(escopo: EscopoRow): string {
+  if (escopo.resposta_cliente !== "aceito") return "";
+  return `Aceito no portal por ${escopo.resposta_cliente_nome} em ${formatDateTime(escopo.resposta_cliente_em)}.`;
+}
+
+export function EnviarAditivoCliente({ escopo, fechar }: { escopo: EscopoRow; fechar: () => void }) {
+  const enviar = useEnviarAditivo(escopo.projeto_id);
+  const hoje = format(new Date(), "yyyy-MM-dd");
+  const [descricao, setDescricao] = useState(escopo.descricao_cliente ?? escopo.descricao);
+  // A justificativa dos agentes cita despesas internas: nunca vem pré-preenchida.
+  const [motivo, setMotivo] = useState(
+    escopo.motivo_cliente ?? (escopo.created_by ? (escopo.justificativa ?? "") : "")
+  );
+  const [dias, setDias] = useState(escopo.enviado_cliente_em ? String(escopo.impacto_prazo_dias ?? 0) : "");
+  const [responderAte, setResponderAte] = useState(() => format(addDays(new Date(), 5), "yyyy-MM-dd"));
+  const numeroDias = Number(dias);
+  const podeEnviar =
+    !!descricao.trim() &&
+    !!motivo.trim() &&
+    dias !== "" &&
+    Number.isInteger(numeroDias) &&
+    numeroDias >= 0 &&
+    numeroDias <= 3650 &&
+    !!responderAte &&
+    responderAte >= hoje;
+
+  async function salvar() {
+    try {
+      await enviar.mutateAsync({ aditivoId: escopo.id, descricao, motivo, dias: numeroDias, responderAte });
+      toast.success("Aditivo disponível no portal do cliente");
+      fechar();
+    } catch (error) {
+      toast.error(getRpcErrorMessage(error, "Não foi possível enviar o aditivo."));
+    }
+  }
+
+  return (
+    <FormDialog
+      open
+      title="Enviar ao cliente"
+      description="O cliente vê este texto, o valor e o prazo no portal. Despesas e anotações internas não aparecem."
+      onOpenChange={(open) => !open && fechar()}
+      onSubmit={salvar}
+      submitLabel="Enviar ao cliente"
+      isPending={enviar.isPending}
+      submitDisabled={!podeEnviar}
+    >
+      <p className="rounded-md border p-3 text-sm">
+        Valor adicional: <strong>{formatCurrency(escopo.valor_aditivo ?? 0)}</strong>
+      </p>
+      <div className="space-y-1">
+        <Label htmlFor="envio-descricao">O que muda</Label>
+        <Input
+          id="envio-descricao"
+          value={descricao}
+          maxLength={250}
+          onChange={(e) => setDescricao(e.target.value)}
+          required
+        />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="envio-motivo">Por que muda</Label>
+        <Textarea
+          id="envio-motivo"
+          value={motivo}
+          maxLength={4000}
+          onChange={(e) => setMotivo(e.target.value)}
+          required
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <Label htmlFor="envio-dias">Dias a mais no prazo</Label>
+          <Input
+            id="envio-dias"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={3650}
+            placeholder="0"
+            value={dias}
+            onChange={(e) => setDias(e.target.value)}
+            required
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="envio-responder">Responder até</Label>
+          <Input
+            id="envio-responder"
+            type="date"
+            min={hoje}
+            value={responderAte}
+            onChange={(e) => setResponderAte(e.target.value)}
+            required
+          />
+        </div>
+      </div>
+      {escopo.resposta_cliente && (
+        <p className="text-sm text-muted-foreground">Enviar de novo apaga a resposta que o cliente já deu.</p>
+      )}
+    </FormDialog>
+  );
+}
+
 export function AprovarAditivoProjeto({
   projetoId,
   aditivoId,
   descricao,
+  aceiteInicial = "",
   fechar,
 }: {
   projetoId: string;
   aditivoId: string;
   descricao: string;
+  aceiteInicial?: string;
   fechar: () => void;
 }) {
   const [modo, setModo] = useState<"separado" | "grupo">("separado");
   const [grupo, setGrupo] = useState("");
   const [vencimento, setVencimento] = useState("");
   const [parcelas, setParcelas] = useState("1");
-  const [aceite, setAceite] = useState("");
+  const [aceite, setAceite] = useState(aceiteInicial);
   const numeroParcelas = Number(parcelas);
   const valido =
     modo === "grupo"

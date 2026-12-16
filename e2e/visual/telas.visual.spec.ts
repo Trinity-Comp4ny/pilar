@@ -1,6 +1,7 @@
 import path from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 import { TERMS_VERSION } from "../../src/lib/legalVersions";
+import { aditivos, portalRpcs } from "../../scripts/dev-mock/seed.mjs";
 
 /**
  * Regressão visual das telas mais usadas (plano de engenharia 2026-10, onda 2).
@@ -601,5 +602,34 @@ test.describe("Portal do cliente", () => {
     await fixarTextoVariavel(page);
     await expect(page.getByRole("heading", { level: 1, name: /Olá/i })).toBeVisible();
     await expect(page).toHaveScreenshot("portal-dashboard.png", opcoes(page));
+  });
+});
+
+// O seed do CI não tem aditivo enviado nem resposta: a leitura é fixada aqui.
+test.describe("Aditivo com aceite do cliente", () => {
+  test("projeto-aditivos", async ({ page }) => {
+    await page.route(/rest\/v1\/escopos_safe\?/, (route) =>
+      route.request().url().includes("tipo=eq.escopo") ? route.continue() : route.fulfill({ json: aditivos })
+    );
+    await abrir(page, "/projetos/00000000-0000-0000-0000-000000000401#escopo", { esperarAvisos: true });
+    const cartoes = page.getByTestId("aditivo-card");
+    await expect(cartoes).toHaveCount(2);
+    await expect(cartoes.nth(0)).toHaveScreenshot("aditivo-aguardando.png", opcoes(page));
+    await expect(cartoes.nth(1)).toHaveScreenshot("aditivo-aceito.png", opcoes(page));
+  });
+});
+
+test.describe("Aditivo no portal", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("portal-aditivos", async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem("pilar_portal_token", "exemplo"));
+    await page.route(/rest\/v1\/rpc\//, (route) => {
+      const rpc = new URL(route.request().url()).pathname.split("/").pop() as keyof typeof portalRpcs;
+      return route.fulfill({ json: portalRpcs[rpc] ?? null });
+    });
+    await abrir(page, "/cliente/projeto/00000000-0000-0000-0000-000000000401");
+    await expect(page.getByText("Aditivo para você responder")).toBeVisible();
+    await expect(page).toHaveScreenshot("portal-aditivos.png", opcoes(page));
   });
 });

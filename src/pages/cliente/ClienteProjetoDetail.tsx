@@ -11,6 +11,8 @@ import { useClienteProjetoData } from "./useClienteProjetoData";
 import { FinanceiroContent } from "@/pages/portal/PortalFinanceiro";
 import { TimelineContent, type TimelineDisciplina } from "@/pages/portal/PortalTimeline";
 import { EntregasContent } from "@/components/portal/PortalEntregas";
+import { PortalAditivos } from "@/components/portal/PortalAditivos";
+import { aguardaResposta, usePortalAditivos } from "@/components/portal/usePortalAditivos";
 import { PendenciasCard } from "@/pages/portal/PendenciasCard";
 import { ArquivosDoProjeto } from "./ArquivosDoProjeto";
 import type { ClienteAccount } from "@/hooks/useClienteAuth";
@@ -173,15 +175,21 @@ function ProjetoOverview({ projeto, refresh }: { projeto: ClienteProjetoData; re
   // A proposta enviada é o sinal, não o status do projeto: status_projeto não tem
   // "Proposta", e a checagem antiga nunca mostrava o cartão (corrigido em 13/10).
   const mostrarAprovar = projeto.proposta_aguardando_aprovacao === true;
+  const aditivoPendente = !!usePortalAditivos(projeto.projeto_id).data?.some(aguardaResposta);
 
   return (
     <div className="space-y-6">
       <EntregasContent projetoId={projeto.projeto_id} apenasPendentes />
+      <PortalAditivos projetoId={projeto.projeto_id} />
 
       {mostrarAprovar ? (
         <AprovarPropostaCard projeto={projeto} refresh={refresh} />
       ) : (
-        <PendenciasCard baseUrl={`/cliente/projeto/${projeto.projeto_id}`} receitas={projeto.receitas ?? []} />
+        <PendenciasCard
+          baseUrl={`/cliente/projeto/${projeto.projeto_id}`}
+          receitas={projeto.receitas ?? []}
+          haOutraPendencia={aditivoPendente}
+        />
       )}
 
       <div className="grid grid-cols-2 gap-4">

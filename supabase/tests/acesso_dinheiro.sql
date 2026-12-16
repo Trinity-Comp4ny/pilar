@@ -129,8 +129,8 @@ SELECT is(
   (SELECT array_agg(column_name::text ORDER BY column_name) FROM information_schema.columns
    WHERE table_schema = 'public' AND table_name = 'escopos'
      AND NOT has_column_privilege('authenticated', 'public.escopos', column_name, 'SELECT')),
-  ARRAY['custo_estimado', 'valor_aditivo'],
-  'escopos: só valor_aditivo e custo_estimado fechados para leitura direta'
+  ARRAY['custo_estimado', 'resposta_cliente_id', 'resposta_cliente_ip', 'resposta_cliente_user_agent', 'valor_aditivo'],
+  'escopos: fechados para leitura direta só o dinheiro e o rastro da resposta no portal'
 );
 
 SELECT is(
