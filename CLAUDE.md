@@ -84,6 +84,11 @@ usar, o que é proibido). Regras que valem sempre:
   reimplementada na tela. Ver [ADR 0020](docs/architecture/adr/0020-headless-sim-widget-estilizado-nao.md)
   e [SPEC 041](docs/specs/041-adocao-tanstack-table-e-consolidacao-gantt-kanban.md):
   headless (TanStack/dnd-kit) sim, widget estilizado (DHTMLX/ag-Grid) não.
+- **Nada de botão ou link solto na página (REGRA DO DONO, 16/12).** Todo botão e link visível
+  serve a quem está usando a tela e faz parte de um bloco que já existe (CTA, rodapé, ação
+  da tela). O que é para máquina (agente de IA, robô, SEO) não aparece para o visitante: vai
+  em arquivo ou metadado (`llms.txt`, `<head>`, sitemap), mesmo que uma auditoria ou um
+  prompt peça o link na página. Nesse caso, avisar antes e propor o caminho invisível.
 
 ## Mudança visual: antes e depois no PR (REGRA DO DONO)
 
