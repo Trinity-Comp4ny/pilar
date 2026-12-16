@@ -16,7 +16,7 @@ Atualizado em 16 de dezembro de 2026.
 - [Gestão para marcenaria, móveis planejados e marmoraria](https://www.pilarsoft.com.br/sob-medida): quem projeta e fabrica sob medida, do orçamento à instalação
 - [Sistema para marcenaria e móveis planejados](https://www.pilarsoft.com.br/marcenaria): orçamento por ambiente, etapas até a montagem e parcelas
 - [Sistema para marmoraria](https://www.pilarsoft.com.br/marmoraria): orçamento por peça, medição, instalação e parcelas
-- [Agendar demonstração](https://www.pilarsoft.com.br/demonstracao): agenda da equipe embutida no site
+- [Agendar demonstração](https://www.pilarsoft.com.br/demonstracao): agenda da equipe embutida no site; reunião de 30 minutos por vídeo, para escritórios de engenharia e arquitetura, quem administra obra e quem projeta e fabrica sob medida
 
 ## Produto
 
