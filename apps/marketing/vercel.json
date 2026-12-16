@@ -2,6 +2,7 @@
   "git": { "deploymentEnabled": { "dependabot/**": false, "claude/**": false, "release/**": false, "fix/**": false } },
   "ignoreCommand": "bash ../../scripts/vercel-ignore.sh marketing",
   "redirects": [
+    { "source": "/contato", "destination": "/demonstracao", "permanent": true },
     { "source": "/dashboard", "destination": "https://app.pilarsoft.com.br/inicio", "permanent": false },
     {
       "source": "/:rota((?:inicio|login|cadastro|forgot-password|reset-password|mfa|auth|checkout|comprar-tokens|billing|meu-trabalho|agentes|obras|leads|propostas|clientes|financeiro|pessoas|equipe|relatorios|cronograma|calendario|mapa|disciplinas|documentos|fornecedores|metas|timesheet|rentabilidade|revisao-ia|chat|profile|profile-setup|company|company-setup|admin|ultra-admin|cliente|sem-acesso)(?:/.*)?)",
