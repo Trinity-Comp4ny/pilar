@@ -1,12 +1,12 @@
 ---
 titulo: Quanto cobrar por projeto elétrico: método para chegar ao preço
-tituloSeo: Quanto cobrar por projeto elétrico: conta passo a passo
+tituloSeo: Quanto cobrar por projeto elétrico? Cálculo e exemplo
 descricao: Quanto cobrar por projeto elétrico, em 4 passos, com exemplo resolvido: clínica de 400 m², 106 horas de trabalho e a fórmula do preço final.
 palavraChave: quanto cobrar projeto elétrico
 categoria: Financeiro
 modulo: gestao
 publicadoEm: 2026-11-10
-atualizadoEm: 2026-11-10
+atualizadoEm: 2026-12-16
 resumo: Um método em quatro passos para definir quanto cobrar por projeto elétrico: custo da hora técnica, horas por entregável, ajuste de complexidade e conferência por área, com exemplo hipotético.
 ---
 
@@ -84,6 +84,24 @@ Custo das horas: 106 × R$ 90 = R$ 9.540. Supondo impostos de 12% sobre o fatura
 
 Isso dá cerca de R$ 35 por metro quadrado. Se as clínicas que o escritório projetou antes saíram num valor próximo, ótimo. Se saíram bem abaixo, vale entender por quê antes de mandar a proposta: talvez as anteriores tenham sido vendidas abaixo do custo e ninguém percebeu.
 
+### Repita a conta na calculadora
+
+A [calculadora de honorários](/ferramentas/calculadora-de-honorarios) parte dos custos do mês, não da hora pronta, e pede o lucro sobre o custo. Os valores abaixo, também hipotéticos, chegam à mesma hora de R$ 90 e ao mesmo preço do exemplo. Digite-os e depois troque pelos seus.
+
+| Campo da calculadora         | Valor do exemplo |
+| ---------------------------- | ---------------- |
+| Custos fixos do mês          | R$ 8.400         |
+| Folha da equipe              | R$ 27.000        |
+| Pró-labore dos sócios        | R$ 15.000        |
+| Pessoas que produzem projeto | 5                |
+| Horas por pessoa no mês      | 160              |
+| Horas que viram projeto      | 70%              |
+| Lucro sobre o custo          | 29,4%            |
+| Impostos sobre faturamento   | 12%              |
+| Horas estimadas do projeto   | 106              |
+
+A margem de 20% sobre o preço, com 12% de impostos, equivale a 29,4% de lucro sobre o custo. São duas formas de falar do mesmo dinheiro: confira qual delas você está usando antes de comparar preços.
+
 ## O que escrever na proposta para o preço se manter
 
 O preço calculado só se sustenta se a proposta disser o que está incluído. Em projeto elétrico, o mínimo é:
@@ -108,7 +126,7 @@ O mesmo raciocínio vale para as outras disciplinas, com fatores próprios. No e
 
 ## Como a Pilar ajuda
 
-A Pilar não calcula o seu preço. Ele guarda o que foi vendido, disciplina por disciplina, e liga isso ao que entra no caixa, para a próxima proposta partir de histórico real e não de memória.
+A Pilar não calcula o seu preço. Ela guarda o que foi vendido, disciplina por disciplina, e liga isso ao que entra no caixa, para a próxima proposta partir de histórico real e não de memória.
 
 - **Proposta por disciplina** em DOCX no modelo do escritório, enviada por e-mail, com funil de leads e motivo de perda registrado ([Gestão](/gestao)).
 - **Aprovou, virou projeto:** a proposta aceita cria o projeto com as disciplinas, e as parcelas nascem no financeiro, mensais ou por marco.
