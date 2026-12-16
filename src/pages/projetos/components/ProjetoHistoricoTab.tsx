@@ -28,6 +28,8 @@ export const TIPO_LABEL: Record<ProjetoTimelineTipo, string> = {
   aditivo_rejeitado: "Aditivo rejeitado",
   aditivo_cobranca: "Cobrança do aditivo registrada",
   aditivo_aceite: "Aceite comercial do cliente registrado",
+  aditivo_enviado: "Aditivo enviado ao cliente",
+  aditivo_resposta: "Cliente respondeu o aditivo",
   portal_entrega_publicada: "Entrega publicada",
   escopo_alterado: "Aditivo aprovado",
   portal_proposta_aprovada: "Proposta aprovada pelo cliente",

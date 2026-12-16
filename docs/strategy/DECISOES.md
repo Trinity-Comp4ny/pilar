@@ -11,6 +11,13 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-16: aditivo vai ao cliente, com prazo e resposta no portal
+
+O aditivo passa a carregar o impacto no prazo e a data para responder, além do valor. O
+escritório envia ao portal; o cliente aceita ou recusa com nome e data registrados. O aceite
+do cliente não aprova sozinho: a aprovação continua com o escritório. Aditivo sem resposta
+perto da data gera aviso ao escritório. E-mail ao cliente ficou fora desta entrega.
+
 ## 2026-12-15 · SLA de atendimento: 1ª resposta em horas úteis, indicador interno
 
 **Decisão:** o prazo de primeira resposta dos chamados conta em horas úteis (segunda a sexta, 8h às 18h, horário de

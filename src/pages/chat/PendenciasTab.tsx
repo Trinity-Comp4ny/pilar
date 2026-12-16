@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { AprovarAditivoProjeto } from "@/components/AditivoProjetoDialogs";
+import { aceiteDoPortal, AprovarAditivoProjeto } from "@/components/AditivoProjetoDialogs";
 import { AditivoReviewCard } from "@/components/AditivoReviewCard";
 import { usePendenciasAgentes, useRejeitarEscopo, useAdiarEscopo, type PendenciaAditivo } from "@/hooks/useEscopos";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
@@ -372,6 +372,7 @@ export function PendenciasTab() {
           projetoId={confirmAprovar.projeto_id}
           aditivoId={confirmAprovar.id}
           descricao={confirmAprovar.descricao}
+          aceiteInicial={aceiteDoPortal(confirmAprovar)}
           fechar={() => setConfirmAprovar(null)}
         />
       )}

@@ -2781,13 +2781,24 @@ export type Database = {
           custo_estimado: number | null
           deleted_at: string | null
           descricao: string
+          descricao_cliente: string | null
           empresa_id: string
+          enviado_cliente_em: string | null
           horas_estimadas: number | null
           id: string
           impacto_prazo_dias: number | null
           justificativa: string | null
+          motivo_cliente: string | null
           origem_manual: boolean
           projeto_id: string
+          responder_ate: string | null
+          resposta_cliente: string | null
+          resposta_cliente_comentario: string | null
+          resposta_cliente_em: string | null
+          resposta_cliente_id: string | null
+          resposta_cliente_ip: unknown
+          resposta_cliente_nome: string | null
+          resposta_cliente_user_agent: string | null
           status: string | null
           tipo: string
           updated_at: string | null
@@ -2803,13 +2814,24 @@ export type Database = {
           custo_estimado?: number | null
           deleted_at?: string | null
           descricao: string
+          descricao_cliente?: string | null
           empresa_id: string
+          enviado_cliente_em?: string | null
           horas_estimadas?: number | null
           id?: string
           impacto_prazo_dias?: number | null
           justificativa?: string | null
+          motivo_cliente?: string | null
           origem_manual?: boolean
           projeto_id: string
+          responder_ate?: string | null
+          resposta_cliente?: string | null
+          resposta_cliente_comentario?: string | null
+          resposta_cliente_em?: string | null
+          resposta_cliente_id?: string | null
+          resposta_cliente_ip?: unknown
+          resposta_cliente_nome?: string | null
+          resposta_cliente_user_agent?: string | null
           status?: string | null
           tipo: string
           updated_at?: string | null
@@ -2825,13 +2847,24 @@ export type Database = {
           custo_estimado?: number | null
           deleted_at?: string | null
           descricao?: string
+          descricao_cliente?: string | null
           empresa_id?: string
+          enviado_cliente_em?: string | null
           horas_estimadas?: number | null
           id?: string
           impacto_prazo_dias?: number | null
           justificativa?: string | null
+          motivo_cliente?: string | null
           origem_manual?: boolean
           projeto_id?: string
+          responder_ate?: string | null
+          resposta_cliente?: string | null
+          resposta_cliente_comentario?: string | null
+          resposta_cliente_em?: string | null
+          resposta_cliente_id?: string | null
+          resposta_cliente_ip?: unknown
+          resposta_cliente_nome?: string | null
+          resposta_cliente_user_agent?: string | null
           status?: string | null
           tipo?: string
           updated_at?: string | null
@@ -10976,15 +11009,23 @@ export type Database = {
           custo_estimado: number | null
           deleted_at: string | null
           descricao: string | null
+          descricao_cliente: string | null
           empresa_id: string | null
+          enviado_cliente_em: string | null
           escopo_itens: Json | null
           horas_estimadas: number | null
           id: string | null
           impacto_prazo_dias: number | null
           justificativa: string | null
+          motivo_cliente: string | null
           pode_ver_valor: boolean | null
           projeto_id: string | null
           projeto_nome: string | null
+          responder_ate: string | null
+          resposta_cliente: string | null
+          resposta_cliente_comentario: string | null
+          resposta_cliente_em: string | null
+          resposta_cliente_nome: string | null
           status: string | null
           tipo: string | null
           updated_at: string | null
@@ -12981,6 +13022,7 @@ export type Database = {
         }
         Returns: number
       }
+      notificar_aditivos_sem_resposta: { Args: never; Returns: number }
       notificar_guardiao_sem_creditos: {
         Args: { p_empresa_id: string; p_qtd_projetos: number }
         Returns: number
@@ -13150,6 +13192,24 @@ export type Database = {
         Args: { p_projeto_id: string; p_token: string }
         Returns: Json
       }
+      portal_listar_aditivos: {
+        Args: { p_projeto_id?: string; p_token: string }
+        Returns: {
+          comentario: string
+          descricao: string
+          enviado_em: string
+          id: string
+          impacto_prazo_dias: number
+          motivo: string
+          projeto_nome: string
+          responder_ate: string
+          respondido_em: string
+          respondido_por: string
+          resposta: string
+          status: string
+          valor: number
+        }[]
+      }
       portal_listar_entregas: {
         Args: { p_projeto_id: string; p_token: string }
         Returns: {
@@ -13222,6 +13282,17 @@ export type Database = {
           p_entrega_id?: string
           p_obra_id?: string
           p_projeto_id?: string
+          p_token: string
+        }
+        Returns: undefined
+      }
+      portal_responder_aditivo: {
+        Args: {
+          p_aditivo: string
+          p_comentario?: string
+          p_enviado_em: string
+          p_nome: string
+          p_resposta: string
           p_token: string
         }
         Returns: undefined
@@ -13517,6 +13588,16 @@ export type Database = {
           p_observacao?: string
           p_status?: string
           p_valor: number
+        }
+        Returns: undefined
+      }
+      rpc_enviar_aditivo_cliente: {
+        Args: {
+          p_aditivo: string
+          p_descricao: string
+          p_impacto_prazo_dias: number
+          p_motivo: string
+          p_responder_ate: string
         }
         Returns: undefined
       }

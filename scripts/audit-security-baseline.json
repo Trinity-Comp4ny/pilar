@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 212,
+    "authenticated_chamavel": 215,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -121,5 +121,8 @@
   },
   "_mudou_em_2026_12_14": {
     "authenticated_chamavel": "211 -> 212 em staging. Entrou 1: chamado_responder (20261237000000, conversa dos chamados), única porta de escrita das mensagens; confere a sessão, a autoria e a empresa (ou ultra admin com MFA) no corpo."
+  },
+  "_mudou_em_2026_12_16": {
+    "authenticated_chamavel": "212 -> 215 em staging. Entraram 3 do aditivo com aceite no portal (20261244000000): rpc_enviar_aditivo_cliente (confere feature, financeiro e empresa no corpo), portal_listar_aditivos e portal_responder_aditivo (validam o token do portal, também anon e nas allowlists). notificar_aditivos_sem_resposta é só do service_role e não conta."
   }
 }

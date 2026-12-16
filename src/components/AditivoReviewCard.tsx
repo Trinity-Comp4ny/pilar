@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { Sparkles, User } from "lucide-react";
+import { EnviarAditivoCliente } from "@/components/AditivoProjetoDialogs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatCurrency, formatDateTime } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { EscopoRow } from "@/hooks/useEscopos";
 
 const STATUS_ATIVOS = ["rascunho", "pendente_aprovacao"];
@@ -25,9 +28,13 @@ interface AditivoReviewCardProps {
 export function AditivoReviewCard({ escopo, canEdit, onAprovar, onRejeitar, projetoNome }: AditivoReviewCardProps) {
   const isPendente = STATUS_ATIVOS.includes(escopo.status ?? "");
   const origemAgente = escopo.created_by === null;
+  const [enviando, setEnviando] = useState(false);
+  const enviado = !!escopo.enviado_cliente_em;
+  const resposta = escopo.resposta_cliente;
+  const dias = escopo.impacto_prazo_dias ?? 0;
 
   return (
-    <Card>
+    <Card data-testid="aditivo-card">
       <CardContent className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
@@ -60,6 +67,29 @@ export function AditivoReviewCard({ escopo, canEdit, onAprovar, onRejeitar, proj
 
         {escopo.justificativa && <p className="text-sm text-muted-foreground">{escopo.justificativa}</p>}
 
+        {enviado && (
+          <div
+            className={cn(
+              "space-y-1 rounded-lg border px-3 py-2 text-sm",
+              resposta === "aceito" && "border-success-soft-border bg-success-soft",
+              resposta === "recusado" && "border-danger-soft-border bg-danger-soft",
+              !resposta && "border-border bg-muted/40"
+            )}
+          >
+            <p className="font-medium text-foreground">
+              {resposta === "aceito" && `Aceito por ${escopo.resposta_cliente_nome}`}
+              {resposta === "recusado" && `Recusado por ${escopo.resposta_cliente_nome}`}
+              {!resposta && (isPendente ? "Aguardando resposta do cliente" : "Enviado ao cliente")}
+            </p>
+            {resposta && <p className="text-xs text-muted-foreground">{formatDateTime(escopo.resposta_cliente_em)}</p>}
+            {escopo.resposta_cliente_comentario && <p>{escopo.resposta_cliente_comentario}</p>}
+            <p className="text-xs text-muted-foreground">
+              {dias > 0 ? `+${dias} ${dias === 1 ? "dia" : "dias"} no prazo` : "Sem mudança de prazo"}
+              {!resposta && ` · Responder até ${formatDate(escopo.responder_ate)}`}
+            </p>
+          </div>
+        )}
+
         {escopo.escopo_itens.length > 0 && (
           <ul className="space-y-1 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
             {escopo.escopo_itens.map((item) => (
@@ -81,15 +111,25 @@ export function AditivoReviewCard({ escopo, canEdit, onAprovar, onRejeitar, proj
         )}
 
         {isPendente && canEdit && escopo.pode_ver_valor && (
-          <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
             <Button variant="ghost" size="sm" onClick={onRejeitar}>
               Rejeitar
             </Button>
-            <Button variant="brand" size="sm" onClick={onAprovar}>
+            {(escopo.valor_aditivo ?? 0) > 0 && (
+              <Button
+                variant={!enviado || resposta === "recusado" ? "brand" : "outline"}
+                size="sm"
+                onClick={() => setEnviando(true)}
+              >
+                {enviado ? "Enviar de novo" : "Enviar ao cliente"}
+              </Button>
+            )}
+            <Button variant={resposta === "aceito" ? "brand" : "outline"} size="sm" onClick={onAprovar}>
               Aprovar
             </Button>
           </div>
         )}
+        {enviando && <EnviarAditivoCliente escopo={escopo} fechar={() => setEnviando(false)} />}
       </CardContent>
     </Card>
   );

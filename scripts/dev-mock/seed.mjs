@@ -143,6 +143,93 @@ export const session = {
   },
 };
 
+// Aditivos do projeto seed: um aguardando o cliente e um já aceito no portal.
+const aditivo = (i, extra) => ({
+  id: `00000000-0000-0000-0000-000000000a1${i}`,
+  projeto_id: "00000000-0000-0000-0000-000000000401",
+  empresa_id: EMPRESA,
+  projeto_nome: "Edifício Seed",
+  tipo: "aditivo",
+  status: "pendente_aprovacao",
+  created_by: UID,
+  created_at: "2026-12-12T12:00:00Z",
+  deleted_at: null,
+  adiado_ate: null,
+  pode_ver_valor: true,
+  escopo_itens: [],
+  enviado_cliente_em: "2026-12-14T12:00:00Z",
+  responder_ate: "2026-12-21",
+  resposta_cliente: null,
+  resposta_cliente_em: null,
+  resposta_cliente_nome: null,
+  resposta_cliente_comentario: null,
+  ...extra,
+});
+
+export const aditivos = [
+  aditivo(1, {
+    descricao: "Projeto de prevenção e combate a incêndio para o mezanino",
+    justificativa: "O cliente pediu um mezanino depois do projeto executivo aprovado.",
+    descricao_cliente: "Projeto de prevenção e combate a incêndio para o mezanino",
+    motivo_cliente: "O mezanino entrou depois do projeto executivo aprovado.",
+    valor_aditivo: 18500,
+    impacto_prazo_dias: 15,
+  }),
+  aditivo(2, {
+    descricao: "Revisão do projeto elétrico para a nova subestação",
+    justificativa: "A concessionária passou a exigir subestação própria.",
+    descricao_cliente: "Revisão do projeto elétrico para a nova subestação",
+    motivo_cliente: "A concessionária passou a exigir subestação própria.",
+    valor_aditivo: 9200,
+    impacto_prazo_dias: 0,
+    resposta_cliente: "aceito",
+    resposta_cliente_em: "2026-12-15T17:30:00Z",
+    resposta_cliente_nome: "Marcelo Andrade",
+    resposta_cliente_comentario: "De acordo, podem seguir.",
+  }),
+];
+
+/** Respostas das RPCs do portal, usadas pelo mock e pela regressão visual. */
+export const portalRpcs = {
+  portal_verify_session: {
+    id: "pa1",
+    cliente_id: "c1",
+    empresa_id: EMPRESA,
+    nome: "Marcelo Andrade",
+    email: "marcelo@horizonte.com.br",
+    must_change_password: false,
+  },
+  get_cliente_projeto_detail: {
+    projeto_id: "00000000-0000-0000-0000-000000000401",
+    cliente_id: "c1",
+    empresa_id: EMPRESA,
+    projeto_nome: "Edifício Seed",
+    projeto_status: "Em andamento",
+    data_inicio: "2026-10-01",
+    data_previsao: "2027-02-28",
+    disciplinas: [],
+    receitas: [],
+    cliente_nome: "Marcelo Andrade",
+    empresa_nome: "Escritório Seed",
+    portal_entregas_pendentes: 0,
+  },
+  portal_listar_aditivos: aditivos.map((a) => ({
+    id: a.id,
+    projeto_nome: a.projeto_nome,
+    descricao: a.descricao_cliente,
+    motivo: a.motivo_cliente,
+    valor: a.valor_aditivo,
+    impacto_prazo_dias: a.impacto_prazo_dias,
+    responder_ate: a.responder_ate,
+    status: a.status,
+    enviado_em: a.enviado_cliente_em,
+    resposta: a.resposta_cliente,
+    respondido_em: a.resposta_cliente_em,
+    respondido_por: a.resposta_cliente_nome,
+    comentario: a.resposta_cliente_comentario,
+  })),
+};
+
 /** Tabelas com dado; qualquer outra responde vazio (200, []). */
 export function tabelas(nLeads) {
   const leads = gerarLeads(nLeads);
@@ -318,16 +405,53 @@ export function tabelas(nLeads) {
       chamado("00000000-0000-0000-0000-0000000000c2", "CH-2026-000002", "duvida", "Como convidar o cliente", "novo"),
     ],
     feature_suggestion_mensagens: [
-      { id: "m1", chamado_id: CH, autor_id: null, tipo_autor: "pilar", conteudo: "Corrigimos o relatório. Pode conferir?", visibilidade: "publica", anexos: [], created_at: "2026-12-08T15:00:00Z" },
-      { id: "m2", chamado_id: CH, autor_id: UID, tipo_autor: "cliente", conteudo: "Ainda acontece em dezembro, segue o print.", visibilidade: "publica", anexos: [], created_at: "2026-12-12T12:00:00Z" },
+      {
+        id: "m1",
+        chamado_id: CH,
+        autor_id: null,
+        tipo_autor: "pilar",
+        conteudo: "Corrigimos o relatório. Pode conferir?",
+        visibilidade: "publica",
+        anexos: [],
+        created_at: "2026-12-08T15:00:00Z",
+      },
+      {
+        id: "m2",
+        chamado_id: CH,
+        autor_id: UID,
+        tipo_autor: "cliente",
+        conteudo: "Ainda acontece em dezembro, segue o print.",
+        visibilidade: "publica",
+        anexos: [],
+        created_at: "2026-12-12T12:00:00Z",
+      },
     ],
     feature_suggestion_eventos: [
-      { id: "e1", chamado_id: CH, tipo: "status", de: "aguardando_cliente", para: "resolvido", reabertura: false, tipo_autor: "pilar", created_at: "2026-12-08T15:01:00Z" },
-      { id: "e2", chamado_id: CH, tipo: "status", de: "resolvido", para: "aguardando_pilar", reabertura: true, tipo_autor: "cliente", created_at: "2026-12-12T12:00:01Z" },
+      {
+        id: "e1",
+        chamado_id: CH,
+        tipo: "status",
+        de: "aguardando_cliente",
+        para: "resolvido",
+        reabertura: false,
+        tipo_autor: "pilar",
+        created_at: "2026-12-08T15:01:00Z",
+      },
+      {
+        id: "e2",
+        chamado_id: CH,
+        tipo: "status",
+        de: "resolvido",
+        para: "aguardando_pilar",
+        reabertura: true,
+        tipo_autor: "cliente",
+        created_at: "2026-12-12T12:00:01Z",
+      },
     ],
     terms_acceptances: [{ user_id: UID, terms_version: TERMS_VERSION, accepted_at: "2026-12-01T12:00:00Z" }],
     clientes,
     clientes_lista: clientes.map((c) => ({ ...c, total_count: clientes.length })),
+    escopos_safe: aditivos,
     cliente_portal_accounts: [
       {
         id: "pa1",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRawErrorMessage, getSafeErrorMessage } from "./safeError";
+import { getRawErrorMessage, getRpcErrorMessage, getSafeErrorMessage } from "./safeError";
 
 describe("getRawErrorMessage", () => {
   it("extrai a mensagem de uma instância de Error", () => {
@@ -53,5 +53,19 @@ describe("getSafeErrorMessage", () => {
       "Limite de projetos ativos atingido."
     );
     expect(getSafeErrorMessage({ message: "capacidade:obras", hint: "1" })).toBe("Limite de obras ativas atingido.");
+  });
+});
+
+describe("getRpcErrorMessage", () => {
+  it("mostra a frase que a função do banco escreveu para o usuário", () => {
+    expect(getRpcErrorMessage({ code: "P0001", message: "Informe o seu nome completo" }, "Falhou.")).toBe(
+      "Informe o seu nome completo"
+    );
+  });
+
+  it("esconde erro técnico", () => {
+    expect(getRpcErrorMessage({ code: "42703", message: "column x does not exist" }, "Falhou.")).not.toContain(
+      "column"
+    );
   });
 });

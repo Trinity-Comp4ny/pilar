@@ -20,7 +20,12 @@ import {
   type OrcamentoFaseRow,
 } from "@/hooks/useEscopos";
 
-import { AprovarAditivoProjeto, NovoAditivoProjeto, type DisciplinaAditivo } from "@/components/AditivoProjetoDialogs";
+import {
+  aceiteDoPortal,
+  AprovarAditivoProjeto,
+  NovoAditivoProjeto,
+  type DisciplinaAditivo,
+} from "@/components/AditivoProjetoDialogs";
 import { useResumoAditivos } from "@/hooks/useAditivosProjeto";
 
 interface EscopoTabProps {
@@ -244,6 +249,7 @@ export function EscopoTab({
           projetoId={projetoId}
           aditivoId={confirmAprovar.id}
           descricao={confirmAprovar.descricao}
+          aceiteInicial={aceiteDoPortal(confirmAprovar)}
           fechar={() => setConfirmAprovar(null)}
         />
       )}

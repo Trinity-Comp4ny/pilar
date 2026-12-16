@@ -7,7 +7,16 @@ import type { Tables } from "@/integrations/supabase/types";
  * dos itens vêm nulos para quem não tem acesso ao financeiro, e `pode_ver_valor` diz qual
  * é o caso. A tabela escopos não entrega essas colunas a ninguém pela API.
  */
-export type EscopoRow = Omit<Tables<"escopos">, "valor_aditivo" | "custo_estimado" | "origem_manual"> & {
+export type EscopoRow = Omit<
+  Tables<"escopos">,
+  | "valor_aditivo"
+  | "custo_estimado"
+  | "origem_manual"
+  // Rastro da resposta no portal: fica no banco, fora da view.
+  | "resposta_cliente_id"
+  | "resposta_cliente_ip"
+  | "resposta_cliente_user_agent"
+> & {
   valor_aditivo: number | null;
   custo_estimado: number | null;
   pode_ver_valor: boolean;

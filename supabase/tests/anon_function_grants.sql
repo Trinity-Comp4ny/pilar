@@ -42,6 +42,9 @@ WITH allowed(sig) AS (
     ('campo_registrar_tarefa_rdo(text, uuid, uuid, text, text)'),
     ('campo_registrar_medicao(text, uuid, text, numeric, text)'),
     ('campo_listar_fornecedores(text)'),
+    -- Aditivo no portal: o cliente lê e responde; as duas validam o token no corpo.
+    ('portal_listar_aditivos(text, uuid)'),
+    ('portal_responder_aditivo(text, uuid, text, text, timestamp with time zone, text)'),
     -- SPEC 135: o campo (sem usuário Supabase) lê os registros da própria obra e aceita o
     -- aviso do áudio guardado; as duas validam o token de sessão no corpo.
     ('campo_listar_registros(text, integer)'), ('campo_aceitar_audio(text)'),
