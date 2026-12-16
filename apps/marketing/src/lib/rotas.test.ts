@@ -200,6 +200,15 @@ describe("rotas da landing", () => {
     expect(ler("../../scripts/prerender.mjs")).toMatch(/writeFileSync\(join\(DIST, "spa\.html"\)/);
   });
 
+  it("/contato redireciona em definitivo para a demonstração", () => {
+    const vercel = JSON.parse(ler("../../vercel.json")) as {
+      redirects: { source: string; destination: string; permanent: boolean }[];
+    };
+    expect(vercel.redirects).toContainEqual({ source: "/contato", destination: "/demonstracao", permanent: true });
+    expect(app).not.toContain("/contato");
+    expect(ler("../../public/sitemap.xml")).not.toContain("/contato<");
+  });
+
   it("o robots.txt aponta para o sitemap", () => {
     expect(ler("../../public/robots.txt")).toContain(`Sitemap: ${BASE}/sitemap.xml`);
   });
