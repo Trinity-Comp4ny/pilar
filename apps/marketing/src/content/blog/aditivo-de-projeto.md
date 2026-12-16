@@ -1,12 +1,12 @@
 ---
 titulo: Aditivo de projeto: quando cobrar escopo extra e como registrar
-tituloSeo: Aditivo de projeto: quando cobrar e como registrar
-descricao: Aditivo de projeto: quando o pedido do cliente é escopo extra, como calcular o valor por disciplina e como registrar antes de executar.
+tituloSeo: Aditivo de projeto: quando cobrar escopo extra
+descricao: Aditivo de projeto: quando o pedido é escopo extra e quando é revisão, com exemplo do pedido à aprovação, cálculo do valor e registro.
 palavraChave: aditivo de projeto
 categoria: Projetos
 modulo: projetos
 publicadoEm: 2026-11-10
-atualizadoEm: 2026-11-10
+atualizadoEm: 2026-12-16
 resumo: Nem toda mudança é aditivo, e nem todo aditivo precisa virar briga. Veja como separar revisão de escopo extra, calcular o valor e formalizar antes de pôr a equipe para trabalhar.
 ---
 
@@ -50,7 +50,7 @@ Existem duas formas comuns, e as duas partem da disciplina afetada.
 
 **Proporcional ao honorário.** Se o pedido repete trabalho já precificado (um pavimento a mais igual aos outros, por exemplo), aplique a proporção sobre o honorário da disciplina.
 
-Um exemplo hipotético: o cliente pede para incluir uma área de lazer na cobertura depois do anteprojeto aprovado. A arquitetura estima 30 horas, o estrutural 20 e as instalações 15. Com um custo médio de R$ 120 por hora, as 65 horas custam R$ 7.800. Com a margem que o escritório usa nos projetos, esse é o piso do aditivo, sem contar o impacto no prazo.
+Um exemplo hipotético: o cliente pede para incluir uma área de lazer na cobertura depois do anteprojeto aprovado. A arquitetura estima 30 horas, o estrutural 20 e as instalações 15. Com um custo médio de R$ 120 por hora, as 65 horas custam R$ 7.800. Esse é o custo, não o preço: o valor do aditivo ainda soma os impostos e a margem que o escritório usa nos projetos, e o impacto no prazo é tratado à parte.
 
 O raciocínio é o mesmo usado para [precificar um projeto](/blog/como-precificar-projeto-arquitetura-engenharia) desde o início. Quem sabe quanto custa a própria hora calcula aditivo em minutos.
 
@@ -63,6 +63,22 @@ O raciocínio é o mesmo usado para [precificar um projeto](/blog/como-precifica
 5. **Espere a aprovação por escrito.** Só então a equipe começa.
 6. **Atualize o projeto.** Novas datas nas disciplinas afetadas, novas parcelas no contrato, motivo registrado.
 7. **Verifique a ART ou o RRT.** Se a alteração muda o objeto ou o valor do serviço técnico, confirme com o CREA ou o CAU se é preciso um novo registro ou a retificação do existente.
+
+## Exemplo: do pedido ao aditivo aprovado
+
+O caso abaixo é fictício. Ele mostra o rastro que sustenta a cobrança: o que estava aprovado, o que foi pedido, quanto custa e quem autorizou.
+
+| Quando | Registro no histórico do projeto                                                         |
+| ------ | ---------------------------------------------------------------------------------------- |
+| Dia 1  | Cliente aprova por escrito o anteprojeto, revisão R02                                    |
+| Dia 8  | Cliente pede, por mensagem, uma área de lazer na cobertura                               |
+| Dia 9  | Análise: área nova e etapa aprovada reaberta, portanto escopo extra                      |
+| Dia 10 | Orçamento: 65 horas, custo de R$ 7.800, mais impostos e margem; prazo ganha duas semanas |
+| Dia 11 | Aditivo A01 enviado com escopo, valor, novo prazo e parcelas                             |
+| Dia 15 | Cliente aprova por escrito                                                               |
+| Dia 16 | Equipe começa; a base passa para a revisão R03                                           |
+
+No mesmo projeto, um pedido para mudar a posição de duas portas antes da aprovação do anteprojeto seria revisão: entra na rodada prevista, sem aditivo, e mesmo assim fica registrado.
 
 ## Como evitar briga com o cliente por aditivo
 
@@ -78,10 +94,11 @@ Com isso no contrato, o aditivo deixa de ser uma negociação e vira a aplicaç�
 
 ## Como a Pilar ajuda
 
-A Pilar não faz o aditivo por você; o documento formal continua sendo do escritório. O que ele faz é manter o histórico que sustenta a cobrança, no [módulo Projetos](/projetos) e no [módulo Gestão](/gestao). Veja também como a [Pilar conecta propostas, projetos e financeiro para equipes de engenharia](/engenharia).
+A Pilar não faz o aditivo por você; o documento formal continua sendo do escritório. O que ela faz é manter o histórico que sustenta a cobrança, no [módulo Projetos](/projetos) e no [módulo Gestão](/gestao). Veja também como a [Pilar conecta propostas, projetos e financeiro para equipes de engenharia](/engenharia).
 
 - Proposta montada por disciplina, no template do escritório, gerada em DOCX e enviada por e-mail: o escopo original fica claro desde o começo.
 - Comentário, etiqueta e link em cada disciplina, para o pedido do cliente ficar registrado onde o trabalho acontece.
+- Aditivo criado no escopo ou a partir de uma revisão; na aprovação, você confere a cobrança e a prévia de distribuição nas parcelas elegíveis.
 - Mudou a data, o sistema pede o motivo: o histórico do projeto mostra o impacto do pedido no prazo.
 - Parcelas do contrato na aba do projeto, com valor contratado, recebido, pendente e atrasado.
 

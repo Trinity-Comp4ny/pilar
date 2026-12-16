@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARTIGOS_POR_SLUG } from "./blog";
+import { PAGINAS_RECURSO } from "./catalogo";
 import { COMPARATIVOS_POR_SLUG } from "./comparativos";
 import { CTA_ARTIGOS, posicaoDoCta } from "./ctaArtigos";
 import { analisarMarkdown } from "./markdown";
@@ -12,6 +13,8 @@ function rotaExiste(destino: string): boolean {
   if (ROTAS_FIXAS.includes(para)) return true;
   const modulo = para.match(/^\/([a-z]+)$/)?.[1];
   if (modulo && modulo in MODULOS_POR_SLUG) return true;
+  const funcionalidade = para.match(/^\/funcionalidades\/(.+)$/)?.[1];
+  if (funcionalidade) return PAGINAS_RECURSO.some((f) => f.slug === funcionalidade);
   const comparativo = para.match(/^\/vs\/(.+)$/)?.[1];
   return Boolean(comparativo && comparativo in COMPARATIVOS_POR_SLUG);
 }
