@@ -50,7 +50,7 @@ const links = (raiz: HTMLElement) => [...raiz.querySelectorAll<HTMLAnchorElement
 function confereDestinos(raiz: HTMLElement) {
   for (const a of links(raiz)) {
     const href = a.getAttribute("href")!;
-    if (/^\/screens\/[a-z0-9-]+\.(png|jpg|mp4)$/.test(href)) {
+    if (/^\/(screens\/[a-z0-9-]+\.(png|jpg|mp4)|pricing\.md)$/.test(href)) {
       expect(existsSync(join(dirname(fileURLToPath(import.meta.url)), "../../public", href))).toBe(true);
       continue;
     }

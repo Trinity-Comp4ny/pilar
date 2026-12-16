@@ -161,12 +161,21 @@ describe("rotas da landing", () => {
 
   it("o llms.txt só aponta para rotas que existem, e cobre módulos, comparativos, planos e FAQ", () => {
     const llms = rotasDoLlms();
-    for (const rota of llms) expect([...app, "/llms-full.txt"]).toContain(rota);
+    for (const rota of llms) expect([...app, "/llms-full.txt", "/pricing.md"]).toContain(rota);
     for (const m of MODULOS) expect(llms).toContain(`/${m.slug}`);
     for (const c of COMPARATIVOS) expect(llms).toContain(`/vs/${c.slug}`);
     for (const s of SLUGS_BLOG) expect(llms).toContain(`/blog/${s}`);
     expect(llms).toEqual(
-      expect.arrayContaining(["/llms-full.txt", "/", "/planos", "/faq", "/blog", "/engenharia", "/arquitetura"])
+      expect.arrayContaining([
+        "/llms-full.txt",
+        "/pricing.md",
+        "/",
+        "/planos",
+        "/faq",
+        "/blog",
+        "/engenharia",
+        "/arquitetura",
+      ])
     );
   });
 

@@ -118,6 +118,14 @@ export function LandingFooter() {
                     </Link>
                   </li>
                 ))}
+                {/* Arquivo estático para agentes de IA: <a>, porque não é rota do React. */}
+                {coluna.titulo === "Produto" && (
+                  <li>
+                    <a href="/pricing.md" className="text-[13.5px] text-ink/75 hover:text-ink transition-colors">
+                      Preços em texto
+                    </a>
+                  </li>
+                )}
               </ul>
             </div>
           ))}
