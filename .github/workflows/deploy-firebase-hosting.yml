@@ -42,6 +42,7 @@ on:
       - "firebase.app.json"
       - "apps/marketing/firebase.marketing.json"
       - "scripts/gerar-firebase-config.mjs"
+      - "scripts/preparar-firebase-deploy.mjs"
       - "scripts/verificar-firebase-ambiente.mjs"
       - "scripts/verificar-firebase-preview.mjs"
       - "playwright.firebase.config.ts"
@@ -127,8 +128,8 @@ jobs:
         run: |
           if [ "${{ matrix.alvo }}" = "app" ]; then DIR=.; CFG=firebase.app.json; else DIR=apps/marketing; CFG=firebase.marketing.json; fi
           cd "$DIR"
-          # O id do site entra aqui para o repo não carregar o id do projeto.
-          jq --arg s "$SITE_ID" '.hosting.site = $s' "$CFG" > firebase.json
+          # Põe o id do site e, no app fora de produção, o X-Robots-Tag: noindex.
+          node "$GITHUB_WORKSPACE/scripts/preparar-firebase-deploy.mjs" "$CFG"
           if [ "$CANAL" != "preview" ]; then
             npx --yes firebase-tools@14 deploy --only hosting --project "$FIREBASE_PROJECT" --non-interactive
           else

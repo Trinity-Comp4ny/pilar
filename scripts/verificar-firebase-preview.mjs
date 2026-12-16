@@ -54,8 +54,15 @@ async function verificarPagina(origem, rota, requisitar, headers) {
   return resposta.text();
 }
 
-export async function verificarHosting({ origem, alvo, release }, requisitar = fetch) {
+export async function verificarHosting({ origem, alvo, release, noindex }, requisitar = fetch) {
   const rota = alvo === "app" ? "/login" : "/engenharia";
+  // O header só existe no app fora de produção; `noindex` indefinido não confere nada.
+  if (noindex !== undefined) {
+    const resposta = await buscar(origem, rota, /text\/html/i, requisitar);
+    const temNoindex = /noindex/i.test(resposta.headers.get("x-robots-tag") ?? "");
+    await resposta.body?.cancel();
+    exigir(temNoindex === noindex, rota, noindex ? "X-Robots-Tag noindex ausente" : "noindex indevido em produção");
+  }
   const html = await verificarPagina(origem, rota, requisitar);
 
   // Busca o entrypoint real listado no HTML publicado, sem seguir redirects nem
@@ -161,7 +168,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     : live
       ? `https://${site}.web.app`
       : obterUrlPreview(JSON.parse(readFileSync(arquivo, "utf8")), site, canal);
-  await comRetentativas(() => verificarHosting({ origem, alvo, release: process.env.SENTRY_RELEASE }));
+  const noindex = alvo === "app" ? canal !== "live" : undefined;
+  await comRetentativas(() => verificarHosting({ origem, alvo, release: process.env.SENTRY_RELEASE, noindex }));
   const resumo = `Firebase ${publico ? "domínio público" : canal} (${alvo}) validado: ${origem}`;
   console.log(resumo);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `url=${origem}\n`);
