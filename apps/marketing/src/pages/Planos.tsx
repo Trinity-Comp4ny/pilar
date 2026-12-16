@@ -72,14 +72,6 @@ export function Planos() {
           <Reveal variant="up" delay={0.1}>
             <IncluidoEmTodos />
           </Reveal>
-
-          <p className="mt-4 text-[12.5px] text-ink-muted">
-            Prefere sem formatação?{" "}
-            <a href="/pricing.md" className="text-ink underline underline-offset-2 hover:text-ink/70">
-              Planos e preços em texto simples
-            </a>
-            .
-          </p>
         </div>
       </section>
 
