@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
+import { Link } from "react-router-dom";
 import { trackCta } from "../analytics";
 import { IconeWhatsapp } from "../components/IconeWhatsapp";
 import { HeroBackdrop } from "../components/hero/HeroBackdrop";
@@ -71,6 +72,39 @@ export function Demonstracao() {
         </Reveal>
 
         <Reveal variant="up" delay={0.1} className="min-w-0">
+          {/* Fora do iframe: o que um leitor de tela ou agente de IA consegue ler sobre o próximo passo. */}
+          <div className="mb-4 text-[14px] leading-relaxed text-ink-soft">
+            <h2 className="mb-1 text-[15px] font-medium text-ink">Demonstração da Pilar, 30 minutos por vídeo</h2>
+            <p>
+              Uma reunião com alguém da equipe, para escritórios de engenharia e arquitetura, quem administra obra e
+              quem projeta e fabrica sob medida. Escolha o horário na agenda abaixo ou{" "}
+              <a
+                href={DEMO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackCta("agendamento_iniciado", "demonstracao_link_externo")}
+                className="text-ink underline underline-offset-2 hover:text-ink/70"
+              >
+                abra no Google Agenda
+              </a>
+              . Se preferir outro caminho,{" "}
+              <a
+                href={linkWhatsapp()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackCta("whatsapp", "demonstracao")}
+                className="text-ink underline underline-offset-2 hover:text-ink/70"
+              >
+                fale pelo WhatsApp
+              </a>{" "}
+              ou{" "}
+              <Link to="/planos" className="text-ink underline underline-offset-2 hover:text-ink/70">
+                assine direto pelo site
+              </Link>
+              .
+            </p>
+          </div>
+
           <div className="overflow-hidden rounded-[22px] border border-paper-border bg-white">
             <iframe
               ref={agendaRef}

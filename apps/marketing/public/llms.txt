@@ -2,7 +2,7 @@
 
 > Gestão para quem entrega projetos e obras. Sistema de gestão para três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural, MEP/HVAC), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria). Conecta lead, proposta, projeto, obra, financeiro e portal do cliente em um único fluxo. Os agentes de IA preparam o trabalho, o sistema confere os números e a equipe aprova. A frase da marca: Gestão para quem entrega projetos e obras.
 
-Atualizado em 10 de dezembro de 2026.
+Atualizado em 16 de dezembro de 2026.
 
 - [Pilar: conteúdo completo](https://www.pilarsoft.com.br/llms-full.txt)
 
@@ -109,9 +109,10 @@ Atualizado em 10 de dezembro de 2026.
 
 ## Planos
 
-Preço por escritório, sem cobrança por usuário. Essencial R$ 299 por mês, até 10 projetos ativos, 2 obras e 50 leads. Profissional R$ 499 por mês, até 30 projetos, 5 obras e 200 leads. Escala R$ 899 por mês, projetos ilimitados, 15 obras e leads ilimitados. Todo plano tem a plataforma inteira. Cartão, PIX ou boleto, sem fidelidade.
+Preço por escritório, sem cobrança por usuário. Essencial R$ 299 por mês, até 10 projetos ativos, 2 obras, 50 leads e 100 créditos de IA por mês. Profissional R$ 499 por mês, até 30 projetos, 5 obras, 200 leads e 400 créditos de IA por mês. Escala R$ 899 por mês, projetos ilimitados, 15 obras, leads ilimitados e 1.600 créditos de IA por mês. Todo plano tem a plataforma inteira. Cartão, PIX ou boleto, sem fidelidade.
 
-- [Planos e preços](https://www.pilarsoft.com.br/planos): preço por escritório, sem cobrança por usuário; o que muda entre planos é a quantidade de projetos, obras e leads ativos e a cota mensal de créditos de IA. Para começar, agende uma demonstração com o time.
+- [Planos e preços](https://www.pilarsoft.com.br/planos): preço por escritório, sem cobrança por usuário; o que muda entre planos é a quantidade de projetos, obras e leads ativos e a cota mensal de créditos de IA. Para começar, há dois caminhos: assinar direto pelo site, escolhendo o plano, ou agendar uma demonstração com o time.
+- [Planos em texto simples](https://www.pilarsoft.com.br/pricing.md): preços, limites, créditos de IA e link de assinatura de cada plano
 
 ## Perguntas frequentes
 
