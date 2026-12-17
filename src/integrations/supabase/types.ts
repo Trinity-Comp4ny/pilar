@@ -12962,6 +12962,10 @@ export type Database = {
         Args: { p_client_id: string }
         Returns: boolean
       }
+      mcp_financeiro_preparar: {
+        Args: { p_rascunho: Json; p_session_id: string }
+        Returns: Json
+      }
       mcp_financeiro_revisar: {
         Args: { p_aprovar: boolean; p_run_id: string }
         Returns: Json

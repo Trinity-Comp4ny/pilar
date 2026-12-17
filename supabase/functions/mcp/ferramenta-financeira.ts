@@ -38,7 +38,7 @@ const entradaFinanceira = z.object({
 }).strict();
 
 /** Identidade já verificada por getUser; nunca recebida dos argumentos MCP. */
-type Identidade = { empresaId: string; usuarioId: string; clientId: string | null };
+type Identidade = { empresaId: string; usuarioId: string; clientId: string | null; sessionId: string | null };
 
 /** Não confiar em cache, JWT antigo ou no resultado de tools/list. */
 export async function permissaoFinanceiraAtiva(db: SupabaseClient, clientId: string | null): Promise<boolean> {
@@ -57,19 +57,18 @@ export async function executarPreparacaoFinanceira(
   identidade: Identidade,
   argumentos: unknown
 ): Promise<ResultadoFerramenta> {
-  if (!identidade.clientId || !await permissaoFinanceiraAtiva(comoUsuario, identidade.clientId)) {
+  if (!identidade.sessionId || !z.string().uuid().safeParse(identidade.sessionId).success || !identidade.clientId || !await permissaoFinanceiraAtiva(comoUsuario, identidade.clientId)) {
     return resultadoErro("Sem autorização para preparar lançamentos. Revise as permissões na Pilar.");
   }
   const dados = entradaFinanceira.safeParse(argumentos);
   if (!dados.success) return resultadoErro("Dados inválidos. Informe tipo, descrição, valor em centavos, vencimento e chave UUID; sem campos extras.");
   try {
     // A RPC verifica sessão, consentimento, tenant, opt-in, sigilo financeiro
-    // e assinatura. A persistência ainda precisa de gate atômico no banco
-    // antes da ativação da ferramenta no transporte.
+    // e assinatura. A persistência revalida e bloqueia o grant atomicamente.
     const r = await prepararSolicitacaoFinanceira(
       { ...identidade, clientId: identidade.clientId, grantAtivo: true, permitePrepararFinanceiro: true, podeEditarFinanceiro: true },
       dados.data,
-      dependenciasFinanceiras(comoUsuario, admin)
+      dependenciasFinanceiras(comoUsuario, admin, identidade.sessionId)
     );
     return r.ok
       ? resultadoOk({ solicitacao_id: r.id, status: r.status, mensagem: "Solicitação preparada. Revise o pedido na Pilar; nenhum pagamento ou baixa foi realizado." })

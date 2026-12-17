@@ -13,6 +13,7 @@ const run: RascunhoFinanceiro = {
   input: { origem: "mcp", client_id: "app-a", fingerprint: "a".repeat(64) },
   result: { tipo: "receita", descricao: "Projeto", valor_centavos: 1000, data_vencimento: "2026-12-17" },
 };
+const sessionId = "15200000-0000-4000-8000-000000000042";
 const linha = { ...run, id: "run-a" };
 type Chamada = { url: URL; method: string; body: unknown; authorization: string | null };
 
@@ -43,7 +44,7 @@ function banco(respostas: Array<{ body: unknown; status?: number }>, token: stri
 Deno.test("consulta projeto com RLS do usuário, empresa e exclusão lógica", async () => {
   const user = banco([{ body: [{ id: "projeto-a", empresa_id: "empresa-a" }] }], "usuario");
   const admin = banco([], "admin");
-  assertEquals(await dependenciasFinanceiras(user.db, admin.db).projetoVisivel("projeto-a", "empresa-a"), true);
+  assertEquals(await dependenciasFinanceiras(user.db, admin.db, sessionId).projetoVisivel("projeto-a", "empresa-a"), true);
   const c = user.chamadas[0];
   assertEquals(c.authorization, "Bearer usuario");
   assertEquals(c.url.pathname, "/rest/v1/projetos_safe");
@@ -56,38 +57,33 @@ Deno.test("consulta projeto com RLS do usuário, empresa e exclusão lógica", a
 Deno.test("insere exclusivamente run pendente, sem criar lançamento", async () => {
   const user = banco([], "usuario");
   const admin = banco([{ body: linha }], "admin");
-  const r = await dependenciasFinanceiras(user.db, admin.db).persistirOuEncontrar(run);
+  const r = await dependenciasFinanceiras(user.db, admin.db, sessionId).persistirOuEncontrar(run);
   assertEquals(r, { id: "run-a", fingerprint: run.input.fingerprint, status: "pending_review" });
-  assertEquals(admin.chamadas.map((c) => [c.method, c.url.pathname]), [["POST", "/rest/v1/agent_runs"]]);
-  assertEquals(admin.chamadas[0].body, run);
+  assertEquals(admin.chamadas.map((c) => [c.method, c.url.pathname]), [["POST", "/rest/v1/rpc/mcp_financeiro_preparar"]]);
+  assertEquals(admin.chamadas[0].body, { p_rascunho: run, p_session_id: sessionId });
   assertEquals(user.chamadas.length, 0);
 });
 
-Deno.test("conflito busca o run com todos os filtros e não faz upsert", async () => {
+Deno.test("retry retorna o estado existente pela mesma RPC, sem upsert externo", async () => {
   const user = banco([], "usuario");
-  const admin = banco([{ body: { code: "23505" }, status: 409 }, { body: [{ ...linha, status: "rejected" }] }], "admin");
-  const r = await dependenciasFinanceiras(user.db, admin.db).persistirOuEncontrar(run);
+  const admin = banco([{ body: { ...linha, status: "rejected" } }], "admin");
+  const r = await dependenciasFinanceiras(user.db, admin.db, sessionId).persistirOuEncontrar(run);
   assertEquals(r.status, "rejected");
-  assertEquals(admin.chamadas.map((c) => c.method), ["POST", "GET"]);
-  const filtros = admin.chamadas[1].url.searchParams;
-  for (const [campo, valor] of Object.entries({
-    empresa_id: run.empresa_id, created_by: run.created_by, agent_type: run.agent_type,
-    idempotency_key: run.idempotency_key, "input->>client_id": run.input.client_id,
-  })) assertEquals(filtros.get(campo), "eq." + valor);
+  assertEquals(admin.chamadas.map((c) => c.method), ["POST"]);
 });
 
-Deno.test("conflito sem registro correspondente ou com outro app falha sem vazar dados", async () => {
-  for (const body of [[], [{ ...linha, empresa_id: "empresa-b" }], [{ ...linha, input: { ...run.input, client_id: "app-b" } }]]) {
+Deno.test("resposta sem registro correspondente ou com outro app falha sem vazar dados", async () => {
+  for (const body of [null, { ...linha, empresa_id: "empresa-b" }, { ...linha, input: { ...run.input, client_id: "app-b" } }]) {
     const user = banco([], "usuario");
-    const admin = banco([{ body: { code: "23505" }, status: 409 }, { body }], "admin");
-    await assertRejects(() => dependenciasFinanceiras(user.db, admin.db).persistirOuEncontrar(run), Error, "Não foi possível preparar");
+    const admin = banco([{ body }], "admin");
+    await assertRejects(() => dependenciasFinanceiras(user.db, admin.db, sessionId).persistirOuEncontrar(run), Error, "Não foi possível preparar");
   }
 });
 
 Deno.test("erro que não é conflito não tenta recuperar registro e não expõe banco", async () => {
   const user = banco([], "usuario");
   const admin = banco([{ body: { code: "42501", message: "dado privado" }, status: 403 }], "admin");
-  const e = await assertRejects(() => dependenciasFinanceiras(user.db, admin.db).persistirOuEncontrar(run));
+  const e = await assertRejects(() => dependenciasFinanceiras(user.db, admin.db, sessionId).persistirOuEncontrar(run));
   assertEquals(e.message, "Não foi possível preparar a solicitação financeira. Tente novamente em instantes.");
   assertEquals(admin.chamadas.length, 1);
 });

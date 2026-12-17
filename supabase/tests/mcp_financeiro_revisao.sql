@@ -44,6 +44,11 @@ SELECT set_config('request.jwt.claims','{"sub":"15200000-0000-4000-8000-00000000
 SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.mcp_financeiro_revisar('15200000-0000-4000-8000-000000000051',true)$$,'42501',NULL,'sem opt-in não aprova');
 SELECT is(public.mcp_financeiro_definir_permissao('15200000-0000-4000-8000-000000000021',true),true,'opt-in humano');
+RESET ROLE;
+UPDATE public.agent_runs r SET input=r.input || jsonb_build_object('session_id','15200000-0000-4000-8000-000000000042','consent_id',g.consent_id,'grant_habilitado_em',g.habilitado_em)
+FROM seguranca.mcp_financeiro_grants g
+WHERE r.empresa_id=g.empresa_id AND r.created_by=g.usuario_id AND r.agent_type='mcp_lancamento_financeiro';
+SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"15200000-0000-4000-8000-000000000011","session_id":"15200000-0000-4000-8000-000000000042","client_id":"15200000-0000-4000-8000-000000000021","role":"authenticated"}',true);
 SELECT throws_ok($$SELECT public.mcp_financeiro_revisar('15200000-0000-4000-8000-000000000051',true)$$,'42501',NULL,'app externo não aprova');
 SELECT set_config('request.jwt.claims','{"sub":"15200000-0000-4000-8000-000000000012","session_id":"15200000-0000-4000-8000-000000000043","role":"authenticated"}',true);
