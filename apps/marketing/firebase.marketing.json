@@ -5,6 +5,16 @@
     "trailingSlash": false,
     "redirects": [
       {
+        "source": "/software-gestao-escritorio-engenharia-arquitetura",
+        "destination": "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
+        "type": 301
+      },
+      {
+        "source": "/contato",
+        "destination": "/demonstracao",
+        "type": 301
+      },
+      {
         "source": "/dashboard",
         "destination": "https://app.pilarsoft.com.br/inicio",
         "type": 307

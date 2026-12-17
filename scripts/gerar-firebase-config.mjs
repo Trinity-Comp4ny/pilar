@@ -31,7 +31,7 @@ for (const [dir, out] of [[".", "firebase.app.json"], ["apps/marketing", "fireba
   const redirects = (v.redirects ?? []).map((r) => {
     const rota = r.source.match(/^\/:rota\((.+)\)$/);
     if (rota) return { regex: `^/(${rota[1]})$`, destination: r.destination.replace(":rota", ":1"), type: 307 };
-    return { source: r.source, destination: r.destination, type: 307 };
+    return { source: r.source, destination: r.destination, type: r.permanent ? 301 : 307 };
   });
   // A landing é pré-renderizada. Sem rewrite genérico, o Hosting devolve 404
   // para rotas e arquivos inexistentes. O app ainda depende do fallback da SPA.
