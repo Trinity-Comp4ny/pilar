@@ -815,7 +815,7 @@ export const COMPARATIVOS: Comparativo[] = [
       },
       {
         criterio: "Portal do cliente",
-        pilar: "Disponibilidade na Pilar a confirmar.",
+        pilar: "Link do cliente com andamento, parcelas e prestação de contas.",
         alternativa: "Módulo adicional por R$ 69,00 por mês; divulga pagamentos, fotos, vídeos e cronograma da obra.",
       },
       {
@@ -917,7 +917,7 @@ export const COMPARATIVOS: Comparativo[] = [
       },
       {
         criterio: "Portal do cliente",
-        pilar: "Disponibilidade na Pilar a confirmar.",
+        pilar: "Link do cliente com andamento, parcelas e prestação de contas.",
         alternativa: "Não informado no site da página da plataforma consultada.",
       },
       {
