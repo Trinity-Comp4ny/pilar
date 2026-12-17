@@ -6,6 +6,9 @@ import { PendenciasTab } from "./PendenciasTab";
 import type { Pendencia } from "./hooks/useAgentePendencias";
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("./hooks/useMcpFinanceiro", () => ({
+  useMcpFinanceiroPendencias: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }),
+}));
 vi.mock("sonner", () => ({ toast: toastMock }));
 const usePendencias = vi.fn();
 const useAditivos = vi.fn();
