@@ -19,6 +19,7 @@ DECLARE
 BEGIN
   IF v_usuario IS NULL OR p_run_id IS NULL OR p_aprovar IS NULL
      OR seguranca.eh_app_externo() OR NOT seguranca.mcp_sessao_ativa(NULL)
+     OR NOT COALESCE(public.can_view_financeiro(), false)
      OR NOT COALESCE(seguranca.mcp_financeiro_pode_preparar(v_empresa), false) THEN
     RAISE EXCEPTION 'Sem autorização para revisar solicitações financeiras' USING ERRCODE = '42501';
   END IF;
