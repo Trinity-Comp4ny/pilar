@@ -32,6 +32,8 @@ import { montarLinhasNovas, statusEmAberto } from "../lib/lancamentoLinhas";
 // O form guarda Date; o DatePicker fala ISO (yyyy-MM-dd). Meio-dia evita virar o dia no fuso.
 const paraIso = (d: Date | undefined) => (d ? format(d, "yyyy-MM-dd") : undefined);
 const deIso = (iso: string) => new Date(`${iso}T12:00:00`);
+// Radix Select não aceita valor vazio num item: este marcador representa "sem vínculo".
+const SEM_VINCULO = "__sem__";
 
 export interface LancamentoFormDialogProps {
   open: boolean;
@@ -410,7 +412,8 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                 <Label className="text-xs">Cliente (pagante)</Label>
                 <Select
                   value={form.watch("clienteId")}
-                  onValueChange={(v) => {
+                  onValueChange={(valor) => {
+                    const v = valor === SEM_VINCULO ? "" : valor;
                     form.setValue("clienteId", v);
                     if (!projetoContinuaValido(aux.projetos, form.getValues("projetoId"), v))
                       form.setValue("projetoId", "");
@@ -420,6 +423,7 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value={SEM_VINCULO}>Sem cliente</SelectItem>
                     {aux.clientes.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         {c.nome}
@@ -444,11 +448,15 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
             ) : (
               <div className="space-y-1.5">
                 <Label className="text-xs">Fornecedor</Label>
-                <Select value={form.watch("fornecedorId")} onValueChange={(v) => form.setValue("fornecedorId", v)}>
-                  <SelectTrigger className="h-9">
+                <Select
+                  value={form.watch("fornecedorId")}
+                  onValueChange={(v) => form.setValue("fornecedorId", v === SEM_VINCULO ? "" : v)}
+                >
+                  <SelectTrigger aria-label="Fornecedor" className="h-9">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value={SEM_VINCULO}>Sem fornecedor</SelectItem>
                     {aux.fornecedores.map((f) => (
                       <SelectItem key={f.id} value={f.id}>
                         {f.nome}
