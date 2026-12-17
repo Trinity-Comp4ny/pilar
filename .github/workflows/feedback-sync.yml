@@ -65,7 +65,12 @@ jobs:
             printf '%s\n' "$MSGS" | scripts/feedback-sync.sh resolvido
             exit 0
           fi
-          echo "::notice::Árvore do release sem par em staging: usando os hashes do corpo do PR."
+          # Hotfix: commit direto em main, sem par em staging. A linha Feedback: está na mensagem
+          # do próprio push (docs/operations/HOTFIX.md).
+          if [ "$ANTES" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            git log "$ANTES..$DEPOIS" --format=%B | scripts/feedback-sync.sh resolvido
+          fi
+          echo "::notice::Árvore do release sem par em staging: usando também os hashes do corpo do PR."
           CORPO=$(gh api "repos/$REPO/commits/$DEPOIS/pulls" --jq '.[0].body // ""')
           HASHES=$(printf '%s\n' "$CORPO" | grep -oE "\`[0-9a-f]{7,40}\`" | tr -d '\`' | sort -u || true)
           if [ -z "$HASHES" ]; then
