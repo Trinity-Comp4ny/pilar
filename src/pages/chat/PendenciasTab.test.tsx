@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,12 +13,22 @@ const mcp = vi.hoisted(() => ({
     descricao: string;
     valor_centavos: number;
     data_vencimento: string;
+    projeto_nome?: string;
   }>,
   revisar: vi.fn(),
+  isError: false,
+  isLoading: false,
+  isPending: false,
+  refetch: vi.fn(),
 }));
 vi.mock("./hooks/useMcpFinanceiro", () => ({
-  useMcpFinanceiroPendencias: () => ({ data: mcp.pedidos, isLoading: false, isError: false, refetch: vi.fn() }),
-  useMcpFinanceiroRevisar: () => ({ mutateAsync: mcp.revisar, isPending: false }),
+  useMcpFinanceiroPendencias: () => ({
+    data: mcp.pedidos,
+    isLoading: mcp.isLoading,
+    isError: mcp.isError,
+    refetch: mcp.refetch,
+  }),
+  useMcpFinanceiroRevisar: () => ({ mutateAsync: mcp.revisar, isPending: mcp.isPending }),
 }));
 vi.mock("sonner", () => ({ toast: toastMock }));
 const usePendencias = vi.fn();
@@ -139,6 +149,9 @@ describe("PendenciasTab", () => {
     vi.clearAllMocks();
     podeEditarFinanceiro = true;
     mcp.pedidos = [];
+    mcp.isError = false;
+    mcp.isLoading = false;
+    mcp.isPending = false;
     mcp.revisar.mockResolvedValue({ status: "executed" });
     orcamento = {
       nome: "Casa Jardim",
@@ -228,6 +241,63 @@ describe("PendenciasTab", () => {
     expect(mcp.revisar).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Aprovar lançamento" }));
     expect(mcp.revisar).toHaveBeenCalledWith({ id: "mcp1", aprovar: true });
+  });
+
+  it("filtra pedidos MCP por área, mostra projeto e permite rejeitar após confirmação", async () => {
+    mcp.pedidos = [
+      {
+        id: "mcp2",
+        tipo: "receita",
+        descricao: "Honorários MCP",
+        valor_centavos: 90000,
+        data_vencimento: "2026-12-28",
+        projeto_nome: "Casa Aurora",
+      },
+    ];
+    montar();
+    expect(screen.getByText("Casa Aurora")).toBeInTheDocument();
+    expect(screen.getByText(/Receita prevista/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Prazos/ }));
+    expect(screen.queryByText("Honorários MCP")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Financeiro/ }));
+    expect(screen.getByText("Honorários MCP")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Rejeitar", exact: true }));
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancelar" }));
+    expect(mcp.revisar).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Rejeitar", exact: true }));
+    await userEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Rejeitar", exact: true })
+    );
+    await waitFor(() => expect(mcp.revisar).toHaveBeenCalledWith({ id: "mcp2", aprovar: false }));
+    expect(toastMock.success).toHaveBeenCalledWith("Solicitação rejeitada");
+  });
+
+  it("mostra erro de revisão e permite tentar novamente", async () => {
+    mcp.pedidos = [
+      { id: "mcp3", tipo: "despesa", descricao: "Pedido revogado", valor_centavos: 100, data_vencimento: "2026-12-28" },
+    ];
+    mcp.revisar.mockRejectedValueOnce(new Error("negado"));
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Revisar e aprovar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aprovar lançamento" }));
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith("Não foi possível revisar a solicitação", expect.anything())
+    );
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+
+  it("oferece nova consulta quando a fila MCP está indisponível", async () => {
+    mcp.isError = true;
+    montar();
+    expect(screen.getByText("Não foi possível atualizar as solicitações financeiras externas.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(mcp.refetch).toHaveBeenCalled();
+  });
+
+  it("aguarda o carregamento das solicitações financeiras", () => {
+    mcp.isLoading = true;
+    montar();
+    expect(screen.queryByRole("group", { name: "Resumo das pendências" })).not.toBeInTheDocument();
   });
 
   it("esconde pedido financeiro externo quando não pode editar", () => {

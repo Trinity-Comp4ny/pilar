@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { MODULES, type ModuleId } from "@/lib/modules";
 import { useModuleNav } from "@/hooks/useModuleNav";
 import { useBarraVisivel } from "@/hooks/useBarraVisivel";
-import { useMcpFinanceiroCount } from "@/pages/chat/hooks/useMcpFinanceiro";
+import { useMcpFinanceiroCount } from "@/hooks/useMcpFinanceiroCount";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 
 // O Menu só abre ao toque: o painel (com conta, notificações e feedback) fica fora do carregamento inicial.

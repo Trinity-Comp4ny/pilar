@@ -25,7 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSettingsModal } from "@/contexts/SettingsModalContext";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -33,8 +33,7 @@ import { useValoresOcultos } from "@/contexts/ValoresOcultosContext";
 import { ImpersonationPicker } from "@/components/ImpersonationPicker";
 import { NotificationInbox } from "@/components/NotificationInbox";
 import { CommandPaletteHint } from "@/components/CommandPaletteHint";
-import { FeedbackDialog } from "@/components/FeedbackDialog";
-import { useMcpFinanceiroCount } from "@/pages/chat/hooks/useMcpFinanceiro";
+import { useMcpFinanceiroCount } from "@/hooks/useMcpFinanceiroCount";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 import { useModuleNav } from "@/hooks/useModuleNav";
 import { MODULES, type ModuleId, type ModuleMenuItem } from "@/lib/modules";
@@ -54,6 +53,9 @@ import { useNovidades } from "@/hooks/useNovidades";
 // shell (`Layout.tsx`/`PageLayout.tsx`). `useModuleNav` é o hook compartilhado
 // entre a sidebar desktop e os dois componentes mobile.
 type MenuItem = ModuleMenuItem;
+
+// Formulário e anotador de print pesados só são usados ao abrir Feedback.
+const FeedbackDialog = lazy(() => import("@/components/FeedbackDialog").then((m) => ({ default: m.FeedbackDialog })));
 
 export function AppSidebar() {
   const { state, isMobile, toggleSidebar, setOpen } = useSidebar();
@@ -436,7 +438,11 @@ export function AppSidebar() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+        {feedbackOpen && (
+          <Suspense fallback={null}>
+            <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+          </Suspense>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useAuth } from "@/contexts/AuthContext";
 
 export type PedidoMcp = {
@@ -75,6 +74,7 @@ export function useMcpFinanceiroRevisar() {
       await Promise.all(
         [
           "mcp-financeiro-pendencias",
+          "mcp-financeiro-count",
           "receitas",
           "despesas",
           "finance-data",
@@ -85,10 +85,4 @@ export function useMcpFinanceiroRevisar() {
       );
     },
   });
-}
-
-export function useMcpFinanceiroCount() {
-  const { canEdit } = useFeatureAccess("financeiro");
-  const query = useMcpFinanceiroPendencias(canEdit);
-  return canEdit ? (query.data?.length ?? 0) : 0;
 }

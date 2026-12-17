@@ -39,7 +39,7 @@ vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => h.perms }));
 vi.mock("@/contexts/ValoresOcultosContext", () => ({
   useValoresOcultos: () => ({ ocultos: h.ocultos, toggle: h.toggleOcultos }),
 }));
-vi.mock("@/pages/chat/hooks/useMcpFinanceiro", () => ({ useMcpFinanceiroCount: () => 0 }));
+vi.mock("@/hooks/useMcpFinanceiroCount", () => ({ useMcpFinanceiroCount: () => 0 }));
 vi.mock("@/hooks/useEscopos", () => ({ usePendenciasAgentes: () => ({ data: h.pendencias }) }));
 vi.mock("@/hooks/usePendenciasObras", () => ({ usePendenciasObras: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useFeedbackNovosCount", () => ({ useFeedbackNovosCount: () => ({ data: h.feedbackNovos }) }));
@@ -224,7 +224,7 @@ describe("AppSidebar", () => {
     await user.keyboard("{Escape}");
     await user.click(trigger);
     await user.click(await screen.findByText("Feedback"));
-    expect(screen.getByTestId("feedback-aberto")).toBeInTheDocument();
+    expect(await screen.findByTestId("feedback-aberto")).toBeInTheDocument();
 
     await user.click(trigger);
     await user.click(await screen.findByText("Log out"));
