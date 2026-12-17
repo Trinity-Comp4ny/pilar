@@ -6,6 +6,7 @@ import {
   ERRO_PARAMETROS_INVALIDOS,
   ERRO_PARSE,
   ERRO_REQUISICAO_INVALIDA,
+  MAX_MENSAGENS_LOTE,
   metadadosDoRecurso,
   negociarVersao,
   processarCorpo,
@@ -136,4 +137,20 @@ Deno.test("WWW-Authenticate do 401 leva aos metadados e marca token inválido", 
     cabecalhoNaoAutorizado({ ...enderecos, recurso: "https://mcp.pilarsoft.com.br/" }, true),
     'Bearer resource_metadata="https://mcp.pilarsoft.com.br/.well-known/oauth-protected-resource", error="invalid_token"'
   );
+});
+
+Deno.test("lote acima do limite é recusado antes de qualquer execução", async () => {
+  chamadas.length = 0;
+  const lote = Array.from({ length: MAX_MENSAGENS_LOTE + 1 }, (_, id) => ({
+    jsonrpc: "2.0", id, method: "tools/call", params: { name: "buscar_projetos" },
+  }));
+  const r = await processarCorpo(lote, ctx);
+  assertEquals(!Array.isArray(r) && r?.error?.code, ERRO_REQUISICAO_INVALIDA);
+  assertEquals(chamadas, []);
+});
+
+Deno.test("ferramenta não anunciada nunca chega ao executor", async () => {
+  chamadas.length = 0;
+  await processarMensagem({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "desconhecida" } }, ctx);
+  assertEquals(chamadas, []);
 });
