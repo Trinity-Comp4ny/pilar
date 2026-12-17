@@ -33,9 +33,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { montarLinhasNovas, statusEmAberto } from "../lib/lancamentoLinhas";
 
 // O form guarda Date; o DatePicker fala ISO (yyyy-MM-dd). Meio-dia evita virar o dia no fuso.
-// Radix Select não aceita item com valor vazio: este marcador limpa o vínculo.
-const SEM_VINCULO = "__sem__";
-
+const SEM_VINCULO = "__sem__"; // Radix Select não aceita valor vazio
 const paraIso = (d: Date | undefined) => (d ? format(d, "yyyy-MM-dd") : undefined);
 const deIso = (iso: string) => new Date(`${iso}T12:00:00`);
 
