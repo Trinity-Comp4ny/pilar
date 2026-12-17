@@ -11,6 +11,27 @@ const CENAS = {
       imagem: "disciplinas.png",
       recurso: "/funcionalidades/disciplinas",
     },
+    {
+      id: "proposta",
+      titulo: "Como montar a proposta por disciplina?",
+      texto: "Organize o escopo e o valor de cada disciplina e gere a proposta no modelo do escritório.",
+      imagem: "propostas.png",
+      recurso: "/funcionalidades/propostas",
+    },
+    {
+      id: "financeiro",
+      titulo: "O que já entrou em cada projeto?",
+      texto: "Veja os recebimentos e as parcelas vinculados ao projeto, junto dos lançamentos do escritório.",
+      imagem: "financeiro.png",
+      recurso: "/funcionalidades/financeiro",
+    },
+    {
+      id: "portal",
+      titulo: "O que o cliente acompanha?",
+      texto: "Disponibilize disciplinas, entregas e arquivos para o cliente consultar no portal.",
+      imagem: "portal-projetos.jpg",
+      recurso: "/funcionalidades/portal-de-projetos",
+    },
   ],
   arquitetura: [
     {
@@ -19,6 +40,27 @@ const CENAS = {
       texto: "Confira a proposta e registre a mudança como aditivo ao escopo.",
       imagem: "propostas.png",
       recurso: "/funcionalidades/escopo-e-aditivos",
+    },
+    {
+      id: "briefing",
+      titulo: "Onde fica o contato com o cliente?",
+      texto: "Acompanhe a oportunidade no funil, registre as conversas e abra a proposta a partir do lead.",
+      imagem: "leads.png",
+      recurso: "/funcionalidades/crm",
+    },
+    {
+      id: "cronograma",
+      titulo: "Em que etapa está cada projeto?",
+      texto: "Veja entregas, responsáveis e prazos da carteira no cronograma.",
+      imagem: "projetos.png",
+      recurso: "/funcionalidades/cronograma",
+    },
+    {
+      id: "portal",
+      titulo: "O que o cliente acompanha?",
+      texto: "Disponibilize entregas e arquivos para o cliente consultar no portal.",
+      imagem: "portal-projetos.jpg",
+      recurso: "/funcionalidades/portal-de-projetos",
     },
   ],
   "gestao-de-obra": [

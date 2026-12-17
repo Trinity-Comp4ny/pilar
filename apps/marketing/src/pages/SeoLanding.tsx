@@ -4,73 +4,6 @@ import { usePageMeta } from "../lib/seo";
 import { Faq, Hero } from "./Ferramentas";
 
 const paginas = {
-  comparativo: {
-    caminho: "/software-gestao-escritorio-engenharia-arquitetura",
-    titulo: "Software de gestão para escritório de engenharia e arquitetura",
-    descricao:
-      "Software de gestão para escritório de engenharia e arquitetura. Proposta, projeto, obra e financeiro num só fluxo, do lead à margem. A partir de R$ 299 por mês.",
-    lede: "Gestão para quem entrega projetos e obras. Organize propostas, projetos, execução e financeiro em um fluxo conectado para o escritório.",
-    secoes: [
-      {
-        titulo: "O dado não deveria ser digitado de novo",
-        texto:
-          "Quando a mesma informação passa por planilha, WhatsApp, e-mail e sistema, o escritório perde tempo e a margem pode desaparecer no fechamento do mês.",
-      },
-      {
-        titulo: "Do lead à margem",
-        texto:
-          "Conecte lead, proposta, projeto, obra e financeiro para que o dado acompanhe o trabalho. O portal do cliente está sujeito à confirmação de disponibilidade.",
-      },
-      {
-        titulo: "Para quem entrega projetos e obras",
-        texto:
-          "Escritórios de projeto, equipes de gestão e execução de obra, e negócios de projeto e fabricação sob medida organizam a operação no mesmo sistema.",
-      },
-      {
-        titulo: "Acompanhe a execução no dia a dia",
-        texto:
-          "Consulte previsto e realizado por obra. Registre o diário pelo celular, acompanhe medições com evidências e organize a prestação de contas ao cliente.",
-      },
-    ],
-    faq: [
-      {
-        pergunta: "Qual software de gestão serve para escritório de engenharia e arquitetura?",
-        resposta:
-          "Procure um sistema que conecte proposta, disciplinas, prazos, execução e financeiro. A Pilar reúne esses fluxos para escritórios de projeto e equipes que acompanham obras.",
-      },
-      {
-        pergunta: "A Pilar substitui a planilha de controle de projetos?",
-        resposta:
-          "A Pilar organiza projetos, responsáveis, prazos e financeiro no mesmo sistema. A equipe pode manter planilhas que atendam a controles específicos e usar a Pilar para acompanhar o fluxo principal.",
-      },
-      {
-        pergunta: "Como a Pilar acompanha previsto x realizado por obra?",
-        resposta:
-          "O orçamento e os lançamentos financeiros ficam associados à obra. Assim, a equipe consegue consultar o que foi previsto e o que já foi registrado na execução.",
-      },
-      {
-        pergunta: "Quanto custa a Pilar por mês?",
-        resposta:
-          "O Essencial custa R$ 299 por mês, o Profissional R$ 499 e o Escala R$ 899. O preço é por escritório.",
-      },
-      {
-        pergunta: "A Pilar cobra por usuário?",
-        resposta: "Não. Os planos incluem usuários ilimitados e são cobrados por escritório.",
-      },
-    ],
-    links: [
-      ["Gestão para engenharia", "/engenharia"],
-      ["Gestão para arquitetura", "/arquitetura"],
-      ["Gestão de obra", "/gestao-de-obra"],
-      ["Projeto e fabricação sob medida", "/sob-medida"],
-      ["Planos da Pilar", "/planos"],
-      ["Taxa de administração de obra", "/blog/taxa-de-administracao-de-obra"],
-      ["Controle de margem de obra", "/controle-de-margem-de-obra"],
-      ["Pilar x Vobi", "/vs/vobi"],
-      ["Pilar x Mais Controle", "/vs/mais-controle"],
-      ["Pilar x Sienge", "/vs/sienge"],
-    ],
-  },
   escritorio: {
     caminho: "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
     titulo: "Software de gestão para escritório de engenharia e arquitetura",
@@ -112,6 +45,20 @@ const paginas = {
           "Você continua fazendo o trabalho técnico nas suas ferramentas de desenho, cálculo e modelagem. A Pilar organiza escopo, prazos, responsáveis e financeiro.",
       },
       {
+        pergunta: "A Pilar substitui a planilha de controle de projetos?",
+        resposta:
+          "A Pilar organiza projetos, responsáveis, prazos e financeiro no mesmo sistema. A equipe pode manter planilhas que atendam a controles específicos e usar a Pilar para acompanhar o fluxo principal.",
+      },
+      {
+        pergunta: "Quanto custa a Pilar por mês?",
+        resposta:
+          "O Essencial custa R$ 299 por mês, o Profissional R$ 499 e o Escala R$ 899. O preço é por escritório.",
+      },
+      {
+        pergunta: "A Pilar cobra por usuário?",
+        resposta: "Não. Os planos incluem usuários ilimitados e são cobrados por escritório.",
+      },
+      {
         pergunta: "Como avaliar o software na demonstração?",
         resposta:
           "Leve um projeto típico do escritório. Peça para ver o caminho da proposta, a divisão das disciplinas e como receitas e despesas ficam ligadas ao projeto.",
@@ -120,7 +67,14 @@ const paginas = {
     links: [
       ["Gestão para engenharia", "/engenharia"],
       ["Gestão para arquitetura", "/arquitetura"],
+      ["Gestão de obra", "/gestao-de-obra"],
+      ["Projeto e fabricação sob medida", "/sob-medida"],
+      ["Planos da Pilar", "/planos"],
+      ["Controle de margem de obra", "/controle-de-margem-de-obra"],
       ["Checklist para avaliar um software de gestão", "/blog/software-gestao-escritorio-engenharia"],
+      ["Pilar ou Vobi?", "/vs/vobi"],
+      ["Pilar ou Mais Controle?", "/vs/mais-controle"],
+      ["Pilar ou Sienge?", "/vs/sienge"],
       ["Pilar ou OrigamiFlow?", "/vs/origamiflow"],
       ["Pilar ou Rio System?", "/vs/rio-system"],
       ["Pilar ou Planno?", "/vs/planno"],
@@ -199,7 +153,7 @@ export function SeoLanding({ tipo }: { tipo: keyof typeof paginas }) {
       <section className="bg-paper px-5 pb-16 md:px-10 md:pb-24">
         <div className="mx-auto max-w-5xl">
           <BotoesCta local={tipo} />
-          <div className={`mt-10 grid gap-4 ${tipo === "comparativo" ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
+          <div className={`mt-10 grid gap-4 md:grid-cols-3`}>
             {pagina.secoes.map((secao) => (
               <div key={secao.titulo} className="rounded-[20px] bg-card-brand-soft p-6">
                 <h2 className="mb-3 text-lg font-medium text-ink">{secao.titulo}</h2>
@@ -212,7 +166,7 @@ export function SeoLanding({ tipo }: { tipo: keyof typeof paginas }) {
               </div>
             ))}
           </div>
-          {tipo === "comparativo" && (
+          {tipo === "escritorio" && (
             <section aria-labelledby="precos-planos" className="mt-16">
               <div className="mb-8 max-w-2xl">
                 <h2

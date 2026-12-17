@@ -138,10 +138,6 @@ export default function App() {
               <Route path="/vs/sistema-simples" element={<ComparativoPage slug="sistema-simples" />} />
               <Route path="/vs/plataforma-por-usuario" element={<ComparativoPage slug="plataforma-por-usuario" />} />
               <Route
-                path="/software-gestao-escritorio-engenharia-arquitetura"
-                element={<SeoLanding tipo="comparativo" />}
-              />
-              <Route
                 path="/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura"
                 element={<SeoLanding tipo="escritorio" />}
               />

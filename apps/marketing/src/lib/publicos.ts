@@ -141,6 +141,9 @@ export const PUBLICOS: Publico[] = [
       "software-gestao-escritorio-engenharia",
       "proposta-projeto-engenharia",
       "controle-prazo-projetos-disciplinas",
+      "rentabilidade-projeto-engenharia",
+      "aditivo-de-projeto",
+      "compatibilizacao-de-projetos",
     ],
   },
   {
@@ -240,7 +243,11 @@ export const PUBLICOS: Publico[] = [
       "sistema-gestao-escritorio-arquitetura",
       "como-precificar-projeto-arquitetura-engenharia",
       "aditivo-de-projeto",
+      "crm-escritorio-arquitetura",
+      "cronograma-projeto-arquitetura",
+      "portal-do-cliente-arquitetura",
     ],
+    veja: [{ rotulo: "Sistema para escritório de engenharia", para: "/engenharia" }],
   },
   {
     slug: "gestao-de-obra",
@@ -330,6 +337,7 @@ export const PUBLICOS: Publico[] = [
     veja: [
       { rotulo: "Controle de margem de obra", para: "/controle-de-margem-de-obra" },
       { rotulo: "Calculadora de margem de obra", para: "/ferramentas/calculadora-de-margem-de-obra" },
+      { rotulo: "Modelo de diário de obra", para: "/ferramentas/modelo-de-diario-de-obra" },
     ],
   },
   {

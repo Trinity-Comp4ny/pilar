@@ -2,6 +2,11 @@
   "git": { "deploymentEnabled": { "dependabot/**": false, "claude/**": false, "release/**": false, "fix/**": false } },
   "ignoreCommand": "bash ../../scripts/vercel-ignore.sh marketing",
   "redirects": [
+    {
+      "source": "/software-gestao-escritorio-engenharia-arquitetura",
+      "destination": "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
+      "permanent": true
+    },
     { "source": "/contato", "destination": "/demonstracao", "permanent": true },
     { "source": "/dashboard", "destination": "https://app.pilarsoft.com.br/inicio", "permanent": false },
     {

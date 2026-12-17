@@ -79,7 +79,6 @@ describe("rotas da landing", () => {
         "/ferramentas/modelo-de-diario-de-obra",
         "/ferramentas/modelo-de-cronograma-de-obra",
         "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
-        "/software-gestao-escritorio-engenharia-arquitetura",
         "/controle-de-margem-de-obra",
         "/ferramentas/calculadora-de-margem-de-obra",
         "/vs/vobi",
