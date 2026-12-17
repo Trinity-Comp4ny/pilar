@@ -12954,6 +12954,18 @@ export type Database = {
         Returns: undefined
       }
       marcar_novidades_vistas: { Args: never; Returns: undefined }
+      mcp_financeiro_definir_permissao: {
+        Args: { p_client_id: string; p_permitir: boolean }
+        Returns: boolean
+      }
+      mcp_financeiro_permissao: {
+        Args: { p_client_id: string }
+        Returns: boolean
+      }
+      mcp_financeiro_revisar: {
+        Args: { p_aprovar: boolean; p_run_id: string }
+        Returns: Json
+      }
       mfa_backup_codes_remaining: { Args: never; Returns: number }
       mfa_consume_backup_code: { Args: { p_code: string }; Returns: boolean }
       mfa_generate_backup_codes: { Args: never; Returns: string[] }
