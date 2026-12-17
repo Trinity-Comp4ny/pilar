@@ -1,3 +1,4 @@
+import { AppsConectadosCard } from "../AppsConectadosCard";
 import { AutodeskCard } from "../Autodesk";
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, FolderOpen, Video } from "lucide-react";
@@ -39,6 +40,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export function IntegracoesPanel() {
   return (
     <div className="space-y-4">
+      <AppsConectadosCard />
       <AgendaCard />
       <DriveCard />
       <AutodeskCard />

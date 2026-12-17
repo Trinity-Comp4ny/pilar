@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { useChat } from "./useChat";
 import { MarkdownResposta } from "./MarkdownResposta";
 import { PendenciasTab } from "./PendenciasTab";
+import { useMcpFinanceiroCount } from "@/pages/chat/hooks/useMcpFinanceiro";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 
 import { LeadConfirmationCard } from "./LeadConfirmationCard";
@@ -85,7 +86,7 @@ export default function ChatPage() {
   } = useChat();
   const [aba, setAba] = useState<"conversar" | "pendencias">("conversar");
   const pendencias = usePendenciasAgentes();
-  const numPendencias = pendencias.data?.length ?? 0;
+  const numPendencias = (pendencias.data?.length ?? 0) + useMcpFinanceiroCount();
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
