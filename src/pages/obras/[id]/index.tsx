@@ -5,7 +5,6 @@ import {
   Boxes,
   CalendarClock,
   ClipboardList,
-  DraftingCompass,
   CloudRain,
   HardHat,
   LayoutList,
@@ -41,7 +40,6 @@ import { SolicitacoesDoCliente } from "@/components/portal/SolicitacoesDoCliente
 import { ObraTimelineTab } from "../components/ObraTimelineTab";
 import { ObraDiarioTab } from "../components/ObraDiarioTab";
 import { ObraCronogramaTab } from "../components/ObraCronogramaTab";
-import { ObraProjetoTab } from "../components/ObraProjetoTab";
 import { ObraTarefasTab } from "../components/ObraTarefasTab";
 import { ObraContaTab } from "../components/ObraContaTab";
 import { ObraCotacoesTab } from "../components/ObraCotacoesTab";
@@ -64,7 +62,6 @@ export default function ObraDetalhePage() {
   const showDiario = can("obras_diario", "view");
   const showCronograma = can("obras_cronograma", "view");
   const showCotacoes = can("obras_cotacoes", "view");
-  const showProjeto = can("obras_projeto", "view");
   const showEstoque = can("obras_estoque", "view");
   // Conta da obra é dinheiro: além do módulo, exige acesso ao financeiro (ADR 0046),
   // mesma regra da RLS de obra_conta_lancamento.
@@ -73,15 +70,10 @@ export default function ObraDetalhePage() {
   const { data: obra, isLoading } = useObra(id);
   usePageTitle(obra?.nome ?? "Obra");
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get("tab") ?? "timeline";
-  const setTab = (value: string) => {
-    if (tab === value) return;
-    const next = new URLSearchParams(searchParams);
-    next.set("tab", value);
-    next.delete("cotacao");
-    setSearchParams(next, { replace: true });
-  };
+  // Deep link (ex.: fila de cotações pendentes em /obras, spec 064): abre
+  // direto na aba pedida via ?tab=, sem sincronizar de volta na URL depois.
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(searchParams.get("tab") ?? "timeline");
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const del = useDeleteObra();
@@ -131,7 +123,6 @@ export default function ObraDetalhePage() {
     { id: "timeline", label: "Visão geral", icon: LayoutList },
     ...(showDiario ? [{ id: "diario", label: "Diário", icon: ClipboardList }] : []),
     ...(showCronograma ? [{ id: "cronograma", label: "Cronograma", icon: CalendarClock }] : []),
-    ...(showProjeto ? [{ id: "projeto", label: "Projeto", icon: DraftingCompass }] : []),
     { id: "tarefas", label: "Tarefas", icon: ListChecks },
     ...(showCotacoes ? [{ id: "cotacoes", label: "Cotações", icon: Scale }] : []),
     ...(showEstoque ? [{ id: "estoque", label: "Estoque", icon: Boxes }] : []),
@@ -201,8 +192,8 @@ export default function ObraDetalhePage() {
           {(obra.data_inicio_prevista || obra.data_fim_prevista) && (
             <span className="inline-flex items-center gap-1.5">
               <CalendarClock className="h-3.5 w-3.5" />
-              {obra.data_inicio_prevista ? formatDate(obra.data_inicio_prevista) : "Sem início definido"} —{" "}
-              {obra.data_fim_prevista ? formatDate(obra.data_fim_prevista) : "Sem fim definido"}
+              {obra.data_inicio_prevista ? formatDate(obra.data_inicio_prevista) : "?"} —{" "}
+              {obra.data_fim_prevista ? formatDate(obra.data_fim_prevista) : "?"}
             </span>
           )}
         </div>
@@ -259,11 +250,6 @@ export default function ObraDetalhePage() {
             />
           </TabsContent>
         )}
-        {showProjeto && (
-          <TabsContent value="projeto">
-            <ObraProjetoTab obraId={obra.id} empresaId={obra.empresa_id} canEdit={canEdit} />
-          </TabsContent>
-        )}
         <TabsContent value="tarefas">
           <ObraTarefasTab obraId={obra.id} aoMontarCronograma={() => setTab("cronograma")} />
         </TabsContent>
@@ -279,7 +265,11 @@ export default function ObraDetalhePage() {
         )}
         {showConta && (
           <TabsContent value="conta">
-            <ObraContaTab obra={obra} canEdit={canEdit} />
+            <ObraContaTab
+              obra={obra}
+              canEdit={canEdit}
+              onIrParaCronograma={showCronograma ? () => setTab("cronograma") : undefined}
+            />
           </TabsContent>
         )}
         {(showConta || showDiario) && (

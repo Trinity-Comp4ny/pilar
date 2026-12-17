@@ -106,7 +106,7 @@ export function LeadPropostasPanel({ lead, canEdit }: { lead: Lead; canEdit: boo
     }
   };
   return (
-    <section aria-label="PDFs das propostas" className="space-y-3 rounded-xl border bg-card p-4">
+    <section aria-label="PDFs das propostas" className="space-y-3 rounded-lg border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Propostas em PDF</h3>
         {podeEditar && (
@@ -116,7 +116,9 @@ export function LeadPropostasPanel({ lead, canEdit }: { lead: Lead; canEdit: boo
           </Button>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">Salvar um PDF não envia ao cliente nem publica no portal.</p>
+      <p className="text-xs text-muted-foreground">
+        Guarde o PDF que você já utiliza e preserve cada revisão. Salvar não envia ao cliente nem publica no portal.
+      </p>
       {versoes.isError && (
         <div role="alert" className="text-sm">
           Não foi possível carregar os PDFs.

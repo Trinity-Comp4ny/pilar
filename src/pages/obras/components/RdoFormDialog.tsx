@@ -18,7 +18,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { CLIMA_OPCOES, CONDICAO_OPCOES, TIPO_IMPEDIMENTO_OPCOES, somaEfetivo, type TipoImpedimento } from "@/lib/obras";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCreateRdo, useUpdateRdo, type RdoRow } from "@/pages/obras/hooks/useObraRdo";
@@ -130,7 +129,6 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
   // Fotos anexadas nesta sessão do formulário, ainda não enviadas (sobem no
   // onSubmit, junto dos outros blocos satélite — o path precisa do rdo.id real).
   const [fotosNovas, setFotosNovas] = useState<FotoLocal[]>([]);
-  const rdoSalvoNestaSessao = useRef<{ id: string; data: string } | null>(null);
   const fotoInputRef = useRef<HTMLInputElement>(null);
 
   // Clima sugerido automaticamente pela previsão do tempo (spec 080): mostra
@@ -147,7 +145,6 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
     setNovoImpedimento({ descricao: "", tipo: "falta_material" });
     setNovaVisita({ fornecedorId: "", nomeLivre: "", observacao: "" });
     setFotosNovas([]);
-    rdoSalvoNestaSessao.current = null;
     setClimaAuto(false);
     if (rdoInicial) {
       setEditandoId(rdoInicial.id);
@@ -373,50 +370,32 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
       pendencias: d.pendencias.trim() || null,
     };
     try {
-      if (fotosNovas.length > 0 && !empresaId) {
-        throw new Error("Perfil não carregado. Tente novamente em instantes.");
-      }
-
-      const salvo = rdoSalvoNestaSessao.current;
-      const id = editandoId ?? (salvo?.data === d.data ? salvo.id : undefined);
-      const rdo = id ? await atualizar.mutateAsync({ id, ...payload }) : await criar.mutateAsync(payload);
-      rdoSalvoNestaSessao.current = { id: rdo.id, data: d.data };
+      const rdo = editandoId
+        ? await atualizar.mutateAsync({ id: editandoId, ...payload })
+        : await criar.mutateAsync(payload);
 
       const entradas = Object.entries(sel).map(([tarefa_id, s]) => ({
         tarefa_id,
         resultado: s.resultado,
         observacao: s.observacao,
       }));
-      const blocos = await Promise.allSettled([
+      if (fotosNovas.length > 0 && !empresaId) {
+        throw new Error("Perfil não carregado. Tente novamente em instantes.");
+      }
+      await Promise.all([
         salvarTarefas.mutateAsync({ rdoId: rdo.id, obraId, entradas }),
         salvarEfetivo.mutateAsync({ rdoId: rdo.id, obraId, entradas: efetivoLinhas }),
         salvarImpedimentos.mutateAsync({ rdoId: rdo.id, obraId, entradas: impedimentoLinhas }),
         salvarVisitas.mutateAsync({ rdoId: rdo.id, obraId, entradas: visitaLinhas }),
+        ...fotosNovas.map((f) =>
+          uploadFoto.mutateAsync({ empresaId: empresaId!, obraId, rdoId: rdo.id, file: f.file })
+        ),
       ]);
-      const blocoComFalha = blocos.find((resultado) => resultado.status === "rejected");
-      if (blocoComFalha) throw blocoComFalha.reason;
 
       if (rascunho) await vincularRegistros.mutateAsync({ rdoId: rdo.id, registroIds: rascunho.registroIds });
 
-      if (empresaId && fotosNovas.length > 0) {
-        const envios = await Promise.allSettled(
-          fotosNovas.map(({ file }) => uploadFoto.mutateAsync({ empresaId, obraId, rdoId: rdo.id, file }))
-        );
-        const pendentes = fotosNovas.filter((foto, indice) => {
-          if (envios[indice].status === "rejected") return true;
-          URL.revokeObjectURL(foto.preview);
-          return false;
-        });
-        setFotosNovas(pendentes);
-
-        if (pendentes.length > 0) {
-          toast.error("Diário salvo com fotos pendentes", {
-            description:
-              "As fotos que falharam continuam no formulário. Clique em Salvar para tentar enviá-las de novo.",
-          });
-          return;
-        }
-      }
+      fotosNovas.forEach((f) => URL.revokeObjectURL(f.preview));
+      setFotosNovas([]);
       if (!editandoId) analytics.track("rdo_registrado", { fotos: fotosNovas.length });
       toast.success(editandoId ? "Registro atualizado" : "Dia registrado");
       onOpenChange(false);
@@ -427,7 +406,14 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
     }
   });
 
-  const saving = formState.isSubmitting;
+  const saving =
+    criar.isPending ||
+    atualizar.isPending ||
+    salvarTarefas.isPending ||
+    salvarEfetivo.isPending ||
+    salvarImpedimentos.isPending ||
+    salvarVisitas.isPending ||
+    uploadFoto.isPending;
 
   return (
     <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
@@ -441,8 +427,6 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
           <form onSubmit={onSubmit} className="space-y-4">
-            {/* Bloco de decisão — O dia (S3/R15). */}
-            <p className="text-sm font-semibold text-ink">O dia</p>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="data">Data *</Label>
@@ -459,47 +443,59 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   {...register("efetivo")}
                 />
                 {efetivoLinhas.length > 0 && (
-                  <p className="text-xs text-muted-foreground">Somado a partir das equipes abaixo.</p>
+                  <p className="text-2xs text-muted-foreground">Somado a partir das equipes abaixo.</p>
                 )}
               </div>
             </div>
 
-            {/* Bloco de decisão — Condições do dia (S3/R14): poucas opções
-                à vista, em chips. O resultado por tarefa segue de dropdown:
-                são linhas densas de tabela, não um campo solto. */}
-            <p className="text-sm font-semibold text-ink">Condições do dia</p>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Como estava o clima?</Label>
-                <EscolhaChips
-                  ariaLabel="Clima"
-                  opcoes={[{ value: NAO_INFORMADO, label: "Não informado" }, ...CLIMA_OPCOES]}
+                <Label htmlFor="clima">Clima</Label>
+                <Select
                   value={watch("clima")}
-                  onChange={(v) => {
+                  onValueChange={(v) => {
                     setValue("clima", v);
                     setClimaAuto(false);
                   }}
-                />
-                {climaAuto && <p className="text-xs text-muted-foreground">Sugerido pela previsão do tempo.</p>}
+                >
+                  <SelectTrigger id="clima">
+                    <SelectValue placeholder="Não informado" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NAO_INFORMADO}>Não informado</SelectItem>
+                    {CLIMA_OPCOES.map((c) => (
+                      <SelectItem key={c.value} value={c.value}>
+                        {c.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {climaAuto && <p className="text-2xs text-muted-foreground">Sugerido pela previsão do tempo.</p>}
               </div>
               <div className="space-y-1.5">
-                <Label>Como foi o trabalho?</Label>
-                <EscolhaChips
-                  ariaLabel="Condição de trabalho"
-                  opcoes={[{ value: NAO_INFORMADO, label: "Não informado" }, ...CONDICAO_OPCOES]}
-                  value={watch("condicao_trabalho")}
-                  onChange={(v) => setValue("condicao_trabalho", v)}
-                />
+                <Label htmlFor="condicao">Condição de trabalho</Label>
+                <Select value={watch("condicao_trabalho")} onValueChange={(v) => setValue("condicao_trabalho", v)}>
+                  <SelectTrigger id="condicao">
+                    <SelectValue placeholder="Não informado" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NAO_INFORMADO}>Não informado</SelectItem>
+                    {CONDICAO_OPCOES.map((c) => (
+                      <SelectItem key={c.value} value={c.value}>
+                        {c.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
             {/* Tarefas do cronograma reportadas no dia — o loop que mantém o
               cronograma vivo: concluir aqui fecha a tarefa e move o avanço. */}
-            {/* Q9 / R11 — raio concêntrico: seção 12px + padding 12px → linha interna 0px. */}
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Tarefas do cronograma</Label>
-                <span className="text-xs text-muted-foreground">Marque o que andou hoje</span>
+                <span className="text-2xs text-muted-foreground">Marque o que andou hoje</span>
               </div>
 
               {tarefas.length === 0 ? (
@@ -511,7 +507,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   {tarefas.map((t) => {
                     const marcada = !!sel[t.id];
                     return (
-                      <div key={t.id} className="rounded-none bg-muted/40 px-2.5 py-2">
+                      <div key={t.id} className="rounded-lg bg-muted/40 px-2.5 py-2">
                         <div className="flex items-start gap-2">
                           <Checkbox
                             id={`t-${t.id}`}
@@ -522,7 +518,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                           <label htmlFor={`t-${t.id}`} className="min-w-0 flex-1 cursor-pointer">
                             <span className="block truncate text-sm text-ink">{t.titulo}</span>
                             {t.obra_frente_id && (
-                              <span className="block text-xs text-muted-foreground">
+                              <span className="block text-2xs text-muted-foreground">
                                 {frenteNome.get(t.obra_frente_id) ?? ""}
                               </span>
                             )}
@@ -609,14 +605,14 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div>
                 <Label className="text-sm">Equipes no canteiro</Label>
-                <p className="text-xs text-muted-foreground">Quantas pessoas de cada empresa trabalharam hoje.</p>
+                <p className="text-2xs text-muted-foreground">Quantas pessoas de cada empresa trabalharam hoje.</p>
               </div>
               {efetivoLinhas.length > 0 && (
                 <div className="space-y-1">
                   {efetivoLinhas.map((e, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between gap-2 rounded-none bg-muted/40 px-2.5 py-1.5 text-sm"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-sm"
                     >
                       <span className="inline-flex items-center gap-1.5 text-ink/90">
                         <Users className="h-3.5 w-3.5 text-muted-foreground" />
@@ -690,14 +686,14 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   <AlertTriangle className="h-3.5 w-3.5 text-warning-strong" />
                   Impedimentos
                 </Label>
-                <p className="text-xs text-muted-foreground">O que travou o serviço (falta de material, chuva...).</p>
+                <p className="text-2xs text-muted-foreground">O que travou o serviço (falta de material, chuva...).</p>
               </div>
               {impedimentoLinhas.length > 0 && (
                 <div className="space-y-1">
                   {impedimentoLinhas.map((i, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start justify-between gap-2 rounded-none bg-warning-soft px-2.5 py-1.5 text-sm"
+                      className="flex items-start justify-between gap-2 rounded-lg bg-warning-soft px-2.5 py-1.5 text-sm"
                     >
                       <span className="text-ink/90">
                         <span className="font-medium">
@@ -763,7 +759,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div>
                 <Label className="text-sm">Visitas</Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   Quem esteve na obra sem trabalhar (cliente, fiscal, arquiteto).
                 </p>
               </div>
@@ -772,7 +768,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   {visitaLinhas.map((v, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between gap-2 rounded-none bg-muted/40 px-2.5 py-1.5 text-sm"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-sm"
                     >
                       <span className="inline-flex items-center gap-1.5 text-ink/90">
                         <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />
@@ -885,7 +881,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-black/15 bg-muted/40 text-muted-foreground"
                 >
                   <Camera className="h-5 w-5" />
-                  <span className="text-xs">Foto</span>
+                  <span className="text-3xs">Foto</span>
                 </button>
               </div>
             </div>

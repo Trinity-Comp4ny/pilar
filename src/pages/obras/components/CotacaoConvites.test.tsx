@@ -146,7 +146,8 @@ describe("CotacaoConvites", () => {
     expect(within(dialog).getByRole("button", { name: "Gerar link" })).toBeDisabled();
     fireEvent.keyDown(within(dialog).getByRole("combobox", { name: "Fornecedor" }), { key: "Enter" });
     fireEvent.click(await screen.findByRole("option", { name: "Depósito Norte" }));
-    fireEvent.click(within(dialog).getByRole("radio", { name: "15 dias" }));
+    fireEvent.keyDown(within(dialog).getByRole("combobox", { name: "Validade do link" }), { key: "Enter" });
+    fireEvent.click(screen.getByRole("option", { name: "15 dias" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Gerar link" }));
 
     expect(await screen.findByText("Link de Depósito Norte")).toBeInTheDocument();

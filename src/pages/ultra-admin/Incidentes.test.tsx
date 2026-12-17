@@ -168,7 +168,8 @@ describe("Incidentes: declarar", () => {
     await user.click(within(dialogo).getByRole("checkbox", { name: "API" }));
     await user.click(within(dialogo).getByRole("checkbox", { name: "Aplicativo" }));
     await user.click(within(dialogo).getByRole("checkbox", { name: "Aplicativo" }));
-    await user.click(within(dialogo).getByRole("radio", { name: "Fora do ar" }));
+    await user.click(within(dialogo).getByRole("combobox"));
+    await user.click(await screen.findByRole("option", { name: "Fora do ar" }));
     expect(within(dialogo).getByText("O recurso não funciona pra ninguém.")).toBeInTheDocument();
     await user.type(within(dialogo).getByLabelText(/Primeira atualização/), "Investigando");
     await user.click(publicar);
@@ -256,7 +257,8 @@ describe("Incidentes: atualizar", () => {
     montar();
     await user.click(screen.getByRole("button", { name: "Postar atualização" }));
     const dialogo = await screen.findByRole("dialog");
-    await user.click(within(dialogo).getByRole("radio", { name: /Resolvido/ }));
+    await user.click(within(dialogo).getByRole("combobox"));
+    await user.click(await screen.findByRole("option", { name: /Resolvido/ }));
     expect(within(dialogo).getByText(/voltam a operacional/)).toBeInTheDocument();
     await user.click(within(dialogo).getByRole("button", { name: "Resolver" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Incidente resolvido"));
@@ -272,7 +274,8 @@ describe("Incidentes: atualizar", () => {
     montar();
     await user.click(screen.getByRole("button", { name: "Postar atualização" }));
     const dialogo = await screen.findByRole("dialog");
-    await user.click(within(dialogo).getByRole("radio", { name: /Monitorando/ }));
+    await user.click(within(dialogo).getByRole("combobox"));
+    await user.click(await screen.findByRole("option", { name: /Monitorando/ }));
     await user.click(within(dialogo).getByRole("button", { name: "Publicar" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Atualização publicada"));
     expect(h.calls.find((c) => c.op === "update")!.payload).toEqual({ status: "monitorando", resolved_at: null });

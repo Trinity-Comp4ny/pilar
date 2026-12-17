@@ -51,8 +51,6 @@ vi.mock("@/hooks/useGoogleAgenda", () => ({
   useStatusAgenda: () => ({ data: h.statusAgenda }),
   useEventosAgenda: (habilitado: boolean) => ({ data: habilitado ? h.reunioes : undefined }),
   useAgendasDaConta: () => ({ data: [] }),
-  useAgendasColegas: () => ({ data: [] }),
-  useEventosColegas: () => ({ data: [] }),
 }));
 vi.mock("@/lib/googleAgenda", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/googleAgenda")>()),

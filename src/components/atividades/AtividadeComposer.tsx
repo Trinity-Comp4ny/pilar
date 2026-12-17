@@ -9,8 +9,6 @@ const TODOS_ID = "__todos__";
 const SEM_PESSOAS = new Set<string>();
 
 interface AtividadeComposerProps {
-  /** Uma linha só, com os botões ao lado; cresce conforme o texto. */
-  compacto?: boolean;
   pessoas: { id: string; nome: string }[];
   onSubmit: (texto: string, mencionados: string[]) => void | Promise<void>;
   habilitarMencoes?: boolean;
@@ -33,7 +31,6 @@ export function AtividadeComposer({
   placeholder,
   habilitarMencoes = true,
   pessoasSemConta = SEM_PESSOAS,
-  compacto = false,
 }: AtividadeComposerProps) {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -121,22 +118,14 @@ export function AtividadeComposer({
 
   return (
     <div>
-      <div
-        className={cn(
-          "rounded-xl border border-border bg-card transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/30",
-          compacto && "flex items-end"
-        )}
-      >
+      <div className="rounded-xl border border-border bg-card transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/30">
         <Popover open={mentionOpen && sugestoes.length > 0}>
           <PopoverAnchor asChild>
-            <div className="relative min-w-0 flex-1">
+            <div className="relative">
               <div
                 ref={backdropRef}
                 aria-hidden
-                className={cn(
-                  "pointer-events-none absolute inset-0 z-0 overflow-hidden whitespace-pre-wrap wrap-break-word px-3 py-2 text-sm text-transparent",
-                  compacto && "py-3"
-                )}
+                className="pointer-events-none absolute inset-0 z-0 overflow-hidden whitespace-pre-wrap wrap-break-word px-3 py-2 text-sm text-transparent"
               >
                 {segmentos.map((seg, i) =>
                   seg.pessoaId || seg.todos ? (
@@ -191,12 +180,9 @@ export function AtividadeComposer({
                     enviar();
                   }
                 }}
-                rows={compacto ? 1 : 2}
+                rows={2}
                 placeholder={placeholder ?? "Escrever um comentário..."}
-                className={cn(
-                  "relative z-10 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
-                  compacto && "field-sizing-content block max-h-40 min-h-11 py-3"
-                )}
+                className="relative z-10 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
               />
             </div>
           </PopoverAnchor>
@@ -228,7 +214,7 @@ export function AtividadeComposer({
             ))}
           </PopoverContent>
         </Popover>
-        <div className={cn("flex items-center gap-1", compacto ? "shrink-0 p-1.5" : "px-2 pb-2")}>
+        <div className="flex items-center gap-1 px-2 pb-2">
           {habilitarMencoes && (
             <button
               type="button"

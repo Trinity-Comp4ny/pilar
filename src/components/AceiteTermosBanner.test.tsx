@@ -95,9 +95,7 @@ describe("AceiteTermosBanner", () => {
         })
       )
     );
-    // Sai com o próprio clique, sem toast e sem esperar a releitura do banco.
-    await waitFor(() => expect(screen.queryByText(/Atualizamos os Termos/)).not.toBeInTheDocument());
-    expect(toastSucesso).not.toHaveBeenCalled();
+    expect(toastSucesso).toHaveBeenCalled();
   });
 
   it("antes da vigência: 'Agora não' esconde a faixa nesta sessão", async () => {

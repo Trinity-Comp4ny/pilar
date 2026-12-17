@@ -48,15 +48,9 @@ const ALVOS = {
   "/vs/whatsapp": "whatsapp projeto obra",
   "/vs/notion": "notion escritório engenharia arquitetura",
   "/vs/erp-construtora": "erp construtora escritório projeto",
-  "/vs/omie-conta-azul": "omie conta azul escritório engenharia",
-  "/vs/software-de-arquitetura": "software gestão só arquitetura engenharia multidisciplinar",
-  "/vs/sistema-simples": "sistema simples barato gestão escritório projeto",
-  "/vs/plataforma-por-usuario": "plataforma cobra por usuário gestão escritório",
   "/ferramentas": "ferramentas escritório engenharia arquitetura",
   "/ferramentas/calculadora-de-honorarios": "calculadora honorários",
   "/ferramentas/modelo-de-proposta": "modelo proposta projeto",
-  "/ferramentas/modelo-de-diario-de-obra": "modelo diário de obra",
-  "/ferramentas/modelo-de-cronograma-de-obra": "modelo cronograma de obra",
 };
 
 /** Metas de volume: o ponto cheio do item chega quando o número bate aqui. */

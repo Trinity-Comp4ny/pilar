@@ -1,31 +1,40 @@
+import { FluxoDemonstrativo } from "../components/FluxoDemonstrativo";
 import { usePageMeta } from "../lib/seo";
 import { HeroSection } from "../components/HeroSection";
-import { ParaQuemSection } from "../components/ParaQuemSection";
+import { StatementSection } from "../components/StatementSection";
 import { BentoSection } from "../components/BentoSection";
 import { AgentsSection } from "../components/AgentsSection";
 import { PricingSection } from "../components/PricingSection";
 import { CTASection } from "../components/CTASection";
 
 /**
- * Ordem da home: hero com a cena dos agentes, para quem, funcionalidades, agentes, planos e o fecho. As dúvidas ficam em /faq e a
- * página não usa âncoras, para a URL ficar limpa.
+ * Ordem da home, no arranjo da referência: hero, tese em texto grande, bento
+ * dos módulos, os agentes, preço e o fecho. As dúvidas ficam em /faq.
+ *
+ * Campo e Portal deixaram de ter seção própria: viraram cartões do bento, e
+ * repetir os dois logo abaixo só alongava a página dizendo a mesma coisa duas
+ * vezes. Quem quiser o detalhe entra em /obra.
  */
 export function Home() {
   // Restaura as metas do index.html ao voltar de outra rota (SPA: a última
   // página visitada teria deixado as dela penduradas no head).
   usePageMeta({
-    titulo: "Pilar | Gestão para quem entrega projetos e obras.",
+    titulo: "Pilar: gestão para escritório de engenharia e arquitetura",
     descricao:
-      "Gestão para quem entrega projetos e obras. Proposta, projeto, obra e financeiro juntos. Para engenharia, arquitetura e sob medida, a partir de R$ 299/mês.",
+      "Gestão com agentes de IA para escritórios de engenharia e arquitetura: proposta, projeto, obra e financeiro conectados, com a aprovação da equipe.",
     caminho: "/",
-    ogTitulo: "Gestão para quem entrega projetos e obras.",
-    ogDescricao: "Propostas, equipe, prazos e financeiro em um só lugar, com a aprovação da equipe.",
+    ogTitulo: "Pilar | Gestão com agentes de IA para engenharia e arquitetura",
+    ogDescricao:
+      "Proposta, projeto, obra e financeiro conectados, com agentes de IA que preparam o trabalho e esperam a aprovação da equipe.",
   });
 
   return (
     <>
       <HeroSection />
-      <ParaQuemSection />
+      <StatementSection />
+      <div className="px-5">
+        <FluxoDemonstrativo />
+      </div>
       <BentoSection />
       <AgentsSection />
       <PricingSection />

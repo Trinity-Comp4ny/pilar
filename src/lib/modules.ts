@@ -19,7 +19,6 @@ import {
   FileText,
   FolderKanban,
   GanttChartSquare,
-  GitBranch,
   HardHat,
   Layers,
   LayoutGrid,
@@ -130,7 +129,6 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
       // e liberar os nomes genéricos (cronograma/mapa) para outros módulos.
       { title: "Projetos", url: "/projetos", icon: LayoutGrid, feature: "projetos" },
       { title: "Disciplinas", url: "/projetos/disciplinas", icon: Layers, feature: "projetos" },
-      { title: "Fluxos", url: "/projetos/fluxos", icon: GitBranch, feature: "projetos" },
       { title: "Cronograma", url: "/projetos/cronograma", icon: GanttChartSquare, feature: "projetos" },
       { title: "Mapa", url: "/projetos/mapa", icon: MapPin, feature: "mapa" },
     ],

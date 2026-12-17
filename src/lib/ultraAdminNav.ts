@@ -9,7 +9,6 @@ import {
   Brain,
   Mic,
   Send,
-  Settings,
   Building2,
   Calculator,
   Coins,
@@ -18,7 +17,6 @@ import {
   LayoutDashboard,
   Megaphone,
   LifeBuoy,
-  Mail,
   Smile,
   MessagesSquare,
   MessageSquare,
@@ -40,8 +38,6 @@ export type UltraSecaoId =
   | "testes"
   | "funcionalidades"
   | "feedback"
-  | "emails"
-  | "comunicacao"
   | "releases"
   | "ajuda"
   | "satisfacao"
@@ -70,7 +66,7 @@ export interface UltraSecao {
  * Os agentes (receita, clientes, marketing...) não têm item próprio: abrem pelos cartões
  * da Central, em /ultra-admin/time/:agente, e a Central fica marcada enquanto se está numa ficha.
  */
-export const ULTRA_GRUPOS = ["Time", "Plataforma", "Comunicação", "Produto", "Operação"] as const;
+export const ULTRA_GRUPOS = ["Time", "Plataforma", "Produto", "Operação"] as const;
 type UltraGrupo = (typeof ULTRA_GRUPOS)[number];
 
 const ULTRA_TIME_BASE = `${ULTRA_ADMIN_BASE}/time`;
@@ -82,27 +78,13 @@ export const ULTRA_SECOES: readonly UltraSecao[] = [
   { id: "usuarios", title: "Usuários", url: `${ULTRA_ADMIN_BASE}/usuarios`, icon: Users, group: "Plataforma" },
   { id: "testes", title: "Testes", url: `${ULTRA_ADMIN_BASE}/testes`, icon: FlaskConical, group: "Plataforma" },
   {
-    id: "feedback",
-    title: "Atendimentos",
-    url: `${ULTRA_ADMIN_BASE}/feedback`,
-    icon: MessageSquare,
-    group: "Comunicação",
-  },
-  { id: "emails", title: "E-mails", url: `${ULTRA_ADMIN_BASE}/emails`, icon: Mail, group: "Comunicação" },
-  {
-    id: "comunicacao",
-    title: "Configurações",
-    url: `${ULTRA_ADMIN_BASE}/comunicacao`,
-    icon: Settings,
-    group: "Comunicação",
-  },
-  {
     id: "funcionalidades",
     title: "Funcionalidades",
     url: `${ULTRA_ADMIN_BASE}/funcionalidades`,
     icon: ToggleRight,
     group: "Produto",
   },
+  { id: "feedback", title: "Feedback", url: `${ULTRA_ADMIN_BASE}/feedback`, icon: MessageSquare, group: "Produto" },
   { id: "releases", title: "Releases", url: `${ULTRA_ADMIN_BASE}/releases`, icon: Megaphone, group: "Produto" },
   { id: "ajuda", title: "Lacunas da ajuda", url: `${ULTRA_ADMIN_BASE}/ajuda`, icon: LifeBuoy, group: "Produto" },
   { id: "satisfacao", title: "Satisfação", url: `${ULTRA_ADMIN_BASE}/satisfacao`, icon: Smile, group: "Produto" },

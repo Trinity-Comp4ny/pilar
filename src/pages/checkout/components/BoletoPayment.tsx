@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Copy, Check, Download } from "lucide-react";
+import { Copy, Check, FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { formatCurrency } from "@/lib/format";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 
@@ -11,6 +10,10 @@ interface BoletoPaymentProps {
   identificationField: string | null;
   value: number;
   isPolling: boolean;
+}
+
+function formatBRL(value: number): string {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 export function BoletoPayment({ bankSlipUrl, identificationField, value, isPolling }: BoletoPaymentProps) {
@@ -31,8 +34,11 @@ export function BoletoPayment({ bankSlipUrl, identificationField, value, isPolli
   return (
     <div className="space-y-6">
       <header className="text-center">
-        <h2 className="text-3xl font-medium tracking-tight text-ink">Boleto gerado</h2>
-        <p className="text-sm text-ink-muted mt-1">Valor: {formatCurrency(value)}</p>
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-brand/10 text-ink mb-3">
+          <FileText className="w-6 h-6" />
+        </div>
+        <h2 className="text-2xl font-medium text-ink">Boleto gerado</h2>
+        <p className="text-sm text-ink-muted mt-1">Valor: {formatBRL(value)}</p>
       </header>
 
       {identificationField && (
@@ -54,7 +60,7 @@ export function BoletoPayment({ bankSlipUrl, identificationField, value, isPolli
           href={bankSlipUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full h-12 rounded-full bg-ink-soft text-white flex items-center justify-center gap-2 text-sm font-medium hover:bg-black transition-colors"
+          className="w-full h-12 rounded-lg bg-ink-soft text-white flex items-center justify-center gap-2 text-sm font-medium hover:bg-black transition-colors"
         >
           <Download className="w-4 h-4" /> Baixar PDF do boleto
         </a>

@@ -4,7 +4,6 @@
  */
 import { FEATURES_BY_KEY, type FeatureKey } from "@/lib/features";
 import type { Cobranca, EmpresaStatus } from "./api";
-import { formatDataPorExtenso } from "@/lib/format";
 
 /**
  * Situação única da empresa: junta o status de acesso (empresas.status) e a
@@ -94,7 +93,7 @@ export function rotuloDoDia(iso: string, agora: Date = new Date()): string {
   const ontem = new Date(agora);
   ontem.setDate(agora.getDate() - 1);
   if (mesmoDia(d, ontem)) return "Ontem";
-  return formatDataPorExtenso(d);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
 }
 
 export type TipoEvento = "empresa" | "usuarios" | "cobranca" | "acesso" | "cadastro" | "feedback" | "sistema";

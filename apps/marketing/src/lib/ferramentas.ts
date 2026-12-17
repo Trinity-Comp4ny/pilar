@@ -4,12 +4,7 @@
  * "modelo de proposta de projeto") e link de outros sites, e terminam no CTA dos planos.
  */
 
-export type FerramentaSlug =
-  | "calculadora-de-honorarios"
-  | "modelo-de-proposta"
-  | "modelo-de-diario-de-obra"
-  | "modelo-de-cronograma-de-obra"
-  | "calculadora-de-margem-de-obra";
+export type FerramentaSlug = "calculadora-de-honorarios" | "modelo-de-proposta";
 
 export interface Ferramenta {
   slug: FerramentaSlug;
@@ -28,7 +23,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     resumo: "Custo da hora técnica do escritório, preço da hora e o valor de um projeto pelas horas estimadas.",
     tituloSeo: "Calculadora de honorários: custo e preço da hora técnica",
     descricao:
-      "Calculadora de honorários gratuita. Custo da hora técnica, preço da hora com lucro e impostos e o valor do projeto pelas horas. Sem cadastro.",
+      "Calculadora de honorários para projeto de engenharia e arquitetura: custo da hora técnica, preço da hora com margem e impostos e valor do projeto.",
     h1: "Calculadora de honorários de projeto: custo e preço da hora técnica",
   },
   {
@@ -39,33 +34,6 @@ export const FERRAMENTAS: Ferramenta[] = [
     descricao:
       "Modelo de proposta de projeto de engenharia e arquitetura por disciplina: escopo, exclusões, revisões, prazo e parcelas. Copie ou baixe e adapte.",
     h1: "Modelo de proposta de projeto de engenharia e arquitetura",
-  },
-  {
-    slug: "modelo-de-diario-de-obra",
-    nome: "Modelo de diário de obra",
-    resumo: "RDO de uma página com clima, efetivo, atividades, impedimentos e fotos, em Word, Excel ou PDF.",
-    tituloSeo: "Modelo de diário de obra em Word, Excel e PDF",
-    descricao:
-      "Modelo de diário de obra (RDO) para baixar em Word, Excel ou PDF: clima, efetivo, atividades, ocorrências, impedimentos e fotos em uma página.",
-    h1: "Modelo de diário de obra (RDO) em Word, Excel e PDF",
-  },
-  {
-    slug: "modelo-de-cronograma-de-obra",
-    nome: "Modelo de cronograma de obra",
-    resumo: "Planilha com as etapas em semanas: escreva início e duração e a barra se pinta sozinha.",
-    tituloSeo: "Modelo de cronograma de obra em Excel e PDF",
-    descricao:
-      "Modelo de cronograma de obra para baixar em Excel ou PDF: etapas em semanas, responsável e barras que se pintam sozinhas, com exemplo preenchido.",
-    h1: "Modelo de cronograma de obra em Excel",
-  },
-  {
-    slug: "calculadora-de-margem-de-obra",
-    nome: "Calculadora de margem de obra",
-    resumo: "Calcule o resultado em reais e a margem sobre a receita com os valores da sua obra.",
-    tituloSeo: "Calculadora de margem de obra gratuita",
-    descricao:
-      "Calcule a margem de obra em reais e percentual. Informe a receita e os custos da obra para ver o resultado na hora, sem cadastro.",
-    h1: "Calculadora de margem de obra",
   },
 ];
 
@@ -132,18 +100,6 @@ export function lerNumero(texto: string): number {
   const normalizado = limpo.includes(",") ? limpo.replace(/\./g, "").replace(",", ".") : limpo;
   const n = Number(normalizado);
   return Number.isFinite(n) ? n : 0;
-}
-
-/** Lê valores em reais no formato pt-BR ou com ponto decimal. Devolve centavos inteiros. */
-export function lerValorMonetario(texto: string): number | null {
-  const valor = texto.trim();
-  const formatoBR = /^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/;
-  const decimalComPonto = /^\d+\.\d{1,2}$/;
-  if (!formatoBR.test(valor) && !decimalComPonto.test(valor)) return null;
-  const normalizado = decimalComPonto.test(valor) ? valor : valor.replace(/\./g, "").replace(",", ".");
-  const [reais, centavos = ""] = normalizado.split(".");
-  const total = Number(reais) * 100 + Number(centavos.padEnd(2, "0"));
-  return Number.isSafeInteger(total) ? total : null;
 }
 
 // ------------------------------------------------------------------ modelo de proposta

@@ -1,4 +1,3 @@
-import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -32,8 +31,8 @@ export function DisciplinaStatusCelula({
   const atual = status || "Não Iniciado";
   if (!canEdit) {
     return (
-      <Badge variant="outline" className="text-xs">
-        {rotuloStatusDisciplina(atual)}
+      <Badge variant="outline" className="text-2xs">
+        {atual}
       </Badge>
     );
   }
@@ -66,7 +65,7 @@ export function DisciplinaStatusCelula({
           >
             <span className="flex items-center gap-1.5">
               <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[s])} />
-              {rotuloStatusDisciplina(s)}
+              {s}
             </span>
           </SelectItem>
         ))}

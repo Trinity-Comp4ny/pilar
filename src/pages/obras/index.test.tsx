@@ -12,7 +12,6 @@ import ObrasPage from "./index";
 
 let podeEstimar = true;
 
-vi.mock("@/hooks/usePendenciasObras", () => ({ usePendenciasObras: () => ({ data: undefined }) }));
 vi.mock("@/hooks/usePermissions", () => ({
   usePermissions: () => ({ can: (f: string) => (f === "estimativa_obra" ? podeEstimar : true) }),
 }));
@@ -23,6 +22,7 @@ vi.mock("@/pages/obras/hooks/useObras", () => ({
 }));
 vi.mock("@/pages/obras/hooks/useResumoCustoObras", () => ({ useResumoCustoObras: () => ({ data: new Map() }) }));
 vi.mock("./components/FluxosObraDialog", () => ({ FluxosObraDialog: () => null }));
+vi.mock("./components/FilaCotacoesPendentes", () => ({ FilaCotacoesPendentes: () => null }));
 vi.mock("./components/ObraFormDialog", () => ({
   ObraFormDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">Formulário da obra</div> : null),
 }));

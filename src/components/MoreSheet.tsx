@@ -5,7 +5,6 @@ import {
   MessageCircleQuestion,
   LogOut,
   Megaphone,
-  Inbox,
   MessageSquare,
   Settings,
   Smartphone,
@@ -136,19 +135,7 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
               onClick={closeAnd(() => openSettings("conta"))}
               className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-3 text-left hover:bg-muted"
             >
-              {/* R33: aba de perfil com avatar + bolinha — o avatar do Menu
-                  espelha o da sidebar desktop: há novidades para ver. */}
-              <span className="relative shrink-0">
-                <AvatarStack pessoas={[{ nome: userName, avatarUrl: profile?.avatar_url }]} size="md" />
-                {novidades.temDestaque && (
-                  // Decorativa: a linha "Novidades" abaixo é quem anuncia ao leitor de tela.
-                  <span
-                    aria-hidden="true"
-                    data-testid="avatar-novidades"
-                    className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white"
-                  />
-                )}
-              </span>
+              <AvatarStack pessoas={[{ nome: userName, avatarUrl: profile?.avatar_url }]} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[17px] font-semibold leading-snug text-ink">{userName}</p>
                 {userEmail && <p className="truncate text-sm leading-snug text-muted-foreground">{userEmail}</p>}
@@ -174,7 +161,6 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
             dot={novidades.temDestaque}
             onClick={closeAnd(() => navigate("/novidades"))}
           />
-          <MoreSheetRow icon={Inbox} label="Meus chamados" onClick={closeAnd(() => navigate("/meus-chamados"))} />
           <MoreSheetRow icon={MessageSquare} label="Feedback" onClick={closeAnd(() => setFeedbackOpen(true))} />
           {instalarApp.disponivel && (
             <MoreSheetRow

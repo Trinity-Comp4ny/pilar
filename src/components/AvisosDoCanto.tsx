@@ -4,26 +4,22 @@ import { Suspense, lazy } from "react";
 const AceiteTermosBanner = lazy(() =>
   import("@/components/AceiteTermosBanner").then((m) => ({ default: m.AceiteTermosBanner }))
 );
-// Ouvinte do service worker (clique na notificação do sistema): vive aqui porque este
-// arquivo já é preguiçoso e montado uma vez no Layout, então não pesa no carregamento inicial.
-const PushMensagensMount = lazy(() =>
-  import("@/components/PushMensagensMount").then((m) => ({ default: m.PushMensagensMount }))
-);
-const AvisoAtivarPush = lazy(() =>
-  import("@/components/AvisoAtivarPush").then((m) => ({ default: m.AvisoAtivarPush }))
+const AceiteAnaliseCard = lazy(() =>
+  import("@/components/AceiteAnaliseCard").then((m) => ({ default: m.AceiteAnaliseCard }))
 );
 
 /**
- * Canto inferior direito do app: os avisos que não bloqueiam a tela (Termos atualizados em cima,
- * convite para a notificação do sistema embaixo). Quem posiciona é a `PilhaDoCanto`, junto com NPS
- * e checklist.
+ * Canto inferior direito do app: os avisos que não bloqueiam a tela, empilhados (Termos atualizados
+ * em cima, análise de uso embaixo). Fica acima do botão do checklist de início (que mora no mesmo canto) e, no celular, também da barra de navegação; z-50 para não ficar atrás do PageLayout (fixo, opaco, z-40). O contêiner não
+ * captura toque; só os cartões capturam.
  */
 export function AvisosDoCanto() {
   return (
-    <Suspense fallback={null}>
-      <AceiteTermosBanner modo="faixa" />
-      <AvisoAtivarPush />
-      <PushMensagensMount />
-    </Suspense>
+    <div className="pointer-events-none fixed bottom-36 right-4 z-50 flex flex-col gap-3 md:bottom-20">
+      <Suspense fallback={null}>
+        <AceiteTermosBanner modo="faixa" />
+        <AceiteAnaliseCard />
+      </Suspense>
+    </div>
   );
 }

@@ -28,7 +28,7 @@ interface SeletorResponsaveisProps {
  * Seleção de vários responsáveis: pilha de avatares circulares no gatilho
  * (padrão do design system, ver AvatarStack), toggle na lista ao abrir.
  * Compartilhado entre meu-trabalho (TarefaDialog) e fluxos de disciplinas
- * (TarefasEditor, FluxoEditor) — regra dos 3 usos.
+ * (TarefasEditor, FluxoDisciplinasDialog) — regra dos 3 usos.
  */
 export function SeletorResponsaveis({
   value,
@@ -103,7 +103,7 @@ export function SeletorResponsaveis({
                   }}
                 >
                   <span className="flex-1">{opcaoExtra.label}</span>
-                  {extraAtiva && <Check className="h-4 w-4 text-positive-strong" />}
+                  {extraAtiva && <Check className="h-4 w-4 text-brand" />}
                 </CommandItem>
               )}
               {pessoas.map((p) => {
@@ -118,7 +118,7 @@ export function SeletorResponsaveis({
                   >
                     <AvatarStack pessoas={[p]} size="xs" />
                     <span className="flex-1 truncate">{p.nome}</span>
-                    {marcado && <Check className="h-4 w-4 text-positive-strong" />}
+                    {marcado && <Check className="h-4 w-4 text-brand" />}
                   </CommandItem>
                 );
               })}

@@ -16,7 +16,6 @@ import {
 } from "recharts";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { CustomTooltip } from "./CustomTooltip";
-import { hachuraSaida } from "@/lib/graficoHachura";
 import type { PendenciaMes } from "../hooks/usePendenciasMensais";
 
 export type GraficoView = "comparativo" | "performance" | "pendencias" | "margem";
@@ -58,7 +57,7 @@ export function FluxoFinanceiroCard({
   const hasChartData = chartData.some((item) => item.receitas > 0 || item.despesas > 0);
   const hasDailyData = chartDataDiario.some((item) => item.receitas > 0 || item.despesas > 0);
   const hasMargemData = margemMensal.some((d) => d.margem !== 0);
-  const hasPendencias = pendencias.some((p) => p.aReceber > 0 || p.aPagar > 0 || (p.previstas ?? 0) > 0);
+  const hasPendencias = pendencias.some((p) => p.aReceber > 0 || p.aPagar > 0);
   const setChartView = onChartViewChange;
 
   return (
@@ -75,7 +74,7 @@ export function FluxoFinanceiroCard({
               : chartView === "performance"
                 ? "Receitas e despesas acumuladas ao longo do período"
                 : chartView === "pendencias"
-                  ? "A receber e a pagar por mês de vencimento (pendentes e atrasados), mais as etapas previstas pelo prazo limite"
+                  ? "A receber e a pagar por mês de vencimento (pendentes e atrasados)"
                   : "Margem líquida por mês: (receitas − despesas) ÷ receitas"}
           </CardDescription>
         </div>
@@ -98,7 +97,6 @@ export function FluxoFinanceiroCard({
               )}
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chartData}>
-                  {hachuraSaida("saida-comparativo")}
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} />
                   <XAxis
                     dataKey={visualizacao === "dia" ? "dia" : "mes"}
@@ -120,9 +118,7 @@ export function FluxoFinanceiroCard({
                   <Bar
                     dataKey="despesas"
                     name="Despesas"
-                    fill="url(#saida-comparativo)"
-                    stroke="hsl(var(--chart-danger))"
-                    legendType="diamond"
+                    fill="hsl(var(--chart-danger))"
                     radius={[4, 4, 0, 0]}
                     barSize={20}
                   />
@@ -146,7 +142,6 @@ export function FluxoFinanceiroCard({
               )}
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={pendencias}>
-                  {hachuraSaida("saida-pendencias")}
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} />
                   <XAxis
                     dataKey="mes"
@@ -166,18 +161,9 @@ export function FluxoFinanceiroCard({
                     barSize={20}
                   />
                   <Bar
-                    dataKey="previstas"
-                    name="Etapas previstas"
-                    fill="hsl(var(--chart-neutral))"
-                    radius={[4, 4, 0, 0]}
-                    barSize={20}
-                  />
-                  <Bar
                     dataKey="aPagar"
                     name="A pagar"
-                    fill="url(#saida-pendencias)"
-                    stroke="hsl(var(--chart-danger))"
-                    legendType="diamond"
+                    fill="hsl(var(--chart-danger))"
                     radius={[4, 4, 0, 0]}
                     barSize={20}
                   />
@@ -255,9 +241,6 @@ export function FluxoFinanceiroCard({
                     name="Despesas"
                     stackId="2"
                     stroke="hsl(var(--chart-danger))"
-                    strokeDasharray="6 4"
-                    strokeWidth={2}
-                    legendType="diamond"
                     fill="hsl(var(--chart-danger))"
                     fillOpacity={0.6}
                   />

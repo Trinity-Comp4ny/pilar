@@ -75,8 +75,6 @@ describe("convite dispensado", () => {
 describe("publicoDaRota", () => {
   it("o portal do cliente tem manifest próprio; o resto é do escritório", () => {
     expect(publicoDaRota("/cliente")).toBe("portal");
-    expect(publicoDaRota("/campo")).toBe("campo");
-    expect(publicoDaRota("/campo/dia")).toBe("campo");
     expect(publicoDaRota("/cliente/projeto/1")).toBe("portal");
     expect(publicoDaRota("/clientes")).toBe("escritorio");
     expect(publicoDaRota("/gestao/clientes")).toBe("escritorio");

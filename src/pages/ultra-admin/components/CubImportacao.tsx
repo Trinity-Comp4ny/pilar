@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from "react";
-import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { FileSpreadsheet, Info } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
@@ -198,14 +197,22 @@ export function CubImportacao() {
               </p>
             </div>
             <div className="flex flex-wrap items-end gap-2">
-              <div>
-                <p className="mb-1 block text-xs font-medium text-ink-soft">Regime</p>
-                <EscolhaChips
-                  ariaLabel="Regime"
-                  opcoes={REGIMES.map((r) => ({ value: r, label: REGIME_ROTULO[r] }))}
-                  value={regime}
-                  onChange={(v) => setRegime(v as Regime)}
-                />
+              <div className="w-44">
+                <label htmlFor="cub-regime" className="mb-1 block text-xs font-medium text-ink-soft">
+                  Regime
+                </label>
+                <Select value={regime} onValueChange={(v) => setRegime(v as Regime)}>
+                  <SelectTrigger id="cub-regime">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {REGIMES.map((r) => (
+                      <SelectItem key={r} value={r}>
+                        {REGIME_ROTULO[r]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="w-40">
                 <label htmlFor="cub-mes" className="mb-1 block text-xs font-medium text-ink-soft">

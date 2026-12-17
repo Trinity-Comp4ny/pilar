@@ -86,9 +86,9 @@ export function AceiteTermosBanner({ modo = "ambos" }: { modo?: ModoAceiteTermos
       });
       if (error) throw new Error("Não foi possível registrar o aceite. Tente de novo.");
     },
-    // Fecha na hora: o cartão some com o próprio clique, sem esperar a releitura nem toast.
     onSuccess: () => {
-      queryClient.setQueryData(["aceite-termos", user?.id], TERMS_VERSION);
+      toast.success("Aceite registrado. Obrigado.");
+      queryClient.invalidateQueries({ queryKey: ["aceite-termos", user?.id] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -108,7 +108,7 @@ export function AceiteTermosBanner({ modo = "ambos" }: { modo?: ModoAceiteTermos
         role="dialog"
         aria-modal="true"
         aria-labelledby="aceite-termos-titulo"
-        className="fixed inset-0 z-55 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
       >
         <div className="mx-4 w-full max-w-md space-y-5 rounded-2xl bg-card p-8 text-center shadow-2xl">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-paper-alt">

@@ -33,9 +33,6 @@ export interface KPICardProps {
   valueSlot?: React.ReactNode;
   /** "compact" reduz o padding, para caber mais em faixas colapsáveis (spec 061). */
   density?: "default" | "compact";
-  /** "primary" dá um degrau a mais ao número (S7/R1): só o dado principal
-   *  da tela usa — nunca dois primários competindo. */
-  emphasis?: "default" | "primary";
 }
 
 export function KPICard({
@@ -52,7 +49,6 @@ export function KPICard({
   valueTone,
   valueSlot,
   density = "default",
-  emphasis = "default",
 }: KPICardProps) {
   const formatCurrency = useMoneyMask();
   const valorFormatado = typeof value === "number" ? formatCurrency(value) : value;
@@ -113,8 +109,7 @@ export function KPICard({
         <p
           title={loading ? undefined : valorFormatado}
           className={cn(
-            "mt-1 truncate font-bold tabular-nums",
-            emphasis === "primary" ? "text-xl @[9rem]:text-2xl" : "text-base @[9rem]:text-lg",
+            "mt-1 truncate text-base font-bold tabular-nums @[9rem]:text-lg",
             TONE_VALUE[valueTone ?? tone]
           )}
         >

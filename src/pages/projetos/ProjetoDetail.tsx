@@ -11,14 +11,12 @@ import { useRecentes } from "@/hooks/useRecentes";
 import { useProjetoDetail } from "./hooks/useProjetoDetail";
 import { ProjetoDetailHeader } from "./components/ProjetoDetailHeader";
 import { ProjetoDetailInfo } from "./components/ProjetoDetailInfo";
-import { AvisoFluxoAlterado } from "./components/AvisoFluxoAlterado";
 import { ProjetoDetailTabs } from "./components/ProjetoDetailTabs";
 import { ProjetoFormDialog } from "./components/ProjetoFormDialog";
 import { PausarProjetoDialog } from "./components/PausarProjetoDialog";
 import { RetomarProjetoDialog } from "./components/RetomarProjetoDialog";
 import { useProjetoPausas } from "./hooks/useProjetoPausas";
 import { diasDePausa } from "@/pages/projetos/lib/pausa";
-import { formatDateDisplay } from "@/lib/format";
 import { AcessoPortalDialog } from "@/components/portal/AcessoPortalDialog";
 
 import { ReadingRing } from "@/components/motion/ReadingRing";
@@ -138,15 +136,13 @@ export default function ProjetoDetail() {
       {pausado && pausaAberta && (
         <div role="status" className="rounded-lg border border-status-paused bg-muted px-4 py-3 text-sm">
           <p className="font-semibold text-foreground">
-            Projeto pausado desde {formatDateDisplay(pausaAberta.pausado_em)} ({diasDePausa(pausaAberta.pausado_em)}{" "}
-            dias)
+            Projeto pausado desde {new Date(pausaAberta.pausado_em).toLocaleDateString("pt-BR")} (
+            {diasDePausa(pausaAberta.pausado_em)} dias)
           </p>
           <p className="text-muted-foreground">Motivo: {pausaAberta.motivo}</p>
           <p className="text-muted-foreground">Os prazos ficam congelados até você retomar.</p>
         </div>
       )}
-
-      <AvisoFluxoAlterado projetoId={projeto.id} canEdit={canEdit} />
 
       <ProjetoDetailTabs
         projeto={projeto}

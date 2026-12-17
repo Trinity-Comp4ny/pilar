@@ -3,7 +3,6 @@ import { createClient } from "@supabase/supabase-js";
 import path from "node:path";
 import fs from "node:fs";
 import { generateTotp } from "../src/lib/totp";
-import { PRIVACY_VERSION, TERMS_VERSION } from "../src/lib/legalVersions";
 
 /**
  * Auth setup — login programático via Supabase API.
@@ -106,34 +105,6 @@ setup("authenticate as admin", async ({ page, baseURL }) => {
       throw new Error(`[auth.setup] Sessão aal2 não encontrada após o desafio de MFA: ${refreshError?.message ?? ""}`);
     }
     session = refreshed.session;
-  }
-
-  // Termos novos em vigor abrem uma janela que cobre o app inteiro: sem o aceite do usuário de teste,
-  // todo spec que clica em algo trava (10/12/2026, 11 falhas em staging e o site sem publicar).
-  const { data: aceite, error: aceiteError } = await supabase
-    .from("terms_acceptances")
-    .select("terms_version")
-    .eq("user_id", session.user.id)
-    .order("accepted_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (aceiteError) throw new Error(`[auth.setup] Falha ao ler o aceite dos termos: ${aceiteError.message}`);
-  const { data: perfil, error: perfilError } = await supabase
-    .from("profiles")
-    .select("role, empresa_id")
-    .eq("id", session.user.id)
-    .single();
-  if (perfilError) throw new Error(`[auth.setup] Falha ao ler o perfil: ${perfilError.message}`);
-  // A janela só abre para administrador, e o banco só aceita o reaceite dele.
-  if (perfil.role === "admin" && aceite?.terms_version !== TERMS_VERSION) {
-    const { error: aceitarError } = await supabase.from("terms_acceptances").insert({
-      user_id: session.user.id,
-      empresa_id: perfil.empresa_id,
-      terms_version: TERMS_VERSION,
-      privacy_version: PRIVACY_VERSION,
-      source: "reaceite",
-    });
-    if (aceitarError) throw new Error(`[auth.setup] Falha ao aceitar os termos: ${aceitarError.message}`);
   }
 
   // Reproduz a estrutura usada pelo cliente do app (storage-key padrão do supabase-js).

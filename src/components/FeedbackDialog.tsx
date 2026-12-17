@@ -1,6 +1,5 @@
-import { WHATSAPP_SUPORTE_PILAR } from "@/lib/contatosPilar";
 import { useRef, useState } from "react";
-import { Bug, CircleHelp, ImagePlus, Lightbulb, MonitorUp } from "lucide-react";
+import { Bug, ImagePlus, Lightbulb, MonitorUp } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
 import { PrintAnnotator, type PrintAnnotatorHandle } from "@/components/feedback/PrintAnnotator";
@@ -15,15 +14,13 @@ import { monitoring } from "@/lib/monitoring";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { capturarTela, carregarImagem, montarContexto, podeCapturarTela } from "@/lib/feedbackPrint";
 
-/** "duvida" é categoria do chamado; no banco o `tipo` segue bug ou sugestão. */
-type FeedbackTipo = "bug" | "sugestao" | "duvida";
+type FeedbackTipo = "bug" | "sugestao";
 
 export type FeedbackDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Texto que já entra no campo (ex.: a dúvida que o agente não resolveu, SPEC 155). */
   mensagemInicial?: string;
-  tipoInicial?: "bug" | "sugestao";
 };
 
 /** Espera o modal sumir antes de capturar, senão ele aparece no próprio print. */
@@ -35,7 +32,7 @@ const ESPERA_FECHAR_MODAL_MS = 250;
  * feedback-prints, e avisam o ultra admin no sino. Bug também vai pro Sentry
  * (best-effort) pra ligar ao replay. Sem histórico pro usuário: envia e confirma.
  */
-export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicial }: FeedbackDialogProps) {
+export function FeedbackDialog({ open, onOpenChange, mensagemInicial }: FeedbackDialogProps) {
   const { user, profile } = useAuth();
   const [tipo, setTipo] = useState<FeedbackTipo>("bug");
   const [titulo, setTitulo] = useState("");
@@ -52,7 +49,6 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
   if (open !== abertoAntes) {
     setAbertoAntes(open);
     if (open && mensagemInicial) setMensagem(mensagemInicial);
-    if (open && tipoInicial) setTipo(tipoInicial);
   }
 
   const reset = () => {
@@ -62,7 +58,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
     setImagem(null);
   };
 
-  const canSubmit = !isSubmitting && mensagem.trim().length > 0 && (tipo !== "sugestao" || titulo.trim().length > 0);
+  const canSubmit = !isSubmitting && mensagem.trim().length > 0 && (tipo === "bug" || titulo.trim().length > 0);
 
   const anexar = async (blob: Blob) => {
     try {
@@ -121,24 +117,17 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
               name: profile?.nome ?? undefined,
             })
           : undefined;
-      const { data, error } = await supabase
-        .from("feature_suggestions")
-        .insert({
-          tipo: tipo === "bug" ? "bug" : "sugestao",
-          categoria: tipo,
-          titulo: tipo === "sugestao" ? titulo.trim() : null,
-          descricao: mensagem.trim(),
-          created_by: user.id,
-          print_path: printPath,
-          contexto: montarContexto(window.location, window, navigator.userAgent, __SENTRY_RELEASE__),
-          sentry_event_id: sentryEventId ?? null,
-        })
-        .select("protocolo")
-        .single();
-      if (error) throw error;
-      toast.success(data?.protocolo ? `Chamado ${data.protocolo} aberto` : "Chamado aberto", {
-        description: "Acompanhe a resposta em Meus chamados.",
+      const { error } = await supabase.from("feature_suggestions").insert({
+        tipo,
+        titulo: tipo === "sugestao" ? titulo.trim() : null,
+        descricao: mensagem.trim(),
+        created_by: user.id,
+        print_path: printPath,
+        contexto: montarContexto(window.location, window, navigator.userAgent, __SENTRY_RELEASE__),
+        sentry_event_id: sentryEventId ?? null,
       });
+      if (error) throw error;
+      toast.success(tipo === "bug" ? "Relato enviado. Obrigado!" : "Sugestão enviada. Obrigado!");
       onOpenChange(false);
       reset();
     } catch (err) {
@@ -159,7 +148,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
         if (!next) reset();
       }}
       title="Feedback"
-      description="Relate um problema, sugira uma melhoria ou tire uma dúvida."
+      description="Relate um problema ou sugira uma melhoria pro Pilar."
       size={imagem ? "lg" : "md"}
       isPending={isSubmitting}
       submitDisabled={!canSubmit}
@@ -167,21 +156,14 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
       onSubmit={handleSubmit}
     >
       <div className="space-y-4" onPaste={handlePaste}>
-        <p className="text-sm text-ink-muted">
-          Precisa conversar com a equipe?{" "}
-          <a className="underline" href={WHATSAPP_SUPORTE_PILAR} target="_blank" rel="noopener noreferrer">
-            Falar com o suporte pelo WhatsApp
-          </a>
-          .
-        </p>
-        <div className="grid grid-cols-3 gap-2 max-sm:grid-cols-1" role="radiogroup" aria-label="Tipo de feedback">
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipo de feedback">
           <button
             type="button"
             role="radio"
             aria-checked={tipo === "bug"}
             onClick={() => setTipo("bug")}
             className={cn(
-              "flex flex-col items-center gap-1.5 rounded-lg border p-3 text-center text-sm transition-colors max-sm:flex-row max-sm:text-left",
+              "flex items-center gap-2 rounded-lg border p-3 text-left text-sm transition-colors",
               tipo === "bug" ? "border-brand/40 bg-brand/5" : "border-black/10 hover:border-black/20"
             )}
           >
@@ -194,25 +176,12 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
             aria-checked={tipo === "sugestao"}
             onClick={() => setTipo("sugestao")}
             className={cn(
-              "flex flex-col items-center gap-1.5 rounded-lg border p-3 text-center text-sm transition-colors max-sm:flex-row max-sm:text-left",
+              "flex items-center gap-2 rounded-lg border p-3 text-left text-sm transition-colors",
               tipo === "sugestao" ? "border-brand/40 bg-brand/5" : "border-black/10 hover:border-black/20"
             )}
           >
             <Lightbulb size={16} strokeWidth={1.5} />
             Sugerir melhoria
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={tipo === "duvida"}
-            onClick={() => setTipo("duvida")}
-            className={cn(
-              "flex flex-col items-center gap-1.5 rounded-lg border p-3 text-center text-sm transition-colors max-sm:flex-row max-sm:text-left",
-              tipo === "duvida" ? "border-brand/40 bg-brand/5" : "border-black/10 hover:border-black/20"
-            )}
-          >
-            <CircleHelp size={16} strokeWidth={1.5} />
-            Tirar dúvida
           </button>
         </div>
 

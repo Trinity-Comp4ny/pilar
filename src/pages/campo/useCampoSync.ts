@@ -1,5 +1,4 @@
 import { analytics } from "@/lib/analytics";
-import { monitoring } from "@/lib/monitoring";
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -147,16 +146,14 @@ export function useCampoSync() {
   const sincronizar = useCallback(async () => {
     const token = getCampoToken();
     if (!token) return;
-    setSincronizando(true);
     if (!sincronizacaoAtual) {
+      setSincronizando(true);
       sincronizacaoAtual = executar(token).finally(() => {
         sincronizacaoAtual = null;
       });
     }
     try {
       await sincronizacaoAtual;
-    } catch (error) {
-      monitoring.captureException(error, { context: "campo-sincronizar-fila" });
     } finally {
       setSincronizando(false);
       await atualizarContagem();
@@ -186,15 +183,8 @@ export function useCampoSync() {
     void atualizarContagem();
     if (navigator.onLine) void sincronizar();
     const aoVoltarRede = () => void sincronizar();
-    const aoVoltarAoApp = () => {
-      if (document.visibilityState === "visible" && navigator.onLine) void sincronizar();
-    };
     window.addEventListener("online", aoVoltarRede);
-    document.addEventListener("visibilitychange", aoVoltarAoApp);
-    return () => {
-      window.removeEventListener("online", aoVoltarRede);
-      document.removeEventListener("visibilitychange", aoVoltarAoApp);
-    };
+    return () => window.removeEventListener("online", aoVoltarRede);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -41,7 +41,6 @@ vi.mock("./components/ProjetoDetailTabs", () => ({
     </div>
   ),
 }));
-vi.mock("./components/AvisoFluxoAlterado", () => ({ AvisoFluxoAlterado: () => null }));
 vi.mock("./components/ProjetoFormDialog", () => ({
   ProjetoFormDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">form-projeto</div> : null),
 }));

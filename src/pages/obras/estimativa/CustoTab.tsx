@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatCurrency, formatDate, formatPercent, formatNumber } from "@/lib/format";
+import { formatCurrency, formatDate, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { rotuloMesBase, rotuloPadrao } from "@/lib/estimativaObra";
 import type { ResultadoEstimativa } from "@/schemas/estimativaObra";
@@ -57,7 +57,7 @@ function ResumoDoCusto({ r }: { r: ResultadoEstimativa }) {
           <strong className="font-semibold tabular-nums text-ink">{r.meses} meses</strong> de obra
         </span>
         <span>
-          {formatNumber(r.area)} m² · {r.subtipoNome.toLowerCase()} · padrão {rotuloPadrao(r.padrao)}
+          {r.area.toLocaleString("pt-BR")} m² · {r.subtipoNome.toLowerCase()} · padrão {rotuloPadrao(r.padrao)}
         </span>
       </p>
       <div>
@@ -367,7 +367,6 @@ export function CustoTab({ resultado: r, onOrigem, onInformar }: CustoTabProps) 
           {[
             ["Adicionais", adicionaisTotal],
             ["Subtotal da obra", r.subtotal],
-            ...(r.contingencia ? [["Reserva para imprevistos", r.contingencia]] : []),
             [`Taxa de administração (${formatPercent(r.admPct, 0)})`, r.taxaAdministracao],
           ].map(([rotulo, valor]) => (
             <div key={rotulo as string} className="flex justify-between gap-4">

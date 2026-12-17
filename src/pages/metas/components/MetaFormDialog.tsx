@@ -21,7 +21,6 @@ import { fetchPessoasLookup } from "@/lib/supabaseQueries";
 import { formatValorToInput, parseCurrencyString } from "@/lib/currencyUtils";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { NumberInput } from "@/components/forms/NumberInput";
-import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { METAS_PROGRESSO_KEY } from "@/hooks/useMetas";
 import {
   AREAS,
@@ -315,14 +314,23 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
 
       {!def && (
         <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 space-y-2">
-            <Label>Como a meta é medida?</Label>
-            <EscolhaChips
-              ariaLabel="Como a meta é medida?"
-              opcoes={[...UNIDADES]}
+          <div className="space-y-2">
+            <Label>Unidade</Label>
+            <Select
               value={form.unidade}
-              onChange={(v) => setForm((f) => ({ ...f, unidade: v as MetaUnidade, alvo: "", atual: "" }))}
-            />
+              onValueChange={(v) => setForm((f) => ({ ...f, unidade: v as MetaUnidade, alvo: "", atual: "" }))}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {UNIDADES.map((u) => (
+                  <SelectItem key={u.value} value={u.value}>
+                    {u.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           {form.unidade === "quantity" && (
             <div className="space-y-2">
@@ -353,13 +361,19 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
 
       {def && comPeriodo && (
         <div className="space-y-2">
-          <Label>De quanto em quanto tempo?</Label>
-          <EscolhaChips
-            ariaLabel="De quanto em quanto tempo?"
-            opcoes={[...RECORRENCIAS]}
-            value={form.recorrencia}
-            onChange={(v) => setRecorrencia(v as MetaRecorrencia)}
-          />
+          <Label>Período</Label>
+          <Select value={form.recorrencia} onValueChange={(v) => setRecorrencia(v as MetaRecorrencia)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {RECORRENCIAS.map((r) => (
+                <SelectItem key={r.value} value={r.value}>
+                  {r.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {!datasEspecificas && (
             <p className="text-xs text-muted-foreground">
               O alvo vale para cada período. O painel mostra o período atual e o histórico.

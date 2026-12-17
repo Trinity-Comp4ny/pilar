@@ -7,7 +7,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(20);
+SELECT plan(18);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures: 2 empresas, admin da A, admin da B, colaborador da A
@@ -189,26 +189,6 @@ SELECT is(
          WHERE public.notificacao_email_padrao(c)),
   ARRAY['financeiro','projeto','disciplina','obra'],
   'padrão do canal e-mail: ligado para financeiro/projeto/disciplina/obra, desligado para tarefa/sistema');
-
--- ---------------------------------------------------------------------------
--- 19..20  Resposta de chamado sai por e-mail, apesar de 'sistema' vir desligada
--- ---------------------------------------------------------------------------
-INSERT INTO public.notificacoes (id, empresa_id, destinatario_id, tipo, categoria, severidade, titulo, mensagem, created_at)
-VALUES
-  ('bbbbbbbb-0000-0000-0000-00000000ee20', '00000000-0000-0000-0000-00000000ee0a', '77777777-0000-0000-0000-00000000ee01',
-   'chamado_resposta', 'sistema', 'high', 'Nova resposta no chamado', 'Abra o chamado.', now() - interval '10 minutes');
-
-SELECT ok(
-  EXISTS (SELECT 1 FROM public.notificacoes_pendentes_email('imediato') WHERE notificacao_id = 'bbbbbbbb-0000-0000-0000-00000000ee20'),
-  'resposta de chamado entra no imediato sem preferência cadastrada');
-
-INSERT INTO public.notificacao_preferencias (user_id, empresa_id, categoria, email)
-VALUES ('77777777-0000-0000-0000-00000000ee01', '00000000-0000-0000-0000-00000000ee0a', 'sistema', false)
-ON CONFLICT (user_id, categoria) DO UPDATE SET email = false;
-
-SELECT ok(
-  NOT EXISTS (SELECT 1 FROM public.notificacoes_pendentes_email('imediato') WHERE notificacao_id = 'bbbbbbbb-0000-0000-0000-00000000ee20'),
-  'quem desligou o e-mail de sistema não recebe a resposta de chamado');
 
 SELECT * FROM finish();
 ROLLBACK;

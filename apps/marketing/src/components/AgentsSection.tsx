@@ -36,7 +36,8 @@ const PASSOS = [
   {
     n: "03",
     titulo: "Você aprova",
-    texto: "Nada grava e nada vai ao cliente sem o seu aval. Aprovou, a margem do projeto se refaz na hora.",
+    texto:
+      "Nada grava e nada vai ao cliente sem o seu aval. Aprovou, a margem do projeto se refaz na hora.",
   },
 ];
 
@@ -52,8 +53,8 @@ export function AgentsSection() {
         <div className="max-w-2xl mb-14">
           <TextReveal
             as="h2"
-            text="O trabalho chega pronto para você aprovar."
-            highlight="para você aprovar."
+            text="A IA prepara. O sistema confere. Você aprova."
+            highlight="Você aprova."
             highlightClassName="italic text-white/45"
             className="text-[52px] max-[1100px]:text-[42px] max-[850px]:text-[29px] max-[420px]:text-[25px] font-medium text-white leading-[1.08] tracking-[-0.035em]"
           />

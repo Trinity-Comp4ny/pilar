@@ -322,7 +322,7 @@ jobs:
           filter: blob:none
       # `npm audit` lê só o package-lock.json: não precisa de node_modules (antes o
       # job gastava ~50 s de `npm ci` para um comando de 1 s).
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
       - run: npm audit --audit-level=high --omit=dev
@@ -602,11 +602,11 @@ jobs:
   # PR e o seed cria o usuário de teste, então não há secret, não há dado compartilhado
   # e não há como sujar staging. Mesmo comando do dev: `npm run test:e2e:local`.
   #
-  # Em 3 shards do app + 2 da regressão visual, cada um com o seu Supabase: os specs
-  # mutam o seed (aprovar aditivo é definitivo), então dividir por máquina é seguro e
-  # subir workers no mesmo banco não (ver scripts/e2e-local.sh, E2E_SUITE).
+  # Em 3 shards, cada um com o seu Supabase: os specs mutam o seed (aprovar aditivo é
+  # definitivo), então dividir por máquina é seguro e subir workers no mesmo banco não.
+  # A regressão visual roda só no shard 1 (ver scripts/e2e-local.sh).
   e2e-local:
-    name: E2E (Playwright, Supabase local, ${{ matrix.suite }} ${{ matrix.shard }})
+    name: E2E (Playwright, Supabase local, ${{ matrix.shard }}/3)
     needs: [changes]
     if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
@@ -614,15 +614,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # A regressão visual (18 telas, ~200 s) tem jobs próprios, em 2 fatias. Quando ela
-        # morava no shard 1, esse job levava 394 s e os outros dois ~200 s: o E2E inteiro
-        # esperava por ele (medido nos runs 48850553847 e 48848723316, 11/12).
-        include:
-          - { suite: app, shard: "1/3" }
-          - { suite: app, shard: "2/3" }
-          - { suite: app, shard: "3/3" }
-          - { suite: visual, shard: "1/2" }
-          - { suite: visual, shard: "2/2" }
+        shard: [1, 2, 3]
     env:
       CI: "true"
     steps:
@@ -672,26 +664,25 @@ jobs:
 
       - name: Esperar o stack local
         run: scripts/ci-wait-supabase.sh
-      - name: Specs (${{ matrix.suite }}, fatia ${{ matrix.shard }})
+      - name: Specs do app (shard ${{ matrix.shard }}/3)
         run: npm run test:e2e:local
         env:
-          E2E_SUITE: ${{ matrix.suite }}
-          E2E_SHARD: ${{ matrix.shard }}
+          E2E_SHARD: ${{ matrix.shard }}/3
           # "1" regrava as referências da regressão visual em vez de comparar. Só
           # ligar num PR para atualizar a referência (e2e/visual/README.md).
           E2E_VISUAL_ATUALIZAR: ""
       - name: Referências da regressão visual
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: ${{ !cancelled() && matrix.suite == 'visual' }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         with:
-          name: screenshots-visual-${{ github.run_id }}-${{ strategy.job-index }}
+          name: screenshots-visual-${{ github.run_id }}
           path: e2e/visual/telas.visual.spec.ts-snapshots/
           retention-days: 7
           if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
-          name: playwright-report-local-${{ matrix.suite }}-${{ strategy.job-index }}-${{ github.run_id }}
+          name: playwright-report-local-${{ matrix.shard }}-${{ github.run_id }}
           path: |
             playwright-report/
             test-results/

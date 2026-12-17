@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARTIGOS, lerArtigo, relacionados } from "./blog";
 import { PAGINAS_RECURSO, caminhoRecurso } from "./catalogo";
@@ -24,7 +22,7 @@ describe("lerArtigo", () => {
       titulo: "Diário de obra",
       tituloSeo: "Diário de obra",
       atualizadoEm: "2026-11-10",
-      autor: "Matheus Rezende",
+      autor: "Time Pilar",
       categoria: "Obra",
       modulo: "campo",
       minutosLeitura: 2,
@@ -71,28 +69,16 @@ describe("artigos publicados", () => {
       "/vs/whatsapp",
       "/vs/notion",
       "/vs/erp-construtora",
-      "/vs/omie-conta-azul",
-      "/vs/software-de-arquitetura",
-      "/vs/sistema-simples",
-      "/vs/plataforma-por-usuario",
       "/engenharia",
       "/arquitetura",
       "/ferramentas",
       "/ferramentas/calculadora-de-honorarios",
-      "/ferramentas/calculadora-de-margem-de-obra",
-      "/controle-de-margem-de-obra",
-      "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
       "/ferramentas/modelo-de-proposta",
-      "/ferramentas/modelo-de-diario-de-obra",
-      "/ferramentas/modelo-de-cronograma-de-obra",
     ])
       fixas.add(extra);
     for (const a of ARTIGOS) {
       for (const [, href] of a.corpo.matchAll(/\]\((\/[^)\s#]*)/g)) {
-        const arquivo =
-          /^\/modelos\/[a-z0-9-]+\.xlsx$/.test(href) &&
-          existsSync(join(process.cwd(), "apps", "marketing", "public", href));
-        const ok = arquivo || fixas.has(href) || (href.startsWith("/blog/") && slugs.has(href.slice(6)));
+        const ok = fixas.has(href) || (href.startsWith("/blog/") && slugs.has(href.slice(6)));
         expect(ok, `${a.slug} → ${href}`).toBe(true);
       }
     }

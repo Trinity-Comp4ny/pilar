@@ -15,7 +15,6 @@ export interface Fontes {
   notificacoes: Linha[];
   conversasIa: Array<Linha & { mensagens: Linha[] }>;
   feedbacks: Linha[];
-  mensagensChamados: Linha[];
   horasLancadas: Linha[];
   usoIa: Linha[];
   acoes: Linha[];
@@ -78,7 +77,6 @@ export function montarExportacao(fontes: Fontes, geradoEm: string) {
       .slice(0, LIMITES.conversasIa)
       .map((c): Linha => ({ ...(limpar(c) as Linha), mensagens: lista(c.mensagens) })),
     feedbacks_enviados: lista(fontes.feedbacks),
-    mensagens_de_chamados: lista(fontes.mensagensChamados),
     horas_lancadas: lista(fontes.horasLancadas, LIMITES.horasLancadas),
     uso_de_ia: lista(fontes.usoIa, LIMITES.usoIa),
     historico_de_acoes: lista(fontes.acoes, LIMITES.acoes),

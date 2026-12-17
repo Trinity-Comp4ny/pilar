@@ -318,20 +318,6 @@ Deno.test("e-mail de menção explica a marcação e linka o comentário", () =>
   assertStringIncludes(out, "marca você com @");
 });
 
-Deno.test("resposta de chamado não sai como alerta", () => {
-  const { html: out } = T.templateNotificacoes({
-    nome: "Lia",
-    modo: "imediato",
-    totalOculto: 0,
-    gerenciarUrl: "https://l/gerenciar",
-    sinoUrl: "https://l/sino",
-    itens: [{ ...item("sistema", "high", "Nova resposta no chamado CH-1"), url: "https://l/meus-chamados?chamado=1" }],
-  });
-  assertStringIncludes(out, "Responderam seu");
-  assertStringIncludes(out, "https://l/meus-chamados?chamado=1");
-  assertEquals(out.includes("Um alerta"), false);
-});
-
 Deno.test("severidadeTone: high/critical negativo, medium aviso, low neutro", () => {
   assertEquals(N.severidadeTone("critical"), "negative");
   assertEquals(N.severidadeTone("high"), "negative");

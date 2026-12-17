@@ -23,7 +23,6 @@ import {
   calcularVariavel,
   calcularTotal,
   parseDetalhe,
-  totalAdicionais,
   firstPix,
   folhaItemDeRegistro,
   type RegistroFolha,
@@ -64,7 +63,7 @@ export default function FolhaPagamento() {
   const [selectedMonth, setSelectedMonth] = useState(currentDate.getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
   const years = buildYearRange(currentDate.getFullYear());
-  const { canEdit, isAdmin } = useFeatureAccess("financeiro");
+  const { canEdit } = useFeatureAccess("financeiro");
 
   useEffect(() => {
     fetchData();
@@ -240,9 +239,7 @@ export default function FolhaPagamento() {
         percentual_producao: item.p_percentual ?? 0,
         total_valor_base: item.soma_valor_base ?? 0,
         adicional_variavel: item.v_variavel,
-        // O banco valida os adicionais e os soma ao subtotal na mesma inserção.
-        total_receber: item.v_total - totalAdicionais(item.adicionais_manuais),
-        adicionais_manuais: item.adicionais_manuais ?? [],
+        total_receber: item.v_total,
         // Snapshot da origem do variável: fica congelado mesmo que o projeto mude.
         detalhe_projetos: item.detalhe_projetos ?? [],
         status: "pendente",
@@ -279,34 +276,26 @@ export default function FolhaPagamento() {
       p_salario_fixo: selectedPerson.p_salario_fixo,
       soma_area: selectedPerson.soma_area,
       soma_valor_base: selectedPerson.soma_valor_base ?? 0,
-      adicionais_manuais: selectedPerson.adicionais_manuais ?? [],
-      ...(selectedPerson.edited_fields?.includes("total")
-        ? { v_total: selectedPerson.v_total - totalAdicionais(selectedPerson.adicionais_manuais) }
-        : {}),
+      ...(selectedPerson.edited_fields?.includes("total") ? { v_total: selectedPerson.v_total } : {}),
     });
     setIsEditingDetail(true);
   };
 
   const saveEditing = () => {
-    if (!selectedPerson || !canEdit || statusFolha !== "preview") return;
+    if (!selectedPerson) return;
     const salario = editForm.p_salario_fixo ?? selectedPerson.p_salario_fixo;
     const area = editForm.soma_area ?? selectedPerson.soma_area;
     const valorBase = editForm.soma_valor_base ?? selectedPerson.soma_valor_base ?? 0;
     // Recalcula os derivados pela fórmula; total só diverge se editado à mão.
     const variavel = calcularVariavel(area, selectedPerson.p_valor_m2, valorBase, selectedPerson.p_percentual ?? 0);
-    const adicionais = isAdmin ? editForm.adicionais_manuais : selectedPerson.adicionais_manuais;
-    const subtotal = editForm.v_total ?? calcularTotal(salario, variavel);
-    const total =
-      totalAdicionais(adicionais) > 0
-        ? (Math.round(subtotal * 100) + Math.round(totalAdicionais(adicionais) * 100)) / 100
-        : subtotal;
+    const total = editForm.v_total ?? calcularTotal(salario, variavel);
 
     const newEditedFields = new Set(selectedPerson.edited_fields || []);
     if (salario !== selectedPerson.p_salario_fixo) newEditedFields.add("salario");
     if (area !== selectedPerson.soma_area) newEditedFields.add("area");
     if (valorBase !== (selectedPerson.soma_valor_base ?? 0)) newEditedFields.add("base");
     if (variavel !== selectedPerson.v_variavel) newEditedFields.add("variavel");
-    if (editForm.v_total !== undefined) newEditedFields.add("total");
+    if (total !== selectedPerson.v_total) newEditedFields.add("total");
 
     const updatedItem: FolhaItem = {
       ...selectedPerson,
@@ -315,7 +304,6 @@ export default function FolhaPagamento() {
       soma_valor_base: valorBase,
       v_variavel: variavel,
       v_total: total,
-      adicionais_manuais: adicionais,
       edited_fields: Array.from(newEditedFields),
     };
     setData((prev) => prev.map((p) => (p.p_id === selectedPerson.p_id ? updatedItem : p)));
@@ -631,9 +619,6 @@ export default function FolhaPagamento() {
       <DetailEditDialog
         open={detailDialogOpen}
         onOpenChange={setDetailDialogOpen}
-        canEdit={canEdit && statusFolha === "preview"}
-        canEditAdicionais={isAdmin && canEdit && statusFolha === "preview"}
-        onAdicionaisChange={(adicionais_manuais) => setEditForm((prev) => ({ ...prev, adicionais_manuais }))}
         person={selectedPerson}
         isEditing={isEditingDetail}
         editForm={editForm}

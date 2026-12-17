@@ -77,8 +77,6 @@ const valor = (digitos: string) =>
 const parcelas = (n: string) => fireEvent.change(screen.getByRole("spinbutton"), { target: { value: n } });
 const escolher = (rotulo: string | RegExp, value: string) =>
   fireEvent.change(campoSelect(rotulo), { target: { value } });
-// Status e periodicidade (S3/R14): chips em vez de dropdown.
-const escolherRadio = (nome: string | RegExp) => fireEvent.click(screen.getByRole("radio", { name: nome }));
 
 type Row = Record<string, unknown>;
 // Criação passa por rpc_lancamentos_criar (linhas + rateio numa transação só).
@@ -172,7 +170,7 @@ describe("LancamentoFormDialog: validação (nada é gravado)", () => {
     setup();
     descricao("Energia");
     valor("32000");
-    escolherRadio("Pago");
+    escolher("Status", "Pago");
     salvar();
     expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
     expect(chamadasCriar("despesas")).toHaveLength(0);
@@ -182,7 +180,7 @@ describe("LancamentoFormDialog: validação (nada é gravado)", () => {
     setup({ tipo: "receita" });
     descricao("Honorários");
     valor("1000000");
-    escolherRadio("Recebida");
+    escolher("Status", "Recebida");
     salvar();
     expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
     expect(chamadasCriar("receitas")).toHaveLength(0);
@@ -193,7 +191,7 @@ describe("LancamentoFormDialog: validação (nada é gravado)", () => {
     descricao("Passagem aérea");
     valor("89000");
     escolher("Forma de pagamento", "Cartão de Crédito");
-    escolherRadio("Pago");
+    escolher("Status", "Pago");
     salvar();
     expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
     expect(chamadasCriar("despesas")).toHaveLength(0);
@@ -255,7 +253,7 @@ describe("LancamentoFormDialog: criação", () => {
     const { onSaved } = setup();
     descricao("Energia");
     valor("32000");
-    escolherRadio("Pago");
+    escolher("Status", "Pago");
     escolher("Conta", "conta-2");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
@@ -266,7 +264,7 @@ describe("LancamentoFormDialog: criação", () => {
     const { onSaved } = setup({ tipo: "receita" });
     descricao("Honorários projeto A");
     valor("1500000");
-    escolherRadio("Recebida");
+    escolher("Status", "Recebida");
     escolher("Conta", "conta-1");
     escolher("Cliente (pagante)", "cli-1");
     salvar();
@@ -302,7 +300,7 @@ describe("LancamentoFormDialog: criação", () => {
     descricao("Software");
     valor("10000");
     parcelas("3");
-    escolherRadio("Pago");
+    escolher("Status", "Pago");
     escolher("Conta", "conta-1");
     salvar();
 
@@ -364,7 +362,7 @@ describe("LancamentoFormDialog: criação", () => {
     valor("80000");
     fireEvent.click(screen.getByRole("button", { name: /Mais opções/ }));
     fireEvent.click(screen.getByRole("checkbox"));
-    escolherRadio("Trimestral");
+    escolher("Recorrência", "trimestral");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(linhasInseridas()[0]).toMatchObject({ recorrente: true, periodicidade: "trimestral" });
@@ -503,7 +501,7 @@ describe("LancamentoFormDialog: duplicata", () => {
     valor("500000");
     salvar();
 
-    expect(await screen.findByText("Salvar possível duplicata?")).toBeInTheDocument();
+    expect(await screen.findByText("Possível duplicata")).toBeInTheDocument();
     expect(screen.getByText("Descrição parecida, mesmo valor e vencimento próximo")).toBeInTheDocument();
     expect(screen.getByText("Você está lançando")).toBeInTheDocument();
     expect(checkDuplicates).toHaveBeenCalledWith(
@@ -556,7 +554,7 @@ describe("LancamentoFormDialog: duplicata", () => {
     descricao("Material");
     valor("48000");
     salvar();
-    expect(await screen.findByText("Salvar lançamento duplicado?")).toBeInTheDocument();
+    expect(await screen.findByText("Este lançamento parece já existir")).toBeInTheDocument();
     expect(screen.getByText("Quase certo")).toBeInTheDocument();
     expect(screen.getByText("Mesma nota fiscal")).toBeInTheDocument();
   });
@@ -581,7 +579,7 @@ describe("LancamentoFormDialog: duplicata", () => {
     salvar();
     const alerta = await screen.findByRole("alertdialog");
     fireEvent.click(within(alerta).getByRole("button", { name: "Não salvar" }));
-    await waitFor(() => expect(screen.queryByText("Salvar possível duplicata?")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Possível duplicata")).not.toBeInTheDocument());
     expect(chamadasCriar("despesas")).toHaveLength(0);
     expect(onSaved).not.toHaveBeenCalled();
   });
@@ -667,7 +665,7 @@ describe("LancamentoFormDialog: edição", () => {
 
   it("voltar a despesa vencida para em aberto limpa a data de pagamento e grava Atrasado", async () => {
     const { onSaved } = setup({ lancamento: lancamentoBase });
-    escolherRadio("Pendente");
+    escolher("Status", "Pendente");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     // Vencimento 05/10 < hoje (10/11): em aberto e vencido é Atrasado.
@@ -676,7 +674,7 @@ describe("LancamentoFormDialog: edição", () => {
 
   it("lançamento Atrasado carrega como Pendente no select (opção que existe)", () => {
     setup({ lancamento: { ...lancamentoBase, status: "Atrasado", data_efetivacao: null } });
-    expect(screen.getByRole("radio", { name: "Pendente" })).toBeChecked();
+    expect(campoSelect("Status")).toHaveValue("Pendente");
   });
 
   it("adiar o vencimento de um Atrasado para o futuro volta a Pendente", async () => {
@@ -698,7 +696,7 @@ describe("LancamentoFormDialog: edição", () => {
       contraparte_tipo: "cliente",
     };
     const { onSaved } = setup({ tipo: "receita", lancamento: receita });
-    expect(screen.getByRole("radio", { name: "Recebida" })).toBeChecked();
+    expect(campoSelect("Status")).toHaveValue("Recebida");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(sb.de("receitas", "update")[0].args[0]).toMatchObject({

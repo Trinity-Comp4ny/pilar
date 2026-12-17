@@ -10,7 +10,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { msgErro } from "./erros";
 import type { Acao } from "./useChat";
-import { AtualizarCard } from "./AtualizarCard";
 import { analytics } from "@/lib/analytics";
 
 import { BusyMark } from "@/components/motion/BusyMark";
@@ -158,11 +157,7 @@ async function fetchCandidatos(op: string): Promise<Candidato[]> {
   return [];
 }
 
-export function AcaoCard(props: Props) {
-  return props.acao.operacao === "atualizar" ? <AtualizarCard {...props} /> : <AlvoCard {...props} />;
-}
-
-function AlvoCard({ index, acao, onExecutar, onCancelar }: Props) {
+export function AcaoCard({ index, acao, onExecutar, onCancelar }: Props) {
   const money = useMoneyMask();
   const meta = META[acao.operacao];
   const [alvo, setAlvo] = useState("");

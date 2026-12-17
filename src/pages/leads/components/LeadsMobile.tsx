@@ -2,7 +2,6 @@ import type { Lead } from "@/hooks/useLeads";
 import type { Proposta } from "@/hooks/usePropostas";
 import type { LeadEtapa } from "@/pages/leads/hooks/useLeadEtapas";
 import { corDaEtapaLead } from "@/pages/leads/lib/etapas";
-import type { Situacao } from "@/pages/leads/lib/proximoPasso";
 import { KanbanMobile } from "@/components/kanban/KanbanMobile";
 import { LeadKanbanCard } from "./LeadKanbanCard";
 
@@ -13,7 +12,6 @@ type Props = {
   canEdit: boolean;
   proposta: (leadId: string) => Proposta | null;
   responsavelNome: (id?: string | null) => string | null;
-  situacao: (lead: Lead) => Situacao | null;
   onAbrir: (lead: Lead) => void;
   onEdit: (lead: Lead) => void;
   onDelete: (id: string) => void;
@@ -28,7 +26,6 @@ export function LeadsMobile({
   canEdit,
   proposta,
   responsavelNome,
-  situacao,
   onAbrir,
   onEdit,
   onDelete,
@@ -54,7 +51,6 @@ export function LeadsMobile({
           onMoveEtapa={onMover}
           proposta={proposta(lead.id)}
           responsavelNome={responsavelNome(lead.responsavel_id)}
-          situacao={situacao(lead)}
         />
       )),
     };

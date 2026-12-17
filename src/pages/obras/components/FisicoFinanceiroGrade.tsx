@@ -12,7 +12,6 @@ import {
   type MesChave,
 } from "@/pages/obras/lib/fisicoFinanceiro";
 import { NIVEL_COR, NIVEL_NOME } from "./cronograma/estado";
-import { formatNumber } from "@/lib/format";
 
 interface Props {
   ff: FisicoFinanceiro;
@@ -30,7 +29,7 @@ interface Props {
 }
 
 /** 51.6 → "51,6%" */
-const pct = (v: number): string => `${formatNumber(v, 1)}%`;
+const pct = (v: number): string => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 
 const COL_NOME = "min-w-[220px] max-w-[320px]";
 const COL_VALOR = "min-w-[104px]";
@@ -55,7 +54,7 @@ function Celula({ valor, previsto }: { valor: number; previsto: number }) {
   return (
     <span className="block leading-tight">
       <span className="block text-xs font-semibold tabular-nums text-ink">{pct(percentualDe(valor, previsto))}</span>
-      <span className="block text-xs tabular-nums text-muted-foreground">{formatCurrency(valor)}</span>
+      <span className="block text-[11px] tabular-nums text-muted-foreground">{formatCurrency(valor)}</span>
     </span>
   );
 }
@@ -173,7 +172,7 @@ export function FisicoFinanceiroGrade({
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">Desembolso previsto por período, por fase, etapa e serviço</caption>
         <thead>
-          <tr className="border-b bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <tr className="border-b bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             <th scope="col" className={cn("sticky left-0 z-10 bg-muted/30 px-3 py-2 text-left", COL_NOME)}>
               Fase / etapa / serviço
             </th>
@@ -237,21 +236,21 @@ export function FisicoFinanceiroGrade({
                       >
                         {l.nome}
                       </p>
-                      {detalhe && <p className="text-xs">detalhe, não soma de novo</p>}
+                      {detalhe && <p className="text-[10px]">detalhe, não soma de novo</p>}
                       {l.manual && (
-                        <p className="text-xs font-medium text-info-mid">
+                        <p className="text-[10px] font-medium text-info-mid">
                           Manual
                           {l.faltaPct != null && Math.abs(l.faltaPct) > 0.05 && (
                             <span className="text-danger-strong">
                               {l.faltaPct > 0
-                                ? ` · faltam ${formatNumber(l.faltaPct)}%`
-                                : ` · passou ${formatNumber(Math.abs(l.faltaPct))}%`}
+                                ? ` · faltam ${l.faltaPct.toLocaleString("pt-BR")}%`
+                                : ` · passou ${Math.abs(l.faltaPct).toLocaleString("pt-BR")}%`}
                             </span>
                           )}
                         </p>
                       )}
                       {l.manual && editavel && onVoltarAutomatico && (
-                        <p className="text-xs">
+                        <p className="text-[10px]">
                           {l.datasMudaram && (
                             <span className="text-danger-strong">
                               O planejamento é manual e não acompanha as datas.{" "}
@@ -311,7 +310,7 @@ export function FisicoFinanceiroGrade({
             {colunas.map((c, i) => (
               <td key={c.chave} className="px-3 py-2 text-right">
                 <span className="block tabular-nums">{pct(percentualDe(acumuladoPorColuna[i], ff.totalPrevisto))}</span>
-                <span className="block text-xs font-normal tabular-nums text-muted-foreground">
+                <span className="block text-[11px] font-normal tabular-nums text-muted-foreground">
                   {formatCurrency(acumuladoPorColuna[i])}
                 </span>
               </td>

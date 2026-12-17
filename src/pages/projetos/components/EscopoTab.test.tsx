@@ -146,12 +146,7 @@ describe("EscopoTab", () => {
     expect(confirmar).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Primeiro vencimento"), { target: { value: "2027-01-15" } });
     fireEvent.click(confirmar);
-    await waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith(
-        "Aditivo aprovado e cobrança atualizada",
-        expect.objectContaining({ action: expect.objectContaining({ label: "Ver pagamentos" }) })
-      )
-    );
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Aditivo aprovado e cobrança atualizada"));
     expect(aprovar).toHaveBeenCalledWith(
       expect.objectContaining({ opcoes: { p_aditivo: "esc-1", p_vencimento: "2027-01-15", p_parcelas: 1 } })
     );

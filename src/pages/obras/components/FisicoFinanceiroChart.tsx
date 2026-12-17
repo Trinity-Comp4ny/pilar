@@ -17,7 +17,6 @@ import {
   type MesChave,
   type PontoPlanejadoRealizado,
 } from "@/pages/obras/lib/fisicoFinanceiro";
-import { formatNumber } from "@/lib/format";
 
 /** Conteúdo do tooltip: mês, acumulado planejado, acumulado realizado e a diferença em R$ e em %. */
 export function TooltipPlanejadoRealizado({ ponto }: { ponto: PontoPlanejadoRealizado }) {
@@ -34,7 +33,7 @@ export function TooltipPlanejadoRealizado({ ponto }: { ponto: PontoPlanejadoReal
         <p className={cn("mt-1 font-medium", dif.valor > 0 ? "text-danger-strong" : "text-positive-strong")}>
           {dif.valor > 0 ? "Acima do planejado: " : dif.valor < 0 ? "Abaixo do planejado: " : "No planejado: "}
           {formatCurrency(Math.abs(dif.valor))}
-          {dif.pct != null && ` (${dif.pct > 0 ? "+" : ""}${formatNumber(dif.pct)}%)`}
+          {dif.pct != null && ` (${dif.pct > 0 ? "+" : ""}${dif.pct.toLocaleString("pt-BR")}%)`}
         </p>
       )}
     </div>

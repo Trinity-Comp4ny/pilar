@@ -206,7 +206,7 @@ describe("KanbanBoard", () => {
 
   it("coluna recolhida mostra o botão de expandir", () => {
     montarQuadro({ collapsedColumns: new Set(["e-2"]) });
-    expect(screen.getByRole("button", { name: /^Expandir coluna Execução/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Expandir coluna Execução" })).toBeInTheDocument();
   });
 
   it("carregando mostra esqueleto e sem edição não há criação", () => {
