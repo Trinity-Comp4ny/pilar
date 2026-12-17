@@ -265,9 +265,7 @@ describe("PendenciasTab", () => {
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancelar" }));
     expect(mcp.revisar).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Rejeitar" }));
-    await userEvent.click(
-      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Rejeitar" })
-    );
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Rejeitar" }));
     await waitFor(() => expect(mcp.revisar).toHaveBeenCalledWith({ id: "mcp2", aprovar: false }));
     expect(toastMock.success).toHaveBeenCalledWith("Solicitação rejeitada");
   });
