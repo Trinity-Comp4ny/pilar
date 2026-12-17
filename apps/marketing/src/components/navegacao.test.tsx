@@ -79,7 +79,7 @@ function confereDestinos(raiz: HTMLElement) {
 
 /**
  * Todo pedido de demonstração leva à página /demonstracao, na mesma aba (a agenda do
- * Google vem embutida lá desde 2026-11-24). Nenhum CTA aponta mais direto para o Google.
+ * Calendly vem embutida lá). Nenhum CTA aponta direto para o Calendly.
  */
 function confereDemos(raiz: HTMLElement, minimo = 1) {
   const demos = links(raiz).filter((a) => a.getAttribute("href") === DEMO_PATH);
@@ -90,7 +90,7 @@ function confereDemos(raiz: HTMLElement, minimo = 1) {
 
 describe("contato e config", () => {
   it("DEMO_URL é a página de agendamento em HTTPS e DEMO_PATH é rota do site", () => {
-    expect(DEMO_URL).toMatch(/^https:\/\/calendar\.app\.google\/\w+$/);
+    expect(DEMO_URL).toMatch(/^https:\/\/calendly\.com\/[\w-]+\/[\w-]+$/);
     expect(ROTAS).toContain(DEMO_PATH);
   });
 

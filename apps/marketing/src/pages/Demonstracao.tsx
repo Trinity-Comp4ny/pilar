@@ -22,18 +22,30 @@ const ROTEIRO = [
 export function Demonstracao() {
   const agendaRef = useRef<HTMLIFrameElement>(null);
 
-  // A agenda é um iframe do Google: não dá para ouvir o clique lá dentro. Quando
+  // A agenda é um iframe do Calendly: não dá para ouvir o clique lá dentro. Quando
   // a janela perde o foco para o iframe, a pessoa começou a agendar. A conclusão
-  // não é visível daqui.
+  // chega por postMessage (`calendly.event_scheduled`), só do domínio do Calendly,
+  // sem dado pessoal. Quem bloqueia script/iframe de terceiros não é contado.
   useEffect(() => {
-    let registrado = false;
+    let iniciado = false;
+    let confirmado = false;
     const aoPerderFoco = () => {
-      if (registrado || document.activeElement !== agendaRef.current) return;
-      registrado = true;
+      if (iniciado || document.activeElement !== agendaRef.current) return;
+      iniciado = true;
       trackCta("agendamento_iniciado", "demonstracao");
     };
+    const aoReceberMensagem = (evento: MessageEvent) => {
+      if (evento.origin !== "https://calendly.com" || confirmado) return;
+      if ((evento.data as { event?: string } | null)?.event !== "calendly.event_scheduled") return;
+      confirmado = true;
+      trackCta("agendamento_confirmado", "demonstracao");
+    };
     window.addEventListener("blur", aoPerderFoco);
-    return () => window.removeEventListener("blur", aoPerderFoco);
+    window.addEventListener("message", aoReceberMensagem);
+    return () => {
+      window.removeEventListener("blur", aoPerderFoco);
+      window.removeEventListener("message", aoReceberMensagem);
+    };
   }, []);
 
   usePageMeta({
@@ -89,7 +101,7 @@ export function Demonstracao() {
               onClick={() => trackCta("agendamento_iniciado", "demonstracao_link_externo")}
               className="text-ink underline underline-offset-2 hover:text-ink/70"
             >
-              Abra no Google Agenda
+              Abra a agenda em outra aba
             </a>
             .
           </p>

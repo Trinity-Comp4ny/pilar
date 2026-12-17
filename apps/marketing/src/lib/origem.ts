@@ -106,7 +106,7 @@ const URL_SUPABASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 
 /**
  * Registra o clique em "Agendar demonstração" com o canal de origem. Vai por
- * sendBeacon (sobrevive à saída para o Google Agenda) em text/plain, que não
+ * sendBeacon (sobrevive à saída para a agenda externa) em text/plain, que não
  * pede preflight de CORS. Sem dado pessoal: canal, UTMs e página. Sem a URL do
  * Supabase configurada, não faz nada.
  */
