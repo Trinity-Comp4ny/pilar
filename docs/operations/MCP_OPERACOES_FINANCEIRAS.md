@@ -18,3 +18,14 @@ Decisão de produto de 17/12/2026: MCP primeiro, serviços proativos depois, UI 
 4. CI completo (Deno, migrations do zero, RLS/pgTAP, types-sync) e teste com duas sessões autenticadas em staging, incluindo perda de acesso, reautorização, concorrência, erro e rejeição. Só depois registrar a ferramenta para quem habilitou e homologar com dados fictícios.
 
 As novas migrations não foram aplicadas em staging/produção. O arquivo de tipos foi atualizado conforme as assinaturas SQL; confirmar geração no banco local/CI. Nenhum usuário recebe acesso de escrita MCP por este PR.
+
+### Ativação controlada (beta em staging)
+
+O transporte só anuncia a ferramenta de preparação quando o projeto Supabase é
+o de staging, `MCP_FINANCEIRO_WRITE_ENABLED=true`, a assinatura permite
+escrita, o token OAuth traz sessão e cliente válidos e o consentimento
+financeiro granular estiver ativo. A execução revalida a permissão e a RPC
+privilegiada bloqueia/valida o grant e a sessão na mesma transação. Em outros
+ambientes ou quando a flag não existe, as seis ferramentas de leitura ficam
+inalteradas. Não setar a flag até deploy da interface de revisão e preparação de
+uma conta fictícia para homologação. Desligá-la encerra novas solicitações.

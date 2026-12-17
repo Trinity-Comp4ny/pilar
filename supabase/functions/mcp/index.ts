@@ -5,8 +5,8 @@
 // Supabase Auth, manda o usuário para a tela de autorização da Pilar (/oauth/autorizar) e
 // volta com um token do usuário. Daí em diante cada chamada traz esse token.
 //
-// Tudo é leitura e com o cliente do usuário: a RLS decide o que aparece, igual ao app. O token
-// de app externo não escreve em lugar nenhum (pre-request do banco e recusarAppExterno nas
+// Consultas são leitura e com o cliente do usuário: a RLS decide o que aparece, igual ao app. O token
+// de app externo não escreve diretamente (pre-request do banco e recusarAppExterno nas
 // outras funções); esta é a única função que o aceita.
 //
 // verify_jwt = false no config.toml: o 401 precisa sair DAQUI, com o WWW-Authenticate que
@@ -18,8 +18,14 @@ import { withSentry, setSentryUser } from "../_shared/sentry.ts";
 import { checkDbRateLimit, limitarOuResponder } from "../_shared/db-rate-limit.ts";
 import { lerCorpoMcp } from "./entrada.ts";
 import { createLogger } from "../_shared/logger.ts";
-import { clientIdDoAppExterno } from "../_shared/app-externo.ts";
+import { claimsDoToken, clientIdDoAppExterno } from "../_shared/app-externo.ts";
 import { DESCRICOES, executarFerramenta } from "./ferramentas.ts";
+import { escritaFinanceiraStaging, sessaoExternaVerificada } from "./ativacao-financeira.ts";
+import {
+  executarPreparacaoFinanceira,
+  FERRAMENTA_FINANCEIRA,
+  permissaoFinanceiraAtiva,
+} from "./ferramenta-financeira.ts";
 import {
   cabecalhoNaoAutorizado,
   type EnderecosMcp,
@@ -154,13 +160,25 @@ serve(
     const clientId = clientIdDoAppExterno(authHeader);
     const bloqueio = await bloqueioDaEmpresa(admin, empresaId);
 
+    const sessionId = sessaoExternaVerificada(clientId, claimsDoToken(authHeader)?.session_id);
+    const escritaAtiva =
+      !bloqueio &&
+      !!sessionId &&
+      escritaFinanceiraStaging(SUPABASE_URL, Deno.env.get("MCP_FINANCEIRO_WRITE_ENABLED")) &&
+      (await permissaoFinanceiraAtiva(comoUsuario, clientId));
+    const ferramentas = escritaAtiva ? [...DESCRICOES, FERRAMENTA_FINANCEIRA] : DESCRICOES;
+
     const entrada = await lerCorpoMcp(req);
     if (entrada.tipo === "grande") return resposta({ error: "payload_too_large" }, 413);
     const corpo = entrada.corpo;
     const respostas = await processarCorpo(corpo, {
-      ferramentas: DESCRICOES,
+      ferramentas,
+      ...(escritaAtiva && {
+        instrucoes:
+          "Consultas seguem em somente leitura. A ferramenta preparar_lancamento_financeiro apenas prepara pedidos para aprovação humana na Pilar; não registra pagamento nem baixa.",
+      }),
       async executar(nome, argumentos) {
-        if (bloqueio && DESCRICOES.some((d) => d.name === nome)) return resultadoErro(bloqueio);
+        if (bloqueio && ferramentas.some((d) => d.name === nome)) return resultadoErro(bloqueio);
         // Cada chamada conta, inclusive quando o cliente envia várias no mesmo POST.
         const limiteFerramenta = await checkDbRateLimit(admin, {
           bucket: "mcp-tool",
@@ -168,9 +186,20 @@ serve(
           max: CHAMADAS_POR_MINUTO,
           windowSeconds: 60,
         });
-        if (!limiteFerramenta.allowed) return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
+        if (!limiteFerramenta.allowed)
+          return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
         const inicio = Date.now();
-        const resultado = await executarFerramenta(comoUsuario, nome, argumentos);
+        const resultado =
+          nome === FERRAMENTA_FINANCEIRA.name
+            ? escritaAtiva
+              ? await executarPreparacaoFinanceira(
+                  comoUsuario,
+                  admin,
+                  { empresaId, usuarioId: user.id, clientId, sessionId },
+                  argumentos
+                )
+              : resultadoErro("Operação financeira indisponível.")
+            : await executarFerramenta(comoUsuario, nome, argumentos);
         // Trilha de auditoria: quem, de qual app, qual ferramenta. Os argumentos ficam de fora
         // (podem ter nome de cliente) e o resultado também.
         log.info("ferramenta chamada", {
