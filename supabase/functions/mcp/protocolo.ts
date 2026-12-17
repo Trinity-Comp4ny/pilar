@@ -58,6 +58,8 @@ export interface ResultadoFerramenta {
 
 export interface ContextoMcp {
   ferramentas: DescricaoFerramenta[];
+  /** Orientação específica quando o beta de preparação está disponível. */
+  instrucoes?: string;
   /**
    * Executa a ferramenta. Devolve null quando o nome não existe (vira erro de parâmetro).
    * Erro de negócio (sem acesso, entrada inválida) volta como `isError`, para o modelo ler.
@@ -115,7 +117,7 @@ export async function processarMensagem(mensagem: unknown, ctx: ContextoMcp): Pr
           protocolVersion: negociarVersao(params.protocolVersion),
           capabilities: { tools: { listChanged: false } },
           serverInfo: INFO_DO_SERVIDOR,
-          instructions: INSTRUCOES,
+          instructions: ctx.instrucoes ?? INSTRUCOES,
         },
       };
 
