@@ -108,11 +108,22 @@ BEGIN
   PERFORM 1 FROM seguranca.mcp_financeiro_grants g
   WHERE g.empresa_id=v_empresa AND g.usuario_id=v_usuario
     AND g.client_id=(v_run.input->>'client_id')::uuid
+    AND g.consent_id::text=v_run.input->>'consent_id'
+    AND g.habilitado_em=(v_run.input->>'grant_habilitado_em')::timestamptz
+    AND g.revogado_em IS NULL
   FOR SHARE;
   IF NOT FOUND OR NOT COALESCE(seguranca.mcp_financeiro_pode_preparar(v_empresa),false)
      OR NOT public.mcp_financeiro_permissao((v_run.input->>'client_id')::uuid) THEN
     RAISE EXCEPTION 'Sem autorização para revisar solicitações financeiras' USING ERRCODE = '42501';
   END IF;
+  -- A sessão que originou o pedido também precisa continuar vinculada
+  -- ao consentimento atual; uma reconexão não autoriza rascunhos antigos.
+  PERFORM 1 FROM auth.sessions s
+  WHERE s.id::text=v_run.input->>'session_id' AND s.user_id=v_usuario
+    AND s.oauth_client_id=(v_run.input->>'client_id')::uuid
+    AND (s.not_after IS NULL OR s.not_after>clock_timestamp())
+  FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Sessão de origem indisponível' USING ERRCODE = '42501'; END IF;
   IF v_tipo = 'receita' THEN
     IF EXISTS (SELECT 1 FROM public.receitas r WHERE r.empresa_id = v_empresa
       AND r.deleted_at IS NULL AND lower(btrim(r.descricao)) = lower(v_descricao)

@@ -3,7 +3,7 @@ import { type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { executarPreparacaoFinanceira, FERRAMENTA_FINANCEIRA, permissaoFinanceiraAtiva } from "./ferramenta-financeira.ts";
 
 const clientId = "15200000-0000-4000-8000-000000000021";
-const identidade = { empresaId: "empresa-a", usuarioId: "usuario-a", clientId };
+const identidade = { empresaId: "empresa-a", usuarioId: "usuario-a", clientId, sessionId: "15200000-0000-4000-8000-000000000042" };
 const db = (data: unknown, error: unknown = null) => ({
   rpc(nome: string, args: unknown, options: unknown) {
     assertEquals(nome, "mcp_financeiro_permissao");
