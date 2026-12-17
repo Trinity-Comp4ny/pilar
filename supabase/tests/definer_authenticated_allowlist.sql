@@ -54,6 +54,7 @@ SELECT unnest(ARRAY[
   'has_role', 'is_company_admin', 'is_feature_flag_enabled', 'is_impersonating',
   'is_ultra_admin', 'is_ultra_admin_scoped', 'limites_empresa', 'listar_agendas_colegas',
   'marcar_mensagens_portal_lidas_equipe', 'marcar_novidades_vistas',
+  'mcp_financeiro_definir_permissao', 'mcp_financeiro_permissao', 'mcp_financeiro_revisar',
   'mfa_backup_codes_remaining', 'mfa_consume_backup_code', 'mfa_generate_backup_codes',
   'my_empresa_id', 'novidades_publicadas', 'ops_decidir_acao', 'ops_definir_agente_ativo',
   'ops_marcar_empresa_interna', 'ops_produto', 'ops_receita', 'ops_saude_empresas',
