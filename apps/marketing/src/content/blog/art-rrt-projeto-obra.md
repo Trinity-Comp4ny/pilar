@@ -1,7 +1,6 @@
 ---
 titulo: ART e RRT: quando emitir em projeto e em obra
-tituloSeo: ART e RRT: qual a diferença e quando emitir cada uma
-descricao: ART é do engenheiro, no CREA. RRT é do arquiteto, no CAU. Veja quando emitir ART e RRT em projeto e obra, quem paga a taxa e um checklist.
+descricao: ART e RRT na rotina do escritório: quando emitir em projeto e em obra, quem assina cada atividade e como não esquecer o registro antes de começar.
 palavraChave: ART e RRT
 categoria: Gestão
 modulo: gestao

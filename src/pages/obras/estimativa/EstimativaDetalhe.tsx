@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams, Navigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Calculator, CalendarClock, HardHat, Pencil, Scale, Trash2, Wallet } from "lucide-react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -115,7 +115,6 @@ export default function EstimativaDetalhe() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alterado, id, calculo, premissas, gravar]);
 
-  if (e?.escopo) return <Navigate to={`/obras/estimativas/escopo/${e.id}`} replace />;
   if (query.isLoading || insumos.estado === "carregando") return <PageLoader size="page" />;
 
   if (!e || !id) {
@@ -318,13 +317,6 @@ export default function EstimativaDetalhe() {
                   onPadrao={(padrao) => comEdicao((a) => ({ ...a, padrao }))}
                   onPremissa={(campo, valor) =>
                     comEdicao((a) => ({ ...a, premissas: { ...a.premissas, [campo]: valor } }))
-                  }
-                  maoDeObra={calculo.resultado.maoDeObraM2}
-                  onMaoDeObra={(valor) =>
-                    comEdicao((a) => {
-                      const { mao_de_obra_m2: _antiga, ...resto } = a.premissas;
-                      return { ...a, premissas: valor === null ? resto : { ...resto, mao_de_obra_m2: valor } };
-                    })
                   }
                   versoes={versoes.data ?? []}
                   carregandoVersoes={versoes.isLoading}

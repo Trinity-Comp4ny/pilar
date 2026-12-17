@@ -107,7 +107,7 @@ describe("MaterialMovDialog", () => {
 
   it("baixa não envia valor unitário", async () => {
     montar({ materialIdInicial: "mat-1" });
-    fireEvent.click(screen.getByRole("radio", { name: /Baixa/ }));
+    escolher("Tipo *", /Baixa/);
     digitar("Quantidade *", "3");
     salvar();
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Baixa registrada"));

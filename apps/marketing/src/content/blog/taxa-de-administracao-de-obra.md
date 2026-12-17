@@ -1,11 +1,11 @@
 ---
 titulo: Taxa de administração de obra: como calcular e cobrar
-descricao: Como calcular e cobrar a taxa de administração de obra. O cálculo em 4 passos, o que entra na base, o contrato e como cobrar sem constrangimento.
+descricao: Taxa de administração de obra: como definir a base de cálculo, chegar ao percentual pelo seu custo e escrever a cobrança no contrato.
 palavraChave: taxa de administração de obra
 categoria: Obra
 modulo: obra
 publicadoEm: 2026-11-10
-atualizadoEm: 2026-12-10
+atualizadoEm: 2026-11-10
 resumo: Como chegar ao percentual da taxa de administração a partir do custo real do escritório, o que entra e o que fica fora da base de cálculo e as cláusulas que evitam briga no meio da obra.
 ---
 
@@ -41,19 +41,6 @@ Imagine uma reforma com custo estimado de R$ 600.000 e duração prevista de dez
 O resultado é do exemplo, não uma referência. Uma obra menor, com o mesmo número de visitas, chega a um percentual bem maior; uma obra grande e repetitiva, a um menor. Por isso o percentual deve sair da conta, e não de uma tabela.
 
 Repare também no risco: se a obra atrasar três meses, o seu custo sobe e o custo da obra talvez não. No percentual puro, quem paga o atraso é o escritório. É isso que as cláusulas mais abaixo resolvem.
-
-### Como apresentar a taxa na prestação de contas
-
-Imagine que, em um mês da mesma reforma, o cliente aportou R$ 80.000. O contrato prevê taxa de 13% sobre materiais e mão de obra pagos no período. Neste exemplo hipotético, essas são todas as despesas do mês.
-
-- **Aporte do cliente:** R$ 80.000.
-- **Despesas com comprovante:** R$ 35.000 em materiais e R$ 25.000 em mão de obra.
-- **Base de cálculo da taxa:** R$ 60.000.
-- **Taxa de administração:** 13% × R$ 60.000 = R$ 7.800.
-- **Total descontado do aporte:** R$ 67.800.
-- **Saldo para o mês seguinte:** R$ 12.200.
-
-A base de cálculo soma as despesas elegíveis. A taxa aparece em linha própria para o cliente conferir o percentual e o saldo. [Veja como montar a prestação de contas na Pilar](/funcionalidades/prestacao-de-contas).
 
 ## Percentual, valor fixo ou misto?
 
@@ -144,5 +131,3 @@ Preveja isso no contrato: um valor mínimo mensal, um formato misto ou uma cláu
 Como linha própria em cada fechamento, com a base de cálculo à vista, nunca diluída nas despesas. Se o cliente consegue acompanhar as despesas ao longo do mês, a taxa chega sem surpresa.
 
 Veja como funciona: [prestação de contas da obra na Pilar](/funcionalidades/prestacao-de-contas).
-
-[Veja como acompanhar o previsto, o realizado e a margem da obra](/controle-de-margem-de-obra).

@@ -40,7 +40,6 @@ vi.mock("@/contexts/ValoresOcultosContext", () => ({
   useValoresOcultos: () => ({ ocultos: h.ocultos, toggle: h.toggleOcultos }),
 }));
 vi.mock("@/hooks/useEscopos", () => ({ usePendenciasAgentes: () => ({ data: h.pendencias }) }));
-vi.mock("@/hooks/usePendenciasObras", () => ({ usePendenciasObras: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useFeedbackNovosCount", () => ({ useFeedbackNovosCount: () => ({ data: h.feedbackNovos }) }));
 vi.mock("@/hooks/useNovidades", () => ({
   useNovidades: () => ({ pendentes: { comFluxo: [], temDestaque: h.novidadesDestaque } }),
@@ -289,7 +288,7 @@ describe("AppSidebar", () => {
       h.nav = navPadrao({ currentPath: "/ultra-admin/feedback", routeModule: null });
       renderSidebar("/ultra-admin/feedback");
       const painel = screen.getByRole("navigation", { name: "Menu do portal ultra admin" });
-      expect(within(painel).getByRole("link", { name: /Atendimentos/ })).toHaveAttribute("aria-current", "page");
+      expect(within(painel).getByRole("link", { name: /Feedback/ })).toHaveAttribute("aria-current", "page");
       expect(within(painel).getByText("4")).toBeInTheDocument();
       expect(within(painel).getByText("Plataforma")).toBeInTheDocument();
     });

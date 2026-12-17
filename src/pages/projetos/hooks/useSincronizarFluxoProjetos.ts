@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { aplicarPlanoFluxoNoProjeto } from "@/hooks/useProjetoDisciplinas";
-import type { PlanoAplicacaoFluxo } from "@/lib/fluxoCascata";
-import { marcarFluxoVisto } from "@/pages/projetos/hooks/versaoDoFluxo";
-import { planoDoProjeto } from "@/pages/projetos/lib/planoDoFluxo";
+import { formatDateLocal } from "@/lib/businessDays";
+import { dataInicioPadraoFluxo, planejarAplicacaoFluxo, type PlanoAplicacaoFluxo } from "@/lib/fluxoCascata";
 import type { FluxoDisciplinaTemplate } from "@/types/fluxoDisciplinas";
 
 export interface SincronizacaoDoProjeto {
@@ -12,10 +11,6 @@ export interface SincronizacaoDoProjeto {
   /** Disciplinas que já existem e mudariam de coluna porque o fluxo mudou. */
   mudamDeColuna: number;
   temAlgo: boolean;
-  /** Disciplinas que ficam onde estão: ajustadas à mão no projeto ou já concluídas. */
-  mantidas: number;
-  concluido: boolean;
-  fluxoId?: string;
 }
 
 /** Liga o projeto ao fluxo que ele segue (é o que permite achar os projetos quando o fluxo muda). */
@@ -25,7 +20,6 @@ export async function vincularProjetoAoFluxo(projetoId: string, fluxoId: string 
     .update({ fluxo_id: fluxoId } as never)
     .eq("id", projetoId);
   if (error) throw error;
-  if (fluxoId) await marcarFluxoVisto(projetoId, fluxoId);
 }
 
 /** Para cada projeto que segue o fluxo: disciplinas novas que entrariam e as que mudariam de coluna. */
@@ -41,32 +35,34 @@ export function useSincronizacoesDoFluxoProjetos(
     queryFn: async (): Promise<SincronizacaoDoProjeto[]> => {
       const { data: projetos, error } = await supabase
         .from("projetos")
-        .select("id, nome, data_inicio, status")
+        .select("id, nome, data_inicio")
         .eq("fluxo_id" as never, fluxoId!)
         .is("deleted_at", null)
         .order("nome");
       if (error) throw error;
 
       return Promise.all(
-        ((projetos ?? []) as unknown as { id: string; nome: string; data_inicio: string | null; status: string }[]).map(
-          async (p) => {
-            const { data: discs, error: dErr } = await supabase
-              .from("projeto_disciplinas")
-              .select("id, nome, ordem_etapa, status, etapa_manual")
-              .eq("projeto_id", p.id);
-            if (dErr) throw dErr;
-            const r = planoDoProjeto(disciplinasDoFluxo, p, discs ?? []);
-            return {
-              projeto: { id: p.id, nome: p.nome },
-              fluxoId: fluxoId!,
-              plano: r.plano,
-              mudamDeColuna: r.mudancas.length,
-              mantidas: r.mantidas.length,
-              concluido: r.concluido,
-              temAlgo: r.temAlgo,
-            };
-          }
-        )
+        ((projetos ?? []) as unknown as { id: string; nome: string; data_inicio: string | null }[]).map(async (p) => {
+          const { data: discs, error: dErr } = await supabase
+            .from("projeto_disciplinas")
+            .select("id, nome, ordem_etapa")
+            .eq("projeto_id", p.id);
+          if (dErr) throw dErr;
+          const existentes = discs ?? [];
+          const plano = planejarAplicacaoFluxo(
+            disciplinasDoFluxo,
+            existentes,
+            dataInicioPadraoFluxo(p.data_inicio ?? undefined, formatDateLocal(new Date()))
+          );
+          const ordemAtual = new Map(existentes.map((d) => [d.id, d.ordem_etapa]));
+          const mudamDeColuna = plano.encaixadas.filter((e) => ordemAtual.get(e.id) !== e.ordem_etapa).length;
+          return {
+            projeto: { id: p.id, nome: p.nome },
+            plano: { ...plano, encaixadas: plano.encaixadas.filter((e) => ordemAtual.get(e.id) !== e.ordem_etapa) },
+            mudamDeColuna,
+            temAlgo: plano.novas.length > 0 || mudamDeColuna > 0,
+          };
+        })
       );
     },
   });
@@ -82,7 +78,6 @@ export function useAplicarSincronizacoesProjetos() {
       for (const item of lista) {
         try {
           await aplicarPlanoFluxoNoProjeto(item.projeto.id, item.plano);
-          if (item.fluxoId) await marcarFluxoVisto(item.projeto.id, item.fluxoId);
           ok += 1;
         } catch {
           falhas.push(item.projeto.nome);

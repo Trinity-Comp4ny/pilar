@@ -1,7 +1,6 @@
 ---
 titulo: Efetivo de obra: como registrar e por que ele importa
-tituloSeo: Efetivo de obra: o que é e como registrar, com tabela
-descricao: Efetivo de obra é quem esteve no canteiro em cada dia, por função e empresa. Veja a tabela do que anotar e os erros que deixam o registro inútil.
+descricao: Efetivo de obra na prática: o que registrar por função e por empresa, como ler os números no fim do mês e como anotar pelo celular no canteiro.
 palavraChave: efetivo de obra
 categoria: Obra
 modulo: campo

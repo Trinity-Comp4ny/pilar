@@ -68,24 +68,15 @@ describe("CampoConvite", () => {
     expect(fake.rpc).not.toHaveBeenCalled();
   });
 
-  it("cada campo de senha tem o seu botão de mostrar/ocultar", () => {
+  it("mostrar senha alterna o tipo dos dois campos", () => {
     montar("/campo/convite?token=conv-1");
     const nova = screen.getByLabelText("Nova senha");
-    const repita = screen.getByLabelText("Repita a senha");
+    expect(nova).toHaveAttribute("type", "password");
     fireEvent.click(screen.getByRole("button", { name: "Mostrar senha" }));
     expect(nova).toHaveAttribute("type", "text");
-    expect(repita).toHaveAttribute("type", "password");
-    fireEvent.click(screen.getByRole("button", { name: "Mostrar confirmação da senha" }));
-    expect(repita).toHaveAttribute("type", "text");
+    expect(screen.getByLabelText("Repita a senha")).toHaveAttribute("type", "text");
     fireEvent.click(screen.getByRole("button", { name: "Ocultar senha" }));
     expect(nova).toHaveAttribute("type", "password");
-  });
-
-  it("vindo do 'Esqueci a senha', fala em senha nova e permite voltar", () => {
-    montar("/campo/convite?token=conv-1&motivo=senha");
-    expect(screen.getByRole("heading", { name: "Crie sua senha nova" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voltar para o login" })).toHaveAttribute("href", "/campo/login");
   });
 
   it("sucesso guarda o token novo e entra no app", async () => {

@@ -6,36 +6,23 @@ import { BusyMark } from "@/components/motion/BusyMark";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  // 5 estados do botão (Memorisely R37), cada um com seu sinal visual:
-  // Enabled — sombra (`shadow-btn`, o sinal mais acessível de "clica");
-  // Hover — sombra maior + mudança de fundo; Pressed — sombra externa some
-  // e entra sombra interna leve (`shadow-btn-pressed`, afundar) + scale 0.98;
-  // Focused — anel `ring-2` (navegação por teclado, ver R38);
-  // Disabled — opacidade 50% + sem sombra. Base premium: faixa de luz (sheen)
-  // que varre o botão no hover via ::before, sem deslocamento vertical;
+  // Base premium: faixa de luz (sheen) que varre o botão no hover via ::before,
+  // sem deslocamento vertical; "press" sutil no active; foco ring-2.
   // motion-reduce desliga sheen e press, mantendo só a troca de cor.
   "group/btn relative isolate inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full text-sm font-medium ring-offset-background transform-gpu transition-[box-shadow,background-color,border-color,color,transform] duration-fast ease-out-quint active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 before:pointer-events-none before:absolute before:inset-0 before:translate-x-[-150%] before:skew-x-[-20deg] before:bg-linear-to-r before:from-transparent before:via-white/20 before:to-transparent before:transition-transform before:duration-slow before:ease-out-expo before:content-[''] hover:before:translate-x-[150%] motion-reduce:transition-colors motion-reduce:active:scale-100 motion-reduce:before:hidden",
   {
     variants: {
       variant: {
         // Sem variante = ação principal: verde da marca, igual a `brand` (o preto saiu do app).
-        // R37: os 5 estados vivem aqui — sombra no enabled, maior no hover,
-        // interna no pressed, nenhuma no disabled. Outline/ghost/link não
-        // levam sombra: o sinal deles é borda/fundo, não elevação.
-        default:
-          "bg-brand text-ink shadow-btn hover:bg-brand/90 hover:shadow-btn-hover active:shadow-btn-pressed disabled:shadow-none",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-btn hover:bg-destructive/90 hover:shadow-btn-hover active:shadow-btn-pressed disabled:shadow-none",
+        default: "bg-brand text-ink hover:bg-brand/90",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-btn hover:bg-secondary/80 hover:shadow-btn-hover active:shadow-btn-pressed disabled:shadow-none",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "before:hidden hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 before:hidden hover:underline",
-        brand:
-          "bg-brand text-ink shadow-btn hover:bg-brand/90 hover:shadow-btn-hover active:shadow-btn-pressed disabled:shadow-none",
+        brand: "bg-brand text-ink hover:bg-brand/90",
         /** @deprecated nome legado; use "brand" (ADR 0008). Remover após a onda 1. */
-        orange:
-          "bg-brand text-ink shadow-btn hover:bg-brand/90 hover:shadow-btn-hover active:shadow-btn-pressed disabled:shadow-none",
+        orange: "bg-brand text-ink hover:bg-brand/90",
       },
       size: {
         default: "h-10 px-4 py-2",
@@ -54,16 +41,6 @@ const buttonVariants = cva(
       variant: "brand",
       size: "default",
     },
-    compoundVariants: [
-      {
-        // R17 (Q7): botão primário nunca mais estreito que 120px (token
-        // --button-primary-min-width, via min-w-btn-primary). Só nas sizes com
-        // texto: icon/icon-sm têm largura fixa própria e não podem herdar o mínimo.
-        variant: ["default", "brand", "orange"],
-        size: ["default", "sm", "lg"],
-        class: "min-w-btn-primary",
-      },
-    ],
   }
 );
 

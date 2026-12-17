@@ -28,6 +28,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("sonner", () => ({ toast: { error: toastError, success: toastSuccess, info: vi.fn() } }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
 vi.mock("@/lib/analytics", () => ({ analytics: { track: vi.fn() } }));
+vi.mock("@/components/AuthPromessa", () => ({ AuthPromessa: () => null }));
 
 // Checkbox do Radix mede o tamanho com ResizeObserver; o jsdom não tem.
 globalThis.ResizeObserver ??= class {
@@ -67,14 +68,6 @@ beforeEach(() => {
 });
 
 describe("Login", () => {
-  it("o Tab vai do e-mail para a senha, antes do link de recuperação", async () => {
-    const user = userEvent.setup();
-    renderLogin();
-    screen.getByPlaceholderText("seu@empresa.com").focus();
-    await user.tab();
-    expect(screen.getByPlaceholderText("••••••••")).toHaveFocus();
-  });
-
   it("já autenticado é levado para /inicio", async () => {
     getSession.mockResolvedValue({ data: { session: { user: { id: "u" } } } });
     renderLogin();
@@ -245,6 +238,6 @@ describe("Login", () => {
 
   it("link de esqueci a senha aponta para /forgot-password", () => {
     renderLogin();
-    expect(screen.getByRole("link", { name: "Esqueci a senha" })).toHaveAttribute("href", "/forgot-password");
+    expect(screen.getByRole("link", { name: "Esqueceu a senha?" })).toHaveAttribute("href", "/forgot-password");
   });
 });

@@ -6,19 +6,20 @@
 
 ## One-liner (elevator)
 
-> A Pilar é gestão de projetos e obras com agentes de IA: proposta, projeto, obra e financeiro conectados, e os agentes preparam o trabalho para você revisar e aprovar.
+> A Pilar é gestão com agentes de IA para escritórios de engenharia e arquitetura: proposta, projeto, obra e financeiro conectados, e os agentes preparam o trabalho para você revisar e aprovar.
 
 ## Tagline
 
-> **Gestão para quem entrega projetos e obras.**
+> **Gestão com agentes de IA para escritórios de engenharia e arquitetura.**
 
-Com o nome antes: "Pilar, gestão para quem entrega projetos e obras." Os nichos (escritórios de projeto, obra, sob medida) ficam no "Para quem", não na frase (DECISOES.md, 2026-11-24).
+Com o nome antes: "Pilar, gestão com agentes de IA para escritórios de engenharia e arquitetura."
 
 Desde 2026-11-07 (DECISOES.md) "Do contrato à execução, num fluxo só." não é mais frase de marca: não use
 em título, meta, imagem nem venda. "Do contrato à execução" segue só como termo do glossário em texto corrido.
 
-A frase aparece sozinha. O slogan "A IA prepara. O sistema confere. Você aprova." saiu em 2026-12-10 (DECISOES.md):
-não use em material novo.
+Assinatura dos agentes (sempre nesta ordem):
+
+> **A IA prepara. O sistema confere. Você aprova.**
 
 Variações de campanha (mesmo núcleo):
 
@@ -32,7 +33,7 @@ Variações de campanha (mesmo núcleo):
 
 - **Promessa:** a IA faz o trabalho operacional (lançar, organizar, rascunhar, resumir) e você dá o aval.
 - **Prova:** o que roda hoje, na tabela da seção seguinte. Cada número que a IA escreve é conferido pelo sistema.
-- **Headline:** em aberto (o slogan antigo saiu em 2026-12-10).
+- **Headline:** "A IA prepara. O sistema confere. Você aprova."
 
 ### 2. Um fluxo só
 

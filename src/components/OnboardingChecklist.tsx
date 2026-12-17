@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -11,8 +10,6 @@ import {
   type OnboardingSectionView,
   type OnboardingStepView,
 } from "@/hooks/useOnboardingProgress";
-import { useTemAvisoNoCanto } from "@/lib/avisosCanto";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useOnboardingState } from "@/hooks/useOnboardingState";
 import type { OnboardingPilar } from "@/lib/onboarding/steps";
 
@@ -28,24 +25,7 @@ export function OnboardingChecklist() {
   const { hasEmpresa, loading, sections, doneSteps, totalSteps, percent, allDone } = useOnboardingProgress();
   const { state, dismiss, setCompleted } = useOnboardingState();
 
-  // null = automático: aberto no computador; pílula no celular (o painel cobria a tela toda no
-  // primeiro acesso) e quando há aviso no canto, para os dois caberem. Clique da pessoa vale por cima.
-  const [escolha, setEscolha] = useState<boolean | null>(null);
-  const temAviso = useTemAvisoNoCanto();
-  const isMobile = useIsMobile();
-  // Fechar some na hora; se a gravação falhar, o painel volta com aviso (antes falhava calado).
-  const [fechado, setFechado] = useState(false);
-  const fechar = async () => {
-    setFechado(true);
-    try {
-      await dismiss();
-    } catch {
-      setFechado(false);
-      toast.error("Não foi possível fechar os primeiros passos");
-    }
-  };
-  const open = escolha ?? !(temAviso || isMobile);
-  const setOpen = (v: boolean) => setEscolha(v);
+  const [open, setOpen] = useState(true);
   // Só a primeira seção com passo pendente vem aberta: a lista inteira passava da altura da tela.
   // O que a pessoa abrir ou fechar à mão vale por cima disso.
   const [manual, setManual] = useState<Map<OnboardingPilar, boolean>>(new Map());
@@ -54,7 +34,7 @@ export function OnboardingChecklist() {
     if (allDone && !state.completed_at) void setCompleted();
   }, [allDone, state.completed_at, setCompleted]);
 
-  if (!hasEmpresa || loading || fechado || state.dismissed || sections.length === 0) {
+  if (!hasEmpresa || loading || state.dismissed || sections.length === 0) {
     return null;
   }
 
@@ -69,21 +49,20 @@ export function OnboardingChecklist() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="pointer-events-auto flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-ink shadow-elegant transition-transform hover:scale-[1.02]"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 md:bottom-4 flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-ink shadow-elegant transition-transform hover:scale-[1.02]"
       >
         <Rocket className="h-4 w-4" />
         <span className="text-sm font-medium">Primeiros passos</span>
         <span className="text-xs font-semibold tabular-nums">
           {doneSteps}/{totalSteps}
         </span>
-        <ChevronUp className="h-4 w-4" aria-hidden />
       </button>
     );
   }
 
   if (allDone) {
     return (
-      <div className="pointer-events-auto w-[340px] max-w-[calc(100vw-2rem)]">
+      <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 md:bottom-4 w-[340px] max-w-[calc(100vw-2rem)]">
         <Card className="border-success-soft-border bg-success-soft">
           <CardContent className="flex items-center justify-between gap-3 p-4">
             <div className="flex items-center gap-3">
@@ -95,7 +74,7 @@ export function OnboardingChecklist() {
                 <p className="text-xs text-ink/60">Seu escritório está pronto para operar.</p>
               </div>
             </div>
-            <Button size="sm" variant="ghost" onClick={() => void fechar()}>
+            <Button size="sm" variant="ghost" onClick={() => void dismiss()}>
               Ok
             </Button>
           </CardContent>
@@ -105,13 +84,8 @@ export function OnboardingChecklist() {
   }
 
   return (
-    <div className="pointer-events-auto w-[360px] max-w-[calc(100vw-2rem)]">
-      <Card
-        className={cn(
-          "overflow-y-auto border-brand/30 shadow-elegant",
-          temAviso ? "max-h-[50dvh]" : "max-h-[calc(100dvh-2rem)]"
-        )}
-      >
+    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 md:bottom-4 w-[360px] max-w-[calc(100vw-2rem)]">
+      <Card className="border-brand/30 shadow-elegant">
         <CardContent className="space-y-3 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -140,7 +114,7 @@ export function OnboardingChecklist() {
                 size="icon"
                 variant="ghost"
                 className="h-7 w-7"
-                onClick={() => void fechar()}
+                onClick={() => void dismiss()}
                 aria-label="Dispensar"
                 title="Dispensar (reative em Configurações)"
               >
@@ -187,7 +161,7 @@ function SectionBlock({
           {section.label}
           <span
             className={cn(
-              "rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
+              "rounded-full px-1.5 py-0.5 text-2xs font-semibold tabular-nums",
               done ? "bg-brand-soft text-ink" : "bg-surface-muted text-ink/60"
             )}
           >
@@ -244,15 +218,15 @@ function StepRow({ step, onClick }: { step: OnboardingStepView; onClick: () => v
           )}
         >
           {step.titulo}
-          {step.opcional && !done && <span className="ml-1.5 text-xs font-normal text-ink/40">opcional</span>}
+          {step.opcional && !done && <span className="ml-1.5 text-2xs font-normal text-ink/40">opcional</span>}
         </span>
         {bloqueado ? (
-          <span className="mt-0.5 block text-xs leading-snug text-ink/50">
+          <span className="mt-0.5 block text-2xs leading-snug text-ink/50">
             Falta: {falta.join(" e ")}. Toque para fazer primeiro.
           </span>
         ) : (
           !done && (
-            <span className="mt-0.5 block text-xs leading-snug text-ink/50">
+            <span className="mt-0.5 block text-2xs leading-snug text-ink/50">
               {step.descricao}
               {dica && <span className="block text-ink/40">Antes, de preferência: {dica.toLowerCase()}.</span>}
             </span>

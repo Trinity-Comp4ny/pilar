@@ -6,7 +6,6 @@
 // inteiro da UF, ou nada).
 import postgres from "postgres";
 import type { Regime } from "@/schemas/estimativaObra";
-import type { ComposicaoDaBase } from "@/pages/ultra-admin/estimativaSinapiImport";
 import type { MesBase, UltimoCubDaUf } from "./fonte.ts";
 import type { LinhaCub } from "./cub.ts";
 
@@ -16,7 +15,7 @@ export interface LinhaSinapiParaGravar {
   regime: Regime;
   mes_base: string;
   valor: number;
-  origem: "C" | "CR" | "CC";
+  origem: "C" | "CR";
   descricao: string;
   unidade: string;
 }
@@ -30,7 +29,7 @@ export interface CubGravado {
   valor_m2: number;
 }
 
-export type Tabela = "cub_valores" | "sinapi_precos_insumo" | "sinapi_composicoes";
+export type Tabela = "cub_valores" | "sinapi_precos_insumo";
 
 const mesTexto = (d: unknown): string =>
   d instanceof Date ? d.toISOString().slice(0, 10) : String(d ?? "").slice(0, 10);
@@ -52,13 +51,6 @@ export function abrirBanco(url: string) {
       return on < des ? on : des;
     },
 
-    /** A tabela de composições só existe depois que a migration da SPEC 176 chega ao ambiente (produção por último). */
-    async temComposicoes(): Promise<boolean> {
-      const [linha] = await sql<{ existe: boolean }[]>`
-        SELECT to_regclass('public.sinapi_composicoes') IS NOT NULL AS existe`;
-      return linha.existe;
-    },
-
     async parametros(): Promise<unknown> {
       const [linha] = await sql<{ parametros: unknown }[]>`
         SELECT parametros FROM public.estimativa_parametros WHERE id = 'default'`;
@@ -72,11 +64,7 @@ export function abrirBanco(url: string) {
       return linha?.fonte ?? null;
     },
 
-    async gravarSinapi(
-      linhas: LinhaSinapiParaGravar[],
-      fonte: string,
-      codigosDoCatalogo: number[] = []
-    ): Promise<void> {
+    async gravarSinapi(linhas: LinhaSinapiParaGravar[], fonte: string): Promise<void> {
       if (linhas.length === 0) return;
       await sql.begin(async (tx) => {
         const valores = linhas.map((l) => ({ ...l, fonte }));
@@ -88,35 +76,6 @@ export function abrirBanco(url: string) {
               valor = EXCLUDED.valor, origem = EXCLUDED.origem, descricao = EXCLUDED.descricao,
               unidade = EXCLUDED.unidade, fonte = EXCLUDED.fonte, created_at = now()`;
         }
-        // Insumo que o motor não usa serve para montar composições e comparar preço mês a mês: guarda 24 meses. Os do
-        // catálogo ficam para sempre (estimativa antiga pode precisar do preço da época).
-        await tx`
-          DELETE FROM public.sinapi_precos_insumo
-          WHERE mes_base < (${linhas[0].mes_base}::date - interval '24 months')
-            AND codigo <> ALL(${codigosDoCatalogo}::int[])`;
-      });
-    },
-
-    /**
-     * Composições do mês (SPEC 176): upsert por código e regime e, na mesma transação, some o que sobrou de outro
-     * mês nesses regimes. Só o mês mais recente fica, como na importação manual do Ultra.
-     */
-    async gravarComposicoes(composicoes: ComposicaoDaBase[], fonte: string): Promise<void> {
-      if (composicoes.length === 0) return;
-      await sql.begin(async (tx) => {
-        const valores = composicoes.map((c) => ({ ...c, custos: JSON.stringify(c.custos), fonte }));
-        for (let i = 0; i < valores.length; i += 500) {
-          await tx`
-            INSERT INTO public.sinapi_composicoes
-              ${tx(valores.slice(i, i + 500), "codigo", "regime", "mes_base", "grupo", "descricao", "unidade", "custos", "fonte")}
-            ON CONFLICT (codigo, regime) DO UPDATE SET
-              mes_base = EXCLUDED.mes_base, grupo = EXCLUDED.grupo, descricao = EXCLUDED.descricao,
-              unidade = EXCLUDED.unidade, custos = EXCLUDED.custos, fonte = EXCLUDED.fonte, created_at = now()`;
-        }
-        await tx`
-          DELETE FROM public.sinapi_composicoes
-          WHERE regime = ANY(${[...new Set(composicoes.map((c) => c.regime))]}::text[])
-            AND mes_base <> ${composicoes[0].mes_base}`;
       });
     },
 
@@ -172,8 +131,6 @@ export function bancoDeSondagem(parametros: unknown, ultimoSinapi: MesBase): Ban
     parametros: async () => parametros,
     fonteSinapi: async () => null,
     gravarSinapi: async () => {},
-    temComposicoes: async () => true,
-    gravarComposicoes: async () => {},
     cubDesde: async () => [],
     ultimoCubPorUf: async () => [],
     gravarCub: async () => {},

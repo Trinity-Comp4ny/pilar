@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { avisosCoerencia, rotuloPadrao, type SaidaCalculo } from "@/lib/estimativaObra";
 import {
-  PADROES_CUB,
+  PADROES,
   SUBTIPOS,
   UFS,
   type Ficha,
@@ -34,7 +34,6 @@ import {
   type ErrosDaFicha,
   type Passo,
 } from "./lib";
-import { formatNumber } from "@/lib/format";
 
 type InsumosProntos = Extract<Insumos, { estado: "ok" }>;
 
@@ -137,7 +136,7 @@ export function PassoTipo({
           Padrão de acabamento
         </p>
         <div role="radiogroup" aria-labelledby="padrao-rotulo" className="grid gap-3 sm:grid-cols-3">
-          {PADROES_CUB.map((p) => {
+          {PADROES.map((p) => {
             const livre = disponiveis.includes(p);
             return (
               <Opcao
@@ -493,7 +492,7 @@ export function PassoRevisao({
         />
         <LinhaRevisao
           rotulo="Tamanho"
-          valor={`${formatNumber(ficha.area)} m² em ${ficha.pavimentos} pavimento${ficha.pavimentos > 1 ? "s" : ""} · terreno de ${ficha.terreno.toLocaleString("pt-BR")} m²`}
+          valor={`${ficha.area.toLocaleString("pt-BR")} m² em ${ficha.pavimentos} pavimento${ficha.pavimentos > 1 ? "s" : ""} · terreno de ${ficha.terreno.toLocaleString("pt-BR")} m²`}
           passo="local"
           onEditar={onEditar}
         />

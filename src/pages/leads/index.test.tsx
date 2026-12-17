@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Lead } from "@/hooks/useLeads";
 import type { LeadEtapa } from "@/pages/leads/hooks/useLeadEtapas";
@@ -150,10 +150,7 @@ const abrir = (url = "/gestao/leads") =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={[url]}>
-        <Routes>
-          <Route path="/gestao/leads/:id" element={<Leads />} />
-          <Route path="*" element={<Leads />} />
-        </Routes>
+        <Leads />
       </MemoryRouter>
     </QueryClientProvider>
   );
@@ -316,9 +313,7 @@ describe("Leads: limite de leads ativos (capacidade:leads)", () => {
 describe("Leads: editar e excluir", () => {
   const abrirDetalheDaAna = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.click(screen.getAllByText("Ana Lima")[0]);
-    // O lead abre em página própria.
-    await screen.findByRole("heading", { name: "Dados" });
-    return document.body;
+    return dialogo(/Ana Lima/);
   };
 
   it("editar pelo detalhe preenche o formulário e envia null nos campos limpos", async () => {
@@ -378,8 +373,7 @@ describe("Leads: editar e excluir", () => {
     abrir();
 
     const detalhe = await abrirDetalheDaAna(user);
-    await user.click(within(detalhe).getByRole("button", { name: "Mais ações" }));
-    await user.click(screen.getByRole("menuitem", { name: "Excluir" }));
+    await user.click(within(detalhe).getByRole("button", { name: "Excluir" }));
     const confirm = screen.getByRole("alertdialog");
     expect(within(confirm).getByText(/Ana Lima/)).toBeInTheDocument();
     expect(mocks.deleteLead.mutate).not.toHaveBeenCalled();
@@ -394,8 +388,7 @@ describe("Leads: editar e excluir", () => {
     abrir();
 
     const detalhe = await abrirDetalheDaAna(user);
-    await user.click(within(detalhe).getByRole("button", { name: "Mais ações" }));
-    await user.click(screen.getByRole("menuitem", { name: "Excluir" }));
+    await user.click(within(detalhe).getByRole("button", { name: "Excluir" }));
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancelar" }));
 
     expect(mocks.deleteLead.mutate).not.toHaveBeenCalled();
@@ -550,8 +543,7 @@ describe("Leads: estados da tela, busca e permissão", () => {
 
     expect(novoLead()).toBeDisabled();
     await user.click(screen.getAllByText("Ana Lima")[0]);
-    await screen.findByRole("heading", { name: "Dados" });
-    const detalhe = document.body;
+    const detalhe = dialogo(/Ana Lima/);
     expect(within(detalhe).queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
     expect(within(detalhe).queryByRole("button", { name: "Excluir" })).not.toBeInTheDocument();
   });
@@ -637,11 +629,11 @@ describe("Leads: filtros, busca e visão em lista", () => {
   it("filtra pela previsão de fechamento: 7 dias, vencida e este mês", async () => {
     const user = userEvent.setup();
     abrir();
-    await escolher(user, "Fechamento", "Fecham em 7 dias");
+    await escolher(user, "Previsão", "Fecham em 7 dias");
     expect(visiveis()).toEqual(["Carla"]);
-    await escolher(user, "Fechamento", "Fechamento vencido");
+    await escolher(user, "Previsão", "Previsão vencida");
     expect(visiveis()).toEqual(["Dani"]);
-    await escolher(user, "Fechamento", "Fecham este mês");
+    await escolher(user, "Previsão", "Fecham este mês");
     expect(visiveis()).toEqual(["Carla", "Elis"]);
   });
 
@@ -658,6 +650,10 @@ describe("Leads: filtros, busca e visão em lista", () => {
     expect(within(beto).getAllByText("—").length).toBeGreaterThan(0);
 
     await user.click(carla);
-    expect(await screen.findByRole("heading", { name: "Dados" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: /Quadro/ }));
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });

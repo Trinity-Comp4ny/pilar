@@ -53,14 +53,6 @@ describe("toneSeveridade", () => {
 });
 
 describe("resolveLink", () => {
-  it("abre a cotação da resposta de fornecedor, inclusive em avisos já gravados", () => {
-    const link = "/obras/obra-1?tab=cotacoes";
-    const aviso = { tipo: "cotacao_respondida", referencia_id: "cotacao-1", link };
-    expect(resolveLink(aviso)).toBe(link + "&cotacao=cotacao-1");
-    expect(resolveLink({ ...aviso, tipo: "outro" })).toBe(link);
-    expect(resolveLink({ ...aviso, link: "https://example.com" })).toBe("https://example.com");
-  });
-
   it("devolve o link quando existe", () => {
     expect(resolveLink({ link: "/projetos/1" })).toBe("/projetos/1");
   });
@@ -125,23 +117,5 @@ describe("condicoesTipoPortal", () => {
 describe("rotuloCategoria do portal", () => {
   it("chama sistema de Portal", () => {
     expect(rotuloCategoria("sistema")).toBe("Portal");
-  });
-});
-
-describe("toneNotificacao", () => {
-  it("financeiro: receita verde e despesa vermelha, independente da severidade", async () => {
-    const { toneNotificacao } = await import("./notificacoes");
-    expect(toneNotificacao({ categoria: "financeiro", severidade: "low", referencia_tipo: "receita" })).toContain(
-      "success"
-    );
-    expect(toneNotificacao({ categoria: "financeiro", severidade: "low", referencia_tipo: "despesa" })).toContain(
-      "danger"
-    );
-  });
-  it("fora do financeiro, cai na severidade", async () => {
-    const { toneNotificacao, SEVERIDADE_TONE } = await import("./notificacoes");
-    expect(toneNotificacao({ categoria: "tarefa", severidade: "high", referencia_tipo: "receita" })).toBe(
-      SEVERIDADE_TONE.high
-    );
   });
 });

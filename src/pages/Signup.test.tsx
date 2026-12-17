@@ -64,20 +64,7 @@ async function preencherTudo(
   if (v.tel) await user.type(screen.getByPlaceholderText("(11) 90000-0000"), v.tel);
   if (v.senha) await user.type(senha, v.senha);
   if (v.conf) await user.type(conf, v.conf);
-  return user;
-}
-
-const aceitarTermos = (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
-const continuar = (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(screen.getByRole("button", { name: "Continuar" }));
-
-/** Preenche o passo 1, aceita os termos, avança e preenche o escritório. */
-async function chegarAoFim(over: Parameters<typeof preencherTudo>[0] = {}) {
-  const user = await preencherTudo(over);
-  await aceitarTermos(user);
-  await continuar(user);
-  await user.type(await screen.findByPlaceholderText("Sua empresa"), "Escritório Ana");
+  if (v.empresa) await user.type(screen.getByPlaceholderText("Sua empresa"), v.empresa);
   return user;
 }
 
@@ -102,18 +89,15 @@ describe("Signup", () => {
     expect(await screen.findByTestId("inicio")).toBeInTheDocument();
   });
 
-  it("formulário vazio não passa do primeiro passo", async () => {
+  it("formulário vazio mantém o botão desabilitado", () => {
     renderPage();
-    await continuar(userEvent.setup());
-    expect(await screen.findByText("Email inválido")).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("Sua empresa")).not.toBeInTheDocument();
+    expect(botaoCriar()).toBeDisabled();
   });
 
   it("sem aceitar os termos não habilita o envio nem o Google", async () => {
     renderPage();
-    const user = await preencherTudo();
-    await continuar(user);
-    expect(screen.queryByPlaceholderText("Sua empresa")).not.toBeInTheDocument();
+    await preencherTudo();
+    expect(botaoCriar()).toBeDisabled();
     expect(screen.getByRole("button", { name: /Google/ })).toBeDisabled();
     expect(auth.signUp).not.toHaveBeenCalled();
   });
@@ -133,16 +117,16 @@ describe("Signup", () => {
   it("senha fraca e confirmação divergente são recusadas", async () => {
     renderPage();
     const user = await preencherTudo({ senha: "fraca", conf: "outra" });
-    await aceitarTermos(user);
-    await continuar(user);
+    await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
     expect(await screen.findByText("Senha deve ter pelo menos 12 caracteres")).toBeInTheDocument();
     expect(screen.getByText("As senhas não coincidem")).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("Sua empresa")).not.toBeInTheDocument();
+    expect(botaoCriar()).toBeDisabled();
   });
 
   it("cadastro válido envia metadados normalizados e mostra 'Confira seu e-mail'", async () => {
     renderPage();
-    const user = await chegarAoFim({ email: " Ana@Escritorio.com" });
+    const user = await preencherTudo({ email: " Ana@Escritorio.com" });
+    await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
     await waitFor(() => expect(botaoCriar()).toBeEnabled());
     await user.click(botaoCriar());
     expect(await screen.findByText("Confira seu e-mail")).toBeInTheDocument();
@@ -162,7 +146,8 @@ describe("Signup", () => {
   it("email que já tem conta mostra o caminho de login/recuperação (sem 'Confira seu e-mail')", async () => {
     auth.signUp.mockResolvedValue({ data: { user: { id: "u", identities: [] } }, error: null });
     renderPage();
-    const user = await chegarAoFim();
+    const user = await preencherTudo();
+    await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
     await user.click(botaoCriar());
     expect(await screen.findByText("Esse e-mail já tem conta")).toBeInTheDocument();
     expect(screen.queryByText("Confira seu e-mail")).not.toBeInTheDocument();
@@ -172,7 +157,8 @@ describe("Signup", () => {
   it("cadastro fechado (sem convite) mostra mensagem de negócio, não o erro do banco", async () => {
     auth.signUp.mockResolvedValue({ data: { user: null }, error: { message: "Database error saving new user" } });
     renderPage();
-    const user = await chegarAoFim();
+    const user = await preencherTudo();
+    await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
     await user.click(botaoCriar());
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith("Erro ao criar conta", {
@@ -180,17 +166,15 @@ describe("Signup", () => {
       })
     );
     expect(JSON.stringify(toastError.mock.calls)).not.toContain("Database error");
-    expect(screen.getByPlaceholderText("Sua empresa")).toHaveValue("Escritório Ana");
-    await userEvent.setup().click(screen.getByRole("button", { name: "Voltar" }));
     expect(screen.getByPlaceholderText("Seu nome")).toHaveValue("Ana Souza");
-    await userEvent.setup().click(screen.getByRole("button", { name: "Continuar" }));
     expect(botaoCriar()).toBeEnabled();
   });
 
   it("senha recusada pelo servidor (weak_password) vira mensagem da política", async () => {
     auth.signUp.mockResolvedValue({ data: { user: null }, error: { code: "weak_password", message: "x" } });
     renderPage();
-    const user = await chegarAoFim();
+    const user = await preencherTudo();
+    await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
     await user.click(botaoCriar());
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith("Erro ao criar conta", {
@@ -203,7 +187,8 @@ describe("Signup", () => {
     let resolver: (v: unknown) => void = () => {};
     auth.signUp.mockReturnValue(new Promise((r) => (resolver = r)));
     renderPage();
-    const user = await chegarAoFim();
+    const user = await preencherTudo();
+    await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
     await user.click(botaoCriar());
     expect(await screen.findByRole("button", { name: /Criando conta/ })).toBeDisabled();
     await user.click(botaoCriar());
@@ -215,7 +200,8 @@ describe("Signup", () => {
   it("com captcha configurado, só envia depois de resolver e passa o token", async () => {
     envMock.VITE_TURNSTILE_SITE_KEY = "site-key";
     renderPage();
-    const user = await chegarAoFim();
+    const user = await preencherTudo();
+    await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
     expect(botaoCriar()).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "resolver captcha" }));
     await waitFor(() => expect(botaoCriar()).toBeEnabled());
@@ -226,7 +212,8 @@ describe("Signup", () => {
 
   it("reenviar e-mail: sucesso e falha", async () => {
     renderPage();
-    const user = await chegarAoFim();
+    const user = await preencherTudo();
+    await user.click(screen.getByRole("checkbox", { name: /Li e concordo/ }));
     await user.click(botaoCriar());
     await screen.findByText("Confira seu e-mail");
     const reenviar = screen.getByRole("button", { name: /Reenviar/ });
@@ -257,10 +244,9 @@ describe("Signup", () => {
   });
 });
 
-describe("Signup: medição de uso junto do aceite", () => {
-  it("tem um só aceite (Termos e Política) e avisa da medição, sem caixa própria", () => {
+describe("Signup: caixa opcional de análise de uso", () => {
+  it("começa desmarcada e separada dos Termos", () => {
     renderPage();
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
-    expect(screen.getByText(/Medimos como a Pilar é usada/)).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /medir como uso a Pilar/ })).not.toBeChecked();
   });
 });

@@ -39,7 +39,6 @@ import { FolhaCard } from "./FolhaCard";
 import { SimpleEntityCard } from "./SimpleEntityCard";
 import { AditivoCard } from "./AditivoCard";
 import { AcaoCard } from "./AcaoCard";
-import { SugerirRecurso } from "./SugerirRecurso";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { formatCreditos } from "@/lib/creditos";
@@ -177,7 +176,7 @@ export default function ChatPage() {
       <AbaAgentesBtn ativo={aba === "pendencias"} onClick={() => setAba("pendencias")}>
         Pendências
         {numPendencias > 0 && (
-          <span className="ml-1.5 rounded-full bg-brand px-1.5 py-0.5 text-xs font-semibold text-ink">
+          <span className="ml-1.5 rounded-full bg-brand px-1.5 py-0.5 text-2xs font-semibold text-ink">
             {numPendencias}
           </span>
         )}
@@ -342,7 +341,6 @@ export default function ChatPage() {
                               );
                             })()}
                           <MarkdownResposta>{m.content}</MarkdownResposta>
-                          {m.sugerir && <SugerirRecurso pedido={m.sugerir} />}
                         </div>
                       )}
                     </div>
@@ -387,7 +385,7 @@ export default function ChatPage() {
                 </button>
               )}
               {inputPanel}
-              <p className="mt-2 text-center text-xs text-muted-foreground">
+              <p className="mt-2 text-center text-2xs text-muted-foreground">
                 Os agentes respondem e executam ações com sua confirmação. Confira os valores antes de aprovar.
               </p>
             </div>

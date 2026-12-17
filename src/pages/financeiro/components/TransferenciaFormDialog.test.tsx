@@ -142,7 +142,7 @@ describe("TransferenciaFormDialog", () => {
     origem("c-2");
     destino("c-1");
     valor("100");
-    fireEvent.click(screen.getByRole("radio", { name: "Pendente" }));
+    fireEvent.change(campoSelect("Status"), { target: { value: "Pendente" } });
     criar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(sb.argsRpc("rpc_criar_transferencia")).toMatchObject({ p_status: "Pendente", p_valor: 1 });

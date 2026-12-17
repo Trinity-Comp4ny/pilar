@@ -111,7 +111,7 @@ describe("CampoHome", () => {
     expect(screen.getByRole("heading", { name: "Zé da Obra" })).toBeInTheDocument();
     expect(await screen.findByText(/Nenhum registro ainda/)).toBeInTheDocument();
     expect(await screen.findByText("Nenhum dia registrado ainda.")).toBeInTheDocument();
-    expect(screen.queryByText(/salvos? no aparelho/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/aguardando/)).not.toBeInTheDocument();
   });
 
   it("sem token não consulta o servidor", async () => {
@@ -121,10 +121,10 @@ describe("CampoHome", () => {
     expect(fake.rpc).not.toHaveBeenCalled();
   });
 
-  it("mostra o registro salvo no aparelho e permite tentar o envio", async () => {
+  it("fila pendente: singular/plural e reenvio manual", async () => {
     sync.pendentes = 1;
     montar();
-    expect(screen.getByText("1 item salvo no aparelho")).toBeInTheDocument();
+    expect(screen.getByText(/1 item aguardando/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Tentar enviar agora" }));
     expect(sync.sincronizar).toHaveBeenCalled();
   });
@@ -133,7 +133,7 @@ describe("CampoHome", () => {
     sync.pendentes = 3;
     sync.sincronizando = true;
     montar();
-    expect(screen.getByText("Enviando registros…")).toBeInTheDocument();
+    expect(screen.getByText(/3 itens aguardando/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tentar enviar agora" })).toBeDisabled();
   });
 
@@ -171,19 +171,6 @@ describe("CampoHome", () => {
     );
     montar();
     expect(await screen.findByText("Nenhum dia registrado ainda.")).toBeInTheDocument();
-  });
-
-  it("erro da listagem de dias mostra retry em vez do vazio (S5)", async () => {
-    rpcs({ rdosErro: true });
-    montar();
-    const botao = await screen.findByRole("button", { name: "Tentar de novo" });
-    expect(screen.queryByText("Nenhum dia registrado ainda.")).not.toBeInTheDocument();
-    const antes = fake.rpc.mock.calls.filter((c) => c[0] === "campo_listar_rdos").length;
-    fireEvent.click(botao);
-    await waitFor(() => {
-      const agora = fake.rpc.mock.calls.filter((c) => c[0] === "campo_listar_rdos").length;
-      expect(agora).toBeGreaterThan(antes);
-    });
   });
 
   it("junta registros do servidor e do aparelho, sem duplicar o que já subiu", async () => {

@@ -26,7 +26,6 @@ const PADROES = [
   ["baixo", "Padrão baixo"],
   ["normal", "Padrão médio"],
   ["alto", "Padrão alto"],
-  ["luxo", "Padrão luxo"],
 ] as const;
 
 const NIVEIS = [
@@ -40,10 +39,8 @@ export function unidadeDoPreco(a: Adicional): string {
     case "percentual_base":
     case "percentual_base_por_nivel":
       return "% da base";
-    case "por_m2_obra_por_nivel":
-      return "m² construído";
     case "por_m2":
-      return a.unidade ?? "m²";
+      return "m²";
     case "por_m2_area_livre":
       return "m² de área livre";
     case "por_m2_arrimo":
@@ -51,12 +48,6 @@ export function unidadeDoPreco(a: Adicional): string {
     case "por_padrao":
     case "valor_fixo":
       return "unidade";
-    case "por_composicao":
-      return a.base === "projecao_m2"
-        ? "m² de projeção"
-        : a.base === "quantidade" || a.base === "ambientes_m2"
-          ? "m²"
-          : "conjunto";
     case "a_definir":
       return a.unidade === "un" ? "unidade" : (a.unidade ?? "item");
   }
@@ -81,17 +72,6 @@ export function camposDoItem(a: Adicional): CampoDePreco[] {
         rotulo: `${rotulo} (% da base)`,
         tipo: "percentual" as const,
       }));
-    case "por_m2_obra_por_nivel":
-      return NIVEIS.map(([chave, rotulo]) => ({
-        caminho: `valores.${chave}`,
-        rotulo: `${rotulo} (R$ por m², padrão alto)`,
-        tipo: "reais" as const,
-      }));
-    case "por_composicao":
-      return [
-        { caminho: "acrescimo_pct", rotulo: "Mão de obra e perdas (% dos insumos)", tipo: "percentual" },
-        { caminho: "referencia_por_base", rotulo: `Valor por ${unidadeDoPreco(a)} sem preço no SINAPI`, tipo: "reais" },
-      ];
     case "a_definir":
       return [{ caminho: "valor_unitario", rotulo: `Valor por ${unidadeDoPreco(a)}`, tipo: "reais" }];
   }
@@ -165,9 +145,7 @@ export function erroDoAjuste(a: Adicional, ajuste: Ajuste): string | null {
     tipo: a.tipo,
     fase: a.fase,
   });
-  return mesclado.success
-    ? null
-    : "Confira os valores: o percentual passa do limite ou o dinheiro não pode ser negativo";
+  return mesclado.success ? null : "Confira os valores: percentual vai de 0 a 100 e dinheiro não pode ser negativo";
 }
 
 /** Itens da tabela, na ordem do catálogo. Fica de fora o que o CUB já cobre e o que os parâmetros ainda não têm. */

@@ -1,27 +1,47 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { FileText, FileUp, ArrowDownCircle, ArrowUpCircle, Pencil, Trash2, Wallet } from "lucide-react";
+import {
+  Calculator,
+  FileText,
+  FileUp,
+  ArrowDownCircle,
+  ArrowUpCircle,
+  CalendarRange,
+  Pencil,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { formatDate, formatNumber } from "@/lib/format";
+import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
+import { formatDate } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import type { ObraResumo } from "@/pages/obras/hooks/useObras";
 import { useFornecedoresLite } from "@/pages/obras/hooks/useFornecedoresLite";
 import { useObraFrentes } from "@/pages/obras/hooks/useObraFrentes";
 import { achatarOrcado, montarOrcadoRealizado } from "@/lib/orcadoRealizado";
 import { useObraConta, useDeleteLancamento, type ObraLancamentoRow } from "@/pages/obras/hooks/useObraConta";
-import { useObraOrcamento } from "@/pages/obras/hooks/useObraOrcamento";
+import { useObraOrcamento, useSaveOrcamentoEtapa } from "@/pages/obras/hooks/useObraOrcamento";
 import { calcularSaldoConta, pagoPorLabel, realizadoPorEtapa, SEM_ETAPA, totalAdiantadoEscritorio } from "@/lib/obras";
 import { FILTRO_VAZIO, filtrarExtrato, filtroAtivo, type FiltroExtrato } from "@/pages/obras/lib/filtroExtrato";
 import { ExtratoFiltros } from "./ExtratoFiltros";
 import { LancamentoContaDialog } from "./LancamentoContaDialog";
 import { ObraDesembolsoChart } from "./ObraDesembolsoChart";
 import { RelatorioClienteDialog } from "./RelatorioClienteDialog";
+import { PreencherOrcadoDialog } from "./PreencherOrcadoDialog";
 import { ImportarExtratoDialog } from "./ImportarExtratoDialog";
 import { ObraDespesasAgrupadas } from "./ObraDespesasAgrupadas";
+import { ObraOrcadoRealizadoCard } from "./ObraOrcadoRealizado";
+import { ObraFisicoFinanceiro } from "./ObraFisicoFinanceiro";
+
+type VisaoFinanceiro = "conta" | "fisico";
+const VISOES: ViewOption<VisaoFinanceiro>[] = [
+  { value: "conta", label: "Conta", icon: Wallet },
+  { value: "fisico", label: "Físico-financeiro", icon: CalendarRange },
+];
 
 function Kpi({ label, value, tone }: { label: string; value: string; tone?: "danger" | "muted" }) {
   return (
@@ -34,7 +54,16 @@ function Kpi({ label, value, tone }: { label: string; value: string; tone?: "dan
   );
 }
 
-export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boolean }) {
+export function ObraContaTab({
+  obra,
+  canEdit,
+  onIrParaCronograma,
+}: {
+  obra: ObraResumo;
+  canEdit: boolean;
+  onIrParaCronograma?: () => void;
+}) {
+  const [visao, setVisao] = useState<VisaoFinanceiro>("conta");
   const formatCurrency = useMoneyMask();
   const obraId = obra.id;
   const { data: lancamentos = [], isLoading } = useObraConta(obraId);
@@ -43,10 +72,12 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
   const fornecedorNome = useMemo(() => new Map(fornecedores.map((f) => [f.id, f.nome])), [fornecedores]);
   const { data: orcamentos = [] } = useObraOrcamento(obraId);
   const del = useDeleteLancamento(obraId);
+  const saveOrcamento = useSaveOrcamentoEtapa(obraId);
 
   const [dialog, setDialog] = useState<{ tipo: "aporte" | "despesa"; lancamento?: ObraLancamentoRow | null } | null>(
     null
   );
+  const [preenchendo, setPreenchendo] = useState(false);
   const [importandoExtrato, setImportandoExtrato] = useState(false);
   const [relatorioAberto, setRelatorioAberto] = useState(false);
   const [confirmDel, setConfirmDel] = useState<ObraLancamentoRow | null>(null);
@@ -91,24 +122,56 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
 
   if (isLoading) return <Skeleton className="h-40 w-full rounded-2xl" />;
 
+  const seletor = (
+    <ViewSwitcher options={VISOES} value={visao} onChange={setVisao} ariaLabel="Visão do financeiro da obra" />
+  );
+
+  if (visao === "fisico") {
+    return (
+      <div className="space-y-4">
+        {seletor}
+        <ObraFisicoFinanceiro
+          obraId={obraId}
+          onIrParaConta={() => setVisao("conta")}
+          onIrParaCronograma={onIrParaCronograma}
+          canEdit={canEdit}
+          obraNome={obra.nome}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
+      {seletor}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Kpi label="Orçado" value={orcado.totalPrevisto > 0 ? formatCurrency(orcado.totalPrevisto) : "—"} />
+        <Kpi
+          label="Realizado"
+          value={formatCurrency(orcado.totalRealizado)}
+          tone={orcado.totalPrevisto > 0 && orcado.totalRealizado > orcado.totalPrevisto ? "danger" : undefined}
+        />
         <Kpi label="Saldo da conta" value={formatCurrency(saldo)} tone={saldo < 0 ? "danger" : undefined} />
         <Kpi label="Aportes do cliente" value={formatCurrency(totalAportes)} />
         <Kpi label="Despesas" value={formatCurrency(totalDespesas)} />
         {adiantado > 0 && <Kpi label="Escritório adiantou" value={formatCurrency(adiantado)} tone="danger" />}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="rounded-2xl border border-black/5 bg-white">
-          <CardContent className="p-4">
-            <h3 className="mb-1 text-sm font-medium text-ink">Desembolso realizado</h3>
-            <ObraDesembolsoChart lancamentos={lancamentos} orcamentos={orcamentos} />
-          </CardContent>
-        </Card>
-        <ObraDespesasAgrupadas lancamentos={lancamentos} nomeFornecedor={fornecedorNome} />
-      </div>
+      {/* Orçado x realizado por fase, etapa e serviço */}
+      {nos.length > 0 && (
+        <ObraOrcadoRealizadoCard
+          dados={orcado}
+          canEdit={canEdit}
+          onSave={(id, v) => saveOrcamento.mutate({ obraFrenteId: id, valorPrevisto: v })}
+        />
+      )}
+
+      <Card className="rounded-2xl border border-black/5 bg-white">
+        <CardContent className="p-4">
+          <h3 className="mb-1 text-sm font-medium text-ink">Desembolso realizado</h3>
+          <ObraDesembolsoChart lancamentos={lancamentos} orcamentos={orcamentos} />
+        </CardContent>
+      </Card>
 
       {taxaAtiva && (
         <p className="text-xs text-muted-foreground">
@@ -128,6 +191,10 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
               <ArrowUpCircle className="mr-1.5 h-4 w-4" />
               Despesa
             </Button>
+            <Button variant="outline" size="sm" onClick={() => setPreenchendo(true)}>
+              <Calculator className="mr-1.5 h-4 w-4" />
+              Orçado pela estimativa
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setImportandoExtrato(true)}>
               <FileUp className="mr-1.5 h-4 w-4" />
               Importar extrato
@@ -139,6 +206,8 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
           Relatório do cliente
         </Button>
       </div>
+
+      <ObraDespesasAgrupadas lancamentos={lancamentos} nomeFornecedor={fornecedorNome} />
 
       {/* Extrato */}
       {lancamentos.length === 0 ? (
@@ -174,7 +243,7 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
                           {l.descricao}
                           {l.quantidade != null && (
                             <span className="text-muted-foreground">
-                              {` · ${formatNumber(Number(l.quantidade))}${l.unidade ? ` ${l.unidade}` : ""}`}
+                              {` · ${Number(l.quantidade).toLocaleString("pt-BR")}${l.unidade ? ` ${l.unidade}` : ""}`}
                             </span>
                           )}
                         </p>
@@ -255,6 +324,7 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
           lancamentos={lancamentos}
         />
       )}
+      {preenchendo && <PreencherOrcadoDialog open onOpenChange={(v) => !v && setPreenchendo(false)} obraId={obraId} />}
 
       <ConfirmDialog
         open={!!confirmDel}

@@ -149,11 +149,16 @@ describe("DisciplinasTableView: lista vazia", () => {
 });
 
 describe("DisciplinasTableView: edição inline", () => {
-  it("troca prioridade sem editar o nome da disciplina", async () => {
+  it("troca nome e prioridade; disciplina fora do catálogo continua escolhível", async () => {
     render(<DisciplinasTableView {...p} />);
     expect(screen.getByText("4 disciplinas")).toBeInTheDocument();
     const est = linha("Estrutural");
-    expect(within(est).queryByRole("combobox", { name: "Disciplina" })).not.toBeInTheDocument();
+    fireEvent.keyDown(within(est).getByRole("combobox", { name: "Disciplina" }), { key: "Enter" });
+    expect(within(screen.getByRole("listbox")).getByRole("option", { name: "Estrutural" })).toBeInTheDocument();
+    await act(async () =>
+      fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Elétrica" }))
+    );
+    expect(p.handleSaveDiscChanges).toHaveBeenCalledWith(expect.objectContaining({ id: "d1", nome: "Elétrica" }));
 
     await escolherEEsperar(within(est).getByRole("combobox", { name: "Prioridade" }), "Baixa");
     expect(p.handleSaveDiscChanges).toHaveBeenLastCalledWith(
@@ -213,7 +218,7 @@ describe("DisciplinasTableView: edição inline", () => {
 
   it("justificativa cancelada não aplica", async () => {
     render(<DisciplinasTableView {...p} />);
-    await escolherEEsperar(within(linha("Elétrica")).getByRole("combobox", { name: "Status" }), "Aguardando");
+    await escolherEEsperar(within(linha("Elétrica")).getByRole("combobox", { name: "Status" }), "Não Iniciado");
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(p.applyDiscStatusChange).not.toHaveBeenCalled();
@@ -221,7 +226,7 @@ describe("DisciplinasTableView: edição inline", () => {
 
   it("concluir pede a data real (já gravada ou hoje) e aplica com ela", async () => {
     render(<DisciplinasTableView {...p} />);
-    await escolherEEsperar(within(linha("Elétrica")).getByRole("combobox", { name: "Status" }), "Concluída");
+    await escolherEEsperar(within(linha("Elétrica")).getByRole("combobox", { name: "Status" }), "Concluído");
     let dialogo = screen.getByRole("alertdialog");
     expect(within(dialogo).getByText("Elétrica")).toBeInTheDocument();
     const data = within(dialogo).getByTestId("dp");
@@ -233,7 +238,7 @@ describe("DisciplinasTableView: edição inline", () => {
     expect(p.applyDiscStatusChange).toHaveBeenCalledWith(1, "Concluído", undefined, "2026-01-25");
 
     // Sem data gravada, sugere hoje; cancelar fecha sem aplicar.
-    await escolherEEsperar(within(linha("Sem banco")).getByRole("combobox", { name: "Status" }), "Concluída");
+    await escolherEEsperar(within(linha("Sem banco")).getByRole("combobox", { name: "Status" }), "Concluído");
     dialogo = screen.getByRole("alertdialog");
     expect(within(dialogo).getByTestId("dp")).toHaveValue(new Date().toISOString().split("T")[0]);
     fireEvent.click(within(dialogo).getByRole("button", { name: "Cancelar" }));
@@ -249,7 +254,7 @@ describe("DisciplinasTableView: edição inline", () => {
     expect(p.handleRemoveDisc).not.toHaveBeenCalled();
 
     await clicarAcao(user, linha("Hidráulica") as unknown as HTMLElement, "Excluir");
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir disciplina" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
     expect(p.handleRemoveDisc).toHaveBeenCalledWith(2);
   });
 });

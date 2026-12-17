@@ -76,10 +76,6 @@ const PROIBIDOS: { motivo: string; padrao: RegExp }[] = [
   { motivo: "sem teste grátis: sem trial", padrao: /\btrial\b/i },
   { motivo: "sem teste grátis: sem período de teste", padrao: /per[ií]odo\s+de\s+teste/i },
   { motivo: "o trial de 14 dias acabou", padrao: /\b14\s+dias\b/i },
-  {
-    motivo: "sem teste grátis: não prometer condições de teste",
-    padrao: /condi[cç][oõ]es\s+de\s+teste|posso\s+testar/i,
-  },
   { motivo: "cadastro aberto acabou (SPEC 133)", padrao: /crie\s+sua\s+conta|comece\s+agora|cadastre-se/i },
   { motivo: "preço antigo da tabela v3", padrao: /R\$\s*(490|690|1\.?290)\b/ },
   { motivo: "palavra banida da marca", padrao: /solu[cç][aã]o completa/i },
@@ -102,7 +98,7 @@ describe("copy da landing", () => {
     expect(trechos.length).toBeGreaterThan(500);
     expect(tudo).toContain("Agendar demonstração");
     expect(tudo).toContain("créditos de IA por mês");
-    expect(tudo).toContain("Gestão de projetos e obras");
+    expect(tudo).toContain("Gestão com agentes de IA");
   });
 
   it.each(PROIBIDOS.map((p) => [p.padrao.source, p] as const))("não usa /%s/", (_fonte, { motivo, padrao }) => {
@@ -110,9 +106,9 @@ describe("copy da landing", () => {
     expect(achados, motivo).toEqual([]);
   });
 
-  it("a home apresenta a tagline e o conteúdo explica a IA", () => {
+  it("a tagline da marca aparece na home e no fecho", () => {
     const tudo = trechos.map((t) => t.texto).join("\n");
-    expect(tudo).toContain("Gestão para quem entrega");
+    expect(tudo).toContain("Gestão com agentes de IA para escritórios de engenharia e arquitetura");
     expect(tudo).not.toMatch(/num fluxo só/);
     expect(tudo).toContain("A IA prepara");
   });

@@ -4,8 +4,6 @@ import { KpiResumo } from "@/components/KpiResumo";
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useSearchParams } from "react-router-dom";
-import { useAbrirLancamentoPelaUrl } from "../hooks/useAbrirLancamentoPelaUrl";
-import type { Lancamento } from "../hooks/useLancamentosUnified";
 import { useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -94,8 +92,6 @@ export default function Lancamentos() {
   );
 
   const [importar, setImportar] = useState(false);
-  const [doLink, setDoLink] = useState<Lancamento | null>(null);
-  useAbrirLancamentoPelaUrl(setDoLink);
   // Resumo dos indicadores mascarado como os cards ("ocultar valores").
   const formatCurrency = useMoneyMask();
 
@@ -258,7 +254,6 @@ export default function Lancamentos() {
           // visões (SPEC 150), que lembra a escolha e abre A pagar/A receber em aberto.
           onFiltersChange={(next) => (next.tipo !== filters.tipo ? trocarVisao(next) : setFilters(next))}
           onMutated={invalidate}
-          detalheInicial={doLink}
         />
 
         <ImportarLancamentosDialog open={importar} onOpenChange={setImportar} onImported={invalidate} />

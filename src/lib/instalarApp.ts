@@ -161,17 +161,15 @@ export function dispensarConvite(agora = Date.now()): void {
 }
 
 // ---------------------------------------------------------------------------
-// Manifest por público: cada experiência abre na própria rota.
+// Manifest por público: o escritório abre em /inicio, o cliente no portal.
 
-export type PublicoApp = "escritorio" | "portal" | "campo";
+export type PublicoApp = "escritorio" | "portal";
 
-export const MANIFEST_POR_PUBLICO: Record<PublicoApp, { href: string; titulo: string; appleTouchIcon: string }> = {
-  escritorio: { href: "/manifest.webmanifest", titulo: "Pilar", appleTouchIcon: "/apple-touch-icon.png" },
-  campo: { href: "/manifest-campo.webmanifest", titulo: "Pilar Campo", appleTouchIcon: "/icons/campo-180.png" },
-  portal: { href: "/manifest-portal.webmanifest", titulo: "Pilar Portal", appleTouchIcon: "/icons/portal-180.png" },
+export const MANIFEST_POR_PUBLICO: Record<PublicoApp, { href: string; titulo: string }> = {
+  escritorio: { href: "/manifest.webmanifest", titulo: "Pilar" },
+  portal: { href: "/manifest-portal.webmanifest", titulo: "Pilar Portal" },
 };
 
 export function publicoDaRota(pathname: string): PublicoApp {
-  if (pathname === "/campo" || pathname.startsWith("/campo/")) return "campo";
   return pathname === "/cliente" || pathname.startsWith("/cliente/") ? "portal" : "escritorio";
 }

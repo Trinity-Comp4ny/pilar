@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { CheckCircle2, ChevronDown, ExternalLink, Plus, Siren } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -13,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -339,12 +339,18 @@ function NovoIncidenteDialog({
       </div>
       <div className="space-y-1.5">
         <Label>Impacto</Label>
-        <EscolhaChips
-          ariaLabel="Impacto"
-          opcoes={SEVERIDADES}
-          value={severidade}
-          onChange={(v) => setSeveridade(v as Severidade)}
-        />
+        <Select value={severidade} onValueChange={(v) => setSeveridade(v as Severidade)}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SEVERIDADES.map((s) => (
+              <SelectItem key={s.value} value={s.value}>
+                {s.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <p className="text-xs text-ink-muted">{SEVERIDADES.find((s) => s.value === severidade)?.ajuda}</p>
       </div>
       <fieldset className="space-y-2">
@@ -405,12 +411,18 @@ function AtualizarDialog({
     >
       <div className="space-y-1.5">
         <Label>Etapa</Label>
-        <EscolhaChips
-          ariaLabel="Etapa"
-          opcoes={ETAPAS.map((e) => ({ value: e, label: statusLabel("status_incidente", e) }))}
-          value={status}
-          onChange={(v) => setStatus(v as IncidenteStatus)}
-        />
+        <Select value={status} onValueChange={(v) => setStatus(v as IncidenteStatus)}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ETAPAS.map((e) => (
+              <SelectItem key={e} value={e}>
+                {statusLabel("status_incidente", e)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {status === "resolvido" && (
           <p className="text-xs text-ink-muted">
             Os componentes voltam a operacional se nenhum outro incidente os afeta.

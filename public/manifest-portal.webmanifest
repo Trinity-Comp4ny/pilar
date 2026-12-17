@@ -14,19 +14,24 @@
   "categories": ["productivity", "business"],
   "icons": [
     {
-      "src": "/icons/portal-192.png",
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "/icon-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "/icons/portal-512.png",
+      "src": "/icon-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any"
     },
     {
-      "src": "/icons/portal-maskable-512.png",
+      "src": "/maskable-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"

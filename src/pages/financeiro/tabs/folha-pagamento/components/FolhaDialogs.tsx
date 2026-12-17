@@ -13,14 +13,13 @@ import {
 } from "@/components/ui/dialog";
 import { CheckCircle2, FileDown } from "lucide-react";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
-import { formatPercent, formatNumber } from "@/lib/format";
-import type { AdicionalFolha, FolhaItem, HistoryItem } from "../types";
+import { formatPercent } from "@/lib/format";
+import type { FolhaItem, HistoryItem } from "../types";
 import { getMonthLabel } from "../types";
-import { calcularVariavel, calcularTotal, subtotalProjeto, totalAdicionais } from "../folhaCalc";
+import { calcularVariavel, calcularTotal, subtotalProjeto } from "../folhaCalc";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { useAcaoPendente } from "@/hooks/useAcaoPendente";
-import { AdicionaisFolha } from "./AdicionaisFolha";
 import { ReadingRing } from "@/components/motion/ReadingRing";
 
 interface CloseMonthDialogProps {
@@ -92,9 +91,6 @@ interface DetailEditDialogProps {
   person: FolhaItem | null;
   isEditing: boolean;
   editForm: Partial<FolhaItem>;
-  canEdit?: boolean;
-  canEditAdicionais?: boolean;
-  onAdicionaisChange?: (items: AdicionalFolha[]) => void;
   onStartEditing: () => void;
   onCancelEditing: () => void;
   onSaveEditing: () => void;
@@ -107,9 +103,6 @@ export function DetailEditDialog({
   person,
   isEditing,
   editForm,
-  canEdit = true,
-  canEditAdicionais,
-  onAdicionaisChange,
   onStartEditing,
   onCancelEditing,
   onSaveEditing,
@@ -134,14 +127,12 @@ export function DetailEditDialog({
     .filter(Boolean)
     .join(" + ");
   const totalCalc = calcularTotal(salario, variavelCalc);
-  const adicionais = (isEditing ? editForm.adicionais_manuais : person?.adicionais_manuais) ?? [];
-  const totalExtras = totalAdicionais(adicionais);
   const totalManual = editForm.v_total;
   const totalDesacoplado = isEditing && totalManual !== undefined && Math.abs(totalManual - totalCalc) > 0.01;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEditing ? "Editar folha de pagamento" : "Detalhes da folha de pagamento"}</DialogTitle>
           <DialogDescription>
@@ -196,7 +187,7 @@ export function DetailEditDialog({
                 readOnlyWhenEditing
               />
               <EditableField
-                label={isEditing && totalExtras > 0 ? "Subtotal sem adicionais" : "Total"}
+                label="Total"
                 isEditing={isEditing}
                 value={person.v_total}
                 editValue={editForm.v_total ?? totalCalc}
@@ -206,15 +197,6 @@ export function DetailEditDialog({
               />
             </div>
 
-            <AdicionaisFolha
-              items={adicionais}
-              onChange={isEditing && canEditAdicionais ? onAdicionaisChange : undefined}
-            />
-            {isEditing && totalExtras > 0 && (
-              <p className="text-sm font-semibold">
-                Total a receber {formatCurrency((totalManual ?? totalCalc) + totalExtras)}
-              </p>
-            )}
             {isEditing && (
               <p className="text-xs text-muted-foreground">
                 Variável recalculado de {regraVariavel}. Total sugerido: {formatCurrency(totalCalc)}.
@@ -241,7 +223,9 @@ export function DetailEditDialog({
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {[
-                          temM2 ? `${formatNumber(p.area_m2 || 0)} m² × ${formatCurrency(person.p_valor_m2)}` : null,
+                          temM2
+                            ? `${(p.area_m2 || 0).toLocaleString("pt-BR")} m² × ${formatCurrency(person.p_valor_m2)}`
+                            : null,
                           temPercentual ? `${formatPercent(percentual)} de ${formatCurrency(p.valor_base ?? 0)}` : null,
                         ]
                           .filter(Boolean)
@@ -270,9 +254,9 @@ export function DetailEditDialog({
                 Salvar alterações
               </Button>
             </>
-          ) : canEdit ? (
+          ) : (
             <Button onClick={onStartEditing}>Editar</Button>
-          ) : null}
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -385,14 +369,6 @@ export function HistoryDetailDialog({
                     <TableCell>
                       <div className="font-medium">{item.p_nome}</div>
                       <div className="text-xs text-muted-foreground">{item.p_cargo}</div>
-                      {!!item.adicionais_manuais?.length && (
-                        <details className="mt-1">
-                          <summary className="cursor-pointer text-xs">
-                            Adicionais {formatCurrency(totalAdicionais(item.adicionais_manuais))}
-                          </summary>
-                          <AdicionaisFolha items={item.adicionais_manuais} />
-                        </details>
-                      )}
                     </TableCell>
                     <TableCell className="text-right">{formatCurrency(item.p_salario_fixo)}</TableCell>
                     <TableCell className="text-right text-positive-strong font-medium">

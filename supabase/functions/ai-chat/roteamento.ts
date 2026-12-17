@@ -45,7 +45,7 @@ const MODO: PerguntaEscolha = {
     consulta: "quer saber ou ver algo: pergunta, relatório, número, resumo",
     acao: "quer criar, cadastrar, registrar, lançar ou gerar algo novo, inclusive fechar ou gerar a folha de um mês",
     operacao:
-      "quer agir sobre um registro que já existe: converter lead ou proposta, marcar receita como recebida ou despesa como paga, quitar parcelas, pagar fatura de cartão, convidar cliente para o portal, mudar status, prazo ou prioridade (ex.: avisar que uma disciplina foi concluída), editar, excluir ou qualquer outra mudança",
+      "quer agir sobre um registro que já existe: converter lead ou proposta, marcar receita como recebida ou despesa como paga, quitar parcelas, pagar fatura de cartão, convidar cliente para o portal",
   },
 };
 
@@ -84,10 +84,6 @@ const OPERACAO: PerguntaEscolha = {
     quitar_parcela: "quitar parcelas antecipadamente",
     pagar_fatura: "pagar a fatura de um cartão",
     convidar_portal: "convidar um cliente para o portal do cliente",
-    atualizar:
-      "mudar status, prazo ou prioridade de uma disciplina, tarefa ou projeto que já existe (ex.: a elétrica foi concluída)",
-    nao_suportada:
-      "qualquer outra mudança em algo existente: excluir, renomear, trocar responsável, enviar, editar valor",
     [NENHUMA]: "o usuário não quer agir sobre um registro existente",
   },
 };

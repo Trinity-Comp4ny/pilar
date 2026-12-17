@@ -13,7 +13,6 @@ import { isEntryVeilMounted } from "../../../src/components/motion/veilState";
 import { dismissBoot } from "../../../src/components/motion/boot";
 import { useRouteEnter } from "../../../src/components/motion/useRouteEnter";
 import { conteudoProntoDe } from "./lib/htmlPronto";
-import { BotaoWhatsapp } from "./components/BotaoWhatsapp";
 
 // Só a home entra no bundle inicial. Páginas de módulo e FAQ viram chunks
 // próprios: ninguém que cai na landing paga por elas no primeiro carregamento.
@@ -31,21 +30,10 @@ const CalculadoraHonorarios = lazy(() =>
   import("./pages/Ferramentas").then((m) => ({ default: m.CalculadoraHonorarios }))
 );
 const ModeloProposta = lazy(() => import("./pages/Ferramentas").then((m) => ({ default: m.ModeloProposta })));
-const ModeloCronogramaDeObra = lazy(() =>
-  import("./pages/ModeloCronogramaDeObra").then((m) => ({ default: m.ModeloCronogramaDeObra }))
-);
-const ModeloDiarioDeObra = lazy(() =>
-  import("./pages/ModeloDiarioDeObra").then((m) => ({ default: m.ModeloDiarioDeObra }))
-);
 const Seguranca = lazy(() => import("./pages/Seguranca").then((m) => ({ default: m.Seguranca })));
-const Demonstracao = lazy(() => import("./pages/Demonstracao").then((m) => ({ default: m.Demonstracao })));
 const Catalogo = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.Catalogo })));
 const RecursoPage = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.RecursoPage })));
 const AgentesPage = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.AgentesPage })));
-const SeoLanding = lazy(() => import("./pages/SeoLanding").then((m) => ({ default: m.SeoLanding })));
-const CalculadoraMargem = lazy(() =>
-  import("./pages/CalculadoraMargem").then((m) => ({ default: m.CalculadoraMargem }))
-);
 const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
 
 /**
@@ -133,26 +121,6 @@ export default function App() {
               <Route path="/vs/whatsapp" element={<ComparativoPage slug="whatsapp" />} />
               <Route path="/vs/notion" element={<ComparativoPage slug="notion" />} />
               <Route path="/vs/erp-construtora" element={<ComparativoPage slug="erp-construtora" />} />
-              <Route path="/vs/omie-conta-azul" element={<ComparativoPage slug="omie-conta-azul" />} />
-              <Route path="/vs/software-de-arquitetura" element={<ComparativoPage slug="software-de-arquitetura" />} />
-              <Route path="/vs/sistema-simples" element={<ComparativoPage slug="sistema-simples" />} />
-              <Route path="/vs/plataforma-por-usuario" element={<ComparativoPage slug="plataforma-por-usuario" />} />
-              <Route
-                path="/software-gestao-escritorio-engenharia-arquitetura"
-                element={<SeoLanding tipo="comparativo" />}
-              />
-              <Route
-                path="/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura"
-                element={<SeoLanding tipo="escritorio" />}
-              />
-              <Route path="/controle-de-margem-de-obra" element={<SeoLanding tipo="margem" />} />
-              <Route path="/ferramentas/calculadora-de-margem-de-obra" element={<CalculadoraMargem />} />
-              <Route path="/vs/vobi" element={<ComparativoPage slug="vobi" />} />
-              <Route path="/vs/mais-controle" element={<ComparativoPage slug="mais-controle" />} />
-              <Route path="/vs/sienge" element={<ComparativoPage slug="sienge" />} />
-              <Route path="/vs/origamiflow" element={<ComparativoPage slug="origamiflow" />} />
-              <Route path="/vs/rio-system" element={<ComparativoPage slug="rio-system" />} />
-              <Route path="/vs/planno" element={<ComparativoPage slug="planno" />} />
               <Route path="/engenharia" element={<PublicoPage slug="engenharia" />} />
               <Route path="/arquitetura" element={<PublicoPage slug="arquitetura" />} />
               <Route path="/blog" element={<Blog />} />
@@ -160,31 +128,12 @@ export default function App() {
               <Route path="/ferramentas" element={<Ferramentas />} />
               <Route path="/ferramentas/calculadora-de-honorarios" element={<CalculadoraHonorarios />} />
               <Route path="/ferramentas/modelo-de-proposta" element={<ModeloProposta />} />
-              <Route path="/ferramentas/modelo-de-diario-de-obra" element={<ModeloDiarioDeObra />} />
-              <Route path="/ferramentas/modelo-de-cronograma-de-obra" element={<ModeloCronogramaDeObra />} />
               <Route path="/faq" element={<Faq />} />
               <Route path="/planos" element={<Planos />} />
               <Route path="/termos" element={<Termos />} />
               <Route path="/privacidade" element={<Privacidade />} />
               <Route path="/seguranca" element={<Seguranca />} />
-              <Route path="/demonstracao" element={<Demonstracao />} />
-              <Route path="/gestao-de-obra" element={<PublicoPage slug="gestao-de-obra" />} />
-              <Route path="/sob-medida" element={<PublicoPage slug="sob-medida" />} />
-              <Route path="/marcenaria" element={<PublicoPage slug="marcenaria" />} />
-              <Route path="/marmoraria" element={<PublicoPage slug="marmoraria" />} />
               <Route path="/funcionalidades" element={<Catalogo />} />
-              <Route
-                path="/funcionalidades/campo-registro-do-dia"
-                element={<RecursoPage slug="campo-registro-do-dia" />}
-              />
-              <Route path="/funcionalidades/campo-offline" element={<RecursoPage slug="campo-offline" />} />
-              <Route
-                path="/funcionalidades/campo-acesso-da-equipe"
-                element={<RecursoPage slug="campo-acesso-da-equipe" />}
-              />
-              <Route path="/funcionalidades/agente-extratos" element={<RecursoPage slug="agente-extratos" />} />
-              <Route path="/funcionalidades/agente-orcamentos" element={<RecursoPage slug="agente-orcamentos" />} />
-              <Route path="/funcionalidades/agente-estimativas" element={<RecursoPage slug="agente-estimativas" />} />
               <Route path="/funcionalidades/agentes" element={<AgentesPage />} />
               <Route path="/funcionalidades/propostas" element={<RecursoPage slug="propostas" />} />
               <Route path="/funcionalidades/financeiro" element={<RecursoPage slug="financeiro" />} />
@@ -214,7 +163,6 @@ export default function App() {
         </main>
 
         <LandingFooter />
-        <BotaoWhatsapp />
         <CookieConsentBanner />
       </div>
     </LazyMotion>

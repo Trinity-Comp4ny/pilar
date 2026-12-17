@@ -1,4 +1,3 @@
-import { MARKETING_URL } from "@/lib/marketingSite";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,7 +19,7 @@ export function AvisoPrivacidadeConvidado({
       Seus dados são tratados {quem ? `por ${quem}` : "pelo escritório que convidou você"}, que usa a Pilar. Saiba como
       na{" "}
       <a
-        href={`${MARKETING_URL}/privacidade`}
+        href="/privacidade"
         target="_blank"
         rel="noopener noreferrer"
         className="underline underline-offset-2 hover:text-foreground"

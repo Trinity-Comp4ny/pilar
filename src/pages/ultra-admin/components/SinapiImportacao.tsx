@@ -10,21 +10,12 @@ import { rotuloMesBase } from "@/lib/estimativaObra";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { UFS, type Regime } from "@/schemas/estimativaObra";
 import { toDataSourceResult } from "@/types/dataSource";
-import {
-  gravarComposicoes,
-  gravarSinapi,
-  lerAbasSinapi,
-  useParametrosEstimativa,
-  useSinapiGravado,
-} from "../estimativaAdmin";
+import { gravarSinapi, lerAbasSinapi, useParametrosEstimativa, useSinapiGravado } from "../estimativaAdmin";
 import {
   codigosDoCatalogo,
-  interpretarBaseDeComposicoes,
-  interpretarComposicoes,
   interpretarSinapi,
   resumirSinapi,
   type CoberturaDoCodigo,
-  type ComposicaoDaBase,
   type LinhaSinapiLida,
   type ResumoSinapi,
 } from "../estimativaSinapiImport";
@@ -103,29 +94,13 @@ export function SinapiImportacao() {
     ? Math.max(...resumos.filter((r) => r.mesBase === maisRecente).map((r) => r.codigos))
     : 0;
 
-  const resultado = useMemo(() => {
-    if (!arquivo) return null;
-    const insumos = interpretarSinapi(arquivo.abas, catalogo);
-    const composicoes = interpretarComposicoes(arquivo.abas, catalogo);
-    const base = interpretarBaseDeComposicoes(arquivo.abas);
-    // Composição é parte do mês: erro dela também trava a gravação, como o robô faz.
-    return {
-      ...insumos,
-      erroGeral: insumos.erroGeral ?? composicoes.erroGeral ?? base.erroGeral,
-      composicoes: base.composicoes,
-      erros: [...insumos.erros, ...composicoes.erros],
-      linhas: [...insumos.linhas, ...composicoes.linhas],
-    };
-  }, [arquivo, catalogo]);
+  const resultado = useMemo(() => (arquivo ? interpretarSinapi(arquivo.abas, catalogo) : null), [arquivo, catalogo]);
   const jaImportado = resultado?.mesBase
     ? resumos.filter((r) => r.mesBase === resultado.mesBase && resultado.regimes.includes(r.regime))
     : [];
 
   const importar = useAcaoEmpresa({
-    run: async (e: { linhas: LinhaSinapiLida[]; composicoes: ComposicaoDaBase[]; fonte: string }) => {
-      await gravarSinapi(e.linhas, e.fonte);
-      await gravarComposicoes(e.composicoes, e.fonte);
-    },
+    run: (e: { linhas: LinhaSinapiLida[]; fonte: string }) => gravarSinapi(e.linhas, e.fonte),
     sucesso: (e) =>
       `SINAPI de ${rotuloMesBase(e.linhas[0].mes_base)} importado: ${formatNumber(e.linhas.length)} preços.`,
     erro: "Não foi possível importar o SINAPI",
@@ -183,7 +158,7 @@ export function SinapiImportacao() {
       <input
         ref={entrada}
         type="file"
-        accept=".xlsx,.zip"
+        accept=".xlsx"
         className="sr-only"
         aria-label="Relatório do SINAPI"
         onChange={(e) => void escolherArquivo(e.target.files?.[0])}
@@ -199,8 +174,7 @@ export function SinapiImportacao() {
             action={{ label: "Escolher o relatório", onClick: () => entrada.current?.click(), variant: "brand" }}
           >
             <p className="mt-3 text-xs text-ink-soft">
-              O zip SINAPI-AAAA-MM-formato-xlsx que a Caixa publica perto do dia 9, ou a planilha SINAPI_Referência de
-              dentro dele.
+              Arquivo SINAPI_Referência_AAAA_MM.xlsx, de dentro do zip que a Caixa publica perto do dia 9.
             </p>
           </EmptyState>
         </div>
@@ -212,8 +186,8 @@ export function SinapiImportacao() {
                 Importar o SINAPI de um mês
               </h2>
               <p className="max-w-xl text-sm text-ink-soft">
-                O mês e o regime vêm das abas ISD e ICD (insumos) e CSD e CCD (composições). Dos insumos ficam os itens
-                do catálogo; das composições fica a base inteira do mês, usada na busca por escopo.
+                O mês e o regime vêm das abas ISD (sem desoneração) e ICD (com desoneração). Só os preços dos itens do
+                catálogo são guardados.
               </p>
             </div>
             <Button variant={arquivo ? "outline" : "brand"} loading={lendo} onClick={() => entrada.current?.click()}>
@@ -317,7 +291,6 @@ export function SinapiImportacao() {
                     importar.mutate(
                       {
                         linhas: resultado.linhas,
-                        composicoes: resultado.composicoes,
                         fonte: `SINAPI ${rotuloMesBase(resultado.mesBase ?? "")} (${arquivo.nome})`.slice(0, 200),
                       },
                       { onSuccess: () => setArquivo(null) }

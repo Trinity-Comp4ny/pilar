@@ -21,7 +21,6 @@ export {
   templateConviteAcessoCampo,
   templateMensagemManual,
   templateMensagemPortal,
-  templateNovaSenhaConvidado,
   templatePropostaEnvio,
   templateSolicitacaoCliente,
 } from "./templates/escritorio.ts";

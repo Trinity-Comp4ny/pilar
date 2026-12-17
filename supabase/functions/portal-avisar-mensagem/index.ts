@@ -1,4 +1,3 @@
-import { origemDaEntradaExterna } from "../_shared/entradas-externas.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withSentry } from "../_shared/sentry.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -89,7 +88,7 @@ serve(
         .maybeSingle();
       if (!empresa?.email) return jsonResponse({ enviados: 0, motivo: "empresa_sem_email" }, 200, req);
 
-      const portalUrl = `${origemDaEntradaExterna("portal")}${caminho}`;
+      const appUrl = (Deno.env.get("APP_URL") ?? "https://app.pilarsoft.com.br").replace(/\/+$/, "");
       const escopo = msg.entrega_id ?? msg.obra_id ?? msg.projeto_id;
       const janela = Math.floor(Date.now() / JANELA_MS);
 
@@ -109,7 +108,7 @@ serve(
               autor: msg.autor_nome,
               trecho: msg.texto,
               origem,
-              portalUrl,
+              portalUrl: `${appUrl}${caminho}`,
               empresaNome: empresa.nome ?? undefined,
             }),
           });

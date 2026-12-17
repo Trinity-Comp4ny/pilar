@@ -29,9 +29,9 @@ import { FalhaDaIa, useInterpretarObra, useSaldoDeTokens } from "./useDescreverO
 type InsumosProntos = Extract<Insumos, { estado: "ok" }>;
 
 const CATALOGO = new Map<AdicionalId, ItemDoCatalogo>(GRUPOS.flatMap((g) => g.itens.map((i) => [i.id, i] as const)));
-const EXEMPLOS = ["6 splits de 12.000 BTU e aquecedor solar", "Piscina de 8 x 4 m e paisagismo"];
+const EXEMPLOS = ["6 splits de 12.000 BTU e aquecedor solar", "Piscina de 8 x 4 m, área gourmet e elevador"];
 const PLACEHOLDER =
-  "Ex.: 6 splits de 12.000 BTU e 2 de 18.000, aquecedor solar, painel fotovoltaico de 10 kWp, automação, piscina de 20 m²";
+  "Ex.: 6 splits de 12.000 BTU e 2 de 18.000, aquecedor solar, painel fotovoltaico de 10 kWp, automação, piscina de 20 m², terreno inclinado com 60 m² de muro de arrimo";
 
 type Estado =
   | { tipo: "parado" }
@@ -249,8 +249,8 @@ function Leitura({
       <div className="mt-3 rounded-xl border border-dashed p-4">
         <p className="text-sm font-semibold text-ink">Não reconheci nenhum item da lista</p>
         <p className="mb-3 mt-1 text-sm text-ink-soft">
-          O texto não cita nada que o CUB não cubra (ar-condicionado, piscina, paisagismo, ou marcenaria). Descreva
-          assim:
+          O texto não cita nada que o CUB não cubra (ar-condicionado, aquecedor solar, energia solar, automação,
+          piscina, gourmet, paisagismo, elevador, subsolo, marcenaria ou terreno inclinado). Descreva assim:
         </p>
         <div className="flex flex-wrap gap-2">
           {EXEMPLOS.map((e) => (
@@ -408,7 +408,7 @@ function LinhaLida({
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink">
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
           {nome}
-          {origem && <ChipOrigem tipo={origem.tipo} className="px-2 py-0 text-xs" />}
+          {origem && <ChipOrigem tipo={origem.tipo} className="px-2 py-0 text-2xs" />}
         </p>
         {item.trecho && <p className="ml-5 mt-0.5 text-xs text-ink-soft">&quot;{item.trecho}&quot;</p>}
       </div>

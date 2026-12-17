@@ -358,6 +358,30 @@ vi.mock("@/pages/projetos/components/CronogramaProjetosTab", () => ({
   ),
 }));
 vi.mock("@/pages/projetos/components/MapaTab", () => ({ MapaTab: () => <div>aba-mapa</div> }));
+vi.mock("@/pages/projetos/components/ProjectDetailDialog", () => ({
+  ProjectDetailDialog: ({
+    open,
+    projeto,
+    onEdit,
+    onProjectUpdated,
+  }: {
+    open: boolean;
+    projeto: P | null;
+    onEdit: (p: P) => void;
+    onProjectUpdated: () => void;
+  }) =>
+    open && projeto ? (
+      <div>
+        detalhe:{projeto.nome}
+        <button type="button" onClick={() => onEdit(projeto)}>
+          detalhe-editar
+        </button>
+        <button type="button" onClick={onProjectUpdated}>
+          detalhe-atualizou
+        </button>
+      </div>
+    ) : null,
+}));
 vi.mock("@/pages/projetos/components/ProjetoFormDialog", () => ({
   ProjetoFormDialog: ({ open, editProjeto, onSaved }: { open: boolean; editProjeto: P | null; onSaved: () => void }) =>
     open ? (
@@ -376,6 +400,9 @@ vi.mock("@/pages/projetos/components/ManageDisciplinasDialog", () => ({
         dialogo-disciplinas
       </button>
     ) : null,
+}));
+vi.mock("@/pages/projetos/components/FluxoDisciplinasDialog", () => ({
+  FluxoDisciplinasDialog: ({ open }: { open: boolean }) => (open ? <div>dialogo-fluxos</div> : null),
 }));
 vi.mock("@/pages/projetos/components/PausarProjetoDialog", () => ({ PausarProjetoDialog: () => null }));
 vi.mock("@/pages/projetos/components/RetomarProjetoDialog", () => ({ RetomarProjetoDialog: () => null }));
@@ -447,13 +474,7 @@ const PROJETOS = [
 ];
 
 function Url() {
-  const location = useLocation();
-  return (
-    <>
-      <span data-testid="url">{location.search}</span>
-      <span data-testid="pathname">{location.pathname}</span>
-    </>
-  );
+  return <span data-testid="url">{useLocation().search}</span>;
 }
 
 function abrir(url = "/projetos") {
@@ -621,29 +642,39 @@ describe("Projetos: estados e abas", () => {
 });
 
 describe("Projetos: ações", () => {
-  it("cabeçalho abre Disciplinas, no desktop e no celular", () => {
+  it("cabeçalho abre Disciplinas e Fluxos; no celular pelo menu", async () => {
     const { invalidate } = abrir();
     fireEvent.click(screen.getByRole("button", { name: /Disciplinas/ }));
     fireEvent.click(screen.getByRole("button", { name: "dialogo-disciplinas" }));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["disciplinas"] });
+    fireEvent.click(screen.getByRole("button", { name: /Fluxos/ }));
+    expect(screen.getByText("dialogo-fluxos")).toBeInTheDocument();
   });
 
-  it("no celular o botão de Disciplinas é só o ícone", () => {
+  it("no celular as ações ficam no menu '⋯'", async () => {
     ctx.mobile = true;
+    const userEvent = (await import("@testing-library/user-event")).default;
+    const user = userEvent.setup();
     abrir();
-    fireEvent.click(screen.getByRole("button", { name: "Disciplinas" }));
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Fluxos/ }));
+    expect(screen.getByText("dialogo-fluxos")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Disciplinas/ }));
     expect(screen.getByRole("button", { name: "dialogo-disciplinas" })).toBeInTheDocument();
   });
 
-  it("abre o projeto pelo cartão e preserva as ações de edição e criação", () => {
+  it("card: abrir detalhe, editar e salvar recarregam", () => {
     const { invalidate } = abrir();
     fireEvent.click(screen.getByRole("button", { name: "abrir-card" }));
-    expect(screen.getByTestId("pathname")).toHaveTextContent("/projetos/p1");
-    fireEvent.click(screen.getByRole("button", { name: "editar-card" }));
+    expect(screen.getByText("detalhe:Torre Alfa")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "detalhe-atualizou" }));
+    fireEvent.click(screen.getByRole("button", { name: "detalhe-editar" }));
+    expect(screen.queryByText("detalhe:Torre Alfa")).not.toBeInTheDocument();
     expect(screen.getByText("form:Torre Alfa")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "form-salvou" }));
     fireEvent.click(screen.getByRole("button", { name: "quick-add" }));
-    expect(invalidate).toHaveBeenCalledTimes(2);
+    expect(invalidate).toHaveBeenCalledTimes(3);
     fireEvent.click(screen.getByRole("button", { name: "Novo projeto" }));
     expect(screen.getByText("form:novo")).toBeInTheDocument();
   });

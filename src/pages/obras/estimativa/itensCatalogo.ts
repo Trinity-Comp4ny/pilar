@@ -1,7 +1,6 @@
 // Itens que o CUB não cobre, como aparecem no passo "O que a obra tem" (SPEC 137). O preço e a origem de cada
 // um vêm do motor (`previaDoItem`); aqui só há agrupamento, controle e texto. Ids são os de `ADICIONAIS_IDS`.
 import type { AdicionalId, Ficha } from "@/schemas/estimativaObra";
-import { formatNumber } from "@/lib/format";
 
 type Controle = "contador" | "alternar" | "metros" | "marcenaria" | "relevo";
 
@@ -14,10 +13,6 @@ export interface ItemDoCatalogo {
   /** Unidade do preço, no singular (aparelho, conjunto, kWp, m²). */
   porUnidade?: string;
   so?: "residencial";
-  /** Explica a medida ou o item a quem não conhece. */
-  ajuda?: string;
-  /** Padrões em que o item é oferecido. Item já incluído continua visível, para poder ser tirado. */
-  padroes?: Ficha["padrao"][];
 }
 
 export interface GrupoDoCatalogo {
@@ -26,19 +21,7 @@ export interface GrupoDoCatalogo {
   itens: ItemDoCatalogo[];
 }
 
-const SEM_TABELA = "Sem tabela de preço: você informa o valor depois, e o serviço já entra no cronograma.";
-
 export const GRUPOS: GrupoDoCatalogo[] = [
-  {
-    titulo: "Terreno e preparo",
-    nota: SEM_TABELA,
-    itens: [
-      { id: "demolicao", nome: "Demolição e limpeza do terreno", controle: "metros", unidade: "m²", porUnidade: "m²" },
-      { id: "sondagem", nome: "Sondagem e topografia", controle: "alternar" },
-      { id: "terraplenagem", nome: "Terreno inclinado", controle: "relevo" },
-      { id: "subsolo", nome: "Subsolo", controle: "alternar" },
-    ],
-  },
   {
     titulo: "Climatização",
     nota: "O SINAPI traz o aparelho. Tubulação, dreno e instalação você informa depois.",
@@ -65,54 +48,31 @@ export const GRUPOS: GrupoDoCatalogo[] = [
         controle: "alternar",
         porUnidade: "conjunto, sem instalação",
       },
-      {
-        id: "fv",
-        nome: "Energia solar fotovoltaica",
-        controle: "contador",
-        unidade: "kWp",
-        porUnidade: "kWp",
-        ajuda:
-          "kWp (quilowatt-pico) é a potência total das placas, a medida usada nos orçamentos de energia solar. O projeto do instalador informa; se ainda não tem, deixe zerado.",
-      },
-      { id: "gerador", nome: "Gerador de energia", controle: "alternar" },
+      { id: "fv", nome: "Energia solar fotovoltaica", controle: "contador", unidade: "kWp", porUnidade: "kWp" },
     ],
   },
-  {
-    titulo: "Instalações especiais",
-    nota: SEM_TABELA,
-    itens: [
-      { id: "automacao", nome: "Automação residencial", controle: "alternar" },
-      { id: "spda", nome: "SPDA (para-raios) e aterramento", controle: "alternar" },
-      { id: "cftv", nome: "CFTV, alarme e interfone", controle: "alternar" },
-      { id: "gas", nome: "Central de gás", controle: "alternar" },
-      { id: "cisterna", nome: "Cisterna e reuso de água", controle: "alternar" },
-      { id: "pci", nome: "Prevenção e combate a incêndio", controle: "alternar" },
-    ],
-  },
-  {
-    titulo: "Marcenaria e móveis planejados",
-    itens: [{ id: "marcenaria", nome: "Marcenaria e móveis planejados", controle: "marcenaria" }],
-  },
-  {
-    titulo: "Elevador",
-    nota: "Oferecido em obra de padrão alto.",
-    itens: [{ id: "elevador", nome: "Elevador", controle: "alternar", padroes: ["alto"] }],
-  },
+  { titulo: "Automação", itens: [{ id: "automacao", nome: "Automação residencial", controle: "alternar" }] },
   {
     titulo: "Lazer",
     itens: [
       { id: "piscina", nome: "Piscina", controle: "metros", unidade: "m²", porUnidade: "m²", so: "residencial" },
       { id: "gourmet", nome: "Área gourmet", controle: "alternar", so: "residencial" },
-      { id: "churrasqueira", nome: "Churrasqueira", controle: "alternar" },
-      { id: "lareira", nome: "Lareira", controle: "alternar" },
-      { id: "quadra", nome: "Quadra esportiva", controle: "metros", unidade: "m²", porUnidade: "m²" },
-      { id: "playground", nome: "Playground", controle: "metros", unidade: "m²", porUnidade: "m²" },
-      { id: "deck", nome: "Deck", controle: "metros", unidade: "m²", porUnidade: "m²" },
     ],
   },
   {
-    titulo: "Paisagismo",
-    itens: [{ id: "paisagismo", nome: "Paisagismo", controle: "alternar", porUnidade: "m² de área livre" }],
+    titulo: "Área externa e terreno",
+    itens: [
+      { id: "paisagismo", nome: "Paisagismo", controle: "alternar", porUnidade: "m² de área livre" },
+      { id: "terraplenagem", nome: "Terreno inclinado", controle: "relevo" },
+    ],
+  },
+  {
+    titulo: "Marcenaria e circulação",
+    itens: [
+      { id: "marcenaria", nome: "Marcenaria e móveis planejados", controle: "marcenaria" },
+      { id: "elevador", nome: "Elevador", controle: "alternar" },
+      { id: "subsolo", nome: "Subsolo", controle: "alternar" },
+    ],
   },
 ];
 
@@ -155,20 +115,19 @@ export function resumoDosItens(ficha: Ficha): string[] {
       if (item.so && !residencial) continue;
       const n = quantidadeNaFicha(item, ficha);
       if (n <= 0) continue;
-      if (item.id === "piscina") linhas.push(`piscina de ${formatNumber(n)} m²`);
+      if (item.id === "piscina") linhas.push(`piscina de ${n.toLocaleString("pt-BR")} m²`);
       else if (item.id === "marcenaria")
         linhas.push(`marcenaria ${ficha.marcenaria === "basica" ? "básica" : "completa"}`);
       else if (item.id === "terraplenagem") {
         linhas.push(
           ficha.arrimo > 0
-            ? `terreno inclinado, ${formatNumber(ficha.arrimo)} m² de muro de arrimo`
+            ? `terreno inclinado, ${ficha.arrimo.toLocaleString("pt-BR")} m² de muro de arrimo`
             : "terreno inclinado, muro de arrimo a medir"
         );
       } else if (item.controle === "contador")
         linhas.push(
-          `${formatNumber(n)} ${item.unidade === "kWp" ? "kWp de energia solar" : `× ${item.nome.toLowerCase()}`}`
+          `${n.toLocaleString("pt-BR")} ${item.unidade === "kWp" ? "kWp de energia solar" : `× ${item.nome.toLowerCase()}`}`
         );
-      else if (item.controle === "metros") linhas.push(`${item.nome.toLowerCase()}, ${formatNumber(n)} m²`);
       else linhas.push(item.nome.toLowerCase());
     }
   }

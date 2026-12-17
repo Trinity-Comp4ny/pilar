@@ -14,14 +14,12 @@ import { RdoFeedCard } from "@/pages/obras/components/RdoFeedCard";
 import { EmptyState } from "@/components/EmptyState";
 import type { ClienteAccount } from "@/hooks/useClienteAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { formatDate as formatDateLib } from "@/lib/format";
 
 import { ReadingRing } from "@/components/motion/ReadingRing";
 
-// Fallback próprio ("A definir") preservado: o lib devolve "-" para vazio.
 function formatDate(d: string | null | undefined): string {
   if (!d) return "A definir";
-  return formatDateLib(d);
+  return new Date(d + "T00:00:00").toLocaleDateString("pt-BR");
 }
 
 const ABAS_OBRA: SectionTab[] = [

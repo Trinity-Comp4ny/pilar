@@ -11,9 +11,10 @@ import { MfaBackupCodes } from "@/components/MfaBackupCodes";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
+import { AuthPromessa } from "@/components/AuthPromessa";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { PainelPilar } from "@/components/auth/PainelPilar";
+import { VideoLateral } from "@/components/auth/VideoLateral";
 
 // ─── OTP Input ────────────────────────────────────────────────────────────────
 
@@ -195,9 +196,13 @@ export default function MfaSetupPage() {
     <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
       {/* Lado Esquerdo - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
+        <div className="absolute inset-0 -z-10 pointer-events-none">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-brand/6 rounded-full blur-[100px] animate-aurora" />
+        </div>
+
         <button
           onClick={handleLogout}
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
+          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-brand transition-colors font-medium text-sm group"
         >
           <LogOut className="w-4 h-4" />
           Sair
@@ -316,7 +321,7 @@ export default function MfaSetupPage() {
 
               <button
                 onClick={() => setStep(1)}
-                className="w-full text-xs text-ink-soft hover:text-ink transition-colors text-center"
+                className="w-full text-xs text-ink-soft hover:text-brand transition-colors text-center"
               >
                 ← Voltar
               </button>
@@ -386,7 +391,7 @@ export default function MfaSetupPage() {
 
               <button
                 onClick={() => setStep(2)}
-                className="w-full text-xs text-ink-soft hover:text-ink transition-colors text-center"
+                className="w-full text-xs text-ink-soft hover:text-brand transition-colors text-center"
               >
                 ← Voltar
               </button>
@@ -412,7 +417,7 @@ export default function MfaSetupPage() {
 
               <Button
                 variant="brand"
-                className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98]"
+                className="w-full h-11 font-medium shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all active:scale-[0.98]"
                 onClick={() => handleVerify(code)}
                 disabled={code.length < 6 || submitting}
               >
@@ -421,12 +426,12 @@ export default function MfaSetupPage() {
               </Button>
 
               <div className="flex flex-col items-center gap-2">
-                <button onClick={() => setStep(3)} className="text-xs text-ink-soft hover:text-ink transition-colors">
+                <button onClick={() => setStep(3)} className="text-xs text-ink-soft hover:text-brand transition-colors">
                   ← Voltar para o QR Code
                 </button>
                 <button
                   onClick={() => setHelpOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-brand transition-colors"
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
                   Precisa de ajuda?
@@ -464,11 +469,29 @@ export default function MfaSetupPage() {
           )}
         </div>
       </div>
-      <PainelPilar
-        className="w-1/2 shrink-0"
-        titulo="Mais uma camada de segurança."
-        texto="Com duas etapas, a senha sozinha não abre a sua conta."
-      />
+
+      {/* Lado Direito - Visual */}
+      <div className="hidden lg:flex w-1/2 relative bg-black items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <VideoLateral className="w-full h-full object-cover opacity-70 scale-105 animate-pulse-slow grayscale" />
+          <div className="absolute inset-0 bg-black/20" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
+        </div>
+
+        <div className="relative z-10 flex flex-col justify-between h-full w-full p-16 text-white">
+          <div className="animate-in fade-in slide-in-from-top-8 duration-700 flex justify-end">
+            <div className="opacity-80">
+              <Logo tone="inverted" size="sm" />
+            </div>
+          </div>
+
+          <AuthPromessa />
+
+          <div className="text-xs text-white/40 text-right animate-in fade-in duration-1000 delay-300">
+            © {new Date().getFullYear()} Pilar. Todos os direitos reservados.
+          </div>
+        </div>
+      </div>
 
       <MfaHelpModal open={helpOpen} onOpenChange={setHelpOpen} />
     </div>

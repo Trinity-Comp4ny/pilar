@@ -212,6 +212,9 @@ export default {
           foreground: "hsl(var(--fill-success-fg) / <alpha-value>)",
         },
       },
+      fontFamily: {
+        montserrat: ["Montserrat", "sans-serif"],
+      },
       // Escala tipográfica FLUIDA (clamp via tokens em tokens.css).
       // Só landing + títulos de módulo — NÃO usar em tabelas de dados.
       // font-size + line-height acoplados (o util Heading consome estes).
@@ -236,15 +239,10 @@ export default {
         content: "var(--container-content)",
         wide: "var(--container-wide)",
       },
-      // Largura mínima do botão primário (token em tokens.css) → min-w-btn-primary
-      minWidth: {
-        "btn-primary": "var(--button-primary-min-width)",
-      },
       // Motion coeso (tokens em tokens.css) → ease-out-expo/quint, duration-fast/base/slow
       transitionTimingFunction: {
         "out-expo": "var(--ease-out-expo)",
         "out-quint": "var(--ease-out-quint)",
-        spring: "var(--ease-spring)",
       },
       transitionDuration: {
         fast: "var(--dur-fast)",
@@ -254,16 +252,12 @@ export default {
       backgroundImage: {
         "gradient-primary": "var(--gradient-primary)",
         "gradient-subtle": "var(--gradient-subtle)",
+        "gradient-brand": "var(--gradient-brand)",
       },
       boxShadow: {
         elegant: "var(--shadow-elegant)",
-        clay: "var(--shadow-clay)",
         card: "var(--shadow-card)",
         popover: "var(--shadow-popover)",
-        // 5 estados do botão (R37, tokens em tokens.css)
-        btn: "var(--shadow-btn)",
-        "btn-hover": "var(--shadow-btn-hover)",
-        "btn-pressed": "var(--shadow-btn-pressed)",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -279,35 +273,40 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "clay-float": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-4px)" },
-        },
         "fade-up": {
           from: { opacity: "0", transform: "translateY(20px)" },
           to: { opacity: "1", transform: "translateY(0)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-14px)" },
+        },
+        aurora: {
+          "0%, 100%": { transform: "translate(0, 0) scale(1)" },
+          "33%": { transform: "translate(5%, -6%) scale(1.06)" },
+          "66%": { transform: "translate(-4%, 5%) scale(0.97)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-up": "fade-up 0.65s ease-out both",
-        "clay-float": "clay-float 3.6s ease-in-out infinite",
+        float: "float 7s ease-in-out infinite",
+        "float-slow": "float 10s ease-in-out infinite",
+        aurora: "aurora 14s ease-in-out infinite",
+        "aurora-alt": "aurora 18s ease-in-out infinite reverse",
       },
     },
     fontFamily: {
       sans: ["Inter", "sans-serif"],
       heading: ["Inter", "sans-serif"],
+      montserrat: ["Montserrat", "sans-serif"],
     },
     boxShadow: {
       elegant: "var(--shadow-elegant)",
       card: "var(--shadow-card)",
       popover: "var(--shadow-popover)",
       soft: "0 20px 25px -5px rgba(0, 0, 0, 0.05)",
-      // 5 estados do botão (R37, tokens em tokens.css) — espelha o extend acima
-      btn: "var(--shadow-btn)",
-      "btn-hover": "var(--shadow-btn-hover)",
-      "btn-pressed": "var(--shadow-btn-pressed)",
     },
   },
   plugins: [tailwindcssAnimate],

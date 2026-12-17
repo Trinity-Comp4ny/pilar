@@ -19,7 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { parseCurrencyString } from "@/lib/currencyUtils";
-import { formatCurrency } from "@/lib/format";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -63,7 +62,13 @@ export function GrupoParcelaActions({ lancamento: l, onChanged }: Props) {
         <div className="text-xs text-muted-foreground space-y-0.5">
           {l.grupo_total_original != null && (
             <div>
-              Total original: <span className="font-mono">{formatCurrency(l.grupo_total_original)}</span>
+              Total original:{" "}
+              <span className="font-mono">
+                {l.grupo_total_original.toLocaleString("pt-BR", {
+                  style: "currency",
+                  currency: "BRL",
+                })}
+              </span>
             </div>
           )}
           {l.parcela_total && (

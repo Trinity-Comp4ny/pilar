@@ -3,7 +3,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormDialog } from "@/components/FormDialog";
-import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Plus } from "lucide-react";
 import { formatCurrencyInput } from "@/lib/currencyUtils";
 import type { ContaItem, CartaoItem } from "../hooks/useContasCartoes";
@@ -76,18 +75,17 @@ export function CartaoFormDialog({
         submitLabel={selectedCartao ? "Atualizar cartão" : "Salvar cartão"}
       >
         <div className="space-y-4">
-          <p className="text-sm font-semibold text-ink">O cartão</p>
           <div className="space-y-2">
-            <Label>Qual o tipo do cartão?</Label>
-            <EscolhaChips
-              ariaLabel="Qual o tipo do cartão?"
-              opcoes={[
-                { value: "credito", label: "Crédito" },
-                { value: "debito", label: "Débito" },
-              ]}
-              value={tipoCartao}
-              onChange={(v) => setTipoCartao(v as "credito" | "debito")}
-            />
+            <Label>Tipo de Cartão</Label>
+            <Select value={tipoCartao} onValueChange={(v) => setTipoCartao(v as "credito" | "debito")}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="credito">Crédito</SelectItem>
+                <SelectItem value="debito">Débito</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label>
@@ -95,7 +93,6 @@ export function CartaoFormDialog({
             </Label>
             <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Nubank Platinum" />
           </div>
-          <p className="text-sm font-semibold text-ink">Fatura</p>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>

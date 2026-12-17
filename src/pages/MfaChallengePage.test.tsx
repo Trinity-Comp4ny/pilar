@@ -22,6 +22,7 @@ vi.mock("@/hooks/useMfa", () => ({ useMfa: () => mfa }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ signOut, refreshMfaLevel }) }));
 vi.mock("sonner", () => ({ toast: { error: toastError, success: toastSuccess } }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
+vi.mock("@/components/AuthPromessa", () => ({ AuthPromessa: () => null }));
 vi.mock("@/components/MfaHelpModal", () => ({ MfaHelpModal: () => null }));
 
 // input-otp usa ResizeObserver e elementFromPoint; o jsdom não tem.
@@ -110,7 +111,7 @@ describe("MfaChallengePage", () => {
   it("código de recuperação vazio não é enviado", async () => {
     renderPage();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /Usar um código de recuperação/ }));
+    await user.click(screen.getByRole("button", { name: /Não tenho acesso ao autenticador/ }));
     expect(screen.getByRole("button", { name: "Usar código de recuperação" })).toBeDisabled();
     await user.type(screen.getByPlaceholderText("XXXX-XXXX"), "   {Enter}");
     expect(toastError).toHaveBeenCalledWith("Informe o código de recuperação");
@@ -121,7 +122,7 @@ describe("MfaChallengePage", () => {
     mfa.recoverWithBackupCode.mockResolvedValue(false);
     renderPage();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /Usar um código de recuperação/ }));
+    await user.click(screen.getByRole("button", { name: /Não tenho acesso ao autenticador/ }));
     await user.type(screen.getByPlaceholderText("XXXX-XXXX"), "abcd efgh");
     await user.click(screen.getByRole("button", { name: "Usar código de recuperação" }));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("Código inválido ou já utilizado"));
@@ -132,7 +133,7 @@ describe("MfaChallengePage", () => {
   it("código de recuperação válido libera o acesso", async () => {
     renderPage();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /Usar um código de recuperação/ }));
+    await user.click(screen.getByRole("button", { name: /Não tenho acesso ao autenticador/ }));
     await user.type(screen.getByPlaceholderText("XXXX-XXXX"), "ABCD-EFGH");
     await user.click(screen.getByRole("button", { name: "Usar código de recuperação" }));
     expect(await screen.findByTestId("inicio")).toBeInTheDocument();
@@ -142,7 +143,7 @@ describe("MfaChallengePage", () => {
     mfa.recoverWithBackupCode.mockRejectedValue(new Error("AuthRetryableFetchError"));
     renderPage();
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /Usar um código de recuperação/ }));
+    await user.click(screen.getByRole("button", { name: /Não tenho acesso ao autenticador/ }));
     await user.type(screen.getByPlaceholderText("XXXX-XXXX"), "ABCD-EFGH");
     await user.click(screen.getByRole("button", { name: "Usar código de recuperação" }));
     await waitFor(() =>

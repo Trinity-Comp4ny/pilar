@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
+  PRIORIDADE_DOT_CLASS,
   PRIORIDADE_LABEL,
   PRIORIDADE_ORDER,
   corDaEtapa,
@@ -39,7 +40,6 @@ import type { Comentario, PessoaOpcao, TarefaInput, TarefaItem } from "@/hooks/t
 import type { ServicoObra } from "@/lib/tarefas/servicoObra";
 import { apagarNotificacoesComentario, notificarMencao } from "@/lib/notificarMencao";
 import { ComentariosLista } from "@/components/atividades/ComentariosLista";
-import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useComentarioAutoria } from "@/hooks/useComentarioAutoria";
 
 const SEM = "__none__";
@@ -275,7 +275,7 @@ function TarefaFormBody({
           Propriedades e descrição à esquerda; atividades à direita.
         </DialogDescription>
         <div className="mb-2 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
             <CheckSquare className="h-3 w-3" /> Tarefa
           </span>
           {tarefa?.numero != null && (
@@ -340,13 +340,21 @@ function TarefaFormBody({
               </Prop>
 
               <Prop icon={Flag} label="Prioridade">
-                <EscolhaChips
-                  ariaLabel="Qual a prioridade?"
-                  opcoes={PRIORIDADE_ORDER.map((p) => ({ value: p, label: PRIORIDADE_LABEL[p] }))}
-                  value={prioridade}
-                  onChange={(v) => setPrioridade(v as Prioridade)}
-                  disabled={readOnly}
-                />
+                <Select value={prioridade} onValueChange={(v) => setPrioridade(v as Prioridade)} disabled={readOnly}>
+                  <SelectTrigger className="h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PRIORIDADE_ORDER.map((p) => (
+                      <SelectItem key={p} value={p}>
+                        <span className="flex items-center gap-1.5">
+                          <span className={cn("h-2 w-2 rounded-full", PRIORIDADE_DOT_CLASS[p])} />
+                          {PRIORIDADE_LABEL[p]}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Prop>
 
               <Prop icon={User} label="Responsáveis">

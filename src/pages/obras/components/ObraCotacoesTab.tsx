@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { Pencil, Plus, Scale, Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,7 +18,6 @@ import {
 } from "@/pages/obras/hooks/useObraCotacoes";
 import { CotacaoFormDialog } from "./CotacaoFormDialog";
 import { CotacaoDetailDialog } from "./CotacaoDetailDialog";
-import { ObraSolicitacoesCompra } from "./ObraSolicitacoesCompra";
 
 export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: boolean }) {
   const formatCurrency = useMoneyMask();
@@ -28,25 +26,18 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
   const del = useDeleteCotacao(obraId);
 
   const [form, setForm] = useState<{ cotacao?: CotacaoRow | null } | null>(null);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [detalhe, setDetalhe] = useState<CotacaoComPropostas | null>(null);
   const [confirmDel, setConfirmDel] = useState<CotacaoComPropostas | null>(null);
 
   const frenteNome = useMemo(() => new Map(frentes.map((f) => [f.id, f.nome])), [frentes]);
 
-  const cotacaoId = searchParams.get("cotacao");
-  const detalheAtual = cotacoes.find((c) => c.id === cotacaoId);
-  const selecionarCotacao = (id: string | null) => {
-    const next = new URLSearchParams(searchParams);
-    if (id) next.set("cotacao", id);
-    else next.delete("cotacao");
-    setSearchParams(next, { replace: true });
-  };
+  // Mantém o detalhe aberto em sincronia com os dados após adicionar proposta/decidir.
+  const detalheAtual = detalhe ? (cotacoes.find((c) => c.id === detalhe.id) ?? detalhe) : null;
 
   if (isLoading) return <Skeleton className="h-40 w-full rounded-2xl" />;
 
   return (
     <div className="space-y-4">
-      <ObraSolicitacoesCompra obraId={obraId} canEdit={canEdit} cotacoes={cotacoes} />
       {canEdit && cotacoes.length > 0 && (
         <div className="flex justify-end">
           <Button variant="brand" size="sm" onClick={() => setForm({})}>
@@ -73,7 +64,7 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
               <Card
                 key={c.id}
                 className="cursor-pointer rounded-2xl border border-black/5 bg-white transition-colors hover:border-black/10"
-                onClick={() => selecionarCotacao(c.id)}
+                onClick={() => setDetalhe(c)}
               >
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-2">
@@ -120,7 +111,7 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
       {detalheAtual && (
         <CotacaoDetailDialog
           open
-          onOpenChange={(v) => !v && selecionarCotacao(null)}
+          onOpenChange={(v) => !v && setDetalhe(null)}
           obraId={obraId}
           cotacao={detalheAtual}
           canEdit={canEdit}

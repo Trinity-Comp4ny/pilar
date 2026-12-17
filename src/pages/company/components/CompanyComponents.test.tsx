@@ -82,7 +82,8 @@ describe("CompanyDataTab", () => {
     expect(p.onChange).toHaveBeenCalledWith("pixInstrucoes", "Itaú");
     expect(screen.getByLabelText("Estado")).toHaveAttribute("maxLength", "2");
 
-    fireEvent.click(screen.getByRole("radio", { name: "Suspensa" }));
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Suspensa" }));
     expect(p.onStatusChange).toHaveBeenCalledWith("suspended");
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
@@ -189,7 +190,8 @@ describe("CompanyUsersTab", () => {
     expect(p.onInviteFirstNameChange).toHaveBeenCalledWith("Eva");
     expect(p.onInviteLastNameChange).toHaveBeenCalledWith("Lima");
     expect(p.onInviteEmailChange).toHaveBeenCalledWith("eva@seed.test");
-    fireEvent.click(screen.getByRole("radio", { name: "admin" }));
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "admin" }));
     expect(p.onInviteRoleChange).toHaveBeenCalledWith("admin");
   });
 
@@ -289,7 +291,8 @@ describe("CompanyDialogs", () => {
     expect(p.onFirstNameChange).toHaveBeenCalledWith("Bia");
     expect(p.onLastNameChange).toHaveBeenCalledWith("Souza");
     expect(p.onContactChange).toHaveBeenCalledWith("11");
-    fireEvent.click(screen.getByRole("radio", { name: "admin" }));
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "admin" }));
     expect(p.onRoleChange).toHaveBeenCalledWith("admin");
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Salvar" }));
@@ -306,7 +309,7 @@ describe("CompanyDialogs", () => {
     const user = userEvent.setup();
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     expect(onConfirm).not.toHaveBeenCalled();
-    await user.click(within(dialog).getByRole("button", { name: "Remover usuário" }));
+    await user.click(within(dialog).getByRole("button", { name: "Remover" }));
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 });

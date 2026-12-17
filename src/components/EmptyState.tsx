@@ -1,7 +1,6 @@
 import { type ReactNode } from "react";
 import { type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyStateIllustration } from "@/components/EmptyStateIllustration";
 
 interface EmptyStateProps {
   icon?: LucideIcon;
@@ -39,7 +38,15 @@ export function EmptyState({
   }
   return (
     <div className={`flex flex-col items-center justify-center text-center py-12 px-6 ${className}`} role="status">
-      {Icon && <EmptyStateIllustration icon={Icon} tone={iconTone} />}
+      {Icon && (
+        <div className={iconTone === "brand" ? "mb-4 rounded-full bg-brand p-4" : "mb-4 rounded-full bg-muted p-4"}>
+          <Icon
+            className={iconTone === "brand" ? "h-8 w-8 text-ink" : "h-8 w-8 text-muted-foreground"}
+            strokeWidth={iconTone === "brand" ? 2.2 : undefined}
+            aria-hidden="true"
+          />
+        </div>
+      )}
       <h3 className="text-base font-semibold text-foreground mb-1">{title}</h3>
       {description && <p className="text-sm text-muted-foreground max-w-md mb-4">{description}</p>}
       {action && (

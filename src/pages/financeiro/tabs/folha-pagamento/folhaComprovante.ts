@@ -10,8 +10,8 @@ import type { jsPDF as JsPDFType } from "jspdf";
 import { formatCurrency } from "@/lib/utils";
 import { getMonthLabel } from "./types";
 import type { FolhaItem } from "./types";
-import { subtotalProjeto, totalAdicionais } from "./folhaCalc";
-import { formatPercent, formatNumber } from "@/lib/format";
+import { subtotalProjeto } from "./folhaCalc";
+import { formatPercent } from "@/lib/format";
 
 interface ComprovanteContexto {
   empresaNome?: string;
@@ -121,7 +121,7 @@ async function desenharComprovante(
   const detalhe = item.detalhe_projetos ?? [];
   const linhasProjetos = detalhe.map((p) => [
     p.nome || "-",
-    ...(temM2 ? [`${formatNumber(p.area_m2 || 0)} m²`, `${formatCurrency(item.p_valor_m2 || 0)}/m²`] : []),
+    ...(temM2 ? [`${(p.area_m2 || 0).toLocaleString("pt-BR")} m²`, `${formatCurrency(item.p_valor_m2 || 0)}/m²`] : []),
     ...(temPercentual ? [`${formatPercent(percentual)} de ${formatCurrency(p.valor_base ?? 0)}`] : []),
     formatCurrency(subtotalProjeto(p, item.p_valor_m2, percentual)),
   ]);
@@ -160,9 +160,6 @@ async function desenharComprovante(
   const resumo: [string, string][] = [
     ["Salário fixo", formatCurrency(item.p_salario_fixo)],
     ["Variável (produtividade)", formatCurrency(item.v_variavel)],
-    ...(item.adicionais_manuais?.length
-      ? [["Adicionais", formatCurrency(totalAdicionais(item.adicionais_manuais))] as [string, string]]
-      : []),
     ["Total a receber", formatCurrency(item.v_total)],
   ];
   doc.setFontSize(10);

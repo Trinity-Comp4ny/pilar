@@ -30,14 +30,6 @@ export function emailPadraoCategoria(categoria: string): boolean {
   return categoria === "financeiro" || categoria === "projeto" || categoria === "disciplina" || categoria === "obra";
 }
 
-/**
- * Padrão da notificação do sistema (Web Push) quando o usuário nunca escolheu.
- * Espelho de `public.notificacao_push_padrao()`: tudo menos tarefa.
- */
-export function pushPadraoCategoria(categoria: string): boolean {
-  return categoria !== "tarefa";
-}
-
 const CATEGORIA_LABEL: Record<CategoriaNotificacao, string> = {
   lead: "Leads",
   tarefa: "Tarefas",
@@ -144,31 +136,10 @@ export function toneSeveridade(severidade: string): string {
   return SEVERIDADE_TONE[severidade] ?? SEVERIDADE_TONE.medium;
 }
 
-/**
- * Cor do marcador de uma notificação. No financeiro a cor diz o que é: receita em
- * verde, despesa em vermelho (vale para baixa, vencimento e atraso). O resto segue a
- * severidade.
- */
-export function toneNotificacao(n: { categoria: string; severidade: string; referencia_tipo?: string | null }): string {
-  if (n.categoria === "financeiro") {
-    if (n.referencia_tipo === "receita") return "bg-success/20 text-success-strong";
-    if (n.referencia_tipo === "despesa") return "bg-danger-soft text-chart-danger";
-  }
-  return toneSeveridade(n.severidade);
-}
-
 /** Rota interna para abrir o item referenciado. Usa `link`; sem ele, não navega. */
-export function resolveLink(n: {
-  link?: string | null;
-  tipo?: string | null;
-  referencia_id?: string | null;
-}): string | null {
+export function resolveLink(n: { link?: string | null }): string | null {
   const link = n.link?.trim();
-  if (!link) return null;
-  if (n.tipo === "cotacao_respondida" && n.referencia_id && /^\/obras\/[^/?#]+\?tab=cotacoes$/.test(link)) {
-    return link + "&cotacao=" + encodeURIComponent(n.referencia_id);
-  }
-  return link;
+  return link ? link : null;
 }
 
 /** "agora", "5min", "3h", "2d" — tempo relativo curto. `agora` injetável p/ teste. */
