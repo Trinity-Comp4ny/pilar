@@ -34,6 +34,7 @@ import { ImpersonationPicker } from "@/components/ImpersonationPicker";
 import { NotificationInbox } from "@/components/NotificationInbox";
 import { CommandPaletteHint } from "@/components/CommandPaletteHint";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
+import { useMcpFinanceiroCount } from "@/pages/chat/hooks/useMcpFinanceiro";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 import { useModuleNav } from "@/hooks/useModuleNav";
 import { MODULES, type ModuleId, type ModuleMenuItem } from "@/lib/modules";
@@ -62,7 +63,7 @@ export function AppSidebar() {
   // Contador de pendências de agente no item "Agentes" (spec 084) — sem isso, o trabalho
   // dos agentes proativos (ex. guardião de margem) fica invisível pra quem não abre /agentes.
   const { data: pendenciasAgentes } = usePendenciasAgentes();
-  const numPendenciasAgentes = pendenciasAgentes?.length ?? 0;
+  const numPendenciasAgentes = (pendenciasAgentes?.length ?? 0) + useMcpFinanceiroCount();
   const { ocultos: valoresOcultos, toggle: toggleValoresOcultos } = useValoresOcultos();
   const {
     currentPath,

@@ -6,6 +6,20 @@ import { PendenciasTab } from "./PendenciasTab";
 import type { Pendencia } from "./hooks/useAgentePendencias";
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const mcp = vi.hoisted(() => ({
+  pedidos: [] as Array<{
+    id: string;
+    tipo: string;
+    descricao: string;
+    valor_centavos: number;
+    data_vencimento: string;
+  }>,
+  revisar: vi.fn(),
+}));
+vi.mock("./hooks/useMcpFinanceiro", () => ({
+  useMcpFinanceiroPendencias: () => ({ data: mcp.pedidos, isLoading: false, isError: false, refetch: vi.fn() }),
+  useMcpFinanceiroRevisar: () => ({ mutateAsync: mcp.revisar, isPending: false }),
+}));
 vi.mock("sonner", () => ({ toast: toastMock }));
 const usePendencias = vi.fn();
 const useAditivos = vi.fn();
@@ -124,6 +138,8 @@ describe("PendenciasTab", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     podeEditarFinanceiro = true;
+    mcp.pedidos = [];
+    mcp.revisar.mockResolvedValue({ status: "executed" });
     orcamento = {
       nome: "Casa Jardim",
       contrato: 50000,
@@ -190,6 +206,43 @@ describe("PendenciasTab", () => {
     const resumo = screen.getByRole("group", { name: "Resumo das pendências" });
     expect(within(resumo).getByText("Prontos para aprovar").previousSibling).toHaveTextContent("1");
     expect(within(resumo).getByText("Em aberto").previousSibling).toHaveTextContent("4");
+  });
+
+  it("inclui pedido financeiro externo na fila e só executa após confirmação", async () => {
+    mcp.pedidos = [
+      {
+        id: "mcp1",
+        tipo: "despesa",
+        descricao: "Licença do agente",
+        valor_centavos: 89000,
+        data_vencimento: "2026-12-28",
+      },
+    ];
+    montar();
+    expect(screen.getByText("Licença do agente")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("group", { name: "Resumo das pendências" })).getByText("Prontos para aprovar")
+        .previousSibling
+    ).toHaveTextContent("2");
+    await userEvent.click(screen.getByRole("button", { name: "Revisar e aprovar" }));
+    expect(mcp.revisar).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Aprovar lançamento" }));
+    expect(mcp.revisar).toHaveBeenCalledWith({ id: "mcp1", aprovar: true });
+  });
+
+  it("esconde pedido financeiro externo quando não pode editar", () => {
+    podeEditarFinanceiro = false;
+    mcp.pedidos = [
+      {
+        id: "mcp1",
+        tipo: "despesa",
+        descricao: "Licença do agente",
+        valor_centavos: 89000,
+        data_vencimento: "2026-12-28",
+      },
+    ];
+    montar();
+    expect(screen.queryByText("Licença do agente")).not.toBeInTheDocument();
   });
 
   it("a baixa urgência fica recolhida até pedir para ver", async () => {

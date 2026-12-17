@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { MODULES, type ModuleId } from "@/lib/modules";
 import { useModuleNav } from "@/hooks/useModuleNav";
 import { useBarraVisivel } from "@/hooks/useBarraVisivel";
+import { useMcpFinanceiroCount } from "@/pages/chat/hooks/useMcpFinanceiro";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 
 // O Menu só abre ao toque: o painel (com conta, notificações e feedback) fica fora do carregamento inicial.
@@ -81,7 +82,7 @@ export function BottomNav() {
   const indiceMenu = pilares.length + 1;
   const { pathname } = useLocation();
   const { data: pendenciasAgentes } = usePendenciasAgentes();
-  const numPendenciasAgentes = pendenciasAgentes?.length ?? 0;
+  const numPendenciasAgentes = (pendenciasAgentes?.length ?? 0) + useMcpFinanceiroCount();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMontado, setMenuMontado] = useState(false);
   const [toque, setToque] = useState(false);

@@ -39,6 +39,7 @@ vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => h.perms }));
 vi.mock("@/contexts/ValoresOcultosContext", () => ({
   useValoresOcultos: () => ({ ocultos: h.ocultos, toggle: h.toggleOcultos }),
 }));
+vi.mock("@/pages/chat/hooks/useMcpFinanceiro", () => ({ useMcpFinanceiroCount: () => 0 }));
 vi.mock("@/hooks/useEscopos", () => ({ usePendenciasAgentes: () => ({ data: h.pendencias }) }));
 vi.mock("@/hooks/usePendenciasObras", () => ({ usePendenciasObras: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useFeedbackNovosCount", () => ({ useFeedbackNovosCount: () => ({ data: h.feedbackNovos }) }));
