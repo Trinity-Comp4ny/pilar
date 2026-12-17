@@ -692,7 +692,7 @@ export const COMPARATIVOS: Comparativo[] = [
         criterio: "Fluxo de lead a margem",
         pilar: "Lead, proposta, projeto, obra e financeiro conectados no mesmo sistema.",
         alternativa:
-          "Gestão de projetos, obras e financeiro aparece no portfólio de funcionalidades; o fluxo de lead à margem não é informado no site.",
+          "O site lista gestão de vendas (CRM), orçamento de projeto, gestão de projetos e obras e financeiro do projeto.",
       },
       {
         criterio: "Previsto x realizado por obra",
@@ -711,13 +711,13 @@ export const COMPARATIVOS: Comparativo[] = [
       },
       {
         criterio: "Portal do cliente",
-        pilar: "Disponibilidade na Pilar a confirmar.",
+        pilar: "Link do cliente com andamento, parcelas e prestação de contas.",
         alternativa: "A Vobi divulga portal para compartilhar planejamento e cronograma com o cliente.",
       },
       {
         criterio: "Preço",
         pilar: "Essencial R$ 299, Profissional R$ 499 e Escala R$ 899 por mês, por escritório.",
-        alternativa: "Não informado no site.",
+        alternativa: "Não informado no site; o acesso é por solicitação de convite.",
       },
       {
         criterio: "Cobrança por usuário",
@@ -758,8 +758,9 @@ export const COMPARATIVOS: Comparativo[] = [
           "Para equipes que priorizam o conjunto de recursos de arquitetura e construção divulgado pela Vobi, como gestão de projetos, obras, diário e portal do cliente.",
       },
       mostrarPlanos: true,
-      consultadoEm: "12 de dezembro de 2026",
+      consultadoEm: "17 de dezembro de 2026",
       fontes: [
+        { rotulo: "Página inicial", url: "https://www.vobi.com.br/" },
         { rotulo: "Gestão de projetos", url: "https://www.vobi.com.br/funcionalidades/gestao-de-projetos" },
         { rotulo: "Gestão de obras", url: "https://www.vobi.com.br/funcionalidades/gestao-de-obras" },
         { rotulo: "Portal do cliente", url: "https://www.vobi.com.br/funcionalidades/portal-do-cliente" },
@@ -1073,7 +1074,7 @@ export const COMPARATIVOS: Comparativo[] = [
     fonte: "https://planno.app/",
     headline: "Pilar ou Planno?",
     headlineFim: "Compare o fluxo da sua equipe.",
-    lede: "Conheça o foco das duas plataformas em gestão de projetos e visitas técnicas e veja o que testar antes de contratar.",
+    lede: "Duas plataformas para escritórios de arquitetura e engenharia, com focos diferentes. Veja o que cada uma divulga e o que testar antes de contratar.",
     seo: {
       titulo: "Pilar vs Planno: compare os sistemas de gestão",
       descricao:
@@ -1082,18 +1083,59 @@ export const COMPARATIVOS: Comparativo[] = [
     },
     linhas: [
       {
+        criterio: "Público principal",
+        pilar: "Escritórios de projeto, gestão e execução de obra, e projeto e fabricação sob medida.",
+        alternativa: "O Planno se apresenta como gestão para escritórios de arquitetura e engenharia.",
+      },
+      {
+        criterio: "Do lead à proposta",
+        pilar: "Funil de leads, propostas e projetos no mesmo sistema.",
+        alternativa: "CRM, briefings por link e propostas com link público e aceite eletrônico.",
+      },
+      {
         criterio: "Operação",
         pilar:
           "Propostas por disciplina, responsáveis e prazos por entrega, com diário de obra para a equipe de campo.",
-        alternativa: "O Planno apresenta tarefas, checklists de visita e registro de pendências de campo.",
+        alternativa: "Projetos, tarefas em lista, quadro ou Gantt, sprints semanais e calendário.",
+      },
+      {
+        criterio: "Obra e visitas",
+        pilar: "Registro de obra pelo celular com fotos e informações do canteiro.",
+        alternativa: "Visitas técnicas com checklists, fotos e histórico por obra.",
+      },
+      {
+        criterio: "Portal do cliente",
+        pilar: "Link do cliente com andamento, parcelas e prestação de contas.",
+        alternativa: "Portal do projeto, com relatório em PDF, link público ou envio pelo WhatsApp.",
       },
       {
         criterio: "Orçamento e financeiro",
         pilar:
           "Acompanhamento de parcelas, receitas e despesas por projeto. Na obra por administração, conta da obra para prestação de contas.",
-        alternativa: "O Planno divulga o cálculo da hora técnica como base para precificar propostas.",
+        alternativa: "O Planno divulga financeiro e o cálculo da hora técnica como base para precificar propostas.",
+      },
+      {
+        criterio: "Preço",
+        pilar: "Essencial R$ 299, Profissional R$ 499 e Escala R$ 899 por mês, por escritório.",
+        alternativa:
+          "Plano gratuito para até 2 pessoas, sem cartão, segundo a página inicial. Para os demais planos, consulte o site.",
       },
     ],
+    comparacaoDireta: {
+      escolhaPilar: {
+        titulo: "Quando a Pilar pode ser a escolha certa",
+        texto:
+          "Para o escritório que liga proposta por disciplina, prazos por entrega, obra e financeiro, inclusive obra por administração, com preço por escritório.",
+      },
+      escolhaAlternativa: {
+        titulo: "Quando o Planno pode ser a escolha certa",
+        texto:
+          "Para escritórios de arquitetura que priorizam CRM, briefing por link, visitas técnicas com checklist e tarefas em sprints, e querem começar por um plano gratuito.",
+      },
+      mostrarPlanos: true,
+      consultadoEm: "17 de dezembro de 2026",
+      fontes: [{ rotulo: "Página inicial do Planno", url: "https://planno.app/" }],
+    },
     quandoMigrar: [
       "Seu escritório precisa ligar a proposta às disciplinas e ao acompanhamento de cada entrega.",
       "A equipe precisa conferir parcelas e despesas de um projeto junto do escopo contratado.",
@@ -1102,7 +1144,8 @@ export const COMPARATIVOS: Comparativo[] = [
     faq: [
       {
         pergunta: "O que vale testar em uma demonstração do Planno?",
-        resposta: "Registrar uma visita técnica, criar uma pendência e testá-la no fluxo com o WhatsApp.",
+        resposta:
+          "Registrar uma visita técnica com checklist, montar uma proposta com link público e abrir o portal do projeto como o cliente veria.",
       },
       {
         pergunta: "O que vale testar na Pilar?",
