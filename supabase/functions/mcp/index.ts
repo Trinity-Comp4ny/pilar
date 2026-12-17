@@ -15,8 +15,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withSentry, setSentryUser } from "../_shared/sentry.ts";
-import { limitarOuResponder } from "../_shared/db-rate-limit.ts";
-import { lerJson } from "../_shared/schemas.ts";
+import { checkDbRateLimit, limitarOuResponder } from "../_shared/db-rate-limit.ts";
+import { lerCorpoMcp } from "./entrada.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { clientIdDoAppExterno } from "../_shared/app-externo.ts";
 import { DESCRICOES, executarFerramenta } from "./ferramentas.ts";
@@ -65,6 +65,7 @@ function resposta(corpo: unknown, status: number, extra: Record<string, string> 
     headers: {
       ...CORS,
       "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-store",
       ...(corpo !== null && { "Content-Type": "application/json" }),
       ...extra,
     },
@@ -84,10 +85,14 @@ function naoAutorizado(tokenInvalido: boolean): Response {
  * (fora do período pago) ou expirada sem a janela de somente leitura bloqueia o acesso.
  */
 async function bloqueioDaEmpresa(admin: SupabaseClient, empresaId: string): Promise<string | null> {
-  const [{ data: assinatura }, { data: empresa }] = await Promise.all([
+  const [{ data: assinatura, error: erroAssinatura }, { data: empresa, error: erroEmpresa }] = await Promise.all([
     admin.from("pilar_subscriptions").select("status, current_period_end").eq("empresa_id", empresaId).maybeSingle(),
     admin.from("empresas").select("leitura_desde").eq("id", empresaId).maybeSingle(),
   ]);
+  if (erroAssinatura || erroEmpresa || !empresa) {
+    log.warn("não foi possível validar acesso do escritório");
+    return "Não foi possível validar o acesso do escritório. Tente novamente em instantes.";
+  }
   if (!assinatura) return null;
   const aindaPago =
     assinatura.status === "canceled" &&
@@ -149,11 +154,21 @@ serve(
     const clientId = clientIdDoAppExterno(authHeader);
     const bloqueio = await bloqueioDaEmpresa(admin, empresaId);
 
-    const corpo = await lerJson(req);
+    const entrada = await lerCorpoMcp(req);
+    if (entrada.tipo === "grande") return resposta({ error: "payload_too_large" }, 413);
+    const corpo = entrada.corpo;
     const respostas = await processarCorpo(corpo, {
       ferramentas: DESCRICOES,
       async executar(nome, argumentos) {
         if (bloqueio && DESCRICOES.some((d) => d.name === nome)) return resultadoErro(bloqueio);
+        // Cada chamada conta, inclusive quando o cliente envia várias no mesmo POST.
+        const limiteFerramenta = await checkDbRateLimit(admin, {
+          bucket: "mcp-tool",
+          key: `uid:${user.id}`,
+          max: CHAMADAS_POR_MINUTO,
+          windowSeconds: 60,
+        });
+        if (!limiteFerramenta.allowed) return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
         const inicio = Date.now();
         const resultado = await executarFerramenta(comoUsuario, nome, argumentos);
         // Trilha de auditoria: quem, de qual app, qual ferramenta. Os argumentos ficam de fora
