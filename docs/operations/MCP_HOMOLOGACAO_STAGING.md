@@ -1,0 +1,26 @@
+# Homologação do MCP em staging (SPEC 151)
+
+Use exclusivamente um escritório e usuários de teste com dados fictícios. Não use tokens de clientes ou produção.
+
+## Smoke repetível
+
+`node scripts/mcp-smoke-staging.mjs` verifica a descoberta OAuth, PKCE e rejeição de tokens ausentes/inválidos.
+Para testar leitura autenticada, forneça dois access tokens **OAuth do conector** via ambiente seguro, nunca em argumento, commit ou log:
+- `PILAR_MCP_SMOKE_FINANCE_TOKEN`: usuário de teste autorizado a consultar financeiro.
+- `PILAR_MCP_SMOKE_RESTRICTED_TOKEN`: usuário de teste de outro escritório, sem acesso ao financeiro.
+
+O script não salva dados, não imprime payloads e aceita apenas o endpoint de staging.
+Sem tokens os testes autenticados são explicitamente pulados; o resultado não representa homologação completa.
+
+## Critérios manuais ainda obrigatórios
+
+- Conectar no Claude e ChatGPT pela URL de staging, conferir o domínio de retorno, permitir e recusar o consentimento; verificar login e MFA; confirmar que as seis ferramentas são apresentadas.
+- Com os dois usuários de teste, comparar os IDs dos projetos retornados com os respectivos escritórios de demonstração e tentar detalhar um ID fictício do outro escritório. Não pode haver dados cruzados.
+- Com um token OAuth de teste, verificar POST/PATCH da Data API, upload no Storage e funções de escrita: todas devem negar antes de qualquer mutação. Usar exclusivamente registros fictícios descartáveis, confirmar ausência de efeitos e não fazer operações destrutivas.
+- Verificar o risco de alteração de senha via Auth documentado na SPEC 151 somente com conta descartável dedicada que possa ser recuperada. Se aceitar, bloquear expansão de escrita até mitigar e repetir.
+- Revogar o grant e testar token de acesso ainda válido e refresh: documentar janela de revogação e impedir novas operações de escrita antes de habilitá-las.
+- A ferramenta de criação deve produzir somente uma solicitação revisável; consentimento explícito por ferramenta, auditoria, idempotência e autorização no momento da aprovação são critérios da próxima fase. Não remover o bloqueio global de escrita.
+
+## Evidência inicial (17/12/2026)
+
+Staging: metadados do recurso e descoberta do emissor retornaram HTTP 200, inicialização sem token e com token inválido retornaram HTTP 401 com o desafio de descoberta. Não foi utilizado token real, nem executada operação de escrita. A homologação de papéis, clientes OAuth, revogação e Auth segue pendente.
