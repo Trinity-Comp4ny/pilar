@@ -4,16 +4,15 @@
 /** Página do site com a agenda embutida. Todo botão de demonstração leva para cá. */
 export const DEMO_PATH = "/demonstracao";
 
-/** Link curto da agenda do Google, para quem prefere abrir fora do site. */
-export const DEMO_URL = "https://calendar.app.google/SGrmJrzqrmGykdjT9";
+/** Página de reserva da demonstração no Calendly, para quem prefere abrir fora do site. */
+export const DEMO_URL = "https://calendly.com/matheus-rezende-bezcompany/30min";
 
 /**
- * A mesma agenda no formato que o Google deixa embutir (`?gv=true`). O link curto
- * acima redireciona para este endereço; a CSP do site (vercel.json) libera
- * `frame-src https://calendar.google.com` só por causa dele.
+ * A mesma agenda no formato embutido. O Calendly avisa a página por postMessage
+ * quando a reserva é concluída (ver Demonstracao.tsx); a CSP do site (vercel.json
+ * e firebase.marketing.json) libera `frame-src https://calendly.com` só por causa dele.
  */
-export const DEMO_EMBED_URL =
-  "https://calendar.google.com/calendar/appointments/schedules/AcZssZ01YQzEtGslbNt73mFm68wrSvD-KTBhdHzJMpw70Bgxnh9sNxWFO9IttDU5iMssIVFn3bb-8m26?gv=true";
+export const DEMO_EMBED_URL = `${DEMO_URL}?embed_domain=pilarsoft.com.br&embed_type=Inline&hide_gdpr_banner=1&locale=pt-BR`;
 
 export const WHATSAPP_COMERCIAL_URL = "https://wa.me/5514998781100";
 

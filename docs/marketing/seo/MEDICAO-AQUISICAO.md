@@ -26,20 +26,20 @@ propriedade `cta` do evento `landing_cta_clicked`. Para contar pedidos de
 demonstração, filtrar `landing_cta_clicked` com `cta = agende_demo` (ou
 `agendamento_iniciado` para quem abriu a agenda), por `location` e `pagina`.
 
-| O que medir                      | Onde está hoje                                                      | Observação                                                          |
-| -------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Clique em "Agendar demonstração" | PostHog: `landing_cta_clicked`, `cta = agende_demo`                 | Só com consentimento de cookies                                     |
-| Origem do pedido de demonstração | Tabela `demo_interesses`, via a function `registrar-interesse-demo` | Não depende do consentimento (SPEC 149); é a base mais completa     |
-| Agenda aberta                    | PostHog: `landing_cta_clicked`, `cta = agendamento_iniciado`        | Abertura do calendário, não confirmação                             |
-| Agendamento confirmado           | **Não existe**                                                      | O calendário é um iframe do Google; o site não recebe a confirmação |
-| GA4                              | **Não existe** tag no site                                          | Só Search Console e PostHog hoje                                    |
+| O que medir                      | Onde está hoje                                                      | Observação                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Clique em "Agendar demonstração" | PostHog: `landing_cta_clicked`, `cta = agende_demo`                 | Só com consentimento de cookies                                                                                     |
+| Origem do pedido de demonstração | Tabela `demo_interesses`, via a function `registrar-interesse-demo` | Não depende do consentimento (SPEC 149); é a base mais completa                                                     |
+| Agenda aberta                    | PostHog: `landing_cta_clicked`, `cta = agendamento_iniciado`        | Abertura do calendário, não confirmação                                                                             |
+| Agendamento confirmado           | PostHog: `landing_cta_clicked`, `cta = agendamento_confirmado`      | Calendly avisa o navegador (`calendly.event_scheduled`); só com consentimento e sem bloqueador, então conta a menos |
+| GA4                              | **Não existe** tag no site                                          | Só Search Console e PostHog hoje                                                                                    |
 
 ## Pendências (dependem de decisão do dono)
 
-- **`agendamento_confirmado`**: só pode ser um evento real, vindo do servidor
-  (webhook ou leitura do Calendar/CRM quando a reunião é criada), com um id
-  para não contar duas vezes. Clique não vale. Exige escolher a fonte da
-  confirmação e uma function nova.
+- **`agendamento_confirmado` no servidor**: o evento atual vem do navegador e
+  perde quem recusa cookies ou usa bloqueador. A contagem exata é o painel do
+  próprio Calendly (reservas feitas); o webhook do Calendly é pago. Comparar os
+  dois números dá a taxa de perda.
 - **GA4**: conectar a propriedade à Search Console e decidir se a tag entra
   atrás do mesmo consentimento de cookies. Mudança de configuração externa,
   só com o "sim" do dono.
