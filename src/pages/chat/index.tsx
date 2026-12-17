@@ -29,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { useChat } from "./useChat";
 import { MarkdownResposta } from "./MarkdownResposta";
 import { PendenciasTab } from "./PendenciasTab";
-import { useMcpFinanceiroCount } from "@/pages/chat/hooks/useMcpFinanceiro";
+import { useMcpFinanceiroCount } from "@/hooks/useMcpFinanceiroCount";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 
 import { LeadConfirmationCard } from "./LeadConfirmationCard";

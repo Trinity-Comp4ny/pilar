@@ -36,7 +36,7 @@ vi.mock("./useChat", () => ({
 }));
 vi.mock("@/components/ui/sidebar", () => ({ useSidebar: () => ({ state: "expanded", isMobile: false }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ profile: { first_name: "Matheus" } }) }));
-vi.mock("@/pages/chat/hooks/useMcpFinanceiro", () => ({ useMcpFinanceiroCount: () => 0 }));
+vi.mock("@/hooks/useMcpFinanceiroCount", () => ({ useMcpFinanceiroCount: () => 0 }));
 vi.mock("@/hooks/useEscopos", () => ({ usePendenciasAgentes: () => ({ data: h.pendencias }) }));
 vi.mock("@/integrations/supabase/client", async () => {
   const { createSupabaseFrom } = await import("@/test/supabaseChain");
