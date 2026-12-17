@@ -742,6 +742,27 @@ describe("LancamentoFormDialog: edição", () => {
     expect(await screen.findByText("Valor deve ser maior que zero")).toBeInTheDocument();
     expect(sb.de("despesas", "update")).toHaveLength(0);
   });
+  it("receita: dá para tirar o cliente depois de escolher e salvar sem cliente", async () => {
+    const { onSaved } = setup({ tipo: "receita" });
+    descricao("Rendimento do banco");
+    valor("5000");
+    escolher("Cliente (pagante)", "cli-1");
+    escolher("Cliente (pagante)", "__sem__");
+    salvar();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(linhasInseridas("receitas")[0]).toMatchObject({ cliente_id: null });
+  });
+
+  it("despesa: dá para tirar o fornecedor depois de escolher e salvar sem fornecedor", async () => {
+    const { onSaved } = setup();
+    descricao("Tarifa bancária");
+    valor("1500");
+    escolher("Fornecedor", "forn-1");
+    escolher("Fornecedor", "__sem__");
+    salvar();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(linhasInseridas()[0]).toMatchObject({ fornecedor_id: null });
+  });
 });
 
 describe("LancamentoFormDialog: abas de tipo e campos essenciais", () => {

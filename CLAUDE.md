@@ -164,6 +164,7 @@ Aplicar sempre, sem perguntar. Repo permite squash e rebase, BLOQUEIA merge comm
 - Commit de feedback do Ultra leva `Feedback: <id>`; issue resolvida leva `Closes #N`.
 - Após cada merge: deletar branch local e remota, `staging` + `git pull --ff-only`. Só `main` e `staging` sobrevivem.
 - Após release: `git diff --stat origin/main origin/staging` vazio.
+- Bug em produção sem release inteiro: hotfix (`docs/operations/HOTFIX.md`, `scripts/hotfix.sh`). Sempre com espelho em `staging`.
   **Detalhe e motivos: `docs/operations/GIT_E_RELEASE.md`.**
 
 ## Economia de tokens (sessões longas são o maior custo)
