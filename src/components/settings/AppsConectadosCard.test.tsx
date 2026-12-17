@@ -33,9 +33,9 @@ function abrir() {
   return userEvent.setup();
 }
 async function decidir(user: ReturnType<typeof userEvent.setup>, acao: string) {
-  await user.click(await screen.findByRole("button", { name: acao, exact: true }));
+  await user.click(await screen.findByRole("button", { name: acao }));
   const dialog = await screen.findByRole("alertdialog");
-  await user.click(within(dialog).getByRole("button", { name: acao, exact: true }));
+  await user.click(within(dialog).getByRole("button", { name: acao }));
 }
 
 beforeEach(() => {
