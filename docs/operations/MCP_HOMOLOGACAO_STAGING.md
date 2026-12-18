@@ -32,3 +32,7 @@ Staging: metadados do recurso e descoberta do emissor retornaram HTTP 200, inici
 No modo obrigatório, informe também `PILAR_MCP_SMOKE_PROJECT_FINANCE` e `PILAR_MCP_SMOKE_PROJECT_RESTRICTED`, UUIDs de projetos fictícios existentes em escritórios distintos, acessíveis ao respectivo usuário. A prova consulta o próprio projeto e nega o projeto do outro escritório em ambos os sentidos. Nenhum ID ou payload é impresso.
 
 Depois de autorizar explicitamente o app financeiro de teste, use `PILAR_MCP_SMOKE_EXPECT_WRITE=1` junto ao modo obrigatório para validar o catálogo beta: somente o usuário autorizado deve ver a ferramenta de preparação. Uma chamada deliberadamente inválida (sem campos obrigatórios) deve ser rejeitada nos dois perfis. Não cria rascunhos. O teste ainda não substitui a preparação válida, aprovação humana, revogação e conferência de efeitos no banco fictício.
+
+## Sondagem de alcance (18/12/2026)
+
+O transporte usa HTTP stateless: POST JSON-RPC, GET autenticado responde 405 (não há SSE), HEAD autenticado responde 204 sem dados do escritório. Sondagens GET/HEAD sem credencial precisam receber 401 com o mesmo desafio OAuth do POST. O smoke público testa as três rotas. Uma resposta 200 de POST confirma alcance, não homologação de escrita ou autorização do projeto. A conexão OAuth e as ferramentas financeiras e de projeto são autorizações distintas.

@@ -13,14 +13,23 @@
 // inicia o OAuth. O gateway devolveria um 401 seco e o cliente não saberia onde fazer login.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  createClient,
+  type SupabaseClient,
+} from "https://esm.sh/@supabase/supabase-js@2";
 import { withSentry, setSentryUser } from "../_shared/sentry.ts";
-import { checkDbRateLimit, limitarOuResponder } from "../_shared/db-rate-limit.ts";
+import {
+  checkDbRateLimit,
+  limitarOuResponder,
+} from "../_shared/db-rate-limit.ts";
 import { lerCorpoMcp } from "./entrada.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { claimsDoToken, clientIdDoAppExterno } from "../_shared/app-externo.ts";
 import { DESCRICOES, executarFerramenta } from "./ferramentas.ts";
-import { escritaFinanceiraStaging, sessaoExternaVerificada } from "./ativacao-financeira.ts";
+import {
+  escritaFinanceiraStaging,
+  sessaoExternaVerificada,
+} from "./ativacao-financeira.ts";
 import {
   executarPreparacaoFinanceira,
   FERRAMENTA_FINANCEIRA,
@@ -38,7 +47,8 @@ const log = createLogger("mcp");
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SUPABASE_SERVICE_ROLE_KEY =
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
 /** Chamadas por usuário por minuto: uma conversa faz poucas; isso só segura abuso e laço. */
 const CHAMADAS_POR_MINUTO = 120;
@@ -51,8 +61,12 @@ const CHAMADAS_POR_MINUTO = 120;
 function enderecos(): EnderecosMcp {
   const base = SUPABASE_URL.replace(/\/$/, "");
   return {
-    recurso: (Deno.env.get("MCP_PUBLIC_URL") ?? `${base}/functions/v1/mcp`).replace(/\/$/, ""),
-    servidorDeAutorizacao: (Deno.env.get("MCP_AUTH_ISSUER") ?? `${base}/auth/v1`).replace(/\/$/, ""),
+    recurso: (
+      Deno.env.get("MCP_PUBLIC_URL") ?? `${base}/functions/v1/mcp`
+    ).replace(/\/$/, ""),
+    servidorDeAutorizacao: (
+      Deno.env.get("MCP_AUTH_ISSUER") ?? `${base}/auth/v1`
+    ).replace(/\/$/, ""),
   };
 }
 
@@ -60,12 +74,17 @@ function enderecos(): EnderecosMcp {
 // CORS aberto não expõe nada, porque toda resposta com dado exige o token no header.
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type, mcp-protocol-version, mcp-session-id",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "authorization, content-type, mcp-protocol-version, mcp-session-id",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Expose-Headers": "www-authenticate, mcp-session-id",
 };
 
-function resposta(corpo: unknown, status: number, extra: Record<string, string> = {}): Response {
+function resposta(
+  corpo: unknown,
+  status: number,
+  extra: Record<string, string> = {},
+): Response {
   return new Response(corpo === null ? null : JSON.stringify(corpo), {
     status,
     headers: {
@@ -80,9 +99,12 @@ function resposta(corpo: unknown, status: number, extra: Record<string, string> 
 
 function naoAutorizado(tokenInvalido: boolean): Response {
   return resposta(
-    { error: tokenInvalido ? "invalid_token" : "unauthorized", error_description: "Conecte sua conta da Pilar." },
+    {
+      error: tokenInvalido ? "invalid_token" : "unauthorized",
+      error_description: "Conecte sua conta da Pilar.",
+    },
     401,
-    { "WWW-Authenticate": cabecalhoNaoAutorizado(enderecos(), tokenInvalido) }
+    { "WWW-Authenticate": cabecalhoNaoAutorizado(enderecos(), tokenInvalido) },
   );
 }
 
@@ -90,10 +112,24 @@ function naoAutorizado(tokenInvalido: boolean): Response {
  * Motivo para não servir dados, ou null. Espelha o PrivateRoute do app: assinatura cancelada
  * (fora do período pago) ou expirada sem a janela de somente leitura bloqueia o acesso.
  */
-async function bloqueioDaEmpresa(admin: SupabaseClient, empresaId: string): Promise<string | null> {
-  const [{ data: assinatura, error: erroAssinatura }, { data: empresa, error: erroEmpresa }] = await Promise.all([
-    admin.from("pilar_subscriptions").select("status, current_period_end").eq("empresa_id", empresaId).maybeSingle(),
-    admin.from("empresas").select("leitura_desde").eq("id", empresaId).maybeSingle(),
+async function bloqueioDaEmpresa(
+  admin: SupabaseClient,
+  empresaId: string,
+): Promise<string | null> {
+  const [
+    { data: assinatura, error: erroAssinatura },
+    { data: empresa, error: erroEmpresa },
+  ] = await Promise.all([
+    admin
+      .from("pilar_subscriptions")
+      .select("status, current_period_end")
+      .eq("empresa_id", empresaId)
+      .maybeSingle(),
+    admin
+      .from("empresas")
+      .select("leitura_desde")
+      .eq("id", empresaId)
+      .maybeSingle(),
   ]);
   if (erroAssinatura || erroEmpresa || !empresa) {
     log.warn("não foi possível validar acesso do escritório");
@@ -119,15 +155,25 @@ serve(
 
     const caminho = new URL(req.url).pathname;
     if (caminho.endsWith("/.well-known/oauth-protected-resource")) {
-      if (req.method !== "GET") return resposta({ error: "method_not_allowed" }, 405, { Allow: "GET" });
-      return resposta(metadadosDoRecurso(enderecos()), 200, { "Cache-Control": "public, max-age=3600" });
+      if (req.method !== "GET")
+        return resposta({ error: "method_not_allowed" }, 405, { Allow: "GET" });
+      return resposta(metadadosDoRecurso(enderecos()), 200, {
+        "Cache-Control": "public, max-age=3600",
+      });
     }
 
-    // Sem sessão e sem stream: GET (abrir SSE) e DELETE (encerrar sessão) não se aplicam.
-    if (req.method !== "POST") return resposta({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    // Clientes podem sondar GET/HEAD antes de iniciar o OAuth. Não substituir
+    // o desafio RFC 9728 por um 405 prematuro (parece servidor indisponível).
+    if (!["POST", "GET", "HEAD"].includes(req.method))
+      return resposta({ error: "method_not_allowed" }, 405, {
+        Allow: "POST, GET, HEAD, OPTIONS",
+      });
 
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ") || authHeader.length <= "Bearer ".length) return naoAutorizado(false);
+    const bearer = /^Bearer\\s+(\\S+)$/i.exec(
+      req.headers.get("Authorization") ?? "",
+    );
+    if (!bearer) return naoAutorizado(false);
+    const authHeader = "Bearer " + bearer[1];
 
     const comoUsuario = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: { headers: { Authorization: authHeader } },
@@ -138,6 +184,12 @@ serve(
       error: erroAuth,
     } = await comoUsuario.auth.getUser();
     if (erroAuth || !user) return naoAutorizado(true);
+
+    // Stateless Streamable HTTP: GET autenticado continua 405 (não oferece SSE).
+    // HEAD é somente prova autenticada de alcance, sem consultar dados do escritório.
+    if (req.method === "GET")
+      return resposta(null, 405, { Allow: "POST, HEAD, OPTIONS" });
+    if (req.method === "HEAD") return resposta(null, 204);
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -150,26 +202,45 @@ serve(
     });
     if (limite) return limite;
 
-    const { data: perfil } = await comoUsuario.from("profiles").select("empresa_id").eq("id", user.id).maybeSingle();
+    const { data: perfil } = await comoUsuario
+      .from("profiles")
+      .select("empresa_id")
+      .eq("id", user.id)
+      .maybeSingle();
     const empresaId = (perfil?.empresa_id as string | undefined) ?? null;
     if (!empresaId) {
-      return resposta({ error: "forbidden", error_description: "Conta sem escritório na Pilar." }, 403);
+      return resposta(
+        {
+          error: "forbidden",
+          error_description: "Conta sem escritório na Pilar.",
+        },
+        403,
+      );
     }
     setSentryUser({ id: user.id, empresa_id: empresaId });
 
     const clientId = clientIdDoAppExterno(authHeader);
     const bloqueio = await bloqueioDaEmpresa(admin, empresaId);
 
-    const sessionId = sessaoExternaVerificada(clientId, claimsDoToken(authHeader)?.session_id);
+    const sessionId = sessaoExternaVerificada(
+      clientId,
+      claimsDoToken(authHeader)?.session_id,
+    );
     const escritaAtiva =
       !bloqueio &&
       !!sessionId &&
-      escritaFinanceiraStaging(SUPABASE_URL, Deno.env.get("MCP_FINANCEIRO_WRITE_ENABLED")) &&
+      escritaFinanceiraStaging(
+        SUPABASE_URL,
+        Deno.env.get("MCP_FINANCEIRO_WRITE_ENABLED"),
+      ) &&
       (await permissaoFinanceiraAtiva(comoUsuario, clientId));
-    const ferramentas = escritaAtiva ? [...DESCRICOES, FERRAMENTA_FINANCEIRA] : DESCRICOES;
+    const ferramentas = escritaAtiva
+      ? [...DESCRICOES, FERRAMENTA_FINANCEIRA]
+      : DESCRICOES;
 
     const entrada = await lerCorpoMcp(req);
-    if (entrada.tipo === "grande") return resposta({ error: "payload_too_large" }, 413);
+    if (entrada.tipo === "grande")
+      return resposta({ error: "payload_too_large" }, 413);
     const corpo = entrada.corpo;
     const respostas = await processarCorpo(corpo, {
       ferramentas,
@@ -178,7 +249,8 @@ serve(
           "Consultas seguem em somente leitura. A ferramenta preparar_lancamento_financeiro apenas prepara pedidos para aprovação humana na Pilar; não registra pagamento nem baixa.",
       }),
       async executar(nome, argumentos) {
-        if (bloqueio && ferramentas.some((d) => d.name === nome)) return resultadoErro(bloqueio);
+        if (bloqueio && ferramentas.some((d) => d.name === nome))
+          return resultadoErro(bloqueio);
         // Cada chamada conta, inclusive quando o cliente envia várias no mesmo POST.
         const limiteFerramenta = await checkDbRateLimit(admin, {
           bucket: "mcp-tool",
@@ -187,7 +259,9 @@ serve(
           windowSeconds: 60,
         });
         if (!limiteFerramenta.allowed)
-          return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
+          return resultadoErro(
+            "Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.",
+          );
         const inicio = Date.now();
         const resultado =
           nome === FERRAMENTA_FINANCEIRA.name
@@ -196,7 +270,7 @@ serve(
                   comoUsuario,
                   admin,
                   { empresaId, usuarioId: user.id, clientId, sessionId },
-                  argumentos
+                  argumentos,
                 )
               : resultadoErro("Operação financeira indisponível.")
             : await executarFerramenta(comoUsuario, nome, argumentos);
@@ -217,5 +291,5 @@ serve(
     // Só notificação: 202 sem corpo, como pede o transporte Streamable HTTP.
     if (respostas === null) return resposta(null, 202);
     return resposta(respostas, 200);
-  })
+  }),
 );
