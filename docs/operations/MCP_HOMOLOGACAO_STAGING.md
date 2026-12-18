@@ -26,3 +26,9 @@ Sem tokens os testes autenticados são explicitamente pulados; o resultado não 
 ## Evidência inicial (17/12/2026)
 
 Staging: metadados do recurso e descoberta do emissor retornaram HTTP 200, inicialização sem token e com token inválido retornaram HTTP 401 com o desafio de descoberta. Não foi utilizado token real, nem executada operação de escrita. A homologação de papéis, clientes OAuth, revogação e Auth segue pendente.
+
+## Homologação do transporte beta sem gravar
+
+No modo obrigatório, informe também `PILAR_MCP_SMOKE_PROJECT_FINANCE` e `PILAR_MCP_SMOKE_PROJECT_RESTRICTED`, UUIDs de projetos fictícios existentes em escritórios distintos, acessíveis ao respectivo usuário. A prova consulta o próprio projeto e nega o projeto do outro escritório em ambos os sentidos. Nenhum ID ou payload é impresso.
+
+Depois de autorizar explicitamente o app financeiro de teste, use `PILAR_MCP_SMOKE_EXPECT_WRITE=1` junto ao modo obrigatório para validar o catálogo beta: somente o usuário autorizado deve ver a ferramenta de preparação. Uma chamada deliberadamente inválida (sem campos obrigatórios) deve ser rejeitada nos dois perfis. Não cria rascunhos. O teste ainda não substitui a preparação válida, aprovação humana, revogação e conferência de efeitos no banco fictício.
