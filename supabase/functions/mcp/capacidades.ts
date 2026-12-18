@@ -1,9 +1,6 @@
 import type { DescricaoFerramenta } from "./protocolo.ts";
 
-/** Staging-only opt-in beta. Production stays closed even when the flag is set. */
-export function escritaProjetoStaging(url: string, flag: string | undefined): boolean {
-  return flag === "true" && url.replace(/\/$/, "") === "https://rizaklgstyfrwgmdsldf.supabase.co";
-}
+export { escritaProjetoStaging } from "../_shared/projeto-status-agentes.ts";
 
 type Estado =
   "disponivel" | "ambiente_desativado" | "sessao_oauth_necessaria" | "autorizacao_necessaria" | "escritorio_bloqueado";

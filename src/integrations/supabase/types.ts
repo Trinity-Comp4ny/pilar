@@ -12985,6 +12985,10 @@ export type Database = {
         Args: { p_rascunho: Json; p_session_id: string }
         Returns: Json
       }
+      mcp_projetos_preparar_chat: {
+        Args: { p_chave: string; p_projeto_id: string; p_status_destino: string }
+        Returns: Json
+      }
       mcp_projetos_revisar: {
         Args: { p_aprovar: boolean; p_run_id: string }
         Returns: Json
