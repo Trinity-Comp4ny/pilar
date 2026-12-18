@@ -70,6 +70,7 @@ async function authenticatedChecks(token, canViewFinance) {
   check(init?.serverInfo?.name === "pilar" && init?.protocolVersion === "2025-11-25", "initialize negotiates protocol");
   const list = await result("tools/list");
   check(Array.isArray(list?.tools) && TOOLS.every((name) => list.tools.some((tool) => tool.name === name)), "six baseline tools available");
+  check(list.tools.length === TOOLS.length, "only baseline tools advertised");
   check(list.tools.every((tool) => tool.annotations?.readOnlyHint === true), "all advertised tools are read-only");
   const projects = await result("tools/call", { name: "buscar_projetos", arguments: {} });
   check(projects?.isError !== true && Array.isArray(projects?.content), "project query succeeds");
@@ -88,6 +89,9 @@ async function main() {
   const financeToken = process.env.PILAR_MCP_SMOKE_FINANCE_TOKEN;
   const restrictedToken = process.env.PILAR_MCP_SMOKE_RESTRICTED_TOKEN;
   if (!financeToken && !restrictedToken) {
+    if (process.env.PILAR_MCP_SMOKE_REQUIRE_AUTH === "1") {
+      throw new assert.AssertionError({ message: "Authenticated smoke requires two demo OAuth tokens" });
+    }
     console.info("SKIP authenticated checks: no staging demo OAuth tokens provided.");
     return;
   }
