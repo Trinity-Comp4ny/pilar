@@ -65,6 +65,7 @@ SELECT unnest(ARRAY[
   'portal_listar_mensagens', 'portal_listar_solicitacoes', 'portal_login',
   'portal_marcar_mensagens_lidas', 'portal_responder_aditivo', 'portal_solicitar_revisao_entrega',
   'portal_verify_session', 'portal_verify_session_readonly', 'projeto_aditivo_prazo_criar',
+  'projeto_monitoramento_configurar', 'projeto_monitoramento_status',
   'projeto_prazo_avisar', 'prospec_config_salvar', 'prospec_followups',
   'prospec_montar_fila', 'prospec_registrar', 'prospec_resultados',
   'publicar_link_proposta', 'publicar_release', 'registrar_acesso_ultra_admin',
