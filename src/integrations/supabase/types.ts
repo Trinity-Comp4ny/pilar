@@ -13334,7 +13334,12 @@ export type Database = {
         Returns: boolean
       }
       projeto_monitoramento_registrar: {
-        Args: { p_estado: string; p_id: string; p_lease: string; p_snapshot?: Json }
+        Args: {
+          p_estado: string
+          p_id: string
+          p_lease: string
+          p_snapshot?: Json
+        }
         Returns: boolean
       }
       projeto_monitoramento_reivindicar: { Args: never; Returns: Json }
