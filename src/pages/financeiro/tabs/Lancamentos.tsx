@@ -7,6 +7,8 @@ import { useSearchParams } from "react-router-dom";
 import { useAbrirLancamentoPelaUrl } from "../hooks/useAbrirLancamentoPelaUrl";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { monitoring } from "@/lib/monitoring";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -125,7 +127,22 @@ export default function Lancamentos() {
   const ativo = posicao.data ? baldeAtivo(filters, posicao.data.hoje) : null;
 
   const queryClient = useQueryClient();
-  const invalidate = () => invalidateLancamentos(queryClient);
+  const invalidate = () => {
+    invalidateLancamentos(queryClient);
+    // A gravação já terminou. A fila de trabalho precisa refletir baixas,
+    // importações e estornos sem esperar o próximo acesso ou cron diário.
+    // Não confundir eventual falha da varredura com falha da gravação.
+    void (async () => {
+      try {
+        const { error } = await supabase.rpc("agente_pendencias_atualizar", { p_forcar: true });
+        if (error) throw error;
+      } catch (error) {
+        monitoring.captureException(error, { fn: "financeiro:atualizar-pendencias" });
+      } finally {
+        await queryClient.invalidateQueries({ queryKey: ["agente_pendencias"] });
+      }
+    })();
+  };
 
   const {
     resumo,
