@@ -265,3 +265,7 @@ verify_jwt = false
 # sessão. Limite por IP e por e-mail na função; resposta igual exista a conta ou não.
 [functions.convidado-esqueci-senha]
 verify_jwt = false
+
+# Internal worker: CRON_SECRET authentication, no browser access.
+[functions.projeto-monitoramento-cron]
+verify_jwt = false
