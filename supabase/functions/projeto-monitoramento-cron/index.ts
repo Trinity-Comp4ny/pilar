@@ -1,10 +1,14 @@
 // Cron interno. O deploy por si só não ativa o monitoramento: flag + opt-in + agendamento.
-import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  createClient,
+  type SupabaseClient,
+} from "https://esm.sh/@supabase/supabase-js@2";
 import { cronAutorizado } from "../_shared/cron-auth.ts";
 import { ambienteDrive } from "../_shared/google-drive-conexao.ts";
 import { cifrar, decifrar, tokenDeAcesso } from "../_shared/google-drive.ts";
 import { fetchComTempo } from "../_shared/http.ts";
 import { observar, type Resultado } from "./observacao.ts";
+import { withSentry } from "../_shared/sentry.ts";
 
 type Job = {
   id: string;
@@ -31,16 +35,26 @@ async function drive(svc: SupabaseClient, job: Job): Promise<Resultado> {
   if (error || !c) return { estado: "erro" };
   const refresh = await decifrar(c.refresh_token_cifrado, amb.chaveToken);
   const token = await tokenDeAcesso(amb, refresh, (u, init) =>
-    fetchComTempo(u as string | URL, { ...init, redirect: "error" }, 8000)
+    fetchComTempo(u as string | URL, { ...init, redirect: "error" }, 8000),
   );
   return observar("drive", token, job.pasta_id, null, job.id);
 }
 
-async function tokenAutodesk(svc: SupabaseClient, job: Job): Promise<string | null> {
+async function tokenAutodesk(
+  svc: SupabaseClient,
+  job: Job,
+): Promise<string | null> {
   const key = Deno.env.get("AUTODESK_TOKEN_KEY");
   const client = Deno.env.get("AUTODESK_CLIENT_ID");
   const secret = Deno.env.get("AUTODESK_CLIENT_SECRET");
-  if (!key || !client || !secret || !job.projeto_externo || !job.recurso_externo) return null;
+  if (
+    !key ||
+    !client ||
+    !secret ||
+    !job.projeto_externo ||
+    !job.recurso_externo
+  )
+    return null;
   const { data: c, error } = await svc
     .from("autodesk_conexoes")
     .select("tokens,expira_em")
@@ -56,14 +70,22 @@ async function tokenAutodesk(svc: SupabaseClient, job: Job): Promise<string | nu
       {
         method: "POST",
         headers: { Authorization: "Basic " + btoa(client + ":" + secret) },
-        body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: t.refresh_token }),
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: t.refresh_token,
+        }),
         redirect: "error",
       },
-      8000
+      8000,
     );
     if (!res.ok) return null;
     t = await res.json();
-    if (typeof t.access_token !== "string" || typeof t.refresh_token !== "string" || !(t.expires_in > 0)) return null;
+    if (
+      typeof t.access_token !== "string" ||
+      typeof t.refresh_token !== "string" ||
+      !(t.expires_in > 0)
+    )
+      return null;
     const saved = await svc
       .from("autodesk_conexoes")
       .update({
@@ -82,46 +104,73 @@ async function tokenAutodesk(svc: SupabaseClient, job: Job): Promise<string | nu
   return t.access_token;
 }
 
-Deno.serve(async (req) => {
-  if (req.method !== "POST") return new Response(null, { status: 405 });
-  if (!cronAutorizado(req.headers, Deno.env.get("CRON_SECRET") ?? "")) return new Response(null, { status: 401 });
-  if (Deno.env.get("PROJETO_MONITORAMENTO_ENABLED") !== "true") return new Response(null, { status: 204 });
-  try {
-    const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data, error } = await svc.rpc("projeto_monitoramento_reivindicar");
-    if (error || !Array.isArray(data) || data.length > 4) return new Response(null, { status: 503 });
-    const tokens = new Map<string, Promise<string | null>>();
-    const outcomes = await Promise.all(
-      (data as Job[]).map(async (job) => {
-        let result: Resultado;
-        try {
-          if (job.fonte === "drive") result = await drive(svc, job);
-          else if (job.fonte === "autodesk" && job.recurso_externo && job.projeto_externo) {
-            const k = JSON.stringify([job.empresa_id, job.titular_id, job.conexao_versao]);
-            if (!tokens.has(k)) tokens.set(k, tokenAutodesk(svc, job));
-            const token = await tokens.get(k);
-            result = token
-              ? await observar("autodesk", token, job.recurso_externo, job.projeto_externo, job.id)
-              : { estado: "erro" };
-          } else result = { estado: "erro" };
-        } catch {
-          result = { estado: "erro" };
-        }
-        const saved = await svc.rpc("projeto_monitoramento_registrar", {
-          p_id: job.id,
-          p_lease: job.lease,
-          p_estado: result.estado,
-          ...(result.estado === "ok" ? { p_snapshot: result.snapshot } : {}),
-        });
-        return !saved.error && saved.data === true;
-      })
-    );
-    // Resposta agregada, nunca IDs, dados de projeto ou detalhes de credenciais.
-    return Response.json(
-      { processados: outcomes.filter(Boolean).length, reivindicados: outcomes.length },
-      { status: outcomes.every(Boolean) ? 200 : 503 }
-    );
-  } catch {
-    return new Response(null, { status: 503 });
-  }
-});
+Deno.serve(
+  withSentry("projeto-monitoramento-cron", async (req) => {
+    if (req.method !== "POST") return new Response(null, { status: 405 });
+    if (!cronAutorizado(req.headers, Deno.env.get("CRON_SECRET") ?? ""))
+      return new Response(null, { status: 401 });
+    if (Deno.env.get("PROJETO_MONITORAMENTO_ENABLED") !== "true")
+      return new Response(null, { status: 204 });
+    try {
+      const svc = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const { data, error } = await svc.rpc(
+        "projeto_monitoramento_reivindicar",
+      );
+      if (error || !Array.isArray(data) || data.length > 4)
+        return new Response(null, { status: 503 });
+      const tokens = new Map<string, Promise<string | null>>();
+      const outcomes = await Promise.all(
+        (data as Job[]).map(async (job) => {
+          let result: Resultado;
+          try {
+            if (job.fonte === "drive") result = await drive(svc, job);
+            else if (
+              job.fonte === "autodesk" &&
+              job.recurso_externo &&
+              job.projeto_externo
+            ) {
+              const k = JSON.stringify([
+                job.empresa_id,
+                job.titular_id,
+                job.conexao_versao,
+              ]);
+              if (!tokens.has(k)) tokens.set(k, tokenAutodesk(svc, job));
+              const token = await tokens.get(k);
+              result = token
+                ? await observar(
+                    "autodesk",
+                    token,
+                    job.recurso_externo,
+                    job.projeto_externo,
+                    job.id,
+                  )
+                : { estado: "erro" };
+            } else result = { estado: "erro" };
+          } catch {
+            result = { estado: "erro" };
+          }
+          const saved = await svc.rpc("projeto_monitoramento_registrar", {
+            p_id: job.id,
+            p_lease: job.lease,
+            p_estado: result.estado,
+            ...(result.estado === "ok" ? { p_snapshot: result.snapshot } : {}),
+          });
+          return !saved.error && saved.data === true;
+        }),
+      );
+      // Resposta agregada, nunca IDs, dados de projeto ou detalhes de credenciais.
+      return Response.json(
+        {
+          processados: outcomes.filter(Boolean).length,
+          reivindicados: outcomes.length,
+        },
+        { status: outcomes.every(Boolean) ? 200 : 503 },
+      );
+    } catch {
+      return new Response(null, { status: 503 });
+    }
+  }),
+);

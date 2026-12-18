@@ -314,5 +314,10 @@
     "dominio": "utilitario",
     "descricao": "Grava o canal de origem (UTM ou referrer) de cada clique em Agendar demonstração na landing, sem dado pessoal (SPEC 149).",
     "chamada_externa": "landing (apps/marketing), por sendBeacon"
+  },
+  "projeto-monitoramento-cron": {
+    "dominio": "jobs",
+    "descricao": "Monitoramento de metadados de pastas autorizadas do Google Drive e Autodesk; desativado por padrão.",
+    "chamada_externa": "cron interno (ativação controlada)"
   }
 }
