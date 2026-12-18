@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router-dom";
@@ -7,6 +7,10 @@ import type { LancamentosFilters } from "../components/lancamentosFilters";
 
 // KPIs da aba Lançamentos: erro ao carregar o resumo mostra o estado de erro,
 // não quatro cards zerados como se fosse dado real.
+
+const agent = vi.hoisted(() => ({ rpc: vi.fn(), captureException: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: agent.rpc } }));
+vi.mock("@/lib/monitoring", () => ({ monitoring: { captureException: agent.captureException } }));
 
 const resumoHook = vi.hoisted(() => ({
   isError: false,
@@ -109,6 +113,8 @@ function renderTab(url = "/") {
 }
 
 beforeEach(() => {
+  agent.rpc.mockReset().mockResolvedValue({ error: null });
+  agent.captureException.mockReset();
   vi.clearAllMocks();
   resumoHook.isError = false;
   resumoHook.atrasados = 0;
@@ -213,16 +219,20 @@ describe("Lancamentos: recorte, filtros na URL e recarga", () => {
     const user = userEvent.setup();
     const { invalidate } = renderTab();
     await user.click(screen.getByRole("button", { name: "tabela-mutou" }));
-    expect(invalidate.mock.calls.map((c) => c[0]?.queryKey)).toEqual([
-      ["lancamentos-pagina"],
-      ["lancamentos-resumo"],
-      ["grupos-parcela-resumo"],
-      ["titulos-posicao"],
-    ]);
+    await waitFor(() =>
+      expect(invalidate.mock.calls.map((c) => c[0]?.queryKey)).toEqual([
+        ["lancamentos-pagina"],
+        ["lancamentos-resumo"],
+        ["grupos-parcela-resumo"],
+        ["titulos-posicao"],
+        ["agente_pendencias"],
+      ])
+    );
     expect(screen.queryByRole("button", { name: "importado" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Importar/ }));
     await user.click(screen.getByRole("button", { name: "importado" }));
-    expect(invalidate).toHaveBeenCalledTimes(8);
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(10));
+    expect(agent.rpc).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -245,5 +255,20 @@ describe("Lancamentos: visões A pagar / A receber", () => {
   it("A receber nomeia o balde de pagos como recebidos", () => {
     renderTab("/?ft=receita&fs=pendentes");
     expect(screen.getByRole("button", { name: /Recebidos no mês/ })).toBeInTheDocument();
+  });
+});
+
+describe("agente financeiro após mutação", () => {
+  it("refaz a varredura após alteração financeira confirmada", async () => {
+    const { invalidate } = renderTab();
+    await userEvent.click(screen.getByRole("button", { name: "tabela-mutou" }));
+    await waitFor(() => expect(agent.rpc).toHaveBeenCalledWith("agente_pendencias_atualizar", { p_forcar: true }));
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["agente_pendencias"] }));
+  });
+  it("registra falha da varredura sem tratar a mutação como falha", async () => {
+    agent.rpc.mockResolvedValue({ error: new Error("temporário") });
+    renderTab();
+    await userEvent.click(screen.getByRole("button", { name: "tabela-mutou" }));
+    await waitFor(() => expect(agent.captureException).toHaveBeenCalled());
   });
 });
