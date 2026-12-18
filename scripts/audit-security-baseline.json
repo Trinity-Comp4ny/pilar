@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 220,
+    "authenticated_chamavel": 223,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -124,6 +124,9 @@
   },
   "_mudou_em_2026_12_16": {
     "authenticated_chamavel": "212 -> 215 em staging. Entraram 3 do aditivo com aceite no portal (20261244000000): rpc_enviar_aditivo_cliente (confere feature, financeiro e empresa no corpo), portal_listar_aditivos e portal_responder_aditivo (validam o token do portal, também anon e nas allowlists). notificar_aditivos_sem_resposta é só do service_role e não conta."
+  },
+  "_mudou_em_2026_12_18_mcp_projetos": {
+    "authenticated_chamavel": "220 -> 223 em staging: mcp_projetos_definir_permissao, mcp_projetos_permissao e mcp_projetos_revisar; consentimento granular por app, sessão humana, perfil gestor, tenant, transação e auditoria. Preparo service-only, sem exposição MCP nesta PR."
   },
   "_mudou_em_2026_12_18_monitoramento": {
     "authenticated_chamavel": "218 -> 220 em staging: projeto_monitoramento_configurar e projeto_monitoramento_status; sessão humana ativa, empresa, feature e consentimento explícito. Worker e tabelas privadas sem acesso authenticated."

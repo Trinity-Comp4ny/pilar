@@ -12973,6 +12973,22 @@ export type Database = {
         Args: { p_aprovar: boolean; p_run_id: string }
         Returns: Json
       }
+      mcp_projetos_definir_permissao: {
+        Args: { p_client_id: string; p_permitir: boolean }
+        Returns: boolean
+      }
+      mcp_projetos_permissao: {
+        Args: { p_client_id: string }
+        Returns: boolean
+      }
+      mcp_projetos_preparar: {
+        Args: { p_rascunho: Json; p_session_id: string }
+        Returns: Json
+      }
+      mcp_projetos_revisar: {
+        Args: { p_aprovar: boolean; p_run_id: string }
+        Returns: Json
+      }
       mfa_backup_codes_remaining: { Args: never; Returns: number }
       mfa_consume_backup_code: { Args: { p_code: string }; Returns: boolean }
       mfa_generate_backup_codes: { Args: never; Returns: string[] }
