@@ -928,18 +928,21 @@ export type Database = {
         Row: {
           empresa_id: string
           expira_em: string
+          monitoramento_geracao: string
           tokens: string
           usuario_id: string
         }
         Insert: {
           empresa_id: string
           expira_em: string
+          monitoramento_geracao?: string
           tokens: string
           usuario_id: string
         }
         Update: {
           empresa_id?: string
           expira_em?: string
+          monitoramento_geracao?: string
           tokens?: string
           usuario_id?: string
         }
@@ -13325,6 +13328,19 @@ export type Database = {
       projeto_aditivo_prazo_criar: {
         Args: { p_dias: number; p_justificativa?: string; p_projeto: string }
         Returns: string
+      }
+      projeto_monitoramento_configurar: {
+        Args: { p_fonte: string; p_permitir: boolean; p_vinculo: string }
+        Returns: boolean
+      }
+      projeto_monitoramento_registrar: {
+        Args: { p_estado: string; p_id: string; p_lease: string; p_snapshot?: Json }
+        Returns: boolean
+      }
+      projeto_monitoramento_reivindicar: { Args: never; Returns: Json }
+      projeto_monitoramento_status: {
+        Args: { p_fonte: string; p_vinculo: string }
+        Returns: Json
       }
       projeto_nome_ator: { Args: { p_id: string }; Returns: string }
       projeto_parcelas_elegiveis: {

@@ -64,6 +64,7 @@ Deno.serve(
           usuario_id: s.usuario_id,
           empresa_id: s.empresa_id,
           tokens: await cifrar(JSON.stringify(t), key!),
+          monitoramento_geracao: crypto.randomUUID(),
           expira_em: new Date(Date.now() + t.expires_in * 1000).toISOString(),
         });
         if (saved.error) throw saved.error;
