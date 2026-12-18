@@ -10,6 +10,8 @@ Para testar leitura autenticada, forneça dois access tokens **OAuth do conector
 - `PILAR_MCP_SMOKE_RESTRICTED_TOKEN`: usuário de teste de outro escritório, sem acesso ao financeiro.
 
 O script não salva dados, não imprime payloads e aceita apenas o endpoint de staging.
+Para a homologação obrigatória de leitura, execute com `PILAR_MCP_SMOKE_REQUIRE_AUTH=1 node scripts/mcp-smoke-staging.mjs`: sem os dois tokens o processo falha (exit 1), e o catálogo precisa conter somente as seis ferramentas de leitura. Execute com a escrita desabilitada.
+
 Sem tokens os testes autenticados são explicitamente pulados; o resultado não representa homologação completa.
 
 ## Critérios manuais ainda obrigatórios
