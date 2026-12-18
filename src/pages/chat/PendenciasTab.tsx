@@ -65,15 +65,16 @@ export function PendenciasTab() {
   const [confirmRejeitar, setConfirmRejeitar] = useState<PendenciaAditivo | null>(null);
 
   const lista = useMemo(() => pendencias.data ?? [], [pendencias.data]);
+  const itensAditivo = aditivos.data ?? [];
   const porArea = useMemo(() => {
     const contagem = contarPorArea(lista);
     contagem.financeiro += pedidosMcp.length;
+    contagem.orcamento += itensAditivo.length;
     return contagem;
-  }, [lista, pedidosMcp.length]);
+  }, [lista, pedidosMcp.length, itensAditivo.length]);
   const mostrarMcp = !area || area === "financeiro";
   const visiveis = useMemo(() => (area ? lista.filter((p) => p.area === area) : lista), [lista, area]);
   const grupos = useMemo(() => agrupar(visiveis), [visiveis]);
-  const itensAditivo = aditivos.data ?? [];
   const mostrarAditivos = !area || area === "orcamento";
 
   const semOrcamento = useMemo(() => lista.filter((p) => p.tipo === "orcamento_ausente"), [lista]);

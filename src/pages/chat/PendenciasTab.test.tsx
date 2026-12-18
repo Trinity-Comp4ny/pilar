@@ -145,6 +145,28 @@ const montar = () =>
   );
 
 describe("PendenciasTab", () => {
+  it("permite filtrar orçamento quando só há um aditivo aguardando revisão", async () => {
+    usePendencias.mockReturnValue({ isLoading: false, data: [] });
+    useAditivos.mockReturnValue({
+      isLoading: false,
+      data: [
+        {
+          id: "a1",
+          projeto_id: "p1",
+          projeto_nome: "Aurora",
+          descricao: "Revisão",
+          status: "rascunho",
+          created_at: "2026-12-18T12:00:00Z",
+          created_by: null,
+          escopo_itens: [],
+        },
+      ],
+    });
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: /Orçamento 1/ }));
+    expect(screen.getByTestId("aditivo-card")).toBeInTheDocument();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     podeEditarFinanceiro = true;
