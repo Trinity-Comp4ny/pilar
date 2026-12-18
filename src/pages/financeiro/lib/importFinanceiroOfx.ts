@@ -10,13 +10,18 @@ function field(block: string, tag: string): string {
 
 function decodeDescription(value: string): string {
   const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-  return value.replace(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => entities[name]).replace(/\s+/g, " ").trim();
+  return value
+    .replace(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => entities[name])
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function ofxParaLinhas(bytes: ArrayBuffer): { linhas: LinhaExtrato[]; avisos: string[] } {
   if (bytes.byteLength > MAX_BYTES) throw new Error("Extrato OFX excede 5 MB.");
   const header = new TextDecoder("windows-1252").decode(bytes.slice(0, 1024));
-  const legacy = /(?:CHARSET\s*:\s*(?:1252|ISO-8859-1)|encoding\s*=\s*["'](?:windows-1252|ISO-8859-1)["'])/i.test(header);
+  const legacy = /(?:CHARSET\s*:\s*(?:1252|ISO-8859-1)|encoding\s*=\s*["'](?:windows-1252|ISO-8859-1)["'])/i.test(
+    header
+  );
   let text: string;
   try {
     text = new TextDecoder(legacy ? "windows-1252" : "utf-8", { fatal: true }).decode(bytes);
@@ -30,7 +35,8 @@ export function ofxParaLinhas(bytes: ArrayBuffer): { linhas: LinhaExtrato[]; avi
   const statements = [...text.matchAll(/<STMTRS\s*>([\s\S]*?)<\/STMTRS\s*>/gi)];
   if (statements.length !== 1) throw new Error("Use um OFX de uma única conta bancária.");
   const statement = statements[0][1];
-  if (field(statement, "CURDEF").toUpperCase() !== "BRL") throw new Error("A importação OFX aceita apenas extratos em BRL.");
+  if (field(statement, "CURDEF").toUpperCase() !== "BRL")
+    throw new Error("A importação OFX aceita apenas extratos em BRL.");
   const lists = [...statement.matchAll(/<BANKTRANLIST\s*>([\s\S]*?)<\/BANKTRANLIST\s*>/gi)];
   if (lists.length !== 1) throw new Error("Lista de movimentações OFX inválida.");
   const list = lists[0][1];

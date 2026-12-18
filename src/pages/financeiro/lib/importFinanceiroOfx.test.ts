@@ -16,7 +16,7 @@ describe("OFX bank statements", () => {
       { data: "2026-12-15", descricao: "Material & obra", valorComSinal: -42.5 },
       { data: "2026-12-16", descricao: "PIX", valorComSinal: 1000 },
     ]);
-    expect(linhas.map(linhaParaCandidato).map(x => x.tipo)).toEqual(["despesa", "receita"]);
+    expect(linhas.map(linhaParaCandidato).map((x) => x.tipo)).toEqual(["despesa", "receita"]);
   });
   it("accepts XML and name fallback", () => {
     const xml = "<STMTTRN><DTPOSTED>20260228</DTPOSTED><TRNAMT>10</TRNAMT><NAME>Recebimento</NAME></STMTTRN>";
@@ -24,10 +24,12 @@ describe("OFX bank statements", () => {
   });
   it("decodes legacy bank encoding", () => {
     const text = "OFXHEADER:100\nCHARSET:1252\n" + document(trn("20261215", "10", "a", "Serviço"));
-    expect(ofxParaLinhas(Uint8Array.from(text, c => c.charCodeAt(0)).buffer).linhas[0].descricao).toBe("Serviço");
+    expect(ofxParaLinhas(Uint8Array.from(text, (c) => c.charCodeAt(0)).buffer).linhas[0].descricao).toBe("Serviço");
   });
   it("reports invalid dates, amounts and blank descriptions without importing them", () => {
-    const result = parse(document(trn("20260230") + trn("20261215", "1.001") + trn("20261215", "0") + trn("20261215", "10", "b", "")));
+    const result = parse(
+      document(trn("20260230") + trn("20261215", "1.001") + trn("20261215", "0") + trn("20261215", "10", "b", ""))
+    );
     expect(result.linhas).toHaveLength(0);
     expect(result.avisos).toHaveLength(4);
   });
