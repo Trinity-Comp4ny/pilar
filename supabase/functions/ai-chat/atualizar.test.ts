@@ -11,3 +11,12 @@ Deno.test("validarProposta: campo fora da lista é recusado e valor inválido fi
   const p = validarProposta({ suportado: true, entidade: "tarefa", campo: "prazo", valor: "sexta" });
   assertEquals(p?.valor, null);
 });
+
+Deno.test("status de projeto: os quatro estados ativos são aceitos; estados terminais não são propostos", () => {
+  for (const valor of ["Planejamento", "Em andamento", "Execução", "Revisão"]) {
+    assertEquals(validarProposta({ suportado: true, entidade: "projeto", campo: "status", valor })?.valor, valor);
+  }
+  for (const valor of ["Concluído", "Pausado", "Cancelado", "inexistente"]) {
+    assertEquals(validarProposta({ suportado: true, entidade: "projeto", campo: "status", valor })?.valor, null);
+  }
+});

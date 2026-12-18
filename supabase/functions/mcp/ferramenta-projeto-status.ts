@@ -3,7 +3,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "../_shared/schemas.ts";
 import { type DescricaoFerramenta, resultadoErro, resultadoOk, type ResultadoFerramenta } from "./protocolo.ts";
 
-const STATUS = ["Planejamento", "Em andamento", "Execução", "Revisão"] as const;
+import { STATUS_PROJETO_ATIVO as STATUS } from "../_shared/projeto-status-agentes.ts";
 export const FERRAMENTA_PROJETO_STATUS: DescricaoFerramenta = {
   name: "preparar_status_projeto",
   title: "Preparar mudança de status de projeto",
