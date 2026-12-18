@@ -10,10 +10,12 @@ import type { ChainQuery, ChainResult } from "@/test/supabaseChain";
 
 const h = vi.hoisted(() => ({
   rpc: vi.fn(),
+  auth: { user: { id: "u1" }, profile: { empresa_id: "e1", role: "admin", financeiro_delegado: false } },
   invoke: vi.fn(),
   resolve: (() => ({ data: null })) as (q: ChainQuery) => ChainResult,
   calls: [] as ChainQuery[],
 }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => h.auth }));
 vi.mock("@/integrations/supabase/client", async () => {
   const { createSupabaseFrom } = await import("@/test/supabaseChain");
   const chain = createSupabaseFrom((q) => h.resolve(q));
@@ -49,6 +51,7 @@ beforeEach(() => {
   h.invoke.mockResolvedValue({ data: {}, error: null });
   h.resolve = () => ({ data: null });
   h.calls.length = 0;
+  h.auth = { user: { id: "u1" }, profile: { empresa_id: "e1", role: "admin", financeiro_delegado: false } };
 });
 
 describe("fila de pendências", () => {
@@ -60,6 +63,18 @@ describe("fila de pendências", () => {
     expect(h.rpc).toHaveBeenCalledWith("agente_pendencias_atualizar");
     expect(result.current.data).toEqual([{ id: "p1" }]);
     expect(h.calls[0].filters).toContainEqual(["eq", "status", "aberta"]);
+    expect(h.calls[0].filters).toContainEqual(["eq", "empresa_id", "e1"]);
+  });
+
+  it("não reutiliza a fila quando muda usuário ou escritório", async () => {
+    h.resolve = (q) => ({ data: [{ id: q.filters.find((f) => f[1] === "empresa_id")?.[2] }] });
+    const { wrapper } = setup();
+    const { result, rerender } = renderHook(() => useAgentePendencias(), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual([{ id: "e1" }]));
+    h.auth = { user: { id: "u2" }, profile: { empresa_id: "e2", role: "admin", financeiro_delegado: false } };
+    rerender();
+    expect(result.current.data).toBeUndefined();
+    await waitFor(() => expect(result.current.data).toEqual([{ id: "e2" }]));
   });
 
   it("falha ao atualizar não lê a fila", async () => {
