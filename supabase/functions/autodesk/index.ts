@@ -1,5 +1,6 @@
 import { limitarOuResponder } from "../_shared/db-rate-limit.ts";
 import { fetchComTempo } from "../_shared/http.ts";
+import { evidenciaAutodesk } from "../_shared/projeto-monitoramento.ts";
 import { segment } from "./segment.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
@@ -173,6 +174,7 @@ Deno.serve(
             id: item.id,
             tipo: item.type,
             nome: item.attributes.displayName || item.attributes.name || item.id,
+            evidencia: evidenciaAutodesk(item),
             url: /^https:\/\/([a-z0-9-]+\.)*autodesk\.com\//i.test(link) ? link : "",
           };
         }
