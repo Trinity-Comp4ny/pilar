@@ -218,3 +218,22 @@ em "Conectar". Serve para o piloto com o design partner.
 - **Audiência do token:** o Supabase Auth não emite token por recurso (resource indicators); a
   função aceita qualquer token válido do projeto. Aceitável enquanto o único recurso OAuth é o
   conector.
+
+
+## 2026-12-18 — catálogo de operações e beta de projetos
+
+`consultar_capacidades` informa as seis consultas e as ferramentas de preparação realmente disponíveis para a sessão. Distingue ambiente desativado, ausência de sessão OAuth e autorização pendente. `preparar_status_projeto` fica anunciado somente em staging com `MCP_PROJETOS_WRITE_ENABLED=true`, sessão OAuth e permissão específica de projetos. O flag é um controle de rollout (não uma credencial); default fechado. O beta financeiro mantém seu flag próprio. A preparação não altera o projeto até aprovação humana; não conclui, cancela, pausa nem altera disciplinas.
+
+Homologação sem mutação: `scripts/mcp-smoke-staging.mjs` aceita `PILAR_MCP_SMOKE_SINGLE_ACCOUNT=1` com token OAuth fictício de staging (variável de ambiente, nunca mensagem ou log). O modo registra explicitamente que não verifica isolamento entre tenants. Para a matriz completa permanecem obrigatórios dois perfis; `PILAR_MCP_SMOKE_EXPECT_PROJECT_WRITE=1` valida descoberta do beta, e argumentos vazios devem ser recusados mesmo quando autorizado. A aprovação real exige a UI de consentimento e revisão antes de habilitar o flag.
+
+### Matriz de expansão (não é anúncio de funções prontas)
+
+| Domínio | MCP atual | Chat interno atual | Próximas operações |
+| --- | --- | --- | --- |
+| Projetos | lista/detalhe, preparação de status ativo condicionada | criar, prazo, prioridade | status no chat; etapas, responsáveis e tarefas; finalizar/pausar via fluxo específico |
+| Disciplinas e tarefas | leitura em detalhe de projeto (disciplinas) | criar disciplina; mudar status, prazo e prioridade conforme entidade | tarefas, disciplina, comentários e responsáveis com validação |
+| Comercial | listar leads, propostas, clientes | preparar criação de lead, proposta, cliente | status, notas, follow-up, proposta em rascunho; envio com aprovação |
+| Financeiro | resumo, preparação condicionada de receita/despesa | preparar receita, despesa, folha e cadastros | importar extrato e OCR com deduplicação; baixa, estorno e pagamentos com revisão reforçada |
+| Obras, pessoas e agenda | sem ferramentas específicas | criação de pessoa; demais operações dependem do fluxo | operações explícitas conforme módulo e permissões |
+
+Cada nova operação deve ter contrato tipado, pré-condições de domínio, autorização, idempotência, retorno de resultado verificável e auditoria. MCP, chat e automações devem adaptar esses contratos, não aceitar SQL livre ou credenciais de service role do cliente. Aprovadores e limites precisam ser determinados no servidor. A operação de projeto em beta exige revisão; avaliar execução direta reversível somente após homologação e autorização granular.

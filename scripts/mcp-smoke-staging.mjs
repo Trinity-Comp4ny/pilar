@@ -13,6 +13,7 @@ const TOOLS = [
   "buscar_leads",
   "buscar_clientes",
   "resumo_financeiro",
+  "consultar_capacidades",
 ];
 
 async function request(url, options = {}) {
@@ -50,51 +51,34 @@ async function publicChecks() {
   check(metadata.status === 200, "protected-resource metadata HTTP 200");
   const resource = await metadata.json();
   check(
-    resource.resource === MCP &&
-      resource.authorization_servers?.includes(ISSUER),
-    "resource and issuer match staging",
+    resource.resource === MCP && resource.authorization_servers?.includes(ISSUER),
+    "resource and issuer match staging"
   );
-  const discovery = await request(
-    BASE + "/.well-known/oauth-authorization-server/auth/v1",
-  );
+  const discovery = await request(BASE + "/.well-known/oauth-authorization-server/auth/v1");
   check(discovery.status === 200, "OAuth discovery HTTP 200");
   const auth = await discovery.json();
   check(
-    auth.issuer === ISSUER &&
-      auth.code_challenge_methods_supported?.includes("S256"),
-    "OAuth issuer and PKCE S256",
+    auth.issuer === ISSUER && auth.code_challenge_methods_supported?.includes("S256"),
+    "OAuth issuer and PKCE S256"
   );
   for (const method of ["GET", "HEAD"]) {
     const response = await request(MCP, { method });
+    check(response.status === 401, method + " probe without token gets OAuth challenge");
     check(
-      response.status === 401,
-      method + " probe without token gets OAuth challenge",
-    );
-    check(
-      (response.headers.get("www-authenticate") ?? "").includes(
-        'resource_metadata="' + METADATA + '"',
-      ),
-      method + " probe discovers protected resource",
+      (response.headers.get("www-authenticate") ?? "").includes('resource_metadata="' + METADATA + '"'),
+      method + " probe discovers protected resource"
     );
   }
   for (const token of [undefined, "invalid-smoke-token"]) {
-    const response = await rpc(
-      call("initialize", { protocolVersion: "2025-11-25" }),
-      token,
-    );
-    check(
-      response.status === 401,
-      token ? "invalid token rejected" : "missing token rejected",
-    );
+    const response = await rpc(call("initialize", { protocolVersion: "2025-11-25" }), token);
+    check(response.status === 401, token ? "invalid token rejected" : "missing token rejected");
     const challenge = response.headers.get("www-authenticate") ?? "";
-    check(
-      challenge.includes('resource_metadata="' + METADATA + '"'),
-      "OAuth challenge points to resource metadata",
-    );
+    check(challenge.includes('resource_metadata="' + METADATA + '"'), "OAuth challenge points to resource metadata");
   }
 }
 
 const WRITE = "preparar_lancamento_financeiro";
+const PROJECT_WRITE = "preparar_status_projeto";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function authenticatedChecks(
@@ -103,39 +87,32 @@ async function authenticatedChecks(
   ownProject,
   foreignProject,
   writeExpected,
+  projectExpected = false
 ) {
   async function result(method, params = {}) {
     const response = await rpc(call(method, params), token);
     check(response.status === 200, method + " HTTP 200");
     const body = await response.json();
-    check(
-      body.jsonrpc === "2.0" && body.id === 1 && !body.error,
-      method + " JSON-RPC response",
-    );
+    check(body.jsonrpc === "2.0" && body.id === 1 && !body.error, method + " JSON-RPC response");
     return body.result;
   }
   const init = await result("initialize", { protocolVersion: "2025-11-25" });
-  check(
-    init?.serverInfo?.name === "pilar" &&
-      init?.protocolVersion === "2025-11-25",
-    "initialize negotiates protocol",
-  );
+  check(init?.serverInfo?.name === "pilar" && init?.protocolVersion === "2025-11-25", "initialize negotiates protocol");
   const list = await result("tools/list");
   check(
-    Array.isArray(list?.tools) &&
-      TOOLS.every((name) => list.tools.some((tool) => tool.name === name)),
-    "six baseline tools available",
+    Array.isArray(list?.tools) && TOOLS.every((name) => list.tools.some((tool) => tool.name === name)),
+    "seven baseline tools available"
   );
   const write = list.tools.find((tool) => tool.name === WRITE);
   check(
-    list.tools.length === TOOLS.length + (writeExpected ? 1 : 0),
-    "exact allowed tools advertised",
+    list.tools.length === TOOLS.length + Number(writeExpected) + Number(projectExpected),
+    "exact allowed tools advertised"
   );
   check(
     list.tools
-      .filter((tool) => tool.name !== WRITE)
+      .filter((tool) => tool.name !== WRITE && tool.name !== PROJECT_WRITE)
       .every((tool) => tool.annotations?.readOnlyHint === true),
-    "baseline tools are read-only",
+    "baseline tools are read-only"
   );
   check(
     writeExpected
@@ -143,49 +120,59 @@ async function authenticatedChecks(
           write?.annotations?.destructiveHint === false &&
           write?.annotations?.idempotentHint === true
       : !write,
-    "write tool matches explicit opt-in expectation",
+    "write tool matches explicit opt-in expectation"
   );
   // Missing required fields: even an enabled tool must never prepare a run here.
-  const deniedWrite = await rpc(
-    call("tools/call", { name: WRITE, arguments: {} }),
-    token,
-  );
+  const deniedWrite = await rpc(call("tools/call", { name: WRITE, arguments: {} }), token);
   check(deniedWrite.status === 200, "write negative probe HTTP 200");
   const deniedBody = await deniedWrite.json();
   check(
     deniedBody.jsonrpc === "2.0" &&
       deniedBody.id === 1 &&
-      (writeExpected
-        ? deniedBody.result?.isError === true
-        : deniedBody.error?.code === -32602),
-    "invalid or unauthorized write denied",
+      (writeExpected ? deniedBody.result?.isError === true : deniedBody.error?.code === -32602),
+    "invalid or unauthorized write denied"
+  );
+  const projectWrite = list.tools.find((tool) => tool.name === PROJECT_WRITE);
+  check(
+    projectExpected
+      ? projectWrite?.annotations?.readOnlyHint === false && projectWrite?.annotations?.idempotentHint === true
+      : !projectWrite,
+    "project preparation matches explicit expectation"
+  );
+  const capabilities = (await result("tools/call", { name: "consultar_capacidades", arguments: {} }))
+    ?.structuredContent;
+  check(
+    capabilities?.preparacao?.financeiro === "disponivel" ? writeExpected : !writeExpected,
+    "finance capabilities agree with tools/list"
+  );
+  check(
+    capabilities?.preparacao?.projetos === "disponivel" ? projectExpected : !projectExpected,
+    "project capabilities agree with tools/list"
+  );
+  const deniedProject = await rpc(call("tools/call", { name: PROJECT_WRITE, arguments: {} }), token);
+  check(deniedProject.status === 200, "project negative probe HTTP 200");
+  const deniedProjectBody = await deniedProject.json();
+  check(
+    projectExpected ? deniedProjectBody.result?.isError === true : deniedProjectBody.error?.code === -32602,
+    "invalid or unauthorized project preparation denied"
   );
   if (ownProject && foreignProject) {
     const own = await result("tools/call", {
       name: "detalhar_projeto",
       arguments: { projeto_id: ownProject },
     });
-    check(
-      own?.isError !== true && Array.isArray(own?.content),
-      "own fixture project readable",
-    );
+    check(own?.isError !== true && Array.isArray(own?.content), "own fixture project readable");
     const foreign = await result("tools/call", {
       name: "detalhar_projeto",
       arguments: { projeto_id: foreignProject },
     });
-    check(
-      foreign?.isError === true && !foreign.structuredContent,
-      "other tenant fixture project denied",
-    );
+    check(foreign?.isError === true && !foreign.structuredContent, "other tenant fixture project denied");
   }
   const projects = await result("tools/call", {
     name: "buscar_projetos",
     arguments: {},
   });
-  check(
-    projects?.isError !== true && Array.isArray(projects?.content),
-    "project query succeeds",
-  );
+  check(projects?.isError !== true && Array.isArray(projects?.content), "project query succeeds");
   const finance = await result("tools/call", {
     name: "resumo_financeiro",
     arguments: {},
@@ -194,19 +181,13 @@ async function authenticatedChecks(
   // Sem confirmar formato e dados reais, não imprime nem presume saldo ou valores.
   // A negação pode ser isError ou um resultado estruturado com mensagem de permissão.
   check(finance?.isError !== true, "financial tool did not fail unexpectedly");
-  const denied =
-    data?.sem_acesso === true && typeof data?.mensagem === "string";
+  const denied = data?.sem_acesso === true && typeof data?.mensagem === "string";
   check(
-    canViewFinance
-      ? !denied && typeof data?.saldo_realizado === "number"
-      : denied,
-    "financial permissions match test profile",
+    canViewFinance ? !denied && typeof data?.saldo_realizado === "number" : denied,
+    "financial permissions match test profile"
   );
   if (!canViewFinance)
-    check(
-      !("receitas" in data) && !("despesas" in data),
-      "no financial amounts returned to restricted profile",
-    );
+    check(!("receitas" in data) && !("despesas" in data), "no financial amounts returned to restricted profile");
 }
 
 async function main() {
@@ -216,46 +197,50 @@ async function main() {
   if (!financeToken && !restrictedToken) {
     if (
       process.env.PILAR_MCP_SMOKE_REQUIRE_AUTH === "1" ||
-      process.env.PILAR_MCP_SMOKE_EXPECT_WRITE === "1"
+      process.env.PILAR_MCP_SMOKE_EXPECT_WRITE === "1" ||
+      process.env.PILAR_MCP_SMOKE_EXPECT_PROJECT_WRITE === "1" ||
+      process.env.PILAR_MCP_SMOKE_SINGLE_ACCOUNT === "1"
     ) {
       throw new assert.AssertionError({
         message: "Authenticated smoke requires two demo OAuth tokens",
       });
     }
-    console.info(
-      "SKIP authenticated checks: no staging demo OAuth tokens provided.",
+    console.info("SKIP authenticated checks: no staging demo OAuth tokens provided.");
+    return;
+  }
+  const projectExpected = process.env.PILAR_MCP_SMOKE_EXPECT_PROJECT_WRITE === "1";
+  if (process.env.PILAR_MCP_SMOKE_SINGLE_ACCOUNT === "1") {
+    check(!!financeToken && !restrictedToken, "one demo OAuth token provided");
+    await authenticatedChecks(
+      financeToken,
+      process.env.PILAR_MCP_SMOKE_CAN_VIEW_FINANCE !== "0",
+      undefined,
+      undefined,
+      process.env.PILAR_MCP_SMOKE_EXPECT_WRITE === "1",
+      projectExpected
     );
+    console.info("SKIP cross-tenant and restricted-profile checks: single-account mode.");
     return;
   }
   check(
     !!financeToken && !!restrictedToken && financeToken !== restrictedToken,
-    "two different demo OAuth tokens provided",
+    "two different demo OAuth tokens provided"
   );
   const own = process.env.PILAR_MCP_SMOKE_PROJECT_FINANCE;
   const other = process.env.PILAR_MCP_SMOKE_PROJECT_RESTRICTED;
   const writeExpected = process.env.PILAR_MCP_SMOKE_EXPECT_WRITE === "1";
-  if (
-    own ||
-    other ||
-    writeExpected ||
-    process.env.PILAR_MCP_SMOKE_REQUIRE_AUTH === "1"
-  ) {
+  if (own || other || writeExpected || projectExpected || process.env.PILAR_MCP_SMOKE_REQUIRE_AUTH === "1") {
     check(
       UUID.test(own ?? "") && UUID.test(other ?? "") && own !== other,
-      "two different demo project fixtures provided",
+      "two different demo project fixtures provided"
     );
   }
-  await authenticatedChecks(financeToken, true, own, other, writeExpected);
+  await authenticatedChecks(financeToken, true, own, other, writeExpected, projectExpected);
   await authenticatedChecks(restrictedToken, false, other, own, false);
 }
 
 main().catch((error) => {
   // Assertions contain only fixed labels. Never log fetch errors with request details.
-  console.error(
-    "FAIL " +
-      (error instanceof assert.AssertionError
-        ? error.message
-        : "network or response validation"),
-  );
+  console.error("FAIL " + (error instanceof assert.AssertionError ? error.message : "network or response validation"));
   process.exitCode = 1;
 });

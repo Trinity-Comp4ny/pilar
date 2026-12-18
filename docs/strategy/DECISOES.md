@@ -11,6 +11,14 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-18 · Operações da Pilar para pessoas e agentes
+
+**Decisão:** ampliar progressivamente as operações disponíveis no MCP e no chat interno, com uma camada de domínio comum e aprovação proporcional ao risco. Consultas respeitam as permissões existentes; alterações comuns e reversíveis devem ter caminho curto; alterações financeiras, externas ou irreversíveis exigem revisão explícita.
+
+Contexto: o conector já consulta projetos, mas a movimentação de status não estava exposta. O chat interno também tinha um catálogo de ações diferente. A direção não autoriza acesso arbitrário a tabelas nem execução financeira automática. A primeira entrega de status permanece com revisão humana em staging.
+
+**Supera:** a restrição de somente consulta como direção permanente do conector na SPEC 151.
+
 ## 2026-12-16: aditivo vai ao cliente, com prazo e resposta no portal
 
 O aditivo passa a carregar o impacto no prazo e a data para responder, além do valor. O
