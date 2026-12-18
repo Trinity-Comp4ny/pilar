@@ -42,6 +42,7 @@ import {
 } from "@/lib/googleDrive";
 import { formatBytes, formatDateTime } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
+import { MonitoramentoArquivosCard } from "./MonitoramentoArquivosCard";
 import { LinksDoProjeto } from "./LinksDoProjeto";
 
 interface ProjetoArquivosTabProps {
@@ -78,6 +79,7 @@ const linkDaPasta = (id: string) => `https://drive.google.com/drive/folders/${id
 export function ProjetoArquivosTab({ projetoId, canEdit }: ProjetoArquivosTabProps) {
   return (
     <div className="space-y-4">
+      <MonitoramentoArquivosCard projetoId={projetoId} canEdit={canEdit} />
       <ArquivosDoDrive projetoId={projetoId} canEdit={canEdit} />
       <Card>
         <CardContent className="p-4">

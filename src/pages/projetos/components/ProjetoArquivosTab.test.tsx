@@ -38,6 +38,8 @@ vi.mock("sonner", () => ({ toast: h.toast }));
 // Links têm teste próprio (LinksDoProjeto.test.tsx): aqui só importa que a seção aparece.
 vi.mock("./LinksDoProjeto", () => ({ LinksDoProjeto: () => <section aria-label="Links do projeto" /> }));
 
+vi.mock("./MonitoramentoArquivosCard", () => ({ MonitoramentoArquivosCard: () => null }));
+
 import { ProjetoArquivosTab } from "./ProjetoArquivosTab";
 vi.mock("@/components/settings/Autodesk", () => ({ AutodeskDisciplina: () => null }));
 import { ErroDrive, MIME_PASTA } from "@/lib/googleDrive";
