@@ -1,3 +1,4 @@
+import { ofxParaLinhas } from "../lib/importFinanceiroOfx";
 import { planilhaParaCsv } from "../lib/importFinanceiroPlanilha";
 import { useCallback, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -232,6 +233,12 @@ export function useImportFinanceiro() {
    */
   const extrairArquivo = useCallback(async (file: File, aux: AuxData, sheetName?: string) => {
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+    if (ext === "ofx") {
+      if (file.size > 5 * 1024 * 1024) throw new Error("Extrato OFX excede 5 MB.");
+      const { linhas, avisos } = ofxParaLinhas(await file.arrayBuffer());
+      const cands: CandidatoExt[] = linhas.map((l) => ({ ...linhaParaCandidato(l), confianca: 1 }));
+      return { itens: await marcarJaImportados(montarItens(cands, aux)), avisos };
+    }
     let texto: string;
     if (ext === "xlsx" || ext === "xls") {
       const XLSX = await import("xlsx");
