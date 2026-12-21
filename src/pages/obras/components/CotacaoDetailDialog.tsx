@@ -2,18 +2,8 @@ import { Fragment, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { urlHttp } from "@/lib/urlSegura";
-import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Pencil,
-  Plus,
-  Sparkles,
-  Trash2,
-  Trophy,
-  X,
-} from "lucide-react";
+import { LinkOrcamento } from "./LinkOrcamento";
+import { AlertTriangle, ChevronDown, ChevronRight, Pencil, Plus, Sparkles, Trash2, Trophy, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -172,17 +162,7 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
                                 Preenchido pelo fornecedor
                               </Badge>
                             )}
-                            {urlHttp(p.link_orcamento) && (
-                              <a
-                                href={urlHttp(p.link_orcamento) ?? undefined}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="ml-1.5 inline-flex text-muted-foreground hover:text-ink"
-                                title="Abrir orçamento"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                              </a>
-                            )}
+                            <LinkOrcamento href={p.link_orcamento} />
                           </td>
                           <td className="py-2 text-right">
                             <span className={isMenor ? "font-semibold text-positive-strong" : "text-ink"}>

@@ -8,9 +8,10 @@ export function urlHttp(valor: string | null | undefined): string | null {
   const texto = (valor ?? "").trim();
   if (!texto || /\s/.test(texto)) return null;
   const comEsquema = /^[a-z][a-z0-9+.-]*:/i.test(texto) && !/^[^/]+:\d+(\/|$)/.test(texto);
+  const candidato = comEsquema ? texto : `https://${texto}`;
   try {
-    const url = new URL(comEsquema ? texto : `https://${texto}`);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+    const { protocol } = new URL(candidato);
+    return protocol === "https:" || protocol === "http:" ? candidato : null;
   } catch {
     return null;
   }
