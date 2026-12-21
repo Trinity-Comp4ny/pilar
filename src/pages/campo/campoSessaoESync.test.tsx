@@ -112,11 +112,11 @@ describe("CampoLogin", () => {
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "segredo" } });
     entrar();
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
-    expect(fake.rpc).not.toHaveBeenCalled();
+    expect(fake.invoke).not.toHaveBeenCalled();
   });
 
   it("senha errada: mostra o erro do servidor e fica no login", async () => {
-    fake.rpc.mockResolvedValueOnce({ data: { ok: false, erro: "Senha incorreta" }, error: null });
+    fake.invoke.mockResolvedValueOnce({ data: { data: { ok: false, erro: "Senha incorreta" } }, error: null });
     montar();
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "joao@obra.com" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "errada" } });
@@ -129,7 +129,7 @@ describe("CampoLogin", () => {
   });
 
   it("sem rede: avisa falha de conexão", async () => {
-    fake.rpc.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    fake.invoke.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     montar();
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "joao@obra.com" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "x" } });
@@ -138,18 +138,26 @@ describe("CampoLogin", () => {
   });
 
   it("login certo guarda o token, apara o email e vai para a home", async () => {
-    fake.rpc.mockResolvedValueOnce({ data: { ok: true, token: "tok-1", must_change_senha: false }, error: null });
+    fake.invoke.mockResolvedValueOnce({
+      data: { data: { ok: true, token: "tok-1", must_change_senha: false } },
+      error: null,
+    });
     montar();
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "  joao@obra.com " } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "certa" } });
     entrar();
     expect(await screen.findByText("Home do campo")).toBeInTheDocument();
-    expect(fake.rpc).toHaveBeenCalledWith("campo_login", { p_email: "joao@obra.com", p_senha: "certa" });
+    expect(fake.invoke).toHaveBeenCalledWith("acesso-login", {
+      body: { tipo: "campo", email: "joao@obra.com", senha: "certa", captcha_token: null },
+    });
     expect(getCampoToken()).toBe("tok-1");
   });
 
   it("primeiro acesso manda trocar a senha", async () => {
-    fake.rpc.mockResolvedValueOnce({ data: { ok: true, token: "tok-1", must_change_senha: true }, error: null });
+    fake.invoke.mockResolvedValueOnce({
+      data: { data: { ok: true, token: "tok-1", must_change_senha: true } },
+      error: null,
+    });
     montar();
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "joao@obra.com" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "provisoria" } });

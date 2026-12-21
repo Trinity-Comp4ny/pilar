@@ -1,4 +1,8 @@
 {
+  "acesso-login": {
+    "dominio": "auth",
+    "descricao": "Porta do login de Campo e Portal do cliente: confere o Turnstile e chama campo_login/portal_login com o IP real do visitante."
+  },
   "ai-chat": {
     "dominio": "ia",
     "descricao": "Copiloto do chat: classifica a intenção e responde com dados do usuário (só leitura, RLS do próprio usuário)."
