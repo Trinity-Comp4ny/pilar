@@ -6,7 +6,7 @@
 
 ## One-liner (elevator)
 
-> A Pilar é gestão de projetos e obras com agentes de IA: proposta, projeto, obra e financeiro conectados, e os agentes preparam o trabalho para você revisar e aprovar.
+> A Pilar é gestão para quem entrega projetos e obras: proposta, projeto, obra e financeiro conectados. A IA é recurso: prepara o trabalho para você revisar e aprovar.
 
 ## Tagline
 

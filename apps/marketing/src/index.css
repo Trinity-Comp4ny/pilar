@@ -3,6 +3,7 @@
    importados, não duplicados (ADR 0021). */
 @import "../../../src/styles/tokens.css";
 @import "../../../src/styles/landing.css";
+@import "../../../src/styles/glass.css";
 @import "../../../src/styles/tailwind-compat.css";
 @import "../../../src/styles/motion.css";
 @config "../tailwind.config.ts";

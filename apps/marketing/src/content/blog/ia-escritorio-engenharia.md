@@ -77,7 +77,7 @@ Deixe por último, ou fora, o que envolve julgamento técnico ou relacionamento 
 
 ## Como a Pilar ajuda
 
-A Pilar é gestão com agentes de IA para escritórios de engenharia e arquitetura, e segue a regra deste artigo: a IA prepara, o sistema confere, você aprova. Os agentes que estão no produto hoje:
+A Pilar é Gestão para quem entrega projetos e obras, e segue a regra deste artigo: a IA prepara, o sistema confere, você aprova. Os agentes que estão no produto hoje:
 
 - **Extrato e fatura lidos por IA** ([Gestão](/gestao)). Solte o PDF do banco ou do cartão. O agente separa receita de despesa, identifica "parcela 3 de 12" e sugere a categoria do seu plano de contas. Você revisa e aprova antes de gravar.
 - **Orçamento do fornecedor lido por IA** ([Obra](/obra)). Fotografe o orçamento ou solte o PDF. O agente reconhece se é cesta ou comparação entre lojas e devolve os itens com preço e prazo, que entram na cotação comparada lado a lado.

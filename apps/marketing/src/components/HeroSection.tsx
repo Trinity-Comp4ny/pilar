@@ -29,7 +29,7 @@ export function HeroSection() {
               aria-label mantém a frase fixa para o leitor de tela. */}
           <h1
             aria-label="Gestão para quem entrega projetos e obras."
-            className="mx-auto mb-6 text-display font-medium tracking-[-0.035em] text-ink"
+            className="mx-auto mb-6 text-display max-[850px]:text-[2.375rem] font-medium tracking-[-0.035em] text-ink"
           >
             <span className="block max-[850px]:text-balance min-[851px]:whitespace-nowrap">
               Gestão para quem {/* No celular o verbo tem a própria linha, para o título não pular. */}

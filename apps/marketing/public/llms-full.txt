@@ -38,7 +38,7 @@ Três tipos de negócio: escritórios de projeto (arquitetura, civil, estrutural
 
 ## Para quem: engenharia
 
-Software de gestão para escritório de engenharia, do contrato à execução.
+Software de gestão para escritório de engenharia: proposta, projeto, obra e financeiro.
 
 Civil, estrutural, elétrica, hidráulica, HVAC: o escritório vende projeto por disciplina e precisa enxergar prazo, responsável e dinheiro de cada uma. A Pilar junta proposta, projeto, obra e financeiro, e os agentes preparam o trabalho para a equipe aprovar.
 

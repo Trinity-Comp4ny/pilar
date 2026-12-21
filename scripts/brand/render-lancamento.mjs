@@ -567,14 +567,14 @@ const PECAS = {
     css: `.lg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:64px;padding-bottom:300px;text-align:center}
 .lg .frase{font-size:52px;line-height:1.2;font-weight:500;letter-spacing:-.02em;max-width:820px}
 .cantos{position:absolute;left:90px;right:90px;bottom:64px;display:flex;justify-content:space-between;font-size:30px;font-weight:500;color:var(--ink)}`,
-    body: `<div class="lg">${logoVertical(300)}<p class="frase">Gestão com agentes de IA para escritórios de engenharia e arquitetura.</p></div>
+    body: `<div class="lg">${logoVertical(300)}<p class="frase">Gestão para quem entrega projetos e obras.</p></div>
 <div class="cantos"><span>pilarsoft.com.br</span><span>@pilarsoft.app</span></div>`,
   }),
 
   // 02 · Carrossel "Conheça a Pilar", 7 slides.
   "post-02-conheca-01-capa": post({
     body: `<span class="badge">Conheça a Pilar</span>
-<div><h1 class="hook md">Gestão com agentes de IA para escritórios de engenharia e <span class="pill">arquitetura</span></h1>
+<div><h1 class="hook md">Gestão para quem entrega <span class="pill">projetos e obras</span></h1>
 <p class="body" style="margin-top:40px">O que é, como funciona e para quem é, em seis slides.</p></div>
 <div style="display:flex;flex-direction:column;gap:48px"><span class="badge line" style="color:var(--ink)">Arraste &rarr;</span>${foot}</div>`,
   }),
@@ -648,7 +648,7 @@ ${foot}`,
 
   // ── Telas finais dos Reels (substituem o fecho antigo, de 4 caneluras) ──
   "reel-fim-v02": reelFim(
-    `Gestão com agentes de IA para escritórios de engenharia e <span class="pill">arquitetura</span>.`
+    `Gestão para quem entrega <span class="pill">projetos e obras</span>.`
   ),
   "reel-fim-v03a": reelFim(`A IA prepara. O sistema confere. <span class="pill">Você aprova.</span>`),
 };

@@ -1,6 +1,7 @@
 @import "tailwindcss" source(".");
 @import "./styles/tokens.css";
 @import "./styles/landing.css";
+@import "./styles/glass.css";
 @import "./styles/tailwind-compat.css";
 @import "./styles/motion.css";
 @import "./styles/vidro.css";

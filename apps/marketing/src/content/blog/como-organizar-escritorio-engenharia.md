@@ -94,7 +94,7 @@ Compare em [Pilar ou planilha](/vs/planilha) e [Pilar ou Trello](/vs/trello). Pa
 
 ## Como a Pilar ajuda
 
-A Pilar é gestão com agentes de IA para escritórios de engenharia e arquitetura. Na prática, as cinco frentes acima vivem no mesmo lugar:
+A Pilar é Gestão para quem entrega projetos e obras. Na prática, as cinco frentes acima vivem no mesmo lugar:
 
 - **Comercial:** funil de leads em kanban com motivo de perda e proposta por disciplina gerada em DOCX no seu template ([Gestão](/gestao)).
 - **Contrato:** proposta aprovada vira projeto com disciplinas, e as parcelas nascem no financeiro no mesmo clique.

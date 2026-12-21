@@ -19,7 +19,7 @@ const AlertDialogOverlay = React.forwardRef<
     className={cn(
       // z-70: confirmação fica sempre acima de qualquer Dialog comum (z-50),
       // inclusive o SettingsDialog (z-60, por causa da faixa de impersonation).
-      "fixed inset-0 z-70 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-70 glass-scrim data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
     )}
     {...props}

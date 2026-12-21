@@ -157,13 +157,13 @@ Primeira linha é o gancho (é o que aparece antes de "mais"). Link só na bio. 
 
 > Prazer, Pilar.
 >
-> Gestão com agentes de IA para escritórios de engenharia e arquitetura.
+> Gestão para quem entrega projetos e obras.
 >
 > A IA prepara. O sistema confere. Você aprova.
 >
 > Nos próximos dias a gente mostra como funciona, tela por tela. Siga para acompanhar.
 
-Alt text: logo da Pilar, uma coluna de três caneluras e o nome Pilar, com a frase "Gestão com agentes de IA para escritórios de engenharia e arquitetura." embaixo, sobre céu claro e morros verdes.
+Alt text: logo da Pilar, uma coluna de três caneluras e o nome Pilar, com a frase "Gestão para quem entrega projetos e obras." embaixo, sobre céu claro e morros verdes.
 
 **02 · Carrossel Conheça a Pilar**
 
@@ -183,7 +183,7 @@ Alt text: logo da Pilar, uma coluna de três caneluras e o nome Pilar, com a fra
 
 Alt text por slide:
 
-1. Capa: "Gestão com agentes de IA para escritórios de engenharia e arquitetura".
+1. Capa: "Gestão para quem entrega projetos e obras".
 2. "Proposta no Word. Controle no Excel. Obra no WhatsApp."
 3. Gestão, com a tela de propostas e o status de cada uma.
 4. Projetos, com o cronograma de três projetos numa linha do tempo.
