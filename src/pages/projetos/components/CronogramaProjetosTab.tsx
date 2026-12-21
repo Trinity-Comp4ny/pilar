@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Layers, AlertTriangle } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { cn } from "@/lib/utils";
 import { type Projeto, getDeadlineStatus, isDiscAtrasada } from "@/types/projetos";
 import { PROJECT_STATUS, PROJECT_STATUS_CONFIG, type ProjectStatus } from "@/constants";
@@ -315,7 +315,7 @@ export function CronogramaProjetosTab({
       )}
 
       {meus && carregandoPessoa ? (
-        <PageLoader size="section" label="Carregando seus projetos" />
+        <Esqueleto forma="tabela" linhas={7} label="Carregando seus projetos" />
       ) : visibleProjetos.length === 0 && meus ? (
         <Card>
           <CardContent className="p-0">

@@ -8,7 +8,7 @@ import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { FilterBar } from "@/components/filters/FilterBar";
 import { PeriodoPopover } from "./financeiro/components/PeriodoPopover";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -175,7 +175,7 @@ export default function Financeiro() {
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
           <TabsContent value="visao-geral" className="mt-0 w-full focus-visible:ring-0">
             {activeTab === "visao-geral" && (
-              <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+              <Suspense fallback={<Esqueleto forma="painel" />}>
                 <VisaoGeral onNavigateTab={handleTabChange} onNovoLancamento={() => escolherNovo("despesa")} />
               </Suspense>
             )}
@@ -183,7 +183,7 @@ export default function Financeiro() {
 
           <TabsContent value="lancamentos" className="mt-0 w-full focus-visible:ring-0">
             {activeTab === "lancamentos" && (
-              <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+              <Suspense fallback={<Esqueleto forma="tabela" />}>
                 <Lancamentos />
               </Suspense>
             )}
@@ -191,7 +191,7 @@ export default function Financeiro() {
 
           <TabsContent value="folha-pagamento" className="mt-0 w-full focus-visible:ring-0">
             {activeTab === "folha-pagamento" && (
-              <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+              <Suspense fallback={<Esqueleto forma="tabela" />}>
                 <FolhaPagamento />
               </Suspense>
             )}
@@ -199,7 +199,7 @@ export default function Financeiro() {
 
           <TabsContent value="carteira" className="mt-0 w-full focus-visible:ring-0">
             {activeTab === "carteira" && (
-              <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+              <Suspense fallback={<Esqueleto forma="painel" />}>
                 <Carteira />
               </Suspense>
             )}
@@ -207,7 +207,7 @@ export default function Financeiro() {
 
           <TabsContent value="relatorios" className="mt-0 w-full focus-visible:ring-0">
             {activeTab === "relatorios" && (
-              <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+              <Suspense fallback={<Esqueleto forma="painel" />}>
                 <Relatorios />
               </Suspense>
             )}

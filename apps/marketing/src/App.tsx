@@ -73,8 +73,8 @@ function ScrollToTop() {
 }
 
 /**
- * O anel do boot (spa.html, rota sem HTML pronto) cobre a landing até a primeira tela
- * pintar. Numa rota preguiçosa, o fallback do Suspense herda o anel e só o tira quando
+ * A marca do boot (spa.html, rota sem HTML pronto) cobre a landing até a primeira tela
+ * pintar. Numa rota preguiçosa, o fallback do Suspense herda a marca e só a tira quando
  * a página chega.
  */
 function SoltaBoot() {
@@ -90,7 +90,7 @@ function SoltaBoot() {
 /**
  * Fallback das rotas preguiçosas. Na primeira carga de uma rota pré-renderizada,
  * segura a própria página pronta enquanto o chunk baixa; sem HTML pronto (rota fora
- * do prerender, navegação no cliente), o véu com o anel.
+ * do prerender, navegação no cliente), o véu com a marca.
  */
 function EsperaDaRota() {
   const { pathname } = useLocation();

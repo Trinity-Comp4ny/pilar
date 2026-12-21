@@ -5,7 +5,7 @@ import { MessageSquare } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
 import { KPICard } from "@/components/KPICard";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { CATEGORIAS, rotuloDe } from "@/lib/chamado";
 import { cn } from "@/lib/utils";
 import {
@@ -147,7 +147,7 @@ export function IndicadoresChamados({
   carregando: boolean;
   erro: boolean;
 }) {
-  if (carregando) return <PageLoader />;
+  if (carregando) return <Esqueleto forma="painel" />;
   if (erro) return <EmptyState icon={MessageSquare} title="Não foi possível carregar os chamados" />;
 
   const fila = contarFila(lista);

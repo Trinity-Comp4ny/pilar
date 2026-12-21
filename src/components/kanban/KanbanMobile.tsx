@@ -29,7 +29,7 @@ const ehClasse = (cor: string) => cor.startsWith("bg-");
 export function KanbanMobile({ colunas, ariaLabel }: KanbanMobileProps) {
   return (
     <section aria-label={ariaLabel} className="md:hidden">
-      <div className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="chega-cascata -mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {colunas.map((c) => (
           <div
             key={c.id}

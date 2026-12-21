@@ -51,7 +51,7 @@ import { AplicarFluxoDialog } from "./AplicarFluxoDialog";
 import { ProjetoAtividadesPanel } from "./ProjetoAtividadesPanel";
 import { ProjetoArquivosTab } from "./ProjetoArquivosTab";
 import { SolicitacoesDoCliente } from "@/components/portal/SolicitacoesDoCliente";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Os gráficos (recharts, ~430 KB) só descem quando a aba Visão geral abre.
 const ProjetoVisaoGeralTab = lazy(() =>
@@ -381,7 +381,7 @@ export function ProjetoDetailTabs({
         <div className="flex-1 min-w-0">
           <TabsContent value="visao-geral">
             {activeTab === "visao-geral" && (
-              <Suspense fallback={<PageLoader />}>
+              <Suspense fallback={<Esqueleto forma="detalhe" linhas={4} label="Carregando a visão geral" />}>
                 <ProjetoVisaoGeralTab
                   projetoId={projeto.id}
                   disciplinas={disciplinasLegacy}

@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { KPICard } from "@/components/KPICard";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import {
   LIMITE_DIARIO,
   useFilaHoje,
@@ -266,7 +266,7 @@ export function ProspeccaoHoje() {
       </div>
 
       {fila.isPending ? (
-        <PageLoader />
+        <Esqueleto forma="cards" linhas={3} />
       ) : (fila.data ?? []).length === 0 ? (
         <EmptyState title="Fila vazia" description="Importe a base e monte a fila de hoje para ver os cards prontos." />
       ) : (

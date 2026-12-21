@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ReadingRing } from "./ReadingRing";
+import { PilarLoader } from "./PilarLoader";
 import { bootIsShowing, dismissBoot } from "./boot";
 import { isEntryVeilMounted, isOwnVeilShowing, veilMounted, veilUnmounted } from "./veilState";
 
@@ -7,8 +7,8 @@ const DEFAULT_LABEL = "Abrindo a Pilar";
 
 /**
  * Véu de entrada (T02, ADR 0049): cobre a tela entre o login e a primeira tela do
- * app só com o anel. Se o boot do index.html ainda está na tela, o véu reaproveita
- * o anel dele em vez de montar outro. A legenda ("Abrindo a Pilar") não aparece na
+ * app só com a marca. Se o boot do index.html ainda está na tela, o véu reaproveita
+ * a marca dele em vez de montar outro. A legenda ("Abrindo a Pilar") não aparece na
  * tela (pedido do Matheus, 12/11): fica só para leitor de tela.
  */
 export function EntryVeil({ label }: { label?: string }) {
@@ -36,7 +36,7 @@ export function EntryVeil({ label }: { label?: string }) {
   return (
     <div role="status" aria-live="polite" className="entry-veil">
       <div className="entry-veil__body">
-        <ReadingRing size={112} delay={0} />
+        <PilarLoader size={52} delay={0} />
         <p className="sr-only">{text}</p>
       </div>
     </div>

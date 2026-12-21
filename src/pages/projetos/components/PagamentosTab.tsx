@@ -33,7 +33,7 @@ import { formatDate } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { statusBadgeClasses } from "@/lib/status";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { MarcosCobrancaLista } from "./MarcosCobrancaLista";
 
 interface PagamentosTabProps {
@@ -125,11 +125,7 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center py-8">
-        <ReadingRing size={64} />
-      </div>
-    );
+    return <Esqueleto forma="detalhe" linhas={4} label="Carregando os pagamentos" />;
   }
 
   return (

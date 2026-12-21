@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Check, FileSpreadsheet, FileText, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { PilarPage } from "@/components/PilarPage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -410,7 +410,7 @@ export default function EstimativaEscopo() {
   if (salva.isLoading || lead.isLoading || proposta.isLoading) {
     return (
       <PilarPage title="Estimativa por escopo" breadcrumbs={BREADCRUMB}>
-        <PageLoader />
+        <Esqueleto forma="formulario" label="Carregando a estimativa" />
       </PilarPage>
     );
   }

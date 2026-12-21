@@ -331,6 +331,11 @@
   --shadow-clay:
     inset 0 -4px 8px rgb(0 0 0 / 0.07), inset 0 3px 4px rgb(255 255 255 / 0.75), 0 8px 16px rgb(0 0 0 / 0.08);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa do ponto e volta (lente do vidro) */
+  /* Molas (ADR 0069), só para o que a pessoa aperta; entrada de tela não passa do ponto.
+     toque: escala de botão, caixa e card (percurso de 4%, então o excesso fica em 1,5%).
+     mola: o que anda pela tela (destaque da seleção, chave), com excesso de cerca de 4%. */
+  --ease-toque: cubic-bezier(0.3, 2.3, 0.5, 1);
+  --ease-mola: cubic-bezier(0.3, 1.35, 0.5, 1);
   --dur-fast: 300ms;
   --dur-base: 500ms;
   --dur-slow: 700ms;

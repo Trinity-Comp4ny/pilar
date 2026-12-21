@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import {
   ArrowDown,
   ArrowUp,
-  ChevronDown,
   ChevronRight,
   CloudRain,
   ExternalLink,
@@ -311,7 +310,9 @@ function NoLinha({
           className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted disabled:opacity-25"
           aria-label={aberto ? `Recolher ${no.nome}` : `Expandir ${no.nome}`}
         >
-          {aberto ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+          <ChevronRight
+            className={cn("h-4 w-4 transition-transform duration-200 ease-out-quint", aberto && "rotate-90")}
+          />
         </button>
         {editando ? (
           <NomeEditavel

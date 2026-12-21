@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import {
   useReactTable,
@@ -10,10 +10,10 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { AlertCircle, ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
+import { useReordenar } from "@/components/motion/useReordenar";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PageLoader } from "@/components/motion/PageLoader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DataSourceResult } from "@/types/dataSource";
@@ -102,7 +102,7 @@ interface DataTableProps<T> {
   errorState?: ReactNode;
   /** Nº de linhas do skeleton de carregamento. */
   loadingRows?: number;
-  /** Texto do anel de carregamento no celular (ex.: "Buscando lançamentos de outubro"). */
+  /** Texto do carregamento para leitor de tela (ex.: "Buscando lançamentos de outubro"). */
   loadingLabel?: string;
   /** Largura mínima da tabela (rolagem horizontal abaixo disso). */
   minWidth?: string;
@@ -233,6 +233,11 @@ export function DataTable<T>({
     getSortedRowModel: isManualSorting ? undefined : getSortedRowModel(),
   });
 
+  // Ordenar ou tirar uma linha desliza as outras até o lugar novo. A mesma ref serve à
+  // tabela e à lista de cards do celular: só uma das duas existe por vez.
+  const linhasRef = useRef<HTMLElement>(null);
+  useReordenar(linhasRef, isPending ? [] : table.getRowModel().rows.map((row) => row.id));
+
   // Notifica o consumidor sobre a seleção corrente (linhas originais).
   useEffect(() => {
     if (!onSelectionChange) return;
@@ -362,6 +367,7 @@ export function DataTable<T>({
       return (
         <Fragment key={row.id}>
           <TableRow
+            data-linha={row.id}
             data-state={row.getIsSelected() ? "selected" : undefined}
             onClick={
               onRowClick
@@ -466,7 +472,11 @@ export function DataTable<T>({
               <Skeleton className="h-3 w-1/3" />
             </div>
           ))}
-          {loadingLabel && <PageLoader size="section" label={loadingLabel} />}
+          {loadingLabel && (
+            <span role="status" className="sr-only">
+              {loadingLabel}
+            </span>
+          )}
         </div>
       );
     }
@@ -479,12 +489,16 @@ export function DataTable<T>({
       );
     }
     return (
-      <div className="w-full space-y-2">
+      <div ref={linhasRef as React.RefObject<HTMLDivElement>} className="chega-cascata w-full space-y-2">
         {cartoes.map((row) => {
           const r = row.original;
           const expandida = expandedIds?.has(row.id) ? (renderExpanded?.(r) ?? null) : null;
           return (
-            <div key={row.id} className="overflow-hidden rounded-2xl border bg-card">
+            <div
+              key={row.id}
+              data-linha={row.id}
+              className={cn("overflow-hidden rounded-2xl border bg-card", onRowClick && "toque")}
+            >
               <div
                 onClick={
                   onRowClick
@@ -542,7 +556,12 @@ export function DataTable<T>({
             {headerCells}
           </TableRow>
         </TableHeader>
-        <TableBody>{renderBody()}</TableBody>
+        <TableBody
+          ref={linhasRef as React.RefObject<HTMLTableSectionElement>}
+          className={isPending ? undefined : "chega-cascata"}
+        >
+          {renderBody()}
+        </TableBody>
         {footer && hasRows && (
           <TableFooter>
             <TableRow className="bg-muted/40 font-semibold hover:bg-muted/40">{footer(visibleColumns)}</TableRow>

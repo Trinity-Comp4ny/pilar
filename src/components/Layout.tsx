@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { sidebarOffset, telaEstreitaParaPainel } from "@/lib/shellLayout";
@@ -8,7 +8,8 @@ import { useCommandPalette } from "@/hooks/useCommandPalette";
 import { useAtalhosTeclado } from "@/hooks/useAtalhosTeclado";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PilhaDoCanto } from "@/components/PilhaDoCanto";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { EsqueletoDeTela } from "@/components/motion/EsqueletoDeTela";
+import { chaveDaTela } from "@/components/motion/formaDaTela";
 import { VeilExit } from "@/components/motion/EntryVeil";
 import { useRouteEnter } from "@/components/motion/useRouteEnter";
 import { AvatarDiretorioProvider } from "@/contexts/AvatarDiretorioContext";
@@ -82,6 +83,7 @@ function LayoutContent() {
   const { state, isMobile } = useSidebar();
   const mainRef = useRef<HTMLElement>(null);
   useRouteEnter(mainRef);
+  const { pathname } = useLocation();
 
   return (
     <div className="min-h-dvh w-full flex-1 min-w-0 bg-background">
@@ -107,8 +109,8 @@ function LayoutContent() {
           <DentroDoMainProvider value>
             <ErrorBoundary>
               <DevErrorTrigger />
-              {/* Página preguiçosa baixando: a sidebar fica e o anel ocupa só o conteúdo. */}
-              <Suspense fallback={<PageLoader size="page" />}>
+              {/* Página baixando: a sidebar já marca o destino e o esqueleto ocupa o conteúdo. */}
+              <Suspense key={chaveDaTela(pathname)} fallback={<EsqueletoDeTela />}>
                 <Outlet />
               </Suspense>
             </ErrorBoundary>

@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PilarPage } from "@/components/PilarPage";
 import { EmptyState } from "@/components/EmptyState";
 import { KPICard } from "@/components/KPICard";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -102,7 +102,7 @@ export default function DoresMercado() {
       </p>
 
       {query.isLoading ? (
-        <PageLoader label="Buscando respostas" />
+        <Esqueleto linhas={4} label="Buscando respostas" />
       ) : query.error ? (
         <EmptyState title="Não foi possível carregar as respostas" description="Recarregue a página." />
       ) : todas.length === 0 ? (

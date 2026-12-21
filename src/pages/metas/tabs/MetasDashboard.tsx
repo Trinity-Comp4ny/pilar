@@ -18,7 +18,7 @@ import { MetaCard } from "../components/MetaCard";
 import { MetaFormDialog } from "../components/MetaFormDialog";
 import { STATUS_LABEL, montarMetaView, type MetaRow, type MetaStatus, type MetaView } from "@/lib/metas";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 const TODAS = "todas";
 const EMPRESA = "empresa";
@@ -136,11 +136,7 @@ export default function MetasDashboard({ onCreate }: MetasDashboardProps) {
   }, [filtradas, pessoaNome]);
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <ReadingRing size={64} />
-      </div>
-    );
+    return <Esqueleto forma="painel" label="Carregando as metas" />;
   }
 
   if (views.length === 0) {

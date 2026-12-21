@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { useModuleNav, type ModuleGroup } from "@/hooks/useModuleNav";
+import { IndicadorDeslizante } from "@/components/motion/IndicadorDeslizante";
 import { cn } from "@/lib/utils";
 
 /**
@@ -42,8 +43,9 @@ export function ModuleChipNav() {
   return (
     <div
       ref={containerRef}
-      className="flex gap-1.5 overflow-x-auto px-4 pb-2 pt-1 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:hidden"
+      className="relative isolate flex gap-1.5 overflow-x-auto px-4 pb-2 pt-1 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:hidden"
     >
+      <IndicadorDeslizante className="rounded-control bg-brand" />
       {moduleGroups.map((group, i) => (
         <ModuleChipGroup
           key={group.label ?? `grupo-${i}`}
@@ -97,6 +99,7 @@ function ModuleChipGroup({
             key={item.title}
             ref={isActive ? activeRef : undefined}
             to={item.url}
+            data-ativo={isActive}
             className={cn(
               "shrink-0 rounded-control px-3 py-1.5 text-sm font-medium transition-colors",
               isActive ? "bg-brand text-ink" : "bg-muted text-muted-foreground hover:text-ink"

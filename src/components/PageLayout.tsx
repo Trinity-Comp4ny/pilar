@@ -5,6 +5,8 @@ import { PageSlotsContext } from "@/components/pageSlotsContext";
 import { cn } from "@/lib/utils";
 import { sidebarOffset } from "@/lib/shellLayout";
 import { useDentroDoMain } from "@/components/mainLandmark";
+import { direcaoDaRota, entradaDaTela, type Direcao } from "@/components/motion/direcao";
+import { reduzMovimento } from "@/components/motion/useRouteEnter";
 import { useRecolherAoRolar } from "@/hooks/useRecolherAoRolar";
 
 interface PageLayoutProps {
@@ -29,6 +31,8 @@ interface PageLayoutProps {
 // Cada página monta o próprio PageLayout, então "troca de rota" = novo mount.
 // O flag vive no módulo para não roubar o foco no primeiro carregamento do app.
 let jaHouveNavegacao = false;
+let caminhoAnterior = "";
+let direcao: Direcao = "irma";
 
 export function PageLayout({
   children,
@@ -44,6 +48,7 @@ export function PageLayout({
   const compacta = density === "compact";
   const { state, isMobile } = useSidebar();
   const mainRef = useRef<HTMLElement>(null);
+  const conteudoRef = useRef<HTMLDivElement>(null);
   // Celular: a linha de atalhos do módulo recolhe ao rolar para baixo e volta ao subir.
   const atalhosRecolhidos = useRecolherAoRolar(mainRef, isMobile && !standalone);
   // Dentro do Layout já existe um <main id="main-content">; aqui vira div (mesmo foco e
@@ -60,9 +65,21 @@ export function PageLayout({
   // leitores de tela (senão a navegação passa em silêncio). Atualiza o DOM
   // diretamente (aria-live é sistema externo; evita setState em effect).
   useEffect(() => {
+    // Mesmo endereço (a tela trocou de "carregando" para "pronta"): mantém a direção.
+    const { pathname } = window.location;
+    if (pathname !== caminhoAnterior) direcao = direcaoDaRota(caminhoAnterior, pathname);
+    caminhoAnterior = pathname;
     if (!jaHouveNavegacao) {
       jaHouveNavegacao = true;
       return;
+    }
+    // Página nova: entrar num item desliza da direita, voltar da esquerda, telas irmãs sobem. No wrapper de dentro, nunca no painel
+    // fixo (ver useRouteEnter): header e sidebar ficam parados.
+    if (!reduzMovimento()) {
+      conteudoRef.current?.animate?.(entradaDaTela(direcao), {
+        duration: 280,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      });
     }
     mainRef.current?.focus({ preventScroll: true });
     if (anuncioRef.current) anuncioRef.current.textContent = document.title;
@@ -117,7 +134,10 @@ export function PageLayout({
               className
             )}
           >
-            <div className={cn("w-full mx-auto", compacta ? "space-y-4" : "space-y-6", containerClassName)}>
+            <div
+              ref={conteudoRef}
+              className={cn("w-full mx-auto", compacta ? "space-y-4" : "space-y-6", containerClassName)}
+            >
               {children}
             </div>
           </Conteudo>

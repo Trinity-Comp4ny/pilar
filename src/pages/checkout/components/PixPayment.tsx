@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Copy, Check, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { IconeCopiar } from "@/components/motion/IconeCopiar";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/format";
@@ -111,7 +112,7 @@ export function PixPayment({
           {payload}
         </p>
         <Button type="button" variant="brand" onClick={handleCopy} className="h-12 w-full font-semibold">
-          {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+          <IconeCopiar copiado={copied} className="mr-2" />
           Copiar código
         </Button>
       </div>

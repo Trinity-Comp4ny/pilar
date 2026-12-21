@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { useProjetoTimeline, type ProjetoTimelineTipo } from "@/pages/projetos/hooks/useProjetoTimeline";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 export const TIPO_LABEL: Record<ProjetoTimelineTipo, string> = {
   projeto_iniciado: "Projeto iniciado",
@@ -83,11 +83,7 @@ export function ProjetoHistoricoTab({ projetoId, disciplinas, abrirAditivos }: P
   );
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center py-12">
-        <ReadingRing size={64} />
-      </div>
-    );
+    return <Esqueleto linhas={6} label="Carregando o histórico" />;
   }
 
   if (isError && !eventos.length) return <p role="alert">Não foi possível carregar o histórico.</p>;

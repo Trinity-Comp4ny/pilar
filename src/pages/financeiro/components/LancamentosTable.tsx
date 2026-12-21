@@ -41,7 +41,7 @@ import {
   type FlatRow,
 } from "./lancamentosRows";
 import { useParcelasDosGrupos } from "../hooks/useParcelasDosGrupos";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Skeleton } from "@/components/ui/skeleton";
 interface Props {
   resumo: LancamentosResumo;
   filters: LancamentosFilters;
@@ -453,11 +453,16 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
               </thead>
               <tbody>
                 {loading && items.length === 0 ? (
-                  <tr>
-                    <td colSpan={colCount}>
-                      <PageLoader label="Carregando lançamentos" />
-                    </td>
-                  </tr>
+                  Array.from({ length: 9 }, (_, i) => (
+                    <tr key={i} className="border-b">
+                      {Array.from({ length: colCount }, (_, j) => (
+                        <td key={j} className="h-11 px-3">
+                          <Skeleton className="h-3.5 w-3/4" />
+                          {i + j === 0 && <span className="sr-only">Carregando lançamentos</span>}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
                 ) : items.length === 0 ? (
                   <tr>
                     <td colSpan={colCount}>

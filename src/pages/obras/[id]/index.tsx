@@ -49,7 +49,7 @@ import { ObraEstoqueTab } from "../components/ObraEstoqueTab";
 import { ObraRelatoriosTab } from "../components/ObraRelatoriosTab";
 import { ObraResumoExecutivo } from "../components/ObraResumoExecutivo";
 
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 const BREADCRUMB = [{ label: "Obras", to: "/obras" }];
 
 export default function ObraDetalhePage() {
@@ -93,7 +93,7 @@ export default function ObraDetalhePage() {
   if (isLoading) {
     return (
       <PageLayout>
-        <PageLoader size="page" />
+        <Esqueleto forma="detalhe" label="Carregando a obra" />
       </PageLayout>
     );
   }

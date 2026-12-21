@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PilarPage } from "@/components/PilarPage";
 import { FormDialog } from "@/components/FormDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -90,7 +90,7 @@ export default function Previas() {
         só quando <code>usePrevia(&quot;chave&quot;)</code> for verdadeiro. Desligar tira do catálogo e de todo mundo.
       </p>
       {query.isLoading ? (
-        <PageLoader label="Buscando prévias" />
+        <Esqueleto linhas={4} label="Buscando prévias" />
       ) : (query.data ?? []).length === 0 ? (
         <EmptyState
           icon={FlaskConical}

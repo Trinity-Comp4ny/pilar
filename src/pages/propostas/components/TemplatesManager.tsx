@@ -27,7 +27,7 @@ import { sanitizeHtml } from "@/lib/sanitize";
 import { VariaveisGuideButton } from "./VariaveisGuideDialog";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 import { PageLoader } from "@/components/motion/PageLoader";
 export function TemplatesManager() {
@@ -126,11 +126,7 @@ export function TemplatesManager() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <ReadingRing size={64} />
-      </div>
-    );
+    return <Esqueleto linhas={4} label="Carregando os modelos" />;
   }
 
   const templatesProposta = templates.filter((t) => t.tipo === "proposta");

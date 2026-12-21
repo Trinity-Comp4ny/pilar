@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { formatDateDisplay, formatDateTime } from "@/lib/format";
 import { callUntypedRpc } from "@/lib/supabaseRpc";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 export interface Entrega {
   id: string;
@@ -172,12 +172,7 @@ export function EntregasContent({
     setSaving(false);
   };
 
-  if (loading)
-    return (
-      <div className="flex justify-center py-8">
-        <ReadingRing size={64} />
-      </div>
-    );
+  if (loading) return <Esqueleto linhas={4} label="Carregando as entregas" />;
 
   if (loadError) {
     return (

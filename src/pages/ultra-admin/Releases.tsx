@@ -7,7 +7,7 @@ import { FormDialog } from "@/components/FormDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { StatusBadge } from "@/components/StatusBadge";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -91,7 +91,7 @@ export default function Releases() {
       </p>
 
       {query.isLoading ? (
-        <PageLoader label="Buscando releases" />
+        <Esqueleto linhas={4} label="Buscando releases" />
       ) : query.error ? (
         <EmptyState
           title="Não foi possível carregar as releases"

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { ShieldCheck, LogOut, Copy, Check, HelpCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { ShieldCheck, LogOut, HelpCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { IconeCopiar } from "@/components/motion/IconeCopiar";
 import { useMfa, type MfaEnrollResult } from "@/hooks/useMfa";
 import { useAuth } from "@/contexts/AuthContext";
 import { translateAuthError } from "@/lib/authErrors";
@@ -373,7 +374,7 @@ export default function MfaSetupPage() {
                         onClick={handleCopy}
                         aria-label={copied ? "Copiado" : "Copiar chave"}
                       >
-                        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                        <IconeCopiar copiado={copied} className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </div>

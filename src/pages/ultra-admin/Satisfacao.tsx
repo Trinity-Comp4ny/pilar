@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PilarPage } from "@/components/PilarPage";
 import { EmptyState } from "@/components/EmptyState";
 import { KPICard } from "@/components/KPICard";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import { calcularNps, DIA_MS, FLUXOS_CES, NPS_INTERVALO_DIAS } from "@/lib/pesquisas";
@@ -68,7 +68,7 @@ export default function Satisfacao() {
         Últimos {NPS_INTERVALO_DIAS} dias. NPS = % de promotores (9 e 10) menos % de detratores (0 a 6).
       </p>
       {query.isLoading ? (
-        <PageLoader label="Buscando respostas" />
+        <Esqueleto linhas={4} label="Buscando respostas" />
       ) : query.error ? (
         <EmptyState title="Não foi possível carregar as respostas" description="Recarregue a página." />
       ) : (

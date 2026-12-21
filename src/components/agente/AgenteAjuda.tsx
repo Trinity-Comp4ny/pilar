@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUp, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { ArtigoMarkdown } from "@/components/ajuda/ArtigoMarkdown";
 import { NOME_DA_TELA, type ArtigoAjuda } from "@/content/ajuda/indice";
@@ -39,7 +39,7 @@ function PassoAPasso({ artigo, onIr }: { artigo: ArtigoAjuda; onIr: () => void }
     <div className="space-y-3">
       <p className="font-semibold text-ink">{artigo.titulo}</p>
       {corpo.isLoading ? (
-        <PageLoader label="Abrindo o passo a passo" />
+        <Esqueleto forma="texto" linhas={5} label="Abrindo o passo a passo" />
       ) : corpo.data ? (
         <ArtigoMarkdown>{corpo.data}</ArtigoMarkdown>
       ) : (

@@ -9,12 +9,13 @@ const buttonVariants = cva(
   // 5 estados do botão (Memorisely R37), cada um com seu sinal visual:
   // Enabled — sombra (`shadow-btn`, o sinal mais acessível de "clica");
   // Hover — sombra maior + mudança de fundo; Pressed — sombra externa some
-  // e entra sombra interna leve (`shadow-btn-pressed`, afundar) + scale 0.98;
+  // e entra sombra interna leve (`shadow-btn-pressed`, afundar) + scale 0.96, rápido ao
+  // apertar (75ms) e com mola curta ao soltar (`--ease-toque`);
   // Focused — anel `ring-2` (navegação por teclado, ver R38);
   // Disabled — opacidade 50% + sem sombra. Base premium: faixa de luz (sheen)
   // que varre o botão no hover via ::before, sem deslocamento vertical;
   // motion-reduce desliga sheen e press, mantendo só a troca de cor.
-  "group/btn relative isolate inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-control text-sm font-medium ring-offset-background transform-gpu transition-[box-shadow,background-color,border-color,color,transform] duration-fast ease-out-quint active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 before:pointer-events-none before:absolute before:inset-0 before:translate-x-[-150%] before:skew-x-[-20deg] before:bg-linear-to-r before:from-transparent before:via-white/20 before:to-transparent before:transition-transform before:duration-slow before:ease-out-expo before:content-[''] hover:before:translate-x-[150%] motion-reduce:transition-colors motion-reduce:active:scale-100 motion-reduce:before:hidden",
+  "group/btn relative isolate inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-control text-sm font-medium ring-offset-background transform-gpu transition-[box-shadow,background-color,border-color,color,scale] duration-fast ease-out-quint [transition-timing-function:var(--ease-out-quint),var(--ease-out-quint),var(--ease-out-quint),var(--ease-out-quint),var(--ease-toque)] active:scale-[0.96] active:duration-75 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_.icone-copiar]:size-4 before:pointer-events-none before:absolute before:inset-0 before:translate-x-[-150%] before:skew-x-[-20deg] before:bg-linear-to-r before:from-transparent before:via-white/20 before:to-transparent before:transition-transform before:duration-slow before:ease-out-expo before:content-[''] hover:before:translate-x-[150%] motion-reduce:transition-colors motion-reduce:active:scale-100 motion-reduce:before:hidden",
   {
     variants: {
       variant: {
@@ -92,7 +93,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <button className={classes} ref={ref} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
-        {loading && <BusyMark />}
+        {/* Abre espaço aos poucos: o rótulo desliza para o lado em vez de pular. */}
+        {loading && <BusyMark className="espera-abre" />}
         {children}
       </button>
     );

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { Calculator, Check, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { PilarPage } from "@/components/PilarPage";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -349,7 +349,7 @@ export default function NovaEstimativa() {
     (leadId && lead.isLoading) ||
     (propostaId && proposta.isLoading)
   ) {
-    return <PageLoader size="page" />;
+    return <Esqueleto forma="formulario" label="Carregando a estimativa" />;
   }
 
   if (insumos.estado === "erro") {

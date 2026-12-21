@@ -1,6 +1,6 @@
 // Medidas únicas dos quadros Kanban (SPEC 122).
 /** Container do quadro: colunas lado a lado, rolagem horizontal. */
-export const KANBAN_BOARD_CLASS = "flex h-full min-h-0 w-full gap-3 overflow-x-auto pb-2";
+export const KANBAN_BOARD_CLASS = "chega-cascata flex h-full min-h-0 w-full gap-3 overflow-x-auto pb-2";
 
 /** Largura única da coluna, e do botão/painel "Nova coluna" que acompanha. */
 export const KANBAN_COLUMN_WIDTH = "w-[280px]";

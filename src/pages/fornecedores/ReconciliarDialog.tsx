@@ -9,7 +9,7 @@ import { useFornecedoresLite, usePropostasNaoVinculadas, useVincularFornecedor }
 import { sugerirFornecedor } from "@/lib/fornecedorInsights";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 interface ReconciliarDialogProps {
   open: boolean;
@@ -72,9 +72,7 @@ export function ReconciliarDialog({ open, onOpenChange }: ReconciliarDialogProps
         </DialogHeader>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-10 text-muted-foreground">
-            <ReadingRing size={64} />
-          </div>
+          <Esqueleto linhas={4} label="Carregando os nomes" />
         ) : nomes.length === 0 ? (
           <EmptyState
             icon={Link2}

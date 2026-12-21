@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { BusyMark } from "@/components/motion/BusyMark";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { supabase } from "@/integrations/supabase/client";
 import { mensagemDaFunction } from "@/lib/edgeError";
 import { reportInvokeError } from "@/lib/monitoring";
@@ -191,7 +191,7 @@ export function EnviarPropostaDialog({
         <div className="grid gap-4 md:grid-cols-[1fr_1.1fr]">
           <div className="min-h-72 rounded-lg border bg-muted/30 overflow-hidden">
             {gerando || !previewUrl ? (
-              <PageLoader />
+              <Esqueleto forma="texto" linhas={4} label="Carregando a proposta" />
             ) : (
               <iframe title="Prévia da proposta" src={previewUrl} className="h-[26rem] w-full" />
             )}

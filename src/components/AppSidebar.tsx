@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { IndicadorDeslizante } from "@/components/motion/IndicadorDeslizante";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ContadorAviso, ItemTrilho, PontoAviso } from "@/components/menu/ItemTrilho";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSettingsModal } from "@/contexts/SettingsModalContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useValoresOcultos } from "@/contexts/ValoresOcultosContext";
-import { ImpersonationPicker } from "@/components/ImpersonationPicker";
 import { NotificationInbox } from "@/components/NotificationInbox";
 import { CommandPaletteHint } from "@/components/CommandPaletteHint";
 import { useMcpFinanceiroCount } from "@/hooks/useMcpFinanceiroCount";
@@ -61,10 +61,14 @@ type MenuItem = ModuleMenuItem;
 // Formulário e anotador de print pesados só são usados ao abrir Feedback.
 const FeedbackDialog = lazy(() => import("@/components/FeedbackDialog").then((m) => ({ default: m.FeedbackDialog })));
 
+// Só admin vê "Ver como...": baixa quando o ponteiro ou o foco chega na conta, antes de o menu abrir.
+const carregarVerComo = () => import("@/components/ImpersonationPicker");
+const ImpersonationPicker = lazy(() => carregarVerComo().then((m) => ({ default: m.ImpersonationPicker })));
+
 /** Linha do painel (item de módulo ou seção do portal ultra). */
 const itemPainel = (ativo: boolean) =>
   cn(
-    "group flex min-h-9 items-center gap-2.5 rounded-control px-2.5 text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+    "group flex min-h-9 items-center gap-2.5 rounded-control px-2.5 text-sm transition-[background-color,color,scale] duration-200 active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
     ativo ? "bg-brand-soft font-medium text-ink" : "text-ink-soft hover:bg-black/5 hover:text-ink"
   );
 const iconePainel = (ativo: boolean) =>
@@ -206,7 +210,14 @@ export function AppSidebar() {
     }
 
     return (
-      <NavLink key={item.title} to={item.url} end={false} title={item.title} className={itemPainel(isActive)}>
+      <NavLink
+        key={item.title}
+        to={item.url}
+        end={false}
+        data-ativo={isActive}
+        title={item.title}
+        className={itemPainel(isActive)}
+      >
         <Icon className={iconePainel(isActive)} />
         <span className="flex-1 truncate">{item.title}</span>
         {itemPath === "/obras" && <ContadorPendencias total={pendenciasObras?.total ?? 0} />}
@@ -229,6 +240,8 @@ export function AppSidebar() {
           type="button"
           aria-label={novidades.temDestaque ? "Menu do usuário, há novidades na Pilar" : "Menu do usuário"}
           title={userName}
+          onPointerEnter={() => void carregarVerComo()}
+          onFocus={() => void carregarVerComo()}
           className={cn(
             "relative flex shrink-0 items-center rounded-control transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
             painelVisivel ? "w-full gap-2.5 px-2 py-1.5 text-left" : "h-10 w-10 justify-center",
@@ -300,7 +313,9 @@ export function AppSidebar() {
             <ShieldCheck size={16} className="text-muted-foreground" />
           </DropdownMenuItem>
         )}
-        <ImpersonationPicker />
+        <Suspense fallback={null}>
+          <ImpersonationPicker />
+        </Suspense>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout} className="justify-between text-destructive focus:text-destructive">
           Log out
@@ -327,8 +342,9 @@ export function AppSidebar() {
 
         <nav
           aria-label="Módulos"
-          className="flex w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto pt-0.5 scrollbar-none"
+          className="relative isolate flex w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto pt-0.5 scrollbar-none"
         >
+          <IndicadorDeslizante className="rounded-control bg-brand" />
           <ItemTrilho icon={IconHome} rotulo="Início" to="/inicio" ativo={currentPath === "/inicio"} />
 
           {visibleModules.map((id) => {
@@ -395,7 +411,7 @@ export function AppSidebar() {
   );
 
   const panel = (
-    <div className="flex h-full flex-col gap-2 bg-surface-sidebar px-3 pb-3 pt-3" style={{ width: PANEL_WIDTH }}>
+    <div className="flex h-full flex-col gap-2 px-3 pb-3 pt-3" style={{ width: PANEL_WIDTH }}>
       <div className="flex h-10 shrink-0 items-center justify-between pl-2.5">
         <p className="truncate text-base font-medium tracking-tight text-ink" title={tituloPainel}>
           {tituloPainel}
@@ -413,7 +429,11 @@ export function AppSidebar() {
       <CommandPaletteHint />
 
       {onUltra ? (
-        <nav aria-label="Menu do portal ultra admin" className="-mx-1 flex-1 overflow-y-auto px-1 scrollbar-none">
+        <nav
+          aria-label="Menu do portal ultra admin"
+          className="relative isolate -mx-1 flex-1 overflow-y-auto px-1 scrollbar-none"
+        >
+          <IndicadorDeslizante className="rounded-control bg-brand-soft" />
           {ULTRA_GRUPOS.map((group) => {
             const secoes = ULTRA_SECOES.filter((s) => s.group === group);
             return (
@@ -430,6 +450,7 @@ export function AppSidebar() {
                       to={secao.url}
                       end={secao.id === "visao-geral"}
                       aria-current={isActive ? "page" : undefined}
+                      data-ativo={isActive}
                       title={secao.title}
                       className={itemPainel(isActive)}
                     >
@@ -449,8 +470,9 @@ export function AppSidebar() {
         /* Itens do módulo ativo, agrupados por seção (Empresa/Comercial) */
         <nav
           aria-label={`Menu de ${MODULES[activeModule].label}`}
-          className="-mx-1 flex-1 overflow-y-auto px-1 scrollbar-none"
+          className="relative isolate -mx-1 flex-1 overflow-y-auto px-1 scrollbar-none"
         >
+          <IndicadorDeslizante className="rounded-control bg-brand-soft" />
           {moduleGroups.map((group, i) => (
             <div key={group.label ?? `grupo-${i}`} className="space-y-px pb-2">
               {group.label && <p className={TITULO_GRUPO}>{group.label}</p>}
@@ -476,11 +498,21 @@ export function AppSidebar() {
   return (
     <div
       ref={raizRef}
-      className="fixed left-0 top-0 z-50 flex h-dvh border-r border-black/5 bg-surface-sidebar"
+      className={cn("fixed left-0 top-0 z-50 flex h-dvh", !flutuante && "border-r border-black/5 bg-surface-sidebar")}
       onClick={(e) => flutuante && (e.target as HTMLElement).closest("a") && setFlutuante(false)}
     >
       {rail}
-      {painelVisivel && <div className={cn(flutuante && "border-r border-black/5 shadow-elegant")}>{panel}</div>}
+      {painelVisivel && (
+        <div
+          className={cn(
+            "animate-in fade-in-0 slide-in-from-left-4 duration-300 ease-out-expo",
+            // Aberto por cima do conteúdo é vidro; fixo, é parte da página.
+            flutuante && "glass rounded-r-2xl"
+          )}
+        >
+          {panel}
+        </div>
+      )}
       {feedbackOpen && (
         <Suspense fallback={null}>
           <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />

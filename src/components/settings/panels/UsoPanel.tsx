@@ -19,7 +19,7 @@ import { toDataSourceResult } from "@/types/dataSource";
 import type { ColumnDef } from "@/components/data/DataTable";
 import type { ExtratoTokenEvento } from "@/components/settings/useExtratoTokens";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Barra de consumo de um recurso contra o teto da faixa do plano. Sem teto (plano
 // não define limite ou não há assinatura), vira um contador simples.
@@ -125,11 +125,7 @@ export function UsoPanel() {
   const nearLimitePessoal = meuUso.limiteMensal !== null && meuUso.tokensCiclo / meuUso.limiteMensal >= 0.8;
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <ReadingRing size={64} />
-      </div>
-    );
+    return <Esqueleto forma="painel" label="Carregando o uso" />;
   }
 
   if (error) {

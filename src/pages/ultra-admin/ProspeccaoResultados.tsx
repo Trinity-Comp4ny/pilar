@@ -1,6 +1,6 @@
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useResultados, type Dimensao, type LinhaResultado } from "./prospeccaoApi";
 import { AMOSTRA_MINIMA, SEGMENTOS, taxa } from "./prospeccaoLib";
 
@@ -68,7 +68,7 @@ function Tabela({ dimensao, linhas }: { dimensao: Dimensao; linhas: LinhaResulta
 /** Aba Resultados: taxa de resposta e de reunião por segmento, modelo e região. */
 export function ProspeccaoResultados() {
   const { data, isPending } = useResultados();
-  if (isPending) return <PageLoader />;
+  if (isPending) return <Esqueleto forma="tabela" />;
   const linhas = data ?? [];
   if (linhas.length === 0) {
     return (

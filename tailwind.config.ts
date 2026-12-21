@@ -246,6 +246,8 @@ export default {
         "out-expo": "var(--ease-out-expo)",
         "out-quint": "var(--ease-out-quint)",
         spring: "var(--ease-spring)",
+        mola: "var(--ease-mola)",
+        toque: "var(--ease-toque)",
       },
       transitionDuration: {
         fast: "var(--dur-fast)",

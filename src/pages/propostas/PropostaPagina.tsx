@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PilarPage } from "@/components/PilarPage";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -65,7 +65,7 @@ export default function PropostaPagina() {
     return (
       <PilarPage title={titulo} breadcrumbs={migalhas}>
         {isLoading || isFetching ? (
-          <PageLoader />
+          <Esqueleto forma="formulario" label="Carregando a proposta" />
         ) : (
           <div className="rounded-xl border border-border bg-card p-6 text-center">
             <p className="text-sm font-medium">Proposta não encontrada.</p>

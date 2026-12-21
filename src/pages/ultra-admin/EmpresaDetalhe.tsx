@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { EmptyState } from "@/components/EmptyState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -133,7 +133,7 @@ export default function EmpresaDetalhe() {
     contexto: "ultra-admin-empresas:delete",
   });
 
-  if (query.isLoading) return <PageLoader size="page" />;
+  if (query.isLoading) return <Esqueleto forma="detalhe" label="Carregando a empresa" />;
 
   if (!empresa) {
     return (

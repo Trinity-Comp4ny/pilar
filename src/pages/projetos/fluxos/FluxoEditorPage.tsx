@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { PilarPage } from "@/components/PilarPage";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useCreateFluxo, useFluxosDisciplinas, useUpdateFluxo } from "@/hooks/useFluxosDisciplinas";
 import { usePermissions } from "@/hooks/usePermissions";
 import { SincronizarProjetosDialog } from "@/pages/projetos/components/SincronizarProjetosDialog";
@@ -52,7 +52,7 @@ export default function FluxoEditorPage() {
   return (
     <PilarPage title={novo ? "Novo fluxo" : (fluxo?.nome ?? "Fluxo")} breadcrumbs={[{ label: "Fluxos", to: LISTA }]}>
       {!novo && !fluxo ? (
-        <PageLoader label="Carregando fluxo" />
+        <Esqueleto forma="formulario" label="Carregando fluxo" />
       ) : (
         <FluxoEditor
           key={fluxo?.id ?? "novo"}

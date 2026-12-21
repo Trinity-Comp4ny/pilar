@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
@@ -144,7 +144,7 @@ export function ObraFisicoFinanceiro({
     frentes.isLoading || tarefas.isLoading || orcamentos.isLoading || manual.isLoading || conta.isLoading;
   const erro = frentes.isError || tarefas.isError || orcamentos.isError || manual.isError || conta.isError;
 
-  if (carregando) return <PageLoader size="section" label="Montando o físico-financeiro" />;
+  if (carregando) return <Esqueleto forma="detalhe" linhas={5} label="Montando o físico-financeiro" />;
 
   if (erro || !ff) {
     return (

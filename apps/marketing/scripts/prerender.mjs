@@ -11,7 +11,7 @@
 // roda no build da Vercel, e por isso a produção ficou sem prerender e sem o
 // spa.html de fallback: toda rota abaixo da home dava 404 (corrigido em 11/11/2026).
 //
-// O shell original (com o anel de boot, ADR 0049) vira dist/spa.html, que o
+// O shell original (com a marca do boot, ADR 0069) vira dist/spa.html, que o
 // vercel.json usa como fallback para rota sem HTML pronto. Ele é gravado antes de
 // tudo: mesmo se uma rota falhar, nenhuma página volta a dar 404.
 //

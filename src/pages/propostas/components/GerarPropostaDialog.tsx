@@ -26,7 +26,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { PageLoader } from "@/components/motion/PageLoader";
 import { analytics } from "@/lib/analytics";
 
 type Step = "config" | "preview" | "send";
@@ -467,10 +467,7 @@ export function GerarPropostaDialog({
         {step === "preview" && (
           <div className="flex-1 overflow-y-auto min-h-0">
             {previewLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <ReadingRing size={64} />
-                <span className="ml-2 text-sm text-muted-foreground">Gerando preview...</span>
-              </div>
+              <PageLoader label="Gerando a prévia" className="py-16" />
             ) : (
               <div className="bg-white border rounded-lg shadow-sm mx-1 my-1">
                 <div

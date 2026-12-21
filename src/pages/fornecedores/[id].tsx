@@ -1,17 +1,7 @@
 import { KPICard } from "@/components/KPICard";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  Building2,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Mail,
-  Phone,
-  ShoppingCart,
-  Trophy,
-  User,
-} from "lucide-react";
+import { Building2, ChevronRight, ExternalLink, Mail, Phone, ShoppingCart, Trophy, User } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
@@ -33,7 +23,8 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatCNPJ, formatPhone } from "@/lib/maskUtils";
 import type { StatusProposta } from "@/lib/fornecedorInsights";
 
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
+import { cn } from "@/lib/utils";
 const BREADCRUMB = [{ label: "Fornecedores", to: "/fornecedores" }];
 const TODAS = "__todas__";
 
@@ -156,7 +147,7 @@ export default function FornecedorDetalhePage() {
   if (isLoading) {
     return (
       <PageLayout>
-        <PageLoader size="page" />
+        <Esqueleto forma="detalhe" label="Carregando o fornecedor" />
       </PageLayout>
     );
   }
@@ -378,7 +369,9 @@ function CotacaoLinha({
           className="text-muted-foreground disabled:opacity-30"
           aria-label={aberta ? "Recolher itens" : "Expandir itens"}
         >
-          {aberta ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+          <ChevronRight
+            className={cn("h-4 w-4 transition-transform duration-200 ease-out-quint", aberta && "rotate-90")}
+          />
         </button>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{cotacao.descricao}</p>

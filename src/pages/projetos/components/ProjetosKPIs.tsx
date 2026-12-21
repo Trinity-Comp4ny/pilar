@@ -11,6 +11,8 @@ interface ProjetosKPIsProps {
   projetos: Projeto[];
   onFilterAtraso?: () => void;
   onFilterProximos?: () => void;
+  /** Enquanto carrega, os cards já ocupam o lugar com esqueleto: o quadro não desce depois. */
+  loading?: boolean;
 }
 
 function useProjetosStats(projetos: Projeto[]) {
@@ -62,15 +64,23 @@ export function ProjetosKPIsResumo({ projetos }: { projetos: Projeto[] }) {
   );
 }
 
-export function ProjetosKPIs({ projetos, onFilterAtraso, onFilterProximos }: ProjetosKPIsProps) {
+export function ProjetosKPIs({ projetos, onFilterAtraso, onFilterProximos, loading }: ProjetosKPIsProps) {
   const { can } = usePermissions();
   const podeVerValor = can("financeiro");
   const stats = useProjetosStats(projetos);
 
   return (
     <div className={cn("grid grid-cols-2 gap-2", podeVerValor ? "md:grid-cols-4" : "md:grid-cols-3")}>
-      <KPICard density="compact" icon={Layers} label="Projetos ativos" value={stats.total.toString()} tone="neutral" />
       <KPICard
+        loading={loading}
+        density="compact"
+        icon={Layers}
+        label="Projetos ativos"
+        value={stats.total.toString()}
+        tone="neutral"
+      />
+      <KPICard
+        loading={loading}
         density="compact"
         icon={AlertTriangle}
         label="Em atraso"
@@ -79,6 +89,7 @@ export function ProjetosKPIs({ projetos, onFilterAtraso, onFilterProximos }: Pro
         onClick={stats.atrasados > 0 ? onFilterAtraso : undefined}
       />
       <KPICard
+        loading={loading}
         density="compact"
         icon={CalendarClock}
         label="Próximas entregas (7d)"
@@ -90,6 +101,7 @@ export function ProjetosKPIs({ projetos, onFilterAtraso, onFilterProximos }: Pro
           projetos_safe — esconder o card evita mostrar "R$ 0,00" enganoso. */}
       {podeVerValor && (
         <KPICard
+          loading={loading}
           density="compact"
           icon={TrendingUp}
           label="Valor pipeline"

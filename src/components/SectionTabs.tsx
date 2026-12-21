@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { LucideIcon } from "lucide-react";
+import { IndicadorDeslizante } from "@/components/motion/IndicadorDeslizante";
+import { marcarDirecaoDaAba } from "@/components/motion/direcao";
 import { cn } from "@/lib/utils";
 
 export type SectionTab = {
@@ -46,6 +48,17 @@ export function SectionTabs({ tabs, value, onValueChange, ariaLabel = "Seções"
     container.scrollLeft = activeCenter - container.clientWidth / 2;
   }, [value]);
 
+  const trocar = (id: string) => {
+    if (id !== value) {
+      marcarDirecaoDaAba(
+        tabs.map((t) => t.id),
+        value,
+        id
+      );
+    }
+    onValueChange(id);
+  };
+
   const habilitadas = tabs.filter((t) => !t.disabled);
 
   const mover = (atual: string, destino: "anterior" | "proxima" | "primeira" | "ultima") => {
@@ -57,7 +70,7 @@ export function SectionTabs({ tabs, value, onValueChange, ariaLabel = "Seções"
         : destino === "ultima"
           ? habilitadas[habilitadas.length - 1]
           : habilitadas[(i + (destino === "proxima" ? 1 : -1) + habilitadas.length) % habilitadas.length];
-    onValueChange(alvo.id);
+    trocar(alvo.id);
     itemRefs.current[alvo.id]?.focus();
   };
 
@@ -80,10 +93,11 @@ export function SectionTabs({ tabs, value, onValueChange, ariaLabel = "Seções"
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "flex gap-1 overflow-x-auto px-1 md:px-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+        "relative isolate flex gap-1 overflow-x-auto px-1 md:px-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
         className
       )}
     >
+      <IndicadorDeslizante className="rounded-full bg-ink" />
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const ativa = tab.id === value;
@@ -99,10 +113,10 @@ export function SectionTabs({ tabs, value, onValueChange, ariaLabel = "Seções"
             aria-disabled={tab.disabled || undefined}
             tabIndex={ativa ? 0 : -1}
             data-tour={tab.dataTour}
-            onClick={() => !tab.disabled && onValueChange(tab.id)}
+            onClick={() => !tab.disabled && trocar(tab.id)}
             onKeyDown={(e) => onKeyDown(e, tab.id)}
             className={cn(
-              "relative inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors",
+              "relative inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors duration-200",
               "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               ativa ? "text-ink" : "text-muted-foreground hover:text-ink",
               tab.disabled && "cursor-not-allowed opacity-40 hover:text-muted-foreground"
@@ -116,7 +130,9 @@ export function SectionTabs({ tabs, value, onValueChange, ariaLabel = "Seções"
                 {tab.badge}
               </span>
             )}
-            {ativa && <span aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ink" />}
+            {ativa && (
+              <span aria-hidden data-ativo="true" className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ink" />
+            )}
           </button>
         );
       })}

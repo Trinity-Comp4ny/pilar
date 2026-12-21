@@ -441,8 +441,9 @@ export default function ProjetosKanban() {
           storageKey="projetos"
           resumo={!loadingProjetos && projetos.length > 0 ? <ProjetosKPIsResumo projetos={projetos} /> : undefined}
         >
-          {!loadingProjetos && projetos.length > 0 && (
+          {(loadingProjetos || projetos.length > 0) && (
             <ProjetosKPIs
+              loading={loadingProjetos}
               projetos={projetos}
               onFilterAtraso={() => setFilters((f) => ({ ...f, deadlineStatus: ["em_atraso"] }))}
               onFilterProximos={() => {

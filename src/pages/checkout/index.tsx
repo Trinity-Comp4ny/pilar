@@ -17,7 +17,7 @@ import { useCheckoutCreate, type CheckoutResponse } from "./hooks/useCheckoutCre
 import { useCheckoutStatus } from "./hooks/useCheckoutStatus";
 import { formatCurrency } from "@/lib/format";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { PageLoader } from "@/components/motion/PageLoader";
 
 const INCLUSO_EM_TODOS = [
   "Usuários ilimitados, sem cobrar por cabeça",
@@ -71,11 +71,7 @@ export default function Checkout() {
   if (!planSlug) return <Navigate to="/planos" replace />;
 
   if (loadingPlans) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-surface-card">
-        <ReadingRing size={112} />
-      </div>
-    );
+    return <PageLoader size="page" className="min-h-dvh bg-surface-card" />;
   }
 
   if (!plan) return <Navigate to="/planos" replace />;

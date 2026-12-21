@@ -24,7 +24,7 @@ import {
 import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { cn } from "@/lib/utils";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { DisciplinaStatusBadge } from "@/pages/projetos/components/DisciplinaStatusBadge";
 import { DisciplinaProjetoLinha } from "@/pages/projetos/components/DisciplinaProjetoLinha";
 import { DisciplinaGrupoAcoes } from "@/pages/projetos/components/DisciplinaGrupoAcoes";
@@ -228,11 +228,7 @@ export function DisciplinasTab({
   }, [projetos]);
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <ReadingRing size={64} />
-      </div>
-    );
+    return <Esqueleto forma="detalhe" linhas={6} label="Carregando as disciplinas" />;
   }
 
   // Tabela no DataTable padrão (SPEC 127): linhas planas; só a 1ª linha de cada disciplina mostra o nome.

@@ -41,7 +41,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { CORES_ETAPA, corDaEtapa, type Prioridade } from "@/lib/tarefas/status";
 import { useFiltrosItens } from "./useFiltrosItens";
 
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 const LS_VISAO = "pilar.meu-trabalho.visao";
 const LS_VISAO_OBRA = "pilar.obra-tarefas.visao";
 
@@ -555,7 +555,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
       primaryAction={{ label: "Nova tarefa", icon: Plus, onClick: () => abrirNova() }}
     >
       {isLoading ? (
-        <PageLoader label={obra ? "Carregando as tarefas da obra" : "Carregando seu trabalho"} />
+        <Esqueleto linhas={7} label={obra ? "Carregando as tarefas da obra" : "Carregando seu trabalho"} />
       ) : isError ? (
         <p className="py-12 text-center text-sm text-destructive">
           {obra

@@ -5,7 +5,7 @@ import { Calculator, CalendarClock, HardHat, Pencil, Scale, Trash2, Wallet } fro
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { FormDialog } from "@/components/FormDialog";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { PilarPage } from "@/components/PilarPage";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -116,7 +116,8 @@ export default function EstimativaDetalhe() {
   }, [alterado, id, calculo, premissas, gravar]);
 
   if (e?.escopo) return <Navigate to={`/obras/estimativas/escopo/${e.id}`} replace />;
-  if (query.isLoading || insumos.estado === "carregando") return <PageLoader size="page" />;
+  if (query.isLoading || insumos.estado === "carregando")
+    return <Esqueleto forma="detalhe" linhas={6} label="Carregando a estimativa" />;
 
   if (!e || !id) {
     return (

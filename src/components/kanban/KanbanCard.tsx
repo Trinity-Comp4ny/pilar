@@ -49,8 +49,8 @@ export function KanbanCard({
       {...rest}
       onClick={onClick}
       className={cn(
-        "flex w-full flex-col gap-2 rounded-lg border border-border bg-surface-card p-3 text-left shadow-sm transition-shadow hover:shadow-md",
-        onClick && "cursor-pointer",
+        "flex w-full flex-col gap-2 rounded-lg border border-border bg-surface-card p-3 text-left shadow-sm transition-[box-shadow,scale,rotate] duration-200 ease-toque hover:shadow-md",
+        onClick && "cursor-pointer active:scale-[0.985] motion-reduce:active:scale-100",
         isDragging && "rotate-1 shadow-md",
         className
       )}

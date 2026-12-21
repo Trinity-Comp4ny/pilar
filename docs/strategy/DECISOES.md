@@ -22,6 +22,17 @@ seguida. Detalhe no [ADR 0068](../architecture/adr/0068-tema-num-arquivo-so.md).
 
 **Supera:** "tudo que é ação é pílula" e "Inter no produto" em `brand/`.
 
+## 2026-12-21 · Página carregando é esqueleto, não spinner
+
+**Decisão:** todo carregamento de página ou de dado mostra um esqueleto com a forma do que vem. A marca animada fica só
+em processo sem formato (gerar PDF, conferir acesso) e na abertura do app. O produto ganha movimento nos gestos do dia a
+dia (clicar, copiar, trocar de tela), sempre profissional, nunca infantil. Nada troca bruto, e o que se
+aperta tem elasticidade discreta. Regras em `docs/design/MOVIMENTO.md`.
+
+Contexto: o carregador da marca aparecia em momentos errados e deixava a tela vazia. Detalhe no ADR 0069.
+
+**Supera:** o anel de leitura como espera de página e card (ADR 0049).
+
 ## 2026-12-18 · Operações da Pilar para pessoas e agentes
 
 **Decisão:** ampliar progressivamente as operações disponíveis no MCP e no chat interno, com uma camada de domínio comum e aprovação proporcional ao risco. Consultas respeitam as permissões existentes; alterações comuns e reversíveis devem ter caminho curto; alterações financeiras, externas ou irreversíveis exigem revisão explícita.

@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { usePermissions } from "@/hooks/usePermissions";
 import { CHAVE_STATUS_DRIVE, useStatusDrive } from "@/hooks/useGoogleDrive";
 import { conectarGoogleDrive, desconectarDrive } from "@/lib/googleDrive";
@@ -146,7 +146,7 @@ function AgendaCard() {
         </div>
 
         {isLoading ? (
-          <PageLoader size="inline" />
+          <Esqueleto forma="texto" linhas={2} label="Carregando a conexão" />
         ) : isError ? (
           <p className="text-sm text-danger-strong">Não foi possível ver o status da conexão.</p>
         ) : status?.conectado && status.reconectar ? (
@@ -318,7 +318,7 @@ function DriveCard() {
           </div>
 
           {isLoading ? (
-            <PageLoader size="inline" />
+            <Esqueleto forma="texto" linhas={2} label="Carregando a conexão" />
           ) : isError ? (
             <p className="text-sm text-danger-strong">Não foi possível ver o status da conexão.</p>
           ) : status?.conectado ? (

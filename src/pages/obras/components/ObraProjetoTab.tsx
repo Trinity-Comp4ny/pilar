@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeituraDialog } from "./LeituraDialog";
 import { PlantaViewer } from "./PlantaViewer";
@@ -167,7 +167,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
     setARemover(null);
   };
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <Esqueleto forma="cards" linhas={3} label="Carregando os arquivos" />;
   if (isError)
     return (
       <EmptyState

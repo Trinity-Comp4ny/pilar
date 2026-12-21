@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { FormDialog } from "@/components/FormDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -148,7 +148,7 @@ export function AcessoPortalDialog({
         isPending={isInvitingPortal}
       >
         {isLoading ? (
-          <PageLoader />
+          <Esqueleto linhas={3} label="Carregando acessos" />
         ) : (
           <div className="space-y-5">
             {acessos.length > 0 && (

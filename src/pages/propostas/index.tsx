@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { FilterBar, FilterClear, FilterPopover, FilterSelect } from "@/components/filters/FilterBar";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { PilarPage } from "@/components/PilarPage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -157,10 +157,12 @@ export default function Propostas() {
     <FilterBar
       end={
         <>
-          <span className="text-xs text-muted-foreground tabular-nums max-sm:hidden">
-            {abertas.length} {abertas.length === 1 ? "aberta" : "abertas"} ·{" "}
-            <b className="font-semibold text-foreground">{formatCurrency(somaAbertas)}</b>
-          </span>
+          {!isLoading && (
+            <span className="text-xs text-muted-foreground tabular-nums max-sm:hidden">
+              {abertas.length} {abertas.length === 1 ? "aberta" : "abertas"} ·{" "}
+              <b className="font-semibold text-foreground">{formatCurrency(somaAbertas)}</b>
+            </span>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" aria-label={`Ordenar: ${ORDENS[ordem]}`}>
@@ -279,9 +281,7 @@ export default function Propostas() {
   if (isLoading) {
     return (
       <PilarPage {...pagina}>
-        <div className="flex items-center justify-center py-12">
-          <ReadingRing size={64} />
-        </div>
+        <Esqueleto forma="tabela" linhas={8} label="Carregando as propostas" />
       </PilarPage>
     );
   }
