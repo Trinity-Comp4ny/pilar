@@ -38,6 +38,13 @@ Não reabra estas decisões. Elas são vinculantes:
 
 `src/styles/tokens.css` é a fonte única. Ele tem duas camadas: **primitives** (`--c-green-500`, paleta bruta, proibido usar direto) e **semantic** (a intenção, o que o código consome). Use sempre a segunda.
 
+### Cantos, fonte e traço: `tema.css` (ADR 0068)
+
+Verde, cantos, fonte, pesos e traço dos ícones se trocam só em `src/styles/tema.css`
+([guia](./TEMA.md)). `Button` e `Badge` nunca levam `rounded-*`. Em `<button>` escrito à mão:
+`rounded-control`; campo: `rounded-md`; contêiner: `rounded-lg`; selo: `rounded-tag`;
+`rounded-full` só para círculo e barra de progresso.
+
 ### Superfície e texto
 
 | Uso                     | Classe Tailwind                          | Token                                  |
@@ -100,7 +107,7 @@ Ordem vertical fixa de toda página: **header** (título, busca, ação primári
 
 - **`SectionTabs`** (`src/components/SectionTabs.tsx`): seção da página (Financeiro: Visão geral, Lançamentos...; Admin). Barra horizontal com sublinhado `ink`, ícone e badge opcionais, setas/Home/End no teclado. Vai no slot `tabs`. **Não existe mais sidebar de página**: `SecondSidebar` foi removido. Aba filha que precisa montar a própria barra usa `PageTabs` (slot `tabs`) ou `PageToolbar` (slot `toolbar`) de `src/components/PageSlots.tsx`, que renderizam por portal no bloco sticky da página.
 - **`ViewSwitcher`** (`src/components/ViewSwitcher.tsx`): troca a visão da mesma coleção (Lista/Quadro/Agenda, Tabela/Gantt/Fluxo, Diário/Mensal). Primeiro item da toolbar. Não monte segmented à mão.
-- **`FilterBar`** (`src/components/filters/FilterBar.tsx`): linha única da toolbar, rola na horizontal. `end` leva ordenar/colunas à direita. Peças: `FilterSelect` (escolha única, ganha busca acima de 8 opções), `MultiSelectFilter`, `FiltroPeriodo`, `FilterPopover` ("Filtros (n)" para os menos usados) e `FilterClear`. Tudo `h-9 rounded-full`; filtro ativo é `bg-brand text-ink` (`filterTriggerClass`).
+- **`FilterBar`** (`src/components/filters/FilterBar.tsx`): linha única da toolbar, rola na horizontal. `end` leva ordenar/colunas à direita. Peças: `FilterSelect` (escolha única, ganha busca acima de 8 opções), `MultiSelectFilter`, `FiltroPeriodo`, `FilterPopover` ("Filtros (n)" para os menos usados) e `FilterClear`. Tudo `h-9 rounded-control`; filtro ativo é `bg-brand text-ink` (`filterTriggerClass`).
 - **Regra**: busca e ação primária ficam no `PageHeader`; filtros e seletor de visão na `toolbar`. Não coloque filtro em `CardHeader`, em `children` do header nem em card próprio.
 - Seção de **entidade** (detalhe de Obra, Cliente, Fornecedor, Projeto) também é `SectionTabs`: no slot `tabs`, com `Tabs`/`TabsContent` só para o conteúdo (ver "Página de detalhe com abas").
 - Busca local de aba (Lançamentos, Folha, Equipe) fica na toolbar; busca da página inteira fica no header.
@@ -162,7 +169,7 @@ O celular tem casca própria, não é o desktop encolhido. O desktop não muda.
 - Onde vive: itens do painel da `AppSidebar` (`renderItem` + seções do ultra admin) e
   abas do `SectionTabs`. Não há token/utilitário próprio para isso — o padrão são estes
   três valores literais (`size={20}`, `h-5 w-5`, `gap-2`) no ponto de uso.
-- Fora do escopo: trilho colapsado da sidebar (ícone em pílula, rótulo 10,5px),
+- Fora do escopo (na época; hoje vale o ADR 0068): trilho colapsado da sidebar (ícone em pílula, rótulo 10,5px),
   `BottomNav`/`MoreSheet` (mobile, SPEC 134), itens de `DropdownMenu` (16px, padrão
   do sistema de dropdown) e ícones de meta em `text-xs` (ex.: `ObraCard`, 12/14px).
 
@@ -514,6 +521,8 @@ Regras no `SKILL.md` §12. Cada item diz onde foi implementado.
   `rounded-lg`, `shadow-sm`/`hover:shadow-md`, sem botões desnecessários).
 
 ### R32 — Sidebar sem painel cinza
+
+> Superado em 2026-12-21 pelo ADR 0068: trilho e painel usam `surface-rail` e `surface-sidebar`.
 
 - Trilho sem `bg-muted/50`: mesmo branco do painel, só a borda separa
   (`AppSidebar.tsx`). Texto à esquerda, ícones 18–20px, avatar pequeno,

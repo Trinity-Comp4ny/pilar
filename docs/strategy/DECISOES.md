@@ -11,6 +11,17 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-21 · Visual mais sóbrio: canto de 8 px, Geist no app e tema num lugar só
+
+**Decisão:** botão deixa de ser pílula e passa a 8 px no app e na landing; o app usa Geist; o verde
+segue #A4EC86; botão, cor, fonte e canto se trocam num arquivo só (`src/styles/tema.css`), com tela
+de teste em Portal Ultra > Aparência.
+
+Contexto: o dono achou a interface infantil e aprovou o protótipo V5. App primeiro, landing em
+seguida. Detalhe no [ADR 0068](../architecture/adr/0068-tema-num-arquivo-so.md).
+
+**Supera:** "tudo que é ação é pílula" e "Inter no produto" em `brand/`.
+
 ## 2026-12-18 · Operações da Pilar para pessoas e agentes
 
 **Decisão:** ampliar progressivamente as operações disponíveis no MCP e no chat interno, com uma camada de domínio comum e aprovação proporcional ao risco. Consultas respeitam as permissões existentes; alterações comuns e reversíveis devem ter caminho curto; alterações financeiras, externas ou irreversíveis exigem revisão explícita.

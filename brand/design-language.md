@@ -47,13 +47,15 @@ Saem dos valores de [BRAND.md](./BRAND.md). Quando duas opções empatam, vale o
 
 | Elemento | Raio | Regra |
 |---|---|---|
-| Botão, badge, chip, aba, filtro | **Pílula** (`rounded-full`) | Tudo que é ação ou estado é pílula |
-| Cartão, painel, modal | 12 px (`rounded-lg`, `--radius` 0,75 rem) | Contêiner de conteúdo |
-| Campo de texto, seletor | 10 px (`rounded-md`) | Campo é retângulo arredondado, não pílula |
-| Item pequeno, tag de tabela | 8 px (`rounded-sm`) | |
+| Botão, chip, aba, filtro, item de menu | **8 px** (`rounded-control`) | Tudo que se toca |
+| Badge, contador, etiqueta | 6 px (`rounded-tag`) | Tudo que informa estado |
+| Cartão, painel, modal | 12 px (`rounded-lg`) | Contêiner de conteúdo |
+| Campo de texto, seletor | 8 px (`rounded-md`) | Mesmo canto do botão ao lado |
+| Item pequeno | 6 px (`rounded-sm`) | |
 | Avatar, ícone do app | Círculo | |
 
-A regra de bolso: **pílula é o que você toca; retângulo arredondado é o que contém.**
+A regra de bolso: **8 px no que você toca, 12 px no que contém.** Os valores moram em
+`src/styles/tema.css` (ADR 0068). A landing ainda usa pílula e muda no PR próprio.
 
 Borda é de 1 px em Gray 200. Sem borda dupla, sem borda colorida (exceto estado de foco e a
 borda suave de status).

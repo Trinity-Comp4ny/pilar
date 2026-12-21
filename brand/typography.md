@@ -10,16 +10,15 @@ boa leitura em número). Uma fala pela marca; a outra trabalha dentro do produto
 
 | Família | Papel | Onde está hoje | Licença |
 |---|---|---|---|
-| **Geist** | Marca: nome em curva, títulos, landing, e-mail, apresentações | `apps/marketing/public/fonts/geist-variable.woff2` (e itálico), autohospedada | SIL OFL 1.1 |
-| **Inter** | Interface do produto: corpo, tabela, formulário, botão | Google Fonts no `index.html` do app; arquivos latinos em `apps/marketing/public/fonts/` | SIL OFL 1.1 |
+| **Geist** | Marca e interface do produto | `public/fonts/` e `apps/marketing/public/fonts/geist-variable.woff2` (e itálico), autohospedada | SIL OFL 1.1 |
+| **Inter** | Reserva da Geist no app | `public/fonts/`, autohospedada | SIL OFL 1.1 |
 
-Pilha de fallback: `Geist, Inter, system-ui, sans-serif` na landing; `Inter, sans-serif` no app.
+Pilha de fallback: `Geist, Inter, system-ui, sans-serif` na landing e no app
+(`--tema-fonte` em `src/styles/tema.css`).
 Se nenhuma carregar, o sistema entrega a fonte do sistema operacional e o layout aguenta,
 porque a escala usa `clamp()` e linhas com altura relativa.
 
-**Regra de uso.** Texto que o usuário lê para trabalhar (tabela, campo, menu, modal) é Inter.
-Texto que apresenta a marca (landing, e-mail, deck, material de venda, título de página pública)
-é Geist. O logotipo é sempre Geist em curva. Não entra uma terceira família. Fonte serifada,
+**Regra de uso.** Tudo é Geist, na marca e no produto (DECISOES.md, 2026-12-21). O logotipo é sempre Geist em curva. Não entra uma terceira família. Fonte serifada,
 manuscrita ou decorativa nunca entra, nem em convite ou campanha.
 
 **Convergência.** As duas famílias são parecidas o bastante para conviver, mas o destino é uma
