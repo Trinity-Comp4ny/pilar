@@ -38,7 +38,7 @@ export const PUBLICOS: Publico[] = [
     descricao:
       "Software de gestão para escritório de engenharia. Proposta por disciplina, prazo, responsável e financeiro. Preço por escritório, sem cobrar por usuário.",
     headline: "Software de gestão para escritório de engenharia,",
-    headlineFim: "do contrato à execução.",
+    headlineFim: "de proposta a obra entregue.",
     lede: "Civil, estrutural, elétrica, hidráulica, HVAC: o escritório vende projeto por disciplina e precisa enxergar prazo, responsável e dinheiro de cada uma. A Pilar junta proposta, projeto, obra e financeiro, e os agentes de IA preparam o trabalho para a equipe aprovar.",
     dores: [
       {

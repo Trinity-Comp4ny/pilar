@@ -85,7 +85,7 @@ Os modelos mais comuns são preço por usuário, preço por escritório com faix
 
 ## Como a Pilar ajuda
 
-A Pilar é gestão com agentes de IA para escritórios de engenharia e arquitetura. Não substitui o CAD nem o software de cálculo: organiza o comercial, os projetos e o financeiro em volta deles. Veja a página do [software de gestão para escritório de engenharia](/engenharia). Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário ([ver planos](/planos)).
+A Pilar é Gestão para quem entrega projetos e obras. Não substitui o CAD nem o software de cálculo: organiza o comercial, os projetos e o financeiro em volta deles. Veja a página do [software de gestão para escritório de engenharia](/engenharia). Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário ([ver planos](/planos)).
 
 - Funil de leads e proposta por disciplina gerada em DOCX no modelo do escritório, enviada por e-mail ([Gestão](/gestao)).
 - Proposta aprovada vira projeto com as disciplinas, e as parcelas nascem no financeiro no mesmo clique.

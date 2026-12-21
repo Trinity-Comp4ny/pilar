@@ -14,7 +14,7 @@ interface BrowserFrameProps {
 export function BrowserFrame({ url, children, className }: BrowserFrameProps) {
   return (
     <div
-      className={`overflow-hidden rounded-[20px] border border-paper-border/80 bg-frame shadow-[0_28px_56px_-24px_rgba(0,0,0,0.22)] ${className ?? ""}`}
+      className={`overflow-hidden rounded-[20px] glass shadow-[0_28px_56px_-24px_rgba(0,0,0,0.22)] ${className ?? ""}`}
     >
       <div className="flex items-center gap-1.5 border-b border-paper-border/60 bg-paper-alt/60 px-5 py-2.5">
         <span className="h-2 w-2 rounded-full bg-paper-border" />

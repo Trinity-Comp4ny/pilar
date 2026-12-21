@@ -89,7 +89,7 @@ A entrega fecha o projeto, mas não o relacionamento. Organize a documentação 
 
 ## Como a Pilar ajuda
 
-A Pilar é gestão com agentes de IA para escritórios de engenharia e arquitetura. Para o caminho acima:
+A Pilar é Gestão para quem entrega projetos e obras. Para o caminho acima:
 
 - **Do contato ao contrato:** funil de leads com motivo de perda, proposta gerada em DOCX no seu template e proposta aprovada virando projeto com as parcelas no financeiro.
 - **Etapas e complementares:** [Projetos](/projetos) com quadro nas suas colunas, fluxo padrão de etapas, vários responsáveis por disciplina, Gantt da carteira e mudança de prazo com justificativa.

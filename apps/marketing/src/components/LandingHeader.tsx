@@ -112,7 +112,7 @@ export function LandingHeader() {
       className="fixed inset-x-0 z-50 px-3 md:px-6"
       style={{ top: "var(--frame-w)", paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
-      <div className="relative mx-auto max-w-[1216px] rounded-b-[22px] bg-frame shadow-md">
+      <div className="relative mx-auto max-w-[1216px] rounded-b-[22px] glass">
         <div className="flex h-16 items-center justify-between gap-4 px-5 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr] lg:px-7">
           <Link to="/" aria-label="Pilar, página inicial" onClick={fechar} className="lg:justify-self-start">
             <Logo size="sm" className="text-ink" />
