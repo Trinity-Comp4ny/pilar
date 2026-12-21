@@ -26,15 +26,31 @@ export function parametrosDaMigration(): Parametros {
   const catalogo = ler("20261117000100_estimativa_itens_catalogo.sql");
   const { adicionais: itensDoCatalogo, ...outrosDoCatalogo } = catalogo;
   const ar36 = ler("20261228000000_estimativa_ar_36000_btu.sql");
+  const luxo = ler("20261235700000_estimativa_luxo_etapas_marcenaria.sql");
+  const { adicionais: adicionaisDoLuxo, ...outrosDoLuxo } = luxo;
+  const composicoes = ler("20261235700100_estimativa_composicoes_sinapi.sql");
+  const soComFonte = ler("20261235700600_estimativa_itens_so_com_fonte.sql");
+  const arSolar = ler("20261235700500_estimativa_composicoes_sinapi_ar_e_solar.sql");
+  const mapeamento = ler("20261235700700_estimativa_mapeamento_completo_a_definir.sql");
+  const melhorias = ler("20261235700200_estimativa_contingencia_itens_fora_do_cub.sql");
+  const { adicionais: adicionaisMelhorias, ...outrosMelhorias } = melhorias;
   return parametrosSchema.parse({
     ...base,
     ...outrosDoCatalogo,
+    ...outrosDoLuxo,
     natureza_base: natureza,
+    ...outrosMelhorias,
     adicionais: {
       ...(base.adicionais as Record<string, unknown>),
       ...terreno,
       ...(itensDoCatalogo as Record<string, unknown>),
       ...ar36,
+      ...(adicionaisDoLuxo as Record<string, unknown>),
+      ...(composicoes.adicionais as Record<string, unknown>),
+      ...(adicionaisMelhorias as Record<string, unknown>),
+      ...soComFonte,
+      ...arSolar,
+      ...mapeamento,
     },
   });
 }

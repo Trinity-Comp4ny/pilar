@@ -11,19 +11,19 @@ describe("DisciplinaStatusSelect", () => {
     render(<DisciplinaStatusSelect status="Não Iniciado" canEdit disciplina="Estrutural" onChange={onChange} />);
 
     const gatilho = screen.getByRole("combobox", { name: "Status de Estrutural" });
-    expect(gatilho).toHaveTextContent("Não Iniciado");
+    expect(gatilho).toHaveTextContent("Aguardando");
 
     fireEvent.keyDown(gatilho, { key: "Enter" });
-    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Em Andamento" }));
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Em andamento" }));
 
     expect(onChange).toHaveBeenCalledWith("Em Andamento");
   });
 
   it.each([
-    ["em_andamento", "Em Andamento"],
-    ["concluida", "Concluído"],
-    ["Concluído", "Concluído"],
-    [null, "Não Iniciado"],
+    ["em_andamento", "Em andamento"],
+    ["concluida", "Concluída"],
+    ["Concluído", "Concluída"],
+    [null, "Aguardando"],
   ])("grafia legada %s aparece como %s", (cru, rotulo) => {
     render(<DisciplinaStatusSelect status={cru} canEdit disciplina="Elétrica" onChange={vi.fn()} />);
     expect(screen.getByRole("combobox", { name: "Status de Elétrica" })).toHaveTextContent(rotulo);
@@ -32,7 +32,7 @@ describe("DisciplinaStatusSelect", () => {
   it("sem permissão de edição mostra só o rótulo", () => {
     render(<DisciplinaStatusSelect status="Em Andamento" canEdit={false} disciplina="Estrutural" onChange={vi.fn()} />);
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    expect(screen.getByText("Em Andamento")).toBeInTheDocument();
+    expect(screen.getByText("Em andamento")).toBeInTheDocument();
   });
 
   it("disciplina pausada fica travada", () => {

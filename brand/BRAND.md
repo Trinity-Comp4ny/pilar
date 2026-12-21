@@ -28,28 +28,26 @@
 
 ## 1. Essência
 
-**O que é a Pilar:** sistema de gestão com agentes de IA para escritórios de engenharia e arquitetura. Proposta, projeto, obra, cliente e financeiro conectados: o dado do contrato chega à execução sem redigitar.
+**O que é a Pilar:** sistema de gestão para quem entrega projetos e obras, para três tipos de negócio: escritórios de projeto (engenharia e arquitetura), gestão e execução de obra, e projeto e fabricação sob medida (marcenaria, móveis planejados, marmoraria) (DECISOES.md, 2026-11-24). Proposta, projeto, obra, cliente e financeiro conectados: o dado do contrato chega à execução sem redigitar.
 
 **Categoria:** SaaS vertical de gestão para AEC (Arquitetura, Engenharia e Construção), AI-native: os agentes preparam o trabalho, o sistema confere os números, uma pessoa aprova.
 
 **Tagline oficial:**
 
-> **Gestão com agentes de IA para escritórios de engenharia e arquitetura.**
+> **Gestão para quem entrega projetos e obras.**
 
-**Assinatura dos agentes:**
-
-> **A IA prepara. O sistema confere. Você aprova.**
+Sem segunda linha: o slogan dos agentes saiu em 2026-12-10 (DECISOES.md).
 
 **Hero em produção** (landing):
 
 > Onde times e agentes _organizam_ gestão, projetos e obras.
-> Gestão com agentes de IA para escritórios de engenharia e arquitetura. Prazos, entregas e governança do projeto: a IA prepara, você aprova.
+> Gestão para quem entrega projetos e obras. Proposta, cronograma, canteiro e financeiro no mesmo sistema.
 
 ## 2. Posicionamento
 
-**Para** donos e sócios de escritórios de **engenharia e arquitetura**
+**Para** donos e sócios de negócios que **vendem projeto e executam**: escritórios de engenharia e arquitetura, gestão de obra e sob medida
 **que** tocam contrato, projeto, obra e caixa em ferramentas que não conversam,
-**a Pilar é** o sistema de gestão que conecta proposta, projeto, obra e financeiro, com agentes de IA que preparam o trabalho operacional
+**a Pilar é** o sistema de gestão que conecta proposta, projeto, obra e financeiro; a IA é recurso que prepara o trabalho operacional
 **diferente de** planilhas dispersas, ferramentas genéricas de tarefa e ERPs de construtora,
 **porque** cada número que a IA escreve é conferido pelo sistema e nada segue sem a aprovação de uma pessoa.
 
@@ -87,7 +85,7 @@
 ## 6. Decisões de marca
 
 1. ~~**ICP na copy diverge da estratégia.**~~ **Resolvido em 2026-09-01** (`DECISOES.md`): o ICP oficial inclui arquitetura. Ver `personas.md`.
-2. ~~**Tagline vs hero.**~~ **Resolvido em 2026-10-28** (`DECISOES.md`): a promessa-mãe era "Do contrato à execução, num fluxo só". Lucro e prazo viram o pilar "Número antes do fim", não a promessa única. **Atualizado em 2026-11-07:** a tagline passa a ser "Gestão com agentes de IA para escritórios de engenharia e arquitetura."
+2. ~~**Tagline vs hero.**~~ **Resolvido em 2026-10-28** (`DECISOES.md`): a promessa-mãe era "Do contrato à execução, num fluxo só". Lucro e prazo viram o pilar "Número antes do fim", não a promessa única. **Atualizado em 2026-11-07:** a tagline passa a ser "Gestão para quem entrega projetos e obras."
 3. ~~**Eixo AI-native na comunicação.**~~ **Resolvido em 2026-10-28** (`DECISOES.md`): agentes são o primeiro pilar. Só se promete o que roda em produção, sempre com aprovação humana.
 4. **Empresa vs produto.** Bez Company (empresa) × Pilar (produto). Definir como a marca-mãe aparece (ou não) no material.
 

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { msgErroChat, extrairMensagemErroIa, extrairMotivoBloqueioTokens } from "./erros";
 import { env } from "@/lib/env";
+import { convidarPortal } from "./acoesDiretas";
+import { aplicarAtualizacao } from "./atualizacoes";
+import type { ChatResponse } from "./chatResponse";
 import { reportInvokeError } from "@/lib/monitoring";
 import { softDelete, softDeleteGrupo } from "@/lib/softDelete";
 import { STORAGE_KEYS } from "@/constants";
@@ -200,32 +204,12 @@ export type ChatMessage = {
   erro?: boolean;
   draft?: Draft;
   acao?: Acao;
+  /** Pedido que o agente não faz: a tela oferece mandar como sugestão. */
+  sugerir?: string;
 };
 
 /** Saldo de tokens de IA da empresa (dois baldes, spec 075). Vem no payload da edge. */
 export type Saldo = { tokens_plano: number; tokens_comprado: number; tokens_restantes: number };
-
-type ChatResponse =
-  | { sessionId: string; tipo: "resposta"; resposta: string; agentes: AgenteMeta[]; saldo?: Saldo | null }
-  | {
-      sessionId: string;
-      tipo: "draft";
-      runId: string;
-      entidade: Entidade;
-      campos: DraftCampos;
-      custoCreditos: number;
-      agentes: AgenteMeta[];
-      saldo?: Saldo | null;
-    }
-  | {
-      sessionId: string;
-      tipo: "acao";
-      operacao: string;
-      runId: string;
-      custoCreditos: number;
-      agentes: AgenteMeta[];
-      saldo?: Saldo | null;
-    };
 
 const STORAGE_KEY = STORAGE_KEYS.CHAT_SNAPSHOT;
 /** Corta o loading se a edge function travar (evita spinner infinito). */
@@ -359,13 +343,15 @@ async function enviarStream(
           assistantId = id;
           cb.setMessages((prev) => [
             ...prev,
-            { id, role: "assistant", content: payload.resposta, agentes: payload.agentes },
+            { id, role: "assistant", content: payload.resposta, agentes: payload.agentes, sugerir: payload.sugerir },
           ]);
         } else {
           const id = assistantId;
           cb.setMessages((prev) =>
             prev.map((m) =>
-              m.id === id ? { ...m, content: m.content || payload.resposta, agentes: payload.agentes } : m
+              m.id === id
+                ? { ...m, content: m.content || payload.resposta, agentes: payload.agentes, sugerir: payload.sugerir }
+                : m
             )
           );
         }
@@ -444,6 +430,7 @@ function carregarSnapshot(): ChatSnapshot {
  * que vira um card de confirmação editável — nada é gravado sem o humano aprovar.
  */
 export function useChat() {
+  const queryClient = useQueryClient();
   const [messages, setMessages] = useState<ChatMessage[]>(() => carregarSnapshot().messages);
   const [sessionId, setSessionId] = useState<string | undefined>(() => carregarSnapshot().sessionId);
   const [loading, setLoading] = useState(false);
@@ -524,7 +511,7 @@ export function useChat() {
         } else {
           setMessages((prev) => [
             ...prev,
-            { id: novoId(), role: "assistant", content: res.resposta, agentes: res.agentes },
+            { id: novoId(), role: "assistant", content: res.resposta, agentes: res.agentes, sugerir: res.sugerir },
           ]);
         }
       };
@@ -682,19 +669,14 @@ export function useChat() {
 
   /**
    * Executa uma ação sobre entidade existente. `payload` traz o alvo escolhido no card.
-   * convidar_portal usa a edge function (gera senha + e-mail); o resto vai pelo dispatcher gated.
+   * Convite e conclusão de disciplina vão direto (acoesDiretas); o resto, pelo dispatcher gated.
    */
   const executarAcao = useCallback(
     async (runId: string, operacao: string, payload: Record<string, unknown>) => {
       if (operacao === "convidar_portal") {
-        const { error } = await supabase.functions.invoke("invite-cliente-portal", {
-          body: { cliente_id: payload.cliente_id, email: payload.email },
-        });
-        if (error) throw error;
-        await supabase
-          .from("agent_runs")
-          .update({ status: "executed", entity_type: "convidar_portal" })
-          .eq("id", runId);
+        await convidarPortal(runId, payload);
+      } else if (operacao === "atualizar") {
+        await aplicarAtualizacao(runId, payload, queryClient);
       } else {
         const { error: upErr } = await supabase
           .from("agent_runs")
@@ -706,7 +688,7 @@ export function useChat() {
       }
       patchAcao(runId, { status: "feito" });
     },
-    [patchAcao]
+    [patchAcao, queryClient]
   );
 
   const cancelarAcao = useCallback(

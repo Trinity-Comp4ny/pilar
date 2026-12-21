@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +15,8 @@ import { ChevronDown, QrCode, Settings2, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { parseCurrencyString } from "@/lib/currencyUtils";
+import { formatCurrency } from "@/lib/format";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { useChecagemDuplicata } from "../hooks/useChecagemDuplicata";
 import { TIPO_CHAVE_PIX_LABEL } from "@/lib/pixUtils";
@@ -25,15 +26,16 @@ import { clienteDoProjeto, projetoContinuaValido, projetosDoCliente } from "../l
 import type { Lancamento, TipoLancamento } from "../hooks/useLancamentosUnified";
 import { CentroCustoManager } from "./CentroCustoManager";
 import { CategoriaCampo } from "./CategoriaManager";
+import { CampoRecorrencia } from "./CampoRecorrencia";
+import { TipoLancamentoChips, type NovoLancamentoEscolha } from "./TipoLancamentoChips";
 import { registrarLancamentoCriado } from "../lib/lancamentoCriado";
 import type { Json } from "@/integrations/supabase/types";
 import { montarLinhasNovas, statusEmAberto } from "../lib/lancamentoLinhas";
 
 // O form guarda Date; o DatePicker fala ISO (yyyy-MM-dd). Meio-dia evita virar o dia no fuso.
+const SEM_VINCULO = "__sem__"; // Radix Select não aceita valor vazio
 const paraIso = (d: Date | undefined) => (d ? format(d, "yyyy-MM-dd") : undefined);
 const deIso = (iso: string) => new Date(`${iso}T12:00:00`);
-// Radix Select não aceita valor vazio num item: este marcador representa "sem vínculo".
-const SEM_VINCULO = "__sem__";
 
 export interface LancamentoFormDialogProps {
   open: boolean;
@@ -41,9 +43,18 @@ export interface LancamentoFormDialogProps {
   tipo: TipoLancamento;
   lancamento?: Lancamento | null;
   onSaved: () => void;
+  /** Em "novo": mostra as abas de tipo e avisa a troca (quem abre decide o que montar). */
+  onTipoChange?: (tipo: NovoLancamentoEscolha) => void;
 }
 
-export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onSaved }: LancamentoFormDialogProps) {
+export function LancamentoFormDialog({
+  open,
+  onOpenChange,
+  tipo,
+  lancamento,
+  onSaved,
+  onTipoChange,
+}: LancamentoFormDialogProps) {
   const isEdit = !!lancamento;
   const isReceita = tipo === "receita";
   const aux = useFinanceAuxData(tipo as "receita" | "despesa");
@@ -59,6 +70,8 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
   });
 
   const [saving, setSaving] = useState(false);
+  // Já estava aberto na última rodada do efeito de reset: distingue "abrir" de "trocar de tipo".
+  const jaEstavaAberto = useRef(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [ccManagerOpen, setCcManagerOpen] = useState(false);
   const [rateios, setRateios] = useState<{ centro_custo_id: string; percentual: string }[]>([]);
@@ -72,6 +85,14 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
   const tipoCartaoFiltro = formaPagamento === "Cartão de Débito" ? "debito" : "credito";
   const cartoesFiltrados = isCartaoPayment ? aux.cartoes.filter((c) => c.tipo === tipoCartaoFiltro) : aux.cartoes;
 
+  // Campos de "Mais detalhes" ficam recolhidos: um erro neles abre a seção para a pessoa ver.
+  const temErroEscondido = Boolean(
+    erros.parcelas || erros.formaPagamento || erros.clienteId || erros.fornecedorId || erros.status
+  );
+  useEffect(() => {
+    if (temErroEscondido) setAdvancedOpen(true);
+  }, [temErroEscondido]);
+
   useEffect(() => {
     if (isCartaoPayment) {
       form.setValue("contaId", "");
@@ -81,15 +102,14 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
   }, [isCartaoPayment, form]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      jaEstavaAberto.current = false;
+      return;
+    }
     if (lancamento) {
       form.reset({
         descricao: lancamento.descricao,
-        valorTotal: lancamento.valor.toLocaleString("pt-BR", {
-          minimumFractionDigits: 2,
-          style: "currency",
-          currency: "BRL",
-        }),
+        valorTotal: formatCurrency(lancamento.valor),
         dataVencimento: lancamento.data_vencimento ? new Date(lancamento.data_vencimento + "T12:00:00") : new Date(),
         // "Atrasado" não é escolha do usuário: é Pendente com vencimento passado. O
         // select só oferece Pendente/Pago; ao salvar, statusEmAberto recalcula.
@@ -136,11 +156,25 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
         }
       })();
     } else {
-      form.reset(defaultValues(tipo));
-      setAdvancedOpen(false);
+      // Trocar a aba de tipo com o painel aberto não pode apagar o que a pessoa já digitou:
+      // valor, descrição, vencimento, conta e projeto passam para o outro tipo.
+      const atual = form.getValues();
+      const trocouDeTipo = jaEstavaAberto.current;
+      form.reset({
+        ...defaultValues(tipo),
+        ...(trocouDeTipo && {
+          valorTotal: atual.valorTotal,
+          descricao: atual.descricao,
+          dataVencimento: atual.dataVencimento,
+          contaId: atual.contaId,
+          projetoId: atual.projetoId,
+        }),
+      });
+      if (!trocouDeTipo) setAdvancedOpen(false);
       setRateioOn(false);
       setRateios([]);
     }
+    jaEstavaAberto.current = true;
   }, [open, lancamento, tipo]);
 
   const persistRateio = async (lancamentoId: string, tipoLanc: TipoLancamento) => {
@@ -309,195 +343,63 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
       <FormDialog
         open={open}
         onOpenChange={onOpenChange}
-        title={`${isEdit ? "Editar" : "Nova"} ${isReceita ? "Receita" : "Despesa"}`}
+        title={
+          isEdit
+            ? `Editar ${isReceita ? "Receita" : "Despesa"}`
+            : onTipoChange
+              ? "Novo lançamento"
+              : `Nova ${isReceita ? "Receita" : "Despesa"}`
+        }
         description={isEdit ? "Altere os campos e salve" : "Campos obrigatórios marcados com *"}
         size="lg"
         onSubmit={onSubmit}
         isPending={saving}
         submitLabel={isEdit ? "Atualizar" : "Salvar"}
       >
-        {/* Linha principal */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Coluna esquerda — obrigatórios */}
-          <div className="space-y-3">
-            <p className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">Dados principais</p>
+        <div className="space-y-4">
+          {!isEdit && onTipoChange && <TipoLancamentoChips value={tipo} onChange={onTipoChange} />}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="descricao" className="text-xs">
-                Descrição *
-              </Label>
-              <Input
-                id="descricao"
-                {...form.register("descricao")}
-                placeholder="Ex: Honorários projeto A"
-                className="h-9"
-              />
-              {form.formState.errors.descricao && (
-                <p className="text-xs text-destructive">{form.formState.errors.descricao.message}</p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1.5">
-                <Label className="text-xs">Valor total (R$) *</Label>
-                <MoneyInput
-                  value={form.watch("valorTotal")}
-                  onChange={(v) => form.setValue("valorTotal", v)}
-                  className="h-9"
-                />
-                {form.formState.errors.valorTotal && (
-                  <p className="text-xs text-destructive">{form.formState.errors.valorTotal.message}</p>
-                )}
-              </div>
-              {!isEdit && (
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Parcelas</Label>
-                  <Input type="number" min="1" max="60" {...form.register("parcelas")} className="h-9" />
-                  {erros.parcelas && <p className="text-xs text-destructive">{erros.parcelas.message}</p>}
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1.5">
-                <Label className="text-xs">Vencimento *</Label>
-                <DatePicker
-                  value={paraIso(form.watch("dataVencimento"))}
-                  onChange={(v) => v && form.setValue("dataVencimento", deIso(v))}
-                  placeholder="Selecionar"
-                  className="h-9 text-xs"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs">Status</Label>
-                <Select value={form.watch("status")} onValueChange={(v) => form.setValue("status", v)}>
-                  <SelectTrigger className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {statusOptions.map((o) => (
-                      <SelectItem key={o.value} value={o.value}>
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs">Forma de pagamento</Label>
-              <Select value={form.watch("formaPagamento")} onValueChange={(v) => form.setValue("formaPagamento", v)}>
-                <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="PIX">PIX</SelectItem>
-                  <SelectItem value="Transferência">Transferência</SelectItem>
-                  <SelectItem value="Boleto">Boleto</SelectItem>
-                  <SelectItem value="Dinheiro">Dinheiro</SelectItem>
-                  <SelectItem value="Cartão de Crédito">Cartão de Crédito</SelectItem>
-                  <SelectItem value="Cartão de Débito">Cartão de Débito</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="valorTotal" className="text-xs">
+              Valor total (R$) *
+            </Label>
+            <MoneyInput
+              id="valorTotal"
+              value={form.watch("valorTotal")}
+              onChange={(v) => form.setValue("valorTotal", v)}
+              className="h-14 text-center text-3xl font-bold md:text-3xl max-md:text-3xl"
+            />
+            {form.formState.errors.valorTotal && (
+              <p className="text-xs text-destructive">{form.formState.errors.valorTotal.message}</p>
+            )}
           </div>
 
-          {/* Coluna direita — vínculos */}
-          <div className="space-y-3">
-            <p className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">Vínculos</p>
-
-            {isReceita ? (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="md:col-span-2">
               <div className="space-y-1.5">
-                <Label className="text-xs">Cliente (pagante)</Label>
-                <Select
-                  value={form.watch("clienteId")}
-                  onValueChange={(valor) => {
-                    const v = valor === SEM_VINCULO ? "" : valor;
-                    form.setValue("clienteId", v);
-                    if (!projetoContinuaValido(aux.projetos, form.getValues("projetoId"), v))
-                      form.setValue("projetoId", "");
-                  }}
-                >
-                  <SelectTrigger aria-label="Cliente (pagante)" className="h-9">
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={SEM_VINCULO}>Sem cliente</SelectItem>
-                    {aux.clientes.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {chavesPixCliente.length > 0 && (
-                  <div className="rounded-md border border-dashed px-3 py-2 space-y-1 bg-muted/30">
-                    {chavesPixCliente.map((c, i) => (
-                      <div key={i} className="flex items-center gap-2 text-xs">
-                        <QrCode className="h-3 w-3 shrink-0 text-muted-foreground" />
-                        <span className="font-medium">{c.chave}</span>
-                        <Badge variant="outline" className="text-3xs h-4 px-1 ml-auto">
-                          {TIPO_CHAVE_PIX_LABEL[c.tipo as keyof typeof TIPO_CHAVE_PIX_LABEL] ?? c.tipo}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
+                <Label htmlFor="descricao" className="text-xs">
+                  Descrição *
+                </Label>
+                <Input
+                  id="descricao"
+                  {...form.register("descricao")}
+                  placeholder="Ex: Honorários projeto A"
+                  className="h-9"
+                />
+                {form.formState.errors.descricao && (
+                  <p className="text-xs text-destructive">{form.formState.errors.descricao.message}</p>
                 )}
               </div>
-            ) : (
-              <div className="space-y-1.5">
-                <Label className="text-xs">Fornecedor</Label>
-                <Select
-                  value={form.watch("fornecedorId")}
-                  onValueChange={(v) => form.setValue("fornecedorId", v === SEM_VINCULO ? "" : v)}
-                >
-                  <SelectTrigger aria-label="Fornecedor" className="h-9">
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={SEM_VINCULO}>Sem fornecedor</SelectItem>
-                    {aux.fornecedores.map((f) => (
-                      <SelectItem key={f.id} value={f.id}>
-                        {f.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <Label className="text-xs">Projeto</Label>
-              <Select
-                value={form.watch("projetoId")}
-                onValueChange={(v) => {
-                  form.setValue("projetoId", v);
-                  const dono = isReceita ? clienteDoProjeto(aux.projetos, v) : null;
-                  if (dono) form.setValue("clienteId", dono);
-                }}
-              >
-                <SelectTrigger aria-label="Projeto" className="h-9">
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(isReceita ? projetosDoCliente(aux.projetos, clienteId, form.watch("projetoId")) : aux.projetos).map(
-                    (p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.nome}
-                      </SelectItem>
-                    )
-                  )}
-                </SelectContent>
-              </Select>
             </div>
-
-            <CategoriaCampo
-              value={form.watch("categoriaId") ?? ""}
-              onChange={(v) => form.setValue("categoriaId", v)}
-              categorias={aux.categorias}
-              tipo={isReceita ? "Receita" : "Despesa"}
-            />
+            <div className="space-y-1.5">
+              <Label className="text-xs">Vencimento *</Label>
+              <DatePicker
+                value={paraIso(form.watch("dataVencimento"))}
+                onChange={(v) => v && form.setValue("dataVencimento", deIso(v))}
+                placeholder="Selecionar"
+                className="h-9 text-xs"
+              />
+            </div>
 
             {isCartaoPayment && !isReceita ? (
               <div className="space-y-1.5">
@@ -544,6 +446,37 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                 )}
               </div>
             )}
+            <div className="space-y-1.5">
+              <Label className="text-xs">Projeto</Label>
+              <Select
+                value={form.watch("projetoId")}
+                onValueChange={(v) => {
+                  form.setValue("projetoId", v);
+                  const dono = isReceita ? clienteDoProjeto(aux.projetos, v) : null;
+                  if (dono) form.setValue("clienteId", dono);
+                }}
+              >
+                <SelectTrigger aria-label="Projeto" className="h-9">
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(isReceita ? projetosDoCliente(aux.projetos, clienteId, form.watch("projetoId")) : aux.projetos).map(
+                    (p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.nome}
+                      </SelectItem>
+                    )
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <CategoriaCampo
+              value={form.watch("categoriaId") ?? ""}
+              onChange={(v) => form.setValue("categoriaId", v)}
+              categorias={aux.categorias}
+              tipo={isReceita ? "Receita" : "Despesa"}
+            />
           </div>
         </div>
 
@@ -554,12 +487,108 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
               type="button"
               className="w-full flex items-center justify-between py-3 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
             >
-              <span className="font-medium uppercase tracking-wider">Mais opções</span>
+              <span className="font-medium uppercase tracking-wider">Mais detalhes</span>
               <ChevronDown className={cn("h-4 w-4 transition-transform", advancedOpen && "rotate-180")} />
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent>
             <div className="pb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+              {isReceita ? (
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Cliente (pagante)</Label>
+                  <Select
+                    value={form.watch("clienteId")}
+                    onValueChange={(valor) => {
+                      const v = valor === SEM_VINCULO ? "" : valor;
+                      form.setValue("clienteId", v);
+                      if (!projetoContinuaValido(aux.projetos, form.getValues("projetoId"), v))
+                        form.setValue("projetoId", "");
+                    }}
+                  >
+                    <SelectTrigger aria-label="Cliente (pagante)" className="h-9">
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={SEM_VINCULO}>Sem cliente</SelectItem>
+                      {aux.clientes.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nome}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {chavesPixCliente.length > 0 && (
+                    <div className="rounded-md border border-dashed px-3 py-2 space-y-1 bg-muted/30">
+                      {chavesPixCliente.map((c, i) => (
+                        <div key={i} className="flex items-center gap-2 text-xs">
+                          <QrCode className="h-3 w-3 shrink-0 text-muted-foreground" />
+                          <span className="font-medium">{c.chave}</span>
+                          <Badge variant="outline" className="text-xs h-4 px-1 ml-auto">
+                            {TIPO_CHAVE_PIX_LABEL[c.tipo as keyof typeof TIPO_CHAVE_PIX_LABEL] ?? c.tipo}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Fornecedor</Label>
+                  <Select
+                    value={form.watch("fornecedorId")}
+                    onValueChange={(v) => form.setValue("fornecedorId", v === SEM_VINCULO ? "" : v)}
+                  >
+                    <SelectTrigger aria-label="Fornecedor" className="h-9">
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={SEM_VINCULO}>Sem fornecedor</SelectItem>
+                      {aux.fornecedores.map((f) => (
+                        <SelectItem key={f.id} value={f.id}>
+                          {f.nome}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label className="text-xs">Forma de pagamento</Label>
+                <Select value={form.watch("formaPagamento")} onValueChange={(v) => form.setValue("formaPagamento", v)}>
+                  <SelectTrigger className="h-9">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="PIX">PIX</SelectItem>
+                    <SelectItem value="Transferência">Transferência</SelectItem>
+                    <SelectItem value="Boleto">Boleto</SelectItem>
+                    <SelectItem value="Dinheiro">Dinheiro</SelectItem>
+                    <SelectItem value="Cartão de Crédito">Cartão de Crédito</SelectItem>
+                    <SelectItem value="Cartão de Débito">Cartão de Débito</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {!isEdit && (
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Parcelas</Label>
+                  <Input type="number" min="1" max="60" {...form.register("parcelas")} className="h-9" />
+                  {erros.parcelas && <p className="text-xs text-destructive">{erros.parcelas.message}</p>}
+                </div>
+              )}
+
+              {/* Status (S3/R14): 2 opções à vista, em chips. */}
+              <div className="space-y-1.5">
+                <Label className="text-xs">Situação</Label>
+                <EscolhaChips
+                  ariaLabel="Situação"
+                  opcoes={statusOptions}
+                  value={form.watch("status") ?? null}
+                  onChange={(v) => form.setValue("status", v)}
+                />
+              </div>
+
               <div className="space-y-1.5">
                 <Label className="text-xs">Data de competência</Label>
                 <DatePicker
@@ -575,7 +604,7 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                   Centro de custo
                   <button
                     type="button"
-                    className="text-3xs text-ink hover:underline inline-flex items-center gap-0.5"
+                    className="text-xs text-ink hover:underline inline-flex items-center gap-0.5"
                     onClick={() => setCcManagerOpen(true)}
                   >
                     <Settings2 className="h-3 w-3" /> gerenciar
@@ -606,7 +635,7 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                   <button
                     type="button"
                     className={cn(
-                      "text-3xs px-2 py-0.5 rounded border",
+                      "text-xs px-2 py-0.5 rounded border",
                       rateioOn ? "bg-brand text-ink border-brand" : "bg-transparent text-muted-foreground"
                     )}
                     onClick={() => {
@@ -701,36 +730,7 @@ export function LancamentoFormDialog({ open, onOpenChange, tipo, lancamento, onS
                 <Input {...form.register("observacao")} placeholder="Observações adicionais" className="h-9" />
               </div>
 
-              {recorrenteApplicable && (
-                <div className="space-y-1.5 md:col-span-2">
-                  <Label className="text-xs">Recorrência</Label>
-                  <div className="flex items-center gap-4">
-                    <label className="flex items-center gap-2 text-sm cursor-pointer">
-                      <Checkbox
-                        checked={form.watch("recorrente")}
-                        onCheckedChange={(checked) => form.setValue("recorrente", checked === true)}
-                      />
-                      Despesa recorrente
-                    </label>
-                    {form.watch("recorrente") && (
-                      <Select
-                        value={form.watch("periodicidade")}
-                        onValueChange={(v) => form.setValue("periodicidade", v)}
-                      >
-                        <SelectTrigger className="h-9 w-[160px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="mensal">Mensal</SelectItem>
-                          <SelectItem value="trimestral">Trimestral</SelectItem>
-                          <SelectItem value="semestral">Semestral</SelectItem>
-                          <SelectItem value="anual">Anual</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </div>
-                </div>
-              )}
+              {recorrenteApplicable && <CampoRecorrencia form={form} />}
             </div>
           </CollapsibleContent>
         </Collapsible>

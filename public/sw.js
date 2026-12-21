@@ -94,3 +94,61 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// ── Notificação do sistema (Web Push) ────────────────────────────────────────
+// Chega da edge function notificacoes-push, já cifrada para este navegador. O
+// conteúdo é { id, titulo, corpo, url, tag } (supabase/functions/notificacoes-push/conteudo.ts).
+
+/** Só caminho interno: o clique nunca leva para fora do Pilar. */
+function caminhoSeguro(url) {
+  if (typeof url !== "string" || !url.startsWith("/") || url.startsWith("//") || url.includes("\\")) {
+    return "/inicio";
+  }
+  return url;
+}
+
+self.addEventListener("push", (event) => {
+  let dados = {};
+  try {
+    dados = event.data ? event.data.json() : {};
+  } catch {
+    dados = { titulo: event.data ? event.data.text() : "" };
+  }
+  const titulo = dados.titulo || "Pilar";
+  event.waitUntil(
+    self.registration.showNotification(titulo, {
+      body: dados.corpo || "",
+      icon: "/icon-192.png",
+      tag: dados.tag || undefined,
+      data: { url: caminhoSeguro(dados.url), id: dados.id || null },
+      lang: "pt-BR",
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const caminho = caminhoSeguro(event.notification.data && event.notification.data.url);
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((janelas) => {
+      // Já tem o Pilar aberto: traz para a frente e o app navega sem recarregar
+      // (usePushNotificacoes escuta "push-abrir").
+      const aberta = janelas.find((j) => new URL(j.url).origin === self.location.origin);
+      if (aberta) {
+        aberta.postMessage({ tipo: "push-abrir", url: caminho });
+        return aberta.focus().catch(() => undefined);
+      }
+      return self.clients.openWindow(new URL(caminho, self.location.origin).href);
+    })
+  );
+});
+
+// O navegador trocou a inscrição sozinho (chave expirou). Avisa as abas abertas para
+// regravar no servidor; sem aba aberta, a próxima visita ao Pilar refaz a inscrição.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    self.clients.matchAll({ type: "window" }).then((janelas) => {
+      janelas.forEach((j) => j.postMessage({ tipo: "push-inscricao-mudou" }));
+    })
+  );
+});

@@ -9,17 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { ROLES } from "../types";
 import { useObjectUrl } from "@/pages/company/hooks/useObjectUrl";
 
@@ -106,19 +97,13 @@ export function EditUserDialog({
             <Input value={contact} onChange={(e) => onContactChange(e.target.value)} placeholder="(11) 99999-9999" />
           </div>
           <div className="space-y-2">
-            <Label>Função</Label>
-            <Select value={role} onValueChange={(v) => onRoleChange(v as (typeof ROLES)[number])}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione" />
-              </SelectTrigger>
-              <SelectContent>
-                {ROLES.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {r}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label>Qual a função?</Label>
+            <EscolhaChips
+              ariaLabel="Qual a função?"
+              opcoes={ROLES.map((r) => ({ value: r, label: r }))}
+              value={role}
+              onChange={(v) => onRoleChange(v as (typeof ROLES)[number])}
+            />
           </div>
         </div>
         <DialogFooter className="mt-4">
@@ -142,25 +127,13 @@ interface DeleteUserDialogProps {
 
 export function DeleteUserDialog({ open, onOpenChange, onConfirm }: DeleteUserDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remover usuário?</AlertDialogTitle>
-          <AlertDialogDescription>
-            A pessoa perde o acesso na hora e sai da equipe. O que ela criou continua com o nome dela no histórico. Para
-            devolver o acesso depois, fale com o suporte.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            onClick={onConfirm}
-          >
-            Remover
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onConfirm={onConfirm}
+      title="Remover usuário?"
+      description="A pessoa perde o acesso na hora e sai da equipe. O que ela criou continua com o nome dela no histórico. Para devolver o acesso depois, fale com o suporte."
+      confirmText="Remover usuário"
+    />
   );
 }

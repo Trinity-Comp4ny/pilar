@@ -69,9 +69,24 @@ describe("rotas da landing", () => {
         "/vs/whatsapp",
         "/vs/notion",
         "/vs/erp-construtora",
+        "/vs/omie-conta-azul",
+        "/vs/software-de-arquitetura",
+        "/vs/sistema-simples",
+        "/vs/plataforma-por-usuario",
         "/ferramentas",
         "/ferramentas/calculadora-de-honorarios",
         "/ferramentas/modelo-de-proposta",
+        "/ferramentas/modelo-de-diario-de-obra",
+        "/ferramentas/modelo-de-cronograma-de-obra",
+        "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
+        "/controle-de-margem-de-obra",
+        "/ferramentas/calculadora-de-margem-de-obra",
+        "/vs/vobi",
+        "/vs/mais-controle",
+        "/vs/sienge",
+        "/vs/origamiflow",
+        "/vs/rio-system",
+        "/vs/planno",
         "/engenharia",
         "/arquitetura",
         "/blog",
@@ -102,6 +117,17 @@ describe("rotas da landing", () => {
         "/funcionalidades/portal-de-projetos",
         "/funcionalidades/portal-de-obras",
         "/funcionalidades/portal-financeiro",
+        "/funcionalidades/campo-registro-do-dia",
+        "/funcionalidades/campo-offline",
+        "/funcionalidades/campo-acesso-da-equipe",
+        "/funcionalidades/agente-extratos",
+        "/funcionalidades/agente-orcamentos",
+        "/funcionalidades/agente-estimativas",
+        "/demonstracao",
+        "/gestao-de-obra",
+        "/sob-medida",
+        "/marcenaria",
+        "/marmoraria",
       ])
     );
     expect(ler("../App.tsx")).toMatch(/<Route\s+path="\*"\s+element={<NotFound \/>}/);
@@ -134,11 +160,22 @@ describe("rotas da landing", () => {
 
   it("o llms.txt só aponta para rotas que existem, e cobre módulos, comparativos, planos e FAQ", () => {
     const llms = rotasDoLlms();
-    for (const rota of llms) expect(app).toContain(rota);
+    for (const rota of llms) expect([...app, "/llms-full.txt", "/pricing.md"]).toContain(rota);
     for (const m of MODULOS) expect(llms).toContain(`/${m.slug}`);
     for (const c of COMPARATIVOS) expect(llms).toContain(`/vs/${c.slug}`);
     for (const s of SLUGS_BLOG) expect(llms).toContain(`/blog/${s}`);
-    expect(llms).toEqual(expect.arrayContaining(["/", "/planos", "/faq", "/blog", "/engenharia", "/arquitetura"]));
+    expect(llms).toEqual(
+      expect.arrayContaining([
+        "/llms-full.txt",
+        "/pricing.md",
+        "/",
+        "/planos",
+        "/faq",
+        "/blog",
+        "/engenharia",
+        "/arquitetura",
+      ])
+    );
   });
 
   it("toda URL do sitemap tem <lastmod> em AAAA-MM-DD", () => {
@@ -160,6 +197,15 @@ describe("rotas da landing", () => {
     const pacote = JSON.parse(ler("../../package.json")) as { scripts: Record<string, string> };
     expect(pacote.scripts.build).toMatch(/node scripts\/prerender\.mjs/);
     expect(ler("../../scripts/prerender.mjs")).toMatch(/writeFileSync\(join\(DIST, "spa\.html"\)/);
+  });
+
+  it("/contato redireciona em definitivo para a demonstração", () => {
+    const vercel = JSON.parse(ler("../../vercel.json")) as {
+      redirects: { source: string; destination: string; permanent: boolean }[];
+    };
+    expect(vercel.redirects).toContainEqual({ source: "/contato", destination: "/demonstracao", permanent: true });
+    expect(app).not.toContain("/contato");
+    expect(ler("../../public/sitemap.xml")).not.toContain("/contato<");
   });
 
   it("o robots.txt aponta para o sitemap", () => {

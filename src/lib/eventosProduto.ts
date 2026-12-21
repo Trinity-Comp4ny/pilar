@@ -60,6 +60,7 @@ export type EventoProduto =
   | "proposta_link_publicado"
   | "proposta_link_aberto"
   | "proposta_link_aceito"
+  | "proposta_link_ajuste_pedido"
   // App na tela inicial do celular (PWA)
   | "app_instalar_acao"
   | "app_instalar_dispensado"

@@ -29,6 +29,7 @@ import { createLogger } from "../_shared/logger.ts";
 import { checkDbRateLimit, getClientKey } from "../_shared/db-rate-limit.ts";
 import { parseOr400 } from "../_shared/schemas.ts";
 import { converterEmAssinaturaAtiva } from "../_shared/converter-assinatura.ts";
+import { clientIp } from "../_shared/client-ip.ts";
 import {
   bodySchema,
   CONSENTIMENTO_TEXTO_VERSAO,
@@ -185,7 +186,7 @@ serve(
       }
     }
 
-    const remoteIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "0.0.0.0";
+    const remoteIp = clientIp(req) || "0.0.0.0";
     const primeiraCobrancaEm =
       modo === "imediata" ? new Date().toISOString().slice(0, 10) : dataPrimeiraCobranca(sub.trial_ends_at);
 

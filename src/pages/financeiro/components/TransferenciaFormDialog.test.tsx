@@ -142,7 +142,7 @@ describe("TransferenciaFormDialog", () => {
     origem("c-2");
     destino("c-1");
     valor("100");
-    fireEvent.change(campoSelect("Status"), { target: { value: "Pendente" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Pendente" }));
     criar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(sb.argsRpc("rpc_criar_transferencia")).toMatchObject({ p_status: "Pendente", p_valor: 1 });
@@ -189,5 +189,31 @@ describe("TransferenciaFormDialog", () => {
     });
     expect(sb.argsRpc("rpc_criar_transferencia")).toBeUndefined();
     expect(toast.success).toHaveBeenCalledWith("Transferência atualizada");
+  });
+});
+
+describe("TransferenciaFormDialog: abas de tipo", () => {
+  it("em nova, mostra as abas com Transferência marcada e avisa a troca", () => {
+    const onTipoChange = vi.fn();
+    setup({ onTipoChange });
+    expect(screen.getByRole("radio", { name: "Transferência" })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "Despesa" }));
+    expect(onTipoChange).toHaveBeenCalledWith("despesa");
+  });
+
+  it("em edição não mostra as abas", () => {
+    setup({
+      onTipoChange: vi.fn(),
+      transferencia: {
+        id: "t-1",
+        conta_id: "c-1",
+        contraparte_id: "c-2",
+        valor: 100,
+        data_vencimento: "2026-11-10",
+        descricao: "Reserva",
+        status: "Concluída",
+      },
+    });
+    expect(screen.queryByRole("radio", { name: "Despesa" })).not.toBeInTheDocument();
   });
 });

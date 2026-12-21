@@ -42,10 +42,7 @@ export function buildUsersColumns({
           <span className="line-clamp-1">{u.name}</span>
           {u.isPending && <Badge variant="secondary">Pendente</Badge>}
           {u.id === currentUserId && (
-            <Badge
-              variant="outline"
-              className="h-5 rounded-full border-black/10 bg-black/5 px-2 text-3xs text-black/60"
-            >
+            <Badge variant="outline" className="h-5 rounded-full border-black/10 bg-black/5 px-2 text-xs text-black/60">
               Você
             </Badge>
           )}
@@ -130,7 +127,7 @@ export function buildUsersColumns({
         }
         if (isUltra) {
           return (
-            <span className="text-2xs text-muted-foreground" title="Ultra admin: gerenciado via SQL">
+            <span className="text-xs text-muted-foreground" title="Ultra admin: gerenciado via SQL">
               Protegido
             </span>
           );

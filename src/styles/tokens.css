@@ -147,11 +147,33 @@
   --text-disabled: var(--c-gray-400); /* estado desabilitado */
   --text-on-brand: var(--c-ink-900); /* texto sobre brand verde */
 
+  /* ── Intenção (S2, Memorisely R24) ──────────────────────────
+   * Nomes canônicos por INTENÇÃO, no padrão `color.<uso>.<papel>`.
+   * O código Tailwind já expõe os mesmos usos com nomes curtos (tabela em
+   * SKILL.md §2 e no DS §13); estes aliases existem para uso fora do
+   * Tailwind (CSS puro, SVG, JS) e como referência única de nomes.
+   * Nunca criar um token novo por aparência (`--green-500` de uso). */
+  --color-brand-primary: var(--brand-accent); /* = bg-brand */
+  --color-brand-soft: var(--brand-accent-soft); /* = bg-brand-soft */
+  --color-bg-surface: var(--surface-card); /* = bg-surface-card */
+  --color-bg-surface-muted: var(--surface-muted); /* = bg-surface-muted */
+  --color-bg-app: var(--surface-app); /* = bg-surface-app */
+  --color-text-primary: var(--text-ink); /* = text-ink */
+  --color-text-muted: var(--text-muted); /* = text-muted-foreground */
+  --color-border-default: var(--border-default); /* = border-border */
+  --color-action-strong: var(--c-green-700); /* verde forte p/ texto/ação, AA */
+
   /* ── Brand ────────────────────────────────────────────────── */
   --brand-accent: var(--c-brand-500);
   /* Lavagem clara do verde, para superfície grande (cartão do bento, faixa).
      O verde cheio só aguenta área pequena; em bloco grande cansa a vista. */
   --brand-accent-soft: 102 62% 91%;
+
+  /* ── Botões ─────────────────────────────────────────────────── */
+  /* Largura mínima do botão primário (Memorisely R17, Q7): rótulo curto não
+     pode gerar botão estreito; pares de ação lado a lado ficam alinhados.
+     Consumir via `min-w-btn-primary` (tailwind.config.ts). */
+  --button-primary-min-width: 120px;
 
   /* ── Módulos (landing) ────────────────────────────────────── */
   --modulo-gestao: var(--c-modulo-gestao-fill);
@@ -164,12 +186,22 @@
   /* ── Gradientes ───────────────────────────────────────────── */
   --gradient-primary: linear-gradient(135deg, hsl(var(--c-ink-900)), hsl(var(--c-ink-800)));
   --gradient-subtle: linear-gradient(180deg, hsl(var(--c-paper-50)), hsl(var(--c-paper-200)));
-  --gradient-brand: linear-gradient(135deg, hsl(var(--c-brand-500)), hsl(var(--c-lime-500)));
 
   /* ── Sombras ──────────────────────────────────────────────── */
   --shadow-card: 0 1px 3px 0 hsl(var(--c-ink-900) / 0.06), 0 1px 2px -1px hsl(var(--c-ink-900) / 0.06);
   --shadow-elegant: 0 4px 24px -4px hsl(var(--c-ink-900) / 0.1);
   --shadow-popover: 0 8px 32px -4px hsl(var(--c-ink-900) / 0.12);
+
+  /* ── Botões: 5 estados (Memorisely R37) ───────────────────────
+   * Enabled usa sombra como sinal de "clica" (o sinal mais acessível);
+   * Hover cresce a sombra + muda o fundo; Pressed some com a sombra
+   * externa e ganha sombra interna leve (afundar); Focused usa o anel
+   * (ver button.tsx); Disabled some com a sombra (ver button.tsx).
+   * Consumir via `shadow-btn` / `shadow-btn-hover` / `shadow-btn-pressed`
+   * (tailwind.config.ts). */
+  --shadow-btn: 0 1px 2px 0 hsl(var(--c-ink-900) / 0.08), 0 1px 3px 0 hsl(var(--c-ink-900) / 0.06);
+  --shadow-btn-hover: 0 4px 12px -2px hsl(var(--c-ink-900) / 0.16), 0 2px 4px 0 hsl(var(--c-ink-900) / 0.08);
+  --shadow-btn-pressed: inset 0 1px 2px hsl(var(--c-ink-900) / 0.12);
 
   /* ── Financeiro ──────────────────────────────────────────── */
   /* FILL — fundos, barras de progresso, ícones sobre superfície escura.
@@ -292,6 +324,10 @@
    */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); /* arranca e assenta suave */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1); /* snappy, p/ hover */
+  /* Relevo de argila do ícone de tela vazia (R20). */
+  --shadow-clay:
+    inset 0 -4px 8px rgb(0 0 0 / 0.07), inset 0 3px 4px rgb(255 255 255 / 0.75), 0 8px 16px rgb(0 0 0 / 0.08);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa do ponto e volta (lente do vidro) */
   --dur-fast: 300ms;
   --dur-base: 500ms;
   --dur-slow: 700ms;
@@ -303,8 +339,11 @@
    * Consumir via utilities text-display / text-h1 / ... / text-lead
    * (definidas em tailwind.config, com line-height acoplada).
    * TETO = tamanho de referência no desktop; o clamp só reduz em telas menores.
+   * S9 (dez/2026): o teto de display era 7rem (112px) e nunca foi usado —
+   * o maior título real do site é o h1 do hero, 62px. Teto alinhado a 4rem
+   * (64px). Não transplantar esses valores para telas densas do app.
    */
-  --text-display: clamp(2.75rem, 1.5rem + 6vw, 7rem);
+  --text-display: clamp(2.75rem, 1.5rem + 6vw, 4rem);
   --text-display-lh: 0.95;
   --text-h1: clamp(2.25rem, 1.9rem + 1.7vw, 3.25rem);
   --text-h1-lh: 1.1;

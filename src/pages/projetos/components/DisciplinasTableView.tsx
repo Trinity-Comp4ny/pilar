@@ -1,26 +1,18 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { formatHoras } from "@/lib/format";
 import { RowActions } from "@/components/data/RowActions";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { DisciplinaNovaLinha } from "./DisciplinaNovaLinha";
 import { DisciplinaStatusCelula } from "./DisciplinaStatusCelula";
 import { earlierOf, isoSlice, laterOf } from "@/pages/projetos/lib/limitesDeData";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { AlertTriangle, GitBranch, MessageSquare, Plus, RotateCcw, Trash2, User, X, Layers } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/lib/utils";
@@ -35,6 +27,7 @@ import type { ChecklistCounts } from "@/pages/projetos/hooks/useProjetoDisciplin
 
 interface DisciplinasTableViewProps {
   canEdit: boolean;
+  onOpenDisciplina?: (disciplina: DisciplinaResponsavel) => void;
   disciplinasLegacy: DisciplinaResponsavel[];
   dbDisciplinas: ProjetoDisciplinaDB[];
   disciplinasCatalog: { id: string; nome: string }[];
@@ -65,6 +58,7 @@ type LinhaDisciplina = { disc: DisciplinaResponsavel; dbDisc: ProjetoDisciplinaD
 
 export function DisciplinasTableView({
   canEdit,
+  onOpenDisciplina,
   disciplinasLegacy,
   dbDisciplinas,
   disciplinasCatalog,
@@ -134,36 +128,13 @@ export function DisciplinasTableView({
       key: "disciplina",
       header: "Disciplina",
       cell: (r) => {
-        const { disc, idx, atrasada, revisoes } = derivar(r);
+        const { disc, atrasada, revisoes } = derivar(r);
         return (
           <>
             <div className="flex items-center gap-2">
-              {canEdit ? (
-                <Select value={disc.disciplina} onValueChange={(v) => quickUpdate(idx, { nome: v })}>
-                  <SelectTrigger
-                    className="h-7 text-xs border-0 bg-transparent hover:bg-muted px-2 -ml-2 font-medium"
-                    aria-label="Disciplina"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {disc.disciplina && !disciplinasCatalog.some((d) => d.nome === disc.disciplina) && (
-                      <SelectItem value={disc.disciplina} className="text-xs">
-                        {disc.disciplina}
-                      </SelectItem>
-                    )}
-                    {disciplinasCatalog.map((d) => (
-                      <SelectItem key={d.id} value={d.nome} className="text-xs">
-                        {d.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <span className="text-sm font-medium">{disc.disciplina}</span>
-              )}
+              <span className="text-sm font-medium">{disc.disciplina}</span>
               {atrasada && (
-                <span className="text-3xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                   <AlertTriangle size={10} /> Atrasada
                 </span>
               )}
@@ -175,7 +146,7 @@ export function DisciplinasTableView({
                       : "Revisões já concluídas nesta disciplina"
                   }
                   className={cn(
-                    "text-3xs px-1.5 py-0.5 rounded-full font-semibold flex items-center gap-1",
+                    "text-xs px-1.5 py-0.5 rounded-full font-semibold flex items-center gap-1",
                     revisoes.abertas > 0 ? "bg-warning-soft text-warning-strong" : "bg-muted text-muted-foreground"
                   )}
                 >
@@ -218,7 +189,7 @@ export function DisciplinasTableView({
                 </SelectContent>
               </Select>
             ) : dpc ? (
-              <span className={cn("text-3xs px-2 py-0.5 rounded-full font-medium", dpc.bgColor, dpc.color)}>
+              <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium", dpc.bgColor, dpc.color)}>
                 {dpc.label}
               </span>
             ) : (
@@ -414,6 +385,15 @@ export function DisciplinasTableView({
         );
       },
     },
+    {
+      key: "horas",
+      header: "Horas previstas / realizadas",
+      cell: ({ disc }) => (
+        <span className="whitespace-nowrap text-xs tabular-nums">
+          {formatHoras(disc.horas_estimadas ?? null) ?? "—"} / {formatHoras(disc.horas_realizadas ?? null) ?? "—"}
+        </span>
+      ),
+    },
     ...(canEdit
       ? [
           {
@@ -480,6 +460,9 @@ export function DisciplinasTableView({
               columns={colunas}
               data={{ rows: linhas, isPending: false, error: null }}
               rowKey={(r) => r.dbDisc?.id || String(r.idx)}
+              onRowClick={onOpenDisciplina && ((r) => onOpenDisciplina(r.disc))}
+              rowLabel={onOpenDisciplina && ((r) => `Abrir detalhes de ${r.disc.disciplina}`)}
+              ignoreInteractiveRowClicks
               rowClassName={(r) => (isDiscAtrasada(r.disc) ? "bg-danger-soft/40" : undefined)}
               density="compact"
               extraRows={
@@ -504,81 +487,59 @@ export function DisciplinasTableView({
         )}
       </div>
 
-      {/* Confirmação de conclusão */}
-      <AlertDialog
+      {/* Excluir disciplina */}
+      <ConfirmDialog
         open={deleteDiscIdx !== null}
         onOpenChange={(o) => {
           if (!o) setDeleteDiscIdx(null);
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir disciplina</AlertDialogTitle>
-            <AlertDialogDescription>
-              Remove a disciplina do projeto junto com os responsáveis, status e datas vinculados (em cascata). Esta
-              ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive hover:bg-destructive/90"
-              onClick={() => {
-                if (deleteDiscIdx !== null) handleRemoveDisc(deleteDiscIdx);
-                setDeleteDiscIdx(null);
-              }}
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onConfirm={() => {
+          if (deleteDiscIdx !== null) void handleRemoveDisc(deleteDiscIdx);
+          setDeleteDiscIdx(null);
+        }}
+        title="Excluir disciplina?"
+        itemName={deleteDiscIdx !== null ? disciplinasLegacy[deleteDiscIdx]?.disciplina : undefined}
+        description="Remove a disciplina do projeto junto com os responsáveis, status e datas vinculados (em cascata). Esta ação não pode ser desfeita."
+        confirmText="Excluir disciplina"
+      />
 
-      <AlertDialog
+      <ConfirmDialog
         open={concludingIdx !== null}
         onOpenChange={(o) => {
           if (!o) setConcludingIdx(null);
         }}
+        title="Confirmar conclusão"
+        description={
+          <>
+            A disciplina <strong>{concludingIdx !== null && disciplinasLegacy[concludingIdx]?.disciplina}</strong> será
+            marcada como <strong>Concluída</strong>. Informe a data real da entrega abaixo.
+          </>
+        }
+        variant="default"
+        confirmDisabled={!concludingDate}
+        onConfirm={async () => {
+          if (concludingIdx === null || !concludingDate) return;
+          const idx = concludingIdx;
+          const date = concludingDate;
+          setConcludingIdx(null);
+          await applyDiscStatusChange(idx, "Concluído", undefined, date);
+        }}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar conclusão</AlertDialogTitle>
-            <AlertDialogDescription>
-              A disciplina <strong>{concludingIdx !== null && disciplinasLegacy[concludingIdx]?.disciplina}</strong>{" "}
-              será marcada como <strong>Concluída</strong>. Informe a data real da entrega abaixo.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-1.5 py-2">
-            <Label className="text-xs">Data final</Label>
-            <DatePicker
-              value={concludingDate || undefined}
-              onChange={(v) => setConcludingDate(v || "")}
-              maxDate={new Date().toISOString().split("T")[0]}
-            />
-            <p className="text-2xs text-muted-foreground">
-              Use a data em que o trabalho foi de fato entregue, não a data administrativa de hoje.
-            </p>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={!concludingDate}
-              onClick={async () => {
-                if (concludingIdx === null || !concludingDate) return;
-                const idx = concludingIdx;
-                const date = concludingDate;
-                setConcludingIdx(null);
-                await applyDiscStatusChange(idx, "Concluído", undefined, date);
-              }}
-            >
-              Confirmar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Data final</Label>
+          <DatePicker
+            value={concludingDate || undefined}
+            onChange={(v) => setConcludingDate(v || "")}
+            maxDate={new Date().toISOString().split("T")[0]}
+          />
+          <p className="text-xs text-muted-foreground">
+            Use a data em que o trabalho foi de fato entregue, não a data administrativa de hoje.
+          </p>
+        </div>
+      </ConfirmDialog>
 
       {/* Justificativa de atraso */}
-      <AlertDialog
+      <ConfirmDialog
         open={!!justificativaDialog}
         onOpenChange={(o) => {
           if (!o) {
@@ -586,50 +547,39 @@ export function DisciplinasTableView({
             setJustificativaText("");
           }
         }}
+        title={
+          <span className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-danger-mid" />
+            Justificativa de atraso obrigatória
+          </span>
+        }
+        description={
+          <>
+            A disciplina{" "}
+            <strong>{justificativaDialog !== null && disciplinasLegacy[justificativaDialog.idx]?.disciplina}</strong>{" "}
+            está atrasada. Informe a justificativa para continuar.
+          </>
+        }
+        variant="default"
+        confirmDisabled={!justificativaText.trim()}
+        onConfirm={async () => {
+          if (!justificativaDialog || !justificativaText.trim()) return;
+          await applyDiscStatusChange(justificativaDialog.idx, justificativaDialog.newStatus, justificativaText.trim());
+          setJustificativaDialog(null);
+          setJustificativaText("");
+        }}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-danger-mid" />
-              Justificativa de atraso obrigatória
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              A disciplina{" "}
-              <strong>{justificativaDialog !== null && disciplinasLegacy[justificativaDialog.idx]?.disciplina}</strong>{" "}
-              está atrasada. Informe a justificativa para continuar.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="py-2">
-            <Label className="text-sm mb-2 block">Justificativa</Label>
-            <Textarea
-              value={justificativaText}
-              onChange={(e) => setJustificativaText(e.target.value)}
-              placeholder="Explique o motivo do atraso..."
-              className="min-h-[80px]"
-              autoFocus
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={!justificativaText.trim()}
-              className="bg-brand hover:bg-brand/90"
-              onClick={async () => {
-                if (!justificativaDialog || !justificativaText.trim()) return;
-                await applyDiscStatusChange(
-                  justificativaDialog.idx,
-                  justificativaDialog.newStatus,
-                  justificativaText.trim()
-                );
-                setJustificativaDialog(null);
-                setJustificativaText("");
-              }}
-            >
-              Confirmar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <div>
+          <Label className="text-sm mb-2 block">Justificativa</Label>
+          <Textarea
+            value={justificativaText}
+            onChange={(e) => setJustificativaText(e.target.value)}
+            placeholder="Explique o motivo do atraso..."
+            className="min-h-[80px]"
+            autoFocus
+          />
+        </div>
+      </ConfirmDialog>
     </>
   );
 }
@@ -693,7 +643,7 @@ function ResponsaveisCell({ discIdx, disc, dbDisc, pessoas, canEdit, onAdd, onRe
             )}
           </div>
           <div className="space-y-1 border-t pt-2">
-            <Label className="text-2xs font-medium text-muted-foreground">Adicionar responsável</Label>
+            <Label className="text-xs font-medium text-muted-foreground">Adicionar responsável</Label>
             {pessoas.filter((p) => !resps.some((r) => r.id === p.id)).length === 0 ? (
               <p className="py-1 text-xs text-muted-foreground">Todas as pessoas já estão na disciplina.</p>
             ) : (

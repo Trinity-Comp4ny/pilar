@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { MODULES, type ModuleId } from "@/lib/modules";
 import { useModuleNav } from "@/hooks/useModuleNav";
 import { useBarraVisivel } from "@/hooks/useBarraVisivel";
+import { useMcpFinanceiroCount } from "@/hooks/useMcpFinanceiroCount";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 
 // O Menu só abre ao toque: o painel (com conta, notificações e feedback) fica fora do carregamento inicial.
@@ -15,7 +16,7 @@ const MoreSheet = lazy(() => carregarMoreSheet().then((m) => ({ default: m.MoreS
 const PILAR_ORDER: ModuleId[] = ["gestao", "projetos", "obras"];
 
 const ITEM_CLASS =
-  "relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[26px] outline-hidden transition-[color,transform] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-90 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
+  "relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[26px] outline-hidden transition-[color,transform] duration-300 ease-spring active:scale-90 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none";
 
 /** Item ativo: ícone e texto pretos sobre a lente verde; inativo: cinza. */
 const itemTone = (active: boolean) => (active ? "text-ink" : "text-muted-foreground");
@@ -24,9 +25,7 @@ function BottomNavItem({ active, label, children }: { active: boolean; label: st
   return (
     <>
       <span className="relative flex h-6 items-center justify-center">{children}</span>
-      <span className={cn("text-[10.5px] font-semibold leading-none tracking-tight", active && "text-ink")}>
-        {label}
-      </span>
+      <span className={cn("text-xs font-semibold leading-none tracking-tight", active && "text-ink")}>{label}</span>
     </>
   );
 }
@@ -83,7 +82,7 @@ export function BottomNav() {
   const indiceMenu = pilares.length + 1;
   const { pathname } = useLocation();
   const { data: pendenciasAgentes } = usePendenciasAgentes();
-  const numPendenciasAgentes = pendenciasAgentes?.length ?? 0;
+  const numPendenciasAgentes = (pendenciasAgentes?.length ?? 0) + useMcpFinanceiroCount();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuMontado, setMenuMontado] = useState(false);
   const [toque, setToque] = useState(false);
@@ -168,7 +167,7 @@ export function BottomNav() {
             <BottomNavItem active={menuOpen} label="Menu">
               <MenuIcon size={21} strokeWidth={menuOpen ? 2.1 : 1.8} />
               {numPendenciasAgentes > 0 && (
-                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-3xs font-bold leading-none text-white">
+                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-xs font-bold leading-none text-white">
                   {numPendenciasAgentes}
                 </span>
               )}

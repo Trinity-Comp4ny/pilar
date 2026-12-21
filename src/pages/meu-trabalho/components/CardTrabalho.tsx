@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { PRIORIDADE_DOT_CLASS, PRIORIDADE_LABEL, PRIORIDADE_ORDER, type Prioridade } from "@/lib/tarefas/status";
 import type { ItemTrabalho } from "../useItensTrabalho";
 import type { Etapa } from "@/hooks/tarefas/useEtapas";
+import { formatDiaMesCurto } from "@/lib/format";
 
 function prazoInfo(prazo: string | null, concluida: boolean): { texto: string; atrasado: boolean } | null {
   if (!prazo) return null;
@@ -21,7 +22,7 @@ function prazoInfo(prazo: string | null, concluida: boolean): { texto: string; a
   if (Number.isNaN(d.getTime())) return null;
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
-  return { texto: d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }), atrasado: !concluida && d < hoje };
+  return { texto: formatDiaMesCurto(d), atrasado: !concluida && d < hoje };
 }
 
 type Props = {

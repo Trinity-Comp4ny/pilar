@@ -54,8 +54,15 @@ async function verificarPagina(origem, rota, requisitar, headers) {
   return resposta.text();
 }
 
-export async function verificarHosting({ origem, alvo, release }, requisitar = fetch) {
+export async function verificarHosting({ origem, alvo, release, noindex }, requisitar = fetch) {
   const rota = alvo === "app" ? "/login" : "/engenharia";
+  // O header só existe no app fora de produção; `noindex` indefinido não confere nada.
+  if (noindex !== undefined) {
+    const resposta = await buscar(origem, rota, /text\/html/i, requisitar);
+    const temNoindex = /noindex/i.test(resposta.headers.get("x-robots-tag") ?? "");
+    await resposta.body?.cancel();
+    exigir(temNoindex === noindex, rota, noindex ? "X-Robots-Tag noindex ausente" : "noindex indevido em produção");
+  }
   const html = await verificarPagina(origem, rota, requisitar);
 
   // Busca o entrypoint real listado no HTML publicado, sem seguir redirects nem
@@ -128,6 +135,20 @@ export async function verificarHosting({ origem, alvo, release }, requisitar = f
   );
 }
 
+// A CDN do Hosting propaga HTML e assets em momentos diferentes: logo após publicar,
+// o HTML novo pode estar no ar e o bundle ainda dar 404. Repete a verificação inteira.
+export async function comRetentativas(operacao, { tentativas = 5, esperaMs = 6_000 } = {}) {
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      return await operacao();
+    } catch (erro) {
+      if (tentativa >= tentativas) throw erro;
+      console.warn(`Tentativa ${tentativa}/${tentativas} falhou (${erro.message}); repetindo.`);
+      await new Promise((resolver) => setTimeout(resolver, esperaMs));
+    }
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [arquivo, alvo, canal] = process.argv.slice(2);
   if (!["app", "marketing"].includes(alvo) || !canal) throw new Error("Informe o alvo e o canal do Hosting.");
@@ -147,7 +168,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     : live
       ? `https://${site}.web.app`
       : obterUrlPreview(JSON.parse(readFileSync(arquivo, "utf8")), site, canal);
-  await verificarHosting({ origem, alvo, release: process.env.SENTRY_RELEASE });
+  const noindex = alvo === "app" ? canal !== "live" : undefined;
+  await comRetentativas(() => verificarHosting({ origem, alvo, release: process.env.SENTRY_RELEASE, noindex }));
   const resumo = `Firebase ${publico ? "domínio público" : canal} (${alvo}) validado: ${origem}`;
   console.log(resumo);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `url=${origem}\n`);

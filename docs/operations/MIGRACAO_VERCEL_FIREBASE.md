@@ -21,6 +21,11 @@ Diferença deliberada em relação ao `vercel.json`: o Firebase cacheia HTML por
 (a Vercel revalida). Os configs gerados forçam `Cache-Control: no-cache` no HTML e mantêm
 `immutable` nos assets. Sem isso, aba aberta após deploy pediria chunk que não existe mais.
 
+O app fora de produção (staging, preview e canal manual) sai com `X-Robots-Tag: noindex, nofollow`,
+acrescentado na publicação por `scripts/preparar-firebase-deploy.mjs`. Não vai no `vercel.json`: o
+Firebase não condiciona header por host, e o gerador levaria a regra também para produção. O
+`robots.txt` não bloqueia o staging, porque o Google precisa rastrear para ler o `noindex`.
+
 ## Verificado localmente (emulador do Firebase Hosting)
 
 - CSP e HSTS idênticos ao `vercel.json` (comparação byte a byte).
@@ -99,3 +104,32 @@ domínio de teste (5) e o cutover (6).
   GCP de staging e o `production` para o de produção.
 - Preview por PR: só quando o PR mexe na própria publicação (config do Firebase, scripts e smoke).
 - Rollback: reapontar o DNS para a Vercel (TTL de 300 s) enquanto o projeto Vercel existir.
+
+## Entradas do Campo e Portal
+
+| Ambiente | Campo                            | Portal                            |
+| -------- | -------------------------------- | --------------------------------- |
+| Staging  | `staging.campo.pilarsoft.com.br` | `staging.portal.pilarsoft.com.br` |
+| Produção | `campo.pilarsoft.com.br`         | `portal.pilarsoft.com.br`         |
+
+Vincule os dois domínios ao site **do app** de cada ambiente no Firebase Hosting
+e crie os registros exibidos pelo assistente no provedor DNS. O mesmo bundle e
+o mesmo Supabase do ambiente atendem os três endereços. Espere DNS e HTTPS
+ficarem ativos antes de divulgar os links. Acrescente as duas origens HTTPS à
+lista existente no segredo `ALLOWED_ORIGINS` das Edge Functions do mesmo
+ambiente. Inclua os hosts nas configurações de captcha quando aplicável.
+
+A raiz de cada host abre a experiência correspondente. As rotas existentes
+`/campo/...` e `/cliente/...` continuam atendendo links salvos no app principal.
+A sessão é local à origem. Antes de trocar de endereço, sincronize os registros
+pendentes do Campo no endereço anterior. Login, convites e dados continuam no
+Supabase existente. O Campo verifica a conta pela obra. O Portal verifica o
+cliente e a empresa nos projetos vinculados e exige liberação para as obras e
+registros sujeitos a publicação.
+
+Em staging, valide a raiz, recarga em link interno, aceitação de convite, login,
+revogação, sincronização de um RDO e a consulta de um projeto e uma obra com
+um cliente de teste. Confirme que um acesso de outra obra ou cliente é negado
+e que os links antigos continuam funcionando.
+
+[Como conectar um domínio ao Firebase Hosting](https://firebase.google.com/docs/hosting/custom-domain)

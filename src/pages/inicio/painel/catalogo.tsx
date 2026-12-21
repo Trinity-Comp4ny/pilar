@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "@/lib/format";
 import type { Feature } from "@/lib/permissions";
 import type { ItemLayout, Tamanho } from "@/pages/inicio/hooks/usePainelLayout";
 import type { PainelGestao } from "@/pages/inicio/hooks/usePainelGestao";
@@ -44,8 +45,7 @@ export type Widget = {
   fase2?: string;
 };
 
-const fmtMoeda = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const fmtMoeda = (v: number) => formatCurrency(v, { decimals: 0 });
 
 export const CATALOGO: Widget[] = [
   // ── Gestão ────────────────────────────────────────────────────────────────

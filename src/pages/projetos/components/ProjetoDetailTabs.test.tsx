@@ -82,8 +82,17 @@ vi.mock("./AplicarFluxoDialog", () => ({
   AplicarFluxoDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">aplicar-fluxo</div> : null),
 }));
 vi.mock("./DisciplinasTableView", () => ({
-  DisciplinasTableView: ({ onAplicarFluxo }: { onAplicarFluxo?: () => void }) => (
+  DisciplinasTableView: ({
+    onAplicarFluxo,
+    onOpenDisciplina,
+    disciplinasLegacy,
+  }: {
+    onAplicarFluxo?: () => void;
+    onOpenDisciplina: (d: DisciplinaResponsavel) => void;
+    disciplinasLegacy: DisciplinaResponsavel[];
+  }) => (
     <div data-testid="tabela-disciplinas">
+      <button onClick={() => onOpenDisciplina(disciplinasLegacy[0])}>abrir-pela-tabela</button>
       {onAplicarFluxo && <button onClick={onAplicarFluxo}>aplicar-pela-tabela</button>}
     </div>
   ),
@@ -338,8 +347,7 @@ describe("ProjetoDetailTabs", () => {
     [/Tarefas concluídas · 1\/2/, "#tarefas"],
     [/Tarefas em atraso · 1/, "#tarefas"],
     [/Retrabalho nas tarefas · 25,0%/, "#tarefas"],
-    [/Revisões internas/, "#revisoes"],
-    [/Aguardando cliente · 1/, "#revisoes"],
+    [/Revisões abertas nas disciplinas/, "#disciplinas"],
     [/Horas das disciplinas · 2h \/ 8h/, "#disciplinas"],
     [/Ver cronograma/, "#cronograma"],
   ])("leva do indicador %s à seção correspondente", async (indicador, hash) => {
@@ -404,30 +412,7 @@ describe("ProjetoDetailTabs", () => {
     expect(screen.queryByText("Emitir memorial")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Em atraso" }));
     expect(screen.getByText("Emitir memorial")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Revisões" }));
-    expect(await screen.findByText("R00")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Publicar/ })).not.toBeInTheDocument();
-  });
-
-  it("publica a primeira revisão com arquivo e mantém a lista vazia antes do envio", async () => {
-    dadosDoProjeto({ semRevisoes: true });
-    montar("/projetos/proj-1#revisoes");
-    expect(await screen.findByText("Nenhuma revisão publicada")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Publicar revisão" }));
-    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Prancha de fundações" } });
-    const enviar = screen.getByRole("button", { name: "Enviar ao cliente" });
-    expect(enviar).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Link do Google Drive"), {
-      target: { value: "https://drive.google.com/file/d/r0" },
-    });
-    fireEvent.click(enviar);
-    await waitFor(() =>
-      expect(fake.escritas("portal_entregas")[0]?.payload).toMatchObject({
-        numero_revisao: 0,
-        revisao_anterior_id: null,
-        tipo: "aprovacao",
-      })
-    );
+    expect(screen.queryByRole("tab", { name: "Revisões" })).not.toBeInTheDocument();
   });
 
   it("permite recarregar tarefas depois de uma falha na consulta", async () => {
@@ -440,42 +425,11 @@ describe("ProjetoDetailTabs", () => {
     expect(await screen.findByText("Conferir fundações")).toBeInTheDocument();
   });
 
-  it("transforma o pedido de revisão numa tarefa vinculada", async () => {
-    dadosDoProjeto();
-    montar("/projetos/proj-1#revisoes");
-    expect(await screen.findByText("R00")).toBeInTheDocument();
-    expect(screen.queryByText("Solicitação antiga")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Criar tarefa de ajuste" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog).toHaveTextContent("Conferir a cota");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Salvar tarefa" }));
-    await waitFor(() =>
-      expect(fake.escritas("tarefas")[0]?.payload).toMatchObject({
-        projeto_id: "proj-1",
-        projeto_disciplina_id: "d-1",
-        portal_entrega_id: "r-0",
-      })
-    );
-  });
-
-  it("publica nova versão a partir da solicitada pelo cliente", async () => {
-    dadosDoProjeto();
-    montar("/projetos/proj-1#revisoes");
-    fireEvent.click(await screen.findByRole("button", { name: "Publicar nova versão" }));
-    expect(screen.getByLabelText("Título")).toHaveValue("Prancha");
-    fireEvent.change(screen.getByLabelText("Link do Google Drive"), {
-      target: { value: "https://drive.google.com/file/d/r1" },
-    });
-    dadosDoProjeto({ versaoSeguinte: true });
-    fireEvent.click(screen.getByRole("button", { name: "Enviar ao cliente" }));
-    expect(await screen.findByText("R01")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Publicar nova versão" })).not.toBeInTheDocument();
-    expect(fake.escritas("portal_entregas")[0]?.payload).toMatchObject({
-      revisao_anterior_id: "r-0",
-      tipo: "aprovacao",
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Revisões internas abertas/ }));
-    await waitFor(() => expect(rota.atual).toContain("#disciplinas"));
+  it("abre o detalhe da disciplina pela tabela sem sair da aba", () => {
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: "abrir-pela-tabela" }));
+    expect(screen.getByRole("dialog", { name: "disciplina" })).toHaveTextContent("disciplina:Estrutural");
+    expect(rota.atual).toContain("#disciplinas");
   });
 
   it("abre em Disciplinas/tabela e troca de aba atualiza o hash", async () => {
@@ -551,7 +505,7 @@ describe("ProjetoDetailTabs", () => {
     localStorage.setItem("pilar-disc-view", "fluxo");
     montar();
     expect(screen.getByText("Este projeto ainda não segue um fluxo")).toBeInTheDocument();
-    expect(screen.getByText(/Monte um fluxo em Projetos/)).toBeInTheDocument();
+    expect(screen.getByText(/Monte um fluxo na tela Fluxos/)).toBeInTheDocument();
   });
 
   it("visão Fluxo sem edição explica quem pode aplicar", () => {

@@ -38,6 +38,16 @@ describe("verificar-firebase-ambiente: quem pode publicar live", () => {
     expect(rodar({ GITHUB_EVENT_NAME: "pull_request", GITHUB_REF: "refs/pull/1/merge" }).status).not.toBe(0);
   });
 
+  it("publica só o site a partir de staging, por disparo manual", () => {
+    const staging = { GITHUB_REF: "refs/heads/staging" };
+    expect(rodar({ ...staging, GITHUB_EVENT_NAME: "workflow_dispatch", ALVO: "marketing" }).status).toBe(0);
+    expect(rodar({ ...staging, GITHUB_EVENT_NAME: "workflow_dispatch", ALVO: "app" }).status).not.toBe(0);
+    expect(rodar({ ...staging, GITHUB_EVENT_NAME: "push", ALVO: "marketing" }).status).not.toBe(0);
+    expect(
+      rodar({ GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/feat/x", ALVO: "marketing" }).status
+    ).not.toBe(0);
+  });
+
   it("recusa Supabase de preview no canal live", () => {
     const r = rodar({
       GITHUB_EVENT_NAME: "workflow_dispatch",

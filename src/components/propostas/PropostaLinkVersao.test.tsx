@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
 import type { Tables } from "@/integrations/supabase/types";
@@ -42,10 +42,18 @@ it("exige confirmação antes de revogar e envia somente o ID da versão", async
   montar({ link_token: "token" });
   fireEvent.click(screen.getByRole("button", { name: "Revogar link" }));
   expect(rpc).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Confirmar revogação" }));
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Revogar link" }));
   await waitFor(() => expect(rpc).toHaveBeenCalledWith("revogar_link_proposta", { p_versao_id: "v-2" }));
 });
 it("mantém o link aceito disponível para consulta", () => {
   montar({ link_token: "token", aceita_em: "2026-11-19T12:00:00Z" });
   expect(screen.queryByRole("button", { name: "Revogar link" })).not.toBeInTheDocument();
+});
+it("mostra ao escritório o pedido de ajuste do cliente", () => {
+  montar(
+    { link_token: "token", ajuste_pedido: "Reduzir o prazo do estrutural", ajuste_pedido_em: "2026-12-15T12:00:00Z" },
+    false
+  );
+  expect(screen.getByText(/Cliente pediu ajuste em/)).toBeInTheDocument();
+  expect(screen.getByText("Reduzir o prazo do estrutural")).toBeInTheDocument();
 });

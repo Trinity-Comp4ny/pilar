@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -24,8 +25,12 @@ const pendenciasKey = ["agente_pendencias"] as const;
  * 5 minutos); depois lê só o que está aberto. Quem não vê dinheiro recebe só as áreas que a RLS libera.
  */
 export function useAgentePendencias() {
+  const { user, profile } = useAuth();
+  const empresa = profile?.empresa_id;
   return useQuery({
-    queryKey: pendenciasKey,
+    queryKey: [...pendenciasKey, user?.id, empresa, profile?.role, profile?.financeiro_delegado],
+    enabled: !!user?.id && !!empresa,
+    refetchInterval: 120_000,
     queryFn: async (): Promise<Pendencia[]> => {
       const { error: erroAtualizar } = await supabase.rpc("agente_pendencias_atualizar");
       if (erroAtualizar) throw erroAtualizar;
@@ -33,6 +38,7 @@ export function useAgentePendencias() {
       const { data, error } = await supabase
         .from("agente_pendencias")
         .select("*")
+        .eq("empresa_id", empresa!)
         .eq("status", "aberta")
         .order("primeira_deteccao", { ascending: true })
         .limit(500);

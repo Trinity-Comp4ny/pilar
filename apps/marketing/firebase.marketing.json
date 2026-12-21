@@ -5,6 +5,16 @@
     "trailingSlash": false,
     "redirects": [
       {
+        "source": "/software-gestao-escritorio-engenharia-arquitetura",
+        "destination": "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
+        "type": 301
+      },
+      {
+        "source": "/contato",
+        "destination": "/demonstracao",
+        "type": 301
+      },
+      {
         "source": "/dashboard",
         "destination": "https://app.pilarsoft.com.br/inicio",
         "type": 307
@@ -62,7 +72,7 @@
           },
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com https://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; frame-src 'none'; worker-src 'self' blob:; media-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://app.pilarsoft.com.br; frame-ancestors 'none'"
+            "value": "default-src 'self'; script-src 'self' https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com https://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; frame-src https://calendly.com; worker-src 'self' blob:; media-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://app.pilarsoft.com.br; frame-ancestors 'none'"
           }
         ]
       },

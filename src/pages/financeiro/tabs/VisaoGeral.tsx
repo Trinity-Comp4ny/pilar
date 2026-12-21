@@ -22,6 +22,9 @@ import { useFinanceFilter } from "../hooks/useFinanceFilter";
 import { useLancamentosRecentes } from "../hooks/useLancamentosRecentes";
 import { FluxoFinanceiroCard, type GraficoView } from "../components/FluxoFinanceiroCard";
 import { usePendenciasMensais } from "../hooks/usePendenciasMensais";
+import { useEtapasAReceber } from "../hooks/useEtapasAReceber";
+import { EtapasAReceberCard } from "../components/EtapasAReceberCard";
+import { comPrevistas } from "../lib/etapasAReceber";
 import { VencimentoRow } from "../components/VencimentoRow";
 
 function VisaoGeralSkeleton() {
@@ -172,7 +175,9 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
   // cache que a Início já mantém; a lista independe do filtro de período (é a partir de hoje).
   const { data: radar } = useDashboardData();
   const { data: recentes = [], isLoading: recentesLoading } = useLancamentosRecentes();
-  const { data: pendencias = [] } = usePendenciasMensais();
+  const { data: pendenciasBase = [] } = usePendenciasMensais();
+  const { data: etapasAReceber = [] } = useEtapasAReceber();
+  const pendencias = comPrevistas(pendenciasBase, etapasAReceber);
   const formatCurrency = useMoneyMask();
 
   const [detalheCategoria, setDetalheCategoria] = useState<"receitas" | "despesas" | null>(null);
@@ -238,6 +243,7 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
           <div className="grid w-full grid-cols-2 gap-2 @3xl:grid-cols-3 @5xl:grid-cols-5">
             <KPICard
               density="compact"
+              emphasis="primary"
               label="Lucro líquido"
               value={stats.saldo}
               tone={stats.saldo >= 0 ? "positive" : "danger"}
@@ -284,6 +290,8 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
         pendencias={pendencias}
         margemMensal={margemMensal}
       />
+
+      {etapasAReceber.length > 0 && <EtapasAReceberCard etapas={etapasAReceber} />}
 
       {/* Detalhamento por categoria */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">

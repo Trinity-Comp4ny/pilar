@@ -36,13 +36,23 @@ describe("obraDaEstimativa", () => {
   });
 
   it("item fora do CUB vira etapa com o próprio valor; item a definir não entra no previsto", () => {
-    const piscina = r.adicionais.find((a) => a.id === "piscina")!;
-    const adic = obra.fases.find((f) => f.nome === "Adicionais")!;
+    const i = insumosProntos();
+    const comPiscina = calcularEstimativa({
+      ficha: FICHA_SOBRADO,
+      cub: i.cub,
+      parametros: i.parametros,
+      ajustes: { adicionais: { piscina: { valor_unitario: 2500 } } },
+      parametrosValidados: false,
+    });
+    if (!comPiscina.ok) throw new Error(comPiscina.mensagem);
+    const piscina = comPiscina.resultado.adicionais.find((a) => a.id === "piscina")!;
+    expect(piscina.valor).toBeGreaterThan(0);
+    const obraPiscina = obraDaEstimativa(comPiscina.resultado);
+    const adic = obraPiscina.fases.find((f) => f.nome === "Adicionais")!;
     expect(adic.etapas.find((e) => e.nome === "Piscina")?.previsto).toBe(piscina.valor);
 
-    const i = insumosProntos();
     const comFv = calcularEstimativa({
-      ficha: { ...FICHA_SOBRADO, itens: { fv: 8 } },
+      ficha: { ...FICHA_SOBRADO, itens: { ac9: 1 } },
       cub: i.cub,
       parametros: i.parametros,
       parametrosValidados: false,
@@ -51,7 +61,7 @@ describe("obraDaEstimativa", () => {
     const obraFv = obraDaEstimativa(comFv.resultado);
     expect(obraFv.previstoTotal).toBe(comFv.resultado.subtotal);
     const inst = obraFv.fases.find((f) => f.nome === "Instalações")!;
-    expect(inst.etapas.find((e) => e.nome === "Energia solar fotovoltaica")?.previsto).toBe(0);
+    expect(inst.etapas.find((e) => e.nome === "Instalação dos aparelhos de ar-condicionado")?.previsto).toBe(0);
     expect(inst.etapas.find((e) => e.nome === "Elétrica")!.previsto).toBeGreaterThan(0);
   });
 });

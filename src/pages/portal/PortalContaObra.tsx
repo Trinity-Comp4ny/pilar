@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { KPICard } from "@/components/KPICard";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
+import { urlHttp } from "@/lib/urlSegura";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { ArrowDownCircle, ArrowUpCircle, Receipt, ExternalLink, Percent } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
@@ -122,9 +123,9 @@ export function ContaObraContent({
                   </div>
                   <div className="text-right space-y-1.5">
                     <p className="text-sm font-bold">{formatCurrency(d.valor)}</p>
-                    {d.comprovante_url && (
+                    {urlHttp(d.comprovante_url) && (
                       <Button asChild size="sm" variant="outline" className="h-11 sm:h-8 text-xs px-3">
-                        <a href={d.comprovante_url} target="_blank" rel="noopener noreferrer">
+                        <a href={urlHttp(d.comprovante_url) ?? undefined} target="_blank" rel="noopener noreferrer">
                           Ver nota
                           <ExternalLink className="h-3 w-3 ml-1" />
                         </a>

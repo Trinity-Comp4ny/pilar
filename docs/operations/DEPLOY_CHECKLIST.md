@@ -49,6 +49,7 @@ Todas as ações que **precisam** ser feitas manualmente (config de dashboards) 
 - [ ] `RESEND_REPLY_TO` = caixa real que recebe resposta dos e-mails de plataforma (só depois do MX, ver E-mail abaixo)
 - [ ] `RESEND_WEBHOOK_SECRET` = o `whsec_...` que o Resend mostra ao criar o webhook (ver seção E-mail)
 - [ ] `APP_URL` = `https://app.pilarsoft.com.br`; `PUBLIC_SITE_URL` = `https://www.pilarsoft.com.br` (assets e fontes do e-mail vêm daqui)
+- [ ] Depois de ativar o roteamento dos subdomínios, confirmar DNS, TLS e CORS. Incluir cada origem em `ALLOWED_ORIGINS` e definir `CAMPO_ORIGIN` e `PORTAL_ORIGIN` com os endereços do mesmo ambiente. Sem essas variáveis os e-mails continuam usando `APP_URL`.
 - [ ] `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET` (credencial OAuth "Aplicativo da Web" do Google Cloud, redirect `https://<projeto>.supabase.co/functions/v1/google-drive-oauth`) e `GOOGLE_DRIVE_TOKEN_KEY` (`openssl rand -base64 32`; trocar a chave invalida as conexões e cada escritório reconecta). Passo a passo na SPEC 163
 - [ ] Google Agenda (SPEC 164): mesma credencial OAuth do Drive, com mais um URI de redirecionamento `https://<projeto>.supabase.co/functions/v1/google-calendar`, a Google Calendar API ativada e os escopos `.../auth/calendar.events` e `.../auth/calendar.calendarlist.readonly` na tela de consentimento (escopos sensíveis: verificação do Google com vídeo, sem CASA). Sem secret novo; os crons `google-agenda` (5 min) e `google-agenda-lembretes` (1 min) usam `CRON_SECRET` e os secrets do vault (`app_supabase_url`, `app_cron_secret`)
 - [ ] NUNCA `EMAIL_DRY_RUN` em staging/prod (só no `.env` local: sem ele e sem chave, `sendEmail` lança de propósito)
@@ -320,3 +321,16 @@ Smoke test:
 - [ ] CSP não quebra nenhuma feature em staging
 - [ ] Idle 30 min admin → sessão expira
 - [ ] Reset de senha → revoga todas sessões
+
+### Autodesk (projetos e disciplinas)
+
+Cadastre no Autodesk Platform Services um aplicativo web confidencial com a Data Management API e callback exato
+`https://<referencia-do-supabase>.supabase.co/functions/v1/autodesk` para o ambiente.
+Configure os secrets da Edge Function `AUTODESK_CLIENT_ID`, `AUTODESK_CLIENT_SECRET` e
+`AUTODESK_TOKEN_KEY` (32 bytes aleatórios em base64, estável por ambiente). Confira `APP_URL` antes do deploy.
+Aplique a migração autodesk_disciplinas e publique a função autodesk. Configure o gateway da função autodesk para receber o callback GET sem JWT do Supabase. A função valida o estado OAuth de uso único no GET e autentica o usuário no POST.
+Cada pessoa conecta sua conta com escopo data:read. O administrador do hub Autodesk pode precisar habilitar o aplicativo.
+
+Em staging, conecte uma conta com acesso a um projeto de teste, selecione o mesmo modelo em duas disciplinas,
+abra o modelo com uma conta autorizada, desvincule-o de uma disciplina e confira a outra.
+Ao desconectar a conta na Pilar, os vínculos do escritório continuam disponíveis e as credenciais locais são excluídas.

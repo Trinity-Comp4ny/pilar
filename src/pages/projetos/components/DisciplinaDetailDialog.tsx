@@ -1,4 +1,9 @@
+import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
+import { earlierOf, isoSlice, laterOf } from "../lib/limitesDeData";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { AutodeskDisciplina } from "@/components/settings/Autodesk";
 import { Prop } from "./DisciplinaProp";
+import { DisciplinaEtapaCampo } from "./DisciplinaEtapaCampo";
 import { DisciplinaResponsaveis } from "./DisciplinaResponsaveis";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,17 +12,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ResponsiveDetailPanels } from "@/components/ui/responsive-detail-panels";
 import {
   Calendar,
@@ -57,6 +54,7 @@ import { ComentariosLista } from "@/components/atividades/ComentariosLista";
 import { useComentarioAutoria } from "@/hooks/useComentarioAutoria";
 
 interface DisciplinaDetailDialogProps {
+  painelLateral?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   disciplina: DisciplinaResponsavel | null;
@@ -86,29 +84,22 @@ interface DisciplinaDetailDialogProps {
   onDelete?: () => void;
 }
 
-function isoSlice(d?: string | null): string | undefined {
-  return d ? d.slice(0, 10) : undefined;
-}
-
-/** Maior data (limite inferior mais restritivo) entre as informadas. */
-function laterOf(...ds: (string | null | undefined)[]): string | undefined {
-  const v = ds.map(isoSlice).filter(Boolean) as string[];
-  return v.length ? [...v].sort()[v.length - 1] : undefined;
-}
-
-/** Menor data (limite superior mais restritivo) entre as informadas. */
-function earlierOf(...ds: (string | null | undefined)[]): string | undefined {
-  const v = ds.map(isoSlice).filter(Boolean) as string[];
-  return v.length ? [...v].sort()[0] : undefined;
-}
-
-/** Linha de propriedade no padrão ClickUp: ícone + rótulo cinza + controle. */
 export function DisciplinaDetailDialog(props: DisciplinaDetailDialogProps) {
-  const { open, onOpenChange, disciplina } = props;
+  const { open, onOpenChange, disciplina, painelLateral } = props;
+  const corpo = disciplina && <DisciplinaDetailBody key={disciplina.id ?? "nova"} {...props} disciplina={disciplina} />;
+  if (painelLateral) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent className="flex h-dvh w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(92vw,64rem)]">
+          {corpo}
+        </SheetContent>
+      </Sheet>
+    );
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-none w-[96vw] h-[92dvh] p-0 gap-0 overflow-hidden flex flex-col">
-        {disciplina && <DisciplinaDetailBody key={disciplina.id ?? "nova"} {...props} disciplina={disciplina} />}
+        {corpo}
       </DialogContent>
     </Dialog>
   );
@@ -232,9 +223,9 @@ function DisciplinaDetailBody({
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Cabeçalho */}
-      <div className="shrink-0 border-b px-4 pt-3 pb-4 md:px-8 md:pt-6">
+      <div className="shrink-0 border-b py-4 pl-4 pr-12 md:pl-8 md:pt-6">
         <div className="mb-1.5 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
             <Layers className="h-3 w-3" /> {disciplina.codigo || "Disciplina"}
           </span>
         </div>
@@ -292,7 +283,7 @@ function DisciplinaDetailBody({
                                 : undefined
                           }
                         >
-                          {opt}
+                          {rotuloStatusDisciplina(opt)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -366,25 +357,13 @@ function DisciplinaDetailBody({
                 />
               </Prop>
 
-              <Prop icon={Flag} label="Prioridade">
-                <Select
+              <Prop icon={Flag} label="Prioridade" className="md:col-span-2">
+                <EscolhaChips
+                  ariaLabel="Prioridade"
+                  opcoes={PRIORITY_OPTIONS.map((p) => ({ value: p, label: PROJECT_PRIORITY_CONFIG[p].label }))}
                   value={disciplina.prioridade || PROJECT_PRIORITY.MEDIA}
-                  onValueChange={(val) => onUpdateField("prioridade", val)}
-                >
-                  <SelectTrigger className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PRIORITY_OPTIONS.map((p) => (
-                      <SelectItem key={p} value={p}>
-                        <span className="flex items-center gap-1.5">
-                          <span className={`h-2 w-2 rounded-full ${PROJECT_PRIORITY_CONFIG[p].dotColor}`} />
-                          {PROJECT_PRIORITY_CONFIG[p].label}
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(val) => onUpdateField("prioridade", val)}
+                />
               </Prop>
 
               <Prop icon={Layers} label="Disciplina">
@@ -401,6 +380,8 @@ function DisciplinaDetailBody({
                   </SelectContent>
                 </Select>
               </Prop>
+
+              {disciplina.id && <DisciplinaEtapaCampo disciplinaId={disciplina.id} />}
 
               {(onUpdateHorasEstimadas || onUpdateHorasRealizadas) && (
                 <Prop icon={Clock} label="Horas" className="md:col-span-2">
@@ -600,6 +581,7 @@ function DisciplinaDetailBody({
               </div>
             )}
 
+            {onUpdateLinks && disciplina.id && <AutodeskDisciplina disciplina={disciplina.id} />}
             {onUpdateLinks && (
               <div className="space-y-2 border-t pt-6">
                 <Label className="text-sm font-semibold">Links</Label>
@@ -666,28 +648,18 @@ function DisciplinaDetailBody({
         }
       />
 
-      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir disciplina</AlertDialogTitle>
-            <AlertDialogDescription>
-              A disciplina "{disciplina.disciplina}" e seus dados serão removidos. Esta ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => {
-                setConfirmDelete(false);
-                onDelete?.();
-              }}
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        onConfirm={() => {
+          setConfirmDelete(false);
+          onDelete?.();
+        }}
+        title="Excluir disciplina?"
+        itemName={disciplina?.disciplina}
+        description="A disciplina e seus dados serão removidos. Esta ação não pode ser desfeita."
+        confirmText="Excluir disciplina"
+      />
 
       <PausarDialog
         open={pausarOpen}

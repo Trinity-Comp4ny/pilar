@@ -5,8 +5,8 @@
 // Supabase Auth, manda o usuário para a tela de autorização da Pilar (/oauth/autorizar) e
 // volta com um token do usuário. Daí em diante cada chamada traz esse token.
 //
-// Tudo é leitura e com o cliente do usuário: a RLS decide o que aparece, igual ao app. O token
-// de app externo não escreve em lugar nenhum (pre-request do banco e recusarAppExterno nas
+// Consultas são leitura e com o cliente do usuário: a RLS decide o que aparece, igual ao app. O token
+// de app externo não escreve diretamente (pre-request do banco e recusarAppExterno nas
 // outras funções); esta é a única função que o aceita.
 //
 // verify_jwt = false no config.toml: o 401 precisa sair DAQUI, com o WWW-Authenticate que
@@ -15,17 +15,30 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withSentry, setSentryUser } from "../_shared/sentry.ts";
-import { limitarOuResponder } from "../_shared/db-rate-limit.ts";
-import { lerJson } from "../_shared/schemas.ts";
+import { checkDbRateLimit, limitarOuResponder } from "../_shared/db-rate-limit.ts";
+import { lerCorpoMcp } from "./entrada.ts";
 import { createLogger } from "../_shared/logger.ts";
-import { clientIdDoAppExterno } from "../_shared/app-externo.ts";
+import { claimsDoToken, clientIdDoAppExterno } from "../_shared/app-externo.ts";
 import { DESCRICOES, executarFerramenta } from "./ferramentas.ts";
+import { escritaFinanceiraStaging, sessaoExternaVerificada } from "./ativacao-financeira.ts";
+import { montarCapacidades, escritaProjetoStaging, FERRAMENTA_CAPACIDADES } from "./capacidades.ts";
+import {
+  executarPreparacaoProjetoStatus,
+  FERRAMENTA_PROJETO_STATUS,
+  permissaoProjetoAtiva,
+} from "./ferramenta-projeto-status.ts";
+import {
+  executarPreparacaoFinanceira,
+  FERRAMENTA_FINANCEIRA,
+  permissaoFinanceiraAtiva,
+} from "./ferramenta-financeira.ts";
 import {
   cabecalhoNaoAutorizado,
   type EnderecosMcp,
   metadadosDoRecurso,
   processarCorpo,
   resultadoErro,
+  resultadoOk,
 } from "./protocolo.ts";
 
 const log = createLogger("mcp");
@@ -55,7 +68,7 @@ function enderecos(): EnderecosMcp {
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type, mcp-protocol-version, mcp-session-id",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Expose-Headers": "www-authenticate, mcp-session-id",
 };
 
@@ -65,6 +78,7 @@ function resposta(corpo: unknown, status: number, extra: Record<string, string> 
     headers: {
       ...CORS,
       "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-store",
       ...(corpo !== null && { "Content-Type": "application/json" }),
       ...extra,
     },
@@ -73,7 +87,10 @@ function resposta(corpo: unknown, status: number, extra: Record<string, string> 
 
 function naoAutorizado(tokenInvalido: boolean): Response {
   return resposta(
-    { error: tokenInvalido ? "invalid_token" : "unauthorized", error_description: "Conecte sua conta da Pilar." },
+    {
+      error: tokenInvalido ? "invalid_token" : "unauthorized",
+      error_description: "Conecte sua conta da Pilar.",
+    },
     401,
     { "WWW-Authenticate": cabecalhoNaoAutorizado(enderecos(), tokenInvalido) }
   );
@@ -84,10 +101,14 @@ function naoAutorizado(tokenInvalido: boolean): Response {
  * (fora do período pago) ou expirada sem a janela de somente leitura bloqueia o acesso.
  */
 async function bloqueioDaEmpresa(admin: SupabaseClient, empresaId: string): Promise<string | null> {
-  const [{ data: assinatura }, { data: empresa }] = await Promise.all([
+  const [{ data: assinatura, error: erroAssinatura }, { data: empresa, error: erroEmpresa }] = await Promise.all([
     admin.from("pilar_subscriptions").select("status, current_period_end").eq("empresa_id", empresaId).maybeSingle(),
     admin.from("empresas").select("leitura_desde").eq("id", empresaId).maybeSingle(),
   ]);
+  if (erroAssinatura || erroEmpresa || !empresa) {
+    log.warn("não foi possível validar acesso do escritório");
+    return "Não foi possível validar o acesso do escritório. Tente novamente em instantes.";
+  }
   if (!assinatura) return null;
   const aindaPago =
     assinatura.status === "canceled" &&
@@ -109,14 +130,21 @@ serve(
     const caminho = new URL(req.url).pathname;
     if (caminho.endsWith("/.well-known/oauth-protected-resource")) {
       if (req.method !== "GET") return resposta({ error: "method_not_allowed" }, 405, { Allow: "GET" });
-      return resposta(metadadosDoRecurso(enderecos()), 200, { "Cache-Control": "public, max-age=3600" });
+      return resposta(metadadosDoRecurso(enderecos()), 200, {
+        "Cache-Control": "public, max-age=3600",
+      });
     }
 
-    // Sem sessão e sem stream: GET (abrir SSE) e DELETE (encerrar sessão) não se aplicam.
-    if (req.method !== "POST") return resposta({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    // Clientes podem sondar GET/HEAD antes de iniciar o OAuth. Não substituir
+    // o desafio RFC 9728 por um 405 prematuro (parece servidor indisponível).
+    if (!["POST", "GET", "HEAD"].includes(req.method))
+      return resposta({ error: "method_not_allowed" }, 405, {
+        Allow: "POST, GET, HEAD, OPTIONS",
+      });
 
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ") || authHeader.length <= "Bearer ".length) return naoAutorizado(false);
+    const bearer = /^Bearer\\s+(\\S+)$/i.exec(req.headers.get("Authorization") ?? "");
+    if (!bearer) return naoAutorizado(false);
+    const authHeader = "Bearer " + bearer[1];
 
     const comoUsuario = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: { headers: { Authorization: authHeader } },
@@ -127,6 +155,11 @@ serve(
       error: erroAuth,
     } = await comoUsuario.auth.getUser();
     if (erroAuth || !user) return naoAutorizado(true);
+
+    // Stateless Streamable HTTP: GET autenticado continua 405 (não oferece SSE).
+    // HEAD é somente prova autenticada de alcance, sem consultar dados do escritório.
+    if (req.method === "GET") return resposta(null, 405, { Allow: "POST, HEAD, OPTIONS" });
+    if (req.method === "HEAD") return resposta(null, 204);
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -142,20 +175,95 @@ serve(
     const { data: perfil } = await comoUsuario.from("profiles").select("empresa_id").eq("id", user.id).maybeSingle();
     const empresaId = (perfil?.empresa_id as string | undefined) ?? null;
     if (!empresaId) {
-      return resposta({ error: "forbidden", error_description: "Conta sem escritório na Pilar." }, 403);
+      return resposta(
+        {
+          error: "forbidden",
+          error_description: "Conta sem escritório na Pilar.",
+        },
+        403
+      );
     }
     setSentryUser({ id: user.id, empresa_id: empresaId });
 
     const clientId = clientIdDoAppExterno(authHeader);
     const bloqueio = await bloqueioDaEmpresa(admin, empresaId);
 
-    const corpo = await lerJson(req);
+    const sessionId = sessaoExternaVerificada(clientId, claimsDoToken(authHeader)?.session_id);
+    const financeiroHabilitado = escritaFinanceiraStaging(SUPABASE_URL, Deno.env.get("MCP_FINANCEIRO_WRITE_ENABLED"));
+    const projetoHabilitado = escritaProjetoStaging(SUPABASE_URL, Deno.env.get("MCP_PROJETOS_WRITE_ENABLED"));
+    const [financeiroAutorizado, projetoAutorizado] =
+      !bloqueio && sessionId
+        ? await Promise.all([
+            financeiroHabilitado ? permissaoFinanceiraAtiva(comoUsuario, clientId) : false,
+            projetoHabilitado ? permissaoProjetoAtiva(comoUsuario, clientId) : false,
+          ])
+        : [false, false];
+    const capacidades = montarCapacidades({
+      bloqueado: !!bloqueio,
+      sessao: !!sessionId,
+      financeiroHabilitado,
+      projetoHabilitado,
+      financeiroAutorizado,
+      projetoAutorizado,
+    });
+    const ferramentas = [
+      ...DESCRICOES,
+      FERRAMENTA_CAPACIDADES,
+      ...(capacidades.financeiro === "disponivel" ? [FERRAMENTA_FINANCEIRA] : []),
+      ...(capacidades.projetos === "disponivel" ? [FERRAMENTA_PROJETO_STATUS] : []),
+    ];
+
+    const entrada = await lerCorpoMcp(req);
+    if (entrada.tipo === "grande") return resposta({ error: "payload_too_large" }, 413);
+    const corpo = entrada.corpo;
     const respostas = await processarCorpo(corpo, {
-      ferramentas: DESCRICOES,
+      ferramentas,
+      instrucoes:
+        "Consulte consultar_capacidades para saber o que este aplicativo pode realizar. " +
+        "Não presuma que o conector é apenas de leitura. Use somente as ferramentas anunciadas; operações de preparação exigem aprovação humana na Pilar. " +
+        "Nunca afirme que um pedido pendente foi executado. Consulte buscar_projetos para resolver nomes ou códigos antes de preparar uma mudança.",
       async executar(nome, argumentos) {
-        if (bloqueio && DESCRICOES.some((d) => d.name === nome)) return resultadoErro(bloqueio);
+        if (bloqueio && ferramentas.some((d) => d.name === nome)) return resultadoErro(bloqueio);
+        // Cada chamada conta, inclusive quando o cliente envia várias no mesmo POST.
+        const limiteFerramenta = await checkDbRateLimit(admin, {
+          bucket: "mcp-tool",
+          key: `uid:${user.id}`,
+          max: CHAMADAS_POR_MINUTO,
+          windowSeconds: 60,
+        });
+        if (!limiteFerramenta.allowed)
+          return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
         const inicio = Date.now();
-        const resultado = await executarFerramenta(comoUsuario, nome, argumentos);
+        const resultado =
+          nome === FERRAMENTA_FINANCEIRA.name
+            ? capacidades.financeiro === "disponivel"
+              ? await executarPreparacaoFinanceira(
+                  comoUsuario,
+                  admin,
+                  { empresaId, usuarioId: user.id, clientId, sessionId },
+                  argumentos
+                )
+              : resultadoErro("Operação financeira indisponível.")
+            : nome === FERRAMENTA_PROJETO_STATUS.name
+              ? capacidades.projetos === "disponivel"
+                ? await executarPreparacaoProjetoStatus(
+                    comoUsuario,
+                    admin,
+                    { empresaId, usuarioId: user.id, clientId, sessionId },
+                    argumentos
+                  )
+                : resultadoErro("Operação de projeto indisponível.")
+              : nome === FERRAMENTA_CAPACIDADES.name
+                ? Object.keys(argumentos).length === 0
+                  ? resultadoOk({
+                      consultas: DESCRICOES.map((d) => d.name),
+                      preparacao: capacidades,
+                      ferramentas_disponiveis: ferramentas.map((d) => d.name),
+                      orientacao:
+                        "Autorize o aplicativo em Configurações > Integrações > Aplicativos de IA conectados. Revise solicitações na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
+                    })
+                  : resultadoErro("Esta ferramenta não recebe argumentos.")
+                : await executarFerramenta(comoUsuario, nome, argumentos);
         // Trilha de auditoria: quem, de qual app, qual ferramenta. Os argumentos ficam de fora
         // (podem ter nome de cliente) e o resultado também.
         log.info("ferramenta chamada", {

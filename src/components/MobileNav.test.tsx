@@ -29,6 +29,7 @@ vi.mock("react-router-dom", async (orig) => ({
   useNavigate: () => h.navigate,
 }));
 vi.mock("@/hooks/useModuleNav", () => ({ useModuleNav: () => h.nav }));
+vi.mock("@/hooks/useMcpFinanceiroCount", () => ({ useMcpFinanceiroCount: () => 0 }));
 vi.mock("@/hooks/useEscopos", () => ({ usePendenciasAgentes: () => ({ data: h.pendencias }) }));
 vi.mock("@/hooks/useNovidades", () => ({
   useNovidades: () => ({ pendentes: { comFluxo: [], temDestaque: h.novidadesDestaque } }),

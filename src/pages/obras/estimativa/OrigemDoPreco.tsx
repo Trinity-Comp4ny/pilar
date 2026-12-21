@@ -8,6 +8,7 @@ type Origens = NonNullable<ResultadoEstimativa["origens"]>;
 const COR: Record<Exclude<TipoDeOrigem, "a_definir">, string> = {
   cub: "hsl(var(--chart-info))",
   sinapi: "hsl(var(--chart-success))",
+  composicao: "hsl(var(--chart-success))",
   empresa: "hsl(var(--chart-info-alt))",
   usuario: "hsl(var(--chart-neutral))",
   referencia_pilar: "hsl(var(--chart-warning))",

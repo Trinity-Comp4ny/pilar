@@ -41,6 +41,15 @@ export function getRawErrorMessage(error: unknown): string {
 }
 
 /**
+ * Mensagem de um RAISE EXCEPTION das nossas RPCs (código P0001): é texto escrito
+ * para o usuário. Qualquer outro erro passa pela versão sanitizada.
+ */
+export function getRpcErrorMessage(error: unknown, fallback: string): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === "P0001" ? getRawErrorMessage(error) : getSafeErrorMessage(error, fallback);
+}
+
+/**
  * Converts an unknown error into a user-safe message.
  * Prevents leaking internal database schema, table names, or constraint details.
  *

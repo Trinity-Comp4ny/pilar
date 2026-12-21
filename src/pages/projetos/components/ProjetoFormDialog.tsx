@@ -4,21 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar, Check, DollarSign, FileText, Layers, MapPin } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { cn } from "@/lib/utils";
-import { MoneyInput } from "@/components/forms/MoneyInput";
 import { usePermissions } from "@/hooks/usePermissions";
 import { type Projeto, type ProjetoDisciplinaDB } from "@/types/projetos";
 import { type TemplateProjeto } from "@/hooks/useTemplates";
@@ -28,6 +18,7 @@ import { EstadoSelectItems } from "./EstadoSelectItems";
 import { PrioridadeSelect } from "./PrioridadeSelect";
 import { PlacaSelect } from "@/components/placa/PlacaSelect";
 import { DisciplinasSection } from "./DisciplinasSection";
+import { ProjetoFinanceiroCampos } from "./ProjetoFinanceiroCampos";
 import { DesbloqueioNivel } from "@/components/trial/DesbloqueioNivel";
 import { useNivelConfianca } from "@/hooks/useNivelConfianca";
 import { DisciplinaDetailDialog } from "./DisciplinaDetailDialog";
@@ -54,8 +45,8 @@ interface ProjetoFormDialogProps {
 type Step = 1 | 2 | 3;
 
 const STEPS: { id: Step; label: string; icon: typeof FileText; desc: string }[] = [
-  { id: 1, label: "Identificação", icon: FileText, desc: "Cliente e localização" },
-  { id: 2, label: "Escopo & Prazo", icon: Calendar, desc: "Valor, parcelas e datas" },
+  { id: 1, label: "Identificação e prazos", icon: FileText, desc: "Cliente, localização e prazos" },
+  { id: 2, label: "Financeiro", icon: DollarSign, desc: "Valor e parcelas" },
   { id: 3, label: "Disciplinas", icon: Layers, desc: "Equipe e responsabilidades" },
 ];
 
@@ -109,6 +100,7 @@ export function ProjetoFormDialog({
     currentUser,
     onSaved,
   });
+  const porEtapa = !form.isEditMode && form.tipoCobranca === "etapas";
   const { isAdmin } = useNivelConfianca();
 
   const [step, setStep] = useState<Step>(1);
@@ -238,7 +230,7 @@ export function ProjetoFormDialog({
                       >
                         {s.label}
                       </p>
-                      <p className="text-3xs text-muted-foreground">Passo {s.id}</p>
+                      <p className="text-xs text-muted-foreground">Passo {s.id}</p>
                     </div>
                   </button>
                   {i < STEPS.length - 1 && (
@@ -351,18 +343,20 @@ export function ProjetoFormDialog({
                       placeholder="0.00"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="placa_status">Placa</Label>
-                    <PlacaSelect
-                      id="placa_status"
-                      value={form.formData.placa_status}
-                      onChange={(v) => form.handleInputChange("placa_status", v)}
-                    />
-                  </div>
+                  {form.isEditMode && (
+                    <div className="space-y-2">
+                      <Label htmlFor="placa_status">Placa</Label>
+                      <PlacaSelect
+                        id="placa_status"
+                        value={form.formData.placa_status}
+                        onChange={(v) => form.handleInputChange("placa_status", v)}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-3 p-3 bg-muted/30 rounded-lg border">
-                  <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
                     <MapPin size={12} /> Localização da Obra
                   </Label>
                   <div className="grid grid-cols-4 gap-3">
@@ -440,69 +434,8 @@ export function ProjetoFormDialog({
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* STEP 2 — Escopo & Prazo */}
-            {step === 2 && (
-              <div className="space-y-5">
-                {/* Sem acesso a financeiro a escrita é bloqueada no banco mesmo (projetos_safe
-                    não revoga a tabela base, mas RLS/coluna nega); esconder evita o erro
-                    confuso de salvar um campo que a UI nunca deveria ter oferecido. */}
-                {podeVerValor && (
-                  <div className="space-y-3">
-                    <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
-                      <DollarSign size={12} /> Financeiro
-                    </Label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="valorTotal" className="text-xs">
-                          Valor (R$)
-                        </Label>
-                        <MoneyInput
-                          id="valorTotal"
-                          value={form.formData.valor_contrato}
-                          onChange={(v) => form.handleInputChange("valor_contrato", v)}
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="parcelas" className="text-xs">
-                          Parcelas
-                        </Label>
-                        <Input
-                          id="parcelas"
-                          type="number"
-                          min="1"
-                          value={form.formData.parcelas}
-                          onChange={(e) => form.handleInputChange("parcelas", e.target.value)}
-                          placeholder="1"
-                        />
-                      </div>
-                    </div>
-                    {!form.isEditMode && (
-                      <div className="space-y-1.5">
-                        <Label htmlFor="diaPagamento" className="text-xs">
-                          Dia fixo de pagamento (opcional)
-                        </Label>
-                        <Input
-                          id="diaPagamento"
-                          type="number"
-                          min="1"
-                          max="31"
-                          value={form.formData.dia_pagamento}
-                          onChange={(e) => form.handleInputChange("dia_pagamento", e.target.value)}
-                          placeholder="Ex: 25"
-                        />
-                        <p className="text-3xs text-muted-foreground">
-                          Gera parcelas automáticas vencendo neste dia de cada mês. Pula fim de semana.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 <div className="space-y-3 pt-3 border-t">
-                  <Label className="text-3xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                  <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
                     <Calendar size={12} /> Prazos
                   </Label>
                   <div className="grid grid-cols-2 gap-3">
@@ -530,7 +463,7 @@ export function ProjetoFormDialog({
                         placeholder="60"
                         className="h-9"
                       />
-                      <p className="text-3xs text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Só calcula a Previsão ao lado; não fica salvo, por isso volta vazio ao reabrir.
                       </p>
                     </div>
@@ -571,6 +504,21 @@ export function ProjetoFormDialog({
                     rows={3}
                   />
                 </div>
+              </div>
+            )}
+
+            {/* STEP 2 — Financeiro */}
+            {step === 2 && (
+              <div className="space-y-5">
+                {!podeVerValor && (
+                  <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                    Os valores do projeto ficam com quem tem acesso ao Financeiro. Siga para as disciplinas.
+                  </p>
+                )}
+                {/* Sem acesso a financeiro a escrita é bloqueada no banco mesmo (projetos_safe
+                    não revoga a tabela base, mas RLS/coluna nega); esconder evita o erro
+                    confuso de salvar um campo que a UI nunca deveria ter oferecido. */}
+                {podeVerValor && <ProjetoFinanceiroCampos form={form} porEtapa={porEtapa} />}
               </div>
             )}
 
@@ -651,28 +599,18 @@ export function ProjetoFormDialog({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={showDiscardConfirm} onOpenChange={setShowDiscardConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Descartar alterações?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Você tem alterações não salvas neste projeto. Se sair agora, elas serão perdidas.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Continuar editando</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-              onClick={() => {
-                setShowDiscardConfirm(false);
-                onOpenChange(false);
-              }}
-            >
-              Descartar alterações
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={showDiscardConfirm}
+        onOpenChange={setShowDiscardConfirm}
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          onOpenChange(false);
+        }}
+        title="Descartar alterações?"
+        description="Você tem alterações não salvas neste projeto. Se sair agora, elas serão perdidas."
+        confirmText="Descartar alterações"
+        cancelText="Continuar editando"
+      />
 
       {form.capacidadeErro && (
         <DesbloqueioNivel

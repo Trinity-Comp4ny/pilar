@@ -85,7 +85,7 @@
   .pilar-mark--draw path {
     stroke-dasharray: 1 2;
     stroke-dashoffset: 1.001;
-    animation: pm-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: pm-draw 0.55s var(--ease-out-quint) forwards;
   }
   .pilar-mark--draw .pm-aba {
     animation-delay: 0.16s;

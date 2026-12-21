@@ -58,6 +58,32 @@ export function useCriarAditivoProjeto(projetoId: string) {
   });
 }
 
+export function useEnviarAditivo(projetoId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: {
+      aditivoId: string;
+      descricao: string;
+      motivo: string;
+      dias: number;
+      responderAte: string;
+    }) => {
+      const { error } = await supabase.rpc("rpc_enviar_aditivo_cliente", {
+        p_aditivo: args.aditivoId,
+        p_descricao: args.descricao,
+        p_motivo: args.motivo,
+        p_impacto_prazo_dias: args.dias,
+        p_responder_ate: args.responderAte,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["escopos"] });
+      void qc.invalidateQueries({ queryKey: ["projeto-timeline", projetoId] });
+    },
+  });
+}
+
 export function usePreviaAditivo(opcoes: OpcoesCobranca, enabled = true) {
   return useQuery({
     queryKey: ["previa-aditivo", opcoes],

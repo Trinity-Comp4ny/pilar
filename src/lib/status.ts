@@ -61,6 +61,10 @@ export type StatusDomain =
   | "financeiro"
   | "tipo"
   | "obra"
+  | "atendimento"
+  | "atendimentoCliente"
+  | "emailEnvio"
+  | "projeto_arquivo"
   | "estimativa_obra"
   | "cotacao"
   | "cotacao_convite"
@@ -114,6 +118,13 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
   tipo: {
     Receita: { label: "Receita", tone: "positive" },
     Despesa: { label: "Despesa", tone: "danger" },
+  },
+  projeto_arquivo: {
+    na_fila: { label: "Na fila", tone: "neutral" },
+    lendo: { label: "Lendo", tone: "info" },
+    pronto: { label: "Pronto", tone: "positive" },
+    revisar: { label: "Revisar", tone: "warning" },
+    falhou: { label: "Falhou", tone: "danger" },
   },
   obra: {
     planejada: { label: "Planejada", tone: "warning" },
@@ -193,6 +204,7 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     atrasado: { label: "Atrasada", tone: "danger" },
     nao_iniciado: { label: "Aguardando", tone: "neutral" },
     pausado: { label: "Pausada", tone: "warning" },
+    pendente: { label: "Pendente", tone: "warning" },
   },
   // Triagem de feedback do app (SPEC 112/116).
   feedback: {
@@ -201,6 +213,36 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     planejado: { label: "Planejado", tone: "highlight" },
     resolvido: { label: "Resolvido", tone: "positive" },
     descartado: { label: "Descartado", tone: "neutral" },
+  },
+  // Atendimento do chamado, separado do desenvolvimento (domínio `feedback`).
+  atendimento: {
+    novo: { label: "Novo", tone: "brand" },
+    em_atendimento: { label: "Em atendimento", tone: "info" },
+    aguardando_cliente: { label: "Aguardando cliente", tone: "neutral" },
+    aguardando_pilar: { label: "Aguardando Pilar", tone: "attention" },
+    resolvido: { label: "Resolvido", tone: "positive" },
+    encerrado: { label: "Encerrado", tone: "neutral" },
+  },
+  // O mesmo atendimento, dito para quem abriu o chamado.
+  atendimentoCliente: {
+    novo: { label: "Recebido", tone: "brand" },
+    em_atendimento: { label: "Em atendimento", tone: "info" },
+    aguardando_cliente: { label: "Aguardando você", tone: "attention" },
+    aguardando_pilar: { label: "Aguardando a Pilar", tone: "neutral" },
+    resolvido: { label: "Resolvido", tone: "positive" },
+    encerrado: { label: "Encerrado", tone: "neutral" },
+  },
+  // Situação de cada e-mail transacional (email_envios), atualizada pelo webhook do Resend.
+  emailEnvio: {
+    enviando: { label: "Enviando", tone: "neutral" },
+    enviado: { label: "Enviado", tone: "info" },
+    entregue: { label: "Entregue", tone: "positive" },
+    atrasado: { label: "Atrasado", tone: "warning" },
+    bounce: { label: "Devolvido", tone: "danger" },
+    reclamacao: { label: "Marcado como spam", tone: "danger" },
+    falhou: { label: "Falhou", tone: "danger" },
+    suprimido: { label: "Bloqueado", tone: "neutral" },
+    dry_run: { label: "Teste, não enviado", tone: "neutral" },
   },
   // Novidades do produto (SPEC 152): situação da release no Ultra admin e impacto do item.
   release: {

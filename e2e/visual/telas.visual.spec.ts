@@ -1,5 +1,7 @@
 import path from "node:path";
 import { test, expect, type Page } from "@playwright/test";
+import { TERMS_VERSION } from "../../src/lib/legalVersions";
+import { aditivos, portalRpcs } from "../../scripts/dev-mock/seed.mjs";
 
 /**
  * Regressão visual das telas mais usadas (plano de engenharia 2026-10, onda 2).
@@ -185,17 +187,64 @@ test.describe("Telas do app (desktop 1280×720)", () => {
   const telas = [
     ["inicio", "/inicio"],
     ["projetos-quadro", "/projetos"],
+    ["fluxos", "/projetos/fluxos"],
     ["projeto-detalhe", "/projetos/00000000-0000-0000-0000-000000000401"],
     // Período "tudo": com o padrão "Este mês", o número de linhas mudaria com o dia.
     ["lancamentos", "/financeiro?tab=lancamentos&fp=tudo"],
     // Ampliação de 13/10: os módulos que tinham só teste de fluxo, sem foto da tela.
     ["obras", "/obras"],
     ["obra-detalhe", "/obras/00000000-0000-0000-0000-000000000a01"],
+    ["obra-projeto", "/obras/00000000-0000-0000-0000-000000000a01?tab=projeto"],
     ["tarefas", "/gestao/tarefas"],
     ["leads", "/gestao/leads"],
+    ["lead-detalhe", "/gestao/leads/00000000-0000-0000-0000-000000000201"],
+    ["clientes-lista", "/gestao/clientes"],
     ["cliente-detalhe", "/gestao/clientes/00000000-0000-0000-0000-000000000101"],
     ["propostas", "/gestao/propostas"],
+    ["proposta-nova", "/gestao/propostas/nova"],
+    ["estimativa-escopo", "/obras/estimativas/escopo/00000000-0000-0000-0000-000000000e01"],
   ] as const;
+
+  test("estimativa-escopo-documento", async ({ page }) => {
+    await abrir(page, "/obras/estimativas/escopo/00000000-0000-0000-0000-000000000e01", { esperarAvisos: true });
+    // O seed pode trazer premissa pendente, que segura o documento.
+    const confirmar = page.getByRole("button", { name: "Confirmar" });
+    await expect(page.getByRole("button", { name: "Documento do cliente" })).toBeVisible();
+    while (await confirmar.count()) await confirmar.first().click();
+    await page.getByRole("button", { name: "Documento do cliente" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveScreenshot("estimativa-escopo-documento.png", opcoes(page));
+  });
+
+  test("financeiro-importar-lancamentos", async ({ page }) => {
+    await abrir(page, "/financeiro?tab=lancamentos&fp=tudo", { esperarAvisos: true });
+    await page.getByRole("button", { name: "Importar" }).first().click();
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Importar lançamentos" });
+    await expect(dialogo.getByRole("radio", { name: "Extrato bancário" })).toBeVisible();
+    await expect(dialogo).toHaveScreenshot("financeiro-importar-lancamentos.png", opcoes(page));
+  });
+
+  test("tarefa-nova", async ({ page }) => {
+    await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
+    await page.getByRole("button", { name: "Nova tarefa" }).first().click();
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Prioridade" });
+    await expect(dialogo.getByRole("radio", { name: "Média" })).toBeVisible();
+    await expect(dialogo).toHaveScreenshot("tarefa-nova.png", opcoes(page));
+  });
+
+  test("transferencia-nova", async ({ page }) => {
+    await abrir(page, "/gestao/financeiro?new=transferencia", { esperarAvisos: true });
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Novo lançamento" });
+    await expect(dialogo.getByText("De onde para onde")).toBeVisible();
+    await expect(dialogo).toHaveScreenshot("transferencia-nova.png", opcoes(page));
+  });
+
+  test("lancamento-novo", async ({ page }) => {
+    await abrir(page, "/gestao/financeiro?new=despesa", { esperarAvisos: true });
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Novo lançamento" });
+    await expect(dialogo.getByRole("radio", { name: "Despesa" })).toBeVisible();
+    await expect(dialogo).toHaveScreenshot("lancamento-novo.png", opcoes(page));
+  });
 
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
@@ -205,6 +254,254 @@ test.describe("Telas do app (desktop 1280×720)", () => {
       await expect(page).toHaveScreenshot(`${nome}.png`, opcoes(page));
     });
   }
+
+  test("criar-senha-campo", async ({ page }) => {
+    await abrir(page, "/campo/convite?token=exemplo&motivo=senha");
+    await expect(page.getByRole("heading", { name: "Crie sua senha nova" })).toBeVisible();
+    await expect(page).toHaveScreenshot("criar-senha-campo.png", opcoes(page));
+  });
+
+  test("criar-senha-portal", async ({ page }) => {
+    await page.route("**/rest/v1/rpc/portal_convite_consultar", (rota) =>
+      rota.fulfill({ json: { ok: true, nome: "Cliente Teste", email: "cliente@teste.com", empresa: "Escritório" } })
+    );
+    await abrir(page, "/cliente/convite?token=exemplo&motivo=senha");
+    await expect(page.getByRole("heading", { name: "Crie sua senha nova" })).toBeVisible();
+    await expect(page).toHaveScreenshot("criar-senha-portal.png", opcoes(page));
+  });
+});
+
+/**
+ * O usuário do seed é ultra_admin e vem com os primeiros passos dispensados, então nem a
+ * janela dos Termos nem a pílula aparecem. Só a leitura do próprio perfil é trocada.
+ */
+async function comoAdminNovo(page: Page) {
+  await page.route(
+    (url) => url.pathname.endsWith("/rest/v1/profiles") && !!url.searchParams.get("select")?.startsWith("*,empresas"),
+    async (route) => {
+      const resposta = await route.fetch();
+      const perfil = await resposta.json();
+      await route.fulfill({
+        response: resposta,
+        json: { ...perfil, role: "admin", onboarding_state: { ...perfil.onboarding_state, dismissed: false } },
+      });
+    }
+  );
+}
+
+test.describe("Avisos por cima da tela", () => {
+  // A janela dos Termos precisa cobrir tudo, inclusive sidebar e canto. O auth.setup já
+  // aceita a versão atual, então a leitura do aceite é zerada só aqui.
+  test("termos-janela", async ({ page }) => {
+    await comoAdminNovo(page);
+    await page.route(/rest\/v1\/terms_acceptances\?/, (route) => route.fulfill({ json: [] }));
+    await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
+    await expect(page.getByRole("dialog", { name: "Novos Termos de Uso" })).toBeVisible();
+    await expect(page).toHaveScreenshot("termos-janela.png", opcoes(page));
+  });
+
+  test("primeiros-passos-minimizado", async ({ page }) => {
+    await comoAdminNovo(page);
+    // Como admin a janela dos Termos abriria por cima: aqui o aceite já existe.
+    await page.route(/rest\/v1\/terms_acceptances\?/, (route) =>
+      route.fulfill({ json: [{ terms_version: TERMS_VERSION }] })
+    );
+    await abrir(page, "/gestao/tarefas", { esperarAvisos: true });
+    const pilula = page.getByRole("button", { name: /^Primeiros passos/ });
+    // Sem aviso no canto o painel abre inteiro; com aviso já nasce minimizado.
+    const minimizar = page.getByRole("button", { name: "Minimizar" });
+    await expect(pilula.or(minimizar)).toBeVisible();
+    if (await minimizar.isVisible()) await minimizar.click();
+    await expect(pilula).toHaveScreenshot("primeiros-passos-minimizado.png", opcoes(page));
+  });
+});
+
+test.describe("Planta da obra", () => {
+  // O seed não tem projeto lido: o arquivo pronto e o planta.json são fixados aqui.
+  test("obra-projeto-planta", async ({ page }) => {
+    await page.route(/rest\/v1\/obra_projeto_arquivo\?/, (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: "00000000-0000-0000-0000-0000000000b1",
+            obra_id: "00000000-0000-0000-0000-000000000a01",
+            nome: "arquitetonico.dwg",
+            disciplina: "arquitetura",
+            formato: "dwg",
+            tamanho_bytes: 1048576,
+            status: "pronto",
+            detalhe: null,
+            created_at: "2026-01-05T12:00:00Z",
+          },
+        ],
+      })
+    );
+    await page.route(/storage\/v1\/object\/obra-projeto\/.*planta\.json/, (route) =>
+      route.fulfill({ path: path.resolve("e2e/visual/fixtures/planta-exemplo.json"), contentType: "application/json" })
+    );
+    await abrir(page, "/obras/00000000-0000-0000-0000-000000000a01?tab=projeto", { esperarAvisos: true });
+    await expect(page.getByRole("img", { name: /planta/i })).toBeVisible();
+    await expect(page).toHaveScreenshot("obra-projeto-planta.png", opcoes(page));
+    await page.locator("path.cursor-pointer").first().click();
+    await expect(page.getByRole("region", { name: "Detalhes da seleção" })).toBeVisible();
+    await expect(page).toHaveScreenshot("obra-projeto-planta-selecao.png", opcoes(page));
+  });
+});
+
+test.describe("Aviso de fluxo no projeto", () => {
+  // O seed não liga projeto a fluxo: o vínculo e o fluxo são fixados aqui; as disciplinas são as do seed.
+  test("projeto-aviso-fluxo", async ({ page }) => {
+    await page.route(/rest\/v1\/projetos\?select=fluxo_id/, (route) =>
+      route.fulfill({
+        json: {
+          fluxo_id: "00000000-0000-0000-0000-0000000000f1",
+          fluxo_visto_em: null,
+          status: "Em Andamento",
+          data_inicio: "2026-01-05",
+        },
+      })
+    );
+    await page.route(/rest\/v1\/fluxos_disciplinas\?select=nome/, (route) =>
+      route.fulfill({
+        json: { nome: "Galpão logístico", etapas: [{ ordem: 1, nome: "CFTV + Dados" }], updated_at: "2026-01-05" },
+      })
+    );
+    await abrir(page, "/projetos/00000000-0000-0000-0000-000000000401", { esperarAvisos: true });
+    const aviso = page.getByRole("status").filter({ hasText: "está diferente deste projeto" });
+    await expect(aviso).toHaveScreenshot("projeto-aviso-fluxo.png", opcoes(page));
+  });
+});
+
+test.describe("Detalhe da disciplina (desktop 1280×720)", () => {
+  // Prioridade em chips (R14): a foto é do painel que abre ao clicar na disciplina.
+  test("disciplina-detalhe", async ({ page }) => {
+    await abrir(page, "/projetos/00000000-0000-0000-0000-000000000401", { esperarAvisos: true });
+    await page.getByRole("tab", { name: /Disciplinas/ }).click();
+    await page.getByText("Estrutural", { exact: true }).locator("visible=true").first().click();
+    const painel = page.getByRole("dialog");
+    await expect(painel.getByRole("radiogroup", { name: "Prioridade" })).toBeVisible();
+    await esperarCarregado(page);
+    await fixarTextoVariavel(page);
+    await expect(painel).toHaveScreenshot("disciplina-detalhe.png", opcoes(page));
+  });
+});
+
+test.describe("Configurações (desktop 1280×720)", () => {
+  // Painel Notificações: notificação do sistema neste aparelho e a grade por canal.
+  // O CI não tem chave VAPID, então a chave fica travada com o aviso de ambiente.
+  test("configuracoes-notificacoes", async ({ page }) => {
+    await abrir(page, "/seguranca");
+    await page
+      .getByRole("navigation", { name: "Seções de configurações" })
+      .getByRole("button", { name: "Notificações" })
+      .click();
+    await expect(page.getByText("Neste aparelho")).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Aparelho: Obras" })).toBeVisible();
+    await expect(page).toHaveScreenshot("configuracoes-notificacoes.png", opcoes(page));
+  });
+});
+
+// Os chamados do seed não existem: a lista e a conversa são fixadas aqui. Como o conteúdo
+// é fixo, a tabela aparece na foto (as datas viram "0000" em fixarTextoVariavel).
+const CHAMADO_ABERTO = "00000000-0000-0000-0000-0000000000c1";
+
+function chamado(id: string, protocolo: string, categoria: string, titulo: string, status: string) {
+  return {
+    id,
+    protocolo,
+    categoria,
+    tipo: categoria === "bug" ? "bug" : "sugestao",
+    titulo,
+    descricao: "Ao exportar o relatório do mês, o arquivo sai sem a coluna de saldo.",
+    status_atendimento: status,
+    print_path: null,
+    created_at: "2026-01-05T12:00:00Z",
+    ultima_interacao_em: "2026-01-06T12:00:00Z",
+    resolvido_em: null,
+  };
+}
+
+async function fixarChamados(page: Page) {
+  await page.route(/rest\/v1\/feature_suggestions\?/, (route) =>
+    route.fulfill({
+      json: [
+        chamado(CHAMADO_ABERTO, "CH-2026-000003", "bug", "Relatório sem a coluna de saldo", "aguardando_cliente"),
+        chamado("00000000-0000-0000-0000-0000000000c2", "CH-2026-000002", "duvida", "Como convidar o cliente", "novo"),
+        chamado(
+          "00000000-0000-0000-0000-0000000000c3",
+          "CH-2026-000001",
+          "sugestao",
+          "Filtro por disciplina",
+          "resolvido"
+        ),
+      ],
+    })
+  );
+  await page.route(/rest\/v1\/feature_suggestion_eventos\?/, (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: "00000000-0000-0000-0000-0000000000e1",
+          tipo: "status",
+          de: "aguardando_cliente",
+          para: "resolvido",
+          reabertura: false,
+          tipo_autor: "pilar",
+          created_at: "2026-01-05T15:01:00Z",
+        },
+        {
+          id: "00000000-0000-0000-0000-0000000000e2",
+          tipo: "status",
+          de: "resolvido",
+          para: "aguardando_pilar",
+          reabertura: true,
+          tipo_autor: "cliente",
+          created_at: "2026-01-06T12:00:01Z",
+        },
+      ],
+    })
+  );
+  await page.route(/rest\/v1\/feature_suggestion_mensagens\?/, (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: "00000000-0000-0000-0000-0000000000d1",
+          autor_id: null,
+          tipo_autor: "pilar",
+          conteudo: "Conseguimos reproduzir. Qual mês você estava exportando?",
+          visibilidade: "publica",
+          anexos: [],
+          created_at: "2026-01-05T15:00:00Z",
+        },
+        {
+          id: "00000000-0000-0000-0000-0000000000d2",
+          autor_id: null,
+          tipo_autor: "cliente",
+          conteudo: "O de dezembro.",
+          visibilidade: "publica",
+          anexos: [],
+          created_at: "2026-01-06T12:00:00Z",
+        },
+      ],
+    })
+  );
+}
+
+test.describe("Meus chamados (desktop 1280×720)", () => {
+  test("meus-chamados", async ({ page }) => {
+    await fixarChamados(page);
+    await abrir(page, "/meus-chamados", { esperarAvisos: true });
+    await expect(page.getByText("Relatório sem a coluna de saldo")).toBeVisible();
+    await expect(page).toHaveScreenshot("meus-chamados.png", { ...opcoes(page), mask: [] });
+  });
+
+  test("meus-chamados-conversa", async ({ page }) => {
+    await fixarChamados(page);
+    await abrir(page, `/meus-chamados?chamado=${CHAMADO_ABERTO}`, { esperarAvisos: true });
+    const conversa = page.getByRole("dialog");
+    await expect(conversa.getByText("O de dezembro.")).toBeVisible();
+    await expect(conversa).toHaveScreenshot("meus-chamados-conversa.png", opcoes(page));
+  });
 });
 
 test.describe("Celular (390×844)", () => {
@@ -215,6 +512,13 @@ test.describe("Celular (390×844)", () => {
     await abrir(page, "/inicio", { esperarAvisos: true });
     await expect(page.locator("#main-content")).toBeVisible();
     await expect(page).toHaveScreenshot("inicio-celular.png", opcoes(page));
+  });
+
+  test("meus-chamados-celular", async ({ page }) => {
+    await fixarChamados(page);
+    await abrir(page, "/meus-chamados", { esperarAvisos: true });
+    await expect(page.getByText("Relatório sem a coluna de saldo")).toBeVisible();
+    await expect(page).toHaveScreenshot("meus-chamados-celular.png", { ...opcoes(page), mask: [] });
   });
 });
 
@@ -230,6 +534,54 @@ test.describe("Login (sem sessão)", () => {
       mask: [...mascaras(page), page.locator("iframe")],
     });
   });
+
+  test("checkout", async ({ page }) => {
+    // Planos fixos: a tela não muda quando o preço do banco mudar.
+    await page.route("**/rest/v1/pilar_subscription_plans*", (rota) =>
+      rota.fulfill({
+        json: [
+          ["starter", "Essencial", 290, 15],
+          ["pro", "Profissional", 490, 40],
+          ["enterprise", "Escala", 990, null],
+        ].map(([slug, nome, preco, projetos], i) => ({
+          id: slug,
+          slug,
+          nome,
+          descricao: null,
+          preco_mensal: preco,
+          preco_anual: Number(preco) * 10,
+          max_usuarios: null,
+          max_projetos: projetos,
+          max_obras: 5,
+          max_leads: 200,
+          tokens_mensais: 2_000_000,
+          features: [],
+          destaque: false,
+          ordem: i,
+        })),
+      })
+    );
+    await abrir(page, "/checkout?plano=pro");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page).toHaveScreenshot("checkout.png", opcoes(page));
+  });
+
+  test("recuperar-senha", async ({ page }) => {
+    await abrir(page, "/forgot-password");
+    await expect(page.getByRole("heading", { name: "Recuperar a senha" })).toBeVisible();
+    await expect(page).toHaveScreenshot("recuperar-senha.png", opcoes(page));
+  });
+
+  for (const [nome, rota] of [
+    ["recuperar-senha-campo", "/campo/esqueci-senha"],
+    ["recuperar-senha-portal", "/cliente/esqueci-senha"],
+  ]) {
+    test(nome, async ({ page }) => {
+      await abrir(page, rota);
+      await expect(page.getByRole("heading", { name: "Recuperar a senha" })).toBeVisible();
+      await expect(page).toHaveScreenshot(`${nome}.png`, opcoes(page));
+    });
+  }
 });
 
 test.describe("Portal do cliente", () => {
@@ -250,5 +602,34 @@ test.describe("Portal do cliente", () => {
     await fixarTextoVariavel(page);
     await expect(page.getByRole("heading", { level: 1, name: /Olá/i })).toBeVisible();
     await expect(page).toHaveScreenshot("portal-dashboard.png", opcoes(page));
+  });
+});
+
+// O seed do CI não tem aditivo enviado nem resposta: a leitura é fixada aqui.
+test.describe("Aditivo com aceite do cliente", () => {
+  test("projeto-aditivos", async ({ page }) => {
+    await page.route(/rest\/v1\/escopos_safe\?/, (route) =>
+      route.request().url().includes("tipo=eq.escopo") ? route.continue() : route.fulfill({ json: aditivos })
+    );
+    await abrir(page, "/projetos/00000000-0000-0000-0000-000000000401#escopo", { esperarAvisos: true });
+    const cartoes = page.getByTestId("aditivo-card");
+    await expect(cartoes).toHaveCount(2);
+    await expect(cartoes.nth(0)).toHaveScreenshot("aditivo-aguardando.png", opcoes(page));
+    await expect(cartoes.nth(1)).toHaveScreenshot("aditivo-aceito.png", opcoes(page));
+  });
+});
+
+test.describe("Aditivo no portal", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("portal-aditivos", async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem("pilar_portal_token", "exemplo"));
+    await page.route(/rest\/v1\/rpc\//, (route) => {
+      const rpc = new URL(route.request().url()).pathname.split("/").pop() as keyof typeof portalRpcs;
+      return route.fulfill({ json: portalRpcs[rpc] ?? null });
+    });
+    await abrir(page, "/cliente/projeto/00000000-0000-0000-0000-000000000401");
+    await expect(page.getByText("Aditivo para você responder")).toBeVisible();
+    await expect(page).toHaveScreenshot("portal-aditivos.png", opcoes(page));
   });
 });

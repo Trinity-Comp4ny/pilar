@@ -63,7 +63,7 @@ describe("PropostaPublica", () => {
     expect(screen.getByRole("button", { name: "Confirmar aceite" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: "Abrir outra versão" }));
 
-    expect(await screen.findByRole("heading", { name: /V3/ })).toBeInTheDocument();
+    expect(await screen.findByText("Proposta comercial · V3")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Confirmar aceite" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Aceitar proposta" })).toBeInTheDocument();
     expect(invoke).toHaveBeenNthCalledWith(2, "proposta-link", { body: { token: outroToken, acao: "abrir" } });
@@ -90,8 +90,57 @@ describe("PropostaPublica", () => {
   it.each(["substituida", "expirada", "encerrada"])("mostra PDF da versão %s sem oferecer aceite", async (estado) => {
     invoke.mockResolvedValue({ data: { ...dados, estado }, error: null });
     abrir();
-    expect(await screen.findByRole("heading", { name: /V2/ })).toBeInTheDocument();
+    expect(await screen.findByText("Proposta comercial · V2")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Aceitar proposta" })).not.toBeInTheDocument();
+  });
+
+  it("mostra o escopo, o prazo e as parcelas da proposta", async () => {
+    invoke.mockResolvedValue({
+      data: {
+        ...dados,
+        titulo: "Residencial Vale Verde",
+        codigo: "PRP-12",
+        cliente: "Incorporadora Vale Verde",
+        valor: 48000,
+        prazo_dias: 75,
+        validade: "2026-12-10",
+        disciplinas: [
+          {
+            disciplina: "Arquitetônico",
+            entregaveis: "Anteprojeto",
+            prazo_dias: 25,
+            revisoes: 2,
+            valor: 16800,
+            parcela_pct: 35,
+          },
+          { disciplina: "Estrutural", entregaveis: null, prazo_dias: 20, revisoes: 1, valor: 12000, parcela_pct: 25 },
+        ],
+      },
+      error: null,
+    });
+    abrir();
+    expect(await screen.findByRole("heading", { name: "Residencial Vale Verde" })).toBeInTheDocument();
+    expect(screen.getByText("Para Incorporadora Vale Verde")).toBeInTheDocument();
+    expect(screen.getByText("75 dias úteis")).toBeInTheDocument();
+    expect(screen.getByText("2 parcelas")).toBeInTheDocument();
+    expect(screen.getByText("Anteprojeto · 25 dias · 2 revisões")).toBeInTheDocument();
+    expect(screen.getByText("20 dias · 1 revisão")).toBeInTheDocument();
+  });
+
+  it("envia o pedido de ajuste com a mensagem e mostra a confirmação", async () => {
+    invoke.mockResolvedValueOnce({ data: dados, error: null });
+    invoke.mockResolvedValueOnce({ data: { ...dados, ajuste_pedido_em: "2026-12-15T12:00:00Z" }, error: null });
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: "Pedir ajuste" }));
+    const enviar = screen.getByRole("button", { name: "Enviar pedido" });
+    expect(enviar).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("O que precisa mudar"), { target: { value: "  Reduzir o prazo  " } });
+    fireEvent.click(enviar);
+    expect(await screen.findByText(/Pedido de ajuste enviado em/)).toBeInTheDocument();
+    expect(invoke).toHaveBeenNthCalledWith(2, "proposta-link", {
+      body: { token, acao: "ajuste", mensagem: "Reduzir o prazo" },
+    });
+    expect(track).toHaveBeenCalledWith("proposta_link_ajuste_pedido");
   });
 
   it("exibe o estado indisponível para link inexistente", async () => {

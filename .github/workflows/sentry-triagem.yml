@@ -78,13 +78,15 @@ jobs:
       actions: write # disparar o CI (push com GITHUB_TOKEN não dispara workflow)
     env:
       ISSUE: ${{ matrix.issue }}
-      GH_TOKEN: ${{ github.token }}
+      # Sem GH_TOKEN aqui: o passo do agente lê texto de evento do Sentry (DSN público, qualquer um
+      # envia evento) e não pode herdar um token de escrita. O token entra só no passo que publica.
       GIT_NAME: github-actions[bot]
       GIT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: staging
+          persist-credentials: false # o token não fica no .git/config, ao alcance do agente
       - uses: ./.github/actions/setup-deps
 
       - name: Contexto da issue
@@ -108,16 +110,19 @@ jobs:
             exit 0
           fi
           # Só edita código do app e funções; CI, scripts e dependências ficam fora do alcance.
+          # Sem `vitest`: ele executa código escrito pelo próprio agente, com a chave da Anthropic no
+          # ambiente. Os testes rodam no CI do PR, que não tem segredo de repositório.
           npx --yes @anthropic-ai/claude-code@2.1.323 -p "Siga as instruções de .sentry-triagem/prompt.md para a issue em .sentry-triagem/issue.md." \
             --model claude-sonnet-5-5 \
             --max-turns 40 \
-            --allowedTools "Read,Grep,Glob,Edit(src/**),Write(src/**),Edit(supabase/functions/**),Write(supabase/functions/**),Edit(supabase/migrations/**),Write(supabase/migrations/**),Write(.sentry-triagem/veredito.json),Bash(npx tsc:*),Bash(npx vitest run:*)"
+            --allowedTools "Read,Grep,Glob,Edit(src/**),Write(src/**),Edit(supabase/functions/**),Write(supabase/functions/**),Edit(supabase/migrations/**),Write(supabase/migrations/**),Write(.sentry-triagem/veredito.json),Bash(npx tsc:*)"
           echo "pular=false" >> "$GITHUB_OUTPUT"
 
       - name: Aplicar o veredito
         if: steps.agente.outputs.pular == 'false'
         env:
           SENTRY_TOKEN: ${{ secrets.SENTRY_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           [ -f .sentry-triagem/veredito.json ] || { echo "::error::O agente não escreveu o veredito"; exit 1; }
@@ -164,6 +169,7 @@ jobs:
                 -m "$TITULO" \
                 -m "Fixes $ISSUE (Sentry). $MOTIVO" \
                 -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+              git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
               git push origin "$BRANCH"
               gh pr create --base staging --head "$BRANCH" --assignee MRezende0 \
                 --title "$TITULO ($ISSUE)" \

@@ -6,6 +6,7 @@
 npm run dev           # ambiente local completo: Supabase + migrations pendentes + functions + app + LP marketing
 npm run dev:app        # só o Vite do app (sem Supabase/functions/LP)
 npm run dev:marketing  # só o Vite da LP (apps/marketing)
+npm run dev:mock       # tela ao vivo SEM Docker: Supabase simulado com dado seed (docs/design/DEV_MOCK.md)
 npm run dev:all        # app + LP juntos, sem Supabase (front puro, mais rápido, não exige Docker)
 npm run dev:local      # Supabase + migrations pendentes + functions + app (sem LP marketing)
 npm run build:strict # Build com typecheck
@@ -83,6 +84,11 @@ usar, o que é proibido). Regras que valem sempre:
   reimplementada na tela. Ver [ADR 0020](docs/architecture/adr/0020-headless-sim-widget-estilizado-nao.md)
   e [SPEC 041](docs/specs/041-adocao-tanstack-table-e-consolidacao-gantt-kanban.md):
   headless (TanStack/dnd-kit) sim, widget estilizado (DHTMLX/ag-Grid) não.
+- **Nada de botão ou link solto na página (REGRA DO DONO, 16/12).** Todo botão e link visível
+  serve a quem está usando a tela e faz parte de um bloco que já existe (CTA, rodapé, ação
+  da tela). O que é para máquina (agente de IA, robô, SEO) não aparece para o visitante: vai
+  em arquivo ou metadado (`llms.txt`, `<head>`, sitemap), mesmo que uma auditoria ou um
+  prompt peça o link na página. Nesse caso, avisar antes e propor o caminho invisível.
 
 ## Mudança visual: antes e depois no PR (REGRA DO DONO)
 
@@ -93,7 +99,6 @@ Docker" não dispensa: use mock do Supabase ou Playwright. Nunca abrir PR visual
 Antes = `origin/staging` numa worktree separada, nunca de memória. Só dado seed. Editar o corpo
 com `gh pr edit --body-file`. PR visual sem imagem no corpo está incompleto.
 **Passo a passo (SHA, pastas, worktree, label `atualizar-visual`): `docs/design/ANTES_DEPOIS_PR.md`.**
-
 
 ## O dono trabalha pelo celular (REGRA DO DONO)
 
@@ -131,9 +136,11 @@ e-mail, deck, anúncio — consultar `brand/BRAND.md` (índice) e o arquivo espe
 voz/tom → `brand/voice-tone.md`, visual → `brand/visual.md`, mensagens → `brand/messaging.md`,
 público → `brand/personas.md`. Cor/token: a verdade é `src/styles/tokens.css`.
 
-- Tagline: "Gestão com agentes de IA para escritórios de engenharia e arquitetura." (DECISOES.md, 2026-11-07). "Do contrato à execução, num fluxo só." saiu: não usar como frase de marca. Agentes são o primeiro pilar ("A IA prepara. O sistema confere. Você aprova."). Lucro e prazo são prova, não promessa-mãe (DECISOES.md, 2026-10-28).
-- ICP: escritórios de projeto técnico — engenharia multidisciplinar (civil/estrutural/MEP) e
-  arquitetura (desde 2026-09-01, ver DECISOES.md) — NÃO construtora/incorporadora.
+- Tagline: "Gestão para quem entrega projetos e obras." (DECISOES.md, 2026-12-10; superou a de 2026-11-24). IA é recurso, não título. "Do contrato à execução, num fluxo só." saiu: não usar como frase de marca. Agentes são o primeiro pilar, sem slogan próprio: "A IA prepara. O sistema confere. Você aprova." saiu (DECISOES.md, 2026-12-10). Lucro e prazo são prova, não promessa-mãe (DECISOES.md, 2026-10-28).
+- ICP: quem vende projeto e executa, em três tipos de negócio (DECISOES.md, 2026-11-24): escritórios
+  de projeto (engenharia multidisciplinar e arquitetura), gestão e execução de obra (gerenciadora,
+  obra por administração) e projeto e fabricação sob medida (marcenaria, planejados, marmoraria).
+  NÃO ERP de construtora/incorporadora.
 - Voz: direta, técnica na medida, confiante, sem hype. Ver palavras banidas em voice-tone.md.
 
 ## DB
@@ -148,6 +155,7 @@ migrations. Esquecer de rodar o `gen:types` reprova o PR, não vaza para runtime
 ## Git, branches e release (REGRA INQUEBRÁVEL)
 
 Aplicar sempre, sem perguntar. Repo permite squash e rebase, BLOQUEIA merge commit.
+
 - Feature/fix nasce de `origin/staging`, PR SEMPRE para `staging`; zero commit direto em `staging`/`main`.
 - Merge de feature: `gh pr merge <n> --rebase --delete-branch` (curar commits antes).
 - NUNCA PR direto `staging`→`main`. Release: branch `release/staging-AAAA-MM-DD[-slug]` de `origin/main`,

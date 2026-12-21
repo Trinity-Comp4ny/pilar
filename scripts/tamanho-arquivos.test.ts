@@ -15,13 +15,11 @@ const LIMITE = 700;
 
 const TETO: Record<string, number> = {
   "pages/obras/components/RdoFormDialog.tsx": 933,
-  "pages/propostas/index.tsx": 1290,
   "pages/obras/components/CotacaoDetailDialog.tsx": 1093,
   "pages/campo/CampoRegistrarDia.tsx": 990,
   "pages/leads/index.tsx": 901,
   "pages/financeiro/components/LancamentoFormDialog.tsx": 750,
   "pages/projetos/components/useProjetoForm.ts": 865,
-  "pages/projetos/components/DisciplinasTableView.tsx": 737,
   "pages/projetos/components/DisciplinaDetailDialog.tsx": 744,
   "pages/pessoas/components/PessoaFormDialog.tsx": 751,
   "pages/chat/useChat.ts": 740,

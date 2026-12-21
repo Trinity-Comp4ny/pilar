@@ -1,5 +1,7 @@
+import { ContadorPendencias } from "@/components/ContadorPendencias";
+import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowRight, ExternalLink, Globe, MapPin } from "lucide-react";
+import { AlertTriangle, ArrowRight, ArrowUp, ExternalLink, Globe, MapPin } from "lucide-react";
 import { AvatarStack } from "@/components/AvatarStack";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import { KanbanCard } from "@/components/kanban/KanbanCard";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ObraResumo } from "@/pages/obras/hooks/useObras";
 import { lerCusto, type ResumoCusto, type SemaforoCusto } from "@/pages/obras/lib/semaforoCusto";
@@ -46,6 +48,7 @@ export function ObraCard({
   canEdit = false,
   onMoveStatus,
   custo,
+  pendencias = 0,
 }: {
   obra: ObraResumo;
   isDragging?: boolean;
@@ -53,8 +56,11 @@ export function ObraCard({
   onMoveStatus?: (obra: ObraResumo, status: string) => void;
   /** Previsto e realizado da obra; sem previsto, o card não mostra a linha de custo. */
   custo?: ResumoCusto;
+  /** Arquivos do projeto que esperam a pessoa (SPEC 174). */
+  pendencias?: number;
 }) {
   const navigate = useNavigate();
+  const mascarar = useMoneyMask();
   const prazo = prazoDaObra(obra);
   const leitura = lerCusto(custo, obra.avanco);
 
@@ -64,6 +70,7 @@ export function ObraCard({
       isDragging={isDragging}
       eyebrow={
         <>
+          <ContadorPendencias total={pendencias} />
           {obra.cidade && (
             <span className="inline-flex min-w-0 items-center gap-1">
               <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -111,12 +118,12 @@ export function ObraCard({
         <div className="flex w-full flex-col gap-1">
           <div className="flex w-full items-center gap-2">
             <Progress value={obra.avanco} className="h-1 flex-1" aria-label="Avanço da obra" />
-            <span className="w-8 text-right text-[11px] tabular-nums">{obra.avanco}%</span>
+            <span className="w-12 text-right text-xs tabular-nums">{obra.avanco}%</span>
           </div>
           {leitura && custo && (
             <div
               className="flex w-full items-center gap-2"
-              title={`${COR_SEMAFORO[leitura.semaforo].rotulo}: ${formatCurrency(custo.realizado)} de ${formatCurrency(custo.previsto)}`}
+              title={`${COR_SEMAFORO[leitura.semaforo].rotulo}: ${mascarar(custo.realizado)} de ${mascarar(custo.previsto)}`}
               data-testid="obra-custo"
               data-semaforo={leitura.semaforo}
             >
@@ -126,7 +133,23 @@ export function ObraCard({
                 indicatorClassName={COR_SEMAFORO[leitura.semaforo].barra}
                 aria-label="Custo realizado sobre o orçado"
               />
-              <span className={cn("w-8 text-right text-[11px] tabular-nums", COR_SEMAFORO[leitura.semaforo].texto)}>
+              <span
+                className={cn(
+                  "flex w-12 items-center justify-end gap-0.5 text-xs tabular-nums",
+                  COR_SEMAFORO[leitura.semaforo].texto
+                )}
+              >
+                {/* Ícone além da cor: âmbar e vermelho se confundem (daltonismo). */}
+                {leitura.semaforo !== "verde" && (
+                  <>
+                    {leitura.semaforo === "vermelho" ? (
+                      <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <ArrowUp className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="sr-only">{COR_SEMAFORO[leitura.semaforo].rotulo}</span>
+                  </>
+                )}
                 {leitura.gastoPct}%
               </span>
             </div>
@@ -139,11 +162,22 @@ export function ObraCard({
             {obra.data_fim_prevista ? `Fim ${formatDate(obra.data_fim_prevista)}` : "Sem prazo"}
           </span>
           <div className="flex items-center gap-2">
+            {/* R31: preço visível no card — o orçado (previsto) da obra, em
+                compacto; o exato (previsto/realizado) está no tooltip e no
+                detalhe. Sem custo previsto, nada aparece (sem inventar dado). */}
+            {custo && custo.previsto > 0 && (
+              <span
+                className="font-medium tabular-nums text-foreground/80"
+                title={`Orçado ${mascarar(custo.previsto)} · Realizado ${mascarar(custo.realizado)}`}
+              >
+                Orçado {mascarar(custo.previsto, { compact: true })}
+              </span>
+            )}
             {obra.responsavel?.nome && <AvatarStack pessoas={[obra.responsavel.nome]} max={1} size="xs" />}
             {prazo && (
               <Badge
                 className={cn(
-                  "inline-flex items-center gap-0.5 px-1.5 py-0 text-[11px] font-normal",
+                  "inline-flex items-center gap-0.5 px-1.5 py-0 text-xs font-normal",
                   prazo.atrasada ? "bg-danger-soft text-danger-strong" : "bg-muted text-muted-foreground"
                 )}
                 title={prazo.atrasada ? `Atrasada há ${prazo.dias} dia(s)` : `Faltam ${prazo.dias} dia(s)`}

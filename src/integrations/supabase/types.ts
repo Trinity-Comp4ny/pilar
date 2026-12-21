@@ -924,6 +924,179 @@ export type Database = {
         }
         Relationships: []
       }
+      autodesk_conexoes: {
+        Row: {
+          empresa_id: string
+          expira_em: string
+          monitoramento_geracao: string
+          tokens: string
+          usuario_id: string
+        }
+        Insert: {
+          empresa_id: string
+          expira_em: string
+          monitoramento_geracao?: string
+          tokens: string
+          usuario_id: string
+        }
+        Update: {
+          empresa_id?: string
+          expira_em?: string
+          monitoramento_geracao?: string
+          tokens?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autodesk_conexoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_conexoes_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_conexoes_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      autodesk_estados: {
+        Row: {
+          empresa_id: string
+          expira_em: string
+          hash: string
+          retorno: string
+          usuario_id: string
+        }
+        Insert: {
+          empresa_id: string
+          expira_em: string
+          hash: string
+          retorno: string
+          usuario_id: string
+        }
+        Update: {
+          empresa_id?: string
+          expira_em?: string
+          hash?: string
+          retorno?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autodesk_estados_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_estados_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_estados_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: true
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      autodesk_recursos: {
+        Row: {
+          id: string
+          nome: string
+          projeto_externo: string
+          projeto_id: string
+          recurso_externo: string
+          tipo: string
+          url: string
+          vinculado_ao_projeto: boolean
+        }
+        Insert: {
+          id?: string
+          nome: string
+          projeto_externo: string
+          projeto_id: string
+          recurso_externo: string
+          tipo: string
+          url: string
+          vinculado_ao_projeto?: boolean
+        }
+        Update: {
+          id?: string
+          nome?: string
+          projeto_externo?: string
+          projeto_id?: string
+          recurso_externo?: string
+          tipo?: string
+          url?: string
+          vinculado_ao_projeto?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autodesk_recursos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autodesk_recursos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      autodesk_vinculos: {
+        Row: {
+          disciplina_id: string
+          projeto_id: string
+          recurso_id: string
+        }
+        Insert: {
+          disciplina_id: string
+          projeto_id: string
+          recurso_id: string
+        }
+        Update: {
+          disciplina_id?: string
+          projeto_id?: string
+          recurso_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autodesk_vinculos_projeto_id_disciplina_id_fkey"
+            columns: ["projeto_id", "disciplina_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_disciplinas"
+            referencedColumns: ["projeto_id", "id"]
+          },
+          {
+            foreignKeyName: "autodesk_vinculos_projeto_id_recurso_id_fkey"
+            columns: ["projeto_id", "recurso_id"]
+            isOneToOne: false
+            referencedRelation: "autodesk_recursos"
+            referencedColumns: ["projeto_id", "id"]
+          },
+        ]
+      }
       campo_accounts: {
         Row: {
           aceite_audio_em: string | null
@@ -1313,6 +1486,7 @@ export type Database = {
           chaves_pix: Json | null
           contas_bancarias: Json | null
           contato: string | null
+          contatos: Json
           cpf_cnpj: string | null
           created_at: string | null
           created_by: string | null
@@ -1333,6 +1507,7 @@ export type Database = {
           chaves_pix?: Json | null
           contas_bancarias?: Json | null
           contato?: string | null
+          contatos?: Json
           cpf_cnpj?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -1353,6 +1528,7 @@ export type Database = {
           chaves_pix?: Json | null
           contas_bancarias?: Json | null
           contato?: string | null
+          contatos?: Json
           cpf_cnpj?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -2608,13 +2784,24 @@ export type Database = {
           custo_estimado: number | null
           deleted_at: string | null
           descricao: string
+          descricao_cliente: string | null
           empresa_id: string
+          enviado_cliente_em: string | null
           horas_estimadas: number | null
           id: string
           impacto_prazo_dias: number | null
           justificativa: string | null
+          motivo_cliente: string | null
           origem_manual: boolean
           projeto_id: string
+          responder_ate: string | null
+          resposta_cliente: string | null
+          resposta_cliente_comentario: string | null
+          resposta_cliente_em: string | null
+          resposta_cliente_id: string | null
+          resposta_cliente_ip: unknown
+          resposta_cliente_nome: string | null
+          resposta_cliente_user_agent: string | null
           status: string | null
           tipo: string
           updated_at: string | null
@@ -2630,13 +2817,24 @@ export type Database = {
           custo_estimado?: number | null
           deleted_at?: string | null
           descricao: string
+          descricao_cliente?: string | null
           empresa_id: string
+          enviado_cliente_em?: string | null
           horas_estimadas?: number | null
           id?: string
           impacto_prazo_dias?: number | null
           justificativa?: string | null
+          motivo_cliente?: string | null
           origem_manual?: boolean
           projeto_id: string
+          responder_ate?: string | null
+          resposta_cliente?: string | null
+          resposta_cliente_comentario?: string | null
+          resposta_cliente_em?: string | null
+          resposta_cliente_id?: string | null
+          resposta_cliente_ip?: unknown
+          resposta_cliente_nome?: string | null
+          resposta_cliente_user_agent?: string | null
           status?: string | null
           tipo: string
           updated_at?: string | null
@@ -2652,13 +2850,24 @@ export type Database = {
           custo_estimado?: number | null
           deleted_at?: string | null
           descricao?: string
+          descricao_cliente?: string | null
           empresa_id?: string
+          enviado_cliente_em?: string | null
           horas_estimadas?: number | null
           id?: string
           impacto_prazo_dias?: number | null
           justificativa?: string | null
+          motivo_cliente?: string | null
           origem_manual?: boolean
           projeto_id?: string
+          responder_ate?: string | null
+          resposta_cliente?: string | null
+          resposta_cliente_comentario?: string | null
+          resposta_cliente_em?: string | null
+          resposta_cliente_id?: string | null
+          resposta_cliente_ip?: unknown
+          resposta_cliente_nome?: string | null
+          resposta_cliente_user_agent?: string | null
           status?: string | null
           tipo?: string
           updated_at?: string | null
@@ -3034,45 +3243,163 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_suggestion_eventos: {
+        Row: {
+          autor_id: string | null
+          chamado_id: string
+          created_at: string
+          de: string | null
+          id: string
+          para: string | null
+          reabertura: boolean
+          tipo: string
+          tipo_autor: string
+        }
+        Insert: {
+          autor_id?: string | null
+          chamado_id: string
+          created_at?: string
+          de?: string | null
+          id?: string
+          para?: string | null
+          reabertura?: boolean
+          tipo: string
+          tipo_autor: string
+        }
+        Update: {
+          autor_id?: string | null
+          chamado_id?: string
+          created_at?: string
+          de?: string | null
+          id?: string
+          para?: string | null
+          reabertura?: boolean
+          tipo?: string
+          tipo_autor?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_suggestion_eventos_chamado_id_fkey"
+            columns: ["chamado_id"]
+            isOneToOne: false
+            referencedRelation: "feature_suggestions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feature_suggestion_mensagens: {
+        Row: {
+          anexos: Json
+          autor_id: string | null
+          chamado_id: string
+          client_msg_id: string | null
+          conteudo: string
+          created_at: string
+          id: string
+          notificado_em: string | null
+          tipo_autor: string
+          visibilidade: string
+        }
+        Insert: {
+          anexos?: Json
+          autor_id?: string | null
+          chamado_id: string
+          client_msg_id?: string | null
+          conteudo: string
+          created_at?: string
+          id?: string
+          notificado_em?: string | null
+          tipo_autor: string
+          visibilidade?: string
+        }
+        Update: {
+          anexos?: Json
+          autor_id?: string | null
+          chamado_id?: string
+          client_msg_id?: string | null
+          conteudo?: string
+          created_at?: string
+          id?: string
+          notificado_em?: string | null
+          tipo_autor?: string
+          visibilidade?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_suggestion_mensagens_chamado_id_fkey"
+            columns: ["chamado_id"]
+            isOneToOne: false
+            referencedRelation: "feature_suggestions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_suggestions: {
         Row: {
+          categoria: string
           contexto: Json | null
           created_at: string
           created_by: string
           descricao: string
           empresa_id: string | null
           id: string
+          origem: string
+          primeira_resposta_em: string | null
           print_path: string | null
+          prioridade: string
+          protocolo: string
+          resolvido_em: string | null
+          responsavel_id: string | null
           sentry_event_id: string | null
+          status_atendimento: string
           status_interno: string
           tipo: string
           titulo: string | null
+          ultima_interacao_em: string
         }
         Insert: {
+          categoria?: string
           contexto?: Json | null
           created_at?: string
           created_by: string
           descricao: string
           empresa_id?: string | null
           id?: string
+          origem?: string
+          primeira_resposta_em?: string | null
           print_path?: string | null
+          prioridade?: string
+          protocolo?: string
+          resolvido_em?: string | null
+          responsavel_id?: string | null
           sentry_event_id?: string | null
+          status_atendimento?: string
           status_interno?: string
           tipo?: string
           titulo?: string | null
+          ultima_interacao_em?: string
         }
         Update: {
+          categoria?: string
           contexto?: Json | null
           created_at?: string
           created_by?: string
           descricao?: string
           empresa_id?: string | null
           id?: string
+          origem?: string
+          primeira_resposta_em?: string | null
           print_path?: string | null
+          prioridade?: string
+          protocolo?: string
+          resolvido_em?: string | null
+          responsavel_id?: string | null
           sentry_event_id?: string | null
+          status_atendimento?: string
           status_interno?: string
           tipo?: string
           titulo?: string | null
+          ultima_interacao_em?: string
         }
         Relationships: [
           {
@@ -3081,6 +3408,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "empresas"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feature_suggestions_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feature_suggestions_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -3180,6 +3521,7 @@ export type Database = {
       }
       folha_pagamento: {
         Row: {
+          adicionais_manuais: Json
           adicional_variavel: number | null
           ano: number
           created_at: string
@@ -3199,6 +3541,7 @@ export type Database = {
           valor_m2: number | null
         }
         Insert: {
+          adicionais_manuais?: Json
           adicional_variavel?: number | null
           ano: number
           created_at?: string
@@ -3218,6 +3561,7 @@ export type Database = {
           valor_m2?: number | null
         }
         Update: {
+          adicionais_manuais?: Json
           adicional_variavel?: number | null
           ano?: number
           created_at?: string
@@ -3465,6 +3809,7 @@ export type Database = {
       }
       google_agenda_conexoes: {
         Row: {
+          compartilhamento: string
           created_at: string
           empresa_id: string
           erro: string | null
@@ -3476,6 +3821,7 @@ export type Database = {
           usuario_id: string
         }
         Insert: {
+          compartilhamento?: string
           created_at?: string
           empresa_id: string
           erro?: string | null
@@ -3487,6 +3833,7 @@ export type Database = {
           usuario_id: string
         }
         Update: {
+          compartilhamento?: string
           created_at?: string
           empresa_id?: string
           erro?: string | null
@@ -3988,6 +4335,8 @@ export type Database = {
           notas: string | null
           origem: string | null
           previsao_fechamento: string | null
+          proximo_passo: string | null
+          proximo_passo_em: string | null
           responsavel_id: string | null
           sobrenome: string | null
           status: string | null
@@ -4012,6 +4361,8 @@ export type Database = {
           notas?: string | null
           origem?: string | null
           previsao_fechamento?: string | null
+          proximo_passo?: string | null
+          proximo_passo_em?: string | null
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
@@ -4036,6 +4387,8 @@ export type Database = {
           notas?: string | null
           origem?: string | null
           previsao_fechamento?: string | null
+          proximo_passo?: string | null
+          proximo_passo_em?: string | null
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
@@ -4299,6 +4652,7 @@ export type Database = {
           empresa_id: string
           id: string
           in_app: boolean
+          push: boolean | null
           updated_at: string
           user_id: string
         }
@@ -4309,6 +4663,7 @@ export type Database = {
           empresa_id: string
           id?: string
           in_app?: boolean
+          push?: boolean | null
           updated_at?: string
           user_id: string
         }
@@ -4319,6 +4674,7 @@ export type Database = {
           empresa_id?: string
           id?: string
           in_app?: boolean
+          push?: boolean | null
           updated_at?: string
           user_id?: string
         }
@@ -5168,6 +5524,229 @@ export type Database = {
           },
           {
             foreignKeyName: "obra_planejamento_mes_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obra_planta_ambiente: {
+        Row: {
+          atualizado_por: string | null
+          created_at: string
+          empresa_id: string
+          id: string
+          nome: string
+          nome_lido: string
+          obra_id: string
+          pavimento: string
+          x: number
+          y: number
+        }
+        Insert: {
+          atualizado_por?: string | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome: string
+          nome_lido: string
+          obra_id: string
+          pavimento: string
+          x: number
+          y: number
+        }
+        Update: {
+          atualizado_por?: string | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome?: string
+          nome_lido?: string
+          obra_id?: string
+          pavimento?: string
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_planta_ambiente_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_planta_ambiente_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "obra_planta_ambiente_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_planta_ambiente_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obra_projeto_arquivo: {
+        Row: {
+          caminho: string
+          created_at: string
+          criado_por: string | null
+          detalhe: string | null
+          disciplina: string | null
+          empresa_id: string
+          formato: string
+          id: string
+          nome: string
+          obra_id: string
+          status: string
+          tamanho_bytes: number
+        }
+        Insert: {
+          caminho: string
+          created_at?: string
+          criado_por?: string | null
+          detalhe?: string | null
+          disciplina?: string | null
+          empresa_id?: string
+          formato: string
+          id?: string
+          nome: string
+          obra_id: string
+          status?: string
+          tamanho_bytes: number
+        }
+        Update: {
+          caminho?: string
+          created_at?: string
+          criado_por?: string | null
+          detalhe?: string | null
+          disciplina?: string | null
+          empresa_id?: string
+          formato?: string
+          id?: string
+          nome?: string
+          obra_id?: string
+          status?: string
+          tamanho_bytes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_projeto_arquivo_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_arquivo_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_arquivo_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_arquivo_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obra_projeto_etapa: {
+        Row: {
+          created_at: string
+          detalhe: string | null
+          empresa_id: string
+          estado: string
+          id: string
+          obra_id: string
+          texto: string
+        }
+        Insert: {
+          created_at?: string
+          detalhe?: string | null
+          empresa_id: string
+          estado?: string
+          id?: string
+          obra_id: string
+          texto: string
+        }
+        Update: {
+          created_at?: string
+          detalhe?: string | null
+          empresa_id?: string
+          estado?: string
+          id?: string
+          obra_id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_projeto_etapa_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_etapa_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obra_projeto_uso: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          id: string
+          obra_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          id?: string
+          obra_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          obra_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_projeto_uso_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_projeto_uso_obra_id_fkey"
             columns: ["obra_id"]
             isOneToOne: false
             referencedRelation: "obras"
@@ -6500,6 +7079,7 @@ export type Database = {
           asaas_subscription_id: string | null
           billing_cycle: string
           billing_type: string
+          canal: string | null
           checkout_session_token: string
           company_name: string
           cpf_cnpj: string
@@ -6509,6 +7089,7 @@ export type Database = {
           id: string
           invite_dispatched_at: string | null
           nome: string
+          origem: Json | null
           paid_at: string | null
           payment_metadata: Json | null
           payment_status: string
@@ -6524,6 +7105,7 @@ export type Database = {
           asaas_subscription_id?: string | null
           billing_cycle?: string
           billing_type: string
+          canal?: string | null
           checkout_session_token?: string
           company_name: string
           cpf_cnpj: string
@@ -6533,6 +7115,7 @@ export type Database = {
           id?: string
           invite_dispatched_at?: string | null
           nome: string
+          origem?: Json | null
           paid_at?: string | null
           payment_metadata?: Json | null
           payment_status?: string
@@ -6548,6 +7131,7 @@ export type Database = {
           asaas_subscription_id?: string | null
           billing_cycle?: string
           billing_type?: string
+          canal?: string | null
           checkout_session_token?: string
           company_name?: string
           cpf_cnpj?: string
@@ -6557,6 +7141,7 @@ export type Database = {
           id?: string
           invite_dispatched_at?: string | null
           nome?: string
+          origem?: Json | null
           paid_at?: string | null
           payment_metadata?: Json | null
           payment_status?: string
@@ -7702,6 +8287,7 @@ export type Database = {
           data_fim_real: string | null
           data_inicio: string | null
           descricao: string | null
+          etapa_manual: boolean
           horas_estimadas: number | null
           horas_realizadas: number
           id: string
@@ -7727,6 +8313,7 @@ export type Database = {
           data_fim_real?: string | null
           data_inicio?: string | null
           descricao?: string | null
+          etapa_manual?: boolean
           horas_estimadas?: number | null
           horas_realizadas?: number
           id?: string
@@ -7752,6 +8339,7 @@ export type Database = {
           data_fim_real?: string | null
           data_inicio?: string | null
           descricao?: string | null
+          etapa_manual?: boolean
           horas_estimadas?: number | null
           horas_realizadas?: number
           id?: string
@@ -7819,6 +8407,80 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projeto_marcos_cobranca: {
+        Row: {
+          created_at: string
+          data_conclusao: string | null
+          dias_para_pagar: number
+          empresa_id: string
+          id: string
+          nome: string
+          ordem: number
+          percentual: number
+          prazo_limite: string | null
+          projeto_id: string
+          receita_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data_conclusao?: string | null
+          dias_para_pagar?: number
+          empresa_id: string
+          id?: string
+          nome: string
+          ordem: number
+          percentual: number
+          prazo_limite?: string | null
+          projeto_id: string
+          receita_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data_conclusao?: string | null
+          dias_para_pagar?: number
+          empresa_id?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          percentual?: number
+          prazo_limite?: string | null
+          projeto_id?: string
+          receita_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projeto_marcos_cobranca_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_marcos_cobranca_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_marcos_cobranca_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_marcos_cobranca_receita_id_fkey"
+            columns: ["receita_id"]
+            isOneToOne: false
+            referencedRelation: "receitas"
             referencedColumns: ["id"]
           },
         ]
@@ -8154,6 +8816,7 @@ export type Database = {
           etapa_id: string | null
           exemplo: boolean
           fluxo_id: string | null
+          fluxo_visto_em: string | null
           id: string
           latitude: number | null
           links: Json
@@ -8189,6 +8852,7 @@ export type Database = {
           etapa_id?: string | null
           exemplo?: boolean
           fluxo_id?: string | null
+          fluxo_visto_em?: string | null
           id?: string
           latitude?: number | null
           links?: Json
@@ -8224,6 +8888,7 @@ export type Database = {
           etapa_id?: string | null
           exemplo?: boolean
           fluxo_id?: string | null
+          fluxo_visto_em?: string | null
           id?: string
           latitude?: number | null
           links?: Json
@@ -8279,9 +8944,15 @@ export type Database = {
           custo_hora: number | null
           disciplina: string
           empresa_id: string
+          entregaveis: string | null
+          etapa: number | null
           horas_estimadas: number | null
           id: string
+          parcela_pct: number | null
+          posicao: number | null
+          prazo_dias: number | null
           proposta_id: string
+          revisoes_incluidas: number | null
           valor_venda: number | null
         }
         Insert: {
@@ -8289,9 +8960,15 @@ export type Database = {
           custo_hora?: number | null
           disciplina: string
           empresa_id: string
+          entregaveis?: string | null
+          etapa?: number | null
           horas_estimadas?: number | null
           id?: string
+          parcela_pct?: number | null
+          posicao?: number | null
+          prazo_dias?: number | null
           proposta_id: string
+          revisoes_incluidas?: number | null
           valor_venda?: number | null
         }
         Update: {
@@ -8299,9 +8976,15 @@ export type Database = {
           custo_hora?: number | null
           disciplina?: string
           empresa_id?: string
+          entregaveis?: string | null
+          etapa?: number | null
           horas_estimadas?: number | null
           id?: string
+          parcela_pct?: number | null
+          posicao?: number | null
+          prazo_dias?: number | null
           proposta_id?: string
+          revisoes_incluidas?: number | null
           valor_venda?: number | null
         }
         Relationships: [
@@ -8374,6 +9057,8 @@ export type Database = {
       proposta_versoes: {
         Row: {
           aceita_em: string | null
+          ajuste_pedido: string | null
+          ajuste_pedido_em: string | null
           arquivo_path: string
           condicoes_pagamento: string
           created_at: string
@@ -8395,6 +9080,8 @@ export type Database = {
         }
         Insert: {
           aceita_em?: string | null
+          ajuste_pedido?: string | null
+          ajuste_pedido_em?: string | null
           arquivo_path: string
           condicoes_pagamento?: string
           created_at?: string
@@ -8416,6 +9103,8 @@ export type Database = {
         }
         Update: {
           aceita_em?: string | null
+          ajuste_pedido?: string | null
+          ajuste_pedido_em?: string | null
           arquivo_path?: string
           condicoes_pagamento?: string
           created_at?: string
@@ -8483,6 +9172,7 @@ export type Database = {
           deleted_at: string | null
           documento_path: string | null
           empresa_id: string
+          fluxo_id: string | null
           id: string
           lead_id: string | null
           localizacao: string | null
@@ -8490,6 +9180,8 @@ export type Database = {
           observacao: string | null
           prazo_estimado_dias: number | null
           projeto_id: string | null
+          revisao_extra_hora: number | null
+          revisao_extra_prancha: number | null
           status: string | null
           template_id: string | null
           tipo: string
@@ -8515,6 +9207,7 @@ export type Database = {
           deleted_at?: string | null
           documento_path?: string | null
           empresa_id: string
+          fluxo_id?: string | null
           id?: string
           lead_id?: string | null
           localizacao?: string | null
@@ -8522,6 +9215,8 @@ export type Database = {
           observacao?: string | null
           prazo_estimado_dias?: number | null
           projeto_id?: string | null
+          revisao_extra_hora?: number | null
+          revisao_extra_prancha?: number | null
           status?: string | null
           template_id?: string | null
           tipo?: string
@@ -8547,6 +9242,7 @@ export type Database = {
           deleted_at?: string | null
           documento_path?: string | null
           empresa_id?: string
+          fluxo_id?: string | null
           id?: string
           lead_id?: string | null
           localizacao?: string | null
@@ -8554,6 +9250,8 @@ export type Database = {
           observacao?: string | null
           prazo_estimado_dias?: number | null
           projeto_id?: string | null
+          revisao_extra_hora?: number | null
+          revisao_extra_prancha?: number | null
           status?: string | null
           template_id?: string | null
           tipo?: string
@@ -8576,6 +9274,13 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "propostas_fluxo_id_fkey"
+            columns: ["fluxo_id"]
+            isOneToOne: false
+            referencedRelation: "fluxos_disciplinas"
             referencedColumns: ["id"]
           },
           {
@@ -8873,6 +9578,64 @@ export type Database = {
           whatsapp_na_fonte?: boolean
         }
         Relationships: []
+      }
+      push_inscricoes: {
+        Row: {
+          aparelho: string | null
+          auth: string
+          created_at: string
+          empresa_id: string
+          endpoint: string
+          id: string
+          p256dh: string
+          ultimo_envio: string | null
+          user_id: string
+        }
+        Insert: {
+          aparelho?: string | null
+          auth: string
+          created_at?: string
+          empresa_id: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          ultimo_envio?: string | null
+          user_id: string
+        }
+        Update: {
+          aparelho?: string | null
+          auth?: string
+          created_at?: string
+          empresa_id?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          ultimo_envio?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_inscricoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_inscricoes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_inscricoes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       rate_limit_attempts: {
         Row: {
@@ -9322,6 +10085,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      sinapi_composicoes: {
+        Row: {
+          busca: string | null
+          codigo: number
+          created_at: string
+          custos: Json
+          descricao: string
+          fonte: string
+          grupo: string
+          importado_por: string | null
+          mes_base: string
+          regime: string
+          unidade: string
+        }
+        Insert: {
+          busca?: string | null
+          codigo: number
+          created_at?: string
+          custos: Json
+          descricao: string
+          fonte: string
+          grupo: string
+          importado_por?: string | null
+          mes_base: string
+          regime: string
+          unidade: string
+        }
+        Update: {
+          busca?: string | null
+          codigo?: number
+          created_at?: string
+          custos?: Json
+          descricao?: string
+          fonte?: string
+          grupo?: string
+          importado_por?: string | null
+          mes_base?: string
+          regime?: string
+          unidade?: string
+        }
+        Relationships: []
       }
       sinapi_precos_insumo: {
         Row: {
@@ -10207,15 +11012,23 @@ export type Database = {
           custo_estimado: number | null
           deleted_at: string | null
           descricao: string | null
+          descricao_cliente: string | null
           empresa_id: string | null
+          enviado_cliente_em: string | null
           escopo_itens: Json | null
           horas_estimadas: number | null
           id: string | null
           impacto_prazo_dias: number | null
           justificativa: string | null
+          motivo_cliente: string | null
           pode_ver_valor: boolean | null
           projeto_id: string | null
           projeto_nome: string | null
+          responder_ate: string | null
+          resposta_cliente: string | null
+          resposta_cliente_comentario: string | null
+          resposta_cliente_em: string | null
+          resposta_cliente_nome: string | null
           status: string | null
           tipo: string | null
           updated_at: string | null
@@ -10312,6 +11125,8 @@ export type Database = {
           origem: string | null
           pode_ver_valor: boolean | null
           previsao_fechamento: string | null
+          proximo_passo: string | null
+          proximo_passo_em: string | null
           responsavel_id: string | null
           sobrenome: string | null
           status: string | null
@@ -10337,6 +11152,8 @@ export type Database = {
           origem?: string | null
           pode_ver_valor?: never
           previsao_fechamento?: string | null
+          proximo_passo?: string | null
+          proximo_passo_em?: string | null
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
@@ -10362,6 +11179,8 @@ export type Database = {
           origem?: string | null
           pode_ver_valor?: never
           previsao_fechamento?: string | null
+          proximo_passo?: string | null
+          proximo_passo_em?: string | null
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
@@ -11365,7 +12184,57 @@ export type Database = {
       audit_log_cleanup: { Args: never; Returns: number }
       audit_log_cleanup_monitored: { Args: never; Returns: undefined }
       audit_logs_archive_old: { Args: never; Returns: number }
+      autodesk_desvincular: {
+        Args: { p_disciplina: string; p_recurso: string }
+        Returns: undefined
+      }
+      autodesk_listar: {
+        Args: { p_disciplina: string }
+        Returns: {
+          id: string
+          nome: string
+          url: string
+        }[]
+      }
+      autodesk_vincular: {
+        Args: {
+          p_disciplina: string
+          p_nome: string
+          p_projeto_externo: string
+          p_recurso: string
+          p_tipo: string
+          p_url: string
+        }
+        Returns: undefined
+      }
+      autodesk_vincular_projeto: {
+        Args: {
+          p_nome: string
+          p_projeto: string
+          p_projeto_externo: string
+          p_recurso: string
+          p_tipo: string
+          p_url: string
+        }
+        Returns: undefined
+      }
       avisar_admin_capacidade: { Args: { p_recurso: string }; Returns: number }
+      buscar_composicoes_sinapi: {
+        Args: {
+          p_limite?: number
+          p_regime: string
+          p_termo: string
+          p_uf: string
+        }
+        Returns: {
+          codigo: number
+          descricao: string
+          grupo: string
+          mes_base: string
+          unidade: string
+          valor: number
+        }[]
+      }
       cadastro_sem_convite_permitido: {
         Args: { p_login: string }
         Returns: boolean
@@ -11470,6 +12339,16 @@ export type Database = {
       can_view_financeiro: { Args: never; Returns: boolean }
       can_view_folha: { Args: never; Returns: boolean }
       cerebro_resumo: { Args: never; Returns: Json }
+      chamado_responder: {
+        Args: {
+          p_anexos?: Json
+          p_chamado_id: string
+          p_client_msg_id?: string
+          p_conteudo: string
+          p_visibilidade?: string
+        }
+        Returns: string
+      }
       check_convite_rate_limit: {
         Args: { p_empresa_id: string }
         Returns: undefined
@@ -11697,6 +12576,18 @@ export type Database = {
         Args: { p_empresa_id: string }
         Returns: boolean
       }
+      empresas_origem_do_canal: { Args: { p_canal: string }; Returns: string }
+      eventos_agenda_colegas: {
+        Args: { p_fim: string; p_inicio: string; p_usuario_ids: string[] }
+        Returns: {
+          dia_inteiro: boolean
+          fim: string
+          id: string
+          inicio: string
+          titulo: string
+          usuario_id: string
+        }[]
+      }
       excluir_empresa_retencao: {
         Args: { p_empresa_id: string; p_motivo: string }
         Returns: undefined
@@ -11730,6 +12621,8 @@ export type Database = {
       }
       gerar_notificacoes_ambient: { Args: never; Returns: number }
       gerar_notificacoes_ambient_monitored: { Args: never; Returns: undefined }
+      gerar_resumo_financeiro_dia: { Args: never; Returns: number }
+      gerar_resumo_financeiro_dia_monitored: { Args: never; Returns: undefined }
       get_cliente_obra_detail: {
         Args: { p_obra_id: string; p_token: string }
         Returns: Json
@@ -11811,6 +12704,7 @@ export type Database = {
       get_google_agenda_status: {
         Args: never
         Returns: {
+          compartilhamento: string
           conectado: boolean
           conectado_em: string
           erro: string
@@ -12011,6 +12905,14 @@ export type Database = {
       }
       limpar_registros_acesso: { Args: never; Returns: number }
       limpar_transcricoes_reuniao: { Args: never; Returns: number }
+      listar_agendas_colegas: {
+        Args: never
+        Returns: {
+          compartilhamento: string
+          nome: string
+          usuario_id: string
+        }[]
+      }
       listar_clientes_paginado: {
         Args: {
           p_com_projeto?: boolean
@@ -12055,6 +12957,46 @@ export type Database = {
         Returns: undefined
       }
       marcar_novidades_vistas: { Args: never; Returns: undefined }
+      mcp_financeiro_definir_permissao: {
+        Args: { p_client_id: string; p_permitir: boolean }
+        Returns: boolean
+      }
+      mcp_financeiro_permissao: {
+        Args: { p_client_id: string }
+        Returns: boolean
+      }
+      mcp_financeiro_preparar: {
+        Args: { p_rascunho: Json; p_session_id: string }
+        Returns: Json
+      }
+      mcp_financeiro_revisar: {
+        Args: { p_aprovar: boolean; p_run_id: string }
+        Returns: Json
+      }
+      mcp_projetos_definir_permissao: {
+        Args: { p_client_id: string; p_permitir: boolean }
+        Returns: boolean
+      }
+      mcp_projetos_permissao: {
+        Args: { p_client_id: string }
+        Returns: boolean
+      }
+      mcp_projetos_preparar: {
+        Args: { p_rascunho: Json; p_session_id: string }
+        Returns: Json
+      }
+      mcp_projetos_preparar_chat: {
+        Args: {
+          p_chave: string
+          p_projeto_id: string
+          p_status_destino: string
+        }
+        Returns: Json
+      }
+      mcp_projetos_revisar: {
+        Args: { p_aprovar: boolean; p_run_id: string }
+        Returns: Json
+      }
       mfa_backup_codes_remaining: { Args: never; Returns: number }
       mfa_consume_backup_code: { Args: { p_code: string }; Returns: boolean }
       mfa_generate_backup_codes: { Args: never; Returns: string[] }
@@ -12063,6 +13005,14 @@ export type Database = {
       notificacao_email_padrao: {
         Args: { p_categoria: string }
         Returns: boolean
+      }
+      notificacao_push_padrao: {
+        Args: { p_categoria: string }
+        Returns: boolean
+      }
+      notificacoes_elegiveis_push: {
+        Args: { p_ids: string[] }
+        Returns: string[]
       }
       notificacoes_email_disparar: {
         Args: { p_modo: string }
@@ -12115,6 +13065,7 @@ export type Database = {
         }
         Returns: number
       }
+      notificar_aditivos_sem_resposta: { Args: never; Returns: number }
       notificar_guardiao_sem_creditos: {
         Args: { p_empresa_id: string; p_qtd_projetos: number }
         Returns: number
@@ -12130,6 +13081,7 @@ export type Database = {
         Returns: number
       }
       novidades_publicadas: { Args: never; Returns: Json }
+      obra_projeto_bloqueio: { Args: { p_obra_id: string }; Returns: string }
       ops_agente_disparar: { Args: { p_agente_id: string }; Returns: undefined }
       ops_decidir_acao: {
         Args: {
@@ -12217,6 +13169,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      pedir_ajuste_link_proposta: {
+        Args: { p_mensagem: string; p_token: string }
+        Returns: Json
+      }
       pilar_disciplina_pausada: { Args: { p_status: string }; Returns: boolean }
       pilar_disciplina_status_canonico: {
         Args: { p_bucket: string }
@@ -12278,6 +13234,24 @@ export type Database = {
       portal_get_projeto_full: {
         Args: { p_projeto_id: string; p_token: string }
         Returns: Json
+      }
+      portal_listar_aditivos: {
+        Args: { p_projeto_id?: string; p_token: string }
+        Returns: {
+          comentario: string
+          descricao: string
+          enviado_em: string
+          id: string
+          impacto_prazo_dias: number
+          motivo: string
+          projeto_nome: string
+          responder_ate: string
+          respondido_em: string
+          respondido_por: string
+          resposta: string
+          status: string
+          valor: number
+        }[]
       }
       portal_listar_entregas: {
         Args: { p_projeto_id: string; p_token: string }
@@ -12355,6 +13329,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      portal_responder_aditivo: {
+        Args: {
+          p_aditivo: string
+          p_comentario?: string
+          p_enviado_em: string
+          p_nome: string
+          p_resposta: string
+          p_token: string
+        }
+        Returns: undefined
+      }
       portal_solicitar_revisao_entrega: {
         Args: { p_entrega_id: string; p_resposta: string; p_token: string }
         Returns: undefined
@@ -12367,6 +13352,24 @@ export type Database = {
       projeto_aditivo_prazo_criar: {
         Args: { p_dias: number; p_justificativa?: string; p_projeto: string }
         Returns: string
+      }
+      projeto_monitoramento_configurar: {
+        Args: { p_fonte: string; p_permitir: boolean; p_vinculo: string }
+        Returns: boolean
+      }
+      projeto_monitoramento_registrar: {
+        Args: {
+          p_estado: string
+          p_id: string
+          p_lease: string
+          p_snapshot?: Json
+        }
+        Returns: boolean
+      }
+      projeto_monitoramento_reivindicar: { Args: never; Returns: Json }
+      projeto_monitoramento_status: {
+        Args: { p_fonte: string; p_vinculo: string }
+        Returns: Json
       }
       projeto_nome_ator: { Args: { p_id: string }; Returns: string }
       projeto_parcelas_elegiveis: {
@@ -12573,6 +13576,10 @@ export type Database = {
         Args: { p_ano: number; p_mes: number }
         Returns: number
       }
+      rpc_concluir_marco_cobranca: {
+        Args: { p_data?: string; p_marco_id: string }
+        Returns: string
+      }
       rpc_concluir_revisao: {
         Args: { p_concluida_em?: string; p_revisao_id: string }
         Returns: undefined
@@ -12642,6 +13649,16 @@ export type Database = {
           p_observacao?: string
           p_status?: string
           p_valor: number
+        }
+        Returns: undefined
+      }
+      rpc_enviar_aditivo_cliente: {
+        Args: {
+          p_aditivo: string
+          p_descricao: string
+          p_impacto_prazo_dias: number
+          p_motivo: string
+          p_responder_ate: string
         }
         Returns: undefined
       }
@@ -12807,6 +13824,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      rpc_obra_solicitacao_compra: {
+        Args: { p_acao: string; p_dados?: Json; p_obra_id: string }
+        Returns: Json
+      }
       rpc_pausar_disciplina: {
         Args: { p_disciplina_id: string; p_motivo: string }
         Returns: string
@@ -12888,6 +13909,10 @@ export type Database = {
         Args: { p_convite_id: string }
         Returns: undefined
       }
+      rpc_salvar_marcos_cobranca: {
+        Args: { p_marcos: Json; p_projeto_id: string }
+        Returns: number
+      }
       rpc_salvar_proposta_disciplinas: {
         Args: { p_disciplinas: Json; p_proposta_id: string }
         Returns: undefined
@@ -12928,6 +13953,10 @@ export type Database = {
       }
       set_google_agenda_calendario_visivel: {
         Args: { p_id: string; p_visivel: boolean }
+        Returns: undefined
+      }
+      set_google_agenda_compartilhamento: {
+        Args: { p_modo: string }
         Returns: undefined
       }
       set_google_agenda_lembrete: {

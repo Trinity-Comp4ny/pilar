@@ -47,7 +47,8 @@ export function TrialBanner() {
   // Bloqueio total — trial expirado sem entrar em modo leitura
   if (status === "expired" && !emLeitura) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      // z-55: cobre sidebar e canto (z-50) e fica abaixo das Configurações (z-60), que o botão abre.
+      <div className="fixed inset-0 z-55 flex items-center justify-center bg-black/60 backdrop-blur-sm">
         <div className="mx-4 max-w-md w-full rounded-2xl bg-white p-8 shadow-2xl text-center space-y-5">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger-soft">
             <AlertTriangle className="h-7 w-7 text-danger-mid" strokeWidth={1.5} />

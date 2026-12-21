@@ -1,0 +1,690 @@
+import { readFileSync } from "node:fs";
+
+// Dado seed do ambiente mock (npm run dev:mock). Tudo fictício: repo público.
+// A versão vigente dos termos vem do próprio app, para a janela de aceite não aparecer.
+const TERMS_VERSION =
+  /TERMS_VERSION\s*=\s*"([^"]+)"/.exec(
+    readFileSync(new URL("../../src/lib/legalVersions.ts", import.meta.url), "utf8")
+  )?.[1] ?? "";
+export const UID = "00000000-0000-0000-0000-000000000001";
+export const EMPRESA = "00000000-0000-0000-0000-0000000000e1";
+
+const ETAPAS = [
+  ["Novo", "Novo"],
+  ["Em contato", "Em contato"],
+  ["Proposta", "Proposta"],
+  ["Negociação", "Negociação"],
+  ["Ganho", "Ganho"],
+  ["Perdido", "Perdido"],
+];
+const ORIGENS = ["Indicação", "Site", "Instagram", "Evento"];
+const NOMES = ["Ana", "Bruno", "Carla", "Diego", "Elisa"];
+
+export const etapas = ETAPAS.map(([nome, bucket], i) => ({ id: `et${i}`, nome, ordem: i, cor: null, bucket }));
+
+/** Gera `n` leads determinísticos (mesmo n, mesma tela). */
+export function gerarLeads(n) {
+  return Array.from({ length: n }, (_, i) => ({
+    id: `l${i}`,
+    nome: NOMES[i % NOMES.length],
+    sobrenome: `Silva ${i}`,
+    email: `lead${i}@seed.test`,
+    contato: null,
+    status: etapas[i % etapas.length].bucket,
+    etapa_id: etapas[i % etapas.length].id,
+    origem: ORIGENS[i % ORIGENS.length],
+    empresa_lead: `Escritório Seed ${i}`,
+    valor_estimado: 10000 + i * 500,
+    responsavel_id: UID,
+    previsao_fechamento: "2026-12-15",
+    proximo_passo: ["Primeiro contato", "Ligar", null, "Visita técnica", null, "Enviar proposta"][i % 6],
+    proximo_passo_em: ["2026-12-14", "2026-12-15", null, "2026-12-10", null, "2026-12-21"][i % 6],
+    created_at: new Date(Date.UTC(2026, 10, 1) - i * 864e5).toISOString(),
+    empresa_id: EMPRESA,
+  }));
+}
+
+export const profile = {
+  id: UID,
+  empresa_id: EMPRESA,
+  first_name: "Dev",
+  last_name: "Seed",
+  email: "dev@local.test",
+  role: "admin",
+  is_active: true,
+  onboarding_completed: true,
+  empresas: {
+    id: EMPRESA,
+    nome: "Escritório Seed",
+    onboarding_completed: true,
+    features: { obras: true, estimativa_obra: true },
+  },
+};
+
+// Estimativa por escopo (SPEC 176): serviços e custos ilustrativos.
+export const composicoesSinapi = [
+  {
+    codigo: 90001,
+    descricao: "CONCRETO FCK 25 MPA PARA MURO DE ARRIMO, LANÇAMENTO E ADENSAMENTO (EXEMPLO)",
+    unidade: "M3",
+    grupo: "Estrutura",
+    mes_base: "2026-10-01",
+    valor: 712.4,
+  },
+  {
+    codigo: 90002,
+    descricao: "FÔRMA DE MADEIRA PARA MURO DE ARRIMO, MONTAGEM E DESMONTAGEM (EXEMPLO)",
+    unidade: "M2",
+    grupo: "Estrutura",
+    mes_base: "2026-10-01",
+    valor: 118.9,
+  },
+];
+
+const linha = (id, etapa, codigo, descricao, unidade, quantidade, origem, precoSinapi, extra = {}) => ({
+  id,
+  etapa,
+  codigo,
+  descricao,
+  unidade,
+  quantidade,
+  origem,
+  precoSinapi,
+  mesBase: codigo ? "2026-10-01" : undefined,
+  ...extra,
+});
+
+const estimativaDeEscopo = {
+  id: "esc1",
+  nome: "Muro de arrimo (exemplo)",
+  cliente_nome: "Cliente Seed",
+  status: "rascunho",
+  versao_atual: 0,
+  resultado: null,
+  premissas: {},
+  obra_id: null,
+  created_at: "2026-12-01T12:00:00Z",
+  updated_at: "2026-12-01T12:00:00Z",
+  ficha: {
+    modo: "escopo",
+    uf: "SP",
+    regime: "onerado",
+    bdiPct: 25,
+    descricao: "Muro de arrimo de 40 m de comprimento por 3 m de altura, com drenagem.",
+    linhas: [
+      linha("l1", "Estrutura", 90001, composicoesSinapi[0].descricao, "M3", 62, "calculada", 712.4, {
+        base: "40 m x seção informada",
+      }),
+      linha("l2", "Estrutura", 90002, composicoesSinapi[1].descricao, "M2", 240, "calculada", 118.9, {
+        base: "duas faces: 40 m x 3 m",
+      }),
+      linha("l3", "Estrutura", 90003, "ARMAÇÃO COM AÇO CA-50 (EXEMPLO)", "KG", 5580, "premissa", 14.2, {
+        base: "padrão do escritório: 90 kg/m³",
+      }),
+      linha("l4", "Drenagem", 90004, "DRENO COM TUBO PERFURADO E BRITA (EXEMPLO)", "M", 40, "informada", 121.3),
+      linha("l5", "Terraplenagem", undefined, "Bota-fora do solo escavado", "M3", null, "a_definir", null),
+    ],
+  },
+};
+
+export const session = {
+  access_token: "mock.access.token",
+  refresh_token: "mock-refresh",
+  expires_at: 4102444800,
+  expires_in: 86400,
+  token_type: "bearer",
+  user: {
+    id: UID,
+    aud: "authenticated",
+    role: "authenticated",
+    email: "dev@local.test",
+    app_metadata: {},
+    user_metadata: {},
+  },
+};
+
+// Aditivos do projeto seed: um aguardando o cliente e um já aceito no portal.
+const aditivo = (i, extra) => ({
+  id: `00000000-0000-0000-0000-000000000a1${i}`,
+  projeto_id: "00000000-0000-0000-0000-000000000401",
+  empresa_id: EMPRESA,
+  projeto_nome: "Edifício Seed",
+  tipo: "aditivo",
+  status: "pendente_aprovacao",
+  created_by: UID,
+  created_at: "2026-12-12T12:00:00Z",
+  deleted_at: null,
+  adiado_ate: null,
+  pode_ver_valor: true,
+  escopo_itens: [],
+  enviado_cliente_em: "2026-12-14T12:00:00Z",
+  responder_ate: "2026-12-21",
+  resposta_cliente: null,
+  resposta_cliente_em: null,
+  resposta_cliente_nome: null,
+  resposta_cliente_comentario: null,
+  ...extra,
+});
+
+export const aditivos = [
+  aditivo(1, {
+    descricao: "Projeto de prevenção e combate a incêndio para o mezanino",
+    justificativa: "O cliente pediu um mezanino depois do projeto executivo aprovado.",
+    descricao_cliente: "Projeto de prevenção e combate a incêndio para o mezanino",
+    motivo_cliente: "O mezanino entrou depois do projeto executivo aprovado.",
+    valor_aditivo: 18500,
+    impacto_prazo_dias: 15,
+  }),
+  aditivo(2, {
+    descricao: "Revisão do projeto elétrico para a nova subestação",
+    justificativa: "A concessionária passou a exigir subestação própria.",
+    descricao_cliente: "Revisão do projeto elétrico para a nova subestação",
+    motivo_cliente: "A concessionária passou a exigir subestação própria.",
+    valor_aditivo: 9200,
+    impacto_prazo_dias: 0,
+    resposta_cliente: "aceito",
+    resposta_cliente_em: "2026-12-15T17:30:00Z",
+    resposta_cliente_nome: "Marcelo Andrade",
+    resposta_cliente_comentario: "De acordo, podem seguir.",
+  }),
+];
+
+/** Respostas das RPCs do portal, usadas pelo mock e pela regressão visual. */
+export const portalRpcs = {
+  portal_verify_session: {
+    id: "pa1",
+    cliente_id: "c1",
+    empresa_id: EMPRESA,
+    nome: "Marcelo Andrade",
+    email: "marcelo@horizonte.com.br",
+    must_change_password: false,
+  },
+  get_cliente_projeto_detail: {
+    projeto_id: "00000000-0000-0000-0000-000000000401",
+    cliente_id: "c1",
+    empresa_id: EMPRESA,
+    projeto_nome: "Edifício Seed",
+    projeto_status: "Em andamento",
+    data_inicio: "2026-10-01",
+    data_previsao: "2027-02-28",
+    disciplinas: [],
+    receitas: [],
+    cliente_nome: "Marcelo Andrade",
+    empresa_nome: "Escritório Seed",
+    portal_entregas_pendentes: 0,
+  },
+  portal_listar_aditivos: aditivos.map((a) => ({
+    id: a.id,
+    projeto_nome: a.projeto_nome,
+    descricao: a.descricao_cliente,
+    motivo: a.motivo_cliente,
+    valor: a.valor_aditivo,
+    impacto_prazo_dias: a.impacto_prazo_dias,
+    responder_ate: a.responder_ate,
+    status: a.status,
+    enviado_em: a.enviado_cliente_em,
+    resposta: a.resposta_cliente,
+    respondido_em: a.resposta_cliente_em,
+    respondido_por: a.resposta_cliente_nome,
+    comentario: a.resposta_cliente_comentario,
+  })),
+};
+
+/** Tabelas com dado; qualquer outra responde vazio (200, []). */
+export function tabelas(nLeads) {
+  const leads = gerarLeads(nLeads);
+  const PROJ = "00000000-0000-0000-0000-000000000401";
+  const projeto = {
+    id: PROJ,
+    empresa_id: EMPRESA,
+    cliente_id: "c1",
+    codigo_projeto: "PRJ-001",
+    nome: "Edifício Seed",
+    status: "Em andamento",
+    prioridade: "Média",
+    data_inicio: "2026-10-01",
+    data_previsao: "2027-02-28",
+    valor_contrato: 120000,
+    observacao: "",
+  };
+  const disc = (i, nome, status) => ({
+    id: `d${i}`,
+    projeto_id: PROJ,
+    empresa_id: EMPRESA,
+    nome,
+    status,
+    ordem: i,
+    data_inicio: "2026-10-01",
+    data_fim: "2027-01-31",
+    peso: 1,
+    deleted_at: null,
+  });
+  // Reuniões da semana corrente (segunda = 0), para ver a agenda com dado.
+  const seg = new Date();
+  seg.setHours(0, 0, 0, 0);
+  seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
+  const reuniao = (i, dia, h1, m1, h2, m2, titulo, extra = {}) => {
+    const ini = new Date(seg);
+    ini.setDate(ini.getDate() + dia);
+    ini.setHours(h1, m1);
+    const fim = new Date(seg);
+    fim.setDate(fim.getDate() + dia);
+    fim.setHours(h2, m2);
+    return {
+      id: `ag${i}`,
+      calendario_id: "cal1",
+      titulo,
+      inicio: ini.toISOString(),
+      fim: fim.toISOString(),
+      dia_inteiro: false,
+      local: null,
+      descricao: null,
+      convidados: [],
+      link_reuniao: null,
+      link_google: null,
+      pode_editar: true,
+      lembrete_minutos: null,
+      ...extra,
+    };
+  };
+  const agenda = [
+    reuniao(1, 0, 9, 0, 10, 0, "Alinhamento da equipe"),
+    reuniao(2, 0, 9, 30, 11, 0, "Reunião com cliente Vila Nova"),
+    reuniao(3, 1, 14, 0, 15, 30, "Revisão de projeto estrutural"),
+    reuniao(4, 2, 10, 0, 10, 45, "Visita técnica"),
+    reuniao(5, 2, 10, 0, 12, 0, "Kickoff Residencial Alfa"),
+    reuniao(6, 3, 16, 0, 17, 0, "Fechamento semanal"),
+    reuniao(7, 4, 8, 0, 8, 0, "Feriado da empresa", { dia_inteiro: true }),
+  ];
+  const colega = (i, uid, dia, h1, h2, titulo) => {
+    const ini = new Date(seg);
+    ini.setDate(ini.getDate() + dia);
+    ini.setHours(h1, 0);
+    const fim = new Date(seg);
+    fim.setDate(fim.getDate() + dia);
+    fim.setHours(h2, 0);
+    return {
+      id: `col${i}`,
+      usuario_id: uid,
+      titulo,
+      inicio: ini.toISOString(),
+      fim: fim.toISOString(),
+      dia_inteiro: false,
+    };
+  };
+  const agenda_colegas = [
+    colega(1, "col-ana", 0, 14, 15, "Reunião Vila Nova"),
+    colega(2, "col-ana", 2, 15, 16, "Revisão de orçamento"),
+    colega(3, "col-bruno", 1, 10, 12, "Ocupado"),
+    colega(4, "col-bruno", 3, 9, 10, "Ocupado"),
+  ];
+  // Cobrança por etapa: uma concluída (já é receita), duas previstas e uma sem data. O embed vem aninhado.
+  const pj = { nome: projeto.nome, valor_contrato: projeto.valor_contrato };
+  const mes = (n, dia) => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+  };
+  const marco = (i, nome, percentual, prazo_limite, data_conclusao) => ({
+    id: `mc${i}`,
+    ordem: i,
+    nome,
+    percentual,
+    prazo_limite,
+    data_conclusao,
+    projeto_id: PROJ,
+    dias_para_pagar: 5,
+    receita_id: null,
+    projetos_safe: pj,
+  });
+  const projeto_marcos_cobranca = [
+    marco(1, "Estudo preliminar", 20, mes(-1, 10), mes(-1, 8)),
+    marco(2, "Projeto executivo", 40, mes(0, 28), null),
+    marco(3, "Compatibilização", 30, mes(1, 15), null),
+    marco(4, "Acompanhamento de obra", 10, null, null),
+  ];
+  // Clientes com projeto, obra, proposta, portal e recebíveis (lista e página do cliente).
+  const cli = (i, nome, tipo, origem, extra = {}) => ({
+    id: `c${i}`,
+    empresa_id: EMPRESA,
+    nome,
+    sobrenome: "",
+    tipo_pessoa: tipo,
+    cpf_cnpj: tipo === "PJ" ? "12345678000190" : "52998224725",
+    endereco: "",
+    contato: "11988881111",
+    email: `contato${i}@exemplo.com.br`,
+    origem,
+    tipo_nf: "servico",
+    contas_bancarias: [],
+    contatos: [],
+    created_at: "2026-10-01T00:00:00Z",
+    deleted_at: null,
+    ...extra,
+  });
+  const clientes = [
+    cli(1, "Construtora Horizonte", "PJ", "indicação", {
+      endereco: "Av. Paulista, 1000, São Paulo",
+      contas_bancarias: [
+        { banco: "Banco Seed", agencia: "0001", conta: "12345-6", tipo: "corrente", is_primary: true },
+      ],
+      contatos: [
+        {
+          id: "ct1",
+          nome: "Marcelo Andrade",
+          cargo: "Diretor de obras",
+          telefone: "(11) 98888-1111",
+          email: "marcelo@horizonte.com.br",
+        },
+      ],
+    }),
+    cli(2, "Incorporadora Vale Verde", "PJ", "site"),
+    cli(3, "Condomínio Parque das Águas", "PJ", "indicação"),
+    cli(4, "Marcelo Andrade", "PF", "Instagram"),
+    cli(5, "Helena Duarte", "PF", "indicação"),
+  ];
+  const CH = "00000000-0000-0000-0000-0000000000c1";
+  const chamado = (id, protocolo, categoria, titulo, status) => ({
+    id,
+    protocolo,
+    categoria,
+    tipo: categoria === "bug" ? "bug" : "sugestao",
+    titulo,
+    descricao: "Ao exportar o relatório do mês, o arquivo sai sem a coluna de saldo.",
+    status_atendimento: status,
+    print_path: null,
+    created_by: UID,
+    created_at: "2026-12-05T12:00:00Z",
+    ultima_interacao_em: "2026-12-12T12:00:00Z",
+    resolvido_em: null,
+  });
+  return {
+    feature_suggestions: [
+      chamado(CH, "CH-2026-000003", "bug", "Relatório sem a coluna de saldo", "aguardando_pilar"),
+      chamado("00000000-0000-0000-0000-0000000000c2", "CH-2026-000002", "duvida", "Como convidar o cliente", "novo"),
+    ],
+    feature_suggestion_mensagens: [
+      {
+        id: "m1",
+        chamado_id: CH,
+        autor_id: null,
+        tipo_autor: "pilar",
+        conteudo: "Corrigimos o relatório. Pode conferir?",
+        visibilidade: "publica",
+        anexos: [],
+        created_at: "2026-12-08T15:00:00Z",
+      },
+      {
+        id: "m2",
+        chamado_id: CH,
+        autor_id: UID,
+        tipo_autor: "cliente",
+        conteudo: "Ainda acontece em dezembro, segue o print.",
+        visibilidade: "publica",
+        anexos: [],
+        created_at: "2026-12-12T12:00:00Z",
+      },
+    ],
+    feature_suggestion_eventos: [
+      {
+        id: "e1",
+        chamado_id: CH,
+        tipo: "status",
+        de: "aguardando_cliente",
+        para: "resolvido",
+        reabertura: false,
+        tipo_autor: "pilar",
+        created_at: "2026-12-08T15:01:00Z",
+      },
+      {
+        id: "e2",
+        chamado_id: CH,
+        tipo: "status",
+        de: "resolvido",
+        para: "aguardando_pilar",
+        reabertura: true,
+        tipo_autor: "cliente",
+        created_at: "2026-12-12T12:00:01Z",
+      },
+    ],
+    terms_acceptances: [{ user_id: UID, terms_version: TERMS_VERSION, accepted_at: "2026-12-01T12:00:00Z" }],
+    clientes,
+    clientes_lista: clientes.map((c) => ({ ...c, total_count: clientes.length })),
+    escopos_safe: aditivos,
+    cliente_portal_accounts: [
+      {
+        id: "pa1",
+        cliente_id: "c1",
+        email: "marcelo@horizonte.com.br",
+        ativo: true,
+        senha_hash: "x",
+        ultimo_acesso: "2026-12-09T14:00:00Z",
+      },
+      {
+        id: "pa2",
+        cliente_id: "c2",
+        email: "contato2@exemplo.com.br",
+        ativo: true,
+        senha_hash: "x",
+        ultimo_acesso: null,
+      },
+      {
+        id: "pa3",
+        cliente_id: "c3",
+        email: "contato3@exemplo.com.br",
+        ativo: true,
+        senha_hash: null,
+        ultimo_acesso: null,
+      },
+    ],
+    obras: [{ id: "ob1", nome: "Obra Edifício Horizonte", status: "Em andamento", cliente_id: "c1", deleted_at: null }],
+    propostas: [
+      ["pr2", "PRP-09", "Edifício Comercial Horizonte", "aceita", 320000, null, "Incorporadora Vale Verde"],
+      [
+        "pr1",
+        "PRP-12",
+        "Retrofit do 3º andar",
+        "enviada",
+        48000,
+        "2026-12-30",
+        "Construtora Seed",
+        { proximo_passo: "Retomar", proximo_passo_em: "2026-12-11" },
+      ],
+      ["pr3", "PRP-13", "Reforma de cobertura", "enviada", 33000, "2026-12-18", "Cond. Primavera"],
+      ["pr4", "PRP-14", "Sistema fotovoltaico", "enviada", 71200, "2026-12-08", "Cond. Alvorada"],
+      ["pr5", "PRP-15", "Retrofit galpão logístico", "rascunho", null, null, "Log Sul"],
+      ["pr6", "PRP-11", "Gases medicinais", "recusada", 56000, "2026-11-30", "Clínica Vitta"],
+    ].map(([id, codigo, titulo, status, valor_proposto, validade, cliente, lead]) => ({
+      id,
+      codigo,
+      titulo,
+      status,
+      valor_proposto,
+      validade,
+      cliente_id: "c1",
+      clientes: { nome: cliente },
+      leads: lead ? { nome: cliente, ...lead } : null,
+      projeto_id: id === "pr2" ? PROJ : null,
+      fluxo_id: id === "pr1" ? "fl1" : null,
+      revisao_extra_hora: id === "pr1" ? 150 : null,
+      revisao_extra_prancha: id === "pr1" ? 2400 : null,
+      created_at: "2026-11-19T10:00:00Z",
+      updated_at: "2026-11-19T10:00:00Z",
+      deleted_at: null,
+    })),
+    fluxos_disciplinas: [
+      {
+        id: "fl1",
+        nome: "Residencial unifamiliar",
+        ativo: true,
+        deleted_at: null,
+        etapas: [
+          {
+            ordem: 1,
+            nome: "Levantamento e estudo preliminar",
+            checklist_padrao: [{ texto: "Planta de levantamento", duracao_dias_uteis: 10 }],
+          },
+          {
+            ordem: 2,
+            nome: "Arquitetônico",
+            checklist_padrao: [{ texto: "Anteprojeto, executivo, 12 pranchas", duracao_dias_uteis: 25 }],
+          },
+          { ordem: 3, nome: "Estrutural", duracao_dias_uteis: 20 },
+          { ordem: 4, nome: "Elétrico", duracao_dias_uteis: 10 },
+        ],
+      },
+      { id: "fl2", nome: "Comercial", ativo: true, deleted_at: null, etapas: [] },
+      { id: "fl3", nome: "Reforma", ativo: true, deleted_at: null, etapas: [] },
+    ],
+    proposta_disciplinas: [
+      ["Levantamento e estudo preliminar", "Planta de levantamento, estudo de massa", 10, 1, 4800],
+      ["Arquitetônico", "Anteprojeto, executivo, 12 pranchas", 25, 2, 16800],
+      ["Estrutural", "Formas, armação, memorial", 20, 2, 12000],
+      ["Elétrico", "Pontos, quadros, diagrama unifilar", 10, 2, 7200],
+      ["Hidrossanitário", "Água fria, quente, esgoto, pluvial", 10, 2, 7200],
+    ].map(([disciplina, entregaveis, prazo_dias, revisoes_incluidas, valor_venda], i) => ({
+      id: `pd${i}`,
+      proposta_id: "pr1",
+      disciplina,
+      entregaveis,
+      prazo_dias,
+      revisoes_incluidas,
+      valor_venda,
+      horas_estimadas: 0,
+      custo_hora: 0,
+      etapa: i + 1,
+    })),
+    proposta_versoes: [
+      {
+        id: "v1",
+        proposta_id: "pr1",
+        numero: 1,
+        created_at: "2026-12-01T10:00:00Z",
+        nome_arquivo: "proposta.pdf",
+        valor_proposto: 48000,
+        link_token: "t1",
+        enviado_em: null,
+        ultima_abertura_em: "2026-12-12T13:00:00Z",
+      },
+      { id: "v3", proposta_id: "pr3", link_token: "t3", enviado_em: null, ultima_abertura_em: null },
+    ],
+    estimativas_obra: [estimativaDeEscopo],
+    projeto_marcos_cobranca,
+    lancamentos: [
+      {
+        id: "lc4",
+        parcela_numero: 3,
+        parcela_total: 4,
+        tipo: "receita",
+        projeto_id: PROJ,
+        descricao: "Projeto executivo · Edifício Seed",
+        valor: 32000,
+        data_vencimento: mes(0, 29),
+        data_efetivacao: null,
+        status: "Pendente",
+      },
+      {
+        id: "lc5",
+        parcela_numero: 1,
+        parcela_total: 1,
+        tipo: "receita",
+        projeto_id: PROJ,
+        descricao: "Aditivo 1 · revisões extras",
+        valor: 16000,
+        data_vencimento: mes(1, 10),
+        data_efetivacao: null,
+        status: "Pendente",
+      },
+      {
+        id: "lc6",
+        parcela_numero: 2,
+        parcela_total: 4,
+        tipo: "receita",
+        projeto_id: PROJ,
+        descricao: "Estudo preliminar · Edifício Seed",
+        valor: 32000,
+        data_vencimento: mes(-1, 15),
+        data_efetivacao: mes(-1, 15),
+        status: "Recebido",
+      },
+      { id: "lc1", tipo: "receita", valor: 26000, data_vencimento: mes(0, 20), status: "Pendente" },
+      { id: "lc2", tipo: "despesa", valor: 9000, data_vencimento: mes(0, 18), status: "Pendente" },
+      { id: "lc3", tipo: "despesa", valor: 9000, data_vencimento: mes(1, 18), status: "Pendente" },
+    ],
+    agenda_colegas,
+    agenda_eventos_google: agenda,
+    google_agenda_calendarios: [
+      {
+        id: "c1",
+        calendario_id: "cal1",
+        nome: "Principal",
+        cor: null,
+        principal: true,
+        pode_editar: true,
+        visivel: true,
+      },
+    ],
+    projetos_safe: [projeto],
+    projetos: [projeto],
+    projeto_marcos_cobranca: [
+      {
+        id: "mc1",
+        projeto_id: PROJ,
+        empresa_id: EMPRESA,
+        ordem: 1,
+        nome: "Entrada",
+        percentual: 30,
+        prazo_limite: "2026-12-15",
+        dias_para_pagar: 5,
+        data_conclusao: null,
+        receita_id: null,
+      },
+      {
+        id: "mc2",
+        projeto_id: PROJ,
+        empresa_id: EMPRESA,
+        ordem: 2,
+        nome: "Estudo preliminar",
+        percentual: 40,
+        prazo_limite: "2027-01-20",
+        dias_para_pagar: 5,
+        data_conclusao: null,
+        receita_id: null,
+      },
+      {
+        id: "mc3",
+        projeto_id: PROJ,
+        empresa_id: EMPRESA,
+        ordem: 3,
+        nome: "Entrega final",
+        percentual: 30,
+        prazo_limite: null,
+        dias_para_pagar: 10,
+        data_conclusao: null,
+        receita_id: null,
+      },
+    ],
+    projeto_disciplinas: [disc(1, "Estrutural", "Em andamento"), disc(2, "Hidráulico", "A iniciar")],
+    leads_safe: leads,
+    lead_atividades: [
+      ["Ligação: pediu visita antes do orçamento. O quadro geral tem 30 anos.", "2026-11-21T17:10:00Z"],
+      ["Enviou as plantas do 2º andar por e-mail.", "2026-11-28T13:05:00Z"],
+      ["Concluído: Reunião de briefing", "2026-12-03T18:30:00Z"],
+    ].map(([texto, quando], i) => ({
+      id: `la${i}`,
+      lead_id: "l3",
+      empresa_id: EMPRESA,
+      autor_id: UID,
+      autor_nome: "Dev Local",
+      texto,
+      mencionados: [],
+      ocorrido_em: quando,
+      created_at: quando,
+    })),
+    leads,
+    lead_etapas: etapas,
+    profiles: [profile],
+    pilar_subscriptions: [{ empresa_id: EMPRESA, status: "active", plano: "pro" }],
+  };
+}

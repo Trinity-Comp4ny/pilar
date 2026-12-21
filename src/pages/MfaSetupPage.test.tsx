@@ -24,7 +24,6 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: h.toastError, success: h.toastSuccess } }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
-vi.mock("@/components/AuthPromessa", () => ({ AuthPromessa: () => null }));
 vi.mock("@/components/MfaHelpModal", () => ({ MfaHelpModal: () => null }));
 vi.mock("@/components/MfaBackupCodes", () => ({ MfaBackupCodes: () => <div data-testid="backup-codes" /> }));
 

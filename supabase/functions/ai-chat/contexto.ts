@@ -20,10 +20,11 @@ export async function carregarHistorico(db: SupabaseClient, sessionId: string): 
     .select("role, content")
     .eq("session_id", sessionId)
     .order("created_at", { ascending: false })
-    .limit(12);
+    .limit(30);
   const msgs = ((data ?? []) as { role: string; content: string }[]).reverse();
   if (!msgs.length) return SEM_HISTORICO;
-  return msgs.map((m) => `${m.role === "user" ? "Usuário" : "Assistente"}: ${m.content}`).join("\n");
+  // Corta resposta longa (listas) para caber mais turnos sem inflar o custo.
+  return msgs.map((m) => `${m.role === "user" ? "Usuário" : "Assistente"}: ${m.content.slice(0, 1500)}`).join("\n");
 }
 
 // Neutraliza o texto do usuário/histórico antes de entrar no prompt: remove caracteres de

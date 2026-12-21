@@ -87,30 +87,46 @@ export E2E_WEBHOOK_TOKEN="e2e-webhook-token"
 
 npm run build
 
-# E2E_SHARD="i/n" (CI): roda só a fatia i de n dos specs. Cada shard do CI tem o
-# próprio Supabase, então os specs que mutam o seed não disputam o mesmo banco. A
-# regressão visual não é dividida: roda inteira no shard 1.
+# E2E_SHARD="i/n" (CI): roda só a fatia i de n. Cada shard do CI tem o próprio Supabase,
+# então os specs que mutam o seed não disputam o mesmo banco.
+#
+# E2E_SUITE separa as duas suítes em jobs próprios (ci.yml):
+#   app    só os specs do app (chromium + authenticated)
+#   visual só a regressão visual (18 telas, ~200 s: sozinha no shard 1 ela era o caminho
+#          crítico do CI inteiro, 394 s contra 200 s dos outros shards)
+#   vazio  as duas, na ordem de sempre (dev local; a visual só roda em Linux)
 SHARD_ARGS=()
-VISUAL_NESTE_SHARD=1
 if [ -n "${E2E_SHARD:-}" ]; then
   SHARD_ARGS=(--shard="$E2E_SHARD")
-  [ "${E2E_SHARD%%/*}" = "1" ] || VISUAL_NESTE_SHARD=0
 fi
+SUITE="${E2E_SUITE:-}"
+case "$SUITE" in "" | app | visual) ;; *) echo "E2E_SUITE inválida: $SUITE (use app, visual ou vazio)" >&2; exit 1 ;; esac
+
+# Sem E2E_SUITE o shard 1 leva a visual inteira (comportamento antigo, para quem roda o
+# script com E2E_SHARD à mão).
+RODA_VISUAL=0
+case "$SUITE" in
+  visual) RODA_VISUAL=1 ;;
+  "") if [ -z "${E2E_SHARD:-}" ] || [ "${E2E_SHARD%%/*}" = "1" ]; then RODA_VISUAL=1; fi ;;
+esac
+# A visual só é fatiada na suíte própria; no modo antigo ela roda inteira no shard 1.
+VISUAL_ARGS=()
+[ "$SUITE" = "visual" ] && VISUAL_ARGS=(${SHARD_ARGS[@]+"${SHARD_ARGS[@]}"})
 
 # Regressão visual primeiro, com o banco recém-semeado e antes de qualquer spec
 # criar dado. Só em Linux (referência gerada no CI; ver e2e/visual/README.md).
 # E2E_VISUAL_ATUALIZAR=1 regrava as referências em vez de comparar.
-if [ "$(uname)" = "Linux" ] && [ $# -eq 0 ] && [ "$VISUAL_NESTE_SHARD" = "1" ]; then
+if [ "$(uname)" = "Linux" ] && [ $# -eq 0 ] && [ "$RODA_VISUAL" = "1" ]; then
   if [ "${E2E_VISUAL_ATUALIZAR:-}" = "1" ]; then
-    npx playwright test --project=visual --update-snapshots
+    npx playwright test --project=visual --update-snapshots ${VISUAL_ARGS[@]+"${VISUAL_ARGS[@]}"}
   else
-    npx playwright test --project=visual
+    npx playwright test --project=visual ${VISUAL_ARGS[@]+"${VISUAL_ARGS[@]}"}
   fi
 fi
 
-# E2E_SO_VISUAL=1: para depois da regressão visual. Usado pelo workflow que regrava as
-# referências num PR (atualizar-referencias-visuais.yml), que não precisa dos outros specs.
-[ "${E2E_SO_VISUAL:-}" = "1" ] && exit 0
+# Para depois da regressão visual: suíte visual do CI e o workflow que regrava as
+# referências num PR (E2E_SO_VISUAL=1, atualizar-referencias-visuais.yml).
+{ [ "$SUITE" = "visual" ] || [ "${E2E_SO_VISUAL:-}" = "1" ]; } && exit 0
 
 # chromium = specs sem login; authenticated = specs logados (dependem do setup).
 # O projeto "marketing" fica de fora: testa o site em produção, não este commit.

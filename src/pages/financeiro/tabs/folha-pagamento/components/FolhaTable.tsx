@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useAcaoPendente } from "@/hooks/useAcaoPendente";
-import { formatPercent } from "@/lib/format";
+import { formatPercent, formatNumber } from "@/lib/format";
 import type { FolhaItem } from "../types";
 
 interface FolhaTableProps {
@@ -56,7 +56,7 @@ export function FolhaTable({
               {isPreview && (semProjeto || variavelZerado) && (
                 <span
                   title={semProjeto ? "Sem projeto no período" : "Variável zerado"}
-                  className="inline-flex items-center gap-1 text-3xs text-warning-strong bg-warning-soft rounded px-1.5 py-0.5"
+                  className="inline-flex items-center gap-1 text-xs text-warning-strong bg-warning-soft rounded px-1.5 py-0.5"
                 >
                   <AlertTriangle className="h-3 w-3" />
                   {semProjeto ? "sem projeto" : "variável 0"}
@@ -100,7 +100,7 @@ export function FolhaTable({
             {temM2 && (
               <>
                 <span className="font-medium">
-                  {(item.soma_area ?? 0).toLocaleString("pt-BR")} m² {isEdited(item, "area") && "*"}
+                  {formatNumber(item.soma_area ?? 0)} m² {isEdited(item, "area") && "*"}
                 </span>
                 <span className="text-xs text-muted-foreground">x {formatCurrency(item.p_valor_m2)}/m²</span>
               </>

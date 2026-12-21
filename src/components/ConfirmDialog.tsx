@@ -18,12 +18,16 @@ import { cn } from "@/lib/utils";
  * Não montar AlertDialog cru para confirmar ação: use este componente.
  * `description` aceita ReactNode para os casos com contexto extra (valores,
  * consequências), sem precisar de dialog próprio.
+ * `children` é o slot de campo dentro do diálogo (ex.: data de conclusão,
+ * justificativa de atraso): o campo vive dentro do ConfirmDialog e o botão
+ * só habilita quando o campo está válido (`confirmDisabled`), para o diálogo
+ * nunca fechar sem executar a ação (Q5, lote estrutural dez/2026).
  */
 interface ConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
-  title: string;
+  title: ReactNode;
   description: ReactNode;
   /** Destacado acima da descrição (nome do registro que será afetado). */
   itemName?: string;
@@ -32,6 +36,18 @@ interface ConfirmDialogProps {
   variant?: "default" | "destructive";
   /** Trava os botões e mostra spinner no confirmar durante a ação. */
   loading?: boolean;
+  /** Texto ao lado do spinner enquanto `loading`. */
+  loadingText?: string;
+  /**
+   * Não fecha sozinho no confirmar: quem chama fecha no sucesso. Use em ação
+   * assíncrona em que o erro precisa deixar o diálogo aberto para tentar de novo.
+   */
+  keepOpen?: boolean;
+  /** Trava só o confirmar (validação client do campo em `children`).
+   *  Diferente de `loading`: não há ação em curso, o campo ainda não vale. */
+  confirmDisabled?: boolean;
+  /** Campo dentro do diálogo, entre a descrição e o rodapé. */
+  children?: ReactNode;
 }
 
 export function ConfirmDialog({
@@ -45,6 +61,10 @@ export function ConfirmDialog({
   cancelText = "Cancelar",
   variant = "destructive",
   loading = false,
+  loadingText,
+  keepOpen = false,
+  confirmDisabled = false,
+  children,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -62,15 +82,26 @@ export function ConfirmDialog({
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {children ? <div className="py-2">{children}</div> : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={loading}>{cancelText}</AlertDialogCancel>
           <AlertDialogAction
-            onClick={onConfirm}
-            disabled={loading}
+            onClick={(e) => {
+              if (keepOpen) e.preventDefault();
+              onConfirm();
+            }}
+            disabled={loading || confirmDisabled}
             // Cor vem da variant do Button (token), nunca de paleta crua.
             className={cn(variant === "destructive" && buttonVariants({ variant: "destructive" }))}
           >
-            {loading ? <Spinner size="sm" className="text-current" /> : confirmText}
+            {loading ? (
+              <>
+                <Spinner size="sm" className="text-current" />
+                {loadingText && <span className="ml-2">{loadingText}</span>}
+              </>
+            ) : (
+              confirmText
+            )}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

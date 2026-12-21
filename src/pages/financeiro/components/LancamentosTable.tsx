@@ -47,6 +47,8 @@ interface Props {
   filters: LancamentosFilters;
   onFiltersChange: (next: LancamentosFilters) => void;
   onMutated: () => void;
+  /** Lançamento a abrir de saída (vindo de um link direto). */
+  detalheInicial?: Lancamento | null;
 }
 
 type SortKey = "data" | "descricao" | "valor" | "categoria" | "projeto" | "contraparte" | "status";
@@ -57,7 +59,7 @@ interface SortState {
 
 const ROW_HEIGHT = 56;
 
-export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated }: Props) {
+export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, detalheInicial }: Props) {
   const { canEdit } = useFeatureAccess("financeiro");
   const aux = useLancamentosFiltersData();
   const isMobile = useIsMobile();
@@ -92,6 +94,10 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated }
   const [deleteGroupTarget, setDeleteGroupTarget] = useState<Lancamento[] | null>(null);
   const [bulkConfirm, setBulkConfirm] = useState(false);
   const [detailTarget, setDetailTarget] = useState<Lancamento | null>(null);
+  // Link direto (?lancamento=id): quem lê a URL é a aba, que entrega a linha aqui.
+  useEffect(() => {
+    if (detalheInicial) setDetailTarget(detalheInicial);
+  }, [detalheInicial]);
   const [editTarget, setEditTarget] = useState<Lancamento | null>(null);
   const [editTransferencia, setEditTransferencia] = useState<Lancamento | null>(null);
 

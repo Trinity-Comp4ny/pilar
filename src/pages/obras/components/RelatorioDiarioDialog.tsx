@@ -18,7 +18,7 @@ const CSS_IMPRESSAO = `
 const Campo = ({ titulo, texto }: { titulo: string; texto: string | null }) =>
   texto ? (
     <div>
-      <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">{titulo}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{titulo}</p>
       <p className="whitespace-pre-wrap text-sm text-ink/90">{texto}</p>
     </div>
   ) : null;

@@ -28,21 +28,34 @@ const tituloDaPagina = () => screen.findByRole("heading", { level: 1 }, { timeou
 
 describe("roteamento da landing", () => {
   const rotas: [string, RegExp][] = [
-    ["/", /Gestão com agentes de IA para escritórios de engenharia e arquitetura/],
+    ["/", /Gestão para quem entrega projetos e obras/],
     ...MODULOS.map((m): [string, RegExp] => [`/${m.slug}`, new RegExp(m.seo.h1)]),
     ...COMPARATIVOS.map((c): [string, RegExp] => [`/vs/${c.slug}`, new RegExp(c.seo.h1)]),
+    [
+      "/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura",
+      /Software de gestão para escritório de engenharia e arquitetura/,
+    ],
+    ["/controle-de-margem-de-obra", /Controle de margem de obra/],
+    ["/ferramentas/calculadora-de-margem-de-obra", /Calculadora de margem de obra/],
     ["/engenharia", /Software de gestão para escritório de engenharia/],
     ["/arquitetura", /Sistema de gestão para escritório de arquitetura/],
+    ["/gestao-de-obra", /Gestão de obra/],
+    ["/sob-medida", /Gestão para quem projeta e fabrica sob medida/],
+    ["/marcenaria", /Sistema para marcenaria e móveis planejados/],
+    ["/marmoraria", /Sistema para marmoraria/],
+    ["/demonstracao", /Veja a Pilar/],
     ["/blog", /Blog de gestão para escritórios/],
     ["/blog/diario-de-obra-rdo", /Diário de obra/],
     ["/ferramentas", /Ferramentas para escritório/],
     ["/ferramentas/calculadora-de-honorarios", /Calculadora de honorários/],
     ["/ferramentas/modelo-de-proposta", /Modelo de proposta de projeto/],
+    ["/ferramentas/modelo-de-diario-de-obra", /Modelo de diário de obra/],
+    ["/ferramentas/modelo-de-cronograma-de-obra", /Modelo de cronograma de obra/],
     ["/faq", /Perguntas frequentes/],
     ["/planos", /Preço do software de gestão/],
     ["/termos", /Termos de Uso/],
     ["/privacidade", /Política de Privacidade/],
-    ["/seguranca", /Segurança e confiança/],
+    ["/seguranca", /Segurança dos seus dados/],
   ];
 
   it.each(rotas)("%s abre a própria página, com header, footer e banner de cookies", async (rota, titulo) => {

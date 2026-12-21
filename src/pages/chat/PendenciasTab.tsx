@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { AprovarAditivoProjeto } from "@/components/AditivoProjetoDialogs";
+import { aceiteDoPortal, AprovarAditivoProjeto } from "@/components/AditivoProjetoDialogs";
 import { AditivoReviewCard } from "@/components/AditivoReviewCard";
 import { usePendenciasAgentes, useRejeitarEscopo, useAdiarEscopo, type PendenciaAditivo } from "@/hooks/useEscopos";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
@@ -29,6 +29,8 @@ import { cn } from "@/lib/utils";
 import { CobrancaDrawer } from "./CobrancaDrawer";
 import { OrcamentoDrawer } from "./OrcamentoDrawer";
 import { PrazoDrawer } from "./PrazoDrawer";
+import { useMcpFinanceiroPendencias } from "./hooks/useMcpFinanceiro";
+import { McpFinanceiroCard } from "./McpFinanceiroCard";
 import { PendenciaCard } from "./PendenciaCard";
 import { AREAS, agrupar, contarPorArea, plural } from "./lib/pendencias";
 
@@ -52,6 +54,9 @@ export function PendenciasTab() {
   const { canEdit: podeEditarProjetos } = useFeatureAccess("projetos");
   const { canEdit: podeEditarFinanceiro } = useFeatureAccess("financeiro");
 
+  const mcp = useMcpFinanceiroPendencias(podeEditarFinanceiro);
+  const pedidosMcp = podeEditarFinanceiro ? (mcp.data ?? []) : [];
+
   const [area, setArea] = useState<PendenciaArea | null>(null);
   const [expandidos, setExpandidos] = useState<Record<string, boolean>>({});
   const [mostrarPlanejar, setMostrarPlanejar] = useState(false);
@@ -60,10 +65,16 @@ export function PendenciasTab() {
   const [confirmRejeitar, setConfirmRejeitar] = useState<PendenciaAditivo | null>(null);
 
   const lista = useMemo(() => pendencias.data ?? [], [pendencias.data]);
-  const porArea = useMemo(() => contarPorArea(lista), [lista]);
+  const itensAditivo = aditivos.data ?? [];
+  const porArea = useMemo(() => {
+    const contagem = contarPorArea(lista);
+    contagem.financeiro += pedidosMcp.length;
+    contagem.orcamento += itensAditivo.length;
+    return contagem;
+  }, [lista, pedidosMcp.length, itensAditivo.length]);
+  const mostrarMcp = !area || area === "financeiro";
   const visiveis = useMemo(() => (area ? lista.filter((p) => p.area === area) : lista), [lista, area]);
   const grupos = useMemo(() => agrupar(visiveis), [visiveis]);
-  const itensAditivo = aditivos.data ?? [];
   const mostrarAditivos = !area || area === "orcamento";
 
   const semOrcamento = useMemo(() => lista.filter((p) => p.tipo === "orcamento_ausente"), [lista]);
@@ -72,8 +83,9 @@ export function PendenciasTab() {
     !guardiao.isLoading &&
     (!guardiaoDados || Date.now() - new Date(guardiaoDados.last_run_at).getTime() > HEARTBEAT_STALE_HORAS * 3_600_000);
 
-  const total = lista.length + itensAditivo.length;
-  const prontos = grupos.prontas.length + (mostrarAditivos ? itensAditivo.length : 0);
+  const total = lista.length + itensAditivo.length + pedidosMcp.length;
+  const prontos =
+    grupos.prontas.length + (mostrarAditivos ? itensAditivo.length : 0) + (mostrarMcp ? pedidosMcp.length : 0);
 
   const handleAdiar = async (p: Pendencia, dias: number) => {
     try {
@@ -113,7 +125,7 @@ export function PendenciasTab() {
     }
   };
 
-  if (pendencias.isLoading || aditivos.isLoading) {
+  if (pendencias.isLoading || aditivos.isLoading || (podeEditarFinanceiro && mcp.isLoading)) {
     return (
       <div className="mx-auto max-w-3xl space-y-3 px-4 py-6">
         <Skeleton className="h-24 w-full" />
@@ -177,6 +189,15 @@ export function PendenciasTab() {
             bem-sucedida.
           </p>
           <Button variant="outline" size="sm" className="mt-2" onClick={() => pendencias.refetch()}>
+            Tentar de novo
+          </Button>
+        </div>
+      )}
+
+      {podeEditarFinanceiro && mcp.isError && (
+        <div className="rounded-xl border border-danger-mid-border bg-danger-soft p-3 text-sm text-danger-strong">
+          <p>Não foi possível atualizar as solicitações financeiras externas.</p>
+          <Button variant="outline" size="sm" className="mt-2" onClick={() => mcp.refetch()}>
             Tentar de novo
           </Button>
         </div>
@@ -256,7 +277,9 @@ export function PendenciasTab() {
             ))}
           </div>
 
-          {(grupos.prontas.length > 0 || (mostrarAditivos && itensAditivo.length > 0)) && (
+          {(grupos.prontas.length > 0 ||
+            (mostrarAditivos && itensAditivo.length > 0) ||
+            (mostrarMcp && pedidosMcp.length > 0)) && (
             <section aria-labelledby="grupo-prontas" className="space-y-2">
               <h2
                 id="grupo-prontas"
@@ -267,6 +290,7 @@ export function PendenciasTab() {
                   o agente já preparou o próximo passo
                 </span>
               </h2>
+              {mostrarMcp && pedidosMcp.map((pedido) => <McpFinanceiroCard key={pedido.id} pedido={pedido} />)}
               {mostrarAditivos &&
                 itensAditivo.map((escopo) => (
                   <div key={escopo.id} className="space-y-1.5">
@@ -343,11 +367,13 @@ export function PendenciasTab() {
             </section>
           )}
 
-          {visiveis.length === 0 && (!mostrarAditivos || itensAditivo.length === 0) && (
-            <p className={cn("rounded-xl border bg-surface-card p-4 text-center text-sm text-muted-foreground")}>
-              Nada em aberto nessa área.
-            </p>
-          )}
+          {visiveis.length === 0 &&
+            (!mostrarAditivos || itensAditivo.length === 0) &&
+            (!mostrarMcp || pedidosMcp.length === 0) && (
+              <p className={cn("rounded-xl border bg-surface-card p-4 text-center text-sm text-muted-foreground")}>
+                Nada em aberto nessa área.
+              </p>
+            )}
         </>
       )}
 
@@ -372,6 +398,7 @@ export function PendenciasTab() {
           projetoId={confirmAprovar.projeto_id}
           aditivoId={confirmAprovar.id}
           descricao={confirmAprovar.descricao}
+          aceiteInicial={aceiteDoPortal(confirmAprovar)}
           fechar={() => setConfirmAprovar(null)}
         />
       )}

@@ -1,12 +1,12 @@
 ---
 titulo: Compatibilização de projetos: como organizar as rodadas entre disciplinas
-tituloSeo: Compatibilização de projetos: como organizar as rodadas
-descricao: Compatibilização de projetos sem perder versão: como organizar rodadas entre arquitetura, estrutura e instalações, com responsável, prazo e registro.
+tituloSeo: Compatibilização de projetos: o que é e como fazer
+descricao: Compatibilização de projetos em 8 passos, com matriz de disciplinas, quadro de interferências, checklist de rodada e um exemplo preenchido.
 palavraChave: compatibilização de projetos
 categoria: Projetos
 modulo: projetos
 publicadoEm: 2026-11-10
-atualizadoEm: 2026-11-10
+atualizadoEm: 2026-12-16
 resumo: Como organizar a compatibilização de projetos em rodadas, com base congelada, quadro de interferências, responsável por decisão e controle de versão, para o conflito ser resolvido no papel e não na obra.
 ---
 
@@ -47,22 +47,58 @@ Sem esse papel, cada projetista resolve o conflito que enxerga do lado dele, e a
 
 Quantas rodadas fazer depende do porte e da complexidade. Como exemplo hipotético, uma residência pode fechar em duas rodadas e um edifício com subsolo e climatização central pode precisar de bem mais. O que vale é prever as rodadas no cronograma e no [contrato de projeto](/blog/contrato-de-projeto), não descobrir o número no caminho.
 
+## Matriz de disciplinas: quem cruza com quem
+
+Antes da primeira rodada, escreva quem precisa olhar o trabalho de quem. A matriz abaixo é um ponto de partida; ajuste às disciplinas do seu contrato.
+
+| Disciplina      | Cruza principalmente com                             | Precisa receber antes de começar             |
+| --------------- | ---------------------------------------------------- | -------------------------------------------- |
+| Estrutura       | Arquitetura, hidrossanitário, climatização, elétrico | Arquitetura congelada, com número de revisão |
+| Hidrossanitário | Arquitetura, estrutura, elétrico, climatização       | Arquitetura e pré-formas da estrutura        |
+| Elétrico        | Arquitetura, hidrossanitário, climatização           | Arquitetura e cargas dos equipamentos        |
+| Climatização    | Arquitetura, estrutura, elétrico                     | Arquitetura, alturas de forro e shafts       |
+| Incêndio        | Arquitetura, estrutura, hidrossanitário, elétrico    | Arquitetura com rotas de saída definidas     |
+
 ## Quadro de interferências: o que registrar
 
 O quadro é a memória da compatibilização. Pode ser simples, desde que cada linha tenha estes campos.
 
-| Campo       | O que anotar                  | Exemplo                                          |
-| ----------- | ----------------------------- | ------------------------------------------------ |
-| Número      | Identificador único na rodada | R2-07                                            |
-| Local       | Pavimento, eixo, ambiente     | 2º pavimento, eixo C, banho da suíte             |
-| Disciplinas | Quem está em conflito         | Estrutura e hidrossanitário                      |
-| Descrição   | O que conflita, em uma frase  | Prumada de esgoto passa sobre a viga V12         |
-| Decisão     | O que foi decidido e por quem | Prumada desloca 30 cm, aprovado pela arquitetura |
-| Responsável | Quem revisa o desenho         | Projetista hidráulico                            |
-| Prazo       | Até quando                    | Fim da rodada 2                                  |
-| Situação    | Aberta, decidida, resolvida   | Decidida                                         |
+| Campo       | O que anotar                     | Exemplo                                          |
+| ----------- | -------------------------------- | ------------------------------------------------ |
+| Número      | Identificador único na rodada    | R2-07                                            |
+| Local       | Pavimento, eixo, ambiente        | 2º pavimento, eixo C, banho da suíte             |
+| Disciplinas | Quem está em conflito            | Estrutura e hidrossanitário                      |
+| Revisão     | Base em que o conflito foi visto | Arquitetura R03                                  |
+| Evidência   | Prancha ou vista marcada         | Planta hidrossanitária, prancha 02               |
+| Descrição   | O que conflita, em uma frase     | Prumada de esgoto passa sobre a viga V12         |
+| Decisão     | O que foi decidido e por quem    | Prumada desloca 30 cm, aprovado pela arquitetura |
+| Responsável | Quem revisa o desenho            | Projetista hidráulico                            |
+| Prazo       | Até quando                       | Fim da rodada 2                                  |
+| Situação    | Aberta, decidida, resolvida      | Decidida                                         |
 
 A coluna "decisão" é a que mais protege. Quando, meses depois, alguém perguntar por que a prumada mudou de lugar, a resposta está ali, com data e autor.
+
+## Exemplo de rodada preenchida
+
+O exemplo é fictício: um edifício residencial, rodada 2, base de arquitetura R03.
+
+| Número | Conflito                               | Decisão                                       | Responsável     | Situação  |
+| ------ | -------------------------------------- | --------------------------------------------- | --------------- | --------- |
+| R2-07  | Esgoto passa sobre a viga V12          | Prumada desloca 30 cm, aprovada a arquitetura | Hidrossanitário | Decidida  |
+| R2-08  | Duto de ar não cabe no forro da sala   | Forro baixa 8 cm; aguarda o cliente           | Arquitetura     | Aberta    |
+| R2-09  | Quadro elétrico atrás da porta do hall | Quadro muda de parede                         | Elétrico        | Resolvida |
+
+Cada linha tem prazo e evidência anexada. A R2-08 não fecha com a rodada: ela passa para a próxima com quem precisa decidir e até quando.
+
+## Checklist para fechar uma rodada
+
+- A base da rodada tem número e data, e todas as disciplinas usaram a mesma
+- Cada interferência tem local, disciplinas, evidência, responsável e prazo
+- Toda decisão está escrita, com quem decidiu
+- O que depende do cliente está separado e tem data de cobrança
+- Itens resolvidos foram conferidos no desenho, não só marcados no quadro
+- Pendências passaram para a rodada seguinte
+- A nova versão foi numerada e avisada a todos
 
 ## Controle de versão: como não trabalhar sobre base velha
 

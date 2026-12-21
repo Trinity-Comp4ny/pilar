@@ -2,8 +2,9 @@ name: Deploy Firebase Hosting
 
 # Migração Vercel -> Firebase Hosting (ver docs/operations/MIGRACAO_VERCEL_FIREBASE.md).
 #
-# O CI de staging chama este workflow diretamente; o CI verde de main aciona `live`,
-# sujeito à aprovação do Environment `production`; PR que mexe na própria publicação gera preview
+# O CI de staging chama este workflow diretamente; o CI verde de main aciona `live` só do app,
+# sujeito à aprovação do Environment `production`. Para publicar o site: Run workflow, branch
+# `staging`, alvo `marketing`, canal `live` (ou `npm run publicar:site`); PR que mexe na própria publicação gera preview
 # (canal de 7 dias com smoke); o disparo manual (workflow_dispatch) republica ou ensaia.
 # Cada Environment (staging, production) tem as suas variáveis FIREBASE_*, GCP_* e VITE_*. `live` publica no endereço
 # `SITE_ID.web.app`; o que os clientes veem depende de para onde o DNS aponta (passo 6 do runbook).
@@ -41,6 +42,7 @@ on:
       - "firebase.app.json"
       - "apps/marketing/firebase.marketing.json"
       - "scripts/gerar-firebase-config.mjs"
+      - "scripts/preparar-firebase-deploy.mjs"
       - "scripts/verificar-firebase-ambiente.mjs"
       - "scripts/verificar-firebase-preview.mjs"
       - "playwright.firebase.config.ts"
@@ -57,9 +59,12 @@ concurrency:
 
 jobs:
   deploy:
-    # CI reprovado não publica. PR de fork ou do Dependabot não recebe secrets nem a federação do GCP.
+    # CI reprovado não publica. `workflow_run` só vale para push no próprio repo (o CI também roda em PR,
+    # e PR de fork a partir de uma branch `main` chega aqui com head_branch == main). PR de fork ou do Dependabot não recebe secrets nem a federação do GCP.
     if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.event == 'push'
+        && github.event.workflow_run.head_repository.full_name == github.repository)
       || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
       || github.event_name == 'workflow_dispatch'
       || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
@@ -68,12 +73,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # PR e CI de main publicam os dois sites; o disparo manual publica só o escolhido.
-        alvo: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.alvo)) || fromJSON('["app","marketing"]') }}
+        # O disparo manual publica só o escolhido. O CI de main publica só o app: a landing vai para
+        # produção pelo disparo manual, e um release não pode sobrescrevê-la com uma cópia mais velha.
+        # PR e staging publicam os dois.
+        alvo: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.alvo)) || github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main' && fromJSON('["app"]') || fromJSON('["app","marketing"]') }}
     # Variáveis e segredos de build ficam em Environments (staging x produção usam
     # Supabase diferentes). `live` usa `production`; preview usa `staging`.
     environment: ${{ ((github.event_name == 'workflow_dispatch' && inputs.canal == 'live') || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main')) && 'production' || 'staging' }}
     env:
+      ALVO: ${{ matrix.alvo }}
       CANAL_NOME: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || format('manual-{0}', github.run_number) }}
       CANAL: ${{ github.event_name == 'workflow_dispatch' && inputs.canal || github.event_name == 'workflow_run' && (github.event.workflow_run.head_branch == 'main' && 'live' || 'staging') || (github.event_name == 'push' && 'staging') || 'preview' }}
       # No workflow_run o código a publicar é o do commit que o CI testou, não o topo de main.
@@ -90,6 +98,8 @@ jobs:
       VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
       VITE_POSTHOG_HOST: ${{ vars.VITE_POSTHOG_HOST }}
       VITE_PASSKEY_ENABLED: ${{ vars.VITE_PASSKEY_ENABLED }}
+      # Notificação do sistema (Web Push). Sem ela o app esconde a opção. Um par de chaves por ambiente.
+      VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
       VITE_STATUS_URL: ${{ vars.VITE_STATUS_URL }}
       VITE_MARKETING_APP_URL: ${{ vars.VITE_MARKETING_APP_URL }}
       # Upload de sourcemap só em produção (igual à Vercel). Sem token o plugin pula.
@@ -121,8 +131,8 @@ jobs:
         run: |
           if [ "${{ matrix.alvo }}" = "app" ]; then DIR=.; CFG=firebase.app.json; else DIR=apps/marketing; CFG=firebase.marketing.json; fi
           cd "$DIR"
-          # O id do site entra aqui para o repo não carregar o id do projeto.
-          jq --arg s "$SITE_ID" '.hosting.site = $s' "$CFG" > firebase.json
+          # Põe o id do site e, no app fora de produção, o X-Robots-Tag: noindex.
+          node "$GITHUB_WORKSPACE/scripts/preparar-firebase-deploy.mjs" "$CFG"
           if [ "$CANAL" != "preview" ]; then
             npx --yes firebase-tools@14 deploy --only hosting --project "$FIREBASE_PROJECT" --non-interactive
           else

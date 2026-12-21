@@ -35,7 +35,7 @@ Sem os secrets o workflow só avisa e sai.
 ## Segurança
 
 - Texto do Sentry é dado não confiável (repo público). O contexto vai marcado como dado e passa por sanitização.
-- O agente só edita `src/`, `supabase/functions/` e `supabase/migrations/`, e só roda `tsc` e `vitest`. A chave Anthropic existe só no passo do agente; o `SENTRY_TOKEN` só nos passos que não rodam código do agente.
+- O agente só edita `src/`, `supabase/functions/` e `supabase/migrations/`, e só roda `tsc` (os testes rodam no CI do PR, sem segredo de repositório). A chave Anthropic existe só no passo do agente; o `SENTRY_TOKEN` só nos passos que não rodam código do agente.
 - Guarda pós-agente reprova a rodada se algo em `.github/`, `scripts/`, `package*.json`, `vercel.json` ou `.env*` mudou.
 - Migration gerada pelo agente passa pela revisão normal do PR e pelo `check-migration-safety`.
 

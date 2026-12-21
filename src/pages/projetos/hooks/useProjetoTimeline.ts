@@ -17,6 +17,8 @@ export type ProjetoTimelineTipo =
   | "aditivo_rejeitado"
   | "aditivo_cobranca"
   | "aditivo_aceite"
+  | "aditivo_enviado"
+  | "aditivo_resposta"
   | "visita"
   | "suporte"
   | "portal_proposta_aprovada"

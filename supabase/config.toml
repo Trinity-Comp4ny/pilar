@@ -113,6 +113,10 @@ verify_jwt = false
 [functions.pilar-checkout-create]
 verify_jwt = false
 
+# Login de Campo/Portal: sem sessão ainda; valida Turnstile e chama as RPCs com service_role.
+[functions.acesso-login]
+verify_jwt = false
+
 # Landing (SPEC 149): clique em "Agendar demonstração" chega por sendBeacon, sem
 # login nem header de autorização. Sem dado pessoal; limite por IP na função.
 [functions.registrar-interesse-demo]
@@ -123,6 +127,10 @@ verify_jwt = false
 
 # Cron (chamada agendada, sem usuário)
 [functions.notificacoes-email-cron]
+verify_jwt = false
+
+# Chamada pelo gatilho de notificacoes com CRON_SECRET (Web Push).
+[functions.notificacoes-push]
 verify_jwt = false
 
 [functions.trial-expiry-cron]
@@ -251,3 +259,17 @@ verify_jwt = true
 
 [functions.upload-portal-entrega]
 verify_jwt = true
+
+# O callback OAuth da Autodesk é GET e valida um estado de uso único.
+# As ações POST autenticam o usuário na própria função.
+[functions.autodesk]
+verify_jwt = false
+
+# "Esqueci a senha" do Portal do Cliente e do Pilar Campo: quem pede ainda não tem
+# sessão. Limite por IP e por e-mail na função; resposta igual exista a conta ou não.
+[functions.convidado-esqueci-senha]
+verify_jwt = false
+
+# Internal worker: CRON_SECRET authentication, no browser access.
+[functions.projeto-monitoramento-cron]
+verify_jwt = false

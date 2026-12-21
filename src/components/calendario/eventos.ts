@@ -22,6 +22,11 @@ export interface PrazoEvento {
   status: string;
   /** Projeto de origem, quando houver (navegação de projeto/disciplina). */
   projetoId?: string;
+  /** Reunião com hora marcada: início e fim em ISO. Sem isto o evento é de dia inteiro. */
+  inicio?: string;
+  fim?: string;
+  /** Reunião de um colega (somente leitura): a cor é a da pessoa, não a do estado. */
+  colega?: { id: string; nome: string; classe: string };
 }
 
 /** Estado de visibilidade das camadas (toggles "Meus calendários"). */

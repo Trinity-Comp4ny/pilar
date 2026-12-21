@@ -58,7 +58,18 @@ const BUDGETS = {
   // até depois da primeira pintura (perf Fase 3): ~0,3 kB no chunk de entrada, pelo ganho de 1 s na entrada.
   // 2026-11-23: 133 kB (era 132,5). Origem da telemetria nos eventos (Sentry/PostHog) e prefetch de
   // Clientes e Obras no véu: ~0,3 kB gzip na entrada.
-  entry: 133 * 1024,
+  // 2026-12-01: 64 B de margem para deriva do gzip/hash após integrar as PRs
+  // de dependências e propostas. CI: 136193 B vs 136192 B (excesso de 1 B);
+  // o planejador novo ainda não é importado no app. Demais budgets mantidos.
+  // 2026-12-11: 133,5 kB (era 133,06). Link do WhatsApp oficial no Feedback (carregado no Layout)
+  // e constante de suporte: ~0,25 kB gzip na entrada, que já estava colada no teto.
+  // 2026-12-14: 134 kB (era 133,5). "Meus chamados" no menu e no Mais, mais a rota: ~0,1 kB
+  // gzip sobre o teto.
+  // 2026-12-14 (2): 64 B de margem. A entrada de staging está no teto e a correção de data em
+  // "Meus chamados" (página lazy) só muda hashes de chunk: deriva de gzip de poucos bytes.
+  // 2026-12-15: 134,3 kB (era 134,06). As rotas da proposta em página e o evento do pedido de
+  // ajuste entram na entrada: 134,2 kB medidos no CI.
+  entry: 134.3 * 1024,
   // Tudo que o navegador baixa antes da primeira tela: a entrada mais os chunks que o
   // index.html pré-carrega (modulepreload) e o CSS. O limite só da entrada não via o
   // vendor-pdf e o vendor-charts sendo pré-carregados em toda página (~860 kB brutos),
@@ -104,7 +115,13 @@ const BUDGETS = {
   // 2026-11-23: 343 kB (era 342). A tag de origem na telemetria e o funil do portal e do Campo
   // somaram uns poucos bytes ao boot (342,0 kB medidos no CI, colado no teto).
   // Mesma data, contagens do onboarding adiadas até a primeira pintura (perf): +0,1 kB gzip.
-  initialLoad: 343 * 1024,
+  // 2026-12-14: 343,5 kB (era 343). Rótulos de status do atendimento (chamados) no registry de
+  // status, que vai no boot: 343,1 kB medidos no CI.
+  // Mesma data: 344 kB (era 343,5). Grupo Comunicação no menu (ícone Mail) e os status de e-mail
+  // no registry, ambos no boot: 343,7 kB medidos no CI.
+  // 2026-12-15: 344,5 kB (era 344). As rotas da proposta em página (lazy) entram na tabela de
+  // preload da entrada: 344,3 kB medidos no CI.
+  initialLoad: 344.5 * 1024,
   // Qualquer chunk individual (vendor-*, página lazy)
   perChunk: 600 * 1024,
   // Soma de todos JS gzipped — proxy pra peso total app

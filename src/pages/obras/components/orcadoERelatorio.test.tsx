@@ -86,7 +86,8 @@ describe("ObraOrcadoRealizadoCard", () => {
     await userEvent.tab();
     expect(onSave).not.toHaveBeenCalled();
     await userEvent.clear(campo);
-    await userEvent.type(campo, "2500");
+    // Campo de dinheiro: os dígitos entram como centavos.
+    await userEvent.type(campo, "250000");
     await userEvent.tab();
     expect(onSave).toHaveBeenCalledWith("e", 2500);
   });

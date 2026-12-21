@@ -24,10 +24,10 @@ export const CTA_ARTIGOS: Record<string, CtaArtigo> = {
     titulo: "Veja a conta da obra dentro da Pilar",
     texto:
       "Aporte do cliente, despesa e comprovante da obra no mesmo lugar, sem planilha paralela para conferir a base da taxa.",
-    acao: { rotulo: "Conhecer o módulo Obra", para: "/obra" },
+    acao: { rotulo: "Ver a prestação de contas", para: "/gestao-de-obra#prestacao-de-contas" },
   },
   "quanto-cobrar-projeto-eletrico": {
-    titulo: "Chegue ao valor com a calculadora de honorários",
+    titulo: "Calcule o valor do seu projeto",
     texto:
       "Monte o preço pelo seu custo e pela margem que você quer. Depois, a proposta por disciplina sai em DOCX, no seu template, direto do escopo.",
     acao: { rotulo: "Usar a calculadora de honorários", para: CALCULADORA },
@@ -54,7 +54,13 @@ export const CTA_ARTIGOS: Record<string, CtaArtigo> = {
     titulo: "Escopo e aditivo no mesmo projeto",
     texto:
       "Cada mudança pedida pelo cliente vira aditivo registrado no escopo, em vez de ficar perdida numa conversa de WhatsApp.",
-    acao: { rotulo: "Conhecer o módulo Projetos", para: "/projetos" },
+    acao: { rotulo: "Ver escopo e aditivos", para: "/funcionalidades/escopo-e-aditivos" },
+  },
+  "compatibilizacao-de-projetos": {
+    titulo: "Organize disciplinas e pendências",
+    texto:
+      "Responsável, prazo, arquivo da rodada e comentário em cada disciplina. A interferência continua sendo analisada no seu CAD ou BIM.",
+    acao: { rotulo: "Ver gestão por disciplina", para: "/funcionalidades/disciplinas" },
   },
   "escopo-de-projeto-engenharia": {
     titulo: "Escopo por disciplina, com aditivo quando muda",

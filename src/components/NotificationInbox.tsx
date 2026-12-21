@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, CheckCheck, Archive, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ import {
   TIPO_PORTAL_LABEL,
   iconeCategoria,
   rotuloCategoria,
-  toneSeveridade,
+  toneNotificacao,
   resolveLink,
   formatTimeAgo,
   type CategoriaFiltro,
@@ -33,7 +33,11 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setFaviconBadge } from "@/lib/favicon";
 import { SwipeRow } from "@/components/mobile/SwipeRow";
 import { definirBadgeApp } from "@/lib/badgeApp";
-import { PreferenciasDialog } from "@/pages/notificacoes/PreferenciasDialog";
+
+// Só baixa quando a pessoa abre as preferências: fora do carregamento inicial.
+const PreferenciasDialog = lazy(() =>
+  import("@/pages/notificacoes/PreferenciasDialog").then((m) => ({ default: m.PreferenciasDialog }))
+);
 
 interface NotificationInboxProps {
   /**
@@ -253,7 +257,7 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
                       )}
                       onClick={() => abrir(n)}
                     >
-                      <div className={cn("mt-0.5 rounded-full p-1.5", toneSeveridade(n.severidade))}>
+                      <div className={cn("mt-0.5 rounded-full p-1.5", toneNotificacao(n))}>
                         <Icon className="h-4 w-4" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -265,7 +269,7 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
                         {n.mensagem && (
                           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{n.mensagem}</p>
                         )}
-                        <p className="mt-1 text-2xs text-muted-foreground">{formatTimeAgo(n.created_at)}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{formatTimeAgo(n.created_at)}</p>
                       </div>
                       <div className="flex items-center gap-1">
                         {!n.lido_em && <span className="h-2 w-2 shrink-0 rounded-full bg-chart-danger" />}
@@ -318,7 +322,11 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
         </PopoverContent>
       </Popover>
 
-      <PreferenciasDialog open={prefsOpen} onOpenChange={setPrefsOpen} />
+      {prefsOpen && (
+        <Suspense fallback={null}>
+          <PreferenciasDialog open={prefsOpen} onOpenChange={setPrefsOpen} />
+        </Suspense>
+      )}
     </>
   );
 }

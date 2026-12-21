@@ -4,7 +4,11 @@ import { KpiResumo } from "@/components/KpiResumo";
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useSearchParams } from "react-router-dom";
+import { useAbrirLancamentoPelaUrl } from "../hooks/useAbrirLancamentoPelaUrl";
+import type { Lancamento } from "../hooks/useLancamentosUnified";
 import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { monitoring } from "@/lib/monitoring";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -92,6 +96,8 @@ export default function Lancamentos() {
   );
 
   const [importar, setImportar] = useState(false);
+  const [doLink, setDoLink] = useState<Lancamento | null>(null);
+  useAbrirLancamentoPelaUrl(setDoLink);
   // Resumo dos indicadores mascarado como os cards ("ocultar valores").
   const formatCurrency = useMoneyMask();
 
@@ -121,7 +127,22 @@ export default function Lancamentos() {
   const ativo = posicao.data ? baldeAtivo(filters, posicao.data.hoje) : null;
 
   const queryClient = useQueryClient();
-  const invalidate = () => invalidateLancamentos(queryClient);
+  const invalidate = () => {
+    invalidateLancamentos(queryClient);
+    // A gravação já terminou. A fila de trabalho precisa refletir baixas,
+    // importações e estornos sem esperar o próximo acesso ou cron diário.
+    // Não confundir eventual falha da varredura com falha da gravação.
+    void (async () => {
+      try {
+        const { error } = await supabase.rpc("agente_pendencias_atualizar", { p_forcar: true });
+        if (error) throw error;
+      } catch (error) {
+        monitoring.captureException(error, { fn: "financeiro:atualizar-pendencias" });
+      } finally {
+        await queryClient.invalidateQueries({ queryKey: ["agente_pendencias"] });
+      }
+    })();
+  };
 
   const {
     resumo,
@@ -254,6 +275,7 @@ export default function Lancamentos() {
           // visões (SPEC 150), que lembra a escolha e abre A pagar/A receber em aberto.
           onFiltersChange={(next) => (next.tipo !== filters.tipo ? trocarVisao(next) : setFilters(next))}
           onMutated={invalidate}
+          detalheInicial={doLink}
         />
 
         <ImportarLancamentosDialog open={importar} onOpenChange={setImportar} onImported={invalidate} />

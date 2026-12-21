@@ -30,16 +30,16 @@ export function MesView({ cursor, eventosPorDia, onEventoClick, renderNovoNoDia 
   }, [cursor]);
 
   return (
-    <Card>
-      <CardContent className="p-0">
+    <Card className="h-full">
+      <CardContent className="flex h-full flex-col p-0">
         <div className="grid grid-cols-7 border-b bg-muted/30">
           {WEEKDAYS.map((wd) => (
-            <div key={wd} className="text-2xs font-medium text-muted-foreground p-2 text-center">
+            <div key={wd} className="text-xs font-medium text-muted-foreground p-2 text-center">
               {wd}
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7">
+        <div className="grid flex-1 auto-rows-fr grid-cols-7">
           {dias.map((d, idx) => {
             if (!d) return <div key={idx} className="min-h-[100px] border-r border-b bg-muted/10" />;
             const key = fmtKey(d);
@@ -77,7 +77,7 @@ export function MesView({ cursor, eventosPorDia, onEventoClick, renderNovoNoDia 
                           <EventoChip key={i} evento={e} />
                         ))}
                         {eventosDoDia.length > 3 && (
-                          <div className="text-2xs text-muted-foreground px-1.5">+{eventosDoDia.length - 3} mais</div>
+                          <div className="text-xs text-muted-foreground px-1.5">+{eventosDoDia.length - 3} mais</div>
                         )}
                       </div>
                     </button>

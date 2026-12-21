@@ -106,7 +106,7 @@ const URL_SUPABASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 
 /**
  * Registra o clique em "Agendar demonstração" com o canal de origem. Vai por
- * sendBeacon (sobrevive à saída para o Google Agenda) em text/plain, que não
+ * sendBeacon (sobrevive à saída para a agenda externa) em text/plain, que não
  * pede preflight de CORS. Sem dado pessoal: canal, UTMs e página. Sem a URL do
  * Supabase configurada, não faz nada.
  */
@@ -125,5 +125,21 @@ export function registrarInteresseDemo(local: string): void {
     void fetch(url, { method: "POST", body: corpo, keepalive: true, mode: "no-cors" }).catch(() => undefined);
   } catch {
     // Registro de origem nunca atrapalha o clique.
+  }
+}
+
+/**
+ * Link para o app com o canal e os UTMs do primeiro toque, para a origem
+ * chegar ao checkout (e à empresa) em vez de se perder na troca de domínio.
+ */
+export function linkComOrigem(url: string): string {
+  try {
+    const origem = lerOrigem();
+    const destino = new URL(url);
+    for (const [chave, valor] of Object.entries(origem)) destino.searchParams.set(chave, valor);
+    destino.searchParams.set("canal", classificarCanal(origem));
+    return destino.toString();
+  } catch {
+    return url;
   }
 }

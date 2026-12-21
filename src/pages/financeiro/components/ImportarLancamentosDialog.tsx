@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { toast } from "sonner";
 import { reportInvokeError } from "@/lib/monitoring";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
@@ -28,7 +29,7 @@ const TIPOS: { value: ImportTipoDoc; label: string }[] = [
 ];
 
 const ACCEPT =
-  ".pdf,application/pdf,.csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel";
+  ".pdf,application/pdf,.ofx,application/x-ofx,application/ofx,.csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel";
 
 /** Campo de valor com máscara de Real (R$ 1.234,56), editável. */
 function ValorInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
@@ -278,19 +279,13 @@ export function ImportarLancamentosDialog({ open, onOpenChange, onImported }: Pr
             {/* Entrada */}
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Tipo de documento</label>
-                <Select value={tipoDoc} onValueChange={(v) => setTipoDoc(v as ImportTipoDoc)}>
-                  <SelectTrigger className="w-52">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TIPOS.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>
-                        {t.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <label className="text-xs text-muted-foreground">Que documento você vai importar?</label>
+                <EscolhaChips
+                  ariaLabel="Que documento você vai importar?"
+                  opcoes={TIPOS}
+                  value={tipoDoc}
+                  onChange={(v) => setTipoDoc(v as ImportTipoDoc)}
+                />
               </div>
 
               <div className="space-y-1">

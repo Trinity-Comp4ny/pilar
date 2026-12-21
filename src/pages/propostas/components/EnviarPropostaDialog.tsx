@@ -1,3 +1,4 @@
+import { carregarLogo } from "@/lib/pdfMarca";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Send } from "lucide-react";
@@ -43,26 +44,6 @@ interface EnviarPropostaDialogProps {
   };
   disciplinas?: { disciplina: string; valor_venda?: number }[];
   onSent?: () => void;
-}
-
-// Logo da empresa como data URL para o jsPDF. Falha (CORS, 404) devolve undefined e o
-// PDF sai só com o nome da empresa.
-async function carregarLogo(url?: string | null): Promise<string | undefined> {
-  if (!url) return undefined;
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return undefined;
-    const blob = await res.blob();
-    if (!/^image\/(png|jpe?g)$/.test(blob.type)) return undefined;
-    return await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return undefined;
-  }
 }
 
 /**
@@ -243,7 +224,7 @@ export function EnviarPropostaDialog({
                 placeholder="Uma mensagem para acompanhar o PDF"
               />
             </div>
-            <p className="text-2xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Depois do envio, a proposta passa para <strong>Enviada</strong>.
             </p>
           </div>

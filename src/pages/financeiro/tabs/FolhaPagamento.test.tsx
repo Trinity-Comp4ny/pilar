@@ -23,9 +23,14 @@ vi.mock("@/components/PageSlots", () => ({
   PageToolbar: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   PageTabs: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-const acesso = { canEdit: true };
+const acesso = { canEdit: true, isAdmin: false };
 vi.mock("@/hooks/useFeatureAccess", () => ({
-  useFeatureAccess: () => ({ canView: true, canEdit: acesso.canEdit, isViewerOnly: !acesso.canEdit, isAdmin: false }),
+  useFeatureAccess: () => ({
+    canView: true,
+    canEdit: acesso.canEdit,
+    isViewerOnly: !acesso.canEdit,
+    isAdmin: acesso.isAdmin,
+  }),
 }));
 
 import { toast } from "sonner";
@@ -59,6 +64,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   sb.reset();
   acesso.canEdit = true;
+  acesso.isAdmin = false;
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 10, 10, 22, 30));
   sb.rpcResultado("get_user_empresa_id", { data: "emp-1", error: null });
@@ -96,6 +102,44 @@ describe("FolhaPagamento: prévia", () => {
     sb.rpcResultado("get_folha_preview", { data: null, error: { message: "x" } });
     setup();
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao carregar dados"));
+  });
+
+  it("soma o adicional na prévia e envia o subtotal e o adicional separados no fechamento", async () => {
+    acesso.isAdmin = true;
+    sb.resultado("projetos.select", { data: [], error: null });
+    const { user } = setup();
+    await user.click(await screen.findByLabelText("Ver detalhes de Ana Souza"));
+    await user.click(screen.getByRole("button", { name: "Editar" }));
+    const adicionar = screen.getByRole("button", { name: "Adicionar à folha" });
+    expect(adicionar).toBeDisabled();
+    await user.type(screen.getByLabelText("Motivo"), "Bônus de entrega");
+    expect(adicionar).toBeDisabled();
+    await user.type(screen.getByLabelText("Valor adicional"), "25050");
+    await user.click(adicionar);
+    expect(nbsp(screen.getByRole("dialog").textContent)).toContain("6.050,50");
+    await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+    expect(nbsp((await linha("Ana Souza")).textContent)).toContain("R$ 6.050,50");
+
+    await user.click(screen.getByRole("button", { name: "Fechar folha" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar fechamento" }));
+    await waitFor(() => expect(sb.de("folha_pagamento", "insert")).toHaveLength(1));
+    const payload = sb.de("folha_pagamento", "insert")[0].args[0];
+    expect(payload).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          pessoa_id: "p-ana",
+          total_receber: 5800,
+          adicionais_manuais: [{ motivo: "Bônus de entrega", valor: 250.5 }],
+        }),
+      ])
+    );
+  });
+
+  it("mantém a edição de adicionais restrita ao administrador", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByLabelText("Ver detalhes de Ana Souza"));
+    await user.click(screen.getByRole("button", { name: "Editar" }));
+    expect(screen.queryByRole("button", { name: "Adicionar à folha" })).not.toBeInTheDocument();
   });
 
   it("editar o salário no preview recalcula o total (não fica preso ao antigo)", async () => {

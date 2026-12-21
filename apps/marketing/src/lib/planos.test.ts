@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { INCLUSO_EM_TODOS, PLANOS } from "./planos";
 
@@ -67,5 +69,25 @@ describe("INCLUSO_EM_TODOS", () => {
     expect(INCLUSO_EM_TODOS).toContain("Usuários ilimitados, sem cobrar por cabeça");
     expect(INCLUSO_EM_TODOS.some((item) => /plataforma inteira/.test(item))).toBe(true);
     expect(new Set(INCLUSO_EM_TODOS).size).toBe(INCLUSO_EM_TODOS.length);
+  });
+});
+
+describe("arquivos lidos por agentes de IA", () => {
+  const ler = (nome: string) => readFileSync(resolve(__dirname, "../../public", nome), "utf8");
+
+  it("pricing.md traz preço, limites, créditos e assinatura de cada plano", () => {
+    const pricing = ler("pricing.md");
+    for (const p of PLANOS) {
+      for (const trecho of [`R$ ${p.preco} por mês`, p.projetos, p.obras, p.leads, p.creditosMes, p.atendimento]) {
+        expect(pricing).toContain(trecho);
+      }
+      expect(pricing).toContain(`/checkout?plano=${p.slug}`);
+    }
+  });
+
+  it("llms.txt traz a cota de créditos de IA e aponta para pricing.md", () => {
+    const llms = ler("llms.txt");
+    for (const p of PLANOS) expect(llms).toContain(p.creditosMes.replace(" por mês", ""));
+    expect(llms).toContain("/pricing.md");
   });
 });

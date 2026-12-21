@@ -3,7 +3,7 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { EASE } from "../lib/motion";
 
 /**
- * Verbo que gira dentro do H1, sobre o verde da marca.
+ * Palavra que gira no título, sobre o verde da marca.
  *
  * O verde `#A4EC86` só pode aparecer como fundo com tinta escura por cima
  * (regra da marca), então a palavra vem em pílula verde com texto ink, e não

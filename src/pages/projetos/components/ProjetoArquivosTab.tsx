@@ -1,3 +1,4 @@
+import { AutodeskDisciplina } from "@/components/settings/Autodesk";
 import { RowActions } from "@/components/data/RowActions";
 import { useRef, useState, type DragEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -41,6 +42,7 @@ import {
 } from "@/lib/googleDrive";
 import { formatBytes, formatDateTime } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
+import { MonitoramentoArquivosCard } from "./MonitoramentoArquivosCard";
 import { LinksDoProjeto } from "./LinksDoProjeto";
 
 interface ProjetoArquivosTabProps {
@@ -77,7 +79,13 @@ const linkDaPasta = (id: string) => `https://drive.google.com/drive/folders/${id
 export function ProjetoArquivosTab({ projetoId, canEdit }: ProjetoArquivosTabProps) {
   return (
     <div className="space-y-4">
+      <MonitoramentoArquivosCard projetoId={projetoId} canEdit={canEdit} />
       <ArquivosDoDrive projetoId={projetoId} canEdit={canEdit} />
+      <Card>
+        <CardContent className="p-4">
+          <AutodeskDisciplina projetoId={projetoId} canEdit={canEdit} />
+        </CardContent>
+      </Card>
       <LinksDoProjeto projetoId={projetoId} canEdit={canEdit} />
     </div>
   );
@@ -275,12 +283,10 @@ function NavegadorDePastas({ raiz, pastas, canEdit }: { raiz: PastaDrive; pastas
           )}
           <span className="truncate">{i.name}</span>
           {pastaDeDisciplina.has(i.id) && (
-            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-2xs text-muted-foreground">
-              disciplina
-            </span>
+            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">disciplina</span>
           )}
           {i.id === pastaDoCliente && (
-            <span className="shrink-0 rounded-full bg-brand/20 px-2 py-0.5 text-2xs text-ink">
+            <span className="shrink-0 rounded-full bg-brand/20 px-2 py-0.5 text-xs text-ink">
               aparece no portal do cliente
             </span>
           )}

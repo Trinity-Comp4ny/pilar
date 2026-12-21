@@ -104,21 +104,21 @@ describe("CampoLogin", () => {
 
   it("sem email ou sem senha avisa e não chama o servidor", async () => {
     montar();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "joao@obra.com" } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "joao@obra.com" } });
     entrar();
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Informe email e senha"));
 
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "   " } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "   " } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "segredo" } });
     entrar();
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
-    expect(fake.rpc).not.toHaveBeenCalled();
+    expect(fake.invoke).not.toHaveBeenCalled();
   });
 
   it("senha errada: mostra o erro do servidor e fica no login", async () => {
-    fake.rpc.mockResolvedValueOnce({ data: { ok: false, erro: "Senha incorreta" }, error: null });
+    fake.invoke.mockResolvedValueOnce({ data: { data: { ok: false, erro: "Senha incorreta" } }, error: null });
     montar();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "joao@obra.com" } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "joao@obra.com" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "errada" } });
     entrar();
     await waitFor(() =>
@@ -129,29 +129,37 @@ describe("CampoLogin", () => {
   });
 
   it("sem rede: avisa falha de conexão", async () => {
-    fake.rpc.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    fake.invoke.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     montar();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "joao@obra.com" } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "joao@obra.com" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "x" } });
     entrar();
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Falha na conexão", expect.anything()));
   });
 
   it("login certo guarda o token, apara o email e vai para a home", async () => {
-    fake.rpc.mockResolvedValueOnce({ data: { ok: true, token: "tok-1", must_change_senha: false }, error: null });
+    fake.invoke.mockResolvedValueOnce({
+      data: { data: { ok: true, token: "tok-1", must_change_senha: false } },
+      error: null,
+    });
     montar();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "  joao@obra.com " } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "  joao@obra.com " } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "certa" } });
     entrar();
     expect(await screen.findByText("Home do campo")).toBeInTheDocument();
-    expect(fake.rpc).toHaveBeenCalledWith("campo_login", { p_email: "joao@obra.com", p_senha: "certa" });
+    expect(fake.invoke).toHaveBeenCalledWith("acesso-login", {
+      body: { tipo: "campo", email: "joao@obra.com", senha: "certa", captcha_token: null },
+    });
     expect(getCampoToken()).toBe("tok-1");
   });
 
   it("primeiro acesso manda trocar a senha", async () => {
-    fake.rpc.mockResolvedValueOnce({ data: { ok: true, token: "tok-1", must_change_senha: true }, error: null });
+    fake.invoke.mockResolvedValueOnce({
+      data: { data: { ok: true, token: "tok-1", must_change_senha: true } },
+      error: null,
+    });
     montar();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "joao@obra.com" } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "joao@obra.com" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "provisoria" } });
     entrar();
     expect(await screen.findByText("Trocar senha")).toBeInTheDocument();
@@ -296,6 +304,27 @@ describe("useCampoSync", () => {
     });
     expect(filas.registros.itens.size).toBe(0);
     expect(filas.dias.itens.size).toBe(0);
+  });
+
+  it("retoma o envio quando o app volta à tela mesmo sem evento online", async () => {
+    definirOnline(false);
+    setCampoToken("tok-1");
+    await filas.registros.salvar(registro("r-1"));
+    const { result } = montar();
+    await waitFor(() => expect(result.current.pendentes).toBe(1));
+
+    const visibilidade = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    try {
+      fake.invoke.mockResolvedValue({ data: { success: true }, error: null });
+      definirOnline(true);
+      await act(async () => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await waitFor(() => expect(result.current.pendentes).toBe(0));
+      expect(fake.invoke).toHaveBeenCalledTimes(1);
+    } finally {
+      visibilidade.mockRestore();
+    }
   });
 
   it("sem sessão não envia nada (volta pelo login antes)", async () => {

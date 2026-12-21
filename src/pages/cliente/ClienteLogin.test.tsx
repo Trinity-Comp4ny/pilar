@@ -6,12 +6,13 @@ import ClienteLogin from "./ClienteLogin";
 
 const h = vi.hoisted(() => ({
   rpc: vi.fn(),
+  invoke: vi.fn(),
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
   toastInfo: vi.fn(),
 }));
 
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: h.rpc } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: h.rpc, functions: { invoke: h.invoke } } }));
 vi.mock("sonner", () => ({ toast: { error: h.toastError, success: h.toastSuccess, info: h.toastInfo } }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
 
@@ -38,13 +39,13 @@ const entrar = () => screen.getByRole("button", { name: /Entrar|Entrando/ });
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
-  h.rpc.mockResolvedValue({ data: { token: "tok-novo", nome: "Cliente Seed" }, error: null });
+  h.invoke.mockResolvedValue({ data: { data: { token: "tok-novo", nome: "Cliente Seed" } }, error: null });
 });
 
 describe("ClienteLogin (portal)", () => {
   it("associa os rótulos e as mensagens de validação aos inputs de login", async () => {
     renderPage();
-    const email = screen.getByLabelText(/Email/);
+    const email = screen.getByLabelText("E-mail");
     const senha = screen.getByLabelText(/^Senha/);
     expect(email).toHaveAttribute("autocomplete", "username");
     expect(senha).toHaveAttribute("autocomplete", "current-password");
@@ -70,7 +71,7 @@ describe("ClienteLogin (portal)", () => {
   });
 
   it("credencial errada (RPC devolve vazio) mostra mensagem genérica, sem dizer o que errou", async () => {
-    h.rpc.mockResolvedValue({ data: null, error: null });
+    h.invoke.mockResolvedValue({ data: { data: null }, error: null });
     renderPage();
     const user = await preencher("cliente@obra.com", "errada");
     await user.click(entrar());
@@ -82,9 +83,9 @@ describe("ClienteLogin (portal)", () => {
   });
 
   it("erro do servidor (ex.: bloqueio) não vaza detalhe técnico", async () => {
-    h.rpc.mockResolvedValue({
+    h.invoke.mockResolvedValue({
       data: null,
-      error: { message: "conta bloqueada: 5 tentativas (portal_login_attempts)" },
+      error: { message: "conta bloqueada: 5 tentativas (portal_login_attempts)", context: { status: 500 } },
     });
     renderPage();
     const user = await preencher("cliente@obra.com", "x");
@@ -95,8 +96,20 @@ describe("ClienteLogin (portal)", () => {
     expect(JSON.stringify(h.toastError.mock.calls)).not.toContain("portal_login_attempts");
   });
 
+  it("limite de tentativas (429) avisa para aguardar", async () => {
+    h.invoke.mockResolvedValue({ data: null, error: { message: "x", context: { status: 429 } } });
+    renderPage();
+    const user = await preencher("cliente@obra.com", "x");
+    await user.click(entrar());
+    await waitFor(() =>
+      expect(h.toastError).toHaveBeenCalledWith("Muitas tentativas", {
+        description: "Aguarde alguns minutos e tente novamente.",
+      })
+    );
+  });
+
   it("falha de rede mostra 'Falha na conexão'", async () => {
-    h.rpc.mockRejectedValue(new TypeError("Failed to fetch"));
+    h.invoke.mockRejectedValue(new TypeError("Failed to fetch"));
     renderPage();
     const user = await preencher("cliente@obra.com", "x");
     await user.click(entrar());
@@ -113,21 +126,23 @@ describe("ClienteLogin (portal)", () => {
     const user = await preencher("  Cliente@Obra.com", "Senha#2026abc");
     await user.click(entrar());
     expect(await screen.findByTestId("dashboard")).toBeInTheDocument();
-    expect(h.rpc).toHaveBeenCalledWith("portal_login", { p_email: "cliente@obra.com", p_senha: "Senha#2026abc" });
+    expect(h.invoke).toHaveBeenCalledWith("acesso-login", {
+      body: { tipo: "portal", email: "cliente@obra.com", senha: "Senha#2026abc", captcha_token: null },
+    });
     expect(sessionStorage.getItem("pilar_portal_token")).toBe("tok-novo");
     expect(h.toastSuccess).toHaveBeenCalledWith("Login realizado!", { description: "Bem-vindo, Cliente Seed." });
   });
 
   it("desabilita o botão durante o envio", async () => {
     let liberar: (v: unknown) => void = () => {};
-    h.rpc.mockReturnValue(new Promise((r) => (liberar = r)));
+    h.invoke.mockReturnValue(new Promise((r) => (liberar = r)));
     renderPage();
     const user = await preencher("cliente@obra.com", "x");
     await user.click(entrar());
     expect(await screen.findByRole("button", { name: /Entrando/ })).toBeDisabled();
     await user.click(entrar());
-    expect(h.rpc).toHaveBeenCalledTimes(1);
-    liberar({ data: { token: "t", nome: "C" }, error: null });
+    expect(h.invoke).toHaveBeenCalledTimes(1);
+    liberar({ data: { data: { token: "t", nome: "C" } }, error: null });
     expect(await screen.findByTestId("dashboard")).toBeInTheDocument();
   });
 
@@ -153,10 +168,8 @@ describe("ClienteLogin (portal)", () => {
     expect(screen.queryByTestId("dashboard")).not.toBeInTheDocument();
   });
 
-  it("recuperar acesso abre e-mail ao suporte", () => {
+  it("esqueci a senha leva à recuperação do portal", () => {
     renderPage();
-    expect(screen.getByRole("link", { name: "Recuperar acesso" }).getAttribute("href")).toMatch(
-      /^mailto:suporte@pilarsoft\.com\.br/
-    );
+    expect(screen.getByRole("link", { name: "Esqueci a senha" })).toHaveAttribute("href", "/cliente/esqueci-senha");
   });
 });

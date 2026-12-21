@@ -87,6 +87,17 @@ describe("Metas › MetaFormDialog", () => {
     expect(h.calls.some((c) => c.op === "insert")).toBe(false);
   });
 
+  it("a unidade escolhida nos chips vai para a gravação", async () => {
+    const { user, onOpenChange } = renderDialog();
+    await user.click(screen.getByRole("radio", { name: "Percentual (%)" }));
+    await user.type(screen.getByPlaceholderText(NOME_PH), "Margem");
+    await user.type(alvo(), "12");
+    await user.type(atual(), "3");
+    await user.click(screen.getByRole("button", { name: "Salvar meta" }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(h.calls.find((c) => c.op === "insert")?.payload).toMatchObject({ unidade: "percentage" });
+  });
+
   it("alvo zero não habilita o salvar", async () => {
     const { user } = renderDialog();
     await user.type(screen.getByPlaceholderText(NOME_PH), "Organizar arquivo");

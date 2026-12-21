@@ -5,7 +5,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(8);
+SELECT plan(9);
 
 WITH protegidas(sig, finalidade) AS (
   VALUES
@@ -14,6 +14,7 @@ WITH protegidas(sig, finalidade) AS (
     ('public.rpc_prever_cobranca_aditivo(uuid,uuid,date,integer)', 'calcular cobranca de aditivo'),
     ('public.rpc_confirmar_cobranca_aditivo(uuid,jsonb,uuid,date,integer,text)', 'confirmar cobranca e parcelas'),
     ('public.rpc_resumo_aditivos_projeto(uuid)', 'consulta de aditivos e valores'),
+    ('public.rpc_enviar_aditivo_cliente(uuid,text,text,integer,date)', 'enviar aditivo ao cliente'),
     ('public.rpc_converter_proposta_projeto(uuid)', 'converter proposta e gerar financeiro'),
     ('public.ops_saude_empresas()', 'metrica global de operacao'),
     ('public.get_painel_gestao()', 'painel de gestao da empresa')

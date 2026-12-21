@@ -2,19 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.pilarsoft.com.br/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/engenharia</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/arquitetura</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/blog/aditivo-de-projeto</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/blog/compatibilizacao-de-projetos</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -182,7 +182,7 @@
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/blog/ia-escritorio-engenharia</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -218,7 +218,7 @@
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/blog/planilha-controle-de-projetos</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -248,7 +248,7 @@
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-eletrico</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -290,19 +290,19 @@
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/blog/software-gestao-escritorio-engenharia</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/blog/taxa-de-administracao-de-obra</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.pilarsoft.com.br/ferramentas</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -315,6 +315,12 @@
   <url>
     <loc>https://www.pilarsoft.com.br/ferramentas/modelo-de-proposta</loc>
     <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/ferramentas/modelo-de-diario-de-obra</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -345,6 +351,30 @@
   <url>
     <loc>https://www.pilarsoft.com.br/vs/erp-construtora</loc>
     <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/omie-conta-azul</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/software-de-arquitetura</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/sistema-simples</loc>
+    <lastmod>2026-11-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/plataforma-por-usuario</loc>
+    <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -455,5 +485,113 @@
   <url>
     <loc>https://www.pilarsoft.com.br/funcionalidades/portal-financeiro</loc>
     <lastmod>2026-11-23</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/demonstracao</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/gestao-de-obra</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/sob-medida</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/funcionalidades/campo-registro-do-dia</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/funcionalidades/campo-offline</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/funcionalidades/campo-acesso-da-equipe</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/funcionalidades/agente-extratos</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/funcionalidades/agente-orcamentos</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/funcionalidades/agente-estimativas</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-de-interiores</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-hidrossanitario</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/blog/quanto-cobrar-projeto-spda</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/marcenaria</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/marmoraria</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/ferramentas/modelo-de-cronograma-de-obra</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/controle-de-margem-de-obra</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/ferramentas/calculadora-de-margem-de-obra</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/vobi</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/mais-controle</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/sienge</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/origamiflow</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/rio-system</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.pilarsoft.com.br/vs/planno</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
 </urlset>

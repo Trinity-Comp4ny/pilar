@@ -22,6 +22,9 @@ export const INSTRUCOES = [
   "Para criar ou alterar algo, oriente o usuário a fazer na Pilar (app.pilarsoft.com.br).",
 ].join(" ");
 
+/** Limite de mensagens em lote, inclusive notificações. */
+export const MAX_MENSAGENS_LOTE = 10;
+
 export const ERRO_PARSE = -32700;
 export const ERRO_REQUISICAO_INVALIDA = -32600;
 export const ERRO_METODO_DESCONHECIDO = -32601;
@@ -55,6 +58,8 @@ export interface ResultadoFerramenta {
 
 export interface ContextoMcp {
   ferramentas: DescricaoFerramenta[];
+  /** Orientação específica quando o beta de preparação está disponível. */
+  instrucoes?: string;
   /**
    * Executa a ferramenta. Devolve null quando o nome não existe (vira erro de parâmetro).
    * Erro de negócio (sem acesso, entrada inválida) volta como `isError`, para o modelo ler.
@@ -112,7 +117,7 @@ export async function processarMensagem(mensagem: unknown, ctx: ContextoMcp): Pr
           protocolVersion: negociarVersao(params.protocolVersion),
           capabilities: { tools: { listChanged: false } },
           serverInfo: INFO_DO_SERVIDOR,
-          instructions: INSTRUCOES,
+          instructions: ctx.instrucoes ?? INSTRUCOES,
         },
       };
 
@@ -130,8 +135,11 @@ export async function processarMensagem(mensagem: unknown, ctx: ContextoMcp): Pr
       if (!ehObjeto(argumentos)) {
         return erro(id, ERRO_PARAMETROS_INVALIDOS, "Os argumentos da ferramenta precisam ser um objeto");
       }
+      if (!ctx.ferramentas.some((f) => f.name === params.name)) {
+        return erro(id, ERRO_PARAMETROS_INVALIDOS, "Ferramenta desconhecida");
+      }
       const resultado = await ctx.executar(params.name, argumentos);
-      if (!resultado) return erro(id, ERRO_PARAMETROS_INVALIDOS, `Ferramenta desconhecida: ${params.name}`);
+      if (!resultado) return erro(id, ERRO_PARAMETROS_INVALIDOS, "Ferramenta desconhecida");
       return { jsonrpc: "2.0", id, result: resultado };
     }
 
@@ -151,6 +159,8 @@ export async function processarCorpo(
   if (corpo === null || corpo === undefined) return erro(null, ERRO_PARSE, "JSON inválido");
   if (!Array.isArray(corpo)) return processarMensagem(corpo, ctx);
   if (corpo.length === 0) return erro(null, ERRO_REQUISICAO_INVALIDA, "Lote vazio");
+
+  if (corpo.length > MAX_MENSAGENS_LOTE) return erro(null, ERRO_REQUISICAO_INVALIDA, "Lote excede o limite");
 
   const respostas: RespostaJsonRpc[] = [];
   for (const mensagem of corpo) {

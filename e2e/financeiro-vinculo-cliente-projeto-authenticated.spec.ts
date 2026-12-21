@@ -19,12 +19,12 @@ async function abrirNovaReceita(page: import("@playwright/test").Page) {
     .getByRole("button", { name: /Novo lançamento/i })
     .first()
     .click();
-  await page
-    .getByRole("dialog", { name: /Novo lançamento/i })
-    .getByRole("button", { name: /Receita/i })
-    .click();
-  const dialog = page.getByRole("dialog").filter({ hasText: "Nova Receita" });
+  // O tipo se escolhe nas abas do próprio formulário (abre em Despesa).
+  const dialog = page.getByRole("dialog", { name: /Novo lançamento/i });
   await expect(dialog).toBeVisible();
+  await dialog.getByRole("radio", { name: /Receita/i }).click();
+  // O cliente fica em "Mais detalhes"; o projeto, que o preenche, fica à vista.
+  await dialog.getByRole("button", { name: /Mais detalhes/i }).click();
   return dialog;
 }
 

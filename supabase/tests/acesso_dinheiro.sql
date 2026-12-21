@@ -34,6 +34,8 @@ WITH permitido(coluna, motivo) AS (
     ('cub_valores.valor_m2', 'catálogo'),
     -- SINAPI (SPEC 137): preço público de insumo do catálogo, importado pelo ultra admin.
     ('sinapi_precos_insumo.valor', 'catálogo'),
+    -- SINAPI (SPEC 176): custo público de composição por UF, importado pelo ultra admin.
+    ('sinapi_composicoes.custos', 'catálogo'),
     -- Consumo e compra de IA do próprio Pilar (Configurações > Uso), visível à empresa.
     ('ai_token_ledger.custo_estimado', 'consumo de IA'),
     ('ai_token_saldo.saldo_comprado', 'consumo de IA'),
@@ -127,8 +129,8 @@ SELECT is(
   (SELECT array_agg(column_name::text ORDER BY column_name) FROM information_schema.columns
    WHERE table_schema = 'public' AND table_name = 'escopos'
      AND NOT has_column_privilege('authenticated', 'public.escopos', column_name, 'SELECT')),
-  ARRAY['custo_estimado', 'valor_aditivo'],
-  'escopos: só valor_aditivo e custo_estimado fechados para leitura direta'
+  ARRAY['custo_estimado', 'resposta_cliente_id', 'resposta_cliente_ip', 'resposta_cliente_user_agent', 'valor_aditivo'],
+  'escopos: fechados para leitura direta só o dinheiro e o rastro da resposta no portal'
 );
 
 SELECT is(

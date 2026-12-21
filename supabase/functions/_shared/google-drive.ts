@@ -173,12 +173,13 @@ export interface ItemDrive {
   mimeType: string;
   size?: string;
   modifiedTime?: string;
+  version?: string;
   webViewLink?: string;
   iconLink?: string;
   parents?: string[];
 }
 
-const CAMPOS_ITEM = "id,name,mimeType,size,modifiedTime,webViewLink,iconLink,parents";
+const CAMPOS_ITEM = "id,name,mimeType,size,modifiedTime,version,webViewLink,iconLink,parents";
 
 /** Id de arquivo do Drive: letras, números, - e _. Barra injeção na consulta `q`. */
 export function idDriveValido(id: unknown): id is string {

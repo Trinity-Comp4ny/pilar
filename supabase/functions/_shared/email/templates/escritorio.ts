@@ -242,6 +242,34 @@ export function templateConviteAcessoCampo(params: {
   };
 }
 
+/** "Esqueci a senha" pedido pela própria pessoa no Portal do Cliente ou no Pilar Campo. */
+export function templateNovaSenhaConvidado(params: {
+  nome: string;
+  produto: string;
+  link: string;
+  empresaNome?: string;
+}): EmailTemplate {
+  const { nome, produto, link, empresaNome } = params;
+  return {
+    subject: `Criar uma senha nova no ${produto}`,
+    html: shell({
+      preview: `Link para criar sua senha nova no ${produto}`,
+      footerNote: empresaNome
+        ? `Acesso criado por ${empresaNome} via ${BRAND.nome}.`
+        : "Você recebeu este e-mail porque alguém pediu uma senha nova para o seu acesso.",
+      hero: {
+        titulo: html`Crie sua ${em("senha nova")}`,
+        lead: html`Olá, ${strong(nome)}. Recebemos um pedido de senha nova para o seu acesso ao ${strong(produto)}.`,
+      },
+      content: [
+        button("Criar senha nova", link),
+        callout("Este link vale por 1 hora e só pode ser usado uma vez.", "info"),
+        small(html`Não foi você? Pode ignorar este e-mail: sua senha atual continua valendo.`, { mt: 24 }),
+      ],
+    }),
+  };
+}
+
 export function templatePropostaEnvio(params: {
   nomeCliente: string;
   tituloProposta: string;

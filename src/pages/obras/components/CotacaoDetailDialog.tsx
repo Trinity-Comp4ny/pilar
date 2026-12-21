@@ -1,18 +1,9 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Pencil,
-  Plus,
-  Sparkles,
-  Trash2,
-  Trophy,
-  X,
-} from "lucide-react";
+import { urlHttp } from "@/lib/urlSegura";
+import { LinkOrcamento } from "./LinkOrcamento";
+import { AlertTriangle, ChevronDown, ChevronRight, Pencil, Plus, Sparkles, Trash2, Trophy, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -167,21 +158,11 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
                               </span>
                             )}
                             {p.origem === "link" && (
-                              <Badge variant="outline" className="ml-1.5 text-3xs font-normal">
+                              <Badge variant="outline" className="ml-1.5 text-xs font-normal">
                                 Preenchido pelo fornecedor
                               </Badge>
                             )}
-                            {p.link_orcamento && (
-                              <a
-                                href={p.link_orcamento}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="ml-1.5 inline-flex text-muted-foreground hover:text-ink"
-                                title="Abrir orçamento"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                              </a>
-                            )}
+                            <LinkOrcamento href={p.link_orcamento} />
                           </td>
                           <td className="py-2 text-right">
                             <span className={isMenor ? "font-semibold text-positive-strong" : "text-ink"}>
@@ -920,6 +901,12 @@ function PropostaFormDialog({
       itensInput = isEdit && tinhaItens ? [] : undefined;
     }
 
+    const linkSeguro = link.trim() ? urlHttp(link) : null;
+    if (link.trim() && !linkSeguro) {
+      toast.error("O link do orçamento precisa começar com http:// ou https://");
+      return;
+    }
+
     // "Cadastrar novo": cria o fornecedor na hora e usa o id (já entra vinculado).
     let fornecedorIdFinal: string | null;
     let fornecedorNomeFinal: string | null;
@@ -949,7 +936,7 @@ function PropostaFormDialog({
         valor: valorFinal,
         prazo_entrega_dias: prazo ? Number(prazo) : null,
         condicao_pagamento: condicao.trim() || null,
-        link_orcamento: link.trim() || null,
+        link_orcamento: linkSeguro,
         itens: itensInput,
       });
       toast.success(isEdit ? "Proposta atualizada" : "Proposta adicionada");

@@ -24,7 +24,7 @@ vi.mock("@/integrations/supabase/client", async () => {
 
 const xlsx = vi.hoisted(() => ({
   read: vi.fn(),
-  utils: { sheet_to_json: vi.fn() },
+  utils: { sheet_to_json: vi.fn(), encode_cell: vi.fn(() => "B1") },
 }));
 vi.mock("xlsx", () => xlsx);
 
@@ -181,18 +181,38 @@ describe("lerCelulas", () => {
 });
 
 describe("lerAbasSinapi", () => {
-  it("acima de 30 MB e formato diferente de xlsx são recusados", async () => {
+  it("acima do limite e formato diferente de xlsx ou zip são recusados", async () => {
     await expect(lerAbasSinapi(arquivo("s.xlsx", "x", 30_000_001))).rejects.toThrow(/30 MB/);
-    await expect(lerAbasSinapi(arquivo("s.zip"))).rejects.toThrow(/Formato não suportado/);
+    await expect(lerAbasSinapi(arquivo("s.zip", "x", 60_000_001))).rejects.toThrow(/60 MB/);
+    await expect(lerAbasSinapi(arquivo("s.pdf"))).rejects.toThrow(/Formato não suportado/);
     expect(xlsx.read).not.toHaveBeenCalled();
   });
 
-  it("lê só ISD e ICD, ignorando aba ausente", async () => {
-    xlsx.read.mockReturnValue({ Sheets: { ISD: { a: 1 } } });
+  it("lê insumos e composições, ignorando aba ausente", async () => {
+    xlsx.read.mockReturnValue({ Sheets: { ISD: { a: 1 }, CSD: { a: 2 } } });
     xlsx.utils.sheet_to_json.mockReturnValue([["codigo"]]);
     const abas = await lerAbasSinapi(arquivo("SINAPI_Referencia.XLSX"));
+    expect(abas.map((a) => a.nome)).toEqual(["ISD", "CSD"]);
+    expect(xlsx.read.mock.calls[0][1]).toMatchObject({ sheets: ["ISD", "ICD", "CSD", "CCD"], cellFormula: true });
+  });
+
+  it("abre o zip da Caixa e lê só a planilha de preços", async () => {
+    const { zipSync, strToU8 } = await import("fflate");
+    const zip = zipSync({
+      "SINAPI_Referência_2026_10.xlsx": strToU8("planilha"),
+      "SINAPI_mao_de_obra_2026_10.xlsx": strToU8("outra"),
+    });
+    xlsx.read.mockReturnValue({ Sheets: { ISD: { a: 1 } } });
+    xlsx.utils.sheet_to_json.mockReturnValue([["codigo"]]);
+    const abas = await lerAbasSinapi(new File([zip], "SINAPI-2026-10-formato-xlsx.zip"));
     expect(abas).toEqual([{ nome: "ISD", celulas: [["codigo"]] }]);
-    expect(xlsx.read.mock.calls[0][1]).toMatchObject({ sheets: ["ISD", "ICD"] });
+    expect(new TextDecoder().decode(xlsx.read.mock.calls[0][0])).toBe("planilha");
+  });
+
+  it("zip sem a planilha de preços falha claro", async () => {
+    const { zipSync, strToU8 } = await import("fflate");
+    const zip = zipSync({ "leia-me.txt": strToU8("oi") });
+    await expect(lerAbasSinapi(new File([zip], "s.zip"))).rejects.toThrow(/tem 0/);
   });
 });
 

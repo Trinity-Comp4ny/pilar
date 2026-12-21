@@ -1,7 +1,7 @@
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { calcularSaldoConta, realizadoPorEtapa, SEM_ETAPA } from "@/lib/obras";
 import { useObraConta } from "@/pages/obras/hooks/useObraConta";
 import { useObraFrentes } from "@/pages/obras/hooks/useObraFrentes";
@@ -115,7 +115,7 @@ export function RelatorioClienteDialog({
                           {d.descricao}
                           {d.quantidade != null && (
                             <span className="text-muted-foreground">
-                              {` · ${Number(d.quantidade).toLocaleString("pt-BR")}${d.unidade ? ` ${d.unidade}` : ""}`}
+                              {` · ${formatNumber(Number(d.quantidade))}${d.unidade ? ` ${d.unidade}` : ""}`}
                             </span>
                           )}
                         </p>

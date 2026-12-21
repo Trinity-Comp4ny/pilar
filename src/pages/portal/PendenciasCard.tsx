@@ -10,9 +10,11 @@ import { receitaRecebida } from "./receitaRecebida";
 interface PendenciasCardProps {
   baseUrl: string;
   receitas: ClienteReceita[];
+  /** Há algo pendente mostrado fora deste cartão: não dizer "Nada pendente". */
+  haOutraPendencia?: boolean;
 }
 
-export function PendenciasCard({ baseUrl, receitas }: PendenciasCardProps) {
+export function PendenciasCard({ baseUrl, receitas, haOutraPendencia }: PendenciasCardProps) {
   const navigate = useNavigate();
 
   // Datas locais (YYYY-MM-DD): toISOString (UTC) à noite já cai no dia seguinte e
@@ -36,6 +38,8 @@ export function PendenciasCard({ baseUrl, receitas }: PendenciasCardProps) {
   const totalPendencias = pendencias.faturasProximasVencimento + pendencias.faturasAtrasadas;
 
   if (totalPendencias === 0) {
+    if (haOutraPendencia) return null;
+
     return (
       <Card className="border-brand/30 bg-brand/10">
         <CardContent className="p-4 flex items-center gap-3">
@@ -114,7 +118,7 @@ interface BadgePendenciasProps {
 export function BadgePendencias({ count }: BadgePendenciasProps) {
   if (count === 0) return null;
   return (
-    <Badge variant="warning" className="text-3xs">
+    <Badge variant="warning" className="text-xs">
       {count} pendente{count === 1 ? "" : "s"}
     </Badge>
   );

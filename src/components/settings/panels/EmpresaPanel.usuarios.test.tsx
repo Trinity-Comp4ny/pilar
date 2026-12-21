@@ -168,7 +168,7 @@ describe("Configurações › Empresa › usuários", () => {
     const user = await renderPanel();
     await abaUsuarios(user);
     await clicarAcaoDe(user, "Bia Souza Lima", "Remover");
-    await user.click(await screen.findByRole("button", { name: "Remover" }));
+    await user.click(await screen.findByRole("button", { name: "Remover usuário" }));
     await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Usuário removido"));
     expect(h.invoke).toHaveBeenCalledWith("delete-user", { body: { user_id: "u2" } });
     expect(screen.queryByRole("button", { name: "Remover Bia Souza Lima" })).not.toBeInTheDocument();
@@ -179,13 +179,13 @@ describe("Configurações › Empresa › usuários", () => {
     const user = await renderPanel();
     await abaUsuarios(user);
     await clicarAcaoDe(user, "Bia Souza Lima", "Remover");
-    await user.click(await screen.findByRole("button", { name: "Remover" }));
+    await user.click(await screen.findByRole("button", { name: "Remover usuário" }));
     await waitFor(() => expect(h.requireAal2).toHaveBeenCalled());
     expect(h.invoke).not.toHaveBeenCalled();
 
     h.invoke.mockResolvedValue({ data: null, error: new Error("tenancy") });
     await clicarAcaoDe(user, "Bia Souza Lima", "Remover");
-    await user.click(await screen.findByRole("button", { name: "Remover" }));
+    await user.click(await screen.findByRole("button", { name: "Remover usuário" }));
     await waitFor(() =>
       expect(h.toastError).toHaveBeenCalledWith("Não foi possível remover o usuário", expect.any(Object))
     );

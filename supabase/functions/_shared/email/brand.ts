@@ -33,6 +33,18 @@ export const BRAND = {
   siteUrl,
   /** Remetente padrão. Formato "Nome <endereco>". */
   from: Deno.env.get("RESEND_FROM") ?? "Pilar <no-reply@pilarsoft.com.br>",
+  /**
+   * Remetente por finalidade (só e-mail da classe plataforma). Cada um é opt-in por secret:
+   * sem `RESEND_FROM_<FINALIDADE>` cai em `from`, então nada muda até o endereço ser
+   * validado no Resend (SPF/DKIM/DMARC e recebimento) e o secret ser posto.
+   * Ver docs/operations/EMAILS.md.
+   */
+  remetentes: {
+    autenticacao: Deno.env.get("RESEND_FROM") ?? "Pilar <no-reply@pilarsoft.com.br>",
+    notificacao: Deno.env.get("RESEND_FROM_NOTIFICACOES") || undefined,
+    cobranca: Deno.env.get("RESEND_FROM_COBRANCA") || undefined,
+    suporte: Deno.env.get("RESEND_FROM_SUPORTE") || undefined,
+  },
   /** Caixa que recebe resposta dos e-mails de plataforma. Vazio = sem reply-to. */
   replyTo: Deno.env.get("RESEND_REPLY_TO") ?? "",
   /**

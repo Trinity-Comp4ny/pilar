@@ -59,6 +59,8 @@ export default function Inicio() {
   };
 
   // Porta dos agentes: logo abaixo do resumo (2º item da tela). Não é indicador, é ação.
+  // S8 decidido 10/12/2026 (Matheus): MANTER aqui e o item fixo "Agentes" na
+  // navegação desktop, assumindo a IA como recurso central. Não remover.
   const barraAgentes = podeAgentes && !editando && (
     <section aria-label="Agentes">
       <form
