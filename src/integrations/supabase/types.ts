@@ -12986,7 +12986,11 @@ export type Database = {
         Returns: Json
       }
       mcp_projetos_preparar_chat: {
-        Args: { p_chave: string; p_projeto_id: string; p_status_destino: string }
+        Args: {
+          p_chave: string
+          p_projeto_id: string
+          p_status_destino: string
+        }
         Returns: Json
       }
       mcp_projetos_revisar: {
