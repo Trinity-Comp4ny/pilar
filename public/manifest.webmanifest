@@ -2,7 +2,7 @@
   "id": "/dashboard",
   "name": "Pilar",
   "short_name": "Pilar",
-  "description": "Sistema operacional para escritórios de engenharia e arquitetura",
+  "description": "Gestão para quem entrega projetos e obras",
   "start_url": "/inicio",
   "scope": "/",
   "display": "standalone",
