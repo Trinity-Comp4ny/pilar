@@ -1,3 +1,5 @@
+-- Renumbered after existing staging migration 20261255000000.
+-- Preserve original SQL and human approval/tenant rules; avoid duplicate version IDs.
 -- A mesma fila e a mesma transação de revisão para chat interno e MCP.
 -- O chat não usa credencial externa; continua limitado à sessão humana do gestor.
 CREATE FUNCTION public.mcp_projetos_preparar_chat(p_projeto_id uuid,p_status_destino text,p_chave uuid)
