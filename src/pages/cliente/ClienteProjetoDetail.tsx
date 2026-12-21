@@ -100,7 +100,7 @@ function AprovarPropostaCard({ projeto, refresh }: { projeto: ClienteProjetoData
               <p className="text-xs text-muted-foreground mb-1.5">Escopo do projeto</p>
               <ul className="flex flex-wrap gap-1.5">
                 {escopo.map((nome, i) => (
-                  <li key={i} className="text-xs rounded-full bg-muted px-2.5 py-1 text-ink/80">
+                  <li key={i} className="text-xs rounded-tag bg-muted px-2.5 py-1 text-ink/80">
                     {nome}
                   </li>
                 ))}

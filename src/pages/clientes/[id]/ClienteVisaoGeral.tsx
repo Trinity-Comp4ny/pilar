@@ -180,7 +180,7 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 rounded-full"
+                  className="h-8 w-8"
                   aria-label="Nova proposta"
                   onClick={() => navigate("/gestao/propostas")}
                 >
@@ -225,7 +225,7 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 rounded-full"
+                    className="h-8 w-8"
                     aria-label="Lançar no financeiro"
                     onClick={() => navigate("/financeiro?new=1")}
                   >
@@ -291,7 +291,7 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="rounded-full"
+
                           aria-label="Gerenciar acessos"
                           onClick={() => setConfirmPortalOpen(true)}
                         >
@@ -303,7 +303,7 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
                       <Button
                         size="sm"
                         variant="brand"
-                        className="rounded-full"
+
                         onClick={() => setConfirmPortalOpen(true)}
                       >
                         <Globe className="mr-1.5 h-3.5 w-3.5" />

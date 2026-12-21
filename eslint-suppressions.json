@@ -54,11 +54,6 @@
       "count": 3
     }
   },
-  "src/components/AppSidebar.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/components/AvatarStack.tsx": {
     "no-restricted-syntax": {
       "count": 2

@@ -47,15 +47,15 @@ export function CompanyVisualTab({
           <CardDescription className="mt-1">Envie a logo da sua empresa</CardDescription>
         </div>
         {!editing ? (
-          <Button onClick={onEdit} variant="brand" className="rounded-full" disabled={!isAdmin || isLoading}>
+          <Button onClick={onEdit} variant="brand" disabled={!isAdmin || isLoading}>
             Editar
           </Button>
         ) : (
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onCancel} className="rounded-full">
+            <Button variant="outline" onClick={onCancel}>
               Cancelar
             </Button>
-            <Button onClick={onSave} variant="brand" className="rounded-full">
+            <Button onClick={onSave} variant="brand">
               Salvar
             </Button>
           </div>
@@ -76,7 +76,7 @@ export function CompanyVisualTab({
             <div className="flex items-center justify-between gap-3">
               <Label>Pré-visualização</Label>
               {(pendingLogoFile || companyData.logoUrl) && (
-                <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onLogoPreview}>
+                <Button type="button" variant="outline" size="sm" onClick={onLogoPreview}>
                   <Maximize2 className="h-4 w-4" />
                 </Button>
               )}

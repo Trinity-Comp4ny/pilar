@@ -356,7 +356,7 @@ export function DisciplinasTab({
           placeholder="Buscar disciplina..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="h-9 rounded-full pl-9"
+          className="h-9 rounded-md pl-9"
         />
       </div>
 
@@ -477,7 +477,7 @@ export function DisciplinasTab({
                             {grupo.projetos.length !== 1 ? "s" : ""}
                           </Badge>
                           {hasAtrasadas && (
-                            <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
+                            <span className="text-xs px-2 py-0.5 rounded-tag font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                               <AlertTriangle size={10} /> Atraso
                             </span>
                           )}
@@ -501,7 +501,7 @@ export function DisciplinasTab({
                           {grupo.totalConcluido > 0 && (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <span className="flex items-center gap-0.5 text-xs text-positive-strong bg-positive/10 rounded-full px-2 py-0.5">
+                                <span className="flex items-center gap-0.5 text-xs text-positive-strong bg-positive/10 rounded-tag px-2 py-0.5">
                                   <CheckCircle2 className="h-3 w-3" />
                                   {grupo.totalConcluido}
                                 </span>
@@ -512,7 +512,7 @@ export function DisciplinasTab({
                           {grupo.totalEmAndamento > 0 && (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <span className="flex items-center gap-0.5 text-xs text-info-strong bg-info-soft rounded-full px-2 py-0.5">
+                                <span className="flex items-center gap-0.5 text-xs text-info-strong bg-info-soft rounded-tag px-2 py-0.5">
                                   <Clock className="h-3 w-3" />
                                   {grupo.totalEmAndamento}
                                 </span>
@@ -523,7 +523,7 @@ export function DisciplinasTab({
                           {grupo.totalPendente > 0 && (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <span className="flex items-center gap-0.5 text-xs text-warning-strong bg-warning-soft rounded-full px-2 py-0.5">
+                                <span className="flex items-center gap-0.5 text-xs text-warning-strong bg-warning-soft rounded-tag px-2 py-0.5">
                                   <AlertTriangle className="h-3 w-3" />
                                   {grupo.totalPendente}
                                 </span>

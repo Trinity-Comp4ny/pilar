@@ -138,7 +138,7 @@ export function ClienteHistorico({ projetos, propostas, obras, recebiveis, acess
             aria-pressed={filtro === f.id}
             onClick={() => setFiltro(f.id)}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-sm transition-colors",
+              "rounded-control border px-3 py-1.5 text-sm transition-colors",
               filtro === f.id ? "border-ink bg-brand-soft text-ink" : "border-border text-ink-soft hover:border-ink/30"
             )}
           >

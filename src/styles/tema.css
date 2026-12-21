@@ -1,0 +1,33 @@
+/**
+ * PAINEL DE CONTROLE DO VISUAL DA PILAR.
+ *
+ * Mude aqui e o produto inteiro acompanha: botão, campo, cartão, selo, fonte, ícone e
+ * verde. Nenhuma tela escreve canto de botão, fonte ou cor da marca à mão.
+ *
+ * Para testar antes de mudar: Portal Ultra > Aparência (vale só no aparelho de quem mexe).
+ * Guia: docs/design/TEMA.md.
+ *
+ * Os nomes conversam com o padrão shadcn/ui (`--radius`, `--primary`...), que continua
+ * ligado a estas variáveis em src/index.css.
+ */
+:root {
+  /* Verde. Sempre fundo com texto escuro por cima; nunca texto nem ícone (contraste 1,4:1). */
+  --tema-verde: 102 73% 73%; /* #A4EC86: botão principal, módulo aberto, barra */
+  --tema-verde-suave: 102 62% 91%; /* item aberto do menu, faixa grande */
+
+  /* Cantos. "Pílula" = 999px. */
+  --tema-canto-botao: 8px; /* botão, filtro, aba, item de menu */
+  --tema-canto-campo: 8px; /* campo de texto, seletor */
+  --tema-canto-cartao: 12px; /* cartão, painel, janela */
+  --tema-canto-selo: 6px; /* selo de situação, contador, etiqueta */
+
+  /* Fonte do app. Geist é a do logotipo e do site; Inter fica de reserva. */
+  --tema-fonte: "Geist", "Inter", system-ui, sans-serif;
+  --tema-peso-medio: 500; /* `font-medium`: botão, título, item ativo */
+  --tema-peso-forte: 500; /* `font-semibold`: o 600 saiu da interface; volte para 600 aqui */
+  --tema-peso-numero: 600; /* `font-bold`: valor em destaque nos indicadores */
+
+  /* Espessura do traço dos ícones, na grade de 24 px. */
+  --tema-icone-traco: 1.6;
+}
+

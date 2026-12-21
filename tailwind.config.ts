@@ -69,6 +69,7 @@ export default {
           app: "hsl(var(--surface-app) / <alpha-value>)",
           card: "hsl(var(--surface-card) / <alpha-value>)",
           sidebar: "hsl(var(--surface-sidebar) / <alpha-value>)",
+          rail: "hsl(var(--surface-rail) / <alpha-value>)",
           muted: "hsl(var(--surface-muted) / <alpha-value>)",
         },
         paper: {
@@ -266,9 +267,19 @@ export default {
         "btn-pressed": "var(--shadow-btn-pressed)",
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        // Cantos por papel (src/styles/tema.css). `control` e `tag` são registrados no cn().
+        control: "var(--tema-canto-botao)",
+        tag: "var(--tema-canto-selo)",
+        "2xl": "calc(var(--tema-canto-cartao) + 4px)",
+        xl: "var(--tema-canto-cartao)",
+        lg: "var(--tema-canto-cartao)",
+        md: "var(--tema-canto-campo)",
+        sm: "min(var(--tema-canto-campo), 6px)",
+      },
+      fontWeight: {
+        medium: "var(--tema-peso-medio)",
+        semibold: "var(--tema-peso-forte)",
+        bold: "var(--tema-peso-numero)",
       },
       keyframes: {
         "accordion-down": {
@@ -296,8 +307,8 @@ export default {
       },
     },
     fontFamily: {
-      sans: ["Inter", "sans-serif"],
-      heading: ["Inter", "sans-serif"],
+      sans: ["var(--tema-fonte)"],
+      heading: ["var(--tema-fonte)"],
     },
     boxShadow: {
       elegant: "var(--shadow-elegant)",

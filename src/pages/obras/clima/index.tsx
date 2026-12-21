@@ -348,7 +348,7 @@ export default function ObraClimaPage() {
               <button
                 onClick={() => remover(c)}
                 aria-label={`Remover ${c.label}`}
-                className="rounded-full p-0.5 hover:bg-black/10"
+                className="rounded-control p-0.5 hover:bg-black/10"
               >
                 <X className="h-3 w-3" />
               </button>

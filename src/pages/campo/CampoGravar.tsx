@@ -163,7 +163,7 @@ export default function CampoGravar() {
         {gravador.erro && (
           <div role="alert" className="space-y-2 rounded-2xl bg-danger-soft px-4 py-3">
             <p className="text-[15px] text-danger-strong">{gravador.erro}</p>
-            <Button variant="outline" className="h-11 rounded-xl" onClick={() => void gravador.iniciar()}>
+            <Button variant="outline" className="h-11" onClick={() => void gravador.iniciar()}>
               Tentar de novo
             </Button>
           </div>
@@ -223,7 +223,7 @@ export default function CampoGravar() {
         <Button
           variant="secondary"
           size="icon"
-          className="h-[60px] w-[60px] rounded-full"
+          className="h-[60px] w-[60px]"
           onClick={() => entradaFoto.current?.click()}
           disabled={fotos.length >= 6}
           aria-label="Tirar uma foto para este registro"

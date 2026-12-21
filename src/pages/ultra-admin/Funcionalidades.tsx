@@ -134,7 +134,7 @@ function FlagCard({ feature, empresas }: { feature: FeatureDefinition; empresas:
           <Button
             variant="outline"
             size="sm"
-            className="rounded-full"
+
             disabled={ligadas.length === empresas.length}
             onClick={() => setEmMassa(true)}
           >
@@ -143,7 +143,7 @@ function FlagCard({ feature, empresas }: { feature: FeatureDefinition; empresas:
           <Button
             variant="outline"
             size="sm"
-            className="rounded-full"
+
             disabled={ligadas.length === 0}
             onClick={() => setEmMassa(false)}
           >

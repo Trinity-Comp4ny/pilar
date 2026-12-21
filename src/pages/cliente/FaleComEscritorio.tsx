@@ -82,7 +82,7 @@ export function FaleComEscritorio({
         <Button
           variant="brand"
           size="lg"
-          className="fixed bottom-4 right-4 z-40 h-12 gap-2 rounded-full px-5 shadow-card sm:bottom-6 sm:right-6"
+          className="fixed bottom-4 right-4 z-40 h-12 gap-2 px-5 shadow-card sm:bottom-6 sm:right-6"
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
         >
@@ -90,7 +90,7 @@ export function FaleComEscritorio({
           <span>Falar com o escritório</span>
           {novas > 0 && !aberto && (
             <span
-              className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-xs font-semibold text-white"
+              className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-tag bg-ink px-1.5 text-xs font-semibold text-white"
               aria-label={`${novas} mensagem${novas === 1 ? "" : "ns"} nova${novas === 1 ? "" : "s"}`}
             >
               {novas}

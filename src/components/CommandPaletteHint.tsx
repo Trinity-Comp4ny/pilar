@@ -1,29 +1,30 @@
 import { Search } from "lucide-react";
 import { teclaModificadora } from "@/lib/teclado";
+import { ItemTrilho } from "@/components/menu/ItemTrilho";
 import { abrirPaletaComandos } from "@/lib/paletaComandosEvento";
 
 /**
- * Atalho ⌘K no rodapé do trilho da sidebar. Antes era uma etiqueta fixa no canto inferior
- * direito, por cima do conteúdo (Kanban, tabelas, legenda do Gantt) em toda tela; aqui ela
- * ocupa um espaço que já existe e ainda abre a paleta no clique (auditoria de espaço, 2026-11).
- * Fica em arquivo próprio (sem importar o cmdk) para não puxar o CommandPalette para o bundle
- * de entrada: o clique só dispara o evento que o Layout escuta.
+ * Atalho ⌘K do menu: campo de busca no painel aberto, ícone no trilho quando ele está
+ * recolhido. Fica em arquivo próprio (sem importar o cmdk) para não puxar o CommandPalette
+ * para o bundle de entrada: o clique só dispara o evento que o Layout escuta.
  */
-export function CommandPaletteHint() {
-  const mod = teclaModificadora();
-  const combo = mod === "⌘" ? "⌘K" : "Ctrl+K";
+export function CommandPaletteHint({ variante = "painel" }: { variante?: "painel" | "trilho" }) {
+  const combo = teclaModificadora() === "⌘" ? "⌘K" : "Ctrl+K";
+  const nome = `Buscar e comandos (${combo})`;
+  if (variante === "trilho") {
+    return <ItemTrilho icon={Search} rotulo={nome} ativo={false} onClick={abrirPaletaComandos} />;
+  }
   return (
     <button
       type="button"
       onClick={abrirPaletaComandos}
-      aria-label={`Buscar e comandos (${combo})`}
-      title={`Buscar e comandos (${combo})`}
-      className="group flex w-14 flex-col items-center gap-1 rounded-xl py-1 text-black/60 transition-colors hover:text-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black/10"
+      aria-label={nome}
+      title={nome}
+      className="flex h-9 w-full items-center gap-2.5 rounded-md bg-surface-rail px-2.5 text-sm text-muted-foreground transition-colors hover:text-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex h-8 w-10 items-center justify-center rounded-full transition-colors group-hover:bg-brand/30">
-        <Search size={18} strokeWidth={1.5} aria-hidden />
-      </span>
-      <kbd className="font-mono text-xs leading-none">{combo}</kbd>
+      <Search size={18} aria-hidden />
+      Buscar
+      <kbd className="ml-auto font-sans text-xs">{combo}</kbd>
     </button>
   );
 }

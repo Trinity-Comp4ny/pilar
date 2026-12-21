@@ -43,7 +43,7 @@ export function KanbanMobile({ colunas, ariaLabel }: KanbanMobileProps) {
                 style={ehClasse(c.cor) ? undefined : { backgroundColor: c.cor }}
               />
               <h3 className="truncate text-sm font-semibold uppercase tracking-wide text-ink">{c.titulo}</h3>
-              <span className="ml-auto rounded-full bg-surface-card px-2 text-xs tabular-nums text-muted-foreground">
+              <span className="ml-auto rounded-tag bg-surface-card px-2 text-xs tabular-nums text-muted-foreground">
                 {c.quantidade}
               </span>
             </header>

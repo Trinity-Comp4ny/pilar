@@ -346,7 +346,7 @@ export function GerarPropostaDialog({
                 <div key={s} className="flex items-center gap-1.5">
                   <span
                     className={
-                      "text-xs font-medium px-2 py-0.5 rounded-full " +
+                      "text-xs font-medium px-2 py-0.5 rounded-tag " +
                       (active
                         ? "bg-brand text-ink"
                         : done

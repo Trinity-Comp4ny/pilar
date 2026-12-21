@@ -65,7 +65,7 @@ function Sugestoes({ artigos, onEscolher }: { artigos: ArtigoAjuda[]; onEscolher
           key={a.slug}
           type="button"
           onClick={() => onEscolher(a.titulo)}
-          className="rounded-full border border-border bg-surface-card px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:bg-muted"
+          className="rounded-control border border-border bg-surface-card px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:bg-muted"
         >
           {a.titulo}
         </button>
@@ -292,7 +292,7 @@ export function AgenteAjuda() {
               size="icon"
               aria-label="Enviar"
               disabled={texto.trim().length < 2}
-              className="h-10 w-10 shrink-0 rounded-full"
+              className="h-10 w-10 shrink-0"
             >
               <ArrowUp size={18} aria-hidden />
             </Button>

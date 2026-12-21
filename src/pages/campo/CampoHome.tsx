@@ -201,17 +201,13 @@ export default function CampoHome() {
             />
             <Button
               variant="outline"
-              className="h-14 rounded-2xl text-base font-semibold"
+              className="h-14 text-base font-semibold"
               onClick={() => entradaFoto.current?.click()}
             >
               <Camera className="mr-2 h-5 w-5" aria-hidden="true" />
               Foto
             </Button>
-            <Button
-              variant="outline"
-              className="h-14 rounded-2xl text-base font-semibold"
-              onClick={() => setEscrevendo(true)}
-            >
+            <Button variant="outline" className="h-14 text-base font-semibold" onClick={() => setEscrevendo(true)}>
               <Pencil className="mr-2 h-5 w-5" aria-hidden="true" />
               Escrever
             </Button>
@@ -255,7 +251,7 @@ export default function CampoHome() {
 
         <Button
           variant="outline"
-          className="h-12 w-full justify-start rounded-2xl text-base"
+          className="h-12 w-full justify-start text-base"
           onClick={() => navigate("/campo/dia")}
         >
           <ClipboardList className="mr-2 h-5 w-5" aria-hidden="true" />

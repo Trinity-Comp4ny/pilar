@@ -582,7 +582,7 @@ export default function FolhaPagamento() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar colaborador"
                 aria-label="Buscar colaborador"
-                className="h-9 rounded-full pl-9 text-[13px]"
+                className="h-9 rounded-md pl-9 text-[13px]"
               />
             </div>
             {statusFolha === "closed" && (

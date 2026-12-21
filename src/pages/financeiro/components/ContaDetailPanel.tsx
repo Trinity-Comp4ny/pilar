@@ -34,12 +34,12 @@ export function ContaDetailPanel({ conta, canEdit, onEdit, onDelete }: ContaDeta
         </div>
         {canEdit && (
           <div className="flex gap-2">
-            <Button variant="outline" className="h-9 rounded-full text-sm" onClick={onEdit}>
+            <Button variant="outline" className="h-9 text-sm" onClick={onEdit}>
               <Pencil className="h-4 w-4 mr-1.5" /> Editar
             </Button>
             <Button
               variant="outline"
-              className="h-9 rounded-full text-sm text-destructive hover:text-destructive"
+              className="h-9 text-sm text-destructive hover:text-destructive"
               onClick={onDelete}
             >
               <Trash2 className="h-4 w-4 mr-1.5" /> Excluir

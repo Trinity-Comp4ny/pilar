@@ -153,7 +153,7 @@ export function UsersAccessManager({
           <CardDescription>{description}</CardDescription>
         </div>
         {canManage && (
-          <Button type="button" onClick={openInvite} variant="brand" className="rounded-full" data-tour="onb-convidar">
+          <Button type="button" onClick={openInvite} variant="brand" data-tour="onb-convidar">
             <UserPlus size={16} strokeWidth={1.75} />
             Convidar usuário
           </Button>
@@ -195,7 +195,7 @@ export function UsersAccessManager({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="rounded-full"
+
                               onClick={() => onResendInvite(u)}
                             >
                               Reenviar
@@ -205,7 +205,7 @@ export function UsersAccessManager({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="rounded-full text-danger-mid"
+                              className="text-danger-mid"
                               onClick={() => onCancelInvite(u)}
                             >
                               Cancelar
@@ -216,13 +216,13 @@ export function UsersAccessManager({
                         canManage &&
                         !isUltra && (
                           <div className="flex flex-col gap-2">
-                            <Button variant="outline" size="sm" className="rounded-full" onClick={() => openEdit(u)}>
+                            <Button variant="outline" size="sm" onClick={() => openEdit(u)}>
                               Editar
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
-                              className="rounded-full text-danger-mid"
+                              className="text-danger-mid"
                               onClick={() => setDeleteTarget(u)}
                               disabled={u.id === currentUserId}
                             >
@@ -233,11 +233,11 @@ export function UsersAccessManager({
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="outline" className="rounded-full border-black/10 bg-black/5 text-black/70">
+                      <Badge variant="outline" className="border-black/10 bg-black/5 text-black/70">
                         {ROLE_BADGE[u.role]}
                       </Badge>
                       {u.role !== "admin" && u.role !== "ultra_admin" && u.financeiroDelegado && (
-                        <Badge variant="outline" className="rounded-full border-brand/20 bg-brand/10 text-ink gap-1">
+                        <Badge variant="outline" className="border-brand/20 bg-brand/10 text-ink gap-1">
                           <Wallet size={11} strokeWidth={1.75} />
                           Financeiro
                         </Badge>

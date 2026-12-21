@@ -49,7 +49,7 @@ export function CompanySummaryCard({
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold text-ink">{companyData.nomeEmpresa || "Empresa"}</p>
-            <Badge className={"mt-1 rounded-full " + getStatusBadge(companyData.status).className}>
+            <Badge className={"mt-1 " + getStatusBadge(companyData.status).className}>
               {getStatusBadge(companyData.status).label}
             </Badge>
           </div>

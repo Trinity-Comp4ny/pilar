@@ -64,7 +64,7 @@ export function EtapaSelect({ projetoNome, etapaId, statusFallback, etapas, canE
       }}
       onKeyDown={(e) => e.stopPropagation()}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-transparent py-0.5 pl-2 pr-1.5 transition-colors",
+        "inline-flex items-center gap-1.5 rounded-tag border border-transparent py-0.5 pl-2 pr-1.5 transition-colors",
         "hover:border-border hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         open && "border-border bg-muted"
       )}

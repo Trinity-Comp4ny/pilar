@@ -12,6 +12,8 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       "font-size": [{ text: ["display", "h1", "h2", "h3", "h4", "lead"] }],
+      // Cantos por papel (tema.css): sem isto, `rounded-full` e `rounded-control` conviveriam.
+      rounded: [{ rounded: ["control", "tag"] }],
     },
   },
 });

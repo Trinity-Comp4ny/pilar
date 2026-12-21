@@ -114,7 +114,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
           type="button"
           onClick={fecharBuscaMobile}
           aria-label="Fechar busca"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-black/5"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ink-soft hover:bg-black/5"
         >
           <ArrowLeft size={18} />
         </button>
@@ -129,7 +129,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
             }}
             placeholder={search?.placeholder ?? "Buscar"}
             aria-label={search?.placeholder ?? "Buscar"}
-            className="w-full h-10 rounded-full border border-black/10 bg-black/2 pl-8 pr-8 text-base text-ink placeholder:text-black/35 outline-hidden focus:border-brand focus:bg-white transition-colors"
+            className="w-full h-10 rounded-md border border-black/10 bg-black/2 pl-8 pr-8 text-base text-ink placeholder:text-black/35 outline-hidden focus:border-brand focus:bg-white transition-colors"
           />
           {!!search?.value && (
             <button
@@ -206,7 +206,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
             type="button"
             onClick={() => setMobileSearchOpen(true)}
             aria-label={search.placeholder ?? "Buscar"}
-            className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-black/5"
+            className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-black/5"
           >
             <Search size={18} />
           </button>
@@ -223,7 +223,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
               placeholder={search.placeholder ?? "Buscar"}
               aria-label={search.placeholder ?? "Buscar"}
               aria-keyshortcuts="/"
-              className="w-full h-9 rounded-full border border-black/10 bg-black/2 pl-8 pr-8 text-[13px] text-ink placeholder:text-black/35 outline-hidden focus:border-black/25 focus:bg-white transition-colors"
+              className="w-full h-9 rounded-md border border-black/10 bg-black/2 pl-8 pr-8 text-[13px] text-ink placeholder:text-black/35 outline-hidden focus:border-black/25 focus:bg-white transition-colors"
             />
             {search.value && (
               <button
@@ -246,7 +246,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         {acoes && acoes.length > 0 && isMobile && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" className="h-9 w-9 shrink-0 rounded-full" aria-label="Mais ações">
+              <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Mais ações">
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -263,12 +263,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         {acoes &&
           !isMobile &&
           acoes.map(({ label, icon: Icon, onClick, destaque }) => (
-            <Button
-              key={label}
-              variant={destaque ? "brand" : "outline"}
-              onClick={onClick}
-              className="h-9 rounded-full text-sm"
-            >
+            <Button key={label} variant={destaque ? "brand" : "outline"} onClick={onClick} className="h-9 text-sm">
               <Icon className="mr-1.5 h-3.5 w-3.5" />
               {label}
             </Button>
@@ -288,7 +283,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
           <Button
             onClick={primaryAction.onClick}
             variant="brand"
-            className="h-9 rounded-full px-4 text-[13px] font-medium"
+            className="h-9 px-4 text-[13px] font-medium"
             data-tour={primaryAction.dataTour}
             {...gate}
           >

@@ -9,7 +9,7 @@ import { filterTriggerClass } from "./filterStyles";
 /**
  * Peças da toolbar de filtros (SPEC 124 / ADR 0059). Toda tela com filtro monta
  * `<FilterBar>` no slot `toolbar` de `PilarPage`/`PageLayout`, com `ViewSwitcher` no
- * começo e as peças abaixo na sequência. Tudo `h-9 rounded-full`; filtro ativo é
+ * começo e as peças abaixo na sequência. Tudo `h-9 rounded-control`; filtro ativo é
  * fundo verde com texto `ink` (verde nunca em primeiro plano, regra de contraste).
  */
 
@@ -48,7 +48,7 @@ export function FilterClear({ count, onClick }: { count: number; onClick: () => 
     <Button
       variant="ghost"
       onClick={onClick}
-      className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-[13px] font-normal text-muted-foreground"
+      className="h-9 shrink-0 gap-1.5 px-3 text-[13px] font-normal text-muted-foreground"
     >
       <X className="h-3.5 w-3.5" aria-hidden />
       Limpar
@@ -212,7 +212,7 @@ export function FilterPopover({
           <SlidersHorizontal className="h-4 w-4" aria-hidden />
           <span className="sr-only sm:not-sr-only">{label}</span>
           {ativo && (
-            <span className="min-w-5 rounded-full bg-brand px-1.5 py-0.5 text-center text-xs leading-none text-ink tabular-nums">
+            <span className="min-w-5 rounded-tag bg-brand px-1.5 py-0.5 text-center text-xs leading-none text-ink tabular-nums">
               {count}
             </span>
           )}
@@ -222,7 +222,7 @@ export function FilterPopover({
         <div className="flex items-center justify-between border-b px-4 py-2.5">
           <span className="text-sm font-medium">{label}</span>
           {ativo && (
-            <Button variant="ghost" onClick={onClear} className="h-7 rounded-full px-2 text-xs text-muted-foreground">
+            <Button variant="ghost" onClick={onClear} className="h-7 px-2 text-xs text-muted-foreground">
               Limpar tudo
             </Button>
           )}

@@ -157,7 +157,7 @@ export function LancamentosFilterBar({
               aria-label="Buscar descrição, cliente, fornecedor ou projeto"
               value={filters.search}
               onChange={(e) => onChange({ search: e.target.value })}
-              className="h-9 pl-9 pr-8 rounded-full text-[13px]"
+              className="h-9 pl-9 pr-8 rounded-md text-[13px]"
             />
             {filters.search && (
               <button
@@ -325,7 +325,7 @@ function FiltrosPopover({
                   type="button"
                   onClick={() => onQuick(q)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium border transition-colors",
+                    "inline-flex items-center gap-1.5 h-8 px-3 rounded-control text-xs font-medium border transition-colors",
                     active
                       ? "bg-brand text-ink border-brand"
                       : "bg-white border-black/10 text-muted-foreground hover:text-foreground"
@@ -392,7 +392,7 @@ function FiltrosPopover({
                   type="button"
                   onClick={() => toggleForma(f.value)}
                   className={cn(
-                    "h-7 px-3 rounded-full text-xs border transition-colors",
+                    "h-7 px-3 rounded-control text-xs border transition-colors",
                     active
                       ? "bg-brand text-ink border-brand"
                       : "bg-white border-black/10 text-muted-foreground hover:text-foreground"
@@ -464,7 +464,7 @@ function CheckboxSearchSection({
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</span>
           {selected.length > 0 && (
-            <span className="text-xs bg-brand text-ink rounded-full px-1.5 py-0 min-w-[18px] text-center tabular-nums">
+            <span className="text-xs bg-brand text-ink rounded-tag px-1.5 py-0 min-w-[18px] text-center tabular-nums">
               {selected.length}
             </span>
           )}

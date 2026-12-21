@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { IconHome } from "@tabler/icons-react";
 import {
-  Home,
+  ChevronsUpDown,
   ShieldCheck,
   Zap,
   LogOut,
@@ -24,6 +25,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { ContadorAviso, ItemTrilho, PontoAviso } from "@/components/menu/ItemTrilho";
 import { cn } from "@/lib/utils";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,9 +48,10 @@ import { useFeedbackNovosCount } from "@/hooks/useFeedbackNovosCount";
 import { useNovidades } from "@/hooks/useNovidades";
 
 // Shell dos 3 pilares (spec 001-shell-3-pilares): o menu vem do mapa central de
-// módulos. Desktop em duas colunas: trilho fixo à esquerda (Início, módulos,
-// Agentes, sino e conta), sempre visível, e painel com os itens do módulo ativo,
-// recolhível (⌘B). O trilho é apresentação; autorização continua em usePermissions.
+// módulos. Desktop em duas colunas: trilho fixo à esquerda (só ícones: Início, módulos,
+// Agentes e sino), sempre visível, e painel recolhível (⌘B) com busca, itens do módulo
+// ativo, cartão que a pessoa escolhe e conta. Recolhido, busca e conta descem para o trilho.
+// Verde cheio marca o módulo; verde suave, a página dentro dele (ADR 0068). O trilho é apresentação; autorização continua em usePermissions.
 // Em mobile (< 768px), esta sidebar não renderiza mais nada: a navegação vira
 // `<BottomNav />` + `<ModuleChipNav />` (spec 097 / ADR 0040), montados direto no
 // shell (`Layout.tsx`/`PageLayout.tsx`). `useModuleNav` é o hook compartilhado
@@ -56,6 +60,21 @@ type MenuItem = ModuleMenuItem;
 
 // Formulário e anotador de print pesados só são usados ao abrir Feedback.
 const FeedbackDialog = lazy(() => import("@/components/FeedbackDialog").then((m) => ({ default: m.FeedbackDialog })));
+
+/** Linha do painel (item de módulo ou seção do portal ultra). */
+const itemPainel = (ativo: boolean) =>
+  cn(
+    "group flex min-h-9 items-center gap-2.5 rounded-control px-2.5 text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+    ativo ? "bg-brand-soft font-medium text-ink" : "text-ink-soft hover:bg-black/5 hover:text-ink"
+  );
+const iconePainel = (ativo: boolean) =>
+  cn("h-[18px] w-[18px] shrink-0", ativo ? "text-ink" : "text-muted-foreground group-hover:text-ink");
+const TITULO_GRUPO = "px-2.5 pb-1 pt-2 text-[13px] text-muted-foreground";
+const BOTAO_PAINEL =
+  "grid h-8 w-8 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors hover:bg-black/5 hover:text-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+
+// O cartão traz as consultas de caixa, painel e créditos: fora do carregamento inicial.
+const CartaoMenu = lazy(() => import("@/components/menu/CartaoMenu").then((m) => ({ default: m.CartaoMenu })));
 
 export function AppSidebar() {
   const { state, isMobile, toggleSidebar, setOpen } = useSidebar();
@@ -96,6 +115,9 @@ export function AppSidebar() {
   const { data: feedbackNovos = 0 } = useFeedbackNovosCount(isUltraAdmin);
   const { pendentes: novidades } = useNovidades();
   const { data: pendenciasObras } = usePendenciasObras();
+
+  // No topo do painel vai o módulo aberto: diz de quem são os itens logo abaixo.
+  const tituloPainel = onUltra ? "Portal ultra" : MODULES[activeModule].label;
 
   // Painel flutuante: recolhido numa tela estreita, escolher um módulo abre o painel por cima
   // do conteúdo, sem empurrar a página nem mudar a escolha salva. Fecha ao escolher um link
@@ -163,7 +185,6 @@ export function AppSidebar() {
     return !maisEspecifico;
   };
 
-  // R6 (Q8): ícone 20×20 = line-height do texto (text-sm), gap 8px entre ícone e texto.
   const renderItem = (item: MenuItem, navProps: { disabled: boolean; title: string }) => {
     const [itemPath, itemQuery] = item.url.split("?");
     const itemView = itemQuery ? new URLSearchParams(itemQuery).get("view") : null;
@@ -174,39 +195,26 @@ export function AppSidebar() {
       return (
         <span
           key={item.title}
-          className="flex items-center gap-2 px-3 py-2 rounded-full text-sm cursor-not-allowed opacity-40"
+          className="flex min-h-9 cursor-not-allowed items-center gap-2.5 rounded-control px-2.5 text-sm opacity-40"
           title={navProps.title || item.title}
           aria-disabled
         >
-          <Icon size={20} strokeWidth={1.5} className="h-5 w-5 shrink-0" />
-          <span className="tracking-tight">{item.title}</span>
+          <Icon className="h-[18px] w-[18px] shrink-0" />
+          <span className="truncate">{item.title}</span>
         </span>
       );
     }
 
     return (
-      <NavLink
-        key={item.title}
-        to={item.url}
-        end={false}
-        // R32: tooltip também no estado expandido (o recolhido já mostra o
-        // rótulo sob o ícone no trilho; o painel precisa do tooltip).
-        title={item.title}
-        className={cn(
-          "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-all duration-200",
-          isActive ? "bg-brand text-black/80 font-medium" : "text-black/70 hover:bg-brand/30"
-        )}
-      >
-        <Icon size={20} strokeWidth={1.5} className="h-5 w-5 shrink-0" />
-        <span className="tracking-tight flex-1">{item.title}</span>
+      <NavLink key={item.title} to={item.url} end={false} title={item.title} className={itemPainel(isActive)}>
+        <Icon className={iconePainel(isActive)} />
+        <span className="flex-1 truncate">{item.title}</span>
         {itemPath === "/obras" && <ContadorPendencias total={pendenciasObras?.total ?? 0} />}
         {item.badge === "novo" && (
-          <span className="text-xs leading-none font-medium tracking-wide uppercase px-1.5 py-0.5 rounded-full bg-brand text-ink">
-            Novo
-          </span>
+          <span className="rounded-tag bg-brand px-1.5 py-1 text-xs font-medium leading-none text-ink">Novo</span>
         )}
         {item.badge === "em breve" && (
-          <span className="text-xs leading-none font-medium tracking-wide uppercase px-1.5 py-0.5 rounded-full bg-black/5 text-black/50">
+          <span className="rounded-tag bg-black/5 px-1.5 py-1 text-xs leading-none text-muted-foreground">
             Em breve
           </span>
         )}
@@ -214,267 +222,204 @@ export function AppSidebar() {
     );
   };
 
-  const railItemClass = (active: boolean) =>
-    cn(
-      "group flex w-14 flex-col items-center gap-1 rounded-xl py-1 text-xs leading-none tracking-tight transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black/10",
-      active ? "font-medium text-ink" : "text-black/60 hover:text-ink"
-    );
-  const railIconClass = (active: boolean) =>
-    cn(
-      "relative flex h-8 w-10 items-center justify-center rounded-full transition-colors",
-      active ? "bg-brand text-black/80" : "group-hover:bg-brand/30"
-    );
-
-  const rail = (
-    <div
-      // R32: sem painel cinza — o trilho usa o mesmo branco do painel; a
-      // separação é só a borda. O cinza (`bg-muted/50`) não somava à hierarquia.
-      className="flex h-full flex-col items-center border-r border-black/5 bg-white pt-3 pb-3"
-      style={{ width: RAIL_WIDTH }}
-    >
-      {/* Com o painel recolhido, o botão de expandir mora no topo do trilho */}
-      {collapsed && (
+  const conta = (
+    <DropdownMenu open={isUserMenuOpen} onOpenChange={setIsUserMenuOpen}>
+      <DropdownMenuTrigger asChild>
         <button
           type="button"
-          onClick={toggleSidebar}
-          aria-label="Expandir menu"
-          title="Expandir menu"
-          className="mb-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-soft transition-all duration-200 hover:bg-black/4 hover:text-ink active:scale-95"
+          aria-label={novidades.temDestaque ? "Menu do usuário, há novidades na Pilar" : "Menu do usuário"}
+          title={userName}
+          className={cn(
+            "relative flex shrink-0 items-center rounded-control transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+            painelVisivel ? "w-full gap-2.5 px-2 py-1.5 text-left" : "h-10 w-10 justify-center",
+            isUserRouteActive || isUserMenuOpen ? "bg-black/5" : "hover:bg-black/5"
+          )}
         >
-          <PanelLeftOpen size={18} strokeWidth={1.5} />
+          <AvatarStack pessoas={[{ nome: userName, avatarUrl: profile?.avatar_url }]} size="xs" />
+          {painelVisivel && (
+            <>
+              <span className="min-w-0 flex-1 truncate text-sm text-ink">{userName}</span>
+              {novidades.temDestaque && <span className="h-2 w-2 shrink-0 rounded-full bg-ink" />}
+              <ChevronsUpDown size={16} className="shrink-0 text-muted-foreground" aria-hidden />
+            </>
+          )}
+          {!painelVisivel && novidades.temDestaque && <PontoAviso />}
         </button>
-      )}
-
-      <nav
-        aria-label="Módulos"
-        className="flex w-full flex-1 flex-col items-center gap-2 overflow-y-auto scrollbar-none"
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align={painelVisivel ? "start" : "end"}
+        side={painelVisivel ? "top" : "right"}
+        sideOffset={painelVisivel ? 6 : 12}
+        className="min-w-[240px]"
       >
-        <NavLink
-          to="/inicio"
-          className={railItemClass(currentPath === "/inicio")}
-          aria-current={currentPath === "/inicio" ? "page" : undefined}
-          // R32: tooltip no trilho (expandido e recolhido).
-          title="Início"
-        >
-          <span className={railIconClass(currentPath === "/inicio")}>
-            <Home size={18} strokeWidth={1.5} />
+        {/* Cabeçalho clicável: nome + email abrem as configurações; engrenagem à direita reforça a ação. */}
+        <DropdownMenuItem onClick={handleProfile} className="cursor-pointer gap-3 py-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold leading-tight text-ink">{userName}</p>
+            {userEmail && <p className="truncate text-xs leading-tight text-muted-foreground">{userEmail}</p>}
+          </div>
+          <Settings size={16} className="shrink-0 text-muted-foreground" />
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => navigate("/ajuda")} className="justify-between">
+          Central de ajuda
+          <HelpCircle size={16} className="text-muted-foreground" />
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate("/novidades")} className="justify-between">
+          Novidades
+          <span className="flex items-center gap-2">
+            {novidades.temDestaque && <span aria-label="Há novidades" className="h-2 w-2 rounded-full bg-brand" />}
+            <Megaphone size={16} className="text-muted-foreground" />
           </span>
-          Início
-        </NavLink>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="justify-between">
+          <Link to="/meus-chamados">
+            Meus chamados
+            <Inbox size={16} className="text-muted-foreground" />
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setFeedbackOpen(true)} className="justify-between">
+          Feedback
+          <MessageSquare size={16} className="text-muted-foreground" />
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={toggleValoresOcultos}
+          onSelect={(e) => e.preventDefault()}
+          className="justify-between"
+        >
+          {valoresOcultos ? "Mostrar valores financeiros" : "Ocultar valores financeiros"}
+          {valoresOcultos ? (
+            <EyeOff size={16} className="text-muted-foreground" />
+          ) : (
+            <Eye size={16} className="text-muted-foreground" />
+          )}
+        </DropdownMenuItem>
+        {isAdmin && !isUltraAdmin && (
+          <DropdownMenuItem onClick={handleAdmin} className="justify-between">
+            Portal Admin
+            <ShieldCheck size={16} className="text-muted-foreground" />
+          </DropdownMenuItem>
+        )}
+        <ImpersonationPicker />
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={handleLogout} className="justify-between text-destructive focus:text-destructive">
+          Log out
+          <LogOut size={16} />
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 
-        <div className="my-1 h-px w-8 bg-black/8" aria-hidden />
+  const rail = (
+    <TooltipProvider delayDuration={300}>
+      <div
+        className="flex h-full flex-col items-center gap-3 border-r border-black/5 bg-surface-rail py-3"
+        style={{ width: RAIL_WIDTH }}
+      >
+        {/* Com o painel recolhido, a marca dá lugar ao botão que o abre. */}
+        {painelVisivel ? (
+          <span className="grid h-10 w-10 shrink-0 place-items-center">
+            <Logo size="xs" variant="mark" />
+          </span>
+        ) : (
+          <ItemTrilho icon={PanelLeftOpen} rotulo="Expandir menu" ativo={false} onClick={toggleSidebar} />
+        )}
 
-        {visibleModules.map((id) => {
-          const m = MODULES[id];
-          const MIcon = m.icon;
-          const isActive = routeModule === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => handleSelectModule(id)}
-              className={railItemClass(isActive)}
-              aria-current={isActive ? "page" : undefined}
-              // R32: tooltip no trilho (expandido e recolhido).
-              title={m.emBreve ? `${m.label} (em breve)` : m.label}
-            >
-              <span className={railIconClass(isActive)}>
-                <MIcon size={18} strokeWidth={1.5} />
-              </span>
-              {m.label}
-            </button>
-          );
-        })}
+        <nav
+          aria-label="Módulos"
+          className="flex w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto pt-0.5 scrollbar-none"
+        >
+          <ItemTrilho icon={IconHome} rotulo="Início" to="/inicio" ativo={currentPath === "/inicio"} />
 
-        {empresaItems.length > 0 && <div className="my-1 h-px w-8 bg-black/8" aria-hidden />}
+          {visibleModules.map((id) => {
+            const m = MODULES[id];
+            return (
+              <ItemTrilho
+                key={id}
+                icon={m.icon}
+                rotulo={m.emBreve ? `${m.label} (em breve)` : m.label}
+                nome={m.label}
+                ativo={routeModule === id}
+                onClick={() => handleSelectModule(id)}
+              />
+            );
+          })}
 
-        {/* Transversais (Agentes): contador de pendências como ponto no ícone (spec 084) */}
-        {empresaItems.map(({ item }) => {
-          const Icon = item.icon;
-          const isActive = currentPath.startsWith(item.url);
-          const pendencias = item.url === "/agentes" ? numPendenciasAgentes : 0;
-          return (
-            <NavLink
-              key={item.title}
-              to={item.url}
-              className={railItemClass(isActive)}
-              aria-current={isActive ? "page" : undefined}
-              // R32: tooltip no trilho (expandido e recolhido).
-              title={item.title}
-              aria-label={pendencias > 0 ? `${item.title}, ${pendencias} pendências` : undefined}
-            >
-              <span className={railIconClass(isActive)}>
-                <Icon size={18} strokeWidth={1.5} />
-                {pendencias > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-brand px-1 text-center text-xs font-semibold leading-4 text-ink ring-2 ring-white">
-                    {pendencias}
-                  </span>
-                )}
-              </span>
-              {item.title}
-            </NavLink>
-          );
-        })}
+          {/* Transversais (Agentes): contador de pendências no ícone (spec 084) */}
+          {empresaItems.map(({ item }) => {
+            const pendencias = item.url === "/agentes" ? numPendenciasAgentes : 0;
+            return (
+              <ItemTrilho
+                key={item.title}
+                icon={item.icon}
+                rotulo={item.title}
+                nome={pendencias > 0 ? `${item.title}, ${pendencias} pendências` : undefined}
+                to={item.url}
+                ativo={currentPath.startsWith(item.url)}
+                aviso={pendencias > 0 && <ContadorAviso total={pendencias} />}
+              />
+            );
+          })}
 
-        {isUltraAdmin && (
-          <>
-            <div className="my-1 h-px w-8 bg-black/8" aria-hidden />
-            <NavLink
+          {isUltraAdmin && (
+            <ItemTrilho
+              icon={Zap}
+              rotulo="Portal ultra admin"
+              nome={feedbackNovos > 0 ? `Portal ultra admin, ${feedbackNovos} feedbacks novos` : undefined}
               to={ULTRA_ADMIN_BASE}
-              end={false}
+              ativo={onUltra}
               onClick={() => collapsed && setOpen(true)}
-              className={railItemClass(onUltra)}
-              aria-current={onUltra ? "page" : undefined}
-              aria-label={
-                feedbackNovos > 0 ? `Portal ultra admin, ${feedbackNovos} feedbacks novos` : "Portal ultra admin"
-              }
-              title="Portal ultra admin"
-            >
-              <span className={railIconClass(onUltra)}>
-                <Zap size={18} strokeWidth={1.5} />
-                {feedbackNovos > 0 && !onUltra && (
-                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white" />
-                )}
-              </span>
-              Ultra
-            </NavLink>
-          </>
-        )}
-      </nav>
+              aviso={feedbackNovos > 0 && !onUltra && <PontoAviso />}
+            />
+          )}
+        </nav>
 
-      {/* Busca/comandos (⌘K) + sino + conta */}
-      <div className="flex shrink-0 flex-col items-center gap-2 pt-2">
-        {/* Há release publicada que a pessoa ainda não viu: atalho direto para Novidades. */}
-        {novidades.temDestaque && (
-          <NavLink
-            to="/novidades"
-            className={railItemClass(currentPath.startsWith("/novidades"))}
-            aria-label="Temos novidades na Pilar"
-            title="Temos novidades"
-          >
-            <span className={railIconClass(currentPath.startsWith("/novidades"))}>
-              <Megaphone size={18} strokeWidth={1.5} />
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white" />
-            </span>
-            Novidades
-          </NavLink>
-        )}
-        <CommandPaletteHint />
-        <NotificationInbox />
-        <DropdownMenu open={isUserMenuOpen} onOpenChange={setIsUserMenuOpen}>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={novidades.temDestaque ? "Menu do usuário, há novidades na Pilar" : "Menu do usuário"}
-              title={userName}
-              className={cn(
-                "relative flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black/10",
-                isUserRouteActive || isUserMenuOpen ? "bg-brand" : "hover:bg-brand/30"
-              )}
-            >
-              <AvatarStack pessoas={[{ nome: userName, avatarUrl: profile?.avatar_url }]} size="xs" />
-              {novidades.temDestaque && (
-                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white" />
-              )}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="right" sideOffset={12} className="min-w-[240px]">
-            {/* Cabeçalho clicável: nome + email abrem as configurações; engrenagem à direita reforça a ação. */}
-            <DropdownMenuItem onClick={handleProfile} className="cursor-pointer gap-3 py-2.5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold leading-tight text-ink">{userName}</p>
-                {userEmail && <p className="truncate text-xs leading-tight text-muted-foreground">{userEmail}</p>}
-              </div>
-              <Settings size={16} className="shrink-0 text-muted-foreground" />
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate("/ajuda")} className="justify-between">
-              Central de ajuda
-              <HelpCircle size={16} className="text-muted-foreground" />
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate("/novidades")} className="justify-between">
-              Novidades
-              <span className="flex items-center gap-2">
-                {novidades.temDestaque && <span aria-label="Há novidades" className="h-2 w-2 rounded-full bg-brand" />}
-                <Megaphone size={16} className="text-muted-foreground" />
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild className="justify-between">
-              <Link to="/meus-chamados">
-                Meus chamados
-                <Inbox size={16} className="text-muted-foreground" />
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setFeedbackOpen(true)} className="justify-between">
-              Feedback
-              <MessageSquare size={16} className="text-muted-foreground" />
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={toggleValoresOcultos}
-              onSelect={(e) => e.preventDefault()}
-              className="justify-between"
-            >
-              {valoresOcultos ? "Mostrar valores financeiros" : "Ocultar valores financeiros"}
-              {valoresOcultos ? (
-                <EyeOff size={16} className="text-muted-foreground" />
-              ) : (
-                <Eye size={16} className="text-muted-foreground" />
-              )}
-            </DropdownMenuItem>
-            {isAdmin && !isUltraAdmin && (
-              <DropdownMenuItem onClick={handleAdmin} className="justify-between">
-                Portal Admin
-                <ShieldCheck size={16} className="text-muted-foreground" />
-              </DropdownMenuItem>
-            )}
-            <ImpersonationPicker />
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={handleLogout}
-              className="justify-between text-destructive focus:text-destructive"
-            >
-              Log out
-              <LogOut size={16} />
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        {feedbackOpen && (
-          <Suspense fallback={null}>
-            <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
-          </Suspense>
-        )}
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+          {/* Há release publicada que a pessoa ainda não viu: atalho direto para Novidades. */}
+          {novidades.temDestaque && (
+            <ItemTrilho
+              icon={Megaphone}
+              rotulo="Temos novidades"
+              nome="Temos novidades na Pilar"
+              to="/novidades"
+              ativo={currentPath.startsWith("/novidades")}
+              aviso={<PontoAviso />}
+            />
+          )}
+          {!painelVisivel && <CommandPaletteHint variante="trilho" />}
+          <NotificationInbox />
+          {!painelVisivel && conta}
+        </div>
       </div>
-    </div>
+    </TooltipProvider>
   );
 
   const panel = (
-    <div className="flex h-full flex-col bg-white" style={{ width: PANEL_WIDTH }}>
-      <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-3">
-        <Logo size="xs" />
+    <div className="flex h-full flex-col gap-2 bg-surface-sidebar px-3 pb-3 pt-3" style={{ width: PANEL_WIDTH }}>
+      <div className="flex h-10 shrink-0 items-center justify-between pl-2.5">
+        <p className="truncate text-base font-medium tracking-tight text-ink" title={tituloPainel}>
+          {tituloPainel}
+        </p>
         <button
           type="button"
           onClick={flutuante ? fixarPainel : toggleSidebar}
           aria-label={flutuante ? "Fixar menu aberto" : "Recolher menu"}
           title={flutuante ? "Fixar menu aberto" : "Recolher menu"}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-soft transition-all duration-200 hover:bg-black/4 hover:text-ink active:scale-95"
+          className={BOTAO_PAINEL}
         >
-          {flutuante ? <PanelLeftOpen size={18} strokeWidth={1.5} /> : <PanelLeftClose size={18} strokeWidth={1.5} />}
+          {flutuante ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
         </button>
       </div>
+      <CommandPaletteHint />
 
       {onUltra ? (
-        <nav
-          aria-label="Menu do portal ultra admin"
-          className="flex-1 space-y-3 overflow-y-auto px-3 pb-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-        >
+        <nav aria-label="Menu do portal ultra admin" className="-mx-1 flex-1 overflow-y-auto px-1 scrollbar-none">
           {ULTRA_GRUPOS.map((group) => {
             const secoes = ULTRA_SECOES.filter((s) => s.group === group);
             return (
-              <div key={group} className="space-y-1">
+              <div key={group} className="space-y-px pb-2">
                 {/* Grupo de um item só (Time) dispensa o título: o item já se chama assim. */}
-                {secoes.length > 1 && (
-                  <p className="px-3 pt-1 text-[11px] font-medium uppercase tracking-wider text-black/35">{group}</p>
-                )}
+                {secoes.length > 1 && <p className={TITULO_GRUPO}>{group}</p>}
                 {secoes.map((secao) => {
                   const Icon = secao.icon;
                   const isActive = ultraAtiva === secao.id;
@@ -485,19 +430,13 @@ export function AppSidebar() {
                       to={secao.url}
                       end={secao.id === "visao-geral"}
                       aria-current={isActive ? "page" : undefined}
-                      // R32: tooltip também no estado expandido.
                       title={secao.title}
-                      className={cn(
-                        "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-all duration-200",
-                        isActive ? "bg-brand text-black/80 font-medium" : "text-black/70 hover:bg-brand/30"
-                      )}
+                      className={itemPainel(isActive)}
                     >
-                      <Icon size={20} strokeWidth={1.5} className="h-5 w-5 shrink-0" />
-                      <span className="tracking-tight flex-1">{secao.title}</span>
+                      <Icon className={iconePainel(isActive)} />
+                      <span className="flex-1 truncate">{secao.title}</span>
                       {contador > 0 && (
-                        <span className="min-w-5 rounded-full bg-brand px-1.5 text-center text-xs font-semibold leading-5 text-ink tabular-nums">
-                          {contador}
-                        </span>
+                        <span className="text-[13px] text-muted-foreground tabular-nums">{contador}</span>
                       )}
                     </NavLink>
                   );
@@ -507,23 +446,26 @@ export function AppSidebar() {
           })}
         </nav>
       ) : (
-        /* Itens do módulo ativo, agrupados por seção (Comercial/Financeiro/Empresa) */
+        /* Itens do módulo ativo, agrupados por seção (Empresa/Comercial) */
         <nav
           aria-label={`Menu de ${MODULES[activeModule].label}`}
-          className="flex-1 space-y-3 overflow-y-auto px-3 pb-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-1 flex-1 overflow-y-auto px-1 scrollbar-none"
         >
           {moduleGroups.map((group, i) => (
-            <div key={group.label ?? `grupo-${i}`} className="space-y-1">
-              {group.label && (
-                <p className="px-3 pt-1 text-[11px] font-medium uppercase tracking-wider text-black/35">
-                  {group.label}
-                </p>
-              )}
+            <div key={group.label ?? `grupo-${i}`} className="space-y-px pb-2">
+              {group.label && <p className={TITULO_GRUPO}>{group.label}</p>}
               {group.entries.map(({ item, nav }) => renderItem(item, nav))}
             </div>
           ))}
         </nav>
       )}
+
+      {!onUltra && (
+        <Suspense fallback={null}>
+          <CartaoMenu />
+        </Suspense>
+      )}
+      {conta}
     </div>
   );
 
@@ -534,11 +476,16 @@ export function AppSidebar() {
   return (
     <div
       ref={raizRef}
-      className="fixed left-0 top-0 z-50 flex h-dvh border-r border-black/5 bg-white"
+      className="fixed left-0 top-0 z-50 flex h-dvh border-r border-black/5 bg-surface-sidebar"
       onClick={(e) => flutuante && (e.target as HTMLElement).closest("a") && setFlutuante(false)}
     >
       {rail}
       {painelVisivel && <div className={cn(flutuante && "border-r border-black/5 shadow-elegant")}>{panel}</div>}
+      {feedbackOpen && (
+        <Suspense fallback={null}>
+          <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+        </Suspense>
+      )}
     </div>
   );
 }

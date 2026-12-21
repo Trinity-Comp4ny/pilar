@@ -195,7 +195,7 @@ export function CheckoutForm({
     <form
       onSubmit={handleSubmit}
       // Campos com a mesma altura e o mesmo arredondamento das telas de entrada.
-      className="space-y-10 [&_input]:h-12 [&_input]:rounded-full [&_input]:pl-5 [&_input]:text-[15px]"
+      className="space-y-10 [&_input]:h-12 [&_input]:rounded-md [&_input]:pl-4 [&_input]:text-[15px]"
     >
       {/* Dados pessoais */}
       <section className="space-y-5">
@@ -295,7 +295,7 @@ export function CheckoutForm({
               type="button"
               onClick={() => setBillingType(value)}
               className={cn(
-                "flex items-center justify-center gap-2 rounded-full border px-3 py-3 text-sm font-medium transition-colors",
+                "flex items-center justify-center gap-2 rounded-control border px-3 py-3 text-sm font-medium transition-colors",
                 billingType === value
                   ? "border-ink bg-brand-soft text-ink"
                   : "border-border text-ink-muted hover:border-ink/30"

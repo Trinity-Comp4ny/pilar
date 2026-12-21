@@ -268,7 +268,7 @@ export default function Carteira() {
                           <Button
                             variant="outline"
                             size="xs"
-                            className="rounded-full text-sm"
+                            className="text-sm"
                             onClick={() => openNewCartaoParaConta(panelConta)}
                           >
                             <Plus className="h-4 w-4 mr-1" /> Adicionar cartão

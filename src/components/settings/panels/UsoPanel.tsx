@@ -213,7 +213,7 @@ export function UsoPanel() {
                 <Button
                   variant="brand"
                   size="xs"
-                  className="px-2.5 rounded-full"
+                  className="px-2.5"
                   onClick={() => {
                     closeSettings();
                     navigate("/comprar-tokens");
@@ -255,7 +255,7 @@ export function UsoPanel() {
                     <Button
                       variant="brand"
                       size="sm"
-                      className="rounded-full"
+
                       disabled={solicitarTokens.isPending}
                       onClick={() => {
                         solicitarTokens.mutate(
@@ -266,14 +266,14 @@ export function UsoPanel() {
                     >
                       Enviar pedido
                     </Button>
-                    <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setPedindoTokens(false)}>
+                    <Button variant="ghost" size="sm" onClick={() => setPedindoTokens(false)}>
                       Cancelar
                     </Button>
                   </div>
                 </CardContent>
               </Card>
             ) : (
-              <Button variant="outline" size="sm" className="rounded-full" onClick={() => setPedindoTokens(true)}>
+              <Button variant="outline" size="sm" onClick={() => setPedindoTokens(true)}>
                 Pedir mais créditos ao administrador
               </Button>
             ))}
@@ -312,7 +312,7 @@ export function UsoPanel() {
                   : "Assine para liberar o uso completo da Pilar."}
               </p>
             </div>
-            <Button variant="brand" className="rounded-full shrink-0" onClick={() => openSettings("pagamento")}>
+            <Button variant="brand" className="shrink-0" onClick={() => openSettings("pagamento")}>
               Ver assinatura <ArrowUpRight size={16} className="ml-1" />
             </Button>
           </CardContent>

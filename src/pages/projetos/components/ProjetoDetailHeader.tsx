@@ -42,7 +42,7 @@ export function ProjetoDetailHeader({
         <Select value={projeto.status} onValueChange={onUpdateStatus}>
           <SelectTrigger
             className={cn(
-              "h-6 w-auto text-xs font-medium rounded-full border-0 px-2.5 gap-1",
+              "h-6 w-auto text-xs font-medium rounded-tag border-0 px-2.5 gap-1",
               PROJECT_STATUS_CONFIG[projeto.status]?.color
             )}
             aria-label="Status do projeto"
@@ -67,7 +67,7 @@ export function ProjetoDetailHeader({
         <Select value={projeto.prioridade} onValueChange={(v) => onUpdatePrioridade(v as ProjectPriority)}>
           <SelectTrigger
             className={cn(
-              "h-6 w-auto text-xs font-medium rounded-full border-0 px-2.5 gap-1",
+              "h-6 w-auto text-xs font-medium rounded-tag border-0 px-2.5 gap-1",
               priorityConfig?.bgColor,
               priorityConfig?.color
             )}
@@ -89,7 +89,7 @@ export function ProjetoDetailHeader({
       ) : (
         priorityConfig && (
           <span
-            className={`text-xs px-2 py-0.5 rounded-full font-medium ${priorityConfig.bgColor} ${priorityConfig.color}`}
+            className={`text-xs px-2 py-0.5 rounded-tag font-medium ${priorityConfig.bgColor} ${priorityConfig.color}`}
           >
             {priorityConfig.label}
           </span>

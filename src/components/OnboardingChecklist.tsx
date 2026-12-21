@@ -69,7 +69,7 @@ export function OnboardingChecklist() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="pointer-events-auto flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-ink shadow-elegant transition-transform hover:scale-[1.02]"
+        className="pointer-events-auto flex items-center gap-2 rounded-control bg-brand px-4 py-2.5 text-ink shadow-elegant transition-transform hover:scale-[1.02]"
       >
         <Rocket className="h-4 w-4" />
         <span className="text-sm font-medium">Primeiros passos</span>
@@ -187,7 +187,7 @@ function SectionBlock({
           {section.label}
           <span
             className={cn(
-              "rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
+              "rounded-tag px-1.5 py-0.5 text-xs font-semibold tabular-nums",
               done ? "bg-brand-soft text-ink" : "bg-surface-muted text-ink/60"
             )}
           >

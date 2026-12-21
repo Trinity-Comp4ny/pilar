@@ -85,7 +85,7 @@ function ModuleChipGroup({
               key={item.title}
               title={nav.title || item.title}
               aria-disabled
-              className="shrink-0 cursor-not-allowed rounded-full px-3 py-1.5 text-sm text-muted-foreground opacity-40"
+              className="shrink-0 cursor-not-allowed rounded-control px-3 py-1.5 text-sm text-muted-foreground opacity-40"
             >
               {item.title}
             </span>
@@ -98,7 +98,7 @@ function ModuleChipGroup({
             ref={isActive ? activeRef : undefined}
             to={item.url}
             className={cn(
-              "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+              "shrink-0 rounded-control px-3 py-1.5 text-sm font-medium transition-colors",
               isActive ? "bg-brand text-ink" : "bg-muted text-muted-foreground hover:text-ink"
             )}
           >

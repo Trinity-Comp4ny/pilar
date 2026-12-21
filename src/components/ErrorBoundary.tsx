@@ -96,14 +96,14 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+                className="inline-flex items-center px-4 py-2 rounded-control bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
               >
                 Tentar de novo
               </button>
               <button
                 type="button"
                 onClick={this.handleBack}
-                className="inline-flex items-center px-4 py-2 rounded-full bg-muted text-foreground text-sm font-medium hover:bg-muted/80 transition-colors"
+                className="inline-flex items-center px-4 py-2 rounded-control bg-muted text-foreground text-sm font-medium hover:bg-muted/80 transition-colors"
               >
                 Voltar
               </button>

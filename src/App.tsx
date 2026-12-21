@@ -149,6 +149,7 @@ const UltraReuniaoDetalhe = lazy(() => ultraAdmin().then((m) => ({ default: m.Re
 const UltraProspeccao = lazy(() => ultraAdmin().then((m) => ({ default: m.Prospeccao })));
 const UltraCerebro = lazy(() => ultraAdmin().then((m) => ({ default: m.Cerebro })));
 const UltraComunicados = lazy(() => ultraAdmin().then((m) => ({ default: m.Comunicados })));
+const UltraAparencia = lazy(() => ultraAdmin().then((m) => ({ default: m.Aparencia })));
 const UltraPrevias = lazy(() => ultraAdmin().then((m) => ({ default: m.Previas })));
 const UltraAtividade = lazy(() => ultraAdmin().then((m) => ({ default: m.Atividade })));
 const UltraIncidentes = lazy(() => ultraAdmin().then((m) => ({ default: m.Incidentes })));
@@ -564,6 +565,7 @@ const App = () => {
                                 <Route path="cerebro" element={<UltraCerebro />} />
                                 <Route path="comunicados" element={<UltraComunicados />} />
                                 <Route path="previas" element={<UltraPrevias />} />
+                                <Route path="aparencia" element={<UltraAparencia />} />
                                 <Route path="atividade" element={<UltraAtividade />} />
                                 <Route path="incidentes" element={<UltraIncidentes />} />
                                 <Route path="custos-ia" element={<UltraCustosIa />} />

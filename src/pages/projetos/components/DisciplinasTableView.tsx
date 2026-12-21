@@ -134,7 +134,7 @@ export function DisciplinasTableView({
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium">{disc.disciplina}</span>
               {atrasada && (
-                <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
+                <span className="text-xs px-1.5 py-0.5 rounded-tag font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                   <AlertTriangle size={10} /> Atrasada
                 </span>
               )}
@@ -146,7 +146,7 @@ export function DisciplinasTableView({
                       : "Revisões já concluídas nesta disciplina"
                   }
                   className={cn(
-                    "text-xs px-1.5 py-0.5 rounded-full font-semibold flex items-center gap-1",
+                    "text-xs px-1.5 py-0.5 rounded-tag font-semibold flex items-center gap-1",
                     revisoes.abertas > 0 ? "bg-warning-soft text-warning-strong" : "bg-muted text-muted-foreground"
                   )}
                 >
@@ -189,7 +189,7 @@ export function DisciplinasTableView({
                 </SelectContent>
               </Select>
             ) : dpc ? (
-              <span className={cn("text-xs px-2 py-0.5 rounded-full font-medium", dpc.bgColor, dpc.color)}>
+              <span className={cn("text-xs px-2 py-0.5 rounded-tag font-medium", dpc.bgColor, dpc.color)}>
                 {dpc.label}
               </span>
             ) : (

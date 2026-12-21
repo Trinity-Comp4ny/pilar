@@ -212,7 +212,7 @@ export default function Login() {
               </label>
             </div>
             {ultimo === "senha" && (
-              <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-ink">usado por último</span>
+              <span className="rounded-tag bg-brand px-2 py-0.5 text-xs font-medium text-ink">usado por último</span>
             )}
           </div>
 

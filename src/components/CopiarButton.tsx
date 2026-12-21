@@ -46,7 +46,7 @@ export function CopiarButton({
       type="button"
       variant={variant}
       size={somenteIcone ? "icon" : size}
-      className={cn("rounded-full", somenteIcone && "h-8 w-8", className)}
+      className={cn("", somenteIcone && "h-8 w-8", className)}
       aria-label={somenteIcone ? (copiado ? "Copiado" : rotulo) : undefined}
       onClick={() => void copiar()}
       {...props}

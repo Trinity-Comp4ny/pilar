@@ -222,7 +222,7 @@ export function DisciplinasSection({
                         <Badge variant="outline">{pd.disciplina}</Badge>
                         {pd.prioridade && (
                           <span
-                            className={`text-xs px-1.5 py-0 rounded-full font-medium ${PROJECT_PRIORITY_CONFIG[pd.prioridade as ProjectPriority]?.bgColor || ""} ${PROJECT_PRIORITY_CONFIG[pd.prioridade as ProjectPriority]?.color || ""}`}
+                            className={`text-xs px-1.5 py-0 rounded-tag font-medium ${PROJECT_PRIORITY_CONFIG[pd.prioridade as ProjectPriority]?.bgColor || ""} ${PROJECT_PRIORITY_CONFIG[pd.prioridade as ProjectPriority]?.color || ""}`}
                           >
                             {PROJECT_PRIORITY_CONFIG[pd.prioridade as ProjectPriority]?.label || pd.prioridade}
                           </span>
@@ -230,7 +230,7 @@ export function DisciplinasSection({
                         {deadlineStatus &&
                           (deadlineStatus.status_data === "em_atraso" || deadlineStatus.status_data === "atencao") && (
                             <span
-                              className={`text-xs px-1.5 py-0.5 rounded-full font-medium flex items-center gap-0.5 ${
+                              className={`text-xs px-1.5 py-0.5 rounded-tag font-medium flex items-center gap-0.5 ${
                                 deadlineStatus.status_data === "em_atraso"
                                   ? "bg-danger-soft text-danger-strong"
                                   : "bg-warning-soft text-warning-strong"

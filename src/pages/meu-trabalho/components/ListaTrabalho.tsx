@@ -469,7 +469,7 @@ export function ListaTrabalho({
                       style={{ backgroundColor: corDaEtapa(etapa?.cor ?? null, etapa?.bucket ?? null) }}
                     />
                     <span className="truncate text-sm font-medium text-foreground">{grupo.titulo}</span>
-                    <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground">
+                    <span className="rounded-tag bg-muted px-1.5 text-xs text-muted-foreground">
                       {grupo.itens.length}
                     </span>
                   </button>

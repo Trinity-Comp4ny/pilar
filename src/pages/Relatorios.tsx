@@ -402,7 +402,7 @@ export default function Relatorios() {
               onClick={() => escolherTipo(t.value)}
               className="group flex flex-col items-start gap-2 rounded-2xl border border-black/5 bg-white p-4 text-left transition-all hover:border-brand hover:bg-brand/5 hover:shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand/15 text-ink transition-colors group-hover:bg-brand">
+              <span className="flex h-9 w-9 items-center justify-center rounded-control bg-brand/15 text-ink transition-colors group-hover:bg-brand">
                 <Icon size={17} strokeWidth={1.7} />
               </span>
               <span className="text-sm font-medium text-ink">{t.cardLabel}</span>
@@ -584,7 +584,7 @@ export default function Relatorios() {
                       <Columns3 size={13} />
                       Colunas
                       {visibleColumns.size < ALL_COLUMNS.length && (
-                        <span className="text-xs bg-brand text-ink rounded-full px-1.5 py-0.5 min-w-[18px] tabular-nums">
+                        <span className="text-xs bg-brand text-ink rounded-tag px-1.5 py-0.5 min-w-[18px] tabular-nums">
                           {visibleColumns.size}
                         </span>
                       )}

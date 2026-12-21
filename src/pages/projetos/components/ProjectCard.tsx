@@ -75,14 +75,14 @@ export function ProjectCard({
             title={`Prioridade ${priorityConfig?.label || "—"}`}
           />
           {showMargemAlert && (
-            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-strong">
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-tag bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-strong">
               <AlertTriangle className="h-2.5 w-2.5" />
               Margem baixa
             </span>
           )}
           {planningPending && (
             <span
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-strong"
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-tag bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-strong"
               title="Disciplinas sem datas nem responsáveis. Edite o projeto para planejar."
             >
               <Clock className="h-2.5 w-2.5" />

@@ -219,7 +219,7 @@ export function ContaPanel() {
           <p className="text-sm text-black/60">Não deu para carregar sua conta. Confira a conexão e tente de novo.</p>
           <Button
             variant="outline"
-            className="rounded-full"
+
             disabled={retrying}
             onClick={async () => {
               setRetrying(true);
@@ -312,7 +312,7 @@ export function ContaPanel() {
           </div>
         </div>
         {!editing ? (
-          <Button onClick={() => setEditing(true)} variant="brand" className="rounded-full shrink-0">
+          <Button onClick={() => setEditing(true)} variant="brand" className="shrink-0">
             Editar
           </Button>
         ) : (
@@ -331,11 +331,10 @@ export function ContaPanel() {
                 });
                 setEditing(false);
               }}
-              className="rounded-full"
             >
               Cancelar
             </Button>
-            <Button onClick={form.handleSubmit(handleSave)} variant="brand" className="rounded-full">
+            <Button onClick={form.handleSubmit(handleSave)} variant="brand">
               Salvar
             </Button>
           </div>
@@ -457,7 +456,7 @@ export function ContaPanel() {
           <CardDescription>Reative o checklist e os balões de ajuda do início.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button variant="outline" className="rounded-full" onClick={handleRefazerTour}>
+          <Button variant="outline" onClick={handleRefazerTour}>
             Refazer o guia
           </Button>
         </CardContent>

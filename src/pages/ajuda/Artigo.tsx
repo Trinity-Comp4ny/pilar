@@ -49,7 +49,7 @@ export default function ArtigoAjuda() {
       breadcrumbs={breadcrumbs}
       actions={
         rota ? (
-          <Button variant="outline" size="sm" className="gap-1.5 rounded-full" asChild>
+          <Button variant="outline" size="sm" className="gap-1.5" asChild>
             <Link to={rota}>
               Ir para a tela
               <ArrowRight size={13} aria-hidden />

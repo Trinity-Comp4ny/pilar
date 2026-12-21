@@ -50,15 +50,15 @@ export function CompanyDataTab({
           <CardDescription className="mt-1">Informações gerais sobre a empresa</CardDescription>
         </div>
         {!editing ? (
-          <Button onClick={onEdit} variant="brand" className="rounded-full" disabled={!isAdmin || isLoading}>
+          <Button onClick={onEdit} variant="brand" disabled={!isAdmin || isLoading}>
             Editar
           </Button>
         ) : (
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onCancel} className="rounded-full">
+            <Button variant="outline" onClick={onCancel}>
               Cancelar
             </Button>
-            <Button onClick={onSave} variant="brand" className="rounded-full">
+            <Button onClick={onSave} variant="brand">
               Salvar
             </Button>
           </div>
@@ -129,7 +129,7 @@ export function CompanyDataTab({
                   />
                 ) : (
                   <div className={"h-10 rounded-md px-3 flex items-center " + readonlyClass}>
-                    <Badge className={"rounded-full " + getStatusBadge(companyData.status).className}>
+                    <Badge className={"" + getStatusBadge(companyData.status).className}>
                       {getStatusBadge(companyData.status).label}
                     </Badge>
                   </div>

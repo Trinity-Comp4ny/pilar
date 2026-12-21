@@ -95,7 +95,7 @@ export function LinksDoProjeto({ projetoId, canEdit }: { projetoId: string; canE
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 </a>
                 {l.cliente ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-xs font-medium text-info-strong">
+                  <span className="inline-flex items-center gap-1 rounded-tag bg-info-soft px-2 py-0.5 text-xs font-medium text-info-strong">
                     <Eye className="h-3 w-3" />o cliente vê
                   </span>
                 ) : (

@@ -7,6 +7,30 @@
 @import "./styles/vidro.css";
 @config "../tailwind.config.ts";
 
+/* Ícones: a espessura do tema vence a de cada uso. Marcas de "feito" (2,5 ou mais) são
+   pequenas e precisam do traço grosso para aparecer. */
+.lucide:not([stroke-width="2.5"], [stroke-width="3"], [stroke-width="4"]),
+.tabler-icon {
+  stroke-width: var(--tema-icone-traco);
+}
+
+/* Geist é a fonte do app (tema.css). Mesmos arquivos da landing, licença SIL OFL 1.1. */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-variable-italic.woff2") format("woff2");
+}
+
 /* Inter autohospedada (mesmos arquivos da landing). Antes vinha do Google Fonts,
    que recebia o IP de todo usuário sem aviso nem consentimento. */
 @font-face {
@@ -69,7 +93,7 @@
        contraste de foco). O verde da marca é claro demais para isso. Era o preto (12/11). */
     --ring: var(--c-green-700);
 
-    --radius: 0.75rem;
+    --radius: var(--tema-canto-cartao);
   }
 
   .dark {

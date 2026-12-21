@@ -313,7 +313,7 @@ export function AbaAgenda({
         <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => step(1)} aria-label="Próximo">
           <ChevronRight className="h-4 w-4" />
         </Button>
-        <Button variant="outline" size="sm" className="ml-1 h-9 text-sm rounded-full" onClick={goHoje}>
+        <Button variant="outline" size="sm" className="ml-1 h-9 text-sm" onClick={goHoje}>
           Hoje
         </Button>
       </div>

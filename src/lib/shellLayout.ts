@@ -3,12 +3,12 @@
  * com os itens do módulo ativo (recolhível). Fonte única pra quem posiciona
  * conteúdo ao lado da sidebar (Layout, PageLayout, telas `fixed`).
  */
-export const RAIL_WIDTH = 64;
-export const PANEL_WIDTH = 208;
+export const RAIL_WIDTH = 60;
+export const PANEL_WIDTH = 240;
 
 /**
  * Abaixo desta largura (notebook 13"), o painel começa recolhido e, recolhido, abre por cima
- * do conteúdo em vez de empurrá-lo: 208 px valem uma coluna de Kanban (auditoria de espaço,
+ * do conteúdo em vez de empurrá-lo: 240 px valem uma coluna de Kanban (auditoria de espaço,
  * 2026-11). A escolha salva da pessoa (cookie) sempre vence.
  */
 export const LARGURA_PAINEL_FIXO = 1536;

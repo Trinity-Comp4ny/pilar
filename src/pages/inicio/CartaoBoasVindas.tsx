@@ -72,7 +72,7 @@ export function CartaoBoasVindas() {
       <button
         type="button"
         onClick={() => void dispensarBoasVindas()}
-        className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/60"
+        className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-control text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/60"
         aria-label="Fechar boas-vindas"
       >
         <X size={16} />
@@ -123,7 +123,7 @@ export function CartaoBoasVindas() {
                     {info?.label}
                   </span>
                   {destaque ? (
-                    <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-medium text-ink">Sua escolha</span>
+                    <span className="rounded-tag bg-brand px-2 py-0.5 text-xs font-medium text-ink">Sua escolha</span>
                   ) : (
                     <span className="text-xs tabular-nums text-ink-muted">
                       {sec.done}/{sec.total}

@@ -14,6 +14,14 @@ export default {
       fontFamily: {
         sans: ["Geist", "Inter", "system-ui", "sans-serif"],
       },
+      // A landing entra no tema do app (src/styles/tema.css) no PR próprio dela; até lá,
+      // cantos e pesos ficam como estavam.
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
+      },
+      fontWeight: {},
       colors: {
         ...((rootConfig.theme?.extend as Record<string, unknown>)?.colors as Record<string, unknown>),
         // Superfície da moldura e dos cartões claros sobre o fundo cinza.

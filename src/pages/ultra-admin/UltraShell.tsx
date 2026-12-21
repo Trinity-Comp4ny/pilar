@@ -31,7 +31,7 @@ export default function UltraShell() {
             to={s.url}
             end={s.id === "visao-geral"}
             className={cn(
-              "shrink-0 rounded-full px-3 py-1.5 text-xs transition-colors",
+              "shrink-0 rounded-control px-3 py-1.5 text-xs transition-colors",
               ativa === s.id ? "bg-brand font-medium text-ink" : "bg-muted text-ink-soft"
             )}
           >

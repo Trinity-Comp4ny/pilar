@@ -253,7 +253,7 @@ export function ObraDiarioTab({ obraId, canEdit }: { obraId: string; canEdit: bo
                       {doDia.map((v) => (
                         <div key={v.id} className="flex items-start gap-2 text-sm">
                           <span
-                            className={`mt-0.5 shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium ${RESULTADO_TONE[v.resultado]}`}
+                            className={`mt-0.5 shrink-0 rounded-tag px-1.5 py-0.5 text-xs font-medium ${RESULTADO_TONE[v.resultado]}`}
                           >
                             {RESULTADO_LABEL[v.resultado]}
                           </span>
@@ -279,7 +279,7 @@ export function ObraDiarioTab({ obraId, canEdit }: { obraId: string; canEdit: bo
                         {doDia.map((e) => (
                           <span
                             key={e.id}
-                            className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-ink/90"
+                            className="inline-flex items-center gap-1 rounded-tag bg-muted px-2.5 py-1 text-xs text-ink/90"
                           >
                             <Users className="h-3 w-3 text-muted-foreground" />
                             {e.fornecedor?.nome ?? e.fornecedor_nome ?? "Sem nome"}: {e.quantidade}
@@ -359,7 +359,7 @@ export function ObraDiarioTab({ obraId, canEdit }: { obraId: string; canEdit: bo
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Medição</p>
                     <div className="flex flex-wrap gap-1.5">
                       {medicoesPorRdo[r.id].map((m) => (
-                        <span key={m.id} className="rounded-full bg-muted px-2.5 py-1 text-xs text-ink/90">
+                        <span key={m.id} className="rounded-tag bg-muted px-2.5 py-1 text-xs text-ink/90">
                           {m.item}: {m.quantidade} {m.unidade}
                         </span>
                       ))}

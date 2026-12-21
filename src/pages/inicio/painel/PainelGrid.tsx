@@ -97,7 +97,7 @@ function Card({
         {fase2 && (
           <span
             title={fase2}
-            className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+            className="rounded-tag bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
           >
             fase 2
           </span>

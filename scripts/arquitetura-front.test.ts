@@ -49,6 +49,7 @@ const GENERICOS = new Set([
   "components/forms/ValidatedField.tsx",
   "components/calendario", // motor compartilhado por camadas (ADR 0010)
   "lib/currency.ts",
+  "lib/tema.ts", // ADR 0068: ajuste de aparência; o main.tsx aplica antes do React e o portal Ultra edita
   "lib/estimativaItens.ts", // parte do motor da estimativa (SPEC 137): estimativaObra.ts o usa, e Obras e Ultra admin usam o motor
   "lib/emailValidator.ts",
   "lib/pdfText.ts",

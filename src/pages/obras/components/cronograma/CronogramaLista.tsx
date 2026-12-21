@@ -340,7 +340,7 @@ function NoLinha({
             size="icon"
             aria-label={`Adicionar ${(NIVEL_LABEL[filho as NivelCronograma] ?? "Tarefa").toLowerCase()} em ${no.nome}`}
             title={`Adicionar ${(NIVEL_LABEL[filho as NivelCronograma] ?? "Tarefa").toLowerCase()}`}
-            className="pointer-events-none absolute right-0 top-1/2 hidden h-6 w-6 -translate-y-1/2 rounded-md bg-white text-muted-foreground opacity-0 shadow-sm transition-opacity md:inline-flex group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100"
+            className="pointer-events-none absolute right-0 top-1/2 hidden h-6 w-6 -translate-y-1/2 bg-white text-muted-foreground opacity-0 shadow-sm transition-opacity md:inline-flex group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100"
             onClick={onNovoFilho}
           >
             <Plus className="h-3.5 w-3.5" />

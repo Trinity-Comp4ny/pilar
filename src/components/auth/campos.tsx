@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 /** Medidas dos controles nas telas de entrada (maiores que as do app). */
-export const campoAuth = "h-12 rounded-full px-5 text-[15px]";
-export const botaoAuth = "h-12 w-full rounded-full text-[15px] font-semibold";
+export const campoAuth = "h-12 rounded-md px-4 text-[15px]";
+export const botaoAuth = "h-12 w-full text-[15px] font-semibold";
 export const linkAuth = "font-medium text-ink underline-offset-4 hover:underline";
 /** Link secundário (ex.: "Esqueci a senha"): apagado até o ponteiro chegar. */
 export const linkDiscreto = "text-muted-foreground underline-offset-4 transition-colors hover:text-ink hover:underline";

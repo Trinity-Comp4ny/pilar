@@ -59,7 +59,7 @@ function CartaoRow({
         {venc && (
           <span
             className={cn(
-              "text-xs shrink-0 rounded-full px-1.5 py-0.5 leading-none",
+              "text-xs shrink-0 rounded-tag px-1.5 py-0.5 leading-none",
               venc.vencida ? "bg-danger-soft text-danger-strong" : "bg-black/5 text-muted-foreground"
             )}
           >

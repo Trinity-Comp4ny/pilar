@@ -151,13 +151,13 @@ function Resposta({ chamadoId }: { chamadoId: string }) {
           {arquivos.map((a, i) => (
             <li
               key={`${a.name}-${i}`}
-              className="flex items-center gap-1 rounded-full border border-black/10 py-1 pl-3 pr-1 text-xs text-ink"
+              className="flex items-center gap-1 rounded-tag border border-black/10 py-1 pl-3 pr-1 text-xs text-ink"
             >
               <span className="max-w-40 truncate">{a.name}</span>
               <button
                 type="button"
                 aria-label={`Remover ${a.name}`}
-                className="rounded-full p-1 hover:bg-muted"
+                className="rounded-control p-1 hover:bg-muted"
                 onClick={() => setArquivos((atual) => atual.filter((_, j) => j !== i))}
               >
                 <X size={12} aria-hidden />

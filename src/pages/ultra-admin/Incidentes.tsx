@@ -148,7 +148,7 @@ export default function Incidentes() {
       title="Incidentes"
       primaryAction={{ label: "Declarar incidente", onClick: () => setNovoAberto(true), icon: Plus }}
       actions={
-        <Button variant="outline" size="sm" className="gap-1.5 rounded-full" asChild>
+        <Button variant="outline" size="sm" className="gap-1.5" asChild>
           <a href="/status" target="_blank" rel="noreferrer">
             Ver status page
             <ExternalLink size={13} />
@@ -266,7 +266,7 @@ function CardIncidente({
           </p>
         </div>
         {onAtualizar && (
-          <Button variant="outline" size="sm" className="rounded-full" onClick={onAtualizar}>
+          <Button variant="outline" size="sm" onClick={onAtualizar}>
             Postar atualização
           </Button>
         )}

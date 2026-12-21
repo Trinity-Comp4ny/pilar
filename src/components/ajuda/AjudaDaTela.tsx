@@ -5,7 +5,7 @@ import { abrirAgenteAjuda } from "@/lib/agenteAjudaEvento";
 import { useDentroDoMain } from "@/components/mainLandmark";
 
 const classeBotao =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-black/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black/10";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-black/5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black/10";
 
 /**
  * Botão de dúvidas (ícone de agente) do cabeçalho (SPEC 154). É a porta única da ajuda no desktop: dentro do app abre o

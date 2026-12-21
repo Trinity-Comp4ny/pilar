@@ -107,10 +107,10 @@ export function EditUserDialog({
           </div>
         </div>
         <DialogFooter className="mt-4">
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-full">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button onClick={onSave} variant="brand" className="rounded-full">
+          <Button onClick={onSave} variant="brand">
             Salvar
           </Button>
         </DialogFooter>

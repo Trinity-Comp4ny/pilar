@@ -252,7 +252,7 @@ function DataAuditTab({ visao }: { visao: React.ReactNode }) {
             <>
               <Button
                 variant="outline"
-                className="h-9 rounded-full px-3.5 text-[13px] font-normal"
+                className="h-9 px-3.5 text-[13px] font-normal"
                 onClick={() => exportAuditLogsCSV(logs)}
                 disabled={!logs.length}
               >
@@ -262,7 +262,7 @@ function DataAuditTab({ visao }: { visao: React.ReactNode }) {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-9 w-9 rounded-full"
+                className="h-9 w-9"
                 onClick={fetchLogs}
                 disabled={loading}
                 aria-label="Atualizar"
@@ -297,7 +297,7 @@ function DataAuditTab({ visao }: { visao: React.ReactNode }) {
             aria-label="Autor (email)"
             value={filterActor}
             onChange={(e) => setFilterActor(e.target.value)}
-            className="h-9 w-[220px] shrink-0 rounded-full text-[13px]"
+            className="h-9 w-[220px] shrink-0 rounded-md text-[13px]"
           />
         </FilterBar>
       </PageToolbar>
@@ -384,7 +384,7 @@ function AdminActionsTab({ visao }: { visao: React.ReactNode }) {
             <>
               <Button
                 variant="outline"
-                className="h-9 rounded-full px-3.5 text-[13px] font-normal"
+                className="h-9 px-3.5 text-[13px] font-normal"
                 onClick={() => exportAdminLogsCSV(logs)}
                 disabled={!logs.length}
               >
@@ -394,7 +394,7 @@ function AdminActionsTab({ visao }: { visao: React.ReactNode }) {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-9 w-9 rounded-full"
+                className="h-9 w-9"
                 onClick={fetchLogs}
                 disabled={loading}
                 aria-label="Atualizar"
@@ -424,7 +424,7 @@ function AdminActionsTab({ visao }: { visao: React.ReactNode }) {
             aria-label="Autor (email)"
             value={filterActor}
             onChange={(e) => setFilterActor(e.target.value)}
-            className="h-9 w-[220px] shrink-0 rounded-full text-[13px]"
+            className="h-9 w-[220px] shrink-0 rounded-md text-[13px]"
           />
         </FilterBar>
       </PageToolbar>

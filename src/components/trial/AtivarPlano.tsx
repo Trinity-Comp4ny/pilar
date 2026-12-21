@@ -209,7 +209,7 @@ export function AtivarPlano({ open, onOpenChange, subscription, onAtivado }: Ati
                 )}
               >
                 {plan.destaque && (
-                  <span className="absolute -top-2.5 right-2 text-xs uppercase tracking-wider bg-brand text-ink px-2 py-0.5 rounded-full">
+                  <span className="absolute -top-2.5 right-2 text-xs uppercase tracking-wider bg-brand text-ink px-2 py-0.5 rounded-tag">
                     Sugerido
                   </span>
                 )}
