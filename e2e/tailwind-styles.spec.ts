@@ -11,7 +11,7 @@ for (const width of [390, 1440]) {
     await expect(submit).toHaveCSS("background-color", "rgb(166, 236, 136)");
     await expect(submit).toHaveCSS("cursor", "pointer");
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(252, 252, 252)");
-    await expect(page.locator("body")).toHaveCSS("font-family", "Inter, sans-serif");
+    await expect(page.locator("body")).toHaveCSS("font-family", /^"?Geist"?, "?Inter"?, system-ui, sans-serif$/);
 
     const email = page.getByPlaceholder("seu@empresa.com");
     await email.focus();
