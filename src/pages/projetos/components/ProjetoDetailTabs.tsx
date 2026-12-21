@@ -7,7 +7,7 @@ import { ProjetoTarefasTab, type NovaTarefaProjeto } from "./ProjetoTarefasTab";
 import { tarefaAtrasada } from "../lib/tarefaAtrasada";
 import { atribuicaoDisciplina } from "../lib/atribuicaoDisciplina";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { lazy, Suspense, useState, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo, type ReactNode } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -85,12 +85,13 @@ interface ProjetoDetailTabsProps {
 }
 
 // Hash "cronograma" mantido como alias retrocompat → abre Disciplinas com view Gantt
+const TAB_ARQUIVOS: SectionTab = { id: "arquivos", label: "Arquivos", icon: FolderOpen };
+
 const PROJETO_TABS: SectionTab[] = [
   { id: "visao-geral", label: "Visão geral", icon: LayoutDashboard },
   { id: "disciplinas", label: "Disciplinas", icon: Layers },
   { id: "tarefas", label: "Tarefas", icon: ListTodo },
   { id: "atividades", label: "Atividades", icon: MessageSquare },
-  { id: "arquivos", label: "Arquivos", icon: FolderOpen },
   { id: "cliente", label: "Cliente", icon: Send },
   { id: "pagamentos", label: "Pagamentos", icon: DollarSign },
   { id: "escopo", label: "Escopo e aditivos", icon: ScrollText },
@@ -126,6 +127,12 @@ export function ProjetoDetailTabs({
 }: ProjetoDetailTabsProps) {
   const { profile } = useAuth();
   const { can } = usePermissions();
+  // Aba Arquivos (Google Drive) é opt-in por empresa: ver feature `projeto_arquivos`.
+  const arquivosLiberado = can("projeto_arquivos", "view");
+  const abas = useMemo(
+    () => (arquivosLiberado ? [...PROJETO_TABS.slice(0, 4), TAB_ARQUIVOS, ...PROJETO_TABS.slice(4)] : PROJETO_TABS),
+    [arquivosLiberado]
+  );
   const tarefasProjeto = useTarefas(null, projeto.id);
   const [aditivoDestacado, setAditivoDestacado] = useState<string>();
   const [novaTarefa, setNovaTarefa] = useState<NovaTarefaProjeto | null>(null);
@@ -163,7 +170,7 @@ export function ProjetoDetailTabs({
     if (h === "escopo") return { tab: "escopo", view: null };
     if (h === "historico") return { tab: "historico", view: null };
     if (h === "atividades") return { tab: "atividades", view: null };
-    if (h === "arquivos") return { tab: "arquivos", view: null };
+    if (h === "arquivos" && arquivosLiberado) return { tab: "arquivos", view: null };
     if (h === "cliente" || h === "solicitacoes") return { tab: "cliente", view: null };
     return { tab: "visao-geral", view: null };
   };
@@ -353,7 +360,7 @@ export function ProjetoDetailTabs({
               ocupar uma linha só para ele acima da tabela (auditoria de espaço, 2026-11). */}
           <div className="flex items-center">
             <SectionTabs
-              tabs={PROJETO_TABS}
+              tabs={abas}
               value={activeTab}
               onValueChange={handleTabChange}
               ariaLabel="Seções do projeto"
@@ -530,7 +537,9 @@ export function ProjetoDetailTabs({
           </TabsContent>
 
           <TabsContent value="arquivos">
-            {activeTab === "arquivos" && <ProjetoArquivosTab projetoId={projeto.id} canEdit={canEdit} />}
+            {activeTab === "arquivos" && arquivosLiberado && (
+              <ProjetoArquivosTab projetoId={projeto.id} canEdit={canEdit} />
+            )}
           </TabsContent>
 
           <TabsContent value="cliente">

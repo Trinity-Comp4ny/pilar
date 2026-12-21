@@ -8,6 +8,7 @@ import {
   ClipboardList,
   CloudSun,
   FileText,
+  FolderOpen,
   GanttChartSquare,
   Globe,
   HardHat,
@@ -55,7 +56,10 @@ export type FeatureKey =
   // parâmetros de preço ainda estão em validação.
   | "estimativa_obra"
   // Aba Projeto da obra (SPEC 174): opt-in por empresa, como a estimativa.
-  | "obras_projeto";
+  | "obras_projeto"
+  // Aba Arquivos do projeto (Google Drive): opt-in por empresa enquanto o envio de PDF não
+  // está pronto para todos. Chave ausente = desligada.
+  | "projeto_arquivos";
 
 export type FeatureGroup = "visao" | "comercial" | "operacao" | "financeiro" | "equipe" | "extras";
 
@@ -363,6 +367,16 @@ export const FEATURES: readonly FeatureDefinition[] = [
     addon: false,
   },
   {
+    key: "projeto_arquivos",
+    label: "Arquivos do projeto",
+    description: "Aba Arquivos do projeto: pastas e envio de PDF pelo Google Drive",
+    group: "operacao",
+    icon: FolderOpen,
+    core: false,
+    universal: false,
+    addon: false,
+  },
+  {
     key: "timesheet",
     label: "Timesheet",
     description: "Registro de horas por projeto e colaborador",
@@ -413,6 +427,7 @@ export const FEATURE_MODULE: Record<FeatureKey, FeatureModuleId | null> = {
   obras_conta: "obras",
   estimativa_obra: "obras",
   obras_projeto: "obras",
+  projeto_arquivos: "projetos",
   // Transversal / plataforma (fora dos 3 pilares)
   dashboard: null,
   relatorios: null,
