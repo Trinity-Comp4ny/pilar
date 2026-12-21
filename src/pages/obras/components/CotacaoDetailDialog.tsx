@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { urlHttp } from "@/lib/urlSegura";
 import {
   AlertTriangle,
   ChevronDown,
@@ -171,9 +172,9 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
                                 Preenchido pelo fornecedor
                               </Badge>
                             )}
-                            {p.link_orcamento && (
+                            {urlHttp(p.link_orcamento) && (
                               <a
-                                href={p.link_orcamento}
+                                href={urlHttp(p.link_orcamento) ?? undefined}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="ml-1.5 inline-flex text-muted-foreground hover:text-ink"
@@ -920,6 +921,12 @@ function PropostaFormDialog({
       itensInput = isEdit && tinhaItens ? [] : undefined;
     }
 
+    const linkSeguro = link.trim() ? urlHttp(link) : null;
+    if (link.trim() && !linkSeguro) {
+      toast.error("O link do orçamento precisa começar com http:// ou https://");
+      return;
+    }
+
     // "Cadastrar novo": cria o fornecedor na hora e usa o id (já entra vinculado).
     let fornecedorIdFinal: string | null;
     let fornecedorNomeFinal: string | null;
@@ -949,7 +956,7 @@ function PropostaFormDialog({
         valor: valorFinal,
         prazo_entrega_dias: prazo ? Number(prazo) : null,
         condicao_pagamento: condicao.trim() || null,
-        link_orcamento: link.trim() || null,
+        link_orcamento: linkSeguro,
         itens: itensInput,
       });
       toast.success(isEdit ? "Proposta atualizada" : "Proposta adicionada");

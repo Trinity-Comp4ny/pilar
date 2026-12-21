@@ -10,6 +10,8 @@
  * fazendo dezenas de requests em segundos (bugs de UI, scripts automáticos).
  */
 
+import { clientIp } from "./client-ip.ts";
+
 interface Window {
   count: number;
   resetAt: number;
@@ -66,7 +68,6 @@ export class RateLimiter {
  */
 export function getRateLimitKey(req: Request, userId?: string): string {
   if (userId) return `uid:${userId}`;
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return `ip:${forwarded.split(",")[0].trim()}`;
-  return "anonymous";
+  const ip = clientIp(req);
+  return ip ? `ip:${ip}` : "anonymous";
 }

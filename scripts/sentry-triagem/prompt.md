@@ -18,7 +18,7 @@ Na dúvida entre `corrigir` e `humano`, escolha `humano`. Um PR errado custa mai
 1. Ache a causa pelo stack e pela rota. Confirme lendo o código; não adivinhe.
 2. Faça a menor mudança que resolve. Sem refatoração, sem arquivo extra, sem `console.log`.
 3. Adicione ou ajuste um teste que falharia sem a correção, quando houver teste vizinho no padrão do projeto.
-4. Rode `npx tsc --noEmit -p tsconfig.json` e os testes dos arquivos que mexeu (`npx vitest run <arquivo>`). Só entregue com tudo verde.
+4. Rode `npx tsc --noEmit -p tsconfig.json`. Não rode testes: o CI do PR roda. Escreva o teste com cuidado, lendo os vizinhos.
 5. Não altere: `.github/`, `scripts/`, `package.json`, `package-lock.json`, `vercel.json`, `.env*`. Não crie dependência.
 6. RLS/migration: só proponha migration se a causa for política faltando e você tiver certeza; nunca afrouxe RLS para "fazer passar".
 

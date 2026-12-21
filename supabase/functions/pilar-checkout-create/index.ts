@@ -24,6 +24,7 @@ import {
 import { createLogger } from "../_shared/logger.ts";
 import { checkDbRateLimit, getClientKey } from "../_shared/db-rate-limit.ts";
 import { parseOr400 } from "../_shared/schemas.ts";
+import { clientIp } from "../_shared/client-ip.ts";
 import { cartaoRecusado, type CheckoutPayload, checkoutSchema, origemDoCheckout } from "./entrada.ts";
 import {
   contratoDoSignup,
@@ -248,7 +249,7 @@ serve(
     }
 
     // --- Asaas: subscription ---
-    const remoteIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+    const remoteIp = clientIp(req) ?? undefined;
 
     let subscriptionId: string;
     let firstPayment: AsaasPayment | null = null;

@@ -25,6 +25,7 @@ import { resolverDadosCliente } from "../_shared/asaas-customer.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { checkDbRateLimit, getClientKey } from "../_shared/db-rate-limit.ts";
 import { parseOr400 } from "../_shared/schemas.ts";
+import { clientIp } from "../_shared/client-ip.ts";
 import { cobrancaDoTier, purchaseSchema, statusInicialDaCompra, type PurchasePayload, type TierId } from "./compra.ts";
 
 const log = createLogger("pilar-token-pack-create");
@@ -200,7 +201,7 @@ serve(
     }
 
     // --- Asaas: cobrança avulsa ---
-    const remoteIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+    const remoteIp = clientIp(req) ?? undefined;
 
     let payment: AsaasPayment;
     try {

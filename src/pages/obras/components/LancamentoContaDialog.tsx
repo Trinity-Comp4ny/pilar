@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { urlHttp } from "@/lib/urlSegura";
 import { FormDialog } from "@/components/FormDialog";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -60,6 +61,11 @@ export function LancamentoContaDialog({ open, onOpenChange, obraId, tipo, lancam
       toast.error("Preencha descrição e um valor válido");
       return;
     }
+    const comprovante = comprovanteUrl.trim() ? urlHttp(comprovanteUrl) : null;
+    if (comprovanteUrl.trim() && !comprovante) {
+      toast.error("O link do comprovante precisa começar com http:// ou https://");
+      return;
+    }
     const qtd = quantidade.trim() === "" ? null : Number(quantidade);
     if (qtd != null && (!Number.isFinite(qtd) || qtd <= 0)) {
       toast.error("A quantidade precisa ser maior que zero");
@@ -77,7 +83,7 @@ export function LancamentoContaDialog({ open, onOpenChange, obraId, tipo, lancam
           obra_frente_id: frenteId === SEM_FRENTE ? null : frenteId,
           fornecedor_id: fornecedorId === SEM_FORNECEDOR ? null : fornecedorId,
           pago_por: pagoPor,
-          comprovante_url: comprovanteUrl.trim() || null,
+          comprovante_url: comprovante,
           confirmada_portal: !seguraPortal,
           quantidade: qtd,
           unidade: qtd != null ? unidade.trim() || null : null,
