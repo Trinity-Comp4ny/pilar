@@ -23,8 +23,9 @@ export function ItemTrilho({ icon: Icon, rotulo, nome, ativo, aviso, to, onClick
     onClick,
     "aria-label": nome ?? rotulo,
     "aria-current": ativo ? ("page" as const) : undefined,
+    "data-ativo": ativo,
     className: cn(
-      "relative grid h-10 w-10 shrink-0 place-items-center rounded-control transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+      "relative grid h-10 w-10 shrink-0 place-items-center rounded-control transition-[background-color,color,scale] duration-200 ease-toque active:scale-90 motion-reduce:active:scale-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
       ativo ? "bg-brand text-ink" : "text-ink-soft hover:bg-black/5 hover:text-ink"
     ),
   };

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { formatDate } from "@/lib/format";
 import { PermissaoNegadaError } from "@/lib/push";
 import { getSafeErrorMessage } from "@/lib/safeError";
@@ -89,7 +89,7 @@ export function NotificacoesPanel() {
         </CardHeader>
         <CardContent className="space-y-4">
           {estado.isLoading ? (
-            <PageLoader />
+            <Esqueleto linhas={2} label="Carregando notificações" />
           ) : (
             <>
               <div className="flex items-center justify-between gap-4 rounded-lg border border-black/5 px-4 py-3">

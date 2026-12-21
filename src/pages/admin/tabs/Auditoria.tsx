@@ -14,7 +14,7 @@ import { ptBR } from "date-fns/locale";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { errorMessage } from "@/lib/errors";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // ─── audit_logs (triggers DB) ────────────────────────────────────────────────
 
@@ -309,9 +309,7 @@ function DataAuditTab({ visao }: { visao: React.ReactNode }) {
       {error && <div className="text-sm text-danger-mid">{error}</div>}
 
       {loading ? (
-        <div className="flex justify-center p-12">
-          <ReadingRing size={64} />
-        </div>
+        <Esqueleto forma="tabela" linhas={8} label="Carregando os registros" />
       ) : logs.length === 0 ? (
         <EmptyState
           icon={FileSearch}
@@ -434,9 +432,7 @@ function AdminActionsTab({ visao }: { visao: React.ReactNode }) {
       {error && <div className="text-sm text-danger-mid">{error}</div>}
 
       {loading ? (
-        <div className="flex justify-center p-12">
-          <ReadingRing size={64} />
-        </div>
+        <Esqueleto forma="tabela" linhas={8} label="Carregando os registros" />
       ) : logs.length === 0 ? (
         <EmptyState
           icon={FileSearch}

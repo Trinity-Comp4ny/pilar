@@ -11,8 +11,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
       toastOptions={{
         classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
+          toast: "group toast glass group-[.toaster]:text-foreground",
           description: "group-[.toast]:text-muted-foreground",
           actionButton:
             "group-[.toast]:!bg-brand group-[.toast]:!text-ink group-[.toast]:!rounded-control group-[.toast]:!px-3.5 group-[.toast]:!h-8 group-[.toast]:!text-sm group-[.toast]:!font-medium hover:group-[.toast]:!bg-brand/90",

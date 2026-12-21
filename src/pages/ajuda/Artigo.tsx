@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { PilarPage } from "@/components/PilarPage";
 import { EmptyState } from "@/components/EmptyState";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { ArtigoMarkdown } from "@/components/ajuda/ArtigoMarkdown";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -61,7 +61,7 @@ export default function ArtigoAjuda() {
       <Card>
         <CardContent className="pt-5">
           {corpo.isLoading ? (
-            <PageLoader label="Abrindo o artigo" />
+            <Esqueleto forma="texto" linhas={9} label="Abrindo o artigo" />
           ) : corpo.data ? (
             <ArtigoMarkdown>{corpo.data}</ArtigoMarkdown>
           ) : (

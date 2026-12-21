@@ -159,7 +159,7 @@ describe("ModuleChipNav", () => {
     expect(screen.getByRole("link", { name: "Projetos" })).not.toHaveClass("bg-brand");
     expect(screen.getByText("Mapa")).toHaveAttribute("title", "Sem acesso");
     expect(screen.getByText("Clima")).toHaveAttribute("title", "Clima");
-    expect(container.querySelectorAll("[aria-hidden]").length).toBe(1);
+    expect(container.querySelectorAll("[aria-hidden]:not(.indicador-deslizante)").length).toBe(1);
   });
 });
 

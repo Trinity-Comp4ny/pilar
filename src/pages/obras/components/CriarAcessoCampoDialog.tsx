@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { CompartilharButton } from "@/components/mobile/CompartilharButton";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Copy, HardHat } from "lucide-react";
+import { HardHat } from "lucide-react";
+import { IconeCopiar } from "@/components/motion/IconeCopiar";
 import { FormDialog } from "@/components/FormDialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -140,7 +141,7 @@ export function CriarAcessoCampoDialog({ open, onOpenChange, obraId, empresaId }
             </div>
           )}
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground pt-1">
-            {copiado ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            <IconeCopiar copiado={copiado} className="h-3.5 w-3.5" />
             {copiado ? "Copiado" : "Use o botão abaixo pra copiar"}
           </p>
           <CompartilharButton

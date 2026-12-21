@@ -76,7 +76,7 @@ export function KPICard({
         "@container rounded-2xl border border-black/5 bg-white w-full",
         density === "compact" ? "p-3" : "p-4",
         interactive &&
-          "cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+          "cursor-pointer transition-[box-shadow,translate,scale] duration-200 ease-out-quint hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] motion-reduce:translate-none motion-reduce:scale-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
       onClick={onClick}
@@ -111,16 +111,19 @@ export function KPICard({
         <div className="mt-1 -ml-1 min-w-0">{valueSlot}</div>
       ) : (
         <p
+          // Chave pelo valor: o número chega animado no lugar do esqueleto e quando muda.
+          key={loading ? "carregando" : `valor-${valorFormatado}`}
           title={loading ? undefined : valorFormatado}
           className={cn(
             "mt-1 truncate font-bold tabular-nums",
+            !loading && "chega",
             emphasis === "primary" ? "text-xl @[9rem]:text-2xl" : "text-base @[9rem]:text-lg",
             TONE_VALUE[valueTone ?? tone]
           )}
         >
           {loading ? (
             // span, não Skeleton (div): dentro de <p> o div é HTML inválido.
-            <span aria-hidden="true" className="inline-block h-6 w-24 animate-pulse rounded-md bg-muted align-middle" />
+            <span aria-hidden="true" className="esqueleto inline-block h-6 w-24 rounded-md align-middle" />
           ) : (
             valorFormatado
           )}

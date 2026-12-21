@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { formatDate } from "@/lib/format";
 import { diaDoTimestamp } from "@/lib/cotacaoConvite";
@@ -70,7 +70,7 @@ export default function CotarPage() {
     <main className="min-h-screen bg-muted/40 px-4 py-6">
       <div className="mx-auto w-full max-w-lg">
         {cotacao.isPending ? (
-          <PageLoader size="section" label="Abrindo a cotação" />
+          <Esqueleto forma="tabela" linhas={5} label="Abrindo a cotação" />
         ) : cotacao.isError ? (
           <Card>
             <CardContent className="p-0">

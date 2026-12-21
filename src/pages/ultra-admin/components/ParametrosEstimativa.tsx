@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Button } from "@/components/ui/button";
 import { descreverAdicional } from "@/lib/estimativaObra";
 import { formatDateTime, formatNumber, formatPercent } from "@/lib/format";
@@ -92,7 +92,7 @@ export function ParametrosEstimativa() {
     contexto: "ultra-admin:estimativa-parametros",
   });
 
-  if (query.isLoading) return <PageLoader label="Carregando os parâmetros" />;
+  if (query.isLoading) return <Esqueleto forma="tabela" label="Carregando os parâmetros" />;
   if (query.error || !query.data) {
     return (
       <EmptyState

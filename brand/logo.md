@@ -209,6 +209,7 @@ O logo só se move dentro do produto e da landing, e sempre pela marca (ADR 0049
   O verde do hover é o `--mark-hover` (verde escuro sobre fundo claro, verde da marca sobre escuro).
 - **Desenho.** Na entrada, o símbolo se desenha uma vez (`PilarMark variant="draw"`).
 - **Espera.** O símbolo respira enquanto algo carrega (`variant="rhythm"`, `BusyMark`).
+  Em processo longo, um traço verde ergue a coluna sobre o símbolo apagado (`PageLoader`).
 - **Movimento reduzido.** Quem pede menos movimento recebe o quadro final, sem animação.
 
 Em impressão, PDF e e-mail o logo é estático.

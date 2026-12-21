@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { isUltraAdmin } from "@/lib/roles";
 import { mfaDevBypass } from "@/lib/mfaDevBypass";
 
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 /**
  * MFA é opcional no produto (ADR 0031), com uma exceção: o ultra-admin lê e
  * escreve em todas as empresas, então aqui o segundo fator continua obrigatório.
@@ -14,7 +14,7 @@ export function UltraAdminRoute() {
   const location = useLocation();
 
   if (loading) {
-    return <PageLoader size="page" />;
+    return <Esqueleto forma="painel" />;
   }
 
   if (!isUltraAdmin(profile?.role)) {

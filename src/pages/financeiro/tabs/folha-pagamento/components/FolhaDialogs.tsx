@@ -21,7 +21,7 @@ import { calcularVariavel, calcularTotal, subtotalProjeto, totalAdicionais } fro
 import { BusyMark } from "@/components/motion/BusyMark";
 import { useAcaoPendente } from "@/hooks/useAcaoPendente";
 import { AdicionaisFolha } from "./AdicionaisFolha";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 interface CloseMonthDialogProps {
   open: boolean;
@@ -361,9 +361,7 @@ export function HistoryDetailDialog({
           </div>
         )}
         {loading ? (
-          <div className="flex justify-center items-center py-8">
-            <ReadingRing size={64} />
-          </div>
+          <Esqueleto linhas={4} label="Carregando os registros" />
         ) : items.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum registro encontrado para esta folha.</p>
         ) : (

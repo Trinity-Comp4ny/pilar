@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
 
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 /**
  * Admin da empresa não precisa de MFA para administrar a própria empresa
  * (ADR 0031): segundo fator obrigatório ficou só no acesso cross-tenant do
@@ -14,7 +14,7 @@ export function AdminRoute() {
   const { can } = usePermissions();
 
   if (loading) {
-    return <PageLoader size="page" />;
+    return <Esqueleto forma="painel" />;
   }
 
   if (!can("admin_portal", "view")) {

@@ -16,7 +16,7 @@ import type { ClienteAccount } from "@/hooks/useClienteAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { formatDate as formatDateLib } from "@/lib/format";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Fallback próprio ("A definir") preservado: o lib devolve "-" para vazio.
 function formatDate(d: string | null | undefined): string {
@@ -51,9 +51,7 @@ export default function ClienteObraDetail() {
   if (loading) {
     return (
       <ClienteShell account={account} obraNome="Obra">
-        <div className="flex justify-center py-12">
-          <ReadingRing size={64} />
-        </div>
+        <Esqueleto forma="detalhe" linhas={4} label="Carregando a obra" />
       </ClienteShell>
     );
   }

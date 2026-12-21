@@ -4,7 +4,7 @@ import type { ProjetoTimelineEvento } from "@/pages/projetos/hooks/useProjetoTim
 
 const timeline = vi.hoisted(() => ({ data: undefined as ProjetoTimelineEvento[] | undefined, isLoading: false }));
 vi.mock("@/pages/projetos/hooks/useProjetoTimeline", () => ({ useProjetoTimeline: () => timeline }));
-vi.mock("@/components/motion/ReadingRing", () => ({ ReadingRing: () => <div data-testid="carregando" /> }));
+vi.mock("@/components/motion/Esqueleto", () => ({ Esqueleto: () => <div data-testid="carregando" /> }));
 
 import { ProjetoHistoricoTab } from "./ProjetoHistoricoTab";
 
@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 
 describe("ProjetoHistoricoTab", () => {
-  it("carregando mostra o anel de leitura", () => {
+  it("carregando mostra o esqueleto", () => {
     timeline.isLoading = true;
     render(<ProjetoHistoricoTab projetoId="p1" disciplinas={[]} />);
     expect(screen.getByTestId("carregando")).toBeInTheDocument();

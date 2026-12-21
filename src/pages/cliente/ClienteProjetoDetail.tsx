@@ -24,7 +24,7 @@ import { getPortalToken } from "@/hooks/useClienteAuth";
 import type { ClienteProjetoData } from "./useClienteProjetoData";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Datas do projeto ainda podem não ter sido definidas: mostra "A definir".
 const formatDataProjeto = (d: string | null | undefined) => (d ? formatDate(d) : "A definir");
@@ -222,9 +222,7 @@ export default function ClienteProjetoDetail() {
   if (loading) {
     return (
       <ClienteShell account={account} projetoId={id}>
-        <div className="flex justify-center py-12">
-          <ReadingRing size={64} />
-        </div>
+        <Esqueleto forma="detalhe" linhas={4} label="Carregando o projeto" />
       </ClienteShell>
     );
   }

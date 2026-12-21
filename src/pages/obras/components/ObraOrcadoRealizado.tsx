@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { Progress } from "@/components/ui/progress";
@@ -82,7 +82,9 @@ function Linha({
           className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted disabled:opacity-25"
           aria-label={aberto ? `Recolher ${linha.no.nome}` : `Expandir ${linha.no.nome}`}
         >
-          {aberto ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+          <ChevronRight
+            className={cn("h-4 w-4 transition-transform duration-200 ease-out-quint", aberto && "rotate-90")}
+          />
         </button>
         <div className="min-w-0">
           <p

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Sparkles } from "lucide-react";
 import { PilarPage } from "@/components/PilarPage";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { NovidadeLista } from "@/components/novidades/NovidadeLista";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +32,7 @@ export default function Novidades() {
       </p>
 
       {isLoading ? (
-        <PageLoader label="Buscando novidades" />
+        <Esqueleto linhas={5} label="Buscando novidades" />
       ) : error ? (
         <EmptyState
           title="Não foi possível carregar as novidades"

@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { prefetchDaRota } from "@/lib/entradaPrefetch";
 
-/** Teto: se os dados da primeira tela demorarem mais que isso, o véu sai e a tela mostra o seu loading. */
-export const TETO_ENTRADA_MS = 4000;
+/**
+ * Teto do véu (ADR 0069): rede rápida abre a tela já pronta; passou disso, o app aparece
+ * e a tela mostra o próprio esqueleto. Eram 4 s parados na marca.
+ */
+export const TETO_ENTRADA_MS = 600;
 
 /**
  * true quando os dados da primeira tela já estão no cache (ou estourou o teto).

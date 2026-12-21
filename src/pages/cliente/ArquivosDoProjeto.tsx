@@ -4,7 +4,7 @@ import { ChevronRight, Download, ExternalLink, File, Folder, FolderOpen, Link2 }
 import { toast } from "sonner";
 import { EmptyState } from "@/components/EmptyState";
 import { BusyMark } from "@/components/motion/BusyMark";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useAcaoPendente } from "@/hooks/useAcaoPendente";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,7 +35,7 @@ export function ArquivosDoProjeto({ projetoId }: { projetoId: string }) {
   const links = pastaId ? [] : (consulta.data?.links ?? []);
   const temPasta = !!consulta.data?.pasta;
 
-  if (!pastaId && consulta.isLoading) return <PageLoader label="Abrindo os arquivos" />;
+  if (!pastaId && consulta.isLoading) return <Esqueleto linhas={5} label="Abrindo os arquivos" />;
   if (!pastaId && consulta.isError) {
     return (
       <Card>

@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { reportInvokeError } from "@/lib/monitoring";
 
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { ClienteVisaoGeral } from "./ClienteVisaoGeral";
 import { ClienteHistorico } from "./ClienteHistorico";
 import { AbaEntregas, AbaFinanceiro, AbaProjetos, AbaPropostas } from "./ClienteAbas";
@@ -105,7 +105,7 @@ export default function ClienteDetalhePage() {
   if (isLoadingCliente) {
     return (
       <PageLayout>
-        <PageLoader size="page" />
+        <Esqueleto forma="detalhe" label="Carregando o cliente" />
       </PageLayout>
     );
   }

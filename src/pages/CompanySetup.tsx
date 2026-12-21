@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { useConsultaCnpj, type ConsultaCnpj } from "@/hooks/useConsultaCnpj";
 import { PORTES, normalizarSite } from "@/lib/perfilEscritorio";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useOnboardingRespostas } from "@/hooks/useOnboardingRespostas";
 import { ROTULOS_CADASTRO_DONO } from "@/lib/onboarding/etapasCadastro";
 import { dorPrincipalDe, type RespostasOnboarding } from "@/lib/onboarding/dores";
@@ -190,7 +190,7 @@ export default function CompanySetup() {
   };
 
   if (etapa === "wizard") {
-    if (carregando) return <PageLoader size="page" label="Preparando seu onboarding" />;
+    if (carregando) return <Esqueleto forma="formulario" label="Preparando seu onboarding" />;
     const nome = profile?.first_name?.trim() || "bem-vindo";
     return (
       <OnboardingWizard

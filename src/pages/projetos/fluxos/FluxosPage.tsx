@@ -5,7 +5,7 @@ import { Copy, GitBranch, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-re
 import { PilarPage } from "@/components/PilarPage";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -58,7 +58,7 @@ export default function FluxosPage() {
   };
 
   const corpo = () => {
-    if (isLoading) return <PageLoader label="Carregando fluxos" />;
+    if (isLoading) return <Esqueleto forma="cards" linhas={3} label="Carregando fluxos" />;
     if (isError) {
       return (
         <EmptyState

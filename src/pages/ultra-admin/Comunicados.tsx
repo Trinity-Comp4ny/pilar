@@ -8,7 +8,7 @@ import { PilarPage } from "@/components/PilarPage";
 import { FormDialog } from "@/components/FormDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -132,7 +132,7 @@ export default function Comunicados() {
       </p>
 
       {query.isLoading ? (
-        <PageLoader label="Buscando comunicados" />
+        <Esqueleto linhas={4} label="Buscando comunicados" />
       ) : (query.data ?? []).length === 0 ? (
         <EmptyState
           icon={Megaphone}

@@ -11,7 +11,7 @@ import { MfaHelpModal } from "@/components/MfaHelpModal";
 import { TituloAuth, botaoAuth, linkAuth } from "@/components/auth/campos";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { PageLoader } from "@/components/motion/PageLoader";
 
 interface MfaChallengeProps {
   onVerified?: () => void;
@@ -82,11 +82,7 @@ export function MfaChallenge({ onVerified }: MfaChallengeProps) {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center p-12">
-        <ReadingRing size={64} />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (!verifiedFactor) {

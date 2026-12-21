@@ -14,6 +14,8 @@ interface LeadsKPIsProps {
   propostasByLead: Map<string, Proposta[]>;
   onFilterProximos?: () => void;
   proximosAtivo?: boolean;
+  /** Enquanto carrega, esqueleto no lugar do número: "0" e "R$ 0,00" seriam falsos. */
+  loading?: boolean;
 }
 
 function useLeadsStats(leads: Lead[], propostasByLead: Map<string, Proposta[]>) {
@@ -73,14 +75,35 @@ export function LeadsKPIsResumo({ leads, propostasByLead }: Pick<LeadsKPIsProps,
   );
 }
 
-export function LeadsKPIs({ leads, propostasByLead, onFilterProximos, proximosAtivo = false }: LeadsKPIsProps) {
+export function LeadsKPIs({
+  leads,
+  propostasByLead,
+  onFilterProximos,
+  proximosAtivo = false,
+  loading,
+}: LeadsKPIsProps) {
   const stats = useLeadsStats(leads, propostasByLead);
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-5 gap-2 shrink-0">
-      <KPICard density="compact" icon={Layers} label="Pipeline ativo" value={stats.total.toString()} tone="neutral" />
-      <KPICard density="compact" icon={TrendingUp} label="Valor no funil" value={stats.valorPipeline} tone="positive" />
       <KPICard
+        loading={loading}
+        density="compact"
+        icon={Layers}
+        label="Pipeline ativo"
+        value={stats.total.toString()}
+        tone="neutral"
+      />
+      <KPICard
+        loading={loading}
+        density="compact"
+        icon={TrendingUp}
+        label="Valor no funil"
+        value={stats.valorPipeline}
+        tone="positive"
+      />
+      <KPICard
+        loading={loading}
         density="compact"
         icon={CalendarClock}
         label="Fecham em 7 dias"
@@ -90,6 +113,7 @@ export function LeadsKPIs({ leads, propostasByLead, onFilterProximos, proximosAt
         className={proximosAtivo ? "border-brand ring-1 ring-brand bg-brand/5" : undefined}
       />
       <KPICard
+        loading={loading}
         density="compact"
         icon={PercentCircle}
         label="Conversão de leads"
@@ -103,6 +127,7 @@ export function LeadsKPIs({ leads, propostasByLead, onFilterProximos, proximosAt
         }
       />
       <KPICard
+        loading={loading}
         density="compact"
         icon={Handshake}
         label="Fechamento de propostas"

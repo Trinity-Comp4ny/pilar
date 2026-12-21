@@ -14,7 +14,7 @@ import { capacidadeDoPlano, INCLUSO_EM_TODOS } from "@/hooks/usePlans";
 import { ehConvidada, podeAtivarPlano } from "@/lib/cobranca";
 
 import { formatCurrency, formatDataPorExtenso } from "@/lib/format";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 function formatDate(value: string | null): string {
   if (!value) return "—";
@@ -55,11 +55,7 @@ export function PagamentoPanel() {
 
   return (
     <>
-      {isLoading && (
-        <div className="flex items-center justify-center py-20">
-          <ReadingRing size={64} />
-        </div>
-      )}
+      {isLoading && <Esqueleto linhas={3} label="Carregando a assinatura" />}
 
       {error && (
         <div className="p-6 bg-danger-soft border border-danger-mid-border rounded-xl text-sm text-danger-strong">

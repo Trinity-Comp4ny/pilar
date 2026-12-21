@@ -369,7 +369,7 @@ export default function Clientes() {
     <FilterBar
       end={
         <span className="text-xs text-muted-foreground tabular-nums">
-          {total > 0 ? `${range.from}-${range.to} de ${total}` : "Nenhum cliente"}
+          {total > 0 ? `${range.from}-${range.to} de ${total}` : isLoading ? null : "Nenhum cliente"}
         </span>
       }
     >

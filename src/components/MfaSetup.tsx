@@ -2,7 +2,8 @@ import { useRef, useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ShieldCheck, Trash2, HelpCircle, Copy, Check, RefreshCw } from "lucide-react";
+import { ShieldCheck, Trash2, HelpCircle, RefreshCw } from "lucide-react";
+import { IconeCopiar } from "@/components/motion/IconeCopiar";
 import { useMfa, type MfaEnrollResult } from "@/hooks/useMfa";
 import { translateAuthError } from "@/lib/authErrors";
 import { MfaHelpModal } from "@/components/MfaHelpModal";
@@ -187,7 +188,7 @@ function MfaEnrollModal({ open, enrollment, onClose, onVerified }: MfaEnrollModa
                   onClick={handleCopy}
                   aria-label="Copiar chave"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  <IconeCopiar copiado={copied} className="h-3.5 w-3.5" />
                 </Button>
               </div>
             </div>

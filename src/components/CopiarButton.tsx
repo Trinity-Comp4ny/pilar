@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import { IconeCopiar } from "@/components/motion/IconeCopiar";
 import { cn } from "@/lib/utils";
 
 interface CopiarButtonProps extends Omit<ButtonProps, "onClick" | "children"> {
@@ -40,7 +40,6 @@ export function CopiarButton({
     timer.current = setTimeout(() => setCopiado(false), 2000);
   };
 
-  const Icone = copiado ? Check : Copy;
   return (
     <Button
       type="button"
@@ -51,14 +50,9 @@ export function CopiarButton({
       onClick={() => void copiar()}
       {...props}
     >
-      <Icone
-        key={String(copiado)}
-        className={cn(
-          "h-3.5 w-3.5 animate-in zoom-in-50 duration-200",
-          !somenteIcone && "mr-1.5",
-          copiado && "text-positive-strong"
-        )}
-        aria-hidden
+      <IconeCopiar
+        copiado={copiado}
+        className={cn("h-3.5 w-3.5", !somenteIcone && "mr-1.5", copiado && "text-positive-strong")}
       />
       {!somenteIcone && <span aria-live="polite">{copiado ? "Copiado" : rotulo}</span>}
     </Button>

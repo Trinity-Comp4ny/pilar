@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { PilarPage } from "@/components/PilarPage";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -74,7 +74,7 @@ export default function Cerebro() {
       </div>
 
       {insights.isLoading ? (
-        <PageLoader label="Somando os achados" />
+        <Esqueleto forma="cards" linhas={3} label="Somando os achados" />
       ) : insights.error ? (
         <EmptyState title="Não foi possível carregar o cérebro" description="Recarregue a página." />
       ) : temas.length === 0 ? (

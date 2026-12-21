@@ -35,7 +35,7 @@ vi.mock("@/contexts/SettingsModalContext", () => ({
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ profile: { role: h.role } }) }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: () => h.canPessoas }) }));
 vi.mock("react-router-dom", () => ({ useNavigate: () => h.navigate }));
-vi.mock("@/components/motion/ReadingRing", () => ({ ReadingRing: () => <div data-testid="carregando" /> }));
+vi.mock("@/components/motion/Esqueleto", () => ({ Esqueleto: () => <div data-testid="carregando" /> }));
 
 const USO_BASE = {
   projetosAtivos: 2,

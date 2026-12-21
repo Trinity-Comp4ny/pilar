@@ -23,7 +23,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { FormDialog } from "@/components/FormDialog";
 import { BusyMark } from "@/components/motion/BusyMark";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useAcaoPendente } from "@/hooks/useAcaoPendente";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { toDataSourceResult } from "@/types/dataSource";
@@ -131,11 +131,11 @@ function ArquivosDoDrive({ projetoId, canEdit }: ProjetoArquivosTabProps) {
   const conectado = !!status.data?.conectado;
   const pasta = usePastaDoProjeto(projetoId, conectado);
 
-  if (status.isLoading) return <PageLoader />;
+  if (status.isLoading) return <Esqueleto linhas={5} label="Carregando os arquivos" />;
 
   if (!conectado) return <ConectarDrive isAdmin={isAdmin} />;
 
-  if (pasta.isLoading) return <PageLoader label="Abrindo a pasta do projeto" />;
+  if (pasta.isLoading) return <Esqueleto linhas={5} label="Abrindo a pasta do projeto" />;
 
   if (pasta.error) {
     const reconectar = pasta.error instanceof ErroDrive && pasta.error.codigo === "reconectar";

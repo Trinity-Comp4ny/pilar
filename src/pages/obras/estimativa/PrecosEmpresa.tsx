@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { PilarPage } from "@/components/PilarPage";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
@@ -163,7 +163,8 @@ export default function PrecosEmpresa() {
       }
     );
 
-  if (parametros.isLoading || ajustes.isLoading) return <PageLoader size="page" />;
+  if (parametros.isLoading || ajustes.isLoading)
+    return <Esqueleto forma="tabela" linhas={8} label="Carregando os preços" />;
 
   const erro = parametros.error ?? ajustes.error;
   if (erro) {

@@ -1,23 +1,25 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { useLocation } from "react-router-dom";
 
-const ENTER: Keyframe[] = [
-  { opacity: 0, transform: "translateY(8px)" },
-  { opacity: 1, transform: "none" },
-];
+const FADE: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
 /** "/financeiro/fluxo" e "/financeiro/mensal" são o mesmo módulo. */
 export const routeSection = (pathname: string): string => pathname.split("/")[1] ?? "";
 
 const MOBILE = "(max-width: 767px)";
 
+export const reduzMovimento = (): boolean =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+
 /**
- * Navegação comum (T05, ADR 0049): ao trocar de módulo, o conteúdo entra com fade e
- * 8px de subida em 180ms. Trocar de aba dentro do mesmo módulo não anima, e nada
- * remonta: a animação roda no elemento que já está na tela.
+ * Navegação comum (T05, ADR 0049 e 0069): ao trocar de módulo, a tela entra com fade.
+ * Trocar de aba dentro do mesmo módulo não anima; no celular (SPEC 134) toda troca de
+ * rota anima, porque lá a troca de aba é uma troca de tela inteira.
  *
- * Exceção do celular (SPEC 134): abaixo de md qualquer troca de rota anima (240ms),
- * porque lá a troca de aba é uma troca de tela inteira.
+ * Só opacidade, de propósito: `transform` num ancestral vira a referência de quem é
+ * `position: fixed`, e a página (PageLayout) é fixa. A versão com subida de 8 px jogava a
+ * tela para o lado e a encolhia para 56 px durante a animação. A subida fica no conteúdo
+ * de dentro do PageLayout.
  */
 export function useRouteEnter(ref: RefObject<HTMLElement>) {
   const { pathname } = useLocation();
@@ -29,10 +31,7 @@ export function useRouteEnter(ref: RefObject<HTMLElement>) {
     previous.current = { section, pathname };
     const mobile = window.matchMedia?.(MOBILE).matches === true;
     const mudou = mobile ? anterior.pathname !== pathname : anterior.section !== section;
-    if (!mudou) return;
-    const el = ref.current;
-    if (!el?.animate) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    el.animate(ENTER, { duration: mobile ? 240 : 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    if (!mudou || reduzMovimento()) return;
+    ref.current?.animate?.(FADE, { duration: mobile ? 220 : 160, easing: "ease-out" });
   }, [section, pathname, ref]);
 }

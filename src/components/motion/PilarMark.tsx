@@ -4,10 +4,10 @@ import type { CSSProperties } from "react";
 // oficial (scripts/brand/build.py): a canelura do meio é o eixo do capitel, x = 14.
 const CANELURAS = [7, 14, 21];
 
-type PilarMarkVariant = "static" | "rhythm" | "draw";
+type PilarMarkVariant = "static" | "rhythm" | "draw" | "build";
 
 interface PilarMarkProps {
-  /** "rhythm": espera (ADR 0049). "draw": traço técnico, uma vez. */
+  /** "rhythm": espera inline. "draw": traço técnico, uma vez. "build": o traço do PilarLoader. */
   variant?: PilarMarkVariant;
   /** Espessura do traço no box da marca; marca pequena pede traço mais grosso. */
   weight?: number;
@@ -23,8 +23,8 @@ interface PilarMarkProps {
  * quadro final.
  */
 export function PilarMark({ variant = "static", weight = 1.6, title, className = "", style }: PilarMarkProps) {
-  // No desenho as caneluras descem do ábaco; no ritmo elas crescem da base.
-  const fromTop = variant === "draw";
+  // Nos desenhos as caneluras descem do ábaco.
+  const fromTop = variant === "draw" || variant === "build";
   const a11y = title ? { role: "img", "aria-label": title } : { "aria-hidden": true, focusable: false };
 
   return (

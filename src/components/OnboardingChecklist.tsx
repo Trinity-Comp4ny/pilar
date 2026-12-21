@@ -194,7 +194,12 @@ function SectionBlock({
             {section.done}/{section.total}
           </span>
         </span>
-        {collapsed ? <ChevronDown className="h-4 w-4 text-ink/40" /> : <ChevronUp className="h-4 w-4 text-ink/40" />}
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 text-ink/40 transition-transform duration-200 ease-out-quint",
+            !collapsed && "rotate-180"
+          )}
+        />
       </button>
 
       {!collapsed && (

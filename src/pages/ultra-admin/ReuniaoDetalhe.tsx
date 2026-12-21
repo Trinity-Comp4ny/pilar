@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { PilarPage } from "@/components/PilarPage";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ export default function ReuniaoDetalhe() {
   const remover = useRemoverInsight(id ?? "");
   const [removendo, setRemovendo] = useState<string | null>(null);
 
-  if (query.isLoading) return <PageLoader label="Abrindo a reunião" />;
+  if (query.isLoading) return <Esqueleto forma="texto" linhas={8} label="Abrindo a reunião" />;
   if (query.error || !query.data) {
     return (
       <PilarPage title="Reunião">

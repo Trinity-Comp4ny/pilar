@@ -5,6 +5,9 @@
 **Autor:** Matheus Rezende  
 **Módulo:** transversal (app e landing)
 
+> O anel de leitura e a espera de tela foram superados pelo
+> [ADR 0069](../architecture/adr/0069-carregamento-e-esqueleto-a-marca-fica-no-processo.md) (2026-12-21).
+
 Depende de: [ADR 0049](../architecture/adr/0049-movimento-fala-com-a-marca.md).
 Referência visual: laboratório `kit-final.html` (estudo fora do repo, 4 rodadas, 9 out 2026).
 

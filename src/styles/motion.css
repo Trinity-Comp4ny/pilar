@@ -1,35 +1,128 @@
 /**
- * Movimento da marca (ADR 0049, SPEC 106).
+ * Movimento do app (ADR 0049 e 0069).
  *
- * Ritmo, desenho e hover da marca em CSS puro; o anel de leitura pinta em canvas
- * (src/components/motion/readingRingEngine.ts) e lê as cores daqui.
+ * Marca (espera, desenho, hover), esqueletos, indicador deslizante e microinterações,
+ * tudo em CSS. Só `transform` e `opacity` em laço; nada pisca ou gira. Mola
+ * curta (`--ease-toque`, `--ease-mola`) só no que a pessoa aperta.
  * Importado pelo app e pela landing.
  */
 
 :root {
-  --ring-dust: #8f948d;
-  --ring-glow-strong: hsl(102 55% 27%);
-  --ring-glow-mid: hsl(96 42% 38%);
-  --ring-glow-soft: hsl(88 55% 50%);
-  --ring-halo: rgba(164, 236, 134, 0.32);
+  --marca-viva: hsl(102 48% 38%);
+  --marca-base: hsl(0 0% 10% / 0.12);
   --mark-hover: hsl(102 55% 27%);
+  --esqueleto-luz: hsl(0 0% 100% / 0.5);
 }
 
 .dark {
-  --ring-dust: #7e857d;
-  --ring-glow-strong: hsl(160 45% 72%);
-  --ring-glow-mid: #a4ec86;
-  --ring-glow-soft: hsl(78 62% 58%);
-  --ring-halo: rgba(164, 236, 134, 0.16);
+  --marca-viva: #a4ec86;
+  --marca-base: hsl(0 0% 100% / 0.16);
   --mark-hover: #a4ec86;
+  --esqueleto-luz: hsl(0 0% 100% / 0.06);
 }
 
-@keyframes pm-breathe {
+/* Espera inline: a luz desce do capitel às caneluras. A marca não muda de forma. */
+@keyframes pm-onda {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+/* Loader: o traço entra por uma ponta, a coluna fica de pé e ele sai pela outra. */
+@keyframes pm-ergue {
+  0% {
+    stroke-dashoffset: 1.001;
+  }
+  30%,
+  52% {
+    stroke-dashoffset: 0;
+  }
+  82%,
+  100% {
+    stroke-dashoffset: -1.001;
+  }
+}
+
+@keyframes esqueleto-luz {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes chega {
   from {
-    transform: scaleY(0.38);
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes aba-entra {
+  from {
+    opacity: 0;
+    transform: translateX(var(--aba-x, 0));
+  }
+}
+
+@keyframes espera-abre {
+  from {
+    width: 0;
+    margin-right: -0.5rem;
+    opacity: 0;
+  }
+}
+
+@keyframes erro-abre {
+  from {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
   }
   to {
-    transform: none;
+    max-height: 3rem;
+    overflow: hidden;
+  }
+}
+
+@keyframes traco-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* O check do lucide é traçado da direita para a esquerda e não tem pathLength. */
+@keyframes traco-check-lucide {
+  from {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes recolhivel-abre {
+  from {
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    overflow: hidden;
+  }
+}
+
+@keyframes recolhivel-fecha {
+  from {
+    height: var(--radix-collapsible-content-height);
+    overflow: hidden;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
   }
 }
 
@@ -68,17 +161,56 @@
     height: 1em;
   }
 
-  /* Ritmo (L02): as três caneluras sobem e descem fora de fase. */
-  .pilar-mark--rhythm .pm-fl {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: pm-breathe 0.9s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  .pilar-mark--rhythm path {
+    animation: pm-onda 1.3s ease-in-out infinite both;
+  }
+  .pilar-mark--rhythm .pm-aba {
+    animation-delay: 0.09s;
+  }
+  .pilar-mark--rhythm .pm-f1 {
+    animation-delay: 0.2s;
   }
   .pilar-mark--rhythm .pm-f2 {
-    animation-delay: -0.3s;
+    animation-delay: 0.31s;
   }
   .pilar-mark--rhythm .pm-f3 {
-    animation-delay: -0.6s;
+    animation-delay: 0.42s;
+  }
+
+  /* PilarLoader: a marca apagada por baixo, o traço verde por cima. */
+  .pilar-loader {
+    position: relative;
+    display: block;
+    flex: none;
+    animation: veil-in 0.3s ease-out both;
+  }
+  .pilar-loader > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  .pilar-loader__base {
+    color: var(--marca-base);
+  }
+  .pilar-loader__traco {
+    color: var(--marca-viva);
+  }
+  .pilar-mark--build path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.001;
+    animation: pm-ergue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+  }
+  .pilar-mark--build .pm-aba {
+    animation-delay: 0.1s;
+  }
+  .pilar-mark--build .pm-f1 {
+    animation-delay: 0.22s;
+  }
+  .pilar-mark--build .pm-f2 {
+    animation-delay: 0.32s;
+  }
+  .pilar-mark--build .pm-f3 {
+    animation-delay: 0.42s;
   }
 
   /* Traço técnico (A01): capitel, ábaco e as caneluras descendo em sequência. */
@@ -114,30 +246,6 @@
     transition-delay: 0.12s;
   }
 
-  /* Anel de leitura (R1): canvas por baixo, a marca no ritmo no centro. */
-  .reading-ring {
-    position: relative;
-    display: inline-block;
-    flex: none;
-  }
-  .reading-ring canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .reading-ring__mark {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    height: auto;
-    transform: translate(-50%, -50%);
-    color: hsl(var(--text-ink));
-  }
-  .reading-ring.is-visible {
-    animation: veil-in 0.3s ease-out both;
-  }
-
   /* Véu de entrada (T02). */
   .entry-veil,
   .veil-exit {
@@ -159,21 +267,200 @@
   }
   .veil-exit {
     pointer-events: none;
-    animation: veil-out 0.36s ease-in forwards;
+    animation: veil-out 0.28s ease-out forwards;
+  }
+
+  /* Esqueleto: uma luz atravessa o bloco. Todos nascem juntos, então ela anda em fase. */
+  .esqueleto {
+    position: relative;
+    overflow: hidden;
+    background-color: hsl(var(--muted));
+  }
+  .esqueleto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--esqueleto-luz), transparent);
+    animation: esqueleto-luz 1.8s ease-in-out infinite;
+  }
+  /* Carga rápida não pisca: o esqueleto espera 120ms antes de aparecer. */
+  .esqueleto-entra {
+    animation: veil-in 0.2s ease-out 0.12s both;
+  }
+
+  /* Conteúdo que toma o lugar do esqueleto. `backwards`: sem transform depois do fim. */
+  .chega {
+    animation: chega 0.32s var(--ease-out-quint) backwards;
+  }
+
+  /* Lista que chega: os 10 primeiros entram em sequência curta; o resto, junto. */
+  .chega-cascata:not([data-assentada]) > * {
+    animation: chega 0.32s var(--ease-out-quint) backwards;
+  }
+  .chega-cascata > :nth-child(2) {
+    animation-delay: 25ms;
+  }
+  .chega-cascata > :nth-child(3) {
+    animation-delay: 50ms;
+  }
+  .chega-cascata > :nth-child(4) {
+    animation-delay: 75ms;
+  }
+  .chega-cascata > :nth-child(5) {
+    animation-delay: 100ms;
+  }
+  .chega-cascata > :nth-child(6) {
+    animation-delay: 125ms;
+  }
+  .chega-cascata > :nth-child(7) {
+    animation-delay: 150ms;
+  }
+  .chega-cascata > :nth-child(8) {
+    animation-delay: 175ms;
+  }
+  .chega-cascata > :nth-child(n + 9) {
+    animation-delay: 200ms;
+  }
+
+  /* Aba entra pelo lado para onde a pessoa foi (motion/direcao.ts). */
+  .aba-entra[data-state="active"] {
+    animation: aba-entra 0.26s var(--ease-out-quint) backwards;
+  }
+  [data-aba-direcao="frente"] {
+    --aba-x: 12px;
+  }
+  [data-aba-direcao="volta"] {
+    --aba-x: -12px;
+  }
+
+  .espera-abre {
+    animation: espera-abre 0.24s var(--ease-out-quint);
+  }
+  .erro-abre {
+    animation: erro-abre 0.22s var(--ease-out-quint);
+  }
+
+  /* Card e linha que se tocam: afundam de leve e voltam com a mola. */
+  .toque {
+    transition: transform 0.3s var(--ease-toque);
+  }
+  .toque:active {
+    transform: scale(0.985);
+    transition-duration: 0.075s;
+  }
+
+  /* Indicador deslizante: ver IndicadorDeslizante.tsx. */
+  .indicador-deslizante {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .indicador-deslizante[data-desliza="true"] {
+    transition:
+      transform 0.38s var(--ease-mola),
+      width 0.38s var(--ease-out-expo),
+      height 0.38s var(--ease-out-expo);
+  }
+  [data-indicador="pronto"] > .indicador-deslizante {
+    visibility: visible;
+  }
+
+  /* Copiar: as folhas encolhem e o check se desenha no mesmo lugar. */
+  .icone-copiar {
+    position: relative;
+    display: inline-block;
+    flex: none;
+  }
+  .icone-copiar > * {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    transition:
+      opacity 0.16s ease-out,
+      transform 0.22s var(--ease-out-quint);
+  }
+  .icone-copiar__check,
+  .icone-copiar[data-copiado="true"] .icone-copiar__folhas {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  .icone-copiar[data-copiado="true"] .icone-copiar__check {
+    opacity: 1;
+    transform: none;
+  }
+  .icone-copiar__check path {
+    stroke-dasharray: 1;
+  }
+  .icone-copiar[data-copiado="true"] .icone-copiar__check path {
+    animation: traco-check 0.32s var(--ease-out-quint) 0.06s backwards;
+  }
+  /* Checkbox: o check se desenha ao marcar. */
+  .traco-check path {
+    stroke-dasharray: 24;
+    animation: traco-check-lucide 0.24s var(--ease-out-quint) backwards;
+  }
+
+  .recolhivel[data-state="open"] {
+    animation: recolhivel-abre 0.26s var(--ease-out-quint);
+  }
+  .recolhivel[data-state="closed"] {
+    animation: recolhivel-fecha 0.2s ease-out;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pilar-mark--rhythm .pm-fl,
+    .pilar-mark--rhythm path,
     .pilar-mark--draw path,
-    .reading-ring.is-visible,
-    .entry-veil {
+    .pilar-mark--build path,
+    .pilar-loader,
+    .entry-veil,
+    .esqueleto-entra,
+    .chega,
+    .chega-cascata:not([data-assentada]) > *,
+    .aba-entra[data-state="active"],
+    .espera-abre,
+    .erro-abre,
+    .recolhivel,
+    .traco-check path,
+    .icone-copiar[data-copiado="true"] .icone-copiar__check path {
       animation: none;
     }
-    .pilar-mark--draw path {
+    .pilar-mark--draw path,
+    .pilar-mark--build path {
       stroke-dashoffset: 0;
     }
-    .pilar-mark .pm-fl {
+    .esqueleto::after {
+      display: none;
+    }
+    .pilar-mark .pm-fl,
+    .icone-copiar > *,
+    .indicador-deslizante[data-desliza="true"] {
       transition: none;
+    }
+    .toque:active {
+      transform: none;
+    }
+  }
+}
+
+@layer utilities {
+  /* O item ativo cede o fundo ao indicador, só depois que ele foi medido. */
+  [data-indicador="pronto"] [data-ativo="true"] {
+    background-color: transparent;
+  }
+
+  /* Modais e menus (tailwindcss-animate) também respeitam movimento reduzido. Duração
+     mínima em vez de `none`: o Radix espera o fim da animação para desmontar. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-in,
+    .animate-out,
+    [data-state="open"],
+    [data-state="closed"] {
+      animation-duration: 0.01ms !important;
     }
   }
 }

@@ -36,7 +36,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PROJECT_STATUS, type ProjectStatus } from "@/constants";
 import { cn } from "@/lib/utils";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Leaflet + react-leaflet + cluster + CSS vivem em MapCanvas, carregado sob
 // demanda: só entram no bundle quando a aba do Mapa monta, não no inicial.
@@ -389,9 +389,7 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
       {toolbarSlot ? createPortal(controles, toolbarSlot) : <div className="mb-3 flex justify-end">{controles}</div>}
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <ReadingRing size={64} />
-        </div>
+        <Skeleton className="h-[60dvh] w-full rounded-xl" />
       ) : isError ? (
         <EmptyState
           icon={MapPin}
@@ -564,13 +562,7 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
               </div>
             )}
 
-            <Suspense
-              fallback={
-                <div className="absolute inset-0 z-500 flex items-center justify-center">
-                  <ReadingRing size={64} />
-                </div>
-              }
-            >
+            <Suspense fallback={<Skeleton className="absolute inset-0 z-500 rounded-none" />}>
               <MapCanvas
                 filtrados={filtrados}
                 tileKey={tileKey}

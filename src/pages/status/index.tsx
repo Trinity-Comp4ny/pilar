@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { formatDateTime } from "@/lib/format";
 
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 type ComponentStatusRow = {
   id: string;
   slug: string;
@@ -74,7 +74,7 @@ export default function StatusPage() {
             Não conseguimos carregar o status agora. Tente novamente em instantes.
           </p>
         ) : isLoading ? (
-          <PageLoader label="Consultando os serviços" />
+          <Esqueleto linhas={4} label="Consultando os serviços" />
         ) : (
           <>
             <Card className="border border-black/5">

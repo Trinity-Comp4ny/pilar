@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Copy, Check, RefreshCw, ShieldCheck } from "lucide-react";
+import { RefreshCw, ShieldCheck } from "lucide-react";
+import { IconeCopiar } from "@/components/motion/IconeCopiar";
 import { callUntypedRpc } from "@/lib/supabaseRpc";
 import { monitoring } from "@/lib/monitoring";
 import { getSafeErrorMessage } from "@/lib/safeError";
@@ -113,7 +114,7 @@ export function MfaBackupCodes({ autoGenerate = false }: { autoGenerate?: boolea
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={handleCopy}>
-            {copied ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />}
+            <IconeCopiar copiado={copied} className="mr-1" />
             {copied ? "Copiado" : "Copiar todos"}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setGeneratedCodes(null)}>

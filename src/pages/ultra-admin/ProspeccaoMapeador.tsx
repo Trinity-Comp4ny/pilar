@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { KPICard } from "@/components/KPICard";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useMapeador, useSalvarMapeador } from "./prospeccaoApi";
 
 /** Aba Mapeador (SPEC 172 fase 1): liga o cron semanal do Places, define o teto e mostra a cobertura. */
@@ -13,7 +13,7 @@ export function ProspeccaoMapeador() {
   const salvar = useSalvarMapeador();
   const [teto, setTeto] = useState<string | null>(null);
 
-  if (isPending || !data) return <PageLoader />;
+  if (isPending || !data) return <Esqueleto forma="painel" />;
 
   const tetoAtual = teto ?? String(data.tetoSemanal);
   const gravar = (ativo: boolean, valor: number) =>

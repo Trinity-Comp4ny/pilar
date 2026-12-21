@@ -4,7 +4,7 @@ import { ptBR } from "date-fns/locale";
 import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { getDisplayDate } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
@@ -248,7 +248,7 @@ export function LancamentosListaMobile({
 }: Props) {
   const formatCurrency = useMoneyMask();
   if (loading && items.length === 0) {
-    return <PageLoader size="section" label="Buscando lançamentos" />;
+    return <Esqueleto linhas={7} label="Buscando lançamentos" />;
   }
   if (items.length === 0) {
     return (

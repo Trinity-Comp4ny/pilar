@@ -120,15 +120,20 @@ sombra interna ou brilho. Em dúvida, borda sem sombra.
 
 ## 8. Movimento
 
-**A marca é o movimento** (ADR 0049): quando algo espera ou entra, quem se move é o símbolo.
+**A marca é o movimento** (ADR 0049 e 0069): quando um processo roda ou o app abre, quem se move é
+o símbolo. Dado carregando é esqueleto, com a forma do que vem.
 
 | Situação | Como se move |
 |---|---|
 | Espera dentro de botão, campo ou linha | `Button loading` ou `BusyMark`: o símbolo respira |
-| Espera de página, seção ou cartão | `PageLoader` (anel de leitura), só depois de 300 ms |
-| Entrada no app | `EntryVeil` |
+| Página, seção ou cartão carregando | `Esqueleto` com a forma do conteúdo, luz suave passando |
+| Processo sem formato (gerar PDF) | `PageLoader`: um traço verde ergue o símbolo, só depois de 300 ms |
+| Entrada no app | `EntryVeil`, no máximo 600 ms |
+| Seleção em menu, aba ou visão | O destaque verde desliza até o item |
+| Copiar | O ícone vira um check que se desenha |
 | Hover do logo | As caneluras ficam verdes uma a uma, só cor |
-| Botão | Faixa de luz varre no hover; no clique, escala 0,98 |
+| Botão | Faixa de luz varre no hover; no clique, escala 0,96 e volta com mola curta |
+| Entrar num item, voltar | Conteúdo desliza 16 px da direita ou da esquerda |
 | Troca de rota no celular | Fade e subida de 8 px, 240 ms |
 
 Curvas e tempos são tokens (`tokens.css`): `--ease-out-expo` para entrada e assentamento,

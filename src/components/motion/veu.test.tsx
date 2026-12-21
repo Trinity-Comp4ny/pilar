@@ -4,7 +4,7 @@ import { EntryVeil, VeilExit } from "./EntryVeil";
 import { bootIsShowing, dismissBoot } from "./boot";
 import { isEntryVeilMounted, isOwnVeilShowing } from "./veilState";
 
-vi.mock("./ReadingRing", () => ({ ReadingRing: () => <div data-testid="anel" /> }));
+vi.mock("./PilarLoader", () => ({ PilarLoader: () => <div data-testid="marca" /> }));
 
 function montarBoot() {
   document.body.insertAdjacentHTML("beforeend", '<div id="boot"></div>');
@@ -22,7 +22,6 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   document.getElementById("boot")?.remove();
-  delete window.__pilarBootStop;
 });
 
 describe("boot", () => {
@@ -33,15 +32,12 @@ describe("boot", () => {
 
   it("sai com fade uma vez só", () => {
     montarBoot();
-    const stop = vi.fn();
-    window.__pilarBootStop = stop;
     expect(bootIsShowing()).toBe(true);
     dismissBoot();
     expect(bootIsShowing()).toBe(false);
     expect(document.getElementById("boot")!.style.opacity).toBe("0");
     dismissBoot();
     vi.advanceTimersByTime(400);
-    expect(stop).toHaveBeenCalledTimes(1);
     expect(document.getElementById("boot")).toBeNull();
   });
 });
@@ -49,7 +45,7 @@ describe("boot", () => {
 describe("EntryVeil", () => {
   it("sem boot monta o próprio véu e a saída cobre o app", () => {
     const { unmount } = render(<EntryVeil label="Abrindo Seed" />);
-    expect(screen.getByTestId("anel")).toBeInTheDocument();
+    expect(screen.getByTestId("marca")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Abrindo Seed");
     expect(isOwnVeilShowing()).toBe(true);
 
@@ -62,11 +58,11 @@ describe("EntryVeil", () => {
     expect(saida.container.querySelector(".veil-exit")).toBeNull();
   });
 
-  it("com o boot na tela reaproveita o anel dele e o tira ao sair", () => {
+  it("com o boot na tela reaproveita a marca dele e o tira ao sair", () => {
     montarBoot();
     const { rerender, unmount } = render(<EntryVeil />);
-    expect(screen.queryByTestId("anel")).not.toBeInTheDocument();
-    // Sem legenda visível (só o anel); o texto fica para leitor de tela.
+    expect(screen.queryByTestId("marca")).not.toBeInTheDocument();
+    // Sem legenda visível (só a marca); o texto fica para leitor de tela.
     expect(document.getElementById("boot")).not.toHaveTextContent("Abrindo");
     expect(screen.getByRole("status")).toHaveClass("sr-only");
     rerender(<EntryVeil label="Abrindo Seed" />);

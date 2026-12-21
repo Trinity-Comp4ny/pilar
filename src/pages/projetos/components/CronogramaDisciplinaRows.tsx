@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { type ProjetoDisciplinaDB } from "@/types/projetos";
 import { barPosition, DISCIPLINA_STATUS_COLORS, parseDate, textoSobreBarra } from "@/lib/cronograma";
@@ -36,7 +37,7 @@ export function DisciplinaLeftRows({
   if (isLoading) {
     return (
       <div className="h-10 border-b pl-8 pr-3 flex items-center">
-        <div className="h-2 w-24 rounded bg-muted animate-pulse" />
+        <Skeleton className="h-2 w-24" />
       </div>
     );
   }

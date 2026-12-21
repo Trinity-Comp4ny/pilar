@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { IndicadorDeslizante } from "@/components/motion/IndicadorDeslizante";
 import { cn } from "@/lib/utils";
 
 export type ViewOption<T extends string = string> = {
@@ -37,10 +38,11 @@ export function ViewSwitcher<T extends string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex h-9 shrink-0 items-center rounded-control border border-input bg-background p-0.5",
+        "relative isolate inline-flex h-9 shrink-0 items-center rounded-control border border-input bg-background p-0.5",
         className
       )}
     >
+      <IndicadorDeslizante className="rounded-control bg-brand" />
       {options.map((o) => {
         const ativa = o.value === value;
         const Icon = o.icon;
@@ -50,10 +52,11 @@ export function ViewSwitcher<T extends string>({
             key={o.value}
             type="button"
             aria-pressed={ativa}
+            data-ativo={ativa}
             aria-label={soIcone ? o.label : undefined}
             onClick={() => onChange(o.value)}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-control px-3 text-[13px] transition-colors",
+              "inline-flex h-8 items-center gap-1.5 rounded-control px-3 text-[13px] transition-[background-color,color,scale] duration-200 active:scale-[0.97] motion-reduce:active:scale-100",
               "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               ativa ? "bg-brand font-medium text-ink" : "text-muted-foreground hover:text-ink"
             )}

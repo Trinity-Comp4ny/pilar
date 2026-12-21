@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Copy, Check, Download } from "lucide-react";
+import { Download } from "lucide-react";
+import { IconeCopiar } from "@/components/motion/IconeCopiar";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/format";
@@ -43,7 +44,7 @@ export function BoletoPayment({ bankSlipUrl, identificationField, value, isPolli
               {identificationField}
             </div>
             <Button type="button" variant="outline" onClick={handleCopy} className="shrink-0">
-              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              <IconeCopiar copiado={copied} />
             </Button>
           </div>
         </div>

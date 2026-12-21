@@ -16,7 +16,7 @@ import { useClienteObras } from "./useClienteObraData";
 import type { ClienteAccount } from "@/hooks/useClienteAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Suporte da Pilar encaminha o cliente ao escritório responsável pela conta.
 const SUPORTE_EMAIL = CONTATOS_PILAR.suporte;
@@ -58,11 +58,7 @@ export default function ClienteDashboard() {
         </section>
 
         {/* Loading */}
-        {loading && (
-          <div className="flex justify-center py-12">
-            <ReadingRing size={64} />
-          </div>
-        )}
+        {loading && <Esqueleto forma="cards" linhas={3} label="Carregando seus projetos" />}
 
         {/* Erro */}
         {error && (

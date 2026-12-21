@@ -1,7 +1,7 @@
 # ADR 0049: Toda espera e transição usa o vocabulário da marca
 
 **Data:** 2026-10-09  
-**Status:** Accepted
+**Status:** Accepted, superado em parte pelo [ADR 0069](./0069-carregamento-e-esqueleto-a-marca-fica-no-processo.md) (anel de leitura e espera de tela)
 
 ## Contexto
 

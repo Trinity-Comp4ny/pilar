@@ -16,7 +16,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRegistrarPagina } from "@/hooks/useRecentes";
 import { LeadsKPIs, LeadsKPIsResumo } from "./LeadsKPIs";
 import { LeadPagina } from "./components/LeadPagina";
-import { PageLoader } from "@/components/motion/PageLoader";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { LeadFormDialog, EMPTY_LEAD_FORM, type LeadFormData } from "./components/LeadFormDialog";
 import { LeadsMobile } from "./components/LeadsMobile";
 import { QuadroLeads } from "./components/QuadroLeads";
@@ -647,7 +647,11 @@ export default function Leads() {
       <>
         {!selectedLead ? (
           <PilarPage title="Lead" breadcrumbs={[{ label: "Leads", to: "/gestao/leads" }]}>
-            {isLoading ? <PageLoader size="page" /> : <p className="text-sm">Lead não encontrado.</p>}
+            {isLoading ? (
+              <Esqueleto forma="detalhe" linhas={5} label="Carregando o lead" />
+            ) : (
+              <p className="text-sm">Lead não encontrado.</p>
+            )}
           </PilarPage>
         ) : (
           <LeadPagina
@@ -692,9 +696,10 @@ export default function Leads() {
     >
       <CollapsibleKpiSection
         storageKey="leads"
-        resumo={<LeadsKPIsResumo leads={leads} propostasByLead={propostasByLead} />}
+        resumo={isLoading ? undefined : <LeadsKPIsResumo leads={leads} propostasByLead={propostasByLead} />}
       >
         <LeadsKPIs
+          loading={isLoading}
           leads={leads}
           propostasByLead={propostasByLead}
           onFilterProximos={() => setPeriodo((p) => (p === "prox7" ? "todos" : "prox7"))}
@@ -740,7 +745,7 @@ export default function Leads() {
         </div>
       ) : (
         <DragDropContext onDragEnd={onDragEnd}>
-          <div className="flex-1 min-h-0 overflow-y-auto md:overflow-visible">
+          <div className="chega flex-1 min-h-0 overflow-y-auto md:overflow-visible">
             {/* Desktop: lista (toggle) ou kanban */}
             {viewMode === "lista" ? (
               <ListaLeads

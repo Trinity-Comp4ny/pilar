@@ -27,7 +27,7 @@ import { analytics } from "@/lib/analytics";
 import { formatPhone } from "@/lib/maskUtils";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { PageLoader } from "@/components/motion/PageLoader";
 
 // Espelha o catálogo do backend (pilar-token-pack-create) só pra exibição — o preço
 // que vale de verdade é sempre resolvido no servidor a partir do tier_id (SPEC 080).
@@ -153,11 +153,7 @@ export default function ComprarTokens() {
   // Rota fora do grupo PrivateRoute de propósito (checkout full-bleed, sem sidebar —
   // ver App.tsx), então a guarda de autenticação é própria, mesmo padrão de /profile-setup.
   if (loading) {
-    return (
-      <div className="min-h-dvh bg-paper flex items-center justify-center">
-        <ReadingRing size={112} />
-      </div>
-    );
+    return <PageLoader size="page" className="min-h-dvh bg-paper" />;
   }
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -259,9 +255,7 @@ export default function ComprarTokens() {
                 isPolling={status.isFetching || !status.data}
               />
             ) : (
-              <div className="flex items-center justify-center py-16">
-                <ReadingRing size={64} />
-              </div>
+              <PageLoader className="py-16" />
             )
           ) : (
             <form onSubmit={handleSubmit} className="space-y-8">

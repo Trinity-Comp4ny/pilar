@@ -21,7 +21,7 @@ import { diasDePausa } from "@/pages/projetos/lib/pausa";
 import { formatDateDisplay } from "@/lib/format";
 import { AcessoPortalDialog } from "@/components/portal/AcessoPortalDialog";
 
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 
 export default function ProjetoDetail() {
   const { id } = useParams<{ id: string }>();
@@ -91,9 +91,7 @@ export default function ProjetoDetail() {
   if (loading || !projeto) {
     return (
       <PageLayout>
-        <div className="flex items-center justify-center py-12">
-          <ReadingRing size={64} />
-        </div>
+        <Esqueleto forma="detalhe" linhas={6} label="Carregando o projeto" />
       </PageLayout>
     );
   }

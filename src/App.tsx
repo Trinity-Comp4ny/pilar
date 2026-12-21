@@ -264,8 +264,8 @@ function AvisoDeVersao() {
   return null;
 }
 
-// O anel do boot (index.html) sai quando a primeira tela pinta. Se a primeira
-// tela é um véu de entrada, ele herda o anel e o tira quando o app abrir.
+// A marca do boot (index.html) sai quando a primeira tela pinta. Se a primeira
+// tela é um véu de entrada, ele herda a marca e a tira quando o app abrir.
 function SoltaBoot() {
   useEffect(() => {
     const id = window.setTimeout(() => {

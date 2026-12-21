@@ -146,7 +146,7 @@ async function esperarCarregado(page: Page) {
     .waitForFunction(
       () =>
         !document.body.innerText.includes("Atualizando…") &&
-        !document.querySelector('.animate-pulse, [aria-busy="true"]'),
+        !document.querySelector('.esqueleto, .animate-pulse, [aria-busy="true"]'),
       null,
       { timeout: 15_000 }
     )

@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { BookOpen, Copy, Check } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import { IconeCopiar } from "@/components/motion/IconeCopiar";
+import { cn } from "@/lib/utils";
 import { AUTO_VARIABLES } from "@/pages/propostas/lib/propostaVariaveis";
 import { toast } from "sonner";
 
@@ -101,11 +103,10 @@ export function VariaveisGuideDialog({ open, onOpenChange }: VariaveisGuideDialo
                   onClick={() => handleCopy(varName)}
                   aria-label="Copiar variável"
                 >
-                  {copiedVar === varName ? (
-                    <Check className="h-3.5 w-3.5 text-positive-strong" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
-                  )}
+                  <IconeCopiar
+                    copiado={copiedVar === varName}
+                    className={cn("h-3.5 w-3.5", copiedVar === varName && "text-positive-strong")}
+                  />
                 </Button>
               </div>
             ))}

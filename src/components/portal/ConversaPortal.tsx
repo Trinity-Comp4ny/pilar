@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { ReadingRing } from "@/components/motion/ReadingRing";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -94,9 +94,7 @@ export function ConversaPortal({ lado, escopo, vazio, className, ativo = true }:
     <div className={cn("flex min-h-0 flex-col gap-3", className)}>
       <div className="min-h-[8rem] flex-1 overflow-y-auto pr-1" role="log" aria-label="Mensagens">
         {mensagens.isLoading ? (
-          <div className="flex justify-center py-8">
-            <ReadingRing size={48} />
-          </div>
+          <Esqueleto forma="texto" linhas={4} label="Carregando a conversa" />
         ) : mensagens.isError ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
             Não foi possível carregar a conversa agora. Ela atualiza sozinha em instantes.

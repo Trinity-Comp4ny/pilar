@@ -6,7 +6,9 @@
 
 ## 1. Princípio
 
-**A marca é o movimento, e o movimento é calmo.** Nada pula, quica ou balança. As coisas entram
+**A marca é o movimento, e o movimento é calmo.** Nada pula, quica ou balança. (Dentro do produto há
+uma exceção: o que a pessoa aperta volta com uma mola curta, ver
+[MOVIMENTO.md](../docs/design/MOVIMENTO.md). Em vídeo e peça, não.) As coisas entram
 com firmeza, assentam e ficam. Quem se move com mais cuidado é o símbolo: ele se desenha, respira
 e deixa as caneluras ficarem verdes uma a uma.
 
@@ -39,6 +41,7 @@ erro) nem acima de 900 ms (parece lento) em uma entrada.
 | Desenho    | Capitel, ábaco e as três caneluras se traçam em sequência; as caneluras descem do ábaco | 550 ms, uma vez             |
 | Respiração | As caneluras crescem da base e voltam, em ciclo                                         | 900 ms por ciclo, em espera |
 | Hover      | As caneluras ficam verdes uma a uma (só cor)                                            | 300 ms por traço            |
+| Construção | Um traço verde ergue a coluna sobre o símbolo apagado                                   | em ciclo, só em processo    |
 | Saída      | Fade para o quadro final                                                                | 300 ms                      |
 
 O símbolo **nunca gira, escala ou balança**. Em movimento reduzido ou impressão ele aparece parado.
