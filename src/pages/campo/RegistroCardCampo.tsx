@@ -123,7 +123,7 @@ export function RegistroCardCampo({
                 key={n}
                 type="button"
                 variant="outline"
-                className="h-11 min-w-11 rounded-xl px-0 text-base"
+                className="h-11 min-w-11 px-0 text-base"
                 onClick={() => onResponderEfetivo(r.id as string, n)}
               >
                 {n}
@@ -132,7 +132,7 @@ export function RegistroCardCampo({
             <Button
               type="button"
               variant="ghost"
-              className="h-11 rounded-xl px-3 text-sm text-muted-foreground"
+              className="h-11 px-3 text-sm text-muted-foreground"
               onClick={() => setPulou(true)}
             >
               Pular
@@ -147,7 +147,7 @@ export function RegistroCardCampo({
           <Button
             type="button"
             variant="outline"
-            className="h-11 rounded-xl text-sm"
+            className="h-11 text-sm"
             loading={reprocessando}
             onClick={() => onReprocessar(r.id as string)}
           >
@@ -160,12 +160,7 @@ export function RegistroCardCampo({
       {r.estado === "bloqueado" && (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">{r.erro ?? "Não deu para enviar este registro."}</p>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 rounded-xl text-sm"
-            onClick={() => onDescartar(r.chave)}
-          >
+          <Button type="button" variant="outline" className="h-11 text-sm" onClick={() => onDescartar(r.chave)}>
             <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
             Descartar
           </Button>
@@ -178,7 +173,7 @@ export function RegistroCardCampo({
 function EstadoDoRegistro({ registro: r }: { registro: RegistroView }) {
   if (r.estado === "organizando" || r.estado === "enviado") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-ink">
+      <span className="inline-flex items-center gap-1.5 rounded-tag bg-brand/15 px-2.5 py-1 text-xs font-semibold text-ink">
         <BusyMark className="h-3 w-3" />
         Organizando
       </span>
@@ -186,7 +181,7 @@ function EstadoDoRegistro({ registro: r }: { registro: RegistroView }) {
   }
   if (r.estado === "local") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-ink-soft">
+      <span className="inline-flex items-center gap-1.5 rounded-tag bg-muted px-2.5 py-1 text-xs font-semibold text-ink-soft">
         {r.semSinal ? <CloudOff className="h-3 w-3" aria-hidden="true" /> : <BusyMark className="h-3 w-3" />}
         {r.semSinal ? "Esperando sinal" : "Enviando"}
       </span>
@@ -194,14 +189,14 @@ function EstadoDoRegistro({ registro: r }: { registro: RegistroView }) {
   }
   if (r.estado === "falhou") {
     return (
-      <span className="rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger-mid">
+      <span className="rounded-tag bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger-mid">
         Não organizado
       </span>
     );
   }
   if (r.estado === "bloqueado") {
     return (
-      <span className="rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger-mid">Não enviado</span>
+      <span className="rounded-tag bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger-mid">Não enviado</span>
     );
   }
   return null;

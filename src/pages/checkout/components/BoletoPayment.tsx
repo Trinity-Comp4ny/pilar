@@ -54,7 +54,7 @@ export function BoletoPayment({ bankSlipUrl, identificationField, value, isPolli
           href={bankSlipUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full h-12 rounded-full bg-ink-soft text-white flex items-center justify-center gap-2 text-sm font-medium hover:bg-black transition-colors"
+          className="w-full h-12 rounded-control bg-ink-soft text-white flex items-center justify-center gap-2 text-sm font-medium hover:bg-black transition-colors"
         >
           <Download className="w-4 h-4" /> Baixar PDF do boleto
         </a>

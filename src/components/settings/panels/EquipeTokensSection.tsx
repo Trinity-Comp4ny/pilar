@@ -61,7 +61,7 @@ function LimiteCell({
       <Button
         size="sm"
         variant="brand"
-        className="h-8 w-8 p-0 rounded-full"
+        className="h-8 w-8 p-0"
         disabled={salvando || !valor || Number(valor) <= 0}
         onClick={() => {
           onSalvar(creditosParaTokens(Number(valor)));
@@ -74,7 +74,7 @@ function LimiteCell({
         <Button
           size="xs"
           variant="ghost"
-          className="w-8 p-0 rounded-full text-black/40 hover:text-danger-mid"
+          className="w-8 p-0 text-black/40 hover:text-danger-mid"
           disabled={salvando}
           onClick={() => {
             onRemover();
@@ -135,13 +135,13 @@ function PedidoPendente({
             <Button
               size="xs"
               variant="brand"
-              className="rounded-full"
+
               disabled={resolvendo}
               onClick={() => onAprovar(valor ? creditosParaTokens(Number(valor)) : null)}
             >
               Confirmar
             </Button>
-            <Button size="xs" variant="ghost" className="rounded-full" onClick={() => setAprovando(false)}>
+            <Button size="xs" variant="ghost" onClick={() => setAprovando(false)}>
               Cancelar
             </Button>
           </div>
@@ -150,19 +150,13 @@ function PedidoPendente({
             <Button
               size="xs"
               variant="brand"
-              className="rounded-full"
+
               disabled={resolvendo}
               onClick={() => setAprovando(true)}
             >
               Aprovar
             </Button>
-            <Button
-              size="xs"
-              variant="ghost"
-              className="rounded-full text-black/60"
-              disabled={resolvendo}
-              onClick={onNegar}
-            >
+            <Button size="xs" variant="ghost" className="text-black/60" disabled={resolvendo} onClick={onNegar}>
               Negar
             </Button>
           </div>

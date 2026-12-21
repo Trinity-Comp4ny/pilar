@@ -52,6 +52,7 @@ vi.mock("@/components/NotificationInbox", () => ({ NotificationInbox: () => <div
 vi.mock("@/components/FeedbackDialog", () => ({
   FeedbackDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="feedback-aberto" /> : null),
 }));
+vi.mock("@/components/menu/CartaoMenu", () => ({ CartaoMenu: () => <div data-testid="cartao" /> }));
 vi.mock("@/components/Logo", () => ({ Logo: () => <span>logo</span> }));
 
 const selectModule = vi.fn();
@@ -214,7 +215,7 @@ describe("AppSidebar", () => {
     await user.click(trigger);
     expect(await screen.findByText("dev@local.test")).toBeInTheDocument();
     expect(screen.queryByText("Portal Admin")).not.toBeInTheDocument();
-    await user.click(screen.getByText("Dev Seed"));
+    await user.click(within(screen.getByRole("menu")).getByText("Dev Seed"));
     expect(h.openSettings).toHaveBeenCalledWith("conta");
 
     await user.click(trigger);
@@ -306,7 +307,7 @@ describe("AppSidebar", () => {
     it("detalhe (/gestao/tarefas/:id) mantém o item do pai marcado", () => {
       h.nav = navPadrao({ currentPath: "/gestao/tarefas/abc" });
       renderSidebar("/gestao/tarefas/abc");
-      expect(screen.getByRole("link", { name: /Tarefas/ })).toHaveClass("bg-brand");
+      expect(screen.getByRole("link", { name: /Tarefas/ })).toHaveClass("bg-brand-soft");
     });
 
     it("o item mais específico vence sobre o pai", () => {
@@ -326,8 +327,8 @@ describe("AppSidebar", () => {
         ],
       });
       renderSidebar("/obras/fornecedores/1");
-      expect(screen.getByRole("link", { name: /Fornecedores/ })).toHaveClass("bg-brand");
-      expect(screen.getByRole("link", { name: /^Obras$/ })).not.toHaveClass("bg-brand");
+      expect(screen.getByRole("link", { name: /Fornecedores/ })).toHaveClass("bg-brand-soft");
+      expect(screen.getByRole("link", { name: /^Obras$/ })).not.toHaveClass("bg-brand-soft");
     });
   });
 });

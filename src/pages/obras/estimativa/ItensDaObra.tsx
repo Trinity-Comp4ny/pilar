@@ -52,7 +52,7 @@ export function Passinhos({
           aria-label={`Menos ${rotulo.toLowerCase()}`}
           disabled={valor <= 0}
           onClick={() => onChange(valor - 1)}
-          className="grid h-8 w-8 place-items-center rounded-full border text-ink hover:bg-muted disabled:opacity-40"
+          className="grid h-8 w-8 place-items-center rounded-control border text-ink hover:bg-muted disabled:opacity-40"
         >
           <Minus className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -64,7 +64,7 @@ export function Passinhos({
           aria-label={`Mais ${rotulo.toLowerCase()}`}
           disabled={valor >= 100_000}
           onClick={() => onChange(valor + 1)}
-          className="grid h-8 w-8 place-items-center rounded-full border text-ink hover:bg-muted disabled:opacity-40"
+          className="grid h-8 w-8 place-items-center rounded-control border text-ink hover:bg-muted disabled:opacity-40"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
         </button>

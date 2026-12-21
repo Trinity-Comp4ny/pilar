@@ -136,7 +136,7 @@ function CartaoAgente({
           {indicador ?? <span className="text-ink-muted">Ver o que vai medir</span>}
         </p>
         {pedidos > 0 ? (
-          <span className="shrink-0 rounded-full bg-brand px-2 text-xs font-semibold leading-5 text-ink tabular-nums">
+          <span className="shrink-0 rounded-tag bg-brand px-2 text-xs font-semibold leading-5 text-ink tabular-nums">
             {pedidos} {pedidos === 1 ? "pedido" : "pedidos"}
           </span>
         ) : (

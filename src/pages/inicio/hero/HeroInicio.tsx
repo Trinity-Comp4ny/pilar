@@ -129,7 +129,7 @@ function BlocoResumo({ view, visual }: { view: ResumoView; visual: VisualTema })
     return (
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <p>{view.erro ?? "Não foi possível carregar o resumo da semana."}</p>
-        <Button variant="outline" size="sm" className="rounded-full text-ink" onClick={view.onTentarDeNovo}>
+        <Button variant="outline" size="sm" className="text-ink" onClick={view.onTentarDeNovo}>
           Tentar de novo
         </Button>
       </div>
@@ -147,7 +147,7 @@ function BlocoResumo({ view, visual }: { view: ResumoView; visual: VisualTema })
           {conteudo.destaques.map((d, i) => (
             <li
               key={`${i}-${d.texto}`}
-              className={cn("flex items-center gap-2 rounded-full border px-3 py-1 text-xs", visual.chip)}
+              className={cn("flex items-center gap-2 rounded-tag border px-3 py-1 text-xs", visual.chip)}
             >
               <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", PONTO_TOM[d.tom].classe)} aria-hidden="true" />
               <span className="sr-only">{PONTO_TOM[d.tom].rotulo}: </span>

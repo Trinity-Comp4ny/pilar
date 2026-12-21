@@ -127,7 +127,7 @@ export default function Usuarios() {
               <Button
                 variant="ghost"
                 size="xs"
-                className="w-8 rounded-full p-0"
+                className="w-8 p-0"
                 aria-label={`Ações de ${u.nome ?? u.email}`}
                 onClick={(e) => e.stopPropagation()}
               >

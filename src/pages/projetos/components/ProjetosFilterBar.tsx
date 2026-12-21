@@ -154,7 +154,7 @@ function FiltersPanel({
                 type="button"
                 onClick={() => togglePrioridade(p)}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 h-7 rounded-full text-xs border transition-colors",
+                  "flex items-center gap-1.5 px-3 h-7 rounded-control text-xs border transition-colors",
                   active
                     ? "bg-brand text-ink border-brand"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted border-transparent"
@@ -180,7 +180,7 @@ function FiltersPanel({
                 type="button"
                 onClick={() => toggleDeadline(d.id)}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 h-7 rounded-full text-xs border transition-colors",
+                  "flex items-center gap-1.5 px-3 h-7 rounded-control text-xs border transition-colors",
                   active
                     ? "bg-brand text-ink border-brand"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted border-transparent"
@@ -264,9 +264,7 @@ function FilterSection({
           {icon}
           <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</span>
           {count !== undefined && count > 0 && (
-            <span className="text-xs bg-brand text-ink rounded-full px-1.5 py-0 min-w-[18px] tabular-nums">
-              {count}
-            </span>
+            <span className="text-xs bg-brand text-ink rounded-tag px-1.5 py-0 min-w-[18px] tabular-nums">{count}</span>
           )}
         </div>
         <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
@@ -367,7 +365,7 @@ function PeriodoSection({
                 type="button"
                 onClick={() => onChange({ ...filters, dataCampo: opt.id })}
                 className={cn(
-                  "px-3 h-7 rounded-full text-xs border transition-colors",
+                  "px-3 h-7 rounded-control text-xs border transition-colors",
                   active
                     ? "bg-brand text-ink border-brand"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted border-transparent"

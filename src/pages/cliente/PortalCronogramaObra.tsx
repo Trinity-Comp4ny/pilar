@@ -141,7 +141,7 @@ export function CronogramaObraContent({ frentes }: { frentes: ClienteObraFrente[
                   </div>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${ESTADO_FRENTE[f.estado].badge}`}
+                  className={`shrink-0 rounded-tag px-2.5 py-0.5 text-xs font-medium ${ESTADO_FRENTE[f.estado].badge}`}
                 >
                   {ESTADO_FRENTE[f.estado].label}
                 </span>

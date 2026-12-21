@@ -30,7 +30,7 @@ export function PlanCard({ plan, cycle }: PlanCardProps) {
       )}
     >
       {plan.destaque && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand text-ink text-[11px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand text-ink text-[11px] uppercase tracking-widest font-semibold px-3 py-1 rounded-tag">
           Mais popular
         </span>
       )}
@@ -72,7 +72,7 @@ export function PlanCard({ plan, cycle }: PlanCardProps) {
         to={`/checkout?plano=${plan.slug}&ciclo=${cycle}`}
         aria-label={`Assinar plano ${plan.nome}`}
         className={cn(
-          "w-full px-6 py-3 rounded-full font-medium text-sm transition-all flex items-center justify-center gap-2 group",
+          "w-full px-6 py-3 rounded-control font-medium text-sm transition-all flex items-center justify-center gap-2 group",
           plan.destaque ? "bg-brand text-ink hover:bg-brand/90" : "bg-ink-soft text-white hover:bg-black"
         )}
       >

@@ -267,7 +267,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
                                 <Badge variant="secondary" className="text-sm shrink-0">
                                   {disc.nome}
                                 </Badge>
-                                <div className="flex items-center gap-1.5 rounded-full border bg-white px-2.5 h-8 shrink-0">
+                                <div className="flex items-center gap-1.5 rounded-control border bg-white px-2.5 h-8 shrink-0">
                                   <Input
                                     type="number"
                                     min={0}

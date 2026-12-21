@@ -21,11 +21,7 @@ export default function MetasPage() {
     >
       <div className="sticky top-0 z-20 w-full bg-background border-b">
         <PageHeader title="Metas">
-          <Button
-            variant="brand"
-            className="rounded-full h-9 px-4 text-[13px] font-medium"
-            onClick={() => setNovaMetaOpen(true)}
-          >
+          <Button variant="brand" className="h-9 px-4 text-[13px] font-medium" onClick={() => setNovaMetaOpen(true)}>
             <Plus size={14} className="mr-1.5" />
             Nova meta
           </Button>

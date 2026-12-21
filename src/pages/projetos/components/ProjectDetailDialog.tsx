@@ -281,7 +281,7 @@ export function ProjectDetailDialog({
                     <Badge className={statusConfig?.color}>{statusConfig?.label}</Badge>
                     {priorityConfig && (
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${priorityConfig.bgColor} ${priorityConfig.color}`}
+                        className={`text-xs px-2 py-0.5 rounded-tag font-medium ${priorityConfig.bgColor} ${priorityConfig.color}`}
                       >
                         {priorityConfig.label}
                       </span>
@@ -519,19 +519,19 @@ export function ProjectDetailDialog({
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="text-sm font-medium">{disc.disciplina}</span>
                                   {disc.etapa != null && (
-                                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                                    <span className="text-xs px-1.5 py-0.5 rounded-tag bg-muted text-muted-foreground">
                                       Etapa {disc.etapa}
                                     </span>
                                   )}
                                   {prioDisc && (
                                     <span
-                                      className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${prioDisc.bgColor} ${prioDisc.color}`}
+                                      className={`text-xs px-1.5 py-0.5 rounded-tag font-medium ${prioDisc.bgColor} ${prioDisc.color}`}
                                     >
                                       {prioDisc.label}
                                     </span>
                                   )}
                                   {atrasada && (
-                                    <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
+                                    <span className="text-xs px-1.5 py-0.5 rounded-tag font-semibold bg-danger-soft text-danger-strong flex items-center gap-1">
                                       <AlertTriangle size={10} /> Atrasada
                                     </span>
                                   )}

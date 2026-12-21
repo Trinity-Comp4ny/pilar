@@ -418,14 +418,14 @@ export default function ProjetosKanban() {
               <Button
                 variant="outline"
                 size="icon"
-                className="rounded-full h-9 w-9 shrink-0"
+                className="h-9 w-9 shrink-0"
                 onClick={() => setIsDisciplinasOpen(true)}
               >
                 <Settings2 className="h-4 w-4" />
                 <span className="sr-only">Disciplinas</span>
               </Button>
             ) : (
-              <Button variant="outline" className="rounded-full text-sm h-9" onClick={() => setIsDisciplinasOpen(true)}>
+              <Button variant="outline" className="text-sm h-9" onClick={() => setIsDisciplinasOpen(true)}>
                 <Settings2 className="mr-2 h-4 w-4" />
                 Disciplinas
               </Button>

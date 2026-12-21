@@ -86,7 +86,7 @@ export function ContatosCliente({ cliente, podeEditar }: Props) {
               type="button"
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-full"
+              className="h-8 w-8"
               aria-label="Adicionar contato"
               onClick={() => abrir("novo")}
             >

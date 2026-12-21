@@ -102,7 +102,7 @@ export function FaturasCartaoTable({ cartaoId, onDetalhe, onPagar }: FaturasCart
               <Button
                 size="sm"
                 variant="brand"
-                className="rounded-full"
+
                 onClick={(e) => {
                   e.stopPropagation();
                   onPagar(f);

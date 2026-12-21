@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  */
 export function filterTriggerClass(ativo: boolean, className?: string) {
   return cn(
-    "h-9 max-w-[240px] shrink-0 gap-1.5 rounded-full px-3.5 text-[13px] font-normal",
+    "h-9 max-w-[240px] shrink-0 gap-1.5 rounded-control px-3.5 text-[13px] font-normal",
     // Gatilho de filtro é `outline` que muda de estado, não botão primário: a regra
     // contra re-estilizar com bg-brand não se aplica.
     // eslint-disable-next-line no-restricted-syntax

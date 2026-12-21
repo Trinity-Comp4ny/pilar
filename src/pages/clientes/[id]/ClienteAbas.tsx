@@ -16,14 +16,7 @@ import type { RecebivelResumo } from "@/pages/clientes/hooks/useClienteRelacao";
 import { IconeCaixa, Indicador, LINHA, Parcela, Secao } from "./Secao";
 
 const BotaoMais = ({ rotulo, onClick }: { rotulo: string; onClick: () => void }) => (
-  <Button
-    type="button"
-    variant="ghost"
-    size="icon"
-    className="h-8 w-8 rounded-full"
-    aria-label={rotulo}
-    onClick={onClick}
-  >
+  <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label={rotulo} onClick={onClick}>
     <Plus className="h-4 w-4" />
   </Button>
 );

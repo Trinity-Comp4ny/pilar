@@ -123,10 +123,10 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
           <Button
             variant="ghost"
             size="icon"
-            className="relative h-9 w-9 shrink-0 rounded-full hover:bg-brand/30"
+            className="relative h-10 w-10 shrink-0 text-ink-soft hover:bg-black/5 hover:text-ink"
             aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} não lidas` : "Notificações"}
           >
-            <Bell className="h-[18px] w-[18px] text-black/70" strokeWidth={1.5} />
+            <Bell className="h-5 w-5" />
             {naoLidas > 0 && (
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-chart-danger ring-2 ring-white" />
             )}
@@ -369,7 +369,7 @@ function ChipCategoria({
       aria-pressed={ativo}
       aria-label={label}
       className={cn(
-        "whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+        "whitespace-nowrap rounded-tag border px-2.5 py-1 text-xs font-medium transition-colors",
         ativo
           ? "border-brand bg-brand text-ink"
           : "border-border text-muted-foreground hover:bg-muted/60 hover:text-ink"

@@ -233,7 +233,7 @@ export default function ComprarTokens() {
               </div>
               <Button
                 variant="brand"
-                className="rounded-full"
+
                 onClick={() => {
                   queryClient.invalidateQueries({ queryKey: ["uso-empresa", profile?.empresa_id] });
                   navigate("/inicio");

@@ -110,12 +110,7 @@ export function ListaDecisoes({
                     </Button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="xs"
-                          className="w-8 rounded-full p-0"
-                          aria-label={`Mais ações: ${d.titulo}`}
-                        >
+                        <Button variant="ghost" size="xs" className="w-8 p-0" aria-label={`Mais ações: ${d.titulo}`}>
                           <MoreHorizontal size={16} />
                         </Button>
                       </DropdownMenuTrigger>

@@ -457,7 +457,7 @@ export default function Clientes() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full"
+
                   onClick={() => setPage((p) => Math.max(p - 1, 0))}
                   disabled={page === 0 || isFetching}
                 >
@@ -467,7 +467,7 @@ export default function Clientes() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full"
+
                   onClick={() => setPage((p) => Math.min(p + 1, totalPages - 1))}
                   disabled={page >= totalPages - 1 || isFetching}
                 >

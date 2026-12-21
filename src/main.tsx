@@ -5,11 +5,14 @@ import { initMonitoring, monitoring } from "./lib/monitoring";
 import { initAnalytics } from "./lib/analytics";
 import { initStaleChunkReload } from "./lib/staleChunkReload";
 import { envWarnings } from "./lib/env";
+import { iniciarTema } from "./lib/tema";
 import { iniciarCapturaInstalacao } from "./lib/instalarApp";
 
 initMonitoring();
 initAnalytics();
 initStaleChunkReload();
+// Ajuste de aparência deste aparelho (Portal Ultra), antes do primeiro desenho.
+iniciarTema();
 // Antes do React: o Android avisa cedo que o app pode ser instalado (ver instalarApp.ts).
 iniciarCapturaInstalacao();
 

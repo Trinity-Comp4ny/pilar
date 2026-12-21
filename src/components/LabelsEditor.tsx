@@ -35,7 +35,7 @@ export function LabelsEditor({ value, onChange, readOnly }: LabelsEditorProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {value.map((label) => (
-        <Badge key={label} variant="secondary" className="h-7 gap-1.5 rounded-md px-2.5 text-xs font-normal">
+        <Badge key={label} variant="secondary" className="h-7 gap-1.5 px-2.5 text-xs font-normal">
           {label}
           {!readOnly && (
             <button

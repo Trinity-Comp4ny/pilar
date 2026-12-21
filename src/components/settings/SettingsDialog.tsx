@@ -109,7 +109,7 @@ export function SettingsDialog() {
                     onClick={() => openSettings(id)}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-full px-3 py-2 text-sm whitespace-nowrap transition-colors shrink-0",
+                      "flex items-center gap-2.5 rounded-control px-3 py-2 text-sm whitespace-nowrap transition-colors shrink-0",
                       isActive ? "bg-brand text-black/80 font-medium" : "text-black/60 hover:bg-black/4"
                     )}
                   >

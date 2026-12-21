@@ -149,7 +149,7 @@ export function CompanyUsersTab({
               <Button
                 onClick={onAddUser}
                 variant="brand"
-                className="rounded-full"
+
                 disabled={isInviting || !inviteFirstName.trim() || !inviteEmail.trim() || emailInvalido}
               >
                 {isInviting ? "Enviando convite..." : "Adicionar usuário"}
@@ -190,13 +190,13 @@ export function CompanyUsersTab({
                     </div>
                     {isAdmin && !u.id.startsWith("pending-") ? (
                       <div className="flex flex-col gap-2">
-                        <Button variant="outline" size="sm" className="rounded-full" onClick={() => onEditUser(u)}>
+                        <Button variant="outline" size="sm" onClick={() => onEditUser(u)}>
                           Editar
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="rounded-full text-danger-mid"
+                          className="text-danger-mid"
                           onClick={() => onDeleteUser(u.id)}
                           disabled={u.id === currentUserId}
                         >

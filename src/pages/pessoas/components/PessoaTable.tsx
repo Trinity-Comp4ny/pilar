@@ -204,7 +204,7 @@ export function PessoaTable({ pessoas, isLoading, isAdmin, onRowClick, onEditCli
               aria-label="Buscar por nome, cargo, email ou telefone"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-9 pl-9 rounded-full text-[13px]"
+              className="h-9 pl-9 rounded-md text-[13px]"
             />
           </div>
           <FilterSelect

@@ -95,7 +95,7 @@ export function TrialBanner() {
       <button
         type="button"
         onClick={() => openSettings("pagamento")}
-        className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+        className={`shrink-0 rounded-control px-3 py-1 text-xs font-semibold transition-colors ${
           urgent ? "bg-white text-red-600 hover:bg-red-50" : "bg-amber-950/10 text-amber-950 hover:bg-amber-950/20"
         }`}
       >

@@ -30,7 +30,7 @@ export function MobileFab({ label, icon: Icon = Plus, onClick, dataTour, disable
       title={title}
       data-tour={dataTour}
       className={cn(
-        "fixed right-5 z-40 h-11 gap-1.5 rounded-full px-4 text-sm font-semibold shadow-[0_10px_24px_-10px_rgba(26,26,26,0.45)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none md:hidden",
+        "fixed right-5 z-40 h-11 gap-1.5 px-4 text-sm font-semibold shadow-[0_10px_24px_-10px_rgba(26,26,26,0.45)] transition-[bottom] duration-300 ease-out motion-reduce:transition-none md:hidden",
         barraVisivel
           ? "bottom-[calc(5.75rem+env(safe-area-inset-bottom))]"
           : "bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"

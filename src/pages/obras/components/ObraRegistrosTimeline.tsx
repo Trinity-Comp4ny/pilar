@@ -199,14 +199,14 @@ function CartaoDoRegistro({
           </p>
         </div>
         {organizando && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-ink">
+          <span className="inline-flex items-center gap-1.5 rounded-tag bg-brand/15 px-2.5 py-1 text-xs font-semibold text-ink">
             <BusyMark className="h-3 w-3" />
             Organizando
           </span>
         )}
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
+            "inline-flex items-center gap-1 rounded-tag px-2.5 py-1 text-xs font-semibold",
             r.visivel_cliente ? "bg-positive/10 text-positive-strong" : "bg-muted text-ink-soft"
           )}
         >

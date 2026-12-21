@@ -112,7 +112,7 @@ export function SectionTabs({ tabs, value, onValueChange, ariaLabel = "Seções"
             {Icon && <Icon size={20} strokeWidth={1.75} aria-hidden className="shrink-0" />}
             {tab.label}
             {tab.badge !== undefined && (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs leading-none tabular-nums text-muted-foreground">
+              <span className="rounded-tag bg-muted px-1.5 py-0.5 text-xs leading-none tabular-nums text-muted-foreground">
                 {tab.badge}
               </span>
             )}

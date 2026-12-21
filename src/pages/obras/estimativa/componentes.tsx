@@ -110,7 +110,7 @@ export function Contador({ rotulo, valor, onChange, max = 99, erro }: ContadorPr
             aria-label={`Menos ${rotulo.toLowerCase()}`}
             disabled={atual <= 0}
             onClick={() => onChange(atual - 1)}
-            className="grid h-8 w-8 place-items-center rounded-full border text-ink hover:bg-muted disabled:opacity-40"
+            className="grid h-8 w-8 place-items-center rounded-control border text-ink hover:bg-muted disabled:opacity-40"
           >
             <Minus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -122,7 +122,7 @@ export function Contador({ rotulo, valor, onChange, max = 99, erro }: ContadorPr
             aria-label={`Mais ${rotulo.toLowerCase()}`}
             disabled={atual >= max}
             onClick={() => onChange(atual + 1)}
-            className="grid h-8 w-8 place-items-center rounded-full border text-ink hover:bg-muted disabled:opacity-40"
+            className="grid h-8 w-8 place-items-center rounded-control border text-ink hover:bg-muted disabled:opacity-40"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -155,7 +155,7 @@ export function Pilula({ ativa, onClick, children, disabled, title }: PilulaProp
       title={title}
       onClick={onClick}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex h-9 items-center gap-1.5 rounded-control border px-3.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45",
         ativa ? "border-brand bg-brand font-medium text-ink" : "bg-card text-ink-soft hover:bg-muted"
       )}
     >

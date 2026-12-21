@@ -37,7 +37,7 @@ function Secao({
             aria-pressed={atual === o.value}
             onClick={() => onEscolher(o.value)}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-sm transition-colors",
+              "rounded-control border px-3 py-1.5 text-sm transition-colors",
               atual === o.value
                 ? "border-ink bg-brand-soft text-ink"
                 : "border-border text-ink-soft hover:border-ink/30"

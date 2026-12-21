@@ -178,7 +178,7 @@ export default function ChatPage() {
       <AbaAgentesBtn ativo={aba === "pendencias"} onClick={() => setAba("pendencias")}>
         Pendências
         {numPendencias > 0 && (
-          <span className="ml-1.5 rounded-full bg-brand px-1.5 py-0.5 text-xs font-semibold text-ink">
+          <span className="ml-1.5 rounded-tag bg-brand px-1.5 py-0.5 text-xs font-semibold text-ink">
             {numPendencias}
           </span>
         )}
@@ -211,7 +211,7 @@ export default function ChatPage() {
         <PageHeader title="Agentes" center={<div className="hidden items-center gap-1 sm:flex">{abas}</div>}>
           {saldo && (
             <span
-              className="hidden lg:flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground"
+              className="hidden lg:flex items-center gap-1.5 rounded-control border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground"
               title={`Créditos de IA: ${formatCreditos(saldo.tokens_plano)} do plano + ${formatCreditos(saldo.tokens_comprado)} avulsos`}
             >
               <Coins className="h-3.5 w-3.5" />
@@ -223,7 +223,7 @@ export default function ChatPage() {
               onClick={handleReset}
               disabled={loading}
               variant="brand"
-              className="h-9 rounded-full px-4 text-[13px] font-medium"
+              className="h-9 px-4 text-[13px] font-medium"
             >
               <Plus className="h-3.5 w-3.5" />
               Nova conversa
@@ -381,7 +381,7 @@ export default function ChatPage() {
                 <button
                   type="button"
                   onClick={descer}
-                  className="absolute -top-14 left-1/2 flex h-11 min-w-11 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card px-3 text-muted-foreground shadow-elegant transition-colors hover:bg-muted"
+                  className="absolute -top-14 left-1/2 flex h-11 min-w-11 -translate-x-1/2 items-center justify-center rounded-control border border-border bg-card px-3 text-muted-foreground shadow-elegant transition-colors hover:bg-muted"
                   aria-label="Descer para a mensagem mais recente"
                 >
                   <ArrowDown className="h-4 w-4" />
@@ -414,7 +414,7 @@ function AbaAgentesBtn({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex h-8 items-center rounded-full px-3 text-[13px] font-medium transition-colors",
+        "flex h-8 items-center rounded-control px-3 text-[13px] font-medium transition-colors",
         ativo ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/60"
       )}
     >
@@ -479,7 +479,7 @@ function InputPanel({
         <div className="flex items-center gap-2 min-w-0">
           {/* Escolher projeto: escopa a conversa a um projeto real (spec 007). */}
           {projetoAtivo ? (
-            <span className="flex items-center gap-1.5 rounded-full bg-brand/15 pl-2.5 pr-1 py-1 text-xs text-ink">
+            <span className="flex items-center gap-1.5 rounded-tag bg-brand/15 pl-2.5 pr-1 py-1 text-xs text-ink">
               <FolderKanban className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate max-w-[160px]">{projetoLabel}</span>
               <button
@@ -496,7 +496,7 @@ function InputPanel({
               <Select value="" onValueChange={(v) => onProjeto(v || null)}>
                 <SelectTrigger
                   aria-label="Escolher projeto em foco"
-                  className="h-8 w-auto gap-1.5 rounded-full border-black/10 px-3 text-xs text-ink-soft"
+                  className="h-8 w-auto gap-1.5 rounded-control border-black/10 px-3 text-xs text-ink-soft"
                 >
                   <FolderKanban className="h-3.5 w-3.5" />
                   <SelectValue placeholder="Escolher projeto" />

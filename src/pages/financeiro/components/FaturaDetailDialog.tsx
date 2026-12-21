@@ -97,7 +97,7 @@ export function FaturaDetailDialog({ fatura, open, onOpenChange, onPagar }: Fatu
                     <p className="text-sm text-muted-foreground">Valor restante</p>
                     <p className="text-base font-semibold">{formatCurrency(fatura.valor_total - fatura.valor_pago)}</p>
                   </div>
-                  <Button variant="brand" className="rounded-full px-5 py-2.5 text-sm" onClick={() => onPagar(fatura)}>
+                  <Button variant="brand" className="px-5 py-2.5 text-sm" onClick={() => onPagar(fatura)}>
                     <DollarSign className="h-4 w-4 mr-2" />
                     Pagar fatura
                   </Button>

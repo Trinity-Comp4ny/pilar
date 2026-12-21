@@ -92,7 +92,7 @@ export function KanbanColumn({
       <header className="flex h-10 items-center gap-2 px-1">
         <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
         <h3 className="truncate text-sm font-medium text-foreground">{title}</h3>
-        <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{count}</span>
+        <span className="rounded-tag bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{count}</span>
         <div className="ml-auto flex items-center">
           {actions && <KanbanColumnMenu {...actions} />}
           {onCollapse && (

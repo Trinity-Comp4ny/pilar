@@ -293,11 +293,11 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
     <div className="flex flex-wrap items-center gap-2">
       <Popover open={searchOpen} onOpenChange={setSearchOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" className="h-9 rounded-full text-sm gap-1.5">
+          <Button variant="outline" className="h-9 text-sm gap-1.5">
             <Search className="h-4 w-4" />
             Localizar
             {filtrados.length > 0 && (
-              <span className="ml-0.5 rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground leading-none">
+              <span className="ml-0.5 rounded-tag bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground leading-none">
                 {filtrados.length}
               </span>
             )}

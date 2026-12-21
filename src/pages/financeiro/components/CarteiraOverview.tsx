@@ -82,7 +82,7 @@ export function CarteiraOverview({ contas, faturas, onDetalhe, onPagar }: Cartei
                     <Button
                       size="sm"
                       variant="brand"
-                      className="rounded-full shrink-0"
+                      className="shrink-0"
                       onClick={(e) => {
                         e.stopPropagation();
                         onPagar(f);

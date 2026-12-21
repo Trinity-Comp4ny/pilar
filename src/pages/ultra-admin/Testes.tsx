@@ -324,7 +324,7 @@ export default function Testes() {
             <Button
               variant="ghost"
               size="xs"
-              className="w-8 rounded-full p-0"
+              className="w-8 p-0"
               aria-label={`Ações de ${r.empresaNome}`}
               onClick={parar}
             >
@@ -406,7 +406,7 @@ export default function Testes() {
             <Button
               variant="ghost"
               size="xs"
-              className="w-8 rounded-full p-0"
+              className="w-8 p-0"
               aria-label={`Ações de ${r.empresaNome}`}
               onClick={parar}
             >

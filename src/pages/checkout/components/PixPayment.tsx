@@ -107,10 +107,10 @@ export function PixPayment({
 
       <div className="space-y-3">
         {/* min-w-0 e truncate: o código Pix é longo e não pode esticar o diálogo da compra de tokens. */}
-        <p className="min-w-0 truncate rounded-full border border-border bg-muted px-5 py-3 font-mono text-xs text-ink-soft">
+        <p className="min-w-0 truncate rounded-control border border-border bg-muted px-5 py-3 font-mono text-xs text-ink-soft">
           {payload}
         </p>
-        <Button type="button" variant="brand" onClick={handleCopy} className="h-12 w-full rounded-full font-semibold">
+        <Button type="button" variant="brand" onClick={handleCopy} className="h-12 w-full font-semibold">
           {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
           Copiar código
         </Button>

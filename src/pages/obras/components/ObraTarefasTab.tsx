@@ -30,7 +30,7 @@ function MolduraAba({ toolbar, search, primaryAction, children }: MolduraTarefas
                 onChange={(e) => search.onChange(e.target.value)}
                 placeholder={search.placeholder ?? "Buscar"}
                 aria-label={search.placeholder ?? "Buscar"}
-                className="h-9 rounded-full pl-8"
+                className="h-9 rounded-md pl-8"
               />
             </div>
           )}

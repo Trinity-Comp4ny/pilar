@@ -22,6 +22,7 @@ import {
   Smile,
   MessagesSquare,
   MessageSquare,
+  Palette,
   ShieldCheck,
   Siren,
   Target,
@@ -51,6 +52,7 @@ export type UltraSecaoId =
   | "cerebro"
   | "comunicados"
   | "previas"
+  | "aparencia"
   | "atividade"
   | "incidentes"
   | "custos-ia"
@@ -117,6 +119,7 @@ export const ULTRA_SECOES: readonly UltraSecao[] = [
     icon: FlaskConical,
     group: "Produto",
   },
+  { id: "aparencia", title: "Aparência", url: `${ULTRA_ADMIN_BASE}/aparencia`, icon: Palette, group: "Produto" },
   {
     id: "estimativa",
     title: "Estimativa de obra",

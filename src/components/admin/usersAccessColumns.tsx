@@ -42,7 +42,7 @@ export function buildUsersColumns({
           <span className="line-clamp-1">{u.name}</span>
           {u.isPending && <Badge variant="secondary">Pendente</Badge>}
           {u.id === currentUserId && (
-            <Badge variant="outline" className="h-5 rounded-full border-black/10 bg-black/5 px-2 text-xs text-black/60">
+            <Badge variant="outline" className="h-5 rounded-tag border-black/10 bg-black/5 px-2 text-xs text-black/60">
               Você
             </Badge>
           )}
@@ -55,23 +55,23 @@ export function buildUsersColumns({
       header: "Tipo de conta",
       cell: (u) => (
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="rounded-full border-black/10 bg-black/5 text-black/70">
+          <Badge variant="outline" className="border-black/10 bg-black/5 text-black/70">
             {roleBadge[u.role]}
           </Badge>
           {u.role === "coordenador" && u.financeiroDelegado && (
-            <Badge variant="outline" className="rounded-full border-brand/20 bg-brand/10 text-ink gap-1">
+            <Badge variant="outline" className="border-brand/20 bg-brand/10 text-ink gap-1">
               <Wallet size={11} strokeWidth={1.75} />
               Financeiro
             </Badge>
           )}
           {u.role === "coordenador" && u.equipeDelegado && (
-            <Badge variant="outline" className="rounded-full border-brand/20 bg-brand/10 text-ink gap-1">
+            <Badge variant="outline" className="border-brand/20 bg-brand/10 text-ink gap-1">
               <UsersIcon size={11} strokeWidth={1.75} />
               Equipe
             </Badge>
           )}
           {u.role === "coordenador" && u.metasDelegado && (
-            <Badge variant="outline" className="rounded-full border-brand/20 bg-brand/10 text-ink gap-1">
+            <Badge variant="outline" className="border-brand/20 bg-brand/10 text-ink gap-1">
               <Target size={11} strokeWidth={1.75} />
               Metas
             </Badge>

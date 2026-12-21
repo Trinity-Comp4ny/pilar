@@ -68,7 +68,7 @@ export function PassoEscopo({ f }: { f: PropostaFormulario }) {
                 aria-pressed={ativo}
                 onClick={() => escolher(c.id)}
                 className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium",
+                  "inline-flex h-8 items-center gap-1.5 rounded-control border px-3 text-xs font-medium",
                   ativo ? "border-foreground bg-foreground text-background" : "border-input hover:bg-muted"
                 )}
               >

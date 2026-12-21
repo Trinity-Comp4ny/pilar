@@ -173,13 +173,13 @@ export default function EmpresaDetalhe() {
       }
       header={
         <PageHeader title={empresa.nome} breadcrumbs={[{ label: "Empresas", to: "/ultra-admin/empresas" }]}>
-          <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => setDialog("editar")}>
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog("editar")}>
             <Pencil size={14} />
             Editar
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="rounded-full px-2" aria-label="Mais ações">
+              <Button variant="outline" size="sm" className="px-2" aria-label="Mais ações">
                 <MoreHorizontal size={16} />
               </Button>
             </DropdownMenuTrigger>

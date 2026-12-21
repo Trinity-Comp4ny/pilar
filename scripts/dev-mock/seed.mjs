@@ -685,6 +685,7 @@ export function tabelas(nLeads) {
     leads,
     lead_etapas: etapas,
     profiles: [profile],
+    ai_token_saldo: [{ empresa_id: EMPRESA, saldo_plano: 1_650_000, saldo_comprado: 500_000 }],
     pilar_subscriptions: [{ empresa_id: EMPRESA, status: "active", plano: "pro" }],
   };
 }

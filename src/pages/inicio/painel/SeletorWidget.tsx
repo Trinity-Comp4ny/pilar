@@ -73,7 +73,7 @@ export function SeletorWidget({ aberto, onFechar, secaoInicial, jaNoPainel, pode
               <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
                 <div className="mb-3 flex flex-wrap items-baseline gap-2">
                   <h3 className="text-sm font-medium tracking-tight">{preview.titulo}</h3>
-                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="rounded-tag bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     exemplo
                   </span>
                 </div>

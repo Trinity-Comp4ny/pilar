@@ -49,7 +49,7 @@ export function MfaHelpModal({ open, onOpenChange }: MfaHelpModalProps) {
                     {step.apps.map((app) => (
                       <span
                         key={app}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-muted rounded-full text-xs font-medium text-ink-soft"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-muted rounded-control text-xs font-medium text-ink-soft"
                       >
                         <Smartphone className="w-3.5 h-3.5" />
                         {app}

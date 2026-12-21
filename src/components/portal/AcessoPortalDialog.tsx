@@ -189,7 +189,7 @@ export function AcessoPortalDialog({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 rounded-full"
+                        className="h-8 w-8"
                         title={a.status === "ativo" ? "Enviar novo acesso" : "Reenviar convite"}
                         onClick={() => reenviar(a)}
                         loading={reenviando === a.id}
@@ -203,7 +203,7 @@ export function AcessoPortalDialog({
                         variant="ghost"
                         size="icon"
                         title="Revogar acesso"
-                        className="h-8 w-8 rounded-full text-danger-strong"
+                        className="h-8 w-8 text-danger-strong"
                         onClick={() => setRevogar(a)}
                         aria-label={`Revogar o acesso de ${a.email}`}
                       >
