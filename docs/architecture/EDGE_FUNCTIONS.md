@@ -85,7 +85,7 @@ acima; candidata a remoção, lembrando que apagar o código não despublica a f
 
 | Função | O que faz | Chamada por | Login | Secrets | Teste |
 | --- | --- | --- | --- | --- | --- |
-| `acesso-login` | Porta do login de Campo e Portal do cliente: confere o Turnstile e chama campo_login/portal_login com o IP real do visitante. | **sem chamador conhecido** | própria | `SUPABASE_SERVICE_ROLE_KEY` `SUPABASE_URL` `TURNSTILE_SECRET_KEY` | sim |
+| `acesso-login` | Porta do login de Campo e Portal do cliente: confere o Turnstile e chama campo_login/portal_login com o IP real do visitante. | app | própria | `SUPABASE_SERVICE_ROLE_KEY` `SUPABASE_URL` `TURNSTILE_SECRET_KEY` | sim |
 | `auth-email-hook` | Hook de e-mail do Supabase Auth: monta convite e recuperação de senha e envia pelo Resend. | Supabase Auth (hook de e-mail) | própria | `AUTH_HOOK_SEND_EMAIL_SECRET` | sim |
 | `convidado-esqueci-senha` | Público: "Esqueci a senha" do Portal do Cliente e do Pilar Campo. Envia link de 1 hora sem mexer na senha atual; resposta igual exista a conta ou não. | app | própria | `SUPABASE_SERVICE_ROLE_KEY` `SUPABASE_URL` | sim |
 
@@ -158,7 +158,6 @@ acima; candidata a remoção, lembrando que apagar o código não despublica a f
 - `portal-entrega-download`
 - `portal-get-projeto`
 - `upload-portal-entrega`
-- `acesso-login`
 - `send-invoice-reminder`
 - `feedback-sync`
 - `ops-export-funil`
