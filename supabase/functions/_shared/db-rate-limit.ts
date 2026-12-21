@@ -10,6 +10,7 @@
 
 import { type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsonResponse } from "./cors.ts";
+import { clientIp } from "./client-ip.ts";
 
 export interface RateLimitOptions {
   /** Identificador do bucket — ex: "checkout_create", "delete_user". */
@@ -46,11 +47,8 @@ export async function checkDbRateLimit(svc: SupabaseClient, opts: RateLimitOptio
 /** Extrai key padrão para rate limit: user_id > IP > "anonymous". */
 export function getClientKey(req: Request, userId?: string | null): string {
   if (userId) return `uid:${userId}`;
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return `ip:${forwarded.split(",")[0].trim()}`;
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) return `ip:${realIp.trim()}`;
-  return "anonymous";
+  const ip = clientIp(req);
+  return ip ? `ip:${ip}` : "anonymous";
 }
 
 /**
