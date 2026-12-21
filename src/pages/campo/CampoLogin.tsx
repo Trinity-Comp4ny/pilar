@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { captchaAcessoRequerido, loginAcesso } from "@/lib/acessoLogin";
 import { getCampoToken, setCampoToken } from "./useCampoAuth";
 
 import { BusyMark } from "@/components/motion/BusyMark";
@@ -21,6 +22,9 @@ export default function CampoLogin() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
+  // Turnstile: token de uso único; depois de cada tentativa o widget é remontado.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   // Já tem sessão? vai direto.
   useEffect(() => {
@@ -35,9 +39,16 @@ export default function CampoLogin() {
     }
     setLoading(true);
     try {
-      const { data, error } = await supabase.rpc("campo_login", { p_email: email.trim(), p_senha: senha });
-      if (error) throw error;
-      const res = data as unknown as LoginResp;
+      const r = await loginAcesso("campo", email.trim(), senha, captchaToken);
+      if (r.limite) {
+        toast.error("Muitas tentativas", { description: "Aguarde alguns minutos e tente novamente." });
+        return;
+      }
+      if (r.captcha) {
+        toast.error("Verificação não concluída", { description: "Refaça a verificação e tente de novo." });
+        return;
+      }
+      const res = r.data as LoginResp | null;
       if (!res?.ok || !res.token) {
         toast.error("Não foi possível entrar", { description: res?.erro ?? "Email ou senha inválidos" });
         return;
@@ -47,6 +58,8 @@ export default function CampoLogin() {
     } catch {
       toast.error("Falha na conexão", { description: "Verifique a internet e tente de novo." });
     } finally {
+      setCaptchaToken(null);
+      setCaptchaKey((k) => k + 1);
       setLoading(false);
     }
   };
@@ -94,7 +107,16 @@ export default function CampoLogin() {
           </Link>
         </div>
 
-        <Button type="submit" variant="brand" className={botaoAuth} disabled={loading}>
+        {captchaAcessoRequerido && (
+          <TurnstileWidget key={captchaKey} onToken={setCaptchaToken} onError={() => setCaptchaToken(null)} />
+        )}
+
+        <Button
+          type="submit"
+          variant="brand"
+          className={botaoAuth}
+          disabled={loading || (captchaAcessoRequerido && !captchaToken)}
+        >
           {loading && <BusyMark className="mr-2 h-5 w-5" />}
           Entrar
         </Button>

@@ -113,6 +113,10 @@ verify_jwt = false
 [functions.pilar-checkout-create]
 verify_jwt = false
 
+# Login de Campo/Portal: sem sessão ainda; valida Turnstile e chama as RPCs com service_role.
+[functions.acesso-login]
+verify_jwt = false
+
 # Landing (SPEC 149): clique em "Agendar demonstração" chega por sendBeacon, sem
 # login nem header de autorização. Sem dado pessoal; limite por IP na função.
 [functions.registrar-interesse-demo]

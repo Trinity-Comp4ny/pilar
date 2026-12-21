@@ -8,6 +8,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getPortalToken, setPortalToken } from "@/hooks/useClienteAuth";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
+import { captchaAcessoRequerido, loginAcesso } from "@/lib/acessoLogin";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { clienteLoginSchema, clienteLoginDefaultValues, type ClienteLoginFormData } from "@/schemas";
 
@@ -21,6 +23,9 @@ export default function ClienteLogin() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  // Turnstile: token de uso único; depois de cada tentativa o widget é remontado.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   useEffect(() => {
     // Sessão expirou e o ClientePrivateRoute redirecionou pra cá: explica o motivo
@@ -61,12 +66,16 @@ export default function ClienteLogin() {
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.rpc("portal_login", {
-        p_email: values.email,
-        p_senha: values.password,
-      });
-
-      if (error) throw error;
+      const r = await loginAcesso("portal", values.email, values.password, captchaToken);
+      if (r.limite) {
+        toast.error("Muitas tentativas", { description: "Aguarde alguns minutos e tente novamente." });
+        return;
+      }
+      if (r.captcha) {
+        toast.error("Verificação não concluída", { description: "Refaça a verificação e tente de novo." });
+        return;
+      }
+      const data = r.data;
       if (!data) throw new Error("credencial");
 
       // RPC portal_login retorna Json no schema; estrutura { token, nome } é contrato do backend.
@@ -88,6 +97,8 @@ export default function ClienteLogin() {
         toast.error("Erro ao fazer login", { description: "Email ou senha inválidos." });
       }
     } finally {
+      setCaptchaToken(null);
+      setCaptchaKey((k) => k + 1);
       setIsLoading(false);
     }
   };
@@ -145,7 +156,16 @@ export default function ClienteLogin() {
             )}
           />
 
-          <Button variant="brand" className={botaoAuth} type="submit" disabled={isLoading}>
+          {captchaAcessoRequerido && (
+            <TurnstileWidget key={captchaKey} onToken={setCaptchaToken} onError={() => setCaptchaToken(null)} />
+          )}
+
+          <Button
+            variant="brand"
+            className={botaoAuth}
+            type="submit"
+            disabled={isLoading || (captchaAcessoRequerido && !captchaToken)}
+          >
             {isLoading ? (
               <>
                 <BusyMark className="mr-2 h-4 w-4" /> Entrando...
