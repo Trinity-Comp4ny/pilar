@@ -38,9 +38,12 @@ vi.mock("./ProjetoVisaoGeralTab", () => ({
     </div>
   ),
 }));
-const acesso = vi.hoisted(() => ({ isAdmin: true, role: "admin" }));
+const acesso = vi.hoisted(() => ({ isAdmin: true, role: "admin", arquivos: true }));
 vi.mock("@/hooks/usePermissions", () => ({
-  usePermissions: () => ({ ...acesso, can: () => acesso.isAdmin }),
+  usePermissions: () => ({
+    ...acesso,
+    can: (f: string) => (f === "projeto_arquivos" ? acesso.arquivos : acesso.isAdmin),
+  }),
 }));
 vi.mock("@/components/tarefas/TarefaDialog", () => ({
   TarefaDialog: (p: {
@@ -285,6 +288,7 @@ describe("ProjetoDetailTabs", () => {
     mobile.value = false;
     acesso.isAdmin = true;
     acesso.role = "admin";
+    acesso.arquivos = true;
     salvar.mockResolvedValue(undefined);
     remover.mockResolvedValue(undefined);
   });
@@ -430,6 +434,18 @@ describe("ProjetoDetailTabs", () => {
     fireEvent.click(screen.getByRole("button", { name: "abrir-pela-tabela" }));
     expect(screen.getByRole("dialog", { name: "disciplina" })).toHaveTextContent("disciplina:Estrutural");
     expect(rota.atual).toContain("#disciplinas");
+  });
+
+  it("aba Arquivos aparece com a feature projeto_arquivos ligada", () => {
+    montar();
+    expect(screen.getByRole("tab", { name: "Arquivos" })).toBeInTheDocument();
+  });
+
+  it("sem a feature projeto_arquivos a aba Arquivos some e o hash #arquivos cai na visão geral", () => {
+    acesso.arquivos = false;
+    montar("/projetos/proj-1#arquivos");
+    expect(screen.queryByRole("tab", { name: "Arquivos" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("aba-visao-geral")).toBeInTheDocument();
   });
 
   it("abre em Disciplinas/tabela e troca de aba atualiza o hash", async () => {

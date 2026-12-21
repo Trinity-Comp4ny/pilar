@@ -160,7 +160,7 @@ begin
   -- OBRAS (administração + preço fechado) + frentes, orçamento, conta, RDO
   -- =====================================================================
   -- SPEC 174: aba Projeto é opt-in; ligada no seed para o teste visual.
-  update public.empresas set features = coalesce(features, '{}'::jsonb) || '{"obras_projeto": true, "estimativa_obra": true}'::jsonb where id = v_emp;
+  update public.empresas set features = coalesce(features, '{}'::jsonb) || '{"obras_projeto": true, "estimativa_obra": true, "projeto_arquivos": true}'::jsonb where id = v_emp;
 
   -- estimativa por escopo (SPEC 176), com serviços e custos ilustrativos
   insert into public.estimativas_obra (id, empresa_id, nome, cliente_nome, created_by, ficha) values
