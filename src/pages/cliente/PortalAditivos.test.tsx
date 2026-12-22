@@ -110,7 +110,7 @@ describe("PortalAditivos", () => {
 
   it("no início do portal esconde os já respondidos", async () => {
     lista = [{ ...pendente, status: "aprovado" }];
-    const { container } = montar(<PortalAditivos apenasPendentes />);
+    const { container } = montar(<PortalAditivos mostrar="pendentes" />);
     await waitFor(() => expect(rpc).toHaveBeenCalled());
     expect(container.textContent).toBe("");
   });

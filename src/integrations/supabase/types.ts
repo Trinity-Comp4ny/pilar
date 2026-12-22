@@ -8304,6 +8304,81 @@ export type Database = {
           },
         ]
       }
+      projeto_atualizacoes: {
+        Row: {
+          atualizada_em: string
+          criada_em: string
+          empresa_id: string
+          id: string
+          projeto_id: string
+          publicada_em: string | null
+          publicada_por: string | null
+          publicada_por_nome: string | null
+          retirada_em: string | null
+          texto: string
+        }
+        Insert: {
+          atualizada_em?: string
+          criada_em?: string
+          empresa_id: string
+          id?: string
+          projeto_id: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          publicada_por_nome?: string | null
+          retirada_em?: string | null
+          texto: string
+        }
+        Update: {
+          atualizada_em?: string
+          criada_em?: string
+          empresa_id?: string
+          id?: string
+          projeto_id?: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          publicada_por_nome?: string | null
+          retirada_em?: string | null
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projeto_atualizacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_publicada_por_fkey"
+            columns: ["publicada_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_publicada_por_fkey"
+            columns: ["publicada_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       projeto_disciplina_checklist: {
         Row: {
           concluido: boolean
@@ -13876,6 +13951,14 @@ export type Database = {
           valor: number
         }[]
       }
+      portal_listar_atualizacoes: {
+        Args: { p_projeto_id: string; p_token: string }
+        Returns: {
+          id: string
+          publicada_em: string
+          texto: string
+        }[]
+      }
       portal_listar_entregas: {
         Args: { p_projeto_id: string; p_token: string }
         Returns: {
@@ -13974,6 +14057,14 @@ export type Database = {
       }
       projeto_aditivo_prazo_criar: {
         Args: { p_dias: number; p_justificativa?: string; p_projeto: string }
+        Returns: string
+      }
+      projeto_atualizacao_retirar: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      projeto_atualizacao_salvar: {
+        Args: { p_projeto: string; p_publicar?: boolean; p_texto: string }
         Returns: string
       }
       projeto_monitoramento_configurar: {

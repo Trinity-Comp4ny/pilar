@@ -130,9 +130,9 @@ function AditivoCard({ aditivo, mostrarOrigem }: { aditivo: AditivoPortal; mostr
 }
 
 /** Aditivos enviados pelo escritório: os que aguardam resposta primeiro. */
-export function PortalAditivos({ projetoId, apenasPendentes }: { projetoId?: string; apenasPendentes?: boolean }) {
+export function PortalAditivos({ projetoId, mostrar }: { projetoId?: string; mostrar?: "pendentes" | "respondidos" }) {
   const { data = [] } = usePortalAditivos(projetoId);
-  const lista = apenasPendentes ? data.filter(aguardaResposta) : data;
+  const lista = mostrar ? data.filter((a) => aguardaResposta(a) === (mostrar === "pendentes")) : data;
   if (!lista.length) return null;
   return (
     <div className="space-y-3">

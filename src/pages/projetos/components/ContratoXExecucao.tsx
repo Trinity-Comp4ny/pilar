@@ -60,7 +60,9 @@ export function ContratoXExecucao({ projetoId, disciplinas, canEdit, onPrepararA
       header: "Última mudança",
       className: "max-w-xs",
       mobile: "subtitle",
-      cell: (l) => <span className="line-clamp-2 text-muted-foreground">{l.revisoes.at(-1)?.motivo ?? "Nenhuma revisão"}</span>,
+      cell: (l) => (
+        <span className="line-clamp-2 text-muted-foreground">{l.revisoes.at(-1)?.motivo ?? "Nenhuma revisão"}</span>
+      ),
     },
     {
       key: "situacao",

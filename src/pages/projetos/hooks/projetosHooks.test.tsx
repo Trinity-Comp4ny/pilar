@@ -36,6 +36,7 @@ import { filtersToParams, parseFiltersFromParams, useProjetosUrlState } from "./
 import { useDisciplinaChecklist, useProjetoDisciplinaChecklistCounts } from "./useProjetoDisciplinaChecklist";
 import { revisaoAberta, useDisciplinaRevisoes, useProjetoDisciplinaRevisoesCounts } from "./useDisciplinaRevisoes";
 import { useDefinirCausa, useDefinirRevisoesIncluidas, useRevisoesDoProjeto } from "./useRevisoesDoProjeto";
+import { useAtualizacoesCliente, useRetirarAtualizacao, useSalvarAtualizacao } from "./useAtualizacoesCliente";
 import { corDaEtapaProjeto, useProjetoEtapaMutations, useProjetoEtapas } from "./useProjetoEtapas";
 import { useProjetoAtividades } from "./useProjetoAtividades";
 import { useReordenarProjetos } from "./useReordenarProjetos";
@@ -487,6 +488,47 @@ describe("revisões do projeto (contrato x execução)", () => {
     await act(async () => {
       await expect(causa.result.current.mutateAsync({ revisaoId: "r1", causa: "interno" })).rejects.toBeTruthy();
       await expect(limite.result.current.mutateAsync({ disciplinaId: "d", incluidas: null })).rejects.toBeTruthy();
+    });
+  });
+});
+
+describe("atualizações ao cliente", () => {
+  it("separa rascunho de publicadas, salva e retira", async () => {
+    fake.responder(() => ({
+      data: [
+        { id: "a2", texto: "r", publicada_em: null },
+        { id: "a1", texto: "p", publicada_em: "2026-12-18T19:00:00Z" },
+      ],
+      error: null,
+    }));
+    const lista = hook(() => useAtualizacoesCliente("p-1"));
+    await waitFor(() => expect(lista.result.current.data?.rascunho?.id).toBe("a2"));
+    expect(lista.result.current.data?.publicadas.map((a) => a.id)).toEqual(["a1"]);
+    const salvar = hook(() => useSalvarAtualizacao("p-1"));
+    const retirar = hook(() => useRetirarAtualizacao("p-1"));
+    await act(() => salvar.result.current.mutateAsync({ texto: "oi", publicar: true }));
+    await act(() => retirar.result.current.mutateAsync("a1"));
+    expect(fake.rpc).toHaveBeenCalledWith("projeto_atualizacao_salvar", {
+      p_projeto: "p-1",
+      p_texto: "oi",
+      p_publicar: true,
+    });
+    expect(fake.rpc).toHaveBeenCalledWith("projeto_atualizacao_retirar", { p_id: "a1" });
+  });
+
+  it("erros do servidor sobem", async () => {
+    fake.responder(() => ({ data: null, error: erro("x") }));
+    rpcComEmpresa({
+      projeto_atualizacao_salvar: { data: null, error: erro("x") },
+      projeto_atualizacao_retirar: { data: null, error: erro("x") },
+    });
+    const lista = hook(() => useAtualizacoesCliente("p-1"));
+    await waitFor(() => expect(lista.result.current.isError).toBe(true));
+    const salvar = hook(() => useSalvarAtualizacao("p-1"));
+    const retirar = hook(() => useRetirarAtualizacao("p-1"));
+    await act(async () => {
+      await expect(salvar.result.current.mutateAsync({ texto: "oi", publicar: false })).rejects.toBeTruthy();
+      await expect(retirar.result.current.mutateAsync("a1")).rejects.toBeTruthy();
     });
   });
 });
