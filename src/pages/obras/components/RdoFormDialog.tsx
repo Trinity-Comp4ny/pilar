@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -47,8 +48,6 @@ import type { RascunhoRdo } from "@/pages/obras/lib/resumoDia";
 import { useVincularRegistrosRdo } from "@/pages/obras/hooks/useObraRegistros";
 import { NAO_INFORMADO, doRdo, hoje, schema, vazio, type FormData } from "@/pages/obras/lib/rdoForm";
 import { analytics } from "@/lib/analytics";
-
-import { BusyMark } from "@/components/motion/BusyMark";
 
 interface FotoLocal {
   file: File;
@@ -139,6 +138,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
   const [climaAuto, setClimaAuto] = useState(false);
   const form = useForm<FormData>({ resolver: zodResolver(schema), defaultValues: vazio() });
   const { register, handleSubmit, reset, watch, setValue, formState } = form;
+  const mudarData = (v: string) => setValue("data", v, { shouldDirty: true, shouldValidate: formState.isSubmitted });
   const dataSel = watch("data");
 
   useEffect(() => {
@@ -456,7 +456,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="data">Data *</Label>
-                <Input id="data" type="date" max={hoje()} {...register("data")} />
+                <DatePicker id="data" maxDate={hoje()} value={watch("data")} onChange={mudarData} />
                 {formState.errors.data && <p className="text-xs text-danger-strong">{formState.errors.data.message}</p>}
               </div>
               <div className="space-y-1.5">
@@ -607,9 +607,10 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
                   size="xs"
                   className="shrink-0"
                   onClick={adicionarTarefa}
-                  disabled={!novaTarefa.titulo.trim() || criarTarefa.isPending}
+                  disabled={!novaTarefa.titulo.trim()}
+                  loading={criarTarefa.isPending}
                 >
-                  {criarTarefa.isPending ? <BusyMark className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                  <Plus className="h-4 w-4" />
                 </Button>
               </div>
             </div>

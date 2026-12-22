@@ -100,6 +100,42 @@ describe("DatePicker", () => {
     vi.useRealTimers();
   });
 
+  it("campo de prazo oferece Amanhã, +7 dias e Fim do mês, dentro do limite", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 27, 15, 0));
+    const onChange = vi.fn();
+    const { rerender } = render(<DatePicker atalhosDePrazo onChange={onChange} />);
+    for (const [nome, iso] of [
+      ["Amanhã", "2026-11-28"],
+      ["+7 dias", "2026-12-04"],
+      ["Fim do mês", "2026-11-30"],
+    ]) {
+      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.click(screen.getByRole("button", { name: nome }));
+      expect(onChange).toHaveBeenLastCalledWith(iso);
+    }
+    rerender(<DatePicker atalhosDePrazo maxDate="2026-11-30" onChange={onChange} />);
+    fireEvent.click(screen.getByRole("textbox"));
+    expect(screen.getByRole("button", { name: "Fim do mês" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "+7 dias" })).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("data recusada segura o envio do formulário até a pessoa voltar ao campo", () => {
+    render(
+      <form>
+        <DatePicker value="2026-03-15" maxDate="2026-03-20" onChange={vi.fn()} />
+      </form>
+    );
+    const campo = screen.getByRole("textbox") as HTMLInputElement;
+    fireEvent.focus(campo);
+    fireEvent.change(campo, { target: { value: "01/04/2026" } });
+    fireEvent.blur(campo);
+    expect(campo.form?.checkValidity()).toBe(false);
+    fireEvent.focus(campo);
+    expect(campo.form?.checkValidity()).toBe(true);
+  });
+
   it("sem Hoje quando hoje está fora do limite", () => {
     render(<DatePicker onChange={vi.fn()} maxDate="2020-01-01" />);
     fireEvent.click(screen.getByRole("textbox"));

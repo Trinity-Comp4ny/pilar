@@ -359,7 +359,7 @@ function TarefaFormBody({
               </Prop>
 
               <Prop icon={Calendar} label="Prazo">
-                <DatePicker value={prazo || undefined} onChange={setPrazo} placeholder="Sem prazo" />
+                <DatePicker value={prazo || undefined} atalhosDePrazo onChange={setPrazo} placeholder="Sem prazo" />
               </Prop>
 
               <Prop icon={FolderOpen} label="Projeto" className="md:col-span-2">

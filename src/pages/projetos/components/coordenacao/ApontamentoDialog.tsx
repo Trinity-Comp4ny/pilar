@@ -128,7 +128,7 @@ export function ApontamentoDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={`${id}p`}>Prazo</Label>
-            <DatePicker id={`${id}p`} value={d.prazo} onChange={(v) => muda({ prazo: v ?? "" })} />
+            <DatePicker id={`${id}p`} atalhosDePrazo value={d.prazo} onChange={(v) => muda({ prazo: v ?? "" })} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={`${id}c`}>Categoria</Label>

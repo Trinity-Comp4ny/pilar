@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { format, parse, isValid, isBefore, isAfter } from "date-fns";
+import { useEffect, useRef, useState } from "react";
+import { addDays, endOfMonth, format, isAfter, isBefore, isValid, parse } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarIcon, X } from "lucide-react";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
@@ -22,6 +22,10 @@ interface DatePickerProps {
   id?: string;
   /** Mostra o "X" de limpar. `false` em data obrigatória: o campo nunca fica vazio pelo botão. */
   clearable?: boolean;
+  /** Campo de prazo: além de Hoje, oferece Amanhã, +7 dias e Fim do mês. */
+  atalhosDePrazo?: boolean;
+  "aria-label"?: string;
+  "aria-required"?: boolean;
 }
 
 function parseIso(iso?: string): Date | undefined {
@@ -56,13 +60,20 @@ export function DatePicker({
   toYear,
   id,
   clearable = true,
+  atalhosDePrazo = false,
+  "aria-label": rotulo,
+  "aria-required": obrigatorio,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const [editando, setEditando] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const conteudoRef = useRef<HTMLDivElement>(null);
+  const campoRef = useRef<HTMLInputElement>(null);
   // Por que a última digitação não valeu (erro inline, ADR 0008: nada de toast em validação).
   const [erro, setErro] = useState<string | null>(null);
+
+  // Data recusada segura o envio do formulário uma vez: sem isso ele sairia com a data anterior.
+  useEffect(() => campoRef.current?.setCustomValidity(erro ?? ""), [erro]);
 
   const selected = parseIso(value);
   const fromDate = parseIso(minDate);
@@ -88,7 +99,17 @@ export function DatePicker({
 
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
-  const hojePermitido = !foraDoIntervalo(hoje);
+  const atalhos = [
+    { nome: "Hoje", data: hoje },
+    ...(atalhosDePrazo
+      ? [
+          { nome: "Amanhã", data: addDays(hoje, 1) },
+          { nome: "+7 dias", data: addDays(hoje, 7) },
+          // Último dia do mês à meia-noite: `endOfMonth` devolve 23h59 e passaria do limite.
+          { nome: "Fim do mês", data: new Date(endOfMonth(hoje).setHours(0, 0, 0, 0)) },
+        ]
+      : []),
+  ].filter((a) => !foraDoIntervalo(a.data));
 
   const escolher = (data: Date | undefined) => {
     setErro(null);
@@ -160,11 +181,14 @@ export function DatePicker({
               <CalendarIcon className="h-4 w-4 opacity-70" />
             </button>
             <input
+              ref={campoRef}
               id={id}
               type="text"
               inputMode="numeric"
               autoComplete="off"
               aria-invalid={!!erro}
+              aria-label={rotulo}
+              aria-required={obrigatorio}
               disabled={disabled}
               value={texto}
               placeholder={editando ? "dd/mm/aaaa" : placeholder}
@@ -174,6 +198,7 @@ export function DatePicker({
               onFocus={(e) => {
                 setRascunho(displayValue);
                 setEditando(true);
+                setErro(null);
                 // Selecionado, digitar uma data nova substitui a anterior de uma vez.
                 e.currentTarget.select();
               }}
@@ -232,11 +257,20 @@ export function DatePicker({
             fixedWeeks
             locale={ptBR}
           />
-          {hojePermitido && (
-            <div className="flex justify-end border-t px-3 py-2">
-              <Button type="button" variant="ghost" size="xs" className="px-2" onClick={() => escolher(hoje)}>
-                Hoje
-              </Button>
+          {atalhos.length > 0 && (
+            <div className="flex flex-wrap justify-end gap-1 border-t px-3 py-2">
+              {atalhos.map((a) => (
+                <Button
+                  key={a.nome}
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  className="px-2"
+                  onClick={() => escolher(a.data)}
+                >
+                  {a.nome}
+                </Button>
+              ))}
             </div>
           )}
         </PopoverContent>

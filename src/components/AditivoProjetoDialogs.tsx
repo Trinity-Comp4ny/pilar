@@ -4,6 +4,7 @@ import { addDays, format } from "date-fns";
 import { FormDialog } from "@/components/FormDialog";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
@@ -204,13 +205,14 @@ export function EnviarAditivoCliente({ escopo, fechar }: { escopo: EscopoRow; fe
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="envio-responder">Responder até</Label>
-          <Input
+          <DatePicker
             id="envio-responder"
-            type="date"
-            min={hoje}
+            minDate={hoje}
             value={responderAte}
-            onChange={(e) => setResponderAte(e.target.value)}
-            required
+            onChange={(v) => setResponderAte(v)}
+            aria-required
+            clearable={false}
+            atalhosDePrazo
           />
         </div>
       </div>
@@ -372,12 +374,7 @@ export function AprovarAditivoProjeto({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="vencimento-aditivo">Primeiro vencimento</Label>
-            <Input
-              id="vencimento-aditivo"
-              type="date"
-              value={vencimento}
-              onChange={(e) => setVencimento(e.target.value)}
-            />
+            <DatePicker id="vencimento-aditivo" value={vencimento} onChange={(v) => setVencimento(v)} atalhosDePrazo />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="parcelas-aditivo">Parcelas mensais</Label>

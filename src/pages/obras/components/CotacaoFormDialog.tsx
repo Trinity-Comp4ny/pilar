@@ -121,7 +121,7 @@ export function CotacaoFormDialog({ open, onOpenChange, obraId, cotacao }: Props
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="cot-prazo">Precisa até</Label>
-            <DatePicker id="cot-prazo" value={prazo} onChange={setPrazo} />
+            <DatePicker id="cot-prazo" atalhosDePrazo value={prazo} onChange={setPrazo} />
           </div>
         </div>
 

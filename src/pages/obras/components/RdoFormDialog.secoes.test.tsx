@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import type { RdoRow } from "@/pages/obras/hooks/useObraRdo";
 
 // Seções do RDO com dado: tarefas do cronograma (marcar, resultado, criar na hora),
@@ -433,9 +434,9 @@ describe("RdoFormDialog: clima, condição, fotos novas e cancelar", () => {
   it("trocar para uma data sem registro sai do modo edição", async () => {
     const outro = { ...rdo, id: "rdo-2", data: "2026-11-01" } as RdoRow;
     montar({ rdos: [outro] });
-    fireEvent.change(screen.getByLabelText("Data *"), { target: { value: "2026-11-01" } });
+    digitarData(screen.getByLabelText("Data *"), "2026-11-01");
     expect(await screen.findByText("Editar dia")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Data *"), { target: { value: "2026-10-30" } });
+    digitarData(screen.getByLabelText("Data *"), "2026-10-30");
     expect(await screen.findByText("Registrar dia")).toBeInTheDocument();
   });
 

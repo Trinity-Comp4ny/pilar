@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import type { RdoRow } from "@/pages/obras/hooks/useObraRdo";
 
 // Diário de obra (RDO): data obrigatória e nunca no futuro, um registro por dia,
@@ -142,7 +143,7 @@ describe("RdoFormDialog", () => {
 
   it("sem data mostra o erro e não grava", async () => {
     montar();
-    digitar("Data *", "");
+    digitarData(screen.getByLabelText("Data *"), "");
     salvar();
     expect(await screen.findByText("Escolha a data")).toBeInTheDocument();
     expect(m.criar).not.toHaveBeenCalled();
@@ -150,7 +151,7 @@ describe("RdoFormDialog", () => {
 
   it("data no futuro é barrada pelo campo", async () => {
     montar();
-    digitar("Data *", "2999-12-31");
+    digitarData(screen.getByLabelText("Data *"), "2999-12-31");
     salvar();
     await act(async () => {});
     expect(screen.getByLabelText("Data *")).toBeInvalid();
@@ -181,7 +182,7 @@ describe("RdoFormDialog", () => {
 
   it("um registro por dia: escolher data que já tem RDO passa a editar aquele", async () => {
     montar({ rdos: [rdoExistente] });
-    digitar("Data *", "2026-11-05");
+    digitarData(screen.getByLabelText("Data *"), "2026-11-05");
     await waitFor(() => expect(toast.info).toHaveBeenCalledWith("Já existe um registro nesse dia", expect.anything()));
     expect(screen.getByLabelText("Observações do dia")).toHaveValue("Forma da laje");
     salvar();
