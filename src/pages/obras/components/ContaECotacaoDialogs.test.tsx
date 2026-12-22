@@ -9,6 +9,7 @@ import type { CotacaoRow } from "@/pages/obras/hooks/useObraCotacoes";
 // Conta da obra (aporte e despesa) e cotação: campos obrigatórios, valores inválidos,
 // payload que chega ao banco e erro do servidor sem perder o que foi digitado.
 
+vi.mock("@/hooks/useCadastroRapido", () => ({ useCadastroRapido: () => undefined }));
 vi.mock("@/integrations/supabase/client", async () => ({
   supabase: (await import("@/pages/obras/testing/supabaseFake")).fake.supabase,
 }));

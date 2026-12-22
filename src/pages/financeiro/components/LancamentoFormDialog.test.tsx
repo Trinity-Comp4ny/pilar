@@ -15,7 +15,8 @@ vi.mock("@/integrations/supabase/client", async () => ({
 vi.mock("@/components/ui/select", async () => await import("../testing/nativeSelect"));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/analytics", () => ({ analytics: { track: vi.fn() } }));
-vi.mock("./CentroCustoManager", () => ({ CentroCustoManager: () => null }));
+vi.mock("@/components/forms/CampoCriavel", async () => await import("../testing/nativeSelect"));
+vi.mock("@/hooks/useCadastroRapido", () => ({ useCadastroRapido: () => vi.fn() }));
 
 const checkDuplicates = vi.fn();
 vi.mock("@/lib/duplicateCheck", () => ({ checkDuplicates: (...a: unknown[]) => checkDuplicates(...a) }));

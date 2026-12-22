@@ -13579,6 +13579,13 @@ export type Database = {
         Args: { p_login: string }
         Returns: boolean
       }
+      cadastros_financeiros_uso: {
+        Args: never
+        Returns: {
+          cadastro_id: string
+          usos: number
+        }[]
+      }
       caixa_previsto: { Args: { p_semanas?: number }; Returns: Json }
       campo_aceitar_audio: { Args: { p_token: string }; Returns: Json }
       campo_convite_definir_senha: {
@@ -14354,6 +14361,10 @@ export type Database = {
       is_impersonating: { Args: never; Returns: boolean }
       is_ultra_admin: { Args: never; Returns: boolean }
       is_ultra_admin_scoped: { Args: never; Returns: boolean }
+      juntar_cadastro_financeiro: {
+        Args: { p_de: string; p_para: string; p_tabela: string }
+        Returns: number
+      }
       limites_empresa: {
         Args: { p_empresa_id: string }
         Returns: {

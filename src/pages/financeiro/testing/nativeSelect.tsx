@@ -98,3 +98,37 @@ export function SelectScrollUpButton() {
 export function SelectScrollDownButton() {
   return null;
 }
+
+/** Mesmo papel para `@/components/forms/CampoCriavel`; `__sem__` é a opção que limpa o campo. */
+export function CampoCriavel({
+  ariaLabel,
+  value,
+  onChange,
+  opcoes,
+  semVinculo,
+  disabled,
+}: {
+  ariaLabel: string;
+  value: string;
+  onChange: (id: string) => void;
+  opcoes: { id: string; nome: string }[];
+  semVinculo?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <select
+      aria-label={ariaLabel}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value === "__sem__" ? "" : e.target.value)}
+    >
+      <option value="" />
+      {semVinculo && <option value="__sem__">{semVinculo}</option>}
+      {opcoes.map((o) => (
+        <option key={o.id} value={o.id}>
+          {o.nome}
+        </option>
+      ))}
+    </select>
+  );
+}
