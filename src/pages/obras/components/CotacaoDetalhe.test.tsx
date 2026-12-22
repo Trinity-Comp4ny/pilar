@@ -26,7 +26,7 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 } as unknown as typeof ResizeObserver;
 
-import { CotacaoDetailDialog } from "./CotacaoDetailDialog";
+import { CotacaoDetalhe } from "./CotacaoDetalhe";
 
 function wrapper() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -118,15 +118,20 @@ const propostasPadrao = [
 ];
 
 function montar(c: CotacaoComPropostas, canEdit = true) {
-  const onOpenChange = vi.fn();
-  render(<CotacaoDetailDialog open onOpenChange={onOpenChange} obraId="obra-1" cotacao={c} canEdit={canEdit} />, {
+  const onFechar = vi.fn();
+  render(<CotacaoDetalhe onFechar={onFechar} obraId="obra-1" cotacao={c} canEdit={canEdit} />, {
     wrapper: wrapper(),
   });
-  return { onOpenChange };
+  return { onFechar };
 }
 
 function linhaDe(nome: string) {
   return screen.getByText(nome).closest("tr") as HTMLElement;
+}
+
+async function acaoDoMenu(nome: string, acao: string) {
+  fireEvent.keyDown(screen.getByRole("button", { name: `Mais ações de ${nome}` }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: acao }));
 }
 
 async function escolherOpcao(combo: HTMLElement, opcao: string | RegExp) {
@@ -134,7 +139,7 @@ async function escolherOpcao(combo: HTMLElement, opcao: string | RegExp) {
   fireEvent.click(await within(screen.getByRole("listbox")).findByRole("option", { name: opcao }));
 }
 
-describe("CotacaoDetailDialog: comparação", () => {
+describe("CotacaoDetalhe: comparação", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fake.reset();
@@ -175,10 +180,11 @@ describe("CotacaoDetailDialog: comparação", () => {
     expect(screen.queryByText("Links para fornecedores")).not.toBeInTheDocument();
   });
 
-  it("Fechar fecha o diálogo", () => {
-    const { onOpenChange } = montar(cotacao());
-    fireEvent.click(screen.getAllByRole("button", { name: "Fechar" })[0]);
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+  it("fica na página e fecha pelo X", () => {
+    const { onFechar } = montar(cotacao());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar cotação" }));
+    expect(onFechar).toHaveBeenCalled();
   });
 
   it("cotação decidida mostra a vencedora e permite reabrir", async () => {
@@ -192,8 +198,7 @@ describe("CotacaoDetailDialog: comparação", () => {
 
   it("remover proposta passa pelo ConfirmDialog e chama o soft delete", async () => {
     montar(cotacao({ propostas: propostasPadrao }));
-    const botoes = within(linhaDe("Casa do Construtor")).getAllByRole("button");
-    fireEvent.click(botoes[botoes.length - 1]);
+    await acaoDoMenu("Casa do Construtor", "Remover proposta");
     expect(await screen.findByText(/^Remover proposta “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remover" }));
     await waitFor(() =>
@@ -202,7 +207,7 @@ describe("CotacaoDetailDialog: comparação", () => {
   });
 });
 
-describe("CotacaoDetailDialog: escolher vencedora", () => {
+describe("CotacaoDetalhe: escolher vencedora", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fake.reset();
@@ -211,7 +216,7 @@ describe("CotacaoDetailDialog: escolher vencedora", () => {
   });
 
   it("marcar e lançar despesa chama a RPC financeira com a descrição e o fornecedor", async () => {
-    const { onOpenChange } = montar(cotacao({ propostas: propostasPadrao }));
+    montar(cotacao({ propostas: propostasPadrao }));
     fireEvent.click(within(linhaDe("Depósito Norte")).getByRole("button", { name: "Escolher" }));
     expect(screen.getByRole("region", { name: "Escolher Depósito Norte" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
@@ -231,7 +236,8 @@ describe("CotacaoDetailDialog: escolher vencedora", () => {
         p_pago_por: "cliente",
       })
     );
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    // Decidida, a cotação segue aberta com a vencedora marcada; só a escolha se fecha.
+    expect(screen.queryByRole("region", { name: /Escolher/ })).not.toBeInTheDocument();
   });
 
   it("sem acesso ao financeiro só marca a vencedora, sem lançar despesa", async () => {
@@ -285,13 +291,13 @@ describe("CotacaoDetailDialog: escolher vencedora", () => {
     fake.responder((c) =>
       c.tabela === "obra_cotacao" && c.op === "update" ? { data: null, error: new Error("RLS negou") } : undefined
     );
-    const { onOpenChange } = montar(cotacao({ propostas: propostasPadrao }));
+    montar(cotacao({ propostas: propostasPadrao }));
     fireEvent.click(within(linhaDe("Depósito Norte")).getByRole("button", { name: "Escolher" }));
     fireEvent.click(await screen.findByRole("button", { name: "Só marcar vencedora" }));
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("Não foi possível decidir", { description: "RLS negou" })
     );
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("region", { name: /Escolher/ })).toBeInTheDocument();
   });
 
   it("falha ao lançar a despesa reporta o erro", async () => {
@@ -305,7 +311,7 @@ describe("CotacaoDetailDialog: escolher vencedora", () => {
   });
 });
 
-describe("CotacaoDetailDialog: formulário de proposta", () => {
+describe("CotacaoDetalhe: formulário de proposta", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fake.reset();
@@ -451,8 +457,7 @@ describe("CotacaoDetailDialog: formulário de proposta", () => {
 
   it("editar proposta com cesta e esvaziar os itens apaga os itens antigos", async () => {
     montar(cotacao({ propostas: propostasPadrao }));
-    const botoes = within(linhaDe("Casa do Construtor")).getAllByRole("button");
-    fireEvent.click(botoes[botoes.length - 2]);
+    await acaoDoMenu("Casa do Construtor", "Editar proposta");
     expect(await screen.findByText("Editar proposta")).toBeInTheDocument();
     while (screen.queryAllByPlaceholderText("Material").length > 0) {
       const linha = screen.getAllByPlaceholderText("Material")[0].closest("tr") as HTMLElement;
@@ -488,7 +493,7 @@ describe("CotacaoDetailDialog: formulário de proposta", () => {
   });
 });
 
-describe("CotacaoDetailDialog: analisar orçamento com IA", () => {
+describe("CotacaoDetalhe: analisar orçamento com IA", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fake.reset();

@@ -15,7 +15,6 @@ const LIMITE = 700;
 
 const TETO: Record<string, number> = {
   "pages/obras/components/RdoFormDialog.tsx": 933,
-  "pages/obras/components/CotacaoDetailDialog.tsx": 1093,
   "pages/campo/CampoRegistrarDia.tsx": 990,
   "pages/leads/index.tsx": 901,
   "pages/projetos/components/useProjetoForm.ts": 865,
