@@ -534,7 +534,7 @@ export function ProjetoDetailTabs({
           <TabsContent value="documentos">
             {activeTab === "documentos" && (
               <Suspense fallback={<Esqueleto forma="tabela" />}>
-                <DocumentosTab projetoId={projeto.id} disciplinas={dbDisciplinas} canEdit={canEdit} />
+                <DocumentosTab projetoId={projeto.id} disciplinas={dbDisciplinas} pessoas={pessoas} canEdit={canEdit} />
               </Suspense>
             )}
           </TabsContent>

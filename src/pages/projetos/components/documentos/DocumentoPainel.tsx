@@ -28,6 +28,7 @@ interface Props {
   coordena: boolean;
   onEditar: () => void;
   onNovaVersao: () => void;
+  onComparar: () => void;
   onFechar: () => void;
 }
 
@@ -40,6 +41,7 @@ export function DocumentoPainel({
   coordena,
   onEditar,
   onNovaVersao,
+  onComparar,
   onFechar,
 }: Props) {
   const id = useId();
@@ -145,11 +147,18 @@ export function DocumentoPainel({
           <section aria-label="Versões" className="space-y-1">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-sm font-medium">Versões</h3>
-              {canEdit && (
-                <Button variant="outline" size="sm" onClick={onNovaVersao}>
-                  Nova versão
-                </Button>
-              )}
+              <div className="flex gap-2">
+                {d.documento_versoes.length > 1 && (
+                  <Button variant="outline" size="sm" onClick={onComparar}>
+                    Comparar
+                  </Button>
+                )}
+                {canEdit && (
+                  <Button variant="outline" size="sm" onClick={onNovaVersao}>
+                    Nova versão
+                  </Button>
+                )}
+              </div>
             </div>
             {d.documento_versoes.length === 0 && (
               <p className="py-3 text-sm text-muted-foreground">Nenhuma versão guardada.</p>

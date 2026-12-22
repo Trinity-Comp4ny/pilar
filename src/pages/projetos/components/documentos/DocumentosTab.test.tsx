@@ -29,6 +29,10 @@ vi.mock("@/pages/projetos/hooks/useDocumentos", () => ({
 vi.mock("./PerguntarAoProjeto", () => ({
   PerguntarAoProjeto: (p: { onFechar: () => void }) => <button onClick={p.onFechar}>fechar pergunta</button>,
 }));
+vi.mock("./CompararRevisoes", () => ({
+  CompararRevisoes: (p: { onVoltar: () => void }) => <button onClick={p.onVoltar}>voltar da comparação</button>,
+}));
+
 import { DocumentosTab } from "./DocumentosTab";
 
 Element.prototype.hasPointerCapture ??= () => false;
@@ -57,7 +61,9 @@ const doc = (versoes: VersaoDocumento[], p: Partial<Documento> = {}): Documento 
   ...p,
 });
 const montar = (canEdit = true) =>
-  render(<DocumentosTab projetoId="p" disciplinas={[{ id: "d1", nome: "Estrutural" }]} canEdit={canEdit} />);
+  render(
+    <DocumentosTab pessoas={[]} projetoId="p" disciplinas={[{ id: "d1", nome: "Estrutural" }]} canEdit={canEdit} />
+  );
 const abrir = () => fireEvent.click(screen.getByText("Pilares"));
 const botao = (name: string) => screen.getByRole("button", { name });
 
@@ -143,6 +149,15 @@ describe("DocumentosTab", () => {
     montar();
     abrir();
     expect(botao("Enviar para revisão")).toBeDisabled();
+  });
+
+  it("abre a comparação quando há duas versões e volta para a lista", async () => {
+    m.lista.data = [doc([versao("R02", "em_revisao"), versao("R01", "liberada")])];
+    montar();
+    abrir();
+    fireEvent.click(botao("Comparar"));
+    fireEvent.click(await screen.findByText("voltar da comparação"));
+    expect(botao("Novo documento")).toBeInTheDocument();
   });
 
   it("edita os dados, acrescenta versão e apaga depois de confirmar", async () => {

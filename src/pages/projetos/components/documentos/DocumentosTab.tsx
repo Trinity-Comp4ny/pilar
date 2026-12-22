@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { FileStack, Plus } from "lucide-react";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { EmptyState } from "@/components/EmptyState";
@@ -22,20 +22,24 @@ import { DocumentoDialog } from "./DocumentoDialog";
 import { DocumentoPainel } from "./DocumentoPainel";
 import { PerguntarAoProjeto } from "./PerguntarAoProjeto";
 
+const CompararRevisoes = lazy(() => import("./CompararRevisoes").then((m) => ({ default: m.CompararRevisoes })));
+
 interface Props {
   projetoId: string;
   disciplinas: { id: string; nome: string }[];
+  pessoas: { id: string; nome: string }[];
   canEdit: boolean;
 }
 
 /** Lista mestra do projeto (SPEC 188): cada documento com versões, situação e uma única versão liberada. */
-export function DocumentosTab({ projetoId, disciplinas, canEdit }: Props) {
+export function DocumentosTab({ projetoId, disciplinas, pessoas, canEdit }: Props) {
   const { role } = usePermissions();
   const coordena = role === "admin" || role === "ultra_admin" || role === "coordenador";
   const consulta = useDocumentos(projetoId);
   const [recorte, setRecorte] = useState<RecorteDocumentos>("todos");
   const [perguntando, setPerguntando] = useState(false);
   const [abertoId, setAbertoId] = useState<string | null>(null);
+  const [comparandoId, setComparandoId] = useState<string | null>(null);
   const [formulario, setFormulario] = useState<{ modo: "criar" | "editar" | "versao"; id?: string } | null>(null);
 
   if (consulta.isPending) return <Esqueleto forma="tabela" linhas={5} />;
@@ -71,6 +75,22 @@ export function DocumentosTab({ projetoId, disciplinas, canEdit }: Props) {
         {dialogo}
         {pergunta}
       </Card>
+    );
+  }
+
+  const comparando = todos.find((d) => d.id === comparandoId);
+  if (comparando) {
+    return (
+      <Suspense fallback={<Esqueleto forma="detalhe" />}>
+        <CompararRevisoes
+          projetoId={projetoId}
+          documento={comparando}
+          disciplinas={disciplinas}
+          pessoas={pessoas}
+          canEdit={canEdit}
+          onVoltar={() => setComparandoId(null)}
+        />
+      </Suspense>
     );
   }
 
@@ -163,6 +183,10 @@ export function DocumentosTab({ projetoId, disciplinas, canEdit }: Props) {
           coordena={coordena}
           onEditar={() => setFormulario({ modo: "editar", id: aberto.id })}
           onNovaVersao={() => setFormulario({ modo: "versao", id: aberto.id })}
+          onComparar={() => {
+            setAbertoId(null);
+            setComparandoId(aberto.id);
+          }}
           onFechar={() => setAbertoId(null)}
         />
       )}

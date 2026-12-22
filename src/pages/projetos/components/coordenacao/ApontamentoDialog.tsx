@@ -22,6 +22,8 @@ interface Props {
   inicial?: Partial<DadosApontamento>;
   /** Troca o destino do envio (ex.: criar a partir da sugestão). */
   enviarPara?: (dados: DadosApontamento) => Promise<unknown>;
+  /** Depois de gravar, com o título final. */
+  onSalvo?: (titulo: string) => void;
   onFechar: () => void;
 }
 
@@ -35,6 +37,7 @@ export function ApontamentoDialog({
   pessoas,
   inicial,
   enviarPara,
+  onSalvo,
   onFechar,
 }: Props) {
   const id = useId();
@@ -52,7 +55,7 @@ export function ApontamentoDialog({
     evidencia: a?.evidencia ?? inicial?.evidencia ?? "",
     responsavel_id: a?.responsavel_id ?? inicial?.responsavel_id ?? "",
     prazo: a?.prazo ?? inicial?.prazo ?? "",
-    documento_versao_id: a?.documento_versao_id ?? "",
+    documento_versao_id: a?.documento_versao_id ?? inicial?.documento_versao_id ?? "",
     disciplinas: a?.apontamento_disciplinas.map((x) => x.disciplina_id) ?? inicial?.disciplinas ?? [],
   });
   const muda = (patch: Partial<DadosApontamento>) => setD((atual) => ({ ...atual, ...patch }));
@@ -62,6 +65,7 @@ export function ApontamentoDialog({
     try {
       await (enviarPara ? enviarPara(d) : salvar.mutateAsync({ id: a?.id, dados: d }));
       toast.success(a ? "Apontamento atualizado" : "Apontamento criado");
+      onSalvo?.(d.titulo.trim());
       onFechar();
     } catch (e) {
       toast.error("O apontamento não foi salvo", { description: getRpcErrorMessage(e, "Tente de novo.") });
