@@ -1,8 +1,20 @@
 import { useCallback, useMemo, useState } from "react";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
-import { Calculator, FileSpreadsheet, GanttChart, GitBranch, List, ListTree, Save, Wallet } from "lucide-react";
+import {
+  CalendarRange,
+  Calculator,
+  FileSpreadsheet,
+  GanttChart,
+  GitBranch,
+  List,
+  ListTree,
+  Save,
+  Wallet,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RowActions } from "@/components/data/RowActions";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { EmptyState } from "@/components/EmptyState";
 import { caminhoDoNo, montarArvoreCronograma } from "@/pages/obras/lib/obraArvore";
 import { useObraFrentes } from "@/pages/obras/hooks/useObraFrentes";
@@ -25,6 +37,7 @@ import { PreencherOrcado } from "./PreencherOrcado";
 import { ObraOrcadoRealizadoCard } from "./ObraOrcadoRealizado";
 import { ObraFisicoFinanceiro } from "./ObraFisicoFinanceiro";
 import { CronogramaLista } from "./cronograma/CronogramaLista";
+import { CronogramaSemanas } from "./cronograma/CronogramaSemanas";
 import { CronogramaGantt } from "./cronograma/CronogramaGantt";
 import { useCronogramaAcoes } from "./cronograma/useCronogramaAcoes";
 
@@ -47,6 +60,10 @@ function visaoSalva(): Visao {
 const CRONOGRAMA_VISOES: ViewOption<Visao>[] = [
   { value: "lista", label: "Lista", icon: List },
   { value: "gantt", label: "Gantt", icon: GanttChart },
+];
+const VISOES_CELULAR: ViewOption<Visao>[] = [
+  CRONOGRAMA_VISOES[0],
+  { value: "gantt", label: "Semanas", icon: CalendarRange },
 ];
 /** Orçado x realizado + físico-financeiro: só aparece para quem vê dinheiro da obra. */
 const VISAO_ORCAMENTO: ViewOption<Visao> = { value: "orcamento", label: "Orçamento", icon: Wallet };
@@ -121,6 +138,10 @@ export function ObraCronogramaTab({
   }, [orcado, fases, planejamentoManual]);
   const servicos = useMemo(() => nos.filter((n) => n.nivel === "servico"), [nos]);
   const caminho = useCallback((id: string) => caminhoDoNo(nos, id), [nos]);
+
+  // Barra de Gantt não cabe em 390 px: no celular a mesma visão vira a lista por semana.
+  const celular = useIsMobile();
+  const visoes = celular ? VISOES_CELULAR : CRONOGRAMA_VISOES;
 
   const trocarVisao = (v: Visao) => {
     setVisao(v);
@@ -218,28 +239,25 @@ export function ObraCronogramaTab({
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <ViewSwitcher
-          options={orcado ? [...CRONOGRAMA_VISOES, VISAO_ORCAMENTO] : CRONOGRAMA_VISOES}
+          options={orcado ? [...visoes, VISAO_ORCAMENTO] : visoes}
           value={visao}
           onChange={trocarVisao}
           ariaLabel="Visão do cronograma"
         />
         {canEdit && (
-          <div className="flex flex-wrap items-center gap-2">
-            {fluxos.length > 0 && (
-              <Button variant="outline" size="sm" onClick={() => setAplicandoFluxo(true)}>
-                <GitBranch className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                Aplicar fluxo
-              </Button>
-            )}
-            <Button variant="outline" size="sm" onClick={() => setSalvandoFluxo(true)}>
-              <Save className="mr-1.5 h-4 w-4" aria-hidden="true" />
-              Salvar como fluxo
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setImportando(true)}>
-              <FileSpreadsheet className="mr-1.5 h-4 w-4" aria-hidden="true" />
-              Importar planilha
-            </Button>
-          </div>
+          <RowActions
+            label="cronograma"
+            actions={[
+              {
+                label: "Aplicar fluxo",
+                icon: GitBranch,
+                onClick: () => setAplicandoFluxo(true),
+                hidden: fluxos.length === 0,
+              },
+              { label: "Salvar como fluxo", icon: Save, onClick: () => setSalvandoFluxo(true) },
+              { label: "Importar planilha", icon: FileSpreadsheet, onClick: () => setImportando(true) },
+            ]}
+          />
         )}
       </div>
 
@@ -319,6 +337,8 @@ export function ObraCronogramaTab({
           setAdicionando={setAdicionando}
           financeiro={financeiro}
         />
+      ) : celular ? (
+        <CronogramaSemanas fases={fases} soltas={soltas} onIrParaLista={() => trocarVisao("lista")} />
       ) : (
         <CronogramaGantt
           nomeArquivo={`cronograma-${nomeDaObra ?? "obra"}`}

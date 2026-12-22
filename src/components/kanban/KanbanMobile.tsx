@@ -7,6 +7,8 @@ interface KanbanMobileColuna {
   /** Cor do ponto (hex da etapa ou classe `bg-*`). */
   cor: string;
   quantidade: number;
+  /** Total da coluna (ex.: valor na etapa). */
+  resumo?: string;
   /** Cards da coluna, já com o menu "Mover para" (no celular não há arraste). */
   children: ReactNode;
 }
@@ -43,7 +45,15 @@ export function KanbanMobile({ colunas, ariaLabel }: KanbanMobileProps) {
                 style={ehClasse(c.cor) ? undefined : { backgroundColor: c.cor }}
               />
               <h3 className="truncate text-sm font-semibold text-ink">{c.titulo}</h3>
-              <span className="ml-auto rounded-tag bg-surface-card px-2 text-xs tabular-nums text-muted-foreground">
+              {c.resumo && (
+                <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">{c.resumo}</span>
+              )}
+              <span
+                className={cn(
+                  "rounded-tag bg-surface-card px-2 text-xs tabular-nums text-muted-foreground",
+                  !c.resumo && "ml-auto"
+                )}
+              >
                 {c.quantidade}
               </span>
             </header>

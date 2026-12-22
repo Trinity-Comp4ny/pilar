@@ -995,13 +995,21 @@ export function tabelas(nLeads) {
       criado_em: "2026-12-18T12:00:00Z",
       obra_registro: [{ fotos: Array(fotos).fill("x") }],
     })),
-    obra_frente: ["ob1", "ob2", "ob4"].map((obra_id) => ({
-      id: `fr-${obra_id}`,
+    obra_frente: [
+      ...["ob1", "ob2", "ob4"].map((obra_id) => [`fr-${obra_id}`, obra_id, null, "fase", "Execução", null]),
+      ["fr-banho", "ob1", "fr-ob1", "etapa", "Banho 2", null],
+      ["fr-louca", "ob1", "fr-banho", "servico", "Louças e metais", 9],
+      ["fr-box", "ob1", "fr-banho", "servico", "Box de vidro", -2],
+      ["fr-pintura", "ob1", "fr-ob1", "etapa", "Pintura", 24],
+    ].map(([id, obra_id, parent_id, nivel, nome, fim], i) => ({
+      id,
       obra_id,
-      parent_id: null,
-      nivel: "fase",
-      nome: "Execução",
-      ordem: 1,
+      parent_id,
+      nivel,
+      nome,
+      ordem: i + 1,
+      data_inicio: fim === null ? null : new Date(Date.now() + (fim - 5) * 864e5).toISOString().slice(0, 10),
+      data_fim: fim === null ? null : new Date(Date.now() + fim * 864e5).toISOString().slice(0, 10),
       created_at: "2026-09-01T12:00:00Z",
     })),
     pessoas_safe: pessoas.map((p, i) => ({
