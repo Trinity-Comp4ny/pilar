@@ -316,6 +316,118 @@ const detalharProjeto = definir({
   },
 });
 
+
+/**
+ * As consultas de tarefas e disciplinas recebem um projeto explícito. Verificamos
+ * primeiro a view segura do projeto (feature Projetos + RLS), pois a RLS de tarefas
+ * permite linhas do tenant mesmo para usuários que não veem o módulo Projetos.
+ * Não expor comentários, arquivos, links, custos ou dados de pessoas.
+ */
+async function projetoConsultavel(db: SupabaseClient, projetoId: string): Promise<Linha> {
+  const projeto = exigirLinha(
+    await db
+      .from("projetos_safe")
+      .select("id,nome,codigo_projeto")
+      .eq("id", projetoId)
+      .is("deleted_at", null)
+      .maybeSingle()
+  );
+  if (!projeto) throw new ErroDeLeitura("Projeto não encontrado, ou você não tem acesso a ele.");
+  return projeto;
+}
+
+const buscarTarefasProjeto = definir({
+  descricao: {
+    name: "buscar_tarefas_projeto",
+    title: "Buscar tarefas de projeto",
+    description:
+      "Consulta tarefas vinculadas a um projeto acessível, com status, prazo e prioridade. Use buscar_projetos para localizar o UUID. Não modifica tarefas nem divulga comentários ou dados pessoais.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projeto_id: { type: "string", format: "uuid", description: "UUID retornado por buscar_projetos." },
+        busca: { type: "string", description: "Parte do título da tarefa." },
+        status: { type: "string", description: "Status exato da tarefa." },
+        limite: propriedadeLimite,
+      },
+      required: ["projeto_id"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Buscar tarefas de projeto", ...SO_LEITURA },
+  },
+  entrada: z.object({
+    projeto_id: z.string().uuid(),
+    busca,
+    status: z.string().max(40).optional(),
+    limite,
+  }).strict(),
+  async executar(db, { projeto_id, busca, status, limite }) {
+    const projeto = await projetoConsultavel(db, projeto_id);
+    let consulta = db.from("tarefas")
+      .select("id,titulo,status,prazo,prioridade,projeto_id,projeto_disciplina_id,updated_at")
+      .eq("projeto_id", projeto_id);
+    const termo = termoDeBusca(busca);
+    if (termo) consulta = consulta.ilike("titulo", `%${termo}%`);
+    if (status) consulta = consulta.eq("status", status);
+    const tarefas = exigir<Linha[]>(await consulta.order("updated_at", { ascending: false }).limit(limite));
+    return {
+      projeto: { id: projeto.id, nome: projeto.nome, codigo: projeto.codigo_projeto },
+      quantidade: tarefas.length,
+      tarefas: tarefas.map((t) => ({
+        id: t.id,
+        titulo: t.titulo,
+        status: t.status,
+        prazo: t.prazo,
+        prioridade: t.prioridade,
+        disciplina_id: t.projeto_disciplina_id,
+        atualizado_em: t.updated_at,
+      })),
+    };
+  },
+});
+
+const buscarDisciplinasProjeto = definir({
+  descricao: {
+    name: "buscar_disciplinas_projeto",
+    title: "Buscar disciplinas de projeto",
+    description:
+      "Consulta as disciplinas de um projeto acessível com status e datas. Use buscar_projetos para localizar o UUID. Não altera disciplinas, não marca etapas concluídas e não expõe custos.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projeto_id: { type: "string", format: "uuid", description: "UUID retornado por buscar_projetos." },
+        limite: propriedadeLimite,
+      },
+      required: ["projeto_id"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Buscar disciplinas de projeto", ...SO_LEITURA },
+  },
+  entrada: z.object({ projeto_id: z.string().uuid(), limite }).strict(),
+  async executar(db, { projeto_id, limite }) {
+    const projeto = await projetoConsultavel(db, projeto_id);
+    const disciplinas = exigir<Linha[]>(await db.from("projeto_disciplinas")
+      .select("id,nome,codigo,status,data_inicio,data_fim,data_fim_real,prioridade")
+      .eq("projeto_id", projeto_id)
+      .order("ordem_etapa", { ascending: true })
+      .limit(limite));
+    return {
+      projeto: { id: projeto.id, nome: projeto.nome, codigo: projeto.codigo_projeto },
+      quantidade: disciplinas.length,
+      disciplinas: disciplinas.map((d) => ({
+        id: d.id,
+        nome: d.nome,
+        codigo: d.codigo,
+        status: d.status,
+        inicio: d.data_inicio,
+        prazo: d.data_fim,
+        concluida_em: d.data_fim_real,
+        prioridade: d.prioridade,
+      })),
+    };
+  },
+});
+
 const buscarPropostas = definir({
   descricao: {
     name: "buscar_propostas",
@@ -571,6 +683,8 @@ const FERRAMENTAS: FerramentaRegistrada[] = [
   buscarLeads,
   buscarClientes,
   resumoFinanceiro,
+  buscarTarefasProjeto,
+  buscarDisciplinasProjeto,
 ];
 
 export const DESCRICOES: DescricaoFerramenta[] = FERRAMENTAS.map((f) => f.descricao);
