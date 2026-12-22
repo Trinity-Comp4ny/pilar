@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { domAnimation, LazyMotion } from "framer-motion";
 import { LandingHeader } from "./components/LandingHeader";
@@ -13,40 +13,46 @@ import { isEntryVeilMounted } from "../../../src/components/motion/veilState";
 import { dismissBoot } from "../../../src/components/motion/boot";
 import { useRouteEnter } from "../../../src/components/motion/useRouteEnter";
 import { conteudoProntoDe } from "./lib/htmlPronto";
+import { paginaPreguicosa } from "./lib/paginaPreguicosa";
+import { AvisoPaginaNaoAbriu, LimiteDaRota } from "./components/LimiteDaRota";
 import { BotaoWhatsapp } from "./components/BotaoWhatsapp";
 
 // Só a home entra no bundle inicial. Páginas de módulo e FAQ viram chunks
 // próprios: ninguém que cai na landing paga por elas no primeiro carregamento.
-const ModulePage = lazy(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage })));
-const ComparativoPage = lazy(() => import("./pages/ComparativoPage").then((m) => ({ default: m.ComparativoPage })));
-const Faq = lazy(() => import("./pages/Faq").then((m) => ({ default: m.Faq })));
-const Planos = lazy(() => import("./pages/Planos").then((m) => ({ default: m.Planos })));
-const Termos = lazy(() => import("./pages/Termos").then((m) => ({ default: m.Termos })));
-const Privacidade = lazy(() => import("./pages/Privacidade").then((m) => ({ default: m.Privacidade })));
-const PublicoPage = lazy(() => import("./pages/PublicoPage").then((m) => ({ default: m.PublicoPage })));
-const Blog = lazy(() => import("./pages/Blog").then((m) => ({ default: m.Blog })));
-const BlogArtigo = lazy(() => import("./pages/BlogArtigo").then((m) => ({ default: m.BlogArtigo })));
-const Ferramentas = lazy(() => import("./pages/Ferramentas").then((m) => ({ default: m.Ferramentas })));
-const CalculadoraHonorarios = lazy(() =>
+const ModulePage = paginaPreguicosa(() => import("./pages/ModulePage").then((m) => ({ default: m.ModulePage })));
+const ComparativoPage = paginaPreguicosa(() =>
+  import("./pages/ComparativoPage").then((m) => ({ default: m.ComparativoPage }))
+);
+const Faq = paginaPreguicosa(() => import("./pages/Faq").then((m) => ({ default: m.Faq })));
+const Planos = paginaPreguicosa(() => import("./pages/Planos").then((m) => ({ default: m.Planos })));
+const Termos = paginaPreguicosa(() => import("./pages/Termos").then((m) => ({ default: m.Termos })));
+const Privacidade = paginaPreguicosa(() => import("./pages/Privacidade").then((m) => ({ default: m.Privacidade })));
+const PublicoPage = paginaPreguicosa(() => import("./pages/PublicoPage").then((m) => ({ default: m.PublicoPage })));
+const Blog = paginaPreguicosa(() => import("./pages/Blog").then((m) => ({ default: m.Blog })));
+const BlogArtigo = paginaPreguicosa(() => import("./pages/BlogArtigo").then((m) => ({ default: m.BlogArtigo })));
+const Ferramentas = paginaPreguicosa(() => import("./pages/Ferramentas").then((m) => ({ default: m.Ferramentas })));
+const CalculadoraHonorarios = paginaPreguicosa(() =>
   import("./pages/Ferramentas").then((m) => ({ default: m.CalculadoraHonorarios }))
 );
-const ModeloProposta = lazy(() => import("./pages/Ferramentas").then((m) => ({ default: m.ModeloProposta })));
-const ModeloCronogramaDeObra = lazy(() =>
+const ModeloProposta = paginaPreguicosa(() =>
+  import("./pages/Ferramentas").then((m) => ({ default: m.ModeloProposta }))
+);
+const ModeloCronogramaDeObra = paginaPreguicosa(() =>
   import("./pages/ModeloCronogramaDeObra").then((m) => ({ default: m.ModeloCronogramaDeObra }))
 );
-const ModeloDiarioDeObra = lazy(() =>
+const ModeloDiarioDeObra = paginaPreguicosa(() =>
   import("./pages/ModeloDiarioDeObra").then((m) => ({ default: m.ModeloDiarioDeObra }))
 );
-const Seguranca = lazy(() => import("./pages/Seguranca").then((m) => ({ default: m.Seguranca })));
-const Demonstracao = lazy(() => import("./pages/Demonstracao").then((m) => ({ default: m.Demonstracao })));
-const Catalogo = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.Catalogo })));
-const RecursoPage = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.RecursoPage })));
-const AgentesPage = lazy(() => import("./pages/Catalogo").then((m) => ({ default: m.AgentesPage })));
-const SeoLanding = lazy(() => import("./pages/SeoLanding").then((m) => ({ default: m.SeoLanding })));
-const CalculadoraMargem = lazy(() =>
+const Seguranca = paginaPreguicosa(() => import("./pages/Seguranca").then((m) => ({ default: m.Seguranca })));
+const Demonstracao = paginaPreguicosa(() => import("./pages/Demonstracao").then((m) => ({ default: m.Demonstracao })));
+const Catalogo = paginaPreguicosa(() => import("./pages/Catalogo").then((m) => ({ default: m.Catalogo })));
+const RecursoPage = paginaPreguicosa(() => import("./pages/Catalogo").then((m) => ({ default: m.RecursoPage })));
+const AgentesPage = paginaPreguicosa(() => import("./pages/Catalogo").then((m) => ({ default: m.AgentesPage })));
+const SeoLanding = paginaPreguicosa(() => import("./pages/SeoLanding").then((m) => ({ default: m.SeoLanding })));
+const CalculadoraMargem = paginaPreguicosa(() =>
   import("./pages/CalculadoraMargem").then((m) => ({ default: m.CalculadoraMargem }))
 );
-const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
+const NotFound = paginaPreguicosa(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
 
 /**
  * Troca de rota volta ao topo: sem isso a página nova abre no meio.
@@ -105,6 +111,19 @@ function EsperaDaRota() {
   return <div ref={ref} className="contents" />;
 }
 
+/**
+ * Espera e erro de uma rota. Página que não abre mostra o próprio HTML pronto, se o
+ * visitante caiu nela; senão, o aviso com saída. Nunca o miolo vazio.
+ */
+function MioloDaRota({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <LimiteDaRota rota={pathname} fallback={conteudoProntoDe(pathname) ? <EsperaDaRota /> : <AvisoPaginaNaoAbriu />}>
+      <Suspense fallback={<EsperaDaRota />}>{children}</Suspense>
+    </LimiteDaRota>
+  );
+}
+
 export default function App() {
   const mainRef = useRef<HTMLElement>(null);
   useRouteEnter(mainRef);
@@ -120,7 +139,7 @@ export default function App() {
         <LandingHeader />
 
         <main ref={mainRef}>
-          <Suspense fallback={<EsperaDaRota />}>
+          <MioloDaRota>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/gestao" element={<ModulePage slug="gestao" />} />
@@ -206,7 +225,7 @@ export default function App() {
               <Route path="/funcionalidades/portal-financeiro" element={<RecursoPage slug="portal-financeiro" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </Suspense>
+          </MioloDaRota>
         </main>
 
         <LandingFooter />
