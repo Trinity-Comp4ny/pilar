@@ -285,6 +285,7 @@ describe("rentabilidade", () => {
 
 describe("filtros na URL", () => {
   const vazio = {
+    recorte: "todos" as const,
     search: "",
     prioridades: [],
     pessoaIds: [],
@@ -298,6 +299,7 @@ describe("filtros na URL", () => {
 
   it("ida e volta preserva todos os filtros", () => {
     const filters = {
+      recorte: "atencao",
       search: "casa",
       prioridades: ["Alta"],
       pessoaIds: ["p1", "p2"],

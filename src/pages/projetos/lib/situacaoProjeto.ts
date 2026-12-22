@@ -52,3 +52,9 @@ export function situacaoDoProjeto(
   }
   return prazo ? { tom: "done", texto: "No prazo" } : { tom: "neutral", texto: "Sem prazo" };
 }
+
+/** Atrasado, vencendo ou sem notícia da equipe. Pausado e concluído não pedem nada agora. */
+export function pedeAtencao(projeto: Projeto, resumo: ResumoEvidencia | undefined): boolean {
+  const { tom } = situacaoDoProjeto(projeto, resumo);
+  return tom === "danger" || tom === "attention";
+}

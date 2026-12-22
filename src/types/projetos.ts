@@ -41,6 +41,8 @@ export interface DisciplinaResponsavel {
   data_inicio?: string;
   data_previsao?: string;
   data_final?: string;
+  /** Data combinada quando o projeto saiu do planejamento (SPEC 182). Só o banco escreve. */
+  data_base?: string;
   status?: string;
   prioridade?: ProjectPriority;
   observacoes?: DisciplinaObservacao[];
@@ -188,6 +190,7 @@ export interface ProjetoDisciplinaDB {
   data_inicio: string | null;
   data_fim: string | null;
   data_fim_real: string | null;
+  data_fim_base?: string | null;
   observacoes: string | null;
   prioridade: string | null;
   justificativa_atraso: string | null;
@@ -226,6 +229,7 @@ export function dbDisciplinaToLegacy(d: ProjetoDisciplinaDB): DisciplinaResponsa
     data_inicio: d.data_inicio || undefined,
     data_previsao: d.data_fim || undefined,
     data_final: d.data_fim_real || undefined,
+    data_base: d.data_fim_base || undefined,
     status: d.status,
     prioridade: (d.prioridade as ProjectPriority) || undefined,
     justificativa_atraso: d.justificativa_atraso || undefined,

@@ -39,7 +39,7 @@ export function useAcoesDeConfirmacao() {
       hidden: !e?.previsao || e.previsao_aplicada,
       onClick: () =>
         void comAviso(
-          () => aplicar.mutateAsync(e!.confirmacao_id),
+          () => aplicar.mutateAsync({ confirmacaoId: e!.confirmacao_id }),
           "Prazo da disciplina atualizado",
           "Prazo não atualizado"
         ),

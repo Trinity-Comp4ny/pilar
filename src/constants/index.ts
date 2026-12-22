@@ -185,18 +185,6 @@ export const RECURRENCE = {
   ANUAL: "Anual",
 } as const;
 
-// Lead Status
-export const LEAD_STATUS = {
-  NOVO: "Novo",
-  EM_CONTATO: "Em contato",
-  PROPOSTA: "Proposta",
-  NEGOCIACAO: "Negociação",
-  GANHO: "Ganho",
-  PERDIDO: "Perdido",
-} as const;
-
-export type LeadStatus = (typeof LEAD_STATUS)[keyof typeof LEAD_STATUS];
-
 // Nota Fiscal
 export const NOTA_FISCAL = {
   SIM: "Sim",

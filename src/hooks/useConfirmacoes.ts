@@ -118,12 +118,24 @@ export function usePedirConfirmacao() {
   });
 }
 
-/** Leva a previsão informada para a data da disciplina. O prazo do contrato não muda. */
+/** Disciplina que depende da que mudou, com as datas sugeridas pelo cálculo do fluxo. */
+export type SucessoraReprogramada = { id: string; inicio: string; fim: string };
+
+/** Leva a previsão informada para a data da disciplina (e das dependentes). O prazo do contrato não muda. */
 export function useAplicarPrevisao() {
   const atualizar = useAtualizarTelas();
   return useMutation({
-    mutationFn: async (confirmacaoId: string) => {
-      const { error } = await supabase.rpc("disciplina_previsao_aplicar", { p_confirmacao: confirmacaoId });
+    mutationFn: async ({
+      confirmacaoId,
+      sucessoras,
+    }: {
+      confirmacaoId: string;
+      sucessoras?: SucessoraReprogramada[];
+    }) => {
+      const { error } = await supabase.rpc("disciplina_previsao_aplicar", {
+        p_confirmacao: confirmacaoId,
+        ...(sucessoras?.length ? { p_sucessoras: sucessoras } : {}),
+      });
       if (error) throw error;
     },
     onSuccess: atualizar,

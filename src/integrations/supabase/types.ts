@@ -8655,6 +8655,7 @@ export type Database = {
           created_at: string | null
           custo_hora: number | null
           data_fim: string | null
+          data_fim_base: string | null
           data_fim_real: string | null
           data_inicio: string | null
           descricao: string | null
@@ -8681,6 +8682,7 @@ export type Database = {
           created_at?: string | null
           custo_hora?: number | null
           data_fim?: string | null
+          data_fim_base?: string | null
           data_fim_real?: string | null
           data_inicio?: string | null
           descricao?: string | null
@@ -8707,6 +8709,7 @@ export type Database = {
           created_at?: string | null
           custo_hora?: number | null
           data_fim?: string | null
+          data_fim_base?: string | null
           data_fim_real?: string | null
           data_inicio?: string | null
           descricao?: string | null
@@ -13108,7 +13111,7 @@ export type Database = {
         Returns: string
       }
       disciplina_previsao_aplicar: {
-        Args: { p_confirmacao: string }
+        Args: { p_confirmacao: string; p_sucessoras?: Json }
         Returns: undefined
       }
       disciplinas_evidencias: {

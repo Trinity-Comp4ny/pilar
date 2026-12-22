@@ -35,6 +35,8 @@ const ctx = vi.hoisted(() => ({
     excluir: { mutateAsync: vi.fn(), isPending: false },
   },
   applyStatusMove: vi.fn(),
+  minhaPessoa: null as { id: string } | null,
+  evidencias: undefined as Map<string, unknown> | undefined,
 }));
 
 vi.mock("@/hooks/usePermissions", () => ({
@@ -42,6 +44,8 @@ vi.mock("@/hooks/usePermissions", () => ({
     can: (feature: string, action = "view") => (action === "view" && feature !== "financeiro" ? true : ctx.podeEditar),
   }),
 }));
+vi.mock("@/hooks/useMinhaPessoa", () => ({ useMinhaPessoa: () => ({ data: ctx.minhaPessoa }) }));
+vi.mock("@/hooks/useConfirmacoes", () => ({ useEvidencias: () => ({ data: ctx.evidencias }) }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => ctx.mobile }));
 vi.mock("@/components/PageLayout", () => ({
   PageLayout: ({ header, toolbar, children }: { header: ReactNode; toolbar: ReactNode; children: ReactNode }) => (
@@ -76,10 +80,14 @@ vi.mock("@/components/CollapsibleKpiSection", () => ({
 }));
 vi.mock("@/components/kanban/KanbanSortControl", () => ({ KanbanSortControl: () => null }));
 vi.mock("@/components/ViewSwitcher", () => ({
-  ViewSwitcher: ({ onChange }: { onChange: (v: string) => void }) => (
-    <button type="button" onClick={() => onChange("lista")}>
-      ver-lista
-    </button>
+  ViewSwitcher: (p: { options: { value: string; label: string }[]; onChange: (v: string) => void }) => (
+    <>
+      {p.options.map((o) => (
+        <button key={o.value} type="button" onClick={() => p.onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </>
   ),
 }));
 
@@ -87,6 +95,7 @@ type Filtros = Record<string, unknown>;
 vi.mock("@/pages/projetos/hooks/useProjetosUrlState", () => ({
   useProjetosUrlState: () => {
     const [filters, setFilters] = useState<Filtros>({
+      recorte: "todos" as const,
       search: "",
       pessoaIds: [],
       prioridades: [],
@@ -153,6 +162,7 @@ vi.mock("@/pages/projetos/hooks/useProjetoEtapas", () => ({
 // Filtros expostos como botões que aplicam um recorte por vez.
 vi.mock("@/pages/projetos/components/ProjetosFilterBar", () => ({
   EMPTY_FILTERS: {
+    recorte: "todos" as const,
     search: "",
     pessoaIds: [],
     prioridades: [],
@@ -486,6 +496,8 @@ beforeEach(() => {
   ctx.etapas = ETAPAS;
   ctx.aba = "quadro";
   ctx.visao = "quadro";
+  ctx.minhaPessoa = null;
+  ctx.evidencias = undefined;
   for (const m of Object.values(ctx.mut)) m.mutateAsync.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => vi.useRealTimers());
@@ -505,6 +517,24 @@ describe("Projetos: quadro e filtros", () => {
     abrir();
     fireEvent.change(screen.getByLabelText("Buscar projetos"), { target: { value: "construtora" } });
     expect(visiveis()).toEqual(["Torre Alfa"]);
+  });
+
+  it("recorte: pedem atenção deixa de fora o concluído; meus sem pessoa vinculada fica vazio", () => {
+    ctx.evidencias = new Map([["d9", { projeto_id: "p1", sem_confirmacao: true }]]);
+    abrir();
+    fireEvent.click(screen.getByRole("button", { name: "Pedem atenção" }));
+    expect(visiveis()).toEqual(["Torre Alfa"]);
+    fireEvent.click(screen.getByRole("button", { name: "Meus" }));
+    expect(screen.getByText("vazio:no-results")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "limpar" }));
+    expect(visiveis()).toHaveLength(3);
+  });
+
+  it("recorte Meus mostra os projetos com disciplina da pessoa", () => {
+    ctx.minhaPessoa = { id: "pe2" };
+    abrir();
+    fireEvent.click(screen.getByRole("button", { name: "Meus" }));
+    expect(visiveis()).toEqual(["Casa Beta"]);
   });
 
   it.each([
@@ -563,7 +593,7 @@ describe("Projetos: quadro e filtros", () => {
 
   it("visão em lista mostra a tabela com os projetos filtrados", () => {
     abrir();
-    fireEvent.click(screen.getByRole("button", { name: "ver-lista" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lista" }));
     expect(screen.getByTestId("lista")).toHaveTextContent("Torre Alfa");
   });
 });

@@ -498,7 +498,7 @@ describe("ProjetoDetailTabs", () => {
     fireEvent.click(screen.getByText(/sem datas definidas/i));
     expect(screen.getAllByText("Hidráulica").length).toBeGreaterThan(0);
     expect(screen.getByText("Início do projeto")).toBeInTheDocument();
-    expect(screen.getByText("Previsão do projeto")).toBeInTheDocument();
+    expect(screen.getByText("Prazo do projeto (entrega)")).toBeInTheDocument();
   });
 
   const barra = (nome: string) =>
