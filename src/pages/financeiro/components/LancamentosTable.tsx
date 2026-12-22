@@ -192,7 +192,7 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
   // Data real + conta do pagamento: diálogo único em RegistrarPagamento.
   const pagamento = useRegistrarPagamento({ onDone: () => refetchAll() });
 
-  const setStatus = async (l: Lancamento, novoStatus: string) => {
+  const setStatus = async (l: Lancamento, novoStatus: string, data?: string) => {
     if (l.tipo === "transferencia") {
       const { error } = await supabase.rpc("rpc_editar_transferencia", {
         p_id: l.id,
@@ -218,7 +218,7 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
       (l.tipo === "receita" && (novoStatus === "Recebido" || novoStatus === "Recebida")) ||
       (l.tipo === "despesa" && novoStatus === "Pago");
     if (isPaying) {
-      pagamento.abrir({ l, novoStatus });
+      pagamento.abrir({ l, novoStatus, data });
       return;
     }
     const table = l.tipo === "receita" ? "receitas" : "despesas";
@@ -601,9 +601,9 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
         }}
         onGroupChanged={refetchAll}
         onSelect={setDetailTarget}
-        onRegistrarPagamento={(l) => {
+        onRegistrarPagamento={(l, data) => {
           setDetailTarget(null);
-          void setStatus(l, l.tipo === "receita" ? "Recebido" : "Pago");
+          void setStatus(l, l.tipo === "receita" ? "Recebido" : "Pago", data);
         }}
       />
 

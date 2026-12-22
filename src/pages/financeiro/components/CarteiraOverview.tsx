@@ -52,49 +52,53 @@ export function CarteiraOverview({ contas, faturas, onDetalhe, onPagar }: Cartei
               const venc = vencimentoRelativo(f.status, f.data_vencimento);
               const isPagavel = f.status !== "Paga" && f.status !== "Aberta" && f.valor_total > 0;
               return (
-                <button
+                // Celular: nome e valor em cima, prazo e Pagar embaixo. Numa linha só, o nome sumia e o botão saía da tela.
+                <div
                   key={f.id}
-                  onClick={() => onDetalhe(f)}
-                  className="w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-colors hover:bg-muted/50"
+                  className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-lg border p-3 transition-colors hover:bg-muted/50 sm:flex"
                 >
-                  <div
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: f.cartao_cor || "hsl(var(--chart-neutral))" }}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{f.cartao_nome}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {MESES[f.mes_referencia - 1]} · vence {formatDateShort(f.data_vencimento)}
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDetalhe(f)}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                  >
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: f.cartao_cor || "hsl(var(--chart-neutral))" }}
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{f.cartao_nome}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {MESES[f.mes_referencia - 1]} · <span className="max-sm:sr-only">vence </span>
+                        {formatDateShort(f.data_vencimento)}
+                      </span>
+                    </span>
+                  </button>
+                  <span className="shrink-0 text-right text-sm font-semibold tabular-nums text-negative-strong sm:order-2 sm:w-28">
+                    {formatCurrency(restante)}
+                  </span>
                   <span
                     className={cn(
-                      "text-xs shrink-0 tabular-nums",
-                      venc.vencida ? "text-danger-mid font-medium" : "text-muted-foreground"
+                      "shrink-0 pl-[22px] text-xs tabular-nums sm:order-1 sm:pl-0",
+                      venc.vencida ? "font-medium text-danger-mid" : "text-muted-foreground"
                     )}
                   >
                     {venc.label}
-                  </span>
-                  <span className="text-sm font-semibold shrink-0 tabular-nums w-28 text-right text-negative-strong">
-                    {formatCurrency(restante)}
                   </span>
                   {isPagavel ? (
                     <Button
                       size="sm"
                       variant="brand"
-                      className="shrink-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPagar(f);
-                      }}
+                      className="relative z-10 shrink-0 sm:order-3"
+                      onClick={() => onPagar(f)}
                     >
                       <DollarSign className="mr-1 h-4 w-4" />
                       Pagar
                     </Button>
                   ) : (
-                    <span className="w-[92px] shrink-0" aria-hidden />
+                    <span className="hidden w-[92px] shrink-0 sm:order-3 sm:block" aria-hidden />
                   )}
-                </button>
+                </div>
               );
             })}
           </div>

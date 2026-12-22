@@ -46,12 +46,12 @@ export function AnexosLancamento({ lancamento: l, canEdit }: { lancamento: Lanca
       ) : (
         <ul className="divide-y rounded-xl border">
           {lista.map((a) => (
-            <li key={a.id} className="flex items-center gap-2 px-3 py-2">
+            <li key={a.id} className="flex items-center gap-2 px-3 py-2 max-sm:flex-wrap">
               <a
                 href={a.url ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-md max-sm:basis-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {a.mime.startsWith("image/") && a.url ? (
                   <img
@@ -66,7 +66,10 @@ export function AnexosLancamento({ lancamento: l, canEdit }: { lancamento: Lanca
                   </span>
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium hover:underline" title={a.nome}>
+                  <span
+                    className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere] hover:underline sm:line-clamp-1"
+                    title={a.nome}
+                  >
                     {a.nome}
                   </span>
                   {(a.grupo_parcela || !canEdit) && (

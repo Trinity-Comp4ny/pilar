@@ -18,7 +18,9 @@ interface FaturaDetailDialogProps {
 export function FaturaDetailDialog({ fatura, open, onOpenChange, onPagar }: FaturaDetailDialogProps) {
   const formatCurrency = useMoneyMask();
   const { data: despesasFatura = [] } = useDespesasFatura(fatura?.id ?? null);
-  const isPagavel = !!fatura && fatura.status !== "Paga" && fatura.status !== "Aberta" && fatura.valor_total > 0;
+  const isPagavel = !!fatura && fatura.status !== "Paga" && fatura.valor_total > fatura.valor_pago;
+  // Como no app do banco: dá para adiantar. Compra que entrar depois volta a deixar saldo na fatura.
+  const antesDeFechar = fatura?.status === "Aberta";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -92,14 +94,25 @@ export function FaturaDetailDialog({ fatura, open, onOpenChange, onPagar }: Fatu
             {isPagavel && (
               <>
                 <Separator />
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Valor restante</p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-muted-foreground">
+                      {antesDeFechar ? "Valor até agora" : "Valor restante"}
+                    </p>
                     <p className="text-base font-semibold">{formatCurrency(fatura.valor_total - fatura.valor_pago)}</p>
+                    {antesDeFechar && (
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Fecha em {formatDate(fatura.data_fim)}. Compras novas entram no saldo.
+                      </p>
+                    )}
                   </div>
-                  <Button variant="brand" className="px-5 py-2.5 text-sm" onClick={() => onPagar(fatura)}>
+                  <Button
+                    variant={antesDeFechar ? "outline" : "brand"}
+                    className="px-5 py-2.5 text-sm"
+                    onClick={() => onPagar(fatura)}
+                  >
                     <DollarSign className="h-4 w-4 mr-2" />
-                    Pagar fatura
+                    {antesDeFechar ? "Adiantar pagamento" : "Pagar fatura"}
                   </Button>
                 </div>
               </>

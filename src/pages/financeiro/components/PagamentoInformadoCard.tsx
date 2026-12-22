@@ -23,10 +23,12 @@ interface Props {
   temConta: boolean;
   canEdit: boolean;
   onDecidido: () => void;
+  /** Entrou menos (ou mais, com juros) que a parcela: abre o registro com valor, juros e desconto. */
+  onOutroValor?: () => void;
 }
 
 /** O cliente informou o pagamento pelo portal: ver o comprovante, confirmar a baixa ou recusar com o motivo. */
-export function PagamentoInformadoCard({ informe, temConta, canEdit, onDecidido }: Props) {
+export function PagamentoInformadoCard({ informe, temConta, canEdit, onDecidido, onOutroValor }: Props) {
   const hoje = format(new Date(), "yyyy-MM-dd");
   const [aberto, setAberto] = useState<"confirmar" | "recusar" | null>(null);
   const [data, setData] = useState(informe.data_pagamento);
@@ -93,6 +95,11 @@ export function PagamentoInformadoCard({ informe, temConta, canEdit, onDecidido 
           <Button variant="outline" onClick={() => setAberto("recusar")}>
             Recusar
           </Button>
+          {onOutroValor && (
+            <Button variant="ghost" className="w-full" onClick={onOutroValor}>
+              Entrou outro valor
+            </Button>
+          )}
         </div>
       )}
 

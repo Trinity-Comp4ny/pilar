@@ -16,9 +16,10 @@ export const MESES = [
 ];
 
 export function isFaturaVencida(status: string, dataVencimento: string): boolean {
-  // Parse local (T00:00:00): sem isso a fatura era marcada "Vencida" horas antes,
-  // no próprio dia do vencimento, em UTC-3.
-  return status !== "Paga" && new Date(dataVencimento + "T00:00:00") < new Date();
+  // Parse local (T00:00:00), por causa do UTC-3. No próprio dia do vencimento ainda dá para pagar: não venceu.
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  return status !== "Paga" && new Date(dataVencimento + "T00:00:00") < hoje;
 }
 
 export function getStatusBadge(status: string, dataVencimento: string) {

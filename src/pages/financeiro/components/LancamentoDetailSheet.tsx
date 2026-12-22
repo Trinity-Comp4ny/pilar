@@ -28,7 +28,7 @@ interface Props {
   onDelete: (l: Lancamento) => void;
   onEditInTab: (l: Lancamento) => void;
   /** Abre o diálogo de pagamento/recebimento (data + conta) da lista. */
-  onRegistrarPagamento?: (l: Lancamento) => void;
+  onRegistrarPagamento?: (l: Lancamento, data?: string) => void;
   /** Troca o painel para outra parcela do mesmo grupo. */
   onSelect?: (l: Lancamento) => void;
   onGroupChanged?: () => void;
@@ -235,6 +235,7 @@ export function LancamentoDetailSheet({
                 onGroupChanged?.();
                 onOpenChange(false);
               }}
+              onOutroValor={onRegistrarPagamento && (() => onRegistrarPagamento(l, informe.data_pagamento))}
             />
           )}
           <Secao titulo="Datas">
