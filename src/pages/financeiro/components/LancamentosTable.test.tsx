@@ -169,7 +169,40 @@ describe("LancamentosTable: marcar pago/recebido", () => {
       conta_id: "conta-1",
     });
     expect(sb.de("despesas", "eq")[0].args).toEqual(["id", "d-1"]);
-    expect(toast.success).toHaveBeenCalledWith("Status atualizado");
+    expect(toast.success).toHaveBeenCalledWith("Pagamento registrado", expect.objectContaining({ duration: 8000 }));
+  });
+
+  const clicarDesfazer = () =>
+    (vi.mocked(toast.success).mock.calls.at(-1)![1] as unknown as { action: { onClick: () => void } }).action.onClick();
+
+  it("desfazer volta a situação, tira a data e a conta que veio do diálogo", async () => {
+    itens = [lanc({})];
+    const { onMutated } = setup();
+    fireEvent.click(botaoMarcar("Marcar pago"));
+    escolherConta("conta-1");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(1));
+    clicarDesfazer();
+    await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(2));
+    expect(sb.de("despesas", "update")[1].args[0]).toEqual({
+      status: "Pendente",
+      data_pagamento: null,
+      conta_id: null,
+    });
+    expect(toast.success).toHaveBeenLastCalledWith("Pagamento desfeito");
+  });
+
+  it("desfazer que falha avisa e recarrega a lista", async () => {
+    itens = [lanc({ conta_id: "conta-9" })];
+    const { onMutated } = setup();
+    fireEvent.click(botaoMarcar("Marcar pago"));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(1));
+    sb.resultado("despesas.update", { data: null, error: { message: "x" } });
+    clicarDesfazer();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível desfazer", expect.anything()));
+    expect(sb.de("despesas", "update")[1].args[0]).toEqual({ status: "Pendente", data_pagamento: null });
+    expect(onMutated).toHaveBeenCalledTimes(2);
   });
 
   it("receita: grava Recebido com a data de recebimento", async () => {
