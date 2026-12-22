@@ -168,7 +168,7 @@ export function FluxoPipeline({
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <span className="block h-full rounded-full bg-status-done" style={{ width: `${progresso}%` }} />
+            <span className="barra-viva block h-full rounded-full bg-status-done" style={{ width: `${progresso}%` }} />
           </span>
         </ResumoItem>
         <ResumoItem rotulo="Início">

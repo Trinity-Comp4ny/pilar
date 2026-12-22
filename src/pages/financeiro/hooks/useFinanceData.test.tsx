@@ -66,6 +66,20 @@ describe("useFinanceData", () => {
     expect(sb.argsRpc("get_finance_categorias", 1)).toEqual({ p_tipo: "despesas", ...periodo });
   });
 
+  it("ao trocar o período, mantém o anterior marcado como provisório até o novo chegar", async () => {
+    respostas();
+    const { result, rerender } = renderHook(({ de, ate }) => useFinanceData(de, ate), {
+      wrapper,
+      initialProps: { de: out, ate: fimOut },
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    rerender({ de: new Date(2026, 10, 1), ate: new Date(2026, 10, 30) });
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.isPlaceholderData).toBe(true);
+    expect(result.current.data!.stats.receitasTotal).toBe(10000);
+    await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
+  });
+
   it("saldo, totais gerais, a receber e a pagar", async () => {
     respostas();
     const { data } = await carregar(out, fimOut);

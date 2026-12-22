@@ -79,7 +79,7 @@ export function ObraDespesasAgrupadas({
                   <span className="shrink-0 tabular-nums text-ink">{formatCurrency(g.total)}</span>
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                  <div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(pct, 2)}%` }} />
+                  <div className="barra-viva h-full rounded-full bg-brand" style={{ width: `${Math.max(pct, 2)}%` }} />
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {g.lancamentos} {g.lancamentos === 1 ? "lançamento" : "lançamentos"}

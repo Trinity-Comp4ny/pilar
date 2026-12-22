@@ -2,6 +2,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { formatNumberCompact } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { hachuraSaida } from "@/lib/graficoHachura";
+import { useGrafico } from "@/components/motion/useGrafico";
 
 interface ChartDatum {
   mes: string;
@@ -19,6 +20,7 @@ interface RelatoriosChartProps {
 export default function RelatoriosChart({ chartData, tipoRelatorio }: RelatoriosChartProps) {
   const toCurrency = useMoneyMask();
   const hasBoth = tipoRelatorio === "financeiro";
+  const { serie, dica } = useGrafico("relatorios", chartData);
 
   return (
     <div className="rounded-xl border border-black/5 bg-white p-4">
@@ -30,14 +32,16 @@ export default function RelatoriosChart({ chartData, tipoRelatorio }: Relatorios
           <XAxis dataKey="mes" tick={{ fontSize: 12 }} />
           <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => formatNumberCompact(v)} />
           <Tooltip
+            {...dica}
             formatter={(value: number) => toCurrency(value)}
             contentStyle={{ borderRadius: 12, border: "1px solid hsl(var(--chart-grid))" }}
           />
           {tipoRelatorio !== "despesas" && (
-            <Bar dataKey="Receitas" fill="hsl(var(--chart-success-alt))" radius={[4, 4, 0, 0]} />
+            <Bar {...serie} dataKey="Receitas" fill="hsl(var(--chart-success-alt))" radius={[4, 4, 0, 0]} />
           )}
           {tipoRelatorio !== "receitas" && (
             <Bar
+              {...serie}
               dataKey="Despesas"
               fill="url(#saida-relatorios)"
               stroke="hsl(var(--chart-danger))"

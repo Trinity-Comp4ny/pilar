@@ -6,7 +6,7 @@
 // categorias), não mais em cima de um `select("*")` sem limite trazido pro client.
 // O shape de retorno do hook é o mesmo de antes — os componentes que consomem
 // useFinanceData não mudam nada.
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 
@@ -69,6 +69,8 @@ function growthPct(total: number, prevTotal: number): string {
 export const useFinanceData = (dateFrom?: Date, dateTo?: Date) => {
   return useQuery({
     queryKey: ["finance-data", dateFrom, dateTo],
+    // Trocar o período não desmonta a tela: o anterior fica (esmaecido) até o novo chegar.
+    placeholderData: keepPreviousData,
     staleTime: 2 * 60 * 1000,
     refetchInterval: 5 * 60 * 1000,
     refetchOnWindowFocus: true,

@@ -18,6 +18,7 @@ import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { CustomTooltip } from "./CustomTooltip";
 import { hachuraSaida } from "@/lib/graficoHachura";
 import type { PendenciaMes } from "../hooks/usePendenciasMensais";
+import { useGrafico } from "@/components/motion/useGrafico";
 
 export type GraficoView = "comparativo" | "performance" | "pendencias" | "margem";
 
@@ -60,6 +61,10 @@ export function FluxoFinanceiroCard({
   const hasMargemData = margemMensal.some((d) => d.margem !== 0);
   const hasPendencias = pendencias.some((p) => p.aReceber > 0 || p.aPagar > 0 || (p.previstas ?? 0) > 0);
   const setChartView = onChartViewChange;
+  const dadosDaVista = { comparativo: chartData, performance: chartDataDiario, pendencias, margem: margemMensal }[
+    chartView
+  ];
+  const { serie, dica } = useGrafico(`financeiro-${chartView}`, dadosDaVista);
 
   return (
     <Card className="w-full">
@@ -108,9 +113,10 @@ export function FluxoFinanceiroCard({
                     axisLine={false}
                   />
                   <YAxis stroke="hsl(var(--chart-neutral))" fontSize={12} tickLine={false} axisLine={false} />
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip {...dica} content={<CustomTooltip />} />
                   <Legend />
                   <Bar
+                    {...serie}
                     dataKey="receitas"
                     name="Receitas"
                     fill="hsl(var(--chart-success))"
@@ -118,6 +124,7 @@ export function FluxoFinanceiroCard({
                     barSize={20}
                   />
                   <Bar
+                    {...serie}
                     dataKey="despesas"
                     name="Despesas"
                     fill="url(#saida-comparativo)"
@@ -127,6 +134,7 @@ export function FluxoFinanceiroCard({
                     barSize={20}
                   />
                   <Line
+                    {...serie}
                     type="monotone"
                     dataKey={(d) => d.receitas - d.despesas}
                     name="Saldo Líquido"
@@ -156,9 +164,10 @@ export function FluxoFinanceiroCard({
                     axisLine={false}
                   />
                   <YAxis stroke="hsl(var(--chart-neutral))" fontSize={12} tickLine={false} axisLine={false} />
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip {...dica} content={<CustomTooltip />} />
                   <Legend />
                   <Bar
+                    {...serie}
                     dataKey="aReceber"
                     name="A receber"
                     fill="hsl(var(--chart-success))"
@@ -166,6 +175,7 @@ export function FluxoFinanceiroCard({
                     barSize={20}
                   />
                   <Bar
+                    {...serie}
                     dataKey="previstas"
                     name="Etapas previstas"
                     fill="hsl(var(--chart-neutral))"
@@ -173,6 +183,7 @@ export function FluxoFinanceiroCard({
                     barSize={20}
                   />
                   <Bar
+                    {...serie}
                     dataKey="aPagar"
                     name="A pagar"
                     fill="url(#saida-pendencias)"
@@ -208,8 +219,9 @@ export function FluxoFinanceiroCard({
                     tickLine={false}
                     tickFormatter={(v: number) => `${v}%`}
                   />
-                  <Tooltip formatter={(v: number) => formatPercent(v)} />
+                  <Tooltip {...dica} formatter={(v: number) => formatPercent(v)} />
                   <Area
+                    {...serie}
                     type="monotone"
                     dataKey="margem"
                     name="Margem"
@@ -238,9 +250,10 @@ export function FluxoFinanceiroCard({
                     tickLine={false}
                   />
                   <YAxis stroke="hsl(var(--chart-neutral))" fontSize={12} axisLine={false} tickLine={false} />
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip {...dica} content={<CustomTooltip />} />
                   <Legend />
                   <Area
+                    {...serie}
                     type="monotone"
                     dataKey="receitas"
                     name="Receitas"
@@ -250,6 +263,7 @@ export function FluxoFinanceiroCard({
                     fillOpacity={0.6}
                   />
                   <Area
+                    {...serie}
                     type="monotone"
                     dataKey="despesas"
                     name="Despesas"

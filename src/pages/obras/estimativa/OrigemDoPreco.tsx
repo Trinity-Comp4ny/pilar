@@ -60,7 +60,11 @@ export function OrigemDoPreco({ resultado: r }: { resultado: ResultadoEstimativa
         aria-label="Divisão do subtotal por origem do preço"
       >
         {partes.map((f) => (
-          <span key={f.tipo} style={{ width: `${(f.valor / total) * 100}%`, background: COR[f.tipo] }} />
+          <span
+            key={f.tipo}
+            className="barra-viva"
+            style={{ width: `${(f.valor / total) * 100}%`, background: COR[f.tipo] }}
+          />
         ))}
       </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ink-soft">

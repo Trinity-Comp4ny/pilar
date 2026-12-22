@@ -85,7 +85,7 @@ export function BarrasHorizontais({
               </span>
               <span className="block h-2.5 min-w-0 rounded-full bg-black/5">
                 <span
-                  className={cn("block h-full rounded-full", FILL[item.alerta ? "estado" : tone])}
+                  className={cn("barra-viva block h-full rounded-full", FILL[item.alerta ? "estado" : tone])}
                   style={{ width: `${largura.toFixed(1)}%` }}
                 />
               </span>
@@ -148,13 +148,13 @@ export function BarrasDivergentes({
               <span className="absolute inset-y-0 left-1/2 w-px bg-black/15" />
               <span
                 className={cn(
-                  "absolute top-[3px] h-2.5",
+                  "barra-viva absolute top-[3px] h-2.5",
                   acima ? "left-1/2 rounded-r-full bg-negative" : "right-1/2 rounded-l-full bg-positive"
                 )}
                 style={{ width: `${metade.toFixed(1)}%` }}
               />
               <span
-                className="absolute top-0 flex h-4 items-center text-[11.5px] font-semibold tabular-nums text-ink-soft"
+                className="barra-viva absolute top-0 flex h-4 items-center text-[11.5px] font-semibold tabular-nums text-ink-soft"
                 style={
                   acima
                     ? { left: `calc(50% + ${(metade + 1.5).toFixed(1)}%)` }
@@ -191,12 +191,12 @@ export function CargaPorPessoa({
           <span className="truncate text-[12.5px] text-ink-soft">{p.nome}</span>
           <span className="flex h-2.5 min-w-0 gap-0.5">
             <span
-              className="block rounded-full bg-chart-info"
+              className="barra-viva block rounded-full bg-chart-info"
               style={{ width: `${((p.emDia / max) * 100).toFixed(1)}%` }}
             />
             {p.atrasada > 0 && (
               <span
-                className="block rounded-full bg-negative"
+                className="barra-viva block rounded-full bg-negative"
                 style={{ width: `${((p.atrasada / max) * 100).toFixed(1)}%` }}
               />
             )}

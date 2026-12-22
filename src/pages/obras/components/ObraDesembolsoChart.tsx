@@ -5,6 +5,7 @@ import { desembolsoAcumuladoPorMes } from "@/lib/obras";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import type { ObraLancamentoRow } from "@/pages/obras/hooks/useObraConta";
 import type { ObraOrcamentoRow } from "@/pages/obras/hooks/useObraOrcamento";
+import { useGrafico } from "@/components/motion/useGrafico";
 
 function mesLabel(mes: string): string {
   const [ano, m] = mes.split("-");
@@ -33,6 +34,7 @@ export function ObraDesembolsoChart({
 }) {
   const formatCurrency = useMoneyMask();
   const pontos = useMemo(() => desembolsoAcumuladoPorMes(lancamentos), [lancamentos]);
+  const { serie, dica } = useGrafico("obra-desembolso", pontos);
   const previstoTotal = useMemo(() => orcamentos.reduce((acc, o) => acc + Number(o.valor_previsto), 0), [orcamentos]);
   // O eixo Y tem que cobrir a linha de referência também: sem isso, um previsto
   // bem maior que o realizado até agora fica fora da área visível do gráfico.
@@ -70,8 +72,9 @@ export function ObraDesembolsoChart({
             axisLine={false}
             width={64}
           />
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip {...dica} content={<CustomTooltip />} />
           <Area
+            {...serie}
             type="monotone"
             dataKey="acumuladoRealizado"
             stroke="hsl(var(--chart-danger))"
