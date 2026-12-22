@@ -19,7 +19,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withSentry, setSentryUser } from "../_shared/sentry.ts";
-import { getCorsHeaders, jsonResponse, optionsResponse, recusarAppExterno } from "../_shared/cors.ts";
+import { extrairJwtBearer, getCorsHeaders, jsonResponse, optionsResponse, recusarAppExterno } from "../_shared/cors.ts";
 import {
   createAuthClient,
   createAdminClient,
@@ -53,13 +53,15 @@ serve(
     const wantsStream = (req.headers.get("accept") ?? "").includes("text/event-stream");
 
     try {
+      const jwt = extrairJwtBearer(req);
+      if (!jwt) return jsonResponse({ error: "Não autenticado" }, 401, req);
       const authClient = createAuthClient(req);
       const adminClient = createAdminClient();
 
       const {
         data: { user },
         error: userError,
-      } = await authClient.auth.getUser();
+      } = await authClient.auth.getUser(jwt);
       if (userError || !user) return jsonResponse({ error: "Não autenticado" }, 401, req);
       // Token de app externo (ChatGPT, Claude) é só leitura e só pelo conector (SPEC 151).
       const appExterno = recusarAppExterno(req);
