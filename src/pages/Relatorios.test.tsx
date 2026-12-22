@@ -18,6 +18,7 @@ vi.mock("./relatorios/RelatoriosChart", () => ({ default: () => <div>grafico</di
 vi.mock("./relatorios/RelatoriosRentabilidade", () => ({
   default: ({ modo }: { modo: string }) => <div>rentabilidade-{modo}</div>,
 }));
+vi.mock("./relatorios/RelatorioPrazos", () => ({ default: () => <div>prazos-e-revisoes</div> }));
 const exportar = { csv: vi.fn(), xlsx: vi.fn(), pdf: vi.fn() };
 vi.mock("./relatorios/relatorioExport", async (orig) => ({
   ...(await orig<typeof import("./relatorios/relatorioExport")>()),
@@ -94,7 +95,14 @@ describe("Relatorios", () => {
   it("estado inicial oferece os tipos de relatório", () => {
     setup();
     expect(screen.getByText("Escolha um relatório para começar")).toBeInTheDocument();
-    for (const t of ["Financeiro", "Receitas", "Despesas", "Rentabilidade por projeto", "Rentabilidade por cliente"]) {
+    for (const t of [
+      "Financeiro",
+      "Receitas",
+      "Despesas",
+      "Rentabilidade por projeto",
+      "Rentabilidade por cliente",
+      "Prazos e revisões",
+    ]) {
       expect(screen.getByRole("button", { name: new RegExp(`^${t}`) })).toBeInTheDocument();
     }
   });

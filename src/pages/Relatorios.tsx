@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  CalendarClock,
   Download,
   FileBarChart,
   Columns3,
@@ -52,8 +53,15 @@ const RelatoriosChart = lazy(() => import("./relatorios/RelatoriosChart"));
 // Relatório de rentabilidade: fluxo próprio (react-query + RPC agregada),
 // carregado sob demanda só quando o usuário escolhe esse tipo.
 const RelatoriosRentabilidade = lazy(() => import("./relatorios/RelatoriosRentabilidade"));
+const RelatorioPrazos = lazy(() => import("./relatorios/RelatorioPrazos"));
 
-type RentabilidadeMode = "projeto" | "cliente";
+/** Relatórios com tela e consulta próprias, fora da prévia de receitas e despesas. */
+type TelaPropria = "projeto" | "cliente" | "prazos";
+const TELA_PROPRIA: Record<string, TelaPropria> = {
+  rentabilidade_projeto: "projeto",
+  rentabilidade_cliente: "cliente",
+  prazos: "prazos",
+};
 
 // DataTable exige rowKey estável; ReportRow não tem id próprio (é linha
 // derivada de agregação), então carimba o índice original em cada linha.
@@ -64,7 +72,7 @@ export default function Relatorios() {
   const [dateFrom, setDateFrom] = useState<Date>();
   const [dateTo, setDateTo] = useState<Date>();
   const { isLoading, setIsLoading, reportData, reportTitle, generateReport, clearReport } = useRelatorioData();
-  const [rentabilidadeMode, setRentabilidadeMode] = useState<RentabilidadeMode | null>(null);
+  const [telaPropria, setTelaPropria] = useState<TelaPropria | null>(null);
 
   const isRentabilidade = tipoRelatorio === "rentabilidade_projeto" || tipoRelatorio === "rentabilidade_cliente";
 
@@ -234,15 +242,13 @@ export default function Relatorios() {
       return;
     }
 
-    // Rentabilidade tem fluxo próprio (componente com react-query): não passa
-    // pelo pipeline financeiro de receitas/despesas.
-    if (tipo === "rentabilidade_projeto" || tipo === "rentabilidade_cliente") {
+    if (TELA_PROPRIA[tipo]) {
       clearReport();
-      setRentabilidadeMode(tipo === "rentabilidade_cliente" ? "cliente" : "projeto");
+      setTelaPropria(TELA_PROPRIA[tipo]);
       return;
     }
 
-    setRentabilidadeMode(null);
+    setTelaPropria(null);
     clearAllFilters();
 
     await generateReport({ tipoRelatorio: tipo, dateFrom, dateTo, title: getSuggestedTitle(tipo) });
@@ -323,6 +329,13 @@ export default function Relatorios() {
       cardLabel: "Rentabilidade por cliente",
       icon: Building2,
       hint: "Margem por cliente",
+    },
+    {
+      value: "prazos",
+      label: "Prazos e revisões",
+      cardLabel: "Prazos e revisões",
+      icon: CalendarClock,
+      hint: "Combinado x real e revisões além do contrato",
     },
   ];
 
@@ -448,7 +461,7 @@ export default function Relatorios() {
             value={tipoRelatorio}
             onValueChange={(v) => {
               setTipoRelatorio(v);
-              setRentabilidadeMode(null);
+              setTelaPropria(null);
             }}
           >
             <SelectTrigger
@@ -507,9 +520,13 @@ export default function Relatorios() {
 
       {/* ═══ Resultado ═══ */}
       <div className="flex flex-col gap-5">
-        {rentabilidadeMode ? (
+        {telaPropria ? (
           <Suspense fallback={renderLoadingSkeleton()}>
-            <RelatoriosRentabilidade modo={rentabilidadeMode} />
+            {telaPropria === "prazos" ? (
+              <RelatorioPrazos de={dateFrom} ate={dateTo} />
+            ) : (
+              <RelatoriosRentabilidade modo={telaPropria} />
+            )}
           </Suspense>
         ) : isLoading ? (
           renderLoadingSkeleton()
