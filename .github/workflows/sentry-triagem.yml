@@ -6,9 +6,9 @@ name: Sentry triagem e correção
 # A cada 2 h (e sob demanda) busca no Sentry as issues não resolvidas de produção, ignora o ruído
 # conhecido (scripts/sentry-triagem/lib.mjs) sem gastar IA e manda até 3 issues por rodada ao agente,
 # as com mais usuários afetados primeiro. Issue com PR ou issue do GitHub com o código no título
-# (ex.: "PILAR-1T") não é tratada de novo.
+# (ex.: "PILAR-1T") só é tratada de novo se o erro voltar depois de fechada.
 #
-# Secrets de repositório (sem eles a rodada só avisa e sai):
+# Secrets de repositório (sem eles a rodada abre UMA issue avisando que a triagem está desligada e sai):
 #   ANTHROPIC_API_KEY  chave da API Anthropic, usada só no passo do agente
 #   SENTRY_TOKEN       token de integração interna do Sentry, escopos event:read e event:write
 # Mesma pegadinha de todo `schedule`: só dispara a partir da branch default (main).
@@ -39,12 +39,37 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-      issues: read
+      issues: write # avisar que a triagem está desligada
     outputs:
-      ids: ${{ steps.escolha.outputs.ids }}
+      ids: ${{ steps.escolha.outputs.ids || '[]' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Sem isto a rodada termina verde sem ler nada, e ninguém percebe que a triagem parou.
+      - name: Conferir secrets
+        id: secrets
+        env:
+          TEM_SENTRY: ${{ secrets.SENTRY_TOKEN != '' }}
+          TEM_IA: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          GH_TOKEN: ${{ github.token }}
+          TITULO: "Triagem automática do Sentry está desligada"
+        run: |
+          set -euo pipefail
+          FALTA=""
+          [ "$TEM_SENTRY" = true ] || FALTA="$FALTA SENTRY_TOKEN"
+          [ "$TEM_IA" = true ] || FALTA="$FALTA ANTHROPIC_API_KEY"
+          if [ -z "$FALTA" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::Triagem desligada. Falta:$FALTA"
+          ABERTAS=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json title --jq "[.[] | select(.title == \"$TITULO\")] | length")
+          if [ "$ABERTAS" = 0 ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --assignee MRezende0 --title "$TITULO" \
+              --body "$(printf 'O workflow **Sentry triagem e correção** roda, mas não lê nenhum erro. Falta em Settings → Secrets → Actions:%s\n\nSe a rotina na nuvem estiver cuidando disso, desabilite este workflow em Actions. Passo a passo: docs/operations/runbooks/sentry-triagem.md' "$FALTA")"
+          fi
       - id: escolha
+        if: steps.secrets.outputs.ok == 'true'
         env:
           SENTRY_TOKEN: ${{ secrets.SENTRY_TOKEN }}
           GH_TOKEN: ${{ github.token }}

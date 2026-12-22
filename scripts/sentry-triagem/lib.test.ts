@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error módulo .mjs sem tipos
-import { caminhoDeSaidaValido, caminhoProibido, classificarRuido, lerVeredito, sanitizarTexto, selecionar, shortIdValido } from "./lib.mjs";
+import { caminhoDeSaidaValido, caminhoProibido, classificarRuido, jaCoberta, lerVeredito, sanitizarTexto, selecionar, shortIdValido } from "./lib.mjs";
 
 describe("classificarRuido", () => {
   it.each([
@@ -80,5 +80,29 @@ describe("validações de entrada", () => {
   it("Script error só quando é o título inteiro", () => {
     expect(classificarRuido("Script error.")).not.toBeNull();
     expect(classificarRuido("Erro real: Script error em checkout")).toBeNull();
+  });
+});
+
+describe("jaCoberta", () => {
+  const issue = (lastSeen: string, substatus = "ongoing") => ({ shortId: "PILAR-7", lastSeen, substatus });
+  const fechado = { tipo: "pr", title: "fix(x): y (PILAR-7)", state: "MERGED", closedAt: "2026-12-01T00:00:00Z", mergedAt: "2026-12-01T00:00:00Z" };
+
+  it("item aberto cobre", () => {
+    expect(jaCoberta(issue("2026-12-20T00:00:00Z", "regressed"), [{ tipo: "issue", title: "[Sentry PILAR-7] x", state: "OPEN" }])).toBe(true);
+  });
+  it("código parecido ou palavra solta no título não cobre", () => {
+    const aberto = (title: string) => [{ tipo: "pr", title, state: "OPEN" }];
+    expect(jaCoberta(issue("2026-12-20T00:00:00Z"), aberto("fix: a (PILAR-7X)"))).toBe(false);
+    expect(jaCoberta(issue("2026-12-20T00:00:00Z"), aberto("feat: Pilar em 7 passos"))).toBe(false);
+  });
+  it("mergeado cobre na carência e deixa de cobrir se o erro continua depois", () => {
+    expect(jaCoberta(issue("2026-12-05T00:00:00Z"), [fechado])).toBe(true);
+    expect(jaCoberta(issue("2026-12-15T00:00:00Z"), [fechado])).toBe(false);
+  });
+  it("regressão não espera a carência", () => {
+    expect(jaCoberta(issue("2026-12-02T00:00:00Z", "regressed"), [fechado])).toBe(false);
+  });
+  it("PR recusado (fechado sem merge) cobre sempre", () => {
+    expect(jaCoberta(issue("2026-12-20T00:00:00Z", "regressed"), [{ ...fechado, state: "CLOSED", mergedAt: null }])).toBe(true);
   });
 });

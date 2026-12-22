@@ -14,7 +14,7 @@
 // Texto que vem do Sentry é dado não confiável: tudo passa por sanitizarTexto antes de ir ao agente.
 
 import { execFileSync } from "node:child_process";
-import { sanitizarTexto, selecionar, shortIdValido } from "./lib.mjs";
+import { jaCoberta, sanitizarTexto, selecionar, shortIdValido } from "./lib.mjs";
 
 const HOST = process.env.SENTRY_HOST ?? "us.sentry.io";
 const ORG = process.env.SENTRY_ORG ?? "bez-company";
@@ -35,15 +35,14 @@ async function idDaIssue(shortId) {
   return r.groupId;
 }
 
-function jaTemTrabalho(shortId) {
-  // PR ou issue do GitHub, aberto ou fechado, com o código no título: já foi tratada (ou está em andamento).
-  for (const tipo of ["pr", "issue"]) {
-    const saida = execFileSync("gh", [tipo, "list", "--state", "all", "--search", `${shortId} in:title`, "--json", "number", "--limit", "1"], {
+function trabalhoNoGitHub(shortId) {
+  return ["pr", "issue"].flatMap((tipo) => {
+    const campos = tipo === "pr" ? "title,state,closedAt,mergedAt" : "title,state,closedAt";
+    const saida = execFileSync("gh", [tipo, "list", "--state", "all", "--search", `${shortId} in:title`, "--json", campos, "--limit", "30"], {
       encoding: "utf8",
     });
-    if (JSON.parse(saida).length > 0) return true;
-  }
-  return false;
+    return JSON.parse(saida).map((i) => ({ ...i, tipo }));
+  });
 }
 
 async function ignorar(shortId, motivo) {
@@ -61,9 +60,10 @@ async function comentar(shortId, texto) {
 }
 
 async function listar() {
-  const q = encodeURIComponent(`is:unresolved environment:production project:${PROJECT} level:[error,fatal]`);
+  // `warning` entra: 4xx do Supabase (403 de RLS, por exemplo) chega com esse nível (src/lib/supabaseFetch.ts).
+  const q = encodeURIComponent(`is:unresolved environment:production project:${PROJECT} level:[warning,error,fatal]`);
   const issues = await api(`organizations/${ORG}/issues/?query=${q}&statsPeriod=14d&limit=50&sort=freq`);
-  const jaTratadas = new Set(issues.filter((i) => jaTemTrabalho(i.shortId)).map((i) => i.shortId));
+  const jaTratadas = new Set(issues.filter((i) => jaCoberta(i, trabalhoNoGitHub(i.shortId))).map((i) => i.shortId));
   const { ruido, candidatas } = selecionar(issues, { jaTratadas, max: Number(process.env.MAX_ISSUES ?? 3) });
 
   for (const { issue, motivo } of ruido) {

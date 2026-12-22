@@ -14,7 +14,9 @@ A cada 2 h (ou sob demanda) busca issues não resolvidas de **produção** no Se
 | `humano` | Issue no GitHub (`[Sentry <id>] ...`) com o motivo; sem código alterado |
 
 O agente **nunca mergeia**. Máximo de 3 issues por rodada, as com mais usuários afetados primeiro.
-Issue com PR ou issue do GitHub com o código no título não é tratada de novo.
+Issue com PR ou issue do GitHub aberta com o código no título não é tratada de novo. Fechada ou mergeada, volta à
+fila se o Sentry marcar regressão ou se o erro continuar mais de 7 dias depois (tempo de o release chegar a
+produção). PR fechado sem merge é recusa: não volta.
 
 ## Caminho principal: rotina na nuvem (assinatura, sem secrets)
 
@@ -30,7 +32,17 @@ ou token de assinatura gerado com `claude setup-token`).
 3. Settings → Actions → General: marcar "Allow GitHub Actions to create and approve pull requests".
 4. O cron só dispara a partir da `main`: vale depois do próximo release. Antes disso, use **Run workflow** (campo `issue`, ex.: `PILAR-1T`).
 
-Sem os secrets o workflow só avisa e sai.
+Sem os secrets o workflow abre uma issue ("Triagem automática do Sentry está desligada") e sai. Com a rotina na
+nuvem ativa, desabilite o workflow em Actions para os dois não tratarem o mesmo erro.
+
+## Conferir se está viva
+
+Rodada verde não prova que a triagem leu o Sentry. De 19/11 a 22/12/2026 a rotina não existia mais e o workflow
+passou verde sem token, então nenhum erro foi lido.
+
+- Rotina: claude.ai/code/routines tem a tarefa, com última execução recente. O conector do Sentry precisa ter as
+  ferramentas de leitura (`search_issues`, `get_sentry_resource`) e de atualização (`update_issue`) liberadas.
+- Workflow: no job "Listar issues", o log mostra a linha `candidatas: ...`.
 
 ## Segurança
 

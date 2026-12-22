@@ -74,6 +74,30 @@ export function lerVeredito(texto) {
   return { acao: v.acao, motivo, titulo_pr: titulo, resumo: sanitizarTexto(v.resumo, 1500) };
 }
 
+/** Dias depois do fechamento em que o erro ainda pode vir de versão antiga (o merge vai a staging e só depois a produção). */
+const CARENCIA_DIAS = 7;
+
+/**
+ * Diz se a issue do Sentry já está coberta por um PR ou issue do GitHub (`itens`, com title/state/closedAt/mergedAt/tipo).
+ * Aberto cobre sempre. PR fechado sem merge é recusa de uma pessoa: cobre sempre. Mergeado ou fechado cobre só até o
+ * erro voltar: regressão marcada pelo Sentry, ou ocorrência depois da carência.
+ */
+export function jaCoberta(issue, itens) {
+  // A busca do GitHub é por palavra ("PILAR-7" acha "Pilar ... 7"): confere o código inteiro no título.
+  const codigo = new RegExp(`(^|[^A-Z0-9-])${issue.shortId}(?![A-Z0-9-])`);
+  const visto = Date.parse(issue.lastSeen);
+  return itens
+    .filter((i) => codigo.test(i.title))
+    .some((i) => {
+      if (i.state === "OPEN") return true;
+      if (i.tipo === "pr" && !i.mergedAt) return true;
+      const fechado = Date.parse(i.mergedAt ?? i.closedAt);
+      if (!(visto > fechado)) return true;
+      if (issue.substatus === "regressed") return false;
+      return visto - fechado <= CARENCIA_DIAS * 86_400_000;
+    });
+}
+
 /** Escolhe quais issues entram nesta rodada: sem ruído, sem trabalho já aberto, no máximo `max`. */
 export function selecionar(issues, { jaTratadas = new Set(), max = 3 } = {}) {
   const ruido = [];
