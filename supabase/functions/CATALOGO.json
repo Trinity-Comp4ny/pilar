@@ -57,6 +57,10 @@
     "dominio": "campo",
     "descricao": "Upload de foto do Pilar Campo, autorizado pelo token de campo (conta sem usuário Supabase)."
   },
+  "cliente-avisos-cron": {
+    "dominio": "cobranca-cliente",
+    "descricao": "Cron: avisa o cliente que o comprovante foi confirmado ou recusado e manda o lembrete de vencimento de quem ligou o serviço (SPEC 205)."
+  },
   "cobranca-enviar": {
     "dominio": "cobranca-cliente",
     "descricao": "Envia ao cliente o e-mail de cobrança que o agente de acompanhamento preparou, só depois da aprovação do usuário (SPEC 148)."

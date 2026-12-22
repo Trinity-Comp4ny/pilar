@@ -1870,6 +1870,7 @@ export type Database = {
         Row: {
           abertura: string
           assunto: string
+          automatica: boolean
           criada_em: string
           decidida_em: string | null
           decidida_por: string | null
@@ -1884,6 +1885,7 @@ export type Database = {
         Insert: {
           abertura: string
           assunto: string
+          automatica?: boolean
           criada_em?: string
           decidida_em?: string | null
           decidida_por?: string | null
@@ -1898,6 +1900,7 @@ export type Database = {
         Update: {
           abertura?: string
           assunto?: string
+          automatica?: boolean
           criada_em?: string
           decidida_em?: string | null
           decidida_por?: string | null
@@ -7917,6 +7920,7 @@ export type Database = {
       pagamentos_informados: {
         Row: {
           baixa_id: string | null
+          cliente_avisado_status: string | null
           cliente_id: string
           comprovante_nome: string
           comprovante_path: string
@@ -7934,6 +7938,7 @@ export type Database = {
         }
         Insert: {
           baixa_id?: string | null
+          cliente_avisado_status?: string | null
           cliente_id: string
           comprovante_nome: string
           comprovante_path: string
@@ -7951,6 +7956,7 @@ export type Database = {
         }
         Update: {
           baixa_id?: string | null
+          cliente_avisado_status?: string | null
           cliente_id?: string
           comprovante_nome?: string
           comprovante_path?: string
@@ -14078,6 +14084,7 @@ export type Database = {
         Returns: undefined
       }
       cleanup_pending_signups: { Args: never; Returns: number }
+      cliente_avisos_disparar: { Args: { p_modo: string }; Returns: undefined }
       cobranca_decidir: {
         Args: { p_id: string; p_status: string }
         Returns: undefined
@@ -14108,6 +14115,25 @@ export type Database = {
           link_url: string
           mensagem: string
           titulo: string
+        }[]
+      }
+      conferencias_para_avisar: {
+        Args: never
+        Returns: {
+          cliente_email: string
+          cliente_nome: string
+          descricao: string
+          empresa_email: string
+          empresa_id: string
+          empresa_nome: string
+          falta: number
+          informe_id: string
+          motivo: string
+          pago_em: string
+          projeto_id: string
+          projeto_nome: string
+          status: string
+          valor: number
         }[]
       }
       confirmacao_tecnica_cron: { Args: never; Returns: undefined }
@@ -14735,6 +14761,26 @@ export type Database = {
       lancamento_aceita_anexo: {
         Args: { p_grupo: string; p_lancamento: string; p_tipo: string }
         Returns: boolean
+      }
+      lembretes_para_enviar: {
+        Args: never
+        Returns: {
+          abertura: string
+          assunto: string
+          cliente_email: string
+          cliente_nome: string
+          cobranca_id: string
+          data_vencimento: string
+          descricao: string
+          empresa_email: string
+          empresa_id: string
+          empresa_nome: string
+          pix_chave: string
+          pix_instrucoes: string
+          projeto_portal_id: string
+          receita_id: string
+          valor: number
+        }[]
       }
       limites_empresa: {
         Args: { p_empresa_id: string }

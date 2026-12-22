@@ -2,7 +2,12 @@ import { nomeDaFonte, resumoArquivos, RESPOSTAS, textoDoMotivo, type Resposta } 
 import { formatCurrency, formatDate } from "@/lib/format";
 
 export type ServicoId =
-  "acompanhamento" | "cobranca" | "guardiao_margem" | "monitorar_arquivos" | "confirmacao_tecnica";
+  | "acompanhamento"
+  | "cobranca"
+  | "guardiao_margem"
+  | "monitorar_arquivos"
+  | "confirmacao_tecnica"
+  | "lembrete_vencimento";
 
 export type ServicoInfo = {
   nome: string;
@@ -53,8 +58,17 @@ export const SERVICOS: Record<ServicoId, ServicoInfo> = {
     frequencia: "Todo dia, 03h25",
     entrega: (n) => conta(n, "e-mail em rascunho", "e-mails em rascunho", "Nenhum rascunho"),
     autonomia: "Com aprovação",
-    limite: "Fala com cliente: o envio é sempre seu.",
+    limite: "Cobrar atraso fala com cliente: o envio é sempre seu.",
     destino: { rotulo: "Revisar", para: "/agentes?aba=pendencias" },
+  },
+  lembrete_vencimento: {
+    nome: "Lembrar cliente do vencimento",
+    fonte: "Parcelas que vencem em até 3 dias",
+    frequencia: "Todo dia, 09h",
+    entrega: (n) => conta(n, "lembrete para enviar", "lembretes para enviar", "Nenhum lembrete na fila"),
+    autonomia: "Automático",
+    limite: "Um e-mail por parcela, antes do vencimento. Cobrar atraso continua com sua aprovação.",
+    destino: { rotulo: "Ver pendências", para: "/agentes?aba=pendencias" },
   },
   guardiao_margem: {
     nome: "Guardião de escopo e margem",
@@ -74,7 +88,7 @@ export const LIMITES = [
   "Não procura cliente nem cria contato por conta própria.",
   "Não conclui disciplina: quem confirma é uma pessoa.",
   "Não move dinheiro nem dá baixa sem aprovação.",
-  "Não envia nada a cliente ou fornecedor sem aprovação.",
+  "Não cobra atraso nem escreve a fornecedor sem aprovação.",
   "Não compra e não escolhe fornecedor.",
 ];
 
@@ -89,6 +103,7 @@ const EVENTOS: Record<string, string> = {
   preparada: "Preparou cobrança",
   preparado: "Preparou aditivo",
   enviada: "Cobrança enviada",
+  lembrete_enviado: "Lembrete enviado",
   externa: "Cobrada por fora",
   recusada: "Cobrança recusada",
   cancelada: "Cobrança cancelada",

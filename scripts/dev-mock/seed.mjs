@@ -1887,6 +1887,7 @@ export const agentesRpcs = {
     servico("acompanhamento", true, 4),
     servico("cobranca", true, 2),
     servico("guardiao_margem", true, 1),
+    servico("lembrete_vencimento", false, 1),
     servico("monitorar_arquivos", true, 3),
     servico("confirmacao_tecnica", false, 0),
   ],

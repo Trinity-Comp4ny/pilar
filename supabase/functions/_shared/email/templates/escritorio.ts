@@ -66,6 +66,8 @@ export function templateCobrancaDireta(params: {
   abertura?: string;
   /** Assunto próprio (SPEC 148): substitui o padrão por vencida/a vencer. */
   assunto?: string;
+  /** Página de pagamentos do projeto no portal (SPEC 205). Só para cliente com acesso ativo. */
+  portalUrl?: string;
 }): EmailTemplate {
   const {
     clienteNome,
@@ -78,6 +80,7 @@ export function templateCobrancaDireta(params: {
     pixInstrucoes,
     abertura,
     assunto,
+    portalUrl,
   } = params;
 
   const pix = pixChave
@@ -109,6 +112,68 @@ export function templateCobrancaDireta(params: {
           { accent: vencida ? "negative" : "brand", mt: 0 }
         ),
         ...pix,
+        ...(portalUrl
+          ? [
+              button("Ver parcela no portal", portalUrl),
+              small("Já pagou? Informe o pagamento e envie o comprovante pelo portal.", { mt: 12 }),
+            ]
+          : []),
+        divider(),
+        small(html`Em caso de dúvida, responda este e-mail: ele vai direto para ${strong(empresaNome)}.`, { mt: 0 }),
+      ],
+    }),
+  };
+}
+
+/** Resposta do escritório ao comprovante que o cliente enviou pelo portal (SPEC 205). */
+export function templateConferenciaPagamento(params: {
+  nomeCliente: string;
+  empresaNome: string;
+  projetoNome: string;
+  descricao: string;
+  valorFormatado: string;
+  /** Preenchido = o escritório recebeu só uma parte e este é o saldo da parcela. */
+  faltaFormatado?: string;
+  pagoEm: string;
+  /** Preenchido = comprovante recusado; null = pagamento confirmado. */
+  motivoRecusa: string | null;
+  portalUrl: string;
+}): EmailTemplate {
+  const { nomeCliente, empresaNome, projetoNome, descricao, valorFormatado, faltaFormatado, pagoEm } = params;
+  const { motivoRecusa, portalUrl } = params;
+  const recusado = motivoRecusa !== null;
+
+  return {
+    subject: recusado ? `Comprovante recusado: ${descricao}` : `Pagamento confirmado: ${descricao}`,
+    html: shell({
+      preview: recusado ? `${empresaNome} explicou o motivo` : `${empresaNome} confirmou o recebimento`,
+      footerNote: rodape(empresaNome),
+      hero: {
+        titulo: recusado
+          ? html`Seu comprovante foi ${emphasis(em("recusado"), "negative")}`
+          : html`Pagamento ${em("confirmado")}`,
+        lead: recusado
+          ? html`Olá, ${strong(nomeCliente)}. ${strong(empresaNome)} conferiu o comprovante e não confirmou o pagamento.
+            A parcela continua em aberto.`
+          : html`Olá, ${strong(nomeCliente)}. ${strong(empresaNome)} conferiu o comprovante e confirmou o
+            recebimento${faltaFormatado ? " de uma parte da parcela" : ""}.`,
+      },
+      content: [
+        ...(motivoRecusa ? [callout(html`${strong("Motivo:")} ${multiline(motivoRecusa)}`, "warning", { mt: 0 })] : []),
+        card(
+          [
+            kv("Parcela", descricao),
+            kvDivider(),
+            kv("Projeto", projetoNome),
+            kvDivider(),
+            kv(faltaFormatado ? "Valor recebido" : "Valor", valorFormatado),
+            ...(faltaFormatado ? [kvDivider(), kv("Falta pagar", faltaFormatado)] : []),
+            kvDivider(),
+            kv(recusado ? "Data informada" : "Recebido em", pagoEm),
+          ],
+          { mt: recusado ? 16 : 0 }
+        ),
+        button(recusado ? "Enviar outro comprovante" : "Ver no portal", portalUrl),
         divider(),
         small(html`Em caso de dúvida, responda este e-mail: ele vai direto para ${strong(empresaNome)}.`, { mt: 0 }),
       ],

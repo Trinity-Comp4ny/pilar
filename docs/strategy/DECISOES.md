@@ -37,6 +37,16 @@ e entrega fluxos com tarefas e prazos mais um projeto de exemplo em andamento.
 Contexto: pedido do dono ao abrir a fase 2. O exemplo não gera aviso e só sai quando alguém exclui. Detalhe na
 [SPEC 198](../specs/198-fluxos-prontos-e-projeto-de-exemplo.md).
 
+## 2026-12-22 · Lembrete de vencimento pode sair sem clique, se o escritório ligar
+
+**Decisão:** o lembrete ao cliente, até 3 dias antes do vencimento, pode sair sem aprovação. Nasce desligado e só um
+administrador liga. Cobrar atraso continua exigindo aprovação. O cliente também recebe e-mail quando o escritório
+confirma ou recusa o comprovante.
+
+Contexto: pedido do dono. Supera, só para o lembrete, o "nada é enviado sem o clique" da
+[SPEC 148](../specs/148-pendencia-com-trabalho-pronto-cobranca-por-email.md), que previa liberar o automático depois de
+5 aprovações sem edição. Detalhe na [SPEC 205](../specs/205-avisos-ao-cliente-por-email.md).
+
 ## 2026-12-22 · Cliente informa o pagamento pelo portal, e o escritório confirma
 
 **Decisão:** o cliente marca a parcela como paga no portal e envia o comprovante; a baixa só acontece quando o
