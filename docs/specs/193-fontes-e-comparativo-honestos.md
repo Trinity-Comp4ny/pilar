@@ -28,3 +28,9 @@ Agentes externos.
 
 - WhatsApp e ligação direta com o banco: não existem.
 - Conversão automática de unidade (rolo para metro).
+
+## Modais que viraram painel
+
+Cotação, dia da obra (RDO), disciplina, parcelas, fechamento da folha e reconciliação de fornecedores abrem em painel
+lateral, com a tela de origem à vista. As preferências de notificação têm um lugar só: Configurações, Notificações.
+O sino e o link do rodapé dos e-mails levam para lá.

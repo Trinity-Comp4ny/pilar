@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, CheckCheck, Archive, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ import {
   type CategoriaFiltro,
   type TipoPortal,
 } from "@/lib/notificacoes";
+import { useSettingsModal } from "@/contexts/SettingsModalContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { setFaviconBadge } from "@/lib/favicon";
 import { SwipeRow } from "@/components/mobile/SwipeRow";
@@ -36,10 +37,6 @@ import { definirBadgeApp } from "@/lib/badgeApp";
 import { ListaViva } from "@/components/motion/ListaViva";
 
 // Só baixa quando a pessoa abre as preferências: fora do carregamento inicial.
-const PreferenciasDialog = lazy(() =>
-  import("@/pages/notificacoes/PreferenciasDialog").then((m) => ({ default: m.PreferenciasDialog }))
-);
-
 interface NotificationInboxProps {
   /**
    * Lado de abertura do popover. Default (`"right"`) é o da sidebar desktop,
@@ -66,16 +63,17 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   // "Gerenciar notificações por e-mail" no rodapé do e-mail (SPEC 096) chega com
-  // ?abrir=preferencias-notificacao: abre direto as preferências.
-  const [prefsOpen, setPrefsOpen] = useState(() => searchParams.get("abrir") === "preferencias-notificacao");
+  // ?abrir=preferencias-notificacao: abre direto Configurações, Notificações.
+  const { openSettings } = useSettingsModal();
 
   // Limpa o parâmetro para o refresh não reabrir o diálogo.
   useEffect(() => {
     if (!searchParams.has("abrir")) return;
+    if (searchParams.get("abrir") === "preferencias-notificacao") openSettings("notificacoes");
     const next = new URLSearchParams(searchParams);
     next.delete("abrir");
     setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams, openSettings]);
 
   const filtro: FiltroNotificacao = { categoria, tipo };
   const { data: itens = [] } = useNotificacoes(aba, 50, filtro);
@@ -157,7 +155,7 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
               aria-label="Preferências de notificação"
               onClick={() => {
                 setOpen(false);
-                setPrefsOpen(true);
+                openSettings("notificacoes");
               }}
             >
               <Settings2 className="h-4 w-4" />
@@ -322,12 +320,6 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
           )}
         </PopoverContent>
       </Popover>
-
-      {prefsOpen && (
-        <Suspense fallback={null}>
-          <PreferenciasDialog open={prefsOpen} onOpenChange={setPrefsOpen} />
-        </Suspense>
-      )}
     </>
   );
 }

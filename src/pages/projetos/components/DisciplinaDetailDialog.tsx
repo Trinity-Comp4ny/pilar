@@ -100,7 +100,7 @@ export function DisciplinaDetailDialog(props: DisciplinaDetailDialogProps) {
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-none w-[96vw] h-[92dvh] p-0 gap-0 overflow-hidden flex flex-col">
+      <DialogContent forma="painel" className="flex w-[92vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
         {corpo}
       </DialogContent>
     </Dialog>
