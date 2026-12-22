@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { PageHeader } from "./PageHeader";
 
 // O header depende de contexto de sidebar e permissões; nos testes, mocka os dois.
@@ -138,5 +139,28 @@ describe("PageHeader", () => {
     renderAt("/projetos", <PageHeader title="Projetos" primaryAction={{ label: "Novo projeto", onClick }} />);
     await userEvent.click(screen.getByRole("button", { name: "Novo projeto" }));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("ação primária com opções abre o menu em vez de chamar onClick", async () => {
+    const onClick = vi.fn();
+    const estimar = vi.fn();
+    renderAt(
+      "/obras",
+      <PageHeader
+        title="Obras"
+        primaryAction={{
+          label: "Nova obra",
+          onClick,
+          opcoes: [
+            { label: "Começar com estimativa", descricao: "Custo e cronograma", icon: Plus, onClick: estimar },
+            { label: "Começar em branco", icon: Plus, onClick },
+          ],
+        }}
+      />
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Nova obra" }));
+    expect(onClick).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Começar com estimativa/ }));
+    expect(estimar).toHaveBeenCalledOnce();
   });
 });

@@ -194,7 +194,7 @@ describe("CotacaoDetailDialog: comparação", () => {
     montar(cotacao({ propostas: propostasPadrao }));
     const botoes = within(linhaDe("Casa do Construtor")).getAllByRole("button");
     fireEvent.click(botoes[botoes.length - 1]);
-    expect(await screen.findByText("Remover proposta?")).toBeInTheDocument();
+    expect(await screen.findByText(/^Remover proposta “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remover" }));
     await waitFor(() =>
       expect(fake.rpc).toHaveBeenCalledWith("rpc_soft_delete", { p_tabela: "obra_cotacao_proposta", p_id: "p-2" })

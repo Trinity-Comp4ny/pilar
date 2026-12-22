@@ -356,7 +356,7 @@ describe("LancamentosTable desktop: linhas", () => {
     const { onMutated } = setup();
     await acao("Reserva", "Excluir");
     const dlg = screen.getByRole("alertdialog");
-    expect(within(dlg).getByText("Excluir transferência")).toBeInTheDocument();
+    expect(within(dlg).getByText(/^Excluir transferência “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(onMutated).toHaveBeenCalled());
     expect(sb.argsRpc("rpc_excluir_transferencia")).toEqual({ p_id: "t-1" });
@@ -376,7 +376,7 @@ describe("LancamentosTable desktop: linhas", () => {
     pag.itens = [receita];
     setup();
     await acao("Honorários", "Excluir");
-    expect(within(screen.getByRole("alertdialog")).getByText("Excluir receita")).toBeInTheDocument();
+    expect(within(screen.getByRole("alertdialog")).getByText(/^Excluir receita “.+”\?$/)).toBeInTheDocument();
   });
 });
 

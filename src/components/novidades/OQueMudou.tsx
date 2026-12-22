@@ -38,7 +38,7 @@ export function OQueMudou() {
 
   return (
     <Dialog open onOpenChange={(o) => !o && fechar()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent forma="painel" className="max-w-lg">
         <DialogHeader>
           <DialogTitle>O que mudou na Pilar</DialogTitle>
           <DialogDescription>Algumas tarefas mudaram de lugar ou de jeito. Vale um minuto.</DialogDescription>

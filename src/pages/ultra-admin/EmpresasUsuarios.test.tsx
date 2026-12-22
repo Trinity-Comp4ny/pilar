@@ -296,7 +296,7 @@ describe("Usuarios", () => {
     montar(<Usuarios />);
     await user.click(screen.getByRole("button", { name: "Ações de Bruno Reis" }));
     await user.click(await screen.findByRole("menuitem", { name: "Remover usuário" }));
-    expect(await screen.findByText("Remover usuário?")).toBeInTheDocument();
+    expect(await screen.findByText(/^Remover usuário “.+”\?$/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Remover" }));
     await waitFor(() =>
       expect(h.edgeFetch).toHaveBeenCalledWith("ultra-admin-usuarios", {

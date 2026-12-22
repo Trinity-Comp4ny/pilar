@@ -199,7 +199,7 @@ describe("ObraDiarioTab", () => {
     montar();
     const card = (await screen.findByText("Concretagem da laje")).closest(".rounded-2xl") as HTMLElement;
     fireEvent.click(within(card).getAllByRole("button")[1]);
-    expect(await screen.findByText("Excluir registro?")).toBeInTheDocument();
+    expect(await screen.findByText(/^Excluir registro “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Registro removido"));
     expect(fake.escritas("obra_rdo")[0]).toMatchObject({ op: "delete", filtros: [["eq", "id", "r-1"]] });

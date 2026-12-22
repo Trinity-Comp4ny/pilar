@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { MenuDaAcao, type OpcaoDaAcao } from "@/components/MenuDaAcao";
 import { MobileFab } from "@/components/MobileFab";
 import { usePermissions } from "@/hooks/usePermissions";
 import type { Feature } from "@/lib/permissions";
@@ -58,6 +59,8 @@ interface PageHeaderProps {
     feature?: Feature;
     /** Âncora do coach mark de onboarding (vira [data-tour=...] no botão). */
     dataTour?: string;
+    /** Mais de um jeito de criar: o botão abre um menu em vez de chamar `onClick`. */
+    opcoes?: OpcaoDaAcao[];
   };
 }
 
@@ -104,6 +107,19 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
 
   const PrimaryIcon = primaryAction?.icon;
   const gate = primaryAction?.feature ? getButtonProps(primaryAction.feature, "edit") : undefined;
+
+  const botaoPrimario = (
+    <Button
+      onClick={primaryAction?.opcoes ? undefined : primaryAction?.onClick}
+      variant="brand"
+      className="h-9 px-4 text-[13px] font-medium"
+      data-tour={primaryAction?.dataTour}
+      {...gate}
+    >
+      {PrimaryIcon && <PrimaryIcon size={14} className="mr-1.5" />}
+      <span>{primaryAction?.label}</span>
+    </Button>
+  );
 
   // Busca expandida em mobile: cobre a linha toda (título e ações somem), com
   // botão de voltar à esquerda. Fecha a busca ao voltar e limpa o valor.
@@ -277,20 +293,16 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
             dataTour={primaryAction.dataTour}
             disabled={gate?.disabled}
             title={gate?.title}
+            opcoes={primaryAction.opcoes}
           />
         )}
-        {primaryAction && !isMobile && (
-          <Button
-            onClick={primaryAction.onClick}
-            variant="brand"
-            className="h-9 px-4 text-[13px] font-medium"
-            data-tour={primaryAction.dataTour}
-            {...gate}
-          >
-            {PrimaryIcon && <PrimaryIcon size={14} className="mr-1.5" />}
-            <span>{primaryAction.label}</span>
-          </Button>
-        )}
+        {primaryAction &&
+          !isMobile &&
+          (primaryAction.opcoes ? (
+            <MenuDaAcao opcoes={primaryAction.opcoes}>{botaoPrimario}</MenuDaAcao>
+          ) : (
+            botaoPrimario
+          ))}
       </div>
     </div>
   );

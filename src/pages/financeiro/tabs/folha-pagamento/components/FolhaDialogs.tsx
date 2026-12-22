@@ -141,7 +141,7 @@ export function DetailEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">
+      <DialogContent forma="painel" className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEditing ? "Editar folha de pagamento" : "Detalhes da folha de pagamento"}</DialogTitle>
           <DialogDescription>

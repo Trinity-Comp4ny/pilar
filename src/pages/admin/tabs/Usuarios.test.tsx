@@ -278,7 +278,7 @@ describe("Admin › Usuários: papel, acessos e remoção", () => {
     render(<Harness />);
     const user = userEvent.setup();
     await clicarAcaoDe(user, "Carla User", "Remover");
-    expect(await screen.findByText("Remover usuário")).toBeInTheDocument();
+    expect(await screen.findByText(/^Remover usuário “.+”\?$/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Remover" }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith("delete-user", { body: { user_id: "u3" } }));
     await waitFor(() => expect(estado.users.some((u) => u.id === "u3")).toBe(false));
