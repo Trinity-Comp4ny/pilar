@@ -153,7 +153,7 @@ serve(
     const {
       data: { user },
       error: erroAuth,
-    } = await comoUsuario.auth.getUser();
+    } = await comoUsuario.auth.getUser(bearer[1]);
     if (erroAuth || !user) return naoAutorizado(true);
 
     // Stateless Streamable HTTP: GET autenticado continua 405 (não oferece SSE).
