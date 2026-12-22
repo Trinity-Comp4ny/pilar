@@ -199,14 +199,14 @@ Ver diagnóstico, seção 2. Resumo: `rpc_buscar_duplicatas` no servidor, com po
 
 ## Andamento
 
-| Fase                   | Situação                                                                                                                                                               | Commit    |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 1. Integridade (B1–B8) | Entregue na branch                                                                                                                                                     | `e53c1ca` |
-| 2. Duplicatas          | Entregue na branch: motor no servidor, diálogo com motivo e confiança, campo "Nº da nota fiscal" (era Sim/Não)                                                         | `44aacd5` |
-| 3. Navegação e detalhe | Entregue na branch: A pagar / A receber / Tudo, chips de posição, painel lateral, cor por sentido                                                                      | `d102af7` |
-| 4. Baixas              | Pendente: muda o modelo de dados, pede aprovação desta spec                                                                                                            | —         |
-| 5. Mobile              | Parcial: cabeçalho do dia fixo com líquido, cor por sentido, detalhe em tela cheia. Faltam chips sob a busca, filtros em bottom sheet, "+" flutuante e fatura agregada | `d102af7` |
-| 6. Conciliação e OFX   | Pendente                                                                                                                                                               | —         |
+| Fase                   | Situação                                                                                                                                                                      | Commit    |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1. Integridade (B1–B8) | Entregue na branch                                                                                                                                                            | `e53c1ca` |
+| 2. Duplicatas          | Entregue na branch: motor no servidor, diálogo com motivo e confiança, campo "Nº da nota fiscal" (era Sim/Não)                                                                | `44aacd5` |
+| 3. Navegação e detalhe | Entregue na branch: A pagar / A receber / Tudo, chips de posição, painel lateral, cor por sentido                                                                             | `d102af7` |
+| 4. Baixas              | Entregue na [SPEC 204](./204-pagamento-parcial-e-conciliacao-de-varios.md), sem a tabela `lancamento_baixas`: cada pagamento parcial é um lançamento já pago ligado ao título | —         |
+| 5. Mobile              | Parcial: cabeçalho do dia fixo com líquido, cor por sentido, detalhe em tela cheia. Faltam chips sob a busca, filtros em bottom sheet, "+" flutuante e fatura agregada        | `d102af7` |
+| 6. Conciliação e OFX   | Entregue nas SPECs [178](./178-conciliacao-bancaria.md) e [204](./204-pagamento-parcial-e-conciliacao-de-varios.md)                                                           | —         |
 
 Fica para depois da fase 2: checagem de duplicata na edição e nas RPCs dos agentes, memória de "não é duplicata" e varredura periódica.
 
