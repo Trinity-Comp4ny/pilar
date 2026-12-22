@@ -20,7 +20,8 @@ vezes sem dizer se o dinheiro anda na frente da obra.
 ## Regras
 
 - A leitura **nunca grava**: a edge não insere lançamento e o botão Salvar continua sendo da pessoa.
-- O arquivo não é guardado nem pela Pilar nem no registro da execução da IA.
+- A leitura não guarda o arquivo, nem no registro da execução da IA. Desde a [SPEC 199](./199-anexos-e-correcoes-do-financeiro.md),
+  ao salvar a despesa a foto lida vira anexo do lançamento.
 - Só quem edita o Financeiro e vê valores (`user_has_feature` e `can_view_financeiro`) pode ler.
 - Valor não positivo, data impossível ou fora de dois anos, categoria fora da lista e forma desconhecida viram campo vazio,
   nunca um palpite. A tela diz o que não deu para ler.
@@ -38,5 +39,5 @@ importação de extrato (SPEC 017), que manda só texto: a foto não tem texto p
 
 ## Fora do escopo
 
-Anexar o comprovante ao lançamento, comprovante por e-mail ou WhatsApp, obra e projeto sugeridos pelo endereço de
+Comprovante por e-mail ou WhatsApp, obra e projeto sugeridos pelo endereço de
 entrega, planta por cômodo.
