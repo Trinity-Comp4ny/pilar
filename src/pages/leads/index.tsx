@@ -800,6 +800,7 @@ export default function Leads() {
               leadsDaEtapa={getLeadsByEtapa}
               leadNome={leadNome}
               canEdit={canEdit}
+              podeVerValor={podeVerValor}
               proposta={primariaDoLead}
               responsavelNome={responsavelNome}
               situacao={(lead) => situacaoDoLead(lead, ultimas?.get(lead.id))}

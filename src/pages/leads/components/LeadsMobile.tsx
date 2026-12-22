@@ -1,6 +1,8 @@
+import { useMoneyMask } from "@/hooks/useMoneyMask";
 import type { Lead } from "@/hooks/useLeads";
 import type { Proposta } from "@/hooks/usePropostas";
 import type { LeadEtapa } from "@/pages/leads/hooks/useLeadEtapas";
+import { valorNoFunil } from "@/pages/leads/lib/comercial";
 import { corDaEtapaLead } from "@/pages/leads/lib/etapas";
 import type { Situacao } from "@/pages/leads/lib/proximoPasso";
 import { KanbanMobile } from "@/components/kanban/KanbanMobile";
@@ -11,6 +13,7 @@ type Props = {
   leadsDaEtapa: (etapaId: string) => Lead[];
   leadNome: (lead: Lead) => string;
   canEdit: boolean;
+  podeVerValor: boolean;
   proposta: (leadId: string) => Proposta | null;
   responsavelNome: (id?: string | null) => string | null;
   situacao: (lead: Lead) => Situacao | null;
@@ -26,6 +29,7 @@ export function LeadsMobile({
   leadsDaEtapa,
   leadNome,
   canEdit,
+  podeVerValor,
   proposta,
   responsavelNome,
   situacao,
@@ -34,6 +38,7 @@ export function LeadsMobile({
   onDelete,
   onMover,
 }: Props) {
+  const formatarValor = useMoneyMask();
   const colunas = etapas.map((etapa) => {
     const items = leadsDaEtapa(etapa.id);
     return {
@@ -41,6 +46,7 @@ export function LeadsMobile({
       titulo: etapa.nome,
       cor: corDaEtapaLead(etapa.cor, etapa.bucket),
       quantidade: items.length,
+      resumo: podeVerValor ? formatarValor(items.reduce((t, l) => t + valorNoFunil(l, proposta(l.id)), 0)) : undefined,
       children: items.map((lead) => (
         <LeadKanbanCard
           key={lead.id}
