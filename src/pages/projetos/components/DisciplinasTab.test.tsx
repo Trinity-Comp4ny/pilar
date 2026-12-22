@@ -58,8 +58,8 @@ function montar(props: Partial<Parameters<typeof DisciplinasTab>[0]> = {}) {
 }
 
 function escolher(rotulo: string, opcao: string) {
-  fireEvent.keyDown(screen.getByRole("combobox", { name: rotulo }), { key: "Enter" });
-  fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: opcao }));
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${rotulo}(:|$)`) }));
+  fireEvent.click(within(screen.getByRole("listbox", { name: rotulo })).getByRole("option", { name: opcao }));
 }
 
 describe("DisciplinasTab", () => {
@@ -75,6 +75,7 @@ describe("DisciplinasTab", () => {
     expect(screen.getByText("Estrutural")).toBeInTheDocument();
     expect(screen.getByText("Elétrica")).toBeInTheDocument();
     expect(screen.getByText("Hidráulica")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Indicadores" }));
     expect(screen.getByText("Concluídas")).toBeInTheDocument();
     expect(screen.getByText("atribuições")).toBeInTheDocument();
   });
@@ -96,11 +97,11 @@ describe("DisciplinasTab", () => {
 
   it("filtro por status e por projeto", () => {
     montar();
-    escolher("Filtrar por status", "Pendente");
+    escolher("Status", "Pendente");
     expect(screen.getByText("Estrutural")).toBeInTheDocument();
     expect(screen.queryByText("Elétrica")).not.toBeInTheDocument();
-    escolher("Filtrar por status", "Todos os status");
-    escolher("Filtrar por projeto", "Galpão Norte");
+    escolher("Status", "Todos os status");
+    escolher("Projeto", "Galpão Norte");
     expect(screen.getByText("Hidráulica")).toBeInTheDocument();
     expect(screen.queryByText("Elétrica")).not.toBeInTheDocument();
   });

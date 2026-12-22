@@ -444,6 +444,7 @@ export default function ProjetosKanban() {
       {isColecao && (
         <CollapsibleKpiSection
           storageKey="projetos"
+          comecaRecolhida
           resumo={!loadingProjetos && projetos.length > 0 ? <ProjetosKPIsResumo projetos={projetos} /> : undefined}
         >
           {(loadingProjetos || projetos.length > 0) && (

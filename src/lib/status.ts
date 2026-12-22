@@ -24,6 +24,19 @@ export const TONE_BADGE: Record<StatusTone, string> = {
   highlight: "bg-highlight-soft text-highlight-strong",
 };
 
+/** Ponto de status (`StatusBadge`): a cor sinaliza, o texto ao lado diz o que é. */
+export const TONE_PONTO: Record<StatusTone, string> = {
+  neutral: "bg-status-unknown",
+  info: "bg-status-progress",
+  warning: "bg-status-planning",
+  attention: "bg-status-paused",
+  positive: "bg-status-done",
+  danger: "bg-status-cancelled",
+  brand: "bg-brand",
+  done: "bg-status-done",
+  highlight: "bg-status-review",
+};
+
 /**
  * Cor do VALOR de um KPI por tom (spec 011). Só `positive`/`danger` colorem;
  * os demais ficam em tinta pra o número não virar semáforo. `text-brand` nunca
@@ -87,7 +100,7 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     Planejamento: { label: "Planejamento", tone: "warning" },
     "Em andamento": { label: "Em andamento", tone: "info" },
     Revisão: { label: "Revisão", tone: "highlight" },
-    Paralisado: { label: "Paralisado", tone: "brand" },
+    Paralisado: { label: "Paralisado", tone: "attention" },
     Concluído: { label: "Concluído", tone: "done" },
     Cancelado: { label: "Cancelado", tone: "danger" },
   },
@@ -129,7 +142,7 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
   obra: {
     planejada: { label: "Planejada", tone: "warning" },
     em_andamento: { label: "Em andamento", tone: "info" },
-    paralisada: { label: "Paralisada", tone: "brand" },
+    paralisada: { label: "Paralisada", tone: "attention" },
     concluida: { label: "Concluída", tone: "done" },
   },
   estimativa_obra: {

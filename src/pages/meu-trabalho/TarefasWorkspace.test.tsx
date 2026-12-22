@@ -238,28 +238,35 @@ describe("TarefasWorkspace: lista", () => {
   it("filtro de prazo e de tipo, com limpar", async () => {
     const user = renderWorkspace();
     await screen.findByRole("group", { name: "Revisar prancha" });
-    await user.click(toolbar().getByRole("button", { name: "Situação" }));
+    await user.click(toolbar().getByRole("button", { name: "Filtros" }));
+    await user.click(screen.getByRole("button", { name: "Situação" }));
     await user.click(
       within(await screen.findByRole("listbox", { name: "Situação" })).getByRole("option", { name: "Atrasadas" })
     );
+    await user.keyboard("{Escape}");
     expect(linha("Medir terreno")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Revisar prancha" })).not.toBeInTheDocument();
 
     await user.click(toolbar().getByRole("button", { name: /^Limpar\s*\(1\)$/ }));
     expect(await screen.findByRole("group", { name: "Revisar prancha" })).toBeInTheDocument();
 
-    await user.click(toolbar().getByRole("button", { name: "Tipo" }));
+    await user.click(toolbar().getByRole("button", { name: "Filtros" }));
+    await user.click(screen.getByRole("button", { name: "Tipo" }));
     await user.click(
       within(await screen.findByRole("listbox", { name: "Tipo" })).getByRole("option", { name: "Tarefas" })
     );
+    await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("group", { name: "Estrutural" })).not.toBeInTheDocument());
   });
 
   it("filtra por prioridade (múltipla escolha) e limpa junto com os demais", async () => {
     const user = renderWorkspace();
     await screen.findByRole("group", { name: "Revisar prancha" });
-    await user.click(toolbar().getByRole("button", { name: /Prioridade/ }));
+    await user.click(toolbar().getByRole("button", { name: "Filtros" }));
+    await user.click(screen.getByRole("button", { name: /Prioridade/ }));
     await user.click(await screen.findByRole("option", { name: /Alta/ }));
+    await user.keyboard("{Escape}");
+    await user.keyboard("{Escape}");
     expect(toolbar().getByRole("button", { name: /Prioridade: Alta/ })).toBeInTheDocument();
     await user.click(toolbar().getByRole("button", { name: /^Limpar\s*\(1\)$/ }));
     expect(await screen.findByRole("group", { name: "Revisar prancha" })).toBeInTheDocument();
@@ -270,7 +277,9 @@ describe("TarefasWorkspace: lista", () => {
     renderWorkspace();
     await screen.findByRole("group", { name: "Revisar prancha" });
     expect(h.rpc).not.toHaveBeenCalled();
-    expect(toolbar().queryByRole("button", { name: "Tipo" })).not.toBeInTheDocument();
+    await userEvent.click(toolbar().getByRole("button", { name: "Filtros" }));
+    expect(screen.getByRole("button", { name: "Situação" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tipo" })).not.toBeInTheDocument();
   });
 
   it("carregando e erro", async () => {

@@ -607,8 +607,10 @@ describe("Leads: filtros, busca e visão em lista", () => {
 
   async function escolher(user: ReturnType<typeof userEvent.setup>, filtro: string, opcao: string) {
     // Com filtro ativo o nome vira "Rótulo: opção" (acompanha o texto visível).
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
     await user.click(screen.getByRole("button", { name: new RegExp(`^${filtro}(:|$)`) }));
     await user.click(await screen.findByRole("option", { name: opcao }));
+    await user.keyboard("{Escape}");
   }
 
   it("busca por nome, empresa ou email", async () => {
@@ -626,7 +628,7 @@ describe("Leads: filtros, busca e visão em lista", () => {
     abrir();
     await escolher(user, "Origem", "Site");
     expect(visiveis()).toEqual(["Beto", "Dani"]);
-    await user.click(screen.getByRole("button", { name: "Limpar filtro Origem" }));
+    await user.click(screen.getByRole("button", { name: "Tirar filtro Origem: Site" }));
 
     await escolher(user, "Responsável", "Carla Souza");
     expect(visiveis()).toEqual(["Carla"]);

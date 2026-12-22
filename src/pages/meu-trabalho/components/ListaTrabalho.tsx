@@ -15,7 +15,7 @@ import {
   MoreVertical,
   Pencil,
   Plus,
-  SlidersHorizontal,
+  Columns3,
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -88,8 +88,9 @@ export function SeletorColunas({ colunas }: { colunas: ColunasLista }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="xs" className="gap-1.5">
-          <SlidersHorizontal className="h-3.5 w-3.5" /> Colunas
+        <Button variant="outline" size="xs" className="gap-1.5" aria-label="Colunas">
+          <Columns3 className="h-3.5 w-3.5" />
+          <span className="max-md:hidden">Colunas</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">

@@ -1,3 +1,4 @@
+import { PontoStatus } from "@/components/StatusBadge";
 import { RowActions } from "@/components/data/RowActions";
 import { useState, useEffect } from "react";
 import { useAbrirCard, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
@@ -15,7 +16,6 @@ import { formatCurrency } from "@/lib/format";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Plus, ChevronLeft, ChevronRight, Mail, Trash2, Pencil, UsersRound, AlertCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { PilarPage } from "@/components/PilarPage";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -356,9 +356,9 @@ export default function Clientes() {
       className: "hidden md:table-cell",
       cell: (cliente) => {
         const status = portalStatusPorCliente.get(cliente.id);
-        if (status === "ativo") return <Badge variant="success">Ativo</Badge>;
-        if (status === "convite_pendente") return <Badge variant="warning">Convite pendente</Badge>;
-        return <Badge variant="neutral">Sem portal</Badge>;
+        if (status === "ativo") return <PontoStatus tom="positive">Ativo</PontoStatus>;
+        if (status === "convite_pendente") return <PontoStatus tom="warning">Convite pendente</PontoStatus>;
+        return <PontoStatus tom="neutral">Sem portal</PontoStatus>;
       },
     },
     ...(canShowActions ? [acoesColumn] : []),

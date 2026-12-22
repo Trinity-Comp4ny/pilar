@@ -5,6 +5,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CalendarClock, LayoutGrid, List, Plus, TrendingUp, Search, AlertCircle } from "lucide-react";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
+import { FiltrosAgrupados } from "@/components/filters/FiltrosAgrupados";
 import { EmptyState } from "@/components/EmptyState";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -486,13 +487,23 @@ export default function Leads() {
   const visibleCount = etapas.reduce((sum, e) => sum + getLeadsByEtapa(e.id).length, 0);
   const hasNoResults = !hasNoLeads && visibleCount === 0;
 
-  const handleClearFilters = () => {
-    setSearchQuery("");
+  const limparGrupo = () => {
     setOrigemFilter("");
     setResponsavelFilter("");
     setPeriodo("todos");
+  };
+
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    limparGrupo();
     setSort(LEADS_SORT_PADRAO);
   };
+
+  const responsavelOptions = [
+    { value: "todos", label: "Todos os responsáveis" },
+    { value: SEM_RESPONSAVEL, label: "Sem responsável" },
+    ...members.map((m) => ({ value: m.id, label: `${m.first_name} ${m.last_name}` })),
+  ];
 
   // Toolbar (SPEC 124): visão, filtros e ordenação. Busca de texto fica no header.
   const toolbar = (
@@ -504,31 +515,58 @@ export default function Leads() {
         iconOnlyOnMobile
         className="hidden md:inline-flex"
       />
-      <FilterSelect
-        label="Origem"
-        value={origemFilter || "todas"}
-        emptyValue="todas"
-        onChange={(v) => setOrigemFilter(v === "todas" ? "" : v)}
-        options={[{ value: "todas", label: "Todas as origens" }, ...origemOptions.map((o) => ({ value: o, label: o }))]}
-      />
-      <FilterSelect
-        label="Responsável"
-        value={responsavelFilter || "todos"}
-        emptyValue="todos"
-        onChange={(v) => setResponsavelFilter(v === "todos" ? "" : v)}
-        options={[
-          { value: "todos", label: "Todos os responsáveis" },
-          { value: SEM_RESPONSAVEL, label: "Sem responsável" },
-          ...members.map((m) => ({ value: m.id, label: `${m.first_name} ${m.last_name}` })),
+      <FiltrosAgrupados
+        onLimparTudo={limparGrupo}
+        filtros={[
+          {
+            id: "origem",
+            ativo: origemFilter && `Origem: ${origemFilter}`,
+            onLimpar: () => setOrigemFilter(""),
+            controle: (
+              <FilterSelect
+                label="Origem"
+                value={origemFilter || "todas"}
+                emptyValue="todas"
+                onChange={(v) => setOrigemFilter(v === "todas" ? "" : v)}
+                options={[
+                  { value: "todas", label: "Todas as origens" },
+                  ...origemOptions.map((o) => ({ value: o, label: o })),
+                ]}
+              />
+            ),
+          },
+          {
+            id: "responsavel",
+            ativo:
+              responsavelFilter &&
+              `Responsável: ${responsavelOptions.find((o) => o.value === responsavelFilter)?.label ?? "outro"}`,
+            onLimpar: () => setResponsavelFilter(""),
+            controle: (
+              <FilterSelect
+                label="Responsável"
+                value={responsavelFilter || "todos"}
+                emptyValue="todos"
+                onChange={(v) => setResponsavelFilter(v === "todos" ? "" : v)}
+                options={responsavelOptions}
+              />
+            ),
+          },
+          {
+            id: "fechamento",
+            ativo: periodo !== "todos" && `Fechamento: ${PERIODO_OPTIONS.find((o) => o.value === periodo)?.label}`,
+            onLimpar: () => setPeriodo("todos"),
+            controle: (
+              <FilterSelect
+                label="Fechamento"
+                icon={CalendarClock}
+                value={periodo}
+                emptyValue="todos"
+                onChange={(v) => setPeriodo(v as PeriodoFilter)}
+                options={PERIODO_OPTIONS}
+              />
+            ),
+          },
         ]}
-      />
-      <FilterSelect
-        label="Fechamento"
-        icon={CalendarClock}
-        value={periodo}
-        emptyValue="todos"
-        onChange={(v) => setPeriodo(v as PeriodoFilter)}
-        options={PERIODO_OPTIONS}
       />
       <FilterClear count={filtrosAtivos} onClick={handleClearFilters} />
     </FilterBar>
@@ -699,6 +737,7 @@ export default function Leads() {
     >
       <CollapsibleKpiSection
         storageKey="leads"
+        comecaRecolhida
         resumo={isLoading ? undefined : <LeadsKPIsResumo leads={leads} propostasByLead={propostasByLead} />}
       >
         <LeadsKPIs

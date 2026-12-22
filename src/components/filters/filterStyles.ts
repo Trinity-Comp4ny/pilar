@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Classe do gatilho de qualquer filtro (SPEC 124 / ADR 0059): mesma altura, raio e
- * estado ativo em toda tela. Ativo é fundo verde com texto `ink` (verde nunca em
- * primeiro plano, regra de contraste da marca).
+ * estado ativo em toda tela. Ativo é o verde suave: o verde cheio fica para a ação
+ * principal da tela.
  */
 export function filterTriggerClass(ativo: boolean, className?: string) {
   return cn(
@@ -11,7 +11,15 @@ export function filterTriggerClass(ativo: boolean, className?: string) {
     // Gatilho de filtro é `outline` que muda de estado, não botão primário: a regra
     // contra re-estilizar com bg-brand não se aplica.
     // eslint-disable-next-line no-restricted-syntax
-    ativo && "border-brand bg-brand text-ink hover:bg-brand/90 hover:text-ink",
+    ativo && "border-brand bg-brand-soft text-ink hover:bg-brand-soft hover:text-ink",
     className
   );
+}
+
+/** Texto do filtro de múltipla escolha em uso: o nome quando é um só, a contagem quando são vários. */
+export function resumoDaSelecao(rotulo: string, selecionados: string[], nome: (valor: string) => string | undefined) {
+  if (selecionados.length === 0) return null;
+  return selecionados.length === 1
+    ? `${rotulo}: ${nome(selecionados[0]) ?? selecionados[0]}`
+    : `${rotulo} (${selecionados.length})`;
 }
