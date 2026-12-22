@@ -7,7 +7,7 @@ import { dispensarFade, reduzMovimento } from "@/components/motion/useRouteEnter
  * clicado e pousa no título da página; o fundo do card abre até a faixa do cabeçalho e some.
  * Na volta, o card que estava aberto se acomoda no lugar, para a pessoa se achar na lista.
  *
- * Na lista: o texto do nome leva `data-voa={id}`, o clique usa `useAbrirCard`, a volta usa
+ * Na lista: o texto do nome leva `data-voa={id}`, o clique usa `useAbrirCard` (ou `decolar`), a volta usa
  * `useAcomodar`. No detalhe: `usePouso(id)`, e `useNomeDaLista` enquanto o dado carrega.
  * Sem origem registrada (link direto, recarga), nada anima.
  */
@@ -27,7 +27,8 @@ const alvo = (id: string) =>
 const cardDe = (el: HTMLElement) => el.closest<HTMLElement>("[data-card], [data-linha]");
 const corpoDe = (el: Element) => parseFloat(getComputedStyle(el).fontSize) || 16;
 
-function decolar(id: string) {
+/** Na lista, quando o card é um `Link`: no `onClick`, com `state={{ nome }}` no próprio link. */
+export function decolar(id: string) {
   const nome = alvo(id);
   if (!nome || reduzMovimento()) return;
   voo = {

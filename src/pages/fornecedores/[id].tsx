@@ -23,6 +23,7 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatCNPJ, formatPhone } from "@/lib/maskUtils";
 import type { StatusProposta } from "@/lib/fornecedorInsights";
 
+import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { cn } from "@/lib/utils";
 const BREADCRUMB = [{ label: "Fornecedores", to: "/fornecedores" }];
@@ -124,6 +125,8 @@ const itensColumns = (formatCurrency: Moeda): ColumnDef<ItemComIndice>[] => [
 export default function FornecedorDetalhePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const nomeDaLista = useNomeDaLista();
+  usePouso(id);
   const { data, isLoading, isError } = useFornecedorDetalhe(id);
   const { data: avaliacoes = [] } = useFornecedorAvaliacoes(id);
   usePageTitle(data?.fornecedor.nome ?? "Fornecedor");
@@ -146,7 +149,7 @@ export default function FornecedorDetalhePage() {
 
   if (isLoading) {
     return (
-      <PageLayout>
+      <PageLayout header={nomeDaLista && <PageHeader title={nomeDaLista} breadcrumbs={BREADCRUMB} />}>
         <Esqueleto forma="detalhe" label="Carregando o fornecedor" />
       </PageLayout>
     );

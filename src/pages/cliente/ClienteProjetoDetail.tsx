@@ -24,6 +24,7 @@ import { getPortalToken } from "@/hooks/useClienteAuth";
 import type { ClienteProjetoData } from "./useClienteProjetoData";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Datas do projeto ainda podem não ter sido definidas: mostra "A definir".
@@ -218,10 +219,12 @@ export default function ClienteProjetoDetail() {
   const account = useOutletContext<ClienteAccount>();
   const { data, loading, error, refresh } = useClienteProjetoData(id);
   const location = useLocation();
+  const nomeDaLista = useNomeDaLista();
+  usePouso(id);
 
   if (loading) {
     return (
-      <ClienteShell account={account} projetoId={id}>
+      <ClienteShell account={account} projetoId={id} projetoNome={nomeDaLista}>
         <Esqueleto forma="detalhe" linhas={4} label="Carregando o projeto" />
       </ClienteShell>
     );

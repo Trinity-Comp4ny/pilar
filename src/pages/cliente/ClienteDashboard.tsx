@@ -16,6 +16,7 @@ import { useClienteObras } from "./useClienteObraData";
 import type { ClienteAccount } from "@/hooks/useClienteAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
+import { decolar, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Suporte da Pilar encaminha o cliente ao escritório responsável pela conta.
@@ -27,11 +28,15 @@ function calcProgress(disciplinas: ClienteProjeto["disciplinas"]): number {
   return Math.round((concluidas / disciplinas.length) * 100);
 }
 
+const carregarDetalhes = () => Promise.all([import("./ClienteProjetoDetail"), import("./ClienteObraDetail")]);
+
 export default function ClienteDashboard() {
   usePageTitle("Portal | Dashboard");
   const account = useOutletContext<ClienteAccount>();
   const { projetos, loading, error, tentandoNovamente, refazerConsulta } = useClienteProjetos();
-  const { obras } = useClienteObras();
+  const { obras, loading: carregandoObras } = useClienteObras();
+  useAdiantarDetalhe(carregarDetalhes);
+  useAcomodar(!loading && !carregandoObras);
   const temAditivoPendente = !!usePortalAditivos().data?.some(aguardaResposta);
 
   return (
@@ -108,13 +113,24 @@ export default function ClienteDashboard() {
               const progress = calcProgress(projeto.disciplinas);
 
               return (
-                <Link key={projeto.projeto_id} to={`/cliente/projeto/${projeto.projeto_id}`} className="block group">
-                  <Card className="h-full transition-all hover:shadow-md hover:border-brand/30 group-hover:border-brand/30">
+                <Link
+                  key={projeto.projeto_id}
+                  to={`/cliente/projeto/${projeto.projeto_id}`}
+                  state={{ nome: projeto.projeto_nome }}
+                  onClick={() => decolar(projeto.projeto_id)}
+                  className="block group"
+                >
+                  <Card
+                    data-card
+                    className="h-full transition-all hover:shadow-md hover:border-brand/30 group-hover:border-brand/30"
+                  >
                     <CardContent className="p-5 space-y-4">
                       {/* Header do card */}
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold text-ink truncate mt-0.5">{projeto.projeto_nome}</h3>
+                          <h3 className="text-sm font-semibold text-ink truncate mt-0.5" data-voa={projeto.projeto_id}>
+                            {projeto.projeto_nome}
+                          </h3>
                         </div>
                         <StatusBadge domain="projeto" status={projeto.projeto_status} className="text-xs shrink-0" />
                       </div>
@@ -167,13 +183,24 @@ export default function ClienteDashboard() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {obras.map((obra) => (
-                <Link key={obra.id} to={`/cliente/obra/${obra.id}`} className="block group">
-                  <Card className="h-full transition-all hover:shadow-md hover:border-brand/30 group-hover:border-brand/30">
+                <Link
+                  key={obra.id}
+                  to={`/cliente/obra/${obra.id}`}
+                  state={{ nome: obra.nome }}
+                  onClick={() => decolar(obra.id)}
+                  className="block group"
+                >
+                  <Card
+                    data-card
+                    className="h-full transition-all hover:shadow-md hover:border-brand/30 group-hover:border-brand/30"
+                  >
                     <CardContent className="p-5 space-y-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex items-center gap-2">
                           <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
-                          <h3 className="text-sm font-semibold text-ink truncate">{obra.nome}</h3>
+                          <h3 className="text-sm font-semibold text-ink truncate" data-voa={obra.id}>
+                            {obra.nome}
+                          </h3>
                         </div>
                         <StatusBadge domain="obra" status={obra.status} className="text-xs shrink-0" />
                       </div>

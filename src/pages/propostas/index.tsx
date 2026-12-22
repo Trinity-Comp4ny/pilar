@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { FilterBar, FilterClear, FilterPopover, FilterSelect } from "@/components/filters/FilterBar";
+import { useAbrirCard, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { PilarPage } from "@/components/PilarPage";
 import { Button } from "@/components/ui/button";
@@ -58,6 +59,8 @@ const ORDENS: Record<Ordem, string> = {
   titulo: "nome",
 };
 
+const carregarDetalhe = () => import("./PropostaPagina");
+
 export default function Propostas() {
   const formatCurrency = useMoneyMask();
   const isMobile = useIsMobile();
@@ -65,6 +68,9 @@ export default function Propostas() {
   useRegistrarPagina("pagina", "/documentos", "Documentos");
   const { data: propostas = [], isLoading, isError: propostasErro, refetch: refetchPropostas } = usePropostas();
   const navigate = useNavigate();
+  const abrirCard = useAbrirCard();
+  useAdiantarDetalhe(carregarDetalhe);
+  useAcomodar(!isLoading);
   const [searchParams] = useSearchParams();
 
   const { can } = usePermissions();
@@ -331,7 +337,7 @@ export default function Propostas() {
                 propostas={filteredPropostas}
                 versoes={versoes}
                 hoje={hoje}
-                onAbrir={(id) => navigate(`/gestao/propostas/${id}`)}
+                onAbrir={(p) => abrirCard(`/gestao/propostas/${p.id}`, p.id, p.titulo)}
                 onExcluir={canDelete ? (p) => setConfirmDelete({ id: p.id, titulo: p.titulo }) : undefined}
               />
             </div>

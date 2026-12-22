@@ -16,6 +16,7 @@ import type { ClienteAccount } from "@/hooks/useClienteAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { formatDate as formatDateLib } from "@/lib/format";
 
+import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Fallback próprio ("A definir") preservado: o lib devolve "-" para vazio.
@@ -37,6 +38,8 @@ export default function ClienteObraDetail() {
   usePageTitle("Portal | Obra");
   const account = useOutletContext<ClienteAccount>();
   const { data, loading, error } = useClienteObraData(id);
+  const nomeDaLista = useNomeDaLista();
+  usePouso(id);
   const [params, setParams] = useSearchParams();
   const abaParam = params.get("aba");
   const aba = (ABAS_OBRA.find((a) => a.id === abaParam)?.id ?? "geral") as Aba;
@@ -50,7 +53,7 @@ export default function ClienteObraDetail() {
 
   if (loading) {
     return (
-      <ClienteShell account={account} obraNome="Obra">
+      <ClienteShell account={account} obraNome={nomeDaLista ?? "Obra"}>
         <Esqueleto forma="detalhe" linhas={4} label="Carregando a obra" />
       </ClienteShell>
     );

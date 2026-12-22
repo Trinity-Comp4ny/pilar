@@ -12,7 +12,7 @@ interface Props {
   propostas: Proposta[];
   versoes: VersaoVista[];
   hoje: string;
-  onAbrir: (id: string) => void;
+  onAbrir: (p: Proposta) => void;
   /** Ausente quando o usuário não pode excluir. */
   onExcluir?: (p: Proposta) => void;
 }
@@ -40,7 +40,9 @@ export function TabelaPropostas({ propostas, versoes, hoje, onAbrir, onExcluir }
       header: "Proposta",
       cell: (p) => (
         <>
-          <p className="text-sm font-medium">{p.titulo}</p>
+          <p className="text-sm font-medium">
+            <span data-voa={p.id}>{p.titulo}</span>
+          </p>
           {p.codigo && <p className="text-xs font-normal text-muted-foreground">{p.codigo}</p>}
         </>
       ),
@@ -110,7 +112,7 @@ export function TabelaPropostas({ propostas, versoes, hoje, onAbrir, onExcluir }
       columns={colunas}
       data={{ rows: propostas, isPending: false, error: null }}
       rowKey={(p) => p.id}
-      onRowClick={(p) => onAbrir(p.id)}
+      onRowClick={onAbrir}
       rowLabel={(p) => `Ver detalhes da proposta ${p.titulo}`}
       maxHeight="100%"
     />
