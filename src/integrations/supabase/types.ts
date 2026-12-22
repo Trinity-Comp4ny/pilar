@@ -931,6 +931,7 @@ export type Database = {
       }
       apontamentos: {
         Row: {
+          ata_id: string | null
           atualizado_em: string
           categoria: string
           criado_em: string
@@ -950,6 +951,7 @@ export type Database = {
           titulo: string
         }
         Insert: {
+          ata_id?: string | null
           atualizado_em?: string
           categoria?: string
           criado_em?: string
@@ -969,6 +971,7 @@ export type Database = {
           titulo: string
         }
         Update: {
+          ata_id?: string | null
           atualizado_em?: string
           categoria?: string
           criado_em?: string
@@ -988,6 +991,13 @@ export type Database = {
           titulo?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "apontamentos_ata_id_fkey"
+            columns: ["ata_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_atas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "apontamentos_criado_por_fkey"
             columns: ["criado_por"]
@@ -8587,6 +8597,202 @@ export type Database = {
           },
         ]
       }
+      projeto_ata_itens: {
+        Row: {
+          apontamento_id: string | null
+          ata_id: string
+          categoria: string | null
+          decidido_em: string | null
+          decidido_por: string | null
+          disciplinas: string[]
+          empresa_id: string
+          id: string
+          ordem: number
+          parecido_id: string | null
+          prazo: string | null
+          prioridade: string | null
+          responsavel_id: string | null
+          situacao: string
+          tipo: string
+          titulo: string
+          trecho: string
+        }
+        Insert: {
+          apontamento_id?: string | null
+          ata_id: string
+          categoria?: string | null
+          decidido_em?: string | null
+          decidido_por?: string | null
+          disciplinas?: string[]
+          empresa_id: string
+          id?: string
+          ordem: number
+          parecido_id?: string | null
+          prazo?: string | null
+          prioridade?: string | null
+          responsavel_id?: string | null
+          situacao?: string
+          tipo: string
+          titulo: string
+          trecho: string
+        }
+        Update: {
+          apontamento_id?: string | null
+          ata_id?: string
+          categoria?: string | null
+          decidido_em?: string | null
+          decidido_por?: string | null
+          disciplinas?: string[]
+          empresa_id?: string
+          id?: string
+          ordem?: number
+          parecido_id?: string | null
+          prazo?: string | null
+          prioridade?: string | null
+          responsavel_id?: string | null
+          situacao?: string
+          tipo?: string
+          titulo?: string
+          trecho?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projeto_ata_itens_apontamento_id_fkey"
+            columns: ["apontamento_id"]
+            isOneToOne: false
+            referencedRelation: "apontamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_ata_id_fkey"
+            columns: ["ata_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_atas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_decidido_por_fkey"
+            columns: ["decidido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_decidido_por_fkey"
+            columns: ["decidido_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_parecido_id_fkey"
+            columns: ["parecido_id"]
+            isOneToOne: false
+            referencedRelation: "apontamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "view_folha_pagamento"
+            referencedColumns: ["pessoa_id"]
+          },
+        ]
+      }
+      projeto_atas: {
+        Row: {
+          analisada_em: string | null
+          criada_em: string
+          criada_por: string | null
+          data: string
+          empresa_id: string
+          id: string
+          projeto_id: string
+          texto: string
+          titulo: string
+        }
+        Insert: {
+          analisada_em?: string | null
+          criada_em?: string
+          criada_por?: string | null
+          data: string
+          empresa_id: string
+          id?: string
+          projeto_id: string
+          texto: string
+          titulo: string
+        }
+        Update: {
+          analisada_em?: string | null
+          criada_em?: string
+          criada_por?: string | null
+          data?: string
+          empresa_id?: string
+          id?: string
+          projeto_id?: string
+          texto?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projeto_atas_criada_por_fkey"
+            columns: ["criada_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atas_criada_por_fkey"
+            columns: ["criada_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "projeto_atas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atas_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atas_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projeto_atualizacoes: {
         Row: {
           atualizada_em: string
@@ -12709,7 +12915,7 @@ export type Database = {
     }
     Functions: {
       _apontamento_avisar: {
-        Args: { p_id: string; p_para: string; p_titulo: string }
+        Args: { p_id: string; p_motivo: string; p_titulo: string }
         Returns: undefined
       }
       _apontamento_registrar: {
@@ -12789,6 +12995,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      _coordena_projetos: { Args: never; Returns: boolean }
       _cron_secret: { Args: { p_name: string }; Returns: string }
       _disciplina_liberada: { Args: { p_disciplina: string }; Returns: boolean }
       _feature_catalog: { Args: never; Returns: string[] }
@@ -13096,6 +13303,29 @@ export type Database = {
       }
       apontamentos_cobrar: { Args: { p_projeto: string }; Returns: number }
       aprovar_orcamento_agente: { Args: { p_run_id: string }; Returns: Json }
+      ata_excluir: { Args: { p_id: string }; Returns: undefined }
+      ata_item_decidir: {
+        Args: {
+          p_apontamento?: string
+          p_dados?: Json
+          p_decisao: string
+          p_id: string
+        }
+        Returns: string
+      }
+      ata_itens_gravar: {
+        Args: { p_ata: string; p_itens: Json }
+        Returns: number
+      }
+      ata_salvar: {
+        Args: {
+          p_data: string
+          p_projeto: string
+          p_texto: string
+          p_titulo: string
+        }
+        Returns: string
+      }
       audit_log_cleanup: { Args: never; Returns: number }
       audit_log_cleanup_monitored: { Args: never; Returns: undefined }
       audit_logs_archive_old: { Args: never; Returns: number }

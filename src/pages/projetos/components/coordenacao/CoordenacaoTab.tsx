@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Columns3, List, MessageSquareWarning, Plus } from "lucide-react";
+import { Columns3, List, MessageSquareWarning, NotebookText, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { EmptyState } from "@/components/EmptyState";
@@ -29,12 +29,14 @@ import {
   type FiltroApontamentos,
 } from "@/pages/projetos/lib/apontamentos";
 import { ApontamentoDialog } from "./ApontamentoDialog";
+import { AtasDoProjeto } from "./AtasDoProjeto";
 import { ApontamentoPainel } from "./ApontamentoPainel";
 
-type Visao = "lista" | "quadro";
+type Visao = "lista" | "quadro" | "atas";
 const VISOES: ViewOption<Visao>[] = [
   { value: "lista", label: "Lista", icon: List },
   { value: "quadro", label: "Quadro", icon: Columns3 },
+  { value: "atas", label: "Atas", icon: NotebookText },
 ];
 const SEM_FILTRO: FiltroApontamentos = { recorte: null, disciplina: "todas", responsavel: "todos", busca: "" };
 
@@ -97,6 +99,29 @@ export function CoordenacaoTab({ projetoId, disciplinas, pessoas, canEdit, onAbr
     />
   );
 
+  const seletor = <ViewSwitcher options={VISOES} value={visao} onChange={setVisao} ariaLabel="Ver como" />;
+
+  if (visao === "atas") {
+    return (
+      <div className="space-y-4">
+        {seletor}
+        <AtasDoProjeto
+          projetoId={projetoId}
+          hoje={hoje}
+          apontamentos={todos}
+          disciplinas={disciplinas}
+          pessoas={pessoas}
+          canEdit={canEdit}
+          coordena={coordena}
+          onAbrirApontamento={(id) => {
+            setVisao("lista");
+            setAbertoId(id);
+          }}
+        />
+      </div>
+    );
+  }
+
   if (!consulta.isError && todos.length === 0) {
     return (
       <Card>
@@ -113,7 +138,13 @@ export function CoordenacaoTab({ projetoId, disciplinas, pessoas, canEdit, onAbr
               ? { label: "Novo apontamento", onClick: () => setFormulario(true) }
               : undefined
           }
-        />
+        >
+          {canEdit && disciplinas.length > 0 && (
+            <Button variant="ghost" size="sm" className="mt-2" onClick={() => setVisao("atas")}>
+              Começar por uma ata
+            </Button>
+          )}
+        </EmptyState>
         {formularioAberto}
       </Card>
     );
@@ -250,7 +281,7 @@ export function CoordenacaoTab({ projetoId, disciplinas, pessoas, canEdit, onAbr
             <FilterClear count={ativos} onClick={() => setFiltro(SEM_FILTRO)} />
           </FilterBar>
           <div className="flex shrink-0 items-center justify-between gap-2">
-            <ViewSwitcher options={VISOES} value={visao} onChange={setVisao} ariaLabel="Ver como" />
+            {seletor}
             {canEdit && (
               <Button variant="brand" size="sm" onClick={() => setFormulario(true)}>
                 <Plus className="h-4 w-4" aria-hidden />

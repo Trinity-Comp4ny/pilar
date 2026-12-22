@@ -40,9 +40,9 @@ subprocessador novo entrar (ver [`legal/SUBPROCESSADORES.md`](legal/SUBPROCESSAD
 
 **Nota item 9 (confirmado 2026-09-08):** o provedor de LLM é o **Gemini (Google)**, usado pelas 3
 IA vivas do produto (`ai-chat`, `ai-cotacao-import`, `ai-import-financeiro`, ver DECISOES.md
-2026-08-31, e, a partir da SPEC 138, `ai-estimativa-itens`). O texto digitado pelo usuário no chat, o
-conteúdo enviado pra cotação/importação financeira e a descrição da obra da estimativa trafegam pra API
-do Google. O projeto que gera a `GEMINI_API_KEY` tem billing ativo
+2026-08-31, e, a partir da SPEC 138, `ai-estimativa-itens`, e, a partir da SPEC 187, `ata-analisar`). O texto digitado
+pelo usuário no chat, o conteúdo enviado pra cotação/importação financeira, a descrição da obra da estimativa
+e o texto da ata de reunião com os nomes da equipe trafegam pra API do Google. O projeto que gera a `GEMINI_API_KEY` tem billing ativo
 (tier pago da Gemini API): o Google não usa esse conteúdo pra treinar modelo. Adicionado como
 subprocessador em [`legal/SUBPROCESSADORES.md`](legal/SUBPROCESSADORES.md).
 

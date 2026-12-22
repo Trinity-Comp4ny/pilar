@@ -158,6 +158,10 @@ const FEITO: Record<string, string> = {
   reabrir: "reabriu",
   cancelar: "cancelou",
   cobrou: "cobrou o prazo vencido",
+  vinculou: "vinculou um trecho",
 };
-export const eventoTexto = (e: { acao: string; detalhe: string | null }) =>
-  e.acao === "responder" && e.detalhe ? `respondeu por ${e.detalhe}` : (FEITO[e.acao] ?? e.acao);
+export function eventoTexto(e: { acao: string; detalhe: string | null }): string {
+  if (e.detalhe && e.acao === "responder") return `respondeu por ${e.detalhe}`;
+  const feito = FEITO[e.acao] ?? e.acao;
+  return e.detalhe ? `${feito} (${e.detalhe})` : feito;
+}

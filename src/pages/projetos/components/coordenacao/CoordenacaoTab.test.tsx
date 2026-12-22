@@ -22,6 +22,11 @@ vi.mock("@/pages/projetos/hooks/useApontamentos", () => ({
   }),
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ role: m.role }) }));
+vi.mock("./AtasDoProjeto", () => ({
+  AtasDoProjeto: (p: { onAbrirApontamento: (id: string) => void }) => (
+    <button onClick={() => p.onAbrirApontamento("a1")}>atas do projeto</button>
+  ),
+}));
 vi.mock("sonner", () => ({ toast: m.toast }));
 
 import { CoordenacaoTab } from "./CoordenacaoTab";
@@ -237,5 +242,17 @@ describe("CoordenacaoTab", () => {
     fireEvent.click(screen.getByRole("button", { name: "Abrir escopo" }));
     expect(onAbrirEscopo).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("começa por uma ata e volta para o apontamento criado", async () => {
+    const vazio = montar();
+    fireEvent.click(screen.getByRole("button", { name: "Começar por uma ata" }));
+    expect(screen.getByText("atas do projeto")).toBeInTheDocument();
+    vazio.unmount();
+    m.lista.data = [ap(1, "Da ata")];
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Atas" }));
+    fireEvent.click(screen.getByText("atas do projeto"));
+    expect(screen.getByRole("dialog", { name: "Da ata" })).toBeInTheDocument();
   });
 });

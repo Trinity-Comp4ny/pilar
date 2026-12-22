@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 244,
+    "authenticated_chamavel": 247,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -154,5 +154,8 @@
   },
   "apontamentos_projeto": {
     "authenticated_chamavel": "241 -> 244 em staging: SPEC 186: criar/editar, mover e cobrar apontamento"
+  },
+  "projeto_atas": {
+    "authenticated_chamavel": "244 -> 247 em staging: SPEC 187: salvar ata, decidir sugestão e apagar ata"
   }
 }
