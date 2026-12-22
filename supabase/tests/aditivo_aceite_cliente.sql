@@ -50,7 +50,7 @@ SELECT throws_ok(
   'P0001', 'A data para responder precisa ser hoje ou depois',
   'não envia com data para responder no passado');
 SELECT lives_ok(
-  $$SELECT public.rpc_enviar_aditivo_cliente(id, 'Nova fachada', 'Pedido do cliente', 10, current_date + 1) FROM t_aditivo$$,
+  $$SELECT public.rpc_enviar_aditivo_cliente(id, 'Nova fachada', 'Pedido do cliente', 10, (now() AT TIME ZONE 'America/Sao_Paulo')::date + 1) FROM t_aditivo$$,
   'envia o aditivo ao cliente');
 SELECT throws_ok(
   $$UPDATE public.escopos SET impacto_prazo_dias = 90 WHERE id = (SELECT id FROM t_aditivo)$$,
