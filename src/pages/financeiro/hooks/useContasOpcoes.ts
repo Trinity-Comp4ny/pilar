@@ -6,9 +6,9 @@ export interface ContaOpcao {
   nome: string;
 }
 
-/** Contas bancárias ativas, para escolher de onde saiu/entrou o dinheiro numa baixa. */
-export function useContasOpcoes(enabled = true) {
-  const { data } = useQuery({
+/** Contas bancárias ativas, com o estado da busca. */
+export function useContasBancarias(enabled = true) {
+  return useQuery({
     queryKey: ["financeiro-contas-opcoes"],
     enabled,
     staleTime: 5 * 60 * 1000,
@@ -18,5 +18,9 @@ export function useContasOpcoes(enabled = true) {
       return (data ?? []).map((c) => ({ id: c.id, nome: c.nome }));
     },
   });
-  return data ?? [];
+}
+
+/** Só a lista, para escolher de onde saiu/entrou o dinheiro numa baixa. */
+export function useContasOpcoes(enabled = true) {
+  return useContasBancarias(enabled).data ?? [];
 }

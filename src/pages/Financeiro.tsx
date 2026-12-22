@@ -3,7 +3,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { startOfMonth, endOfMonth, parseISO, format, isValid } from "date-fns";
-import { LayoutDashboard, Plus, Receipt, Users2, Wallet, FileBarChart } from "lucide-react";
+import { ArrowLeftRight, LayoutDashboard, Plus, Receipt, Users2, Wallet, FileBarChart } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { FilterBar } from "@/components/filters/FilterBar";
@@ -24,12 +24,14 @@ import type { TipoLancamento } from "./financeiro/hooks/useLancamentosUnified";
 const VisaoGeral = lazy(() => import("./financeiro/tabs/VisaoGeral"));
 const Carteira = lazy(() => import("./financeiro/tabs/Carteira"));
 const Lancamentos = lazy(() => import("./financeiro/tabs/Lancamentos"));
+const Conciliacao = lazy(() => import("./financeiro/tabs/Conciliacao"));
 const FolhaPagamento = lazy(() => import("./financeiro/tabs/FolhaPagamento"));
 const Relatorios = lazy(() => import("./Relatorios"));
 
 const FINANCEIRO_TABS_ALL: SectionTab[] = [
   { id: "visao-geral", label: "Visão Geral", icon: LayoutDashboard },
   { id: "lancamentos", label: "Lançamentos", icon: Receipt, dataTour: "onb-lancamentos" },
+  { id: "conciliacao", label: "Conciliação", icon: ArrowLeftRight },
   { id: "folha-pagamento", label: "Folha de Pagamento", icon: Users2 },
   { id: "carteira", label: "Carteira", icon: Wallet },
   { id: "relatorios", label: "Relatórios", icon: FileBarChart },
@@ -185,6 +187,14 @@ export default function Financeiro() {
             {activeTab === "lancamentos" && (
               <Suspense fallback={<Esqueleto forma="tabela" />}>
                 <Lancamentos />
+              </Suspense>
+            )}
+          </TabsContent>
+
+          <TabsContent value="conciliacao" className="mt-0 w-full focus-visible:ring-0">
+            {activeTab === "conciliacao" && (
+              <Suspense fallback={<Esqueleto forma="tabela" />}>
+                <Conciliacao onIrParaCarteira={() => handleTabChange("carteira")} />
               </Suspense>
             )}
           </TabsContent>
