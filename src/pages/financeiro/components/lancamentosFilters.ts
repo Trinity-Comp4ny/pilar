@@ -30,6 +30,8 @@ export interface LancamentosFilters {
   formasPagamento: string[];
   valorMin: string;
   valorMax: string;
+  /** Só os que ainda não têm nota, boleto nem comprovante. */
+  semAnexo: boolean;
 }
 
 export const defaultFilters: LancamentosFilters = {
@@ -46,6 +48,7 @@ export const defaultFilters: LancamentosFilters = {
   formasPagamento: [],
   valorMin: "",
   valorMax: "",
+  semAnexo: false,
 };
 
 // Chaves de URL dos filtros de Lançamentos. Prefixo "f" para não colidir com os
@@ -64,6 +67,7 @@ const FILTER_PARAM_KEYS = [
   "fforma",
   "fmin",
   "fmax",
+  "fanexo",
 ] as const;
 
 const PERIODOS: Periodo[] = ["mes-atual", "mes-anterior", "ultimos-30", "ano", "tudo"];
@@ -91,6 +95,7 @@ export function writeFiltersToParams(params: URLSearchParams, f: LancamentosFilt
   if (f.formasPagamento.length) params.set("fforma", f.formasPagamento.join(","));
   if (f.valorMin) params.set("fmin", f.valorMin);
   if (f.valorMax) params.set("fmax", f.valorMax);
+  if (f.semAnexo) params.set("fanexo", "sem");
 }
 
 /** Reconstrói os filtros a partir das searchParams. */
@@ -121,6 +126,7 @@ export function readFiltersFromParams(params: URLSearchParams): LancamentosFilte
     formasPagamento: arr("fforma"),
     valorMin: params.get("fmin") ?? "",
     valorMax: params.get("fmax") ?? "",
+    semAnexo: params.get("fanexo") === "sem",
   };
 }
 
@@ -170,6 +176,7 @@ export function filtersToRpcArgs(f: LancamentosFilters) {
     p_valor_min: min ?? undefined,
     p_valor_max: max ?? undefined,
     p_search: f.search.trim() || undefined,
+    p_anexo: f.semAnexo ? "sem" : undefined,
   };
 }
 

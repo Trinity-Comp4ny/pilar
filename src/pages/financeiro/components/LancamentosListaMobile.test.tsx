@@ -50,6 +50,7 @@ function setup(p: Partial<Props> = {}) {
     loading: false,
     temFiltro: false,
     canEdit: true,
+    comAnexo: () => false,
     isPaid: isPaidStatus,
     isOverdue,
     onOpen: vi.fn(),

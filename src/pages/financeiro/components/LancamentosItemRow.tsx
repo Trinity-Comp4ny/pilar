@@ -1,4 +1,4 @@
-import { Check, Pencil, Trash2 } from "lucide-react";
+import { Check, Paperclip, Pencil, Trash2 } from "lucide-react";
 import { PontoStatus } from "@/components/StatusBadge";
 import { RowActions } from "@/components/data/RowActions";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,6 +19,7 @@ interface Props {
   l: Lancamento;
   isChild: boolean;
   isSel: boolean;
+  comAnexo: boolean;
   canEdit: boolean;
   cellPad: string;
   cellTextSize: string;
@@ -95,6 +96,7 @@ export function LancamentosItemRow({
   l,
   isChild,
   isSel,
+  comAnexo,
   canEdit,
   cellPad,
   cellTextSize,
@@ -153,8 +155,11 @@ export function LancamentosItemRow({
       </td>
       {/* Quem paga ou recebe e a parcela ficam embaixo da descrição: três colunas a menos. */}
       <td className={cn(cellPad, "max-w-[260px] 2xl:max-w-[380px]", cellTextSize)}>
-        <span className="block truncate font-medium" title={l.descricao}>
-          {l.descricao}
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate font-medium" title={l.descricao}>
+            {l.descricao}
+          </span>
+          {comAnexo && <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label="Tem anexo" />}
         </span>
         {apoio && (
           <span className="block truncate text-xs text-muted-foreground" title={apoio}>

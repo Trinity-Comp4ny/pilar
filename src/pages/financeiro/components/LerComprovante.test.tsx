@@ -56,7 +56,7 @@ describe("LerComprovante", () => {
     expect(invoke).toHaveBeenCalledWith("comprovante-ler", {
       body: { mime_type: "image/jpeg", arquivo_base64: btoa("foto") },
     });
-    expect(onLido).toHaveBeenCalledWith(lido());
+    expect(onLido).toHaveBeenCalledWith(lido(), expect.any(File));
     expect(screen.queryByText(/Não deu para ler/)).not.toBeInTheDocument();
     expect(screen.queryByText(/sem cadastro/)).not.toBeInTheDocument();
   });

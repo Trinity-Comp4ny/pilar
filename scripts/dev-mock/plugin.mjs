@@ -8,6 +8,8 @@ import {
   usoDosCadastros,
 } from "./seed.mjs";
 
+const COM_ANEXO = ["lc10", "lc11", "lc12"];
+
 /** Lista e totais de Lançamentos com o filtro de tipo e período, como as RPCs fazem no banco. */
 function lancamentosRpc(rpc, args, todos) {
   const pago = (l) => l.status === "Recebido" || l.status === "Pago";
@@ -16,7 +18,8 @@ function lancamentosRpc(rpc, args, todos) {
       l.descricao &&
       (!args.p_tipo || args.p_tipo === "todos" || l.tipo === args.p_tipo) &&
       (!args.p_from || l.data_vencimento >= args.p_from) &&
-      (!args.p_to || l.data_vencimento <= args.p_to)
+      (!args.p_to || l.data_vencimento <= args.p_to) &&
+      (args.p_anexo !== "sem" || !COM_ANEXO.includes(l.id))
   );
   if (rpc === "get_lancamentos_pagina") {
     const sinal = args.p_sort_dir === "asc" ? 1 : -1;
@@ -117,6 +120,7 @@ export function supabaseMock() {
           req.on("end", () => send(200, lancamentosRpc(rpc, JSON.parse(corpo || "{}"), tabelas(nLeads).lancamentos)));
           return;
         }
+        if (rpc === "get_lancamentos_com_anexo") return send(200, COM_ANEXO);
         if (rpc === "get_resumo_semanal") return send(200, resumoSemanal);
         if (rpc === "get_finance_stats")
           return send(200, {

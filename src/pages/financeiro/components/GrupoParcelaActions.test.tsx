@@ -13,7 +13,7 @@ vi.mock("@/integrations/supabase/client", async () => ({
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/components/ui/select", async () => await import("../testing/nativeSelect"));
-vi.mock("../hooks/useContasOpcoes", () => ({ useContasOpcoes: () => [{ id: "conta-1", nome: "Itaú PJ" }] }));
+vi.mock("@/hooks/useContasOpcoes", () => ({ useContasOpcoes: () => [{ id: "conta-1", nome: "Itaú PJ" }] }));
 
 import { toast } from "sonner";
 import { GrupoParcelaActions } from "./GrupoParcelaActions";

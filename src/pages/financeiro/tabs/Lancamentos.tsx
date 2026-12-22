@@ -34,6 +34,8 @@ export function invalidateLancamentos(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ["lancamentos-resumo"] });
   qc.invalidateQueries({ queryKey: ["grupos-parcela-resumo"] });
   qc.invalidateQueries({ queryKey: ["titulos-posicao"] });
+  qc.invalidateQueries({ queryKey: ["lancamento-anexos"] });
+  qc.invalidateQueries({ queryKey: ["lancamentos-com-anexo"] });
 }
 
 type Visao = "despesa" | "receita" | "todos";

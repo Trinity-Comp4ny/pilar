@@ -1292,6 +1292,7 @@ export function tabelas(nLeads) {
         ["lc8", "despesa", "Medição nº 4", "João Silva", "Reforma Parque das Águas", 6200, atras(0), "Pendente"],
         ["lc10", "despesa", "Ferro e Cia · NF 4471", "Ferro e Cia", "Reforma Parque das Águas", 780, atras(8), "Pago"],
         ["lc11", "receita", "Aditivo 1", "Construtora Horizonte", "Edifício Seed", 20000, atras(9), "Recebido"],
+        ["lc12", "despesa", "Licença de software", "Software Seed", null, 1290, atras(2), "Pendente"],
         ["lc9", "despesa", "Aluguel do escritório", "Imobiliária Centro", null, 4800, atras(-3), "Pendente"],
       ].map(([id, tipo, descricao, contraparte_nome, projeto_nome, valor, quando, status]) => ({
         id,
@@ -1305,6 +1306,8 @@ export function tabelas(nLeads) {
         data_efetivacao: status === "Pago" || status === "Recebido" ? quando.slice(0, 10) : null,
         categoria_nome: tipo === "receita" ? "Honorários" : "Material e serviço",
         status,
+        // Compra no cartão: fica em aberto até a fatura ser paga.
+        ...(id === "lc12" && { cartao_id: "ct1", fatura_id: "ft1", forma_pagamento: "Cartão de Crédito" }),
       })),
       {
         id: "lc4",
@@ -1346,6 +1349,30 @@ export function tabelas(nLeads) {
       { id: "lc2", tipo: "despesa", valor: 9000, data_vencimento: mes(0, 18), status: "Pendente" },
       { id: "lc3", tipo: "despesa", valor: 9000, data_vencimento: mes(1, 18), status: "Pendente" },
     ],
+    cartoes: [
+      {
+        id: "ct1",
+        empresa_id: EMPRESA,
+        nome: "Cartão da empresa",
+        tipo: "credito",
+        dia_fechamento: 10,
+        dia_vencimento: 20,
+      },
+    ],
+    lancamento_anexos: [
+      ["an1", "nota_fiscal", "nota-fiscal-4471.pdf", 182000],
+      ["an2", "comprovante", "comprovante-pix.pdf", 64000],
+    ].map(([id, tipo, nome, tamanho_bytes]) => ({
+      id,
+      tipo,
+      nome,
+      tamanho_bytes,
+      lancamento_id: "lc10",
+      caminho: `${EMPRESA}/lc10/${id}.pdf`,
+      mime: "application/pdf",
+      grupo_parcela: null,
+      created_at: atras(8),
+    })),
     agenda_colegas,
     agenda_eventos_google: agenda,
     google_agenda_calendarios: [
