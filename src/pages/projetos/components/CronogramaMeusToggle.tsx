@@ -22,8 +22,8 @@ export function useFiltroMeusProjetos(): [boolean, (ligado: boolean) => void] {
 }
 
 const OPCOES: ViewOption<"todos" | "meus">[] = [
-  { value: "todos", label: "Todos os projetos" },
-  { value: "meus", label: "Meus projetos" },
+  { value: "todos", label: "Todos" },
+  { value: "meus", label: "Meus" },
 ];
 
 interface CronogramaMeusToggleProps {
@@ -31,7 +31,7 @@ interface CronogramaMeusToggleProps {
   onChange: (meus: boolean) => void;
 }
 
-/** Segmento "Todos os projetos | Meus projetos" do cronograma (SPEC 143). O estado vive na URL (`?meus=1`). */
+/** Segmento "Todos | Meus" do cronograma (SPEC 143). O estado vive na URL (`?meus=1`). */
 export function CronogramaMeusToggle({ value, onChange }: CronogramaMeusToggleProps) {
   return (
     <ViewSwitcher

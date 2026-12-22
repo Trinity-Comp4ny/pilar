@@ -543,7 +543,7 @@ describe("ProjetoDetailTabs", () => {
   it("trocar o zoom para semanas e voltar para hoje não quebra", async () => {
     montar("/projetos/proj-1#cronograma");
     await screen.findByText("Cronograma do Projeto");
-    fireEvent.click(screen.getByRole("button", { name: /Semanas/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Semana" }));
     fireEvent.click(screen.getByRole("button", { name: /Hoje/ }));
     expect(screen.getByText("Cronograma do Projeto")).toBeInTheDocument();
   });
