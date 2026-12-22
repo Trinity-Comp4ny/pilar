@@ -937,6 +937,7 @@ export type Database = {
           criado_em: string
           criado_por: string | null
           descricao: string | null
+          documento_versao_id: string | null
           empresa_id: string
           evidencia: string | null
           id: string
@@ -957,6 +958,7 @@ export type Database = {
           criado_em?: string
           criado_por?: string | null
           descricao?: string | null
+          documento_versao_id?: string | null
           empresa_id: string
           evidencia?: string | null
           id?: string
@@ -977,6 +979,7 @@ export type Database = {
           criado_em?: string
           criado_por?: string | null
           descricao?: string | null
+          documento_versao_id?: string | null
           empresa_id?: string
           evidencia?: string | null
           id?: string
@@ -1011,6 +1014,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_uso_tokens_usuario_ciclo"
             referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "apontamentos_documento_versao_id_fkey"
+            columns: ["documento_versao_id"]
+            isOneToOne: false
+            referencedRelation: "documento_versoes"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "apontamentos_empresa_id_fkey"
@@ -2705,6 +2715,162 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documento_versoes: {
+        Row: {
+          criada_em: string
+          decidida_em: string | null
+          decidida_por: string | null
+          decidida_por_nome: string | null
+          descricao: string | null
+          documento_id: string
+          empresa_id: string
+          enviada_por: string | null
+          enviada_por_nome: string | null
+          id: string
+          motivo: string | null
+          revisao: string
+          situacao: string
+          url: string
+        }
+        Insert: {
+          criada_em?: string
+          decidida_em?: string | null
+          decidida_por?: string | null
+          decidida_por_nome?: string | null
+          descricao?: string | null
+          documento_id: string
+          empresa_id: string
+          enviada_por?: string | null
+          enviada_por_nome?: string | null
+          id?: string
+          motivo?: string | null
+          revisao: string
+          situacao?: string
+          url: string
+        }
+        Update: {
+          criada_em?: string
+          decidida_em?: string | null
+          decidida_por?: string | null
+          decidida_por_nome?: string | null
+          descricao?: string | null
+          documento_id?: string
+          empresa_id?: string
+          enviada_por?: string | null
+          enviada_por_nome?: string | null
+          id?: string
+          motivo?: string | null
+          revisao?: string
+          situacao?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documento_versoes_decidida_por_fkey"
+            columns: ["decidida_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_decidida_por_fkey"
+            columns: ["decidida_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_documento_id_fkey"
+            columns: ["documento_id"]
+            isOneToOne: false
+            referencedRelation: "documentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_enviada_por_fkey"
+            columns: ["enviada_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_enviada_por_fkey"
+            columns: ["enviada_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      documentos: {
+        Row: {
+          codigo: string
+          criado_em: string
+          disciplina_id: string | null
+          empresa_id: string
+          id: string
+          para_cliente: boolean
+          projeto_id: string
+          titulo: string
+        }
+        Insert: {
+          codigo: string
+          criado_em?: string
+          disciplina_id?: string | null
+          empresa_id: string
+          id?: string
+          para_cliente?: boolean
+          projeto_id: string
+          titulo: string
+        }
+        Update: {
+          codigo?: string
+          criado_em?: string
+          disciplina_id?: string | null
+          empresa_id?: string
+          id?: string
+          para_cliente?: boolean
+          projeto_id?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documentos_disciplina_id_fkey"
+            columns: ["disciplina_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_disciplinas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
             referencedColumns: ["id"]
           },
         ]
@@ -13766,6 +13932,34 @@ export type Database = {
         Args: { p_comunicado_id: string }
         Returns: undefined
       }
+      documento_excluir: { Args: { p_id: string }; Returns: undefined }
+      documento_mostrar_cliente: {
+        Args: { p_id: string; p_mostrar: boolean }
+        Returns: undefined
+      }
+      documento_salvar: {
+        Args: {
+          p_codigo: string
+          p_disciplina?: string
+          p_id?: string
+          p_projeto: string
+          p_titulo: string
+        }
+        Returns: string
+      }
+      documento_versao_adicionar: {
+        Args: {
+          p_descricao?: string
+          p_documento: string
+          p_revisao: string
+          p_url: string
+        }
+        Returns: string
+      }
+      documento_versao_mover: {
+        Args: { p_acao: string; p_id: string; p_motivo?: string }
+        Returns: undefined
+      }
       empresa_assinatura_suspensa: {
         Args: { p_empresa_id: string }
         Returns: boolean
@@ -14499,6 +14693,18 @@ export type Database = {
           id: string
           publicada_em: string
           texto: string
+        }[]
+      }
+      portal_listar_documentos: {
+        Args: { p_projeto_id: string; p_token: string }
+        Returns: {
+          codigo: string
+          disciplina: string
+          id: string
+          liberada_em: string
+          revisao: string
+          titulo: string
+          url: string
         }[]
       }
       portal_listar_entregas: {

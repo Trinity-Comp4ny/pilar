@@ -25,6 +25,7 @@ const ap = (numero: number, p: Partial<Apontamento> = {}): Apontamento => ({
   evidencia: null,
   responsavel_id: null,
   prazo: null,
+  documento_versao_id: null,
   apontamento_disciplinas: [{ disciplina_id: "d1", respondida_em: null }],
   ...p,
 });

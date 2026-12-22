@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { getRpcErrorMessage } from "@/lib/safeError";
+import { useDocumentos } from "@/pages/projetos/hooks/useDocumentos";
 import { useApontamentoEventos, useApontamentoMutations } from "@/pages/projetos/hooks/useApontamentos";
 import {
   ACAO_LABEL,
@@ -51,6 +52,10 @@ export function ApontamentoPainel({
   onFechar,
 }: Props) {
   const eventos = useApontamentoEventos(projetoId, a.id);
+  const documento = useDocumentos(projetoId).data?.find((d) =>
+    d.documento_versoes.some((v) => v.id === a.documento_versao_id)
+  );
+  const versao = documento?.documento_versoes.find((v) => v.id === a.documento_versao_id);
   const { mover } = useApontamentoMutations(projetoId);
   const [comentario, setComentario] = useState("");
   const [faltaMotivo, setFaltaMotivo] = useState(false);
@@ -104,6 +109,14 @@ export function ApontamentoPainel({
               {estaVencido(a, hoje) && <span className="text-danger-strong"> · vencido</span>}
             </Dado>
             {a.local && <Dado rotulo="Local">{a.local}</Dado>}
+            {documento && versao && (
+              <Dado rotulo="Documento">
+                <a href={versao.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  {`${documento.codigo} ${versao.revisao}`}
+                </a>
+                {versao.situacao === "substituida" && <span className="text-muted-foreground"> · já substituída</span>}
+              </Dado>
+            )}
             {a.evidencia && <Dado rotulo="Evidência">{a.evidencia}</Dado>}
           </dl>
 

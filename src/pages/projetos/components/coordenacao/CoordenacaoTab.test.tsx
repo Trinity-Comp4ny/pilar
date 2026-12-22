@@ -4,6 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Apontamento } from "@/pages/projetos/lib/apontamentos";
 
 const m = vi.hoisted(() => ({
+  documentos: {
+    data: [
+      {
+        id: "d9",
+        codigo: "EST-05",
+        documento_versoes: [{ id: "dv1", revisao: "R03", url: "https://x.y", situacao: "substituida" }],
+      },
+    ],
+  },
   lista: { data: [] as unknown, isPending: false, isError: false, error: null as unknown },
   eventos: { data: [] as unknown, isPending: false, isError: false },
   salvar: vi.fn(),
@@ -22,6 +31,7 @@ vi.mock("@/pages/projetos/hooks/useApontamentos", () => ({
   }),
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ role: m.role }) }));
+vi.mock("@/pages/projetos/hooks/useDocumentos", () => ({ useDocumentos: () => m.documentos }));
 vi.mock("./AtasDoProjeto", () => ({
   AtasDoProjeto: (p: { onAbrirApontamento: (id: string) => void }) => (
     <button onClick={() => p.onAbrirApontamento("a1")}>atas do projeto</button>
@@ -43,6 +53,7 @@ const ap = (numero: number, titulo: string, p: Partial<Apontamento> = {}): Apont
   evidencia: null,
   responsavel_id: null,
   prazo: null,
+  documento_versao_id: null,
   apontamento_disciplinas: [{ disciplina_id: "d1", respondida_em: null }],
   ...p,
 });
@@ -254,5 +265,15 @@ describe("CoordenacaoTab", () => {
     await userEvent.click(screen.getByRole("button", { name: "Atas" }));
     fireEvent.click(screen.getByText("atas do projeto"));
     expect(screen.getByRole("dialog", { name: "Da ata" })).toBeInTheDocument();
+  });
+
+  it("mostra a prancha ligada ao apontamento e avisa que já foi substituída", () => {
+    m.lista.data = [ap(1, "Com prancha", { documento_versao_id: "dv1" })];
+    montar();
+    fireEvent.click(screen.getByText("Com prancha"));
+    expect(screen.getByRole("link", { name: "EST-05 R03" })).toHaveAttribute("href", "https://x.y");
+    expect(screen.getByText(/já substituída/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    expect(screen.getByLabelText("Documento")).toHaveTextContent("EST-05 R03");
   });
 });

@@ -1,6 +1,7 @@
 import {
   IconCoin,
   IconFileText,
+  IconFiles,
   IconFolder,
   IconHistory,
   IconLayoutDashboard,
@@ -21,6 +22,7 @@ const GRUPOS: GrupoDeSecoes[] = [
       { id: "disciplinas", rotulo: "Disciplinas", icone: IconStack2 },
       { id: "cronograma", rotulo: "Cronograma", icone: IconChartGantt },
       { id: "coordenacao", rotulo: "Coordenação", icone: IconMessageReport },
+      { id: "documentos", rotulo: "Documentos", icone: IconFiles },
       { id: "tarefas", rotulo: "Tarefas", icone: IconListCheck },
       { id: "atividades", rotulo: "Atividades", icone: IconMessage },
       { id: "arquivos", rotulo: "Arquivos", icone: IconFolder },

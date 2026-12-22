@@ -15,6 +15,7 @@ CREATE TABLE public.apontamentos (
   evidencia text CHECK (length(evidencia) <= 300),
   responsavel_id uuid REFERENCES public.pessoas(id) ON DELETE SET NULL,
   prazo date,
+  documento_versao_id uuid REFERENCES public.documento_versoes(id) ON DELETE SET NULL,
   criado_por uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   criado_em timestamptz NOT NULL DEFAULT now(),
   atualizado_em timestamptz NOT NULL DEFAULT now(),
@@ -23,6 +24,7 @@ CREATE TABLE public.apontamentos (
 );
 CREATE INDEX apontamentos_empresa ON public.apontamentos (empresa_id);
 CREATE INDEX apontamentos_responsavel ON public.apontamentos (responsavel_id);
+CREATE INDEX apontamentos_documento_versao ON public.apontamentos (documento_versao_id);
 CREATE INDEX apontamentos_criado_por ON public.apontamentos (criado_por);
 
 -- Cada disciplina envolvida responde pela sua parte.
@@ -106,6 +108,7 @@ DECLARE
   v_id uuid;
   v_disc uuid[];
   v_resp uuid := NULLIF(p_dados->>'responsavel_id', '')::uuid;
+  v_versao uuid := NULLIF(p_dados->>'documento_versao_id', '')::uuid;
   v_titulo text := btrim(COALESCE(p_dados->>'titulo', ''));
 BEGIN
   IF seguranca.eh_app_externo() OR NOT public.user_has_feature('projetos', 'editor') THEN
@@ -126,13 +129,18 @@ BEGIN
     RAISE EXCEPTION 'responsável não encontrado' USING ERRCODE = '42501';
   END IF;
 
+  IF v_versao IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.documento_versoes x
+    JOIN public.documentos d ON d.id = x.documento_id WHERE x.id = v_versao AND d.projeto_id = p_projeto) THEN
+    RAISE EXCEPTION 'documento fora do projeto' USING ERRCODE = '42501';
+  END IF;
+
   IF p_id IS NULL THEN
     INSERT INTO public.apontamentos (empresa_id, projeto_id, numero, titulo, descricao, categoria, prioridade, local,
-      evidencia, responsavel_id, prazo, criado_por)
+      evidencia, responsavel_id, prazo, documento_versao_id, criado_por)
     SELECT v_empresa, p_projeto, COALESCE(max(a.numero), 0) + 1, v_titulo, NULLIF(btrim(p_dados->>'descricao'), ''),
       COALESCE(p_dados->>'categoria', 'interferencia'), COALESCE(p_dados->>'prioridade', 'media'),
       NULLIF(btrim(p_dados->>'local'), ''), NULLIF(btrim(p_dados->>'evidencia'), ''), v_resp,
-      NULLIF(p_dados->>'prazo', '')::date, auth.uid()
+      NULLIF(p_dados->>'prazo', '')::date, v_versao, auth.uid()
     FROM public.apontamentos a WHERE a.projeto_id = p_projeto
     RETURNING id INTO v_id;
     PERFORM public._apontamento_registrar(v_id, v_empresa, 'criou', NULL, NULL);
@@ -147,7 +155,8 @@ BEGIN
     UPDATE public.apontamentos a SET titulo = v_titulo, descricao = NULLIF(btrim(p_dados->>'descricao'), ''),
       categoria = COALESCE(p_dados->>'categoria', a.categoria), prioridade = COALESCE(p_dados->>'prioridade', a.prioridade),
       local = NULLIF(btrim(p_dados->>'local'), ''), evidencia = NULLIF(btrim(p_dados->>'evidencia'), ''),
-      responsavel_id = v_resp, prazo = NULLIF(p_dados->>'prazo', '')::date, atualizado_em = now()
+      responsavel_id = v_resp, prazo = NULLIF(p_dados->>'prazo', '')::date,
+      documento_versao_id = v_versao, atualizado_em = now()
     WHERE a.id = p_id;
     PERFORM public._apontamento_registrar(v_id, v_empresa, 'editou', NULL, NULL);
     DELETE FROM public.apontamento_disciplinas d WHERE d.apontamento_id = v_id AND d.disciplina_id <> ALL (v_disc);
@@ -196,8 +205,7 @@ BEGIN
   IF v_nova IS NULL THEN
     RAISE EXCEPTION 'A situação mudou. Atualize e tente de novo.';
   END IF;
-  IF p_acao IN ('validar', 'devolver', 'reabrir', 'cancelar') AND NOT EXISTS (SELECT 1 FROM public.profiles pr
-    WHERE pr.id = auth.uid() AND pr.role IN ('admin', 'ultra_admin', 'owner', 'coordenador')) THEN
+  IF p_acao IN ('validar', 'devolver', 'reabrir', 'cancelar') AND NOT public._coordena_projetos() THEN
     RAISE EXCEPTION 'Só a coordenação valida, devolve, reabre ou cancela' USING ERRCODE = '42501';
   END IF;
   IF p_acao IN ('devolver', 'reabrir', 'cancelar', 'comentar') AND btrim(COALESCE(p_comentario, '')) = '' THEN
@@ -241,9 +249,7 @@ DECLARE
   v record;
   v_n integer := 0;
 BEGIN
-  IF seguranca.eh_app_externo() OR NOT public.user_has_feature('projetos', 'editor') OR NOT EXISTS (
-    SELECT 1 FROM public.profiles pr
-    WHERE pr.id = auth.uid() AND pr.role IN ('admin', 'ultra_admin', 'owner', 'coordenador')) THEN
+  IF NOT public._coordena_projetos() THEN
     RAISE EXCEPTION 'Só a coordenação cobra apontamento vencido' USING ERRCODE = '42501';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.projetos p WHERE p.id = p_projeto AND p.empresa_id = v_empresa AND p.deleted_at IS NULL) THEN

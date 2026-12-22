@@ -4,6 +4,15 @@ import type { Apontamento } from "@/pages/projetos/lib/apontamentos";
 import type { Ata, ItemDaAta } from "@/pages/projetos/hooks/useAtas";
 
 const m = vi.hoisted(() => ({
+  documentos: {
+    data: [
+      {
+        id: "d9",
+        codigo: "EST-05",
+        documento_versoes: [{ id: "dv1", revisao: "R03", url: "https://x.y", situacao: "substituida" }],
+      },
+    ],
+  },
   atas: { data: [] as unknown, isPending: false, isError: false },
   salvar: vi.fn(),
   analisar: vi.fn(),
@@ -24,6 +33,7 @@ vi.mock("@/pages/projetos/hooks/useAtas", () => ({
 vi.mock("@/pages/projetos/hooks/useApontamentos", () => ({
   useApontamentoMutations: () => ({ salvar: { mutateAsync: vi.fn() } }),
 }));
+vi.mock("@/pages/projetos/hooks/useDocumentos", () => ({ useDocumentos: () => m.documentos }));
 vi.mock("sonner", () => ({ toast: m.toast }));
 
 import { AtasDoProjeto } from "./AtasDoProjeto";

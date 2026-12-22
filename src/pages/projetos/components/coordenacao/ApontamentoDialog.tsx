@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { getRpcErrorMessage } from "@/lib/safeError";
 import { useApontamentoMutations, type DadosApontamento } from "@/pages/projetos/hooks/useApontamentos";
+import { useDocumentos } from "@/pages/projetos/hooks/useDocumentos";
 import { CATEGORIAS, codigo, PRIORIDADES, type Apontamento, type Prioridade } from "@/pages/projetos/lib/apontamentos";
 
 interface Props {
@@ -38,6 +39,9 @@ export function ApontamentoDialog({
 }: Props) {
   const id = useId();
   const { salvar } = useApontamentoMutations(projetoId);
+  const versoes = (useDocumentos(projetoId).data ?? []).flatMap((doc) =>
+    doc.documento_versoes.map((v) => ({ id: v.id, nome: `${doc.codigo} ${v.revisao}` }))
+  );
   const [enviando, setEnviando] = useState(false);
   const [d, setD] = useState<DadosApontamento>({
     titulo: a?.titulo ?? inicial?.titulo ?? "",
@@ -48,6 +52,7 @@ export function ApontamentoDialog({
     evidencia: a?.evidencia ?? inicial?.evidencia ?? "",
     responsavel_id: a?.responsavel_id ?? inicial?.responsavel_id ?? "",
     prazo: a?.prazo ?? inicial?.prazo ?? "",
+    documento_versao_id: a?.documento_versao_id ?? "",
     disciplinas: a?.apontamento_disciplinas.map((x) => x.disciplina_id) ?? inicial?.disciplinas ?? [],
   });
   const muda = (patch: Partial<DadosApontamento>) => setD((atual) => ({ ...atual, ...patch }));
@@ -161,6 +166,27 @@ export function ApontamentoDialog({
             onChange={(e) => muda({ descricao: e.target.value })}
           />
         </div>
+        {versoes.length > 0 && (
+          <div className="space-y-1.5">
+            <Label htmlFor={`${id}v`}>Documento</Label>
+            <Select
+              value={d.documento_versao_id || SEM}
+              onValueChange={(v) => muda({ documento_versao_id: v === SEM ? "" : v })}
+            >
+              <SelectTrigger id={`${id}v`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={SEM}>Nenhum</SelectItem>
+                {versoes.map((v) => (
+                  <SelectItem key={v.id} value={v.id}>
+                    {v.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="space-y-1.5">
           <Label htmlFor={`${id}e`}>Onde está a evidência</Label>
           <Input
