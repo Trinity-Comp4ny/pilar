@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatPercent } from "@/lib/format";
+import { formatNumberCompact, formatPercent } from "@/lib/format";
 import { BarChart3 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -18,6 +18,7 @@ import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { CustomTooltip } from "./CustomTooltip";
 import { hachuraSaida } from "@/lib/graficoHachura";
 import type { PendenciaMes } from "../hooks/usePendenciasMensais";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useGrafico } from "@/components/motion/useGrafico";
 
 export type GraficoView = "comparativo" | "performance" | "pendencias" | "margem";
@@ -66,6 +67,11 @@ export function FluxoFinanceiroCard({
   ];
   const { serie, dica } = useGrafico(`financeiro-${chartView}`, dadosDaVista);
 
+  // No celular o gráfico tem uns 300 px: eixo curto ("160 mil") e legenda em uma linha.
+  const isMobile = useIsMobile();
+  const eixoValor = isMobile ? { width: 46, tickFormatter: formatNumberCompact } : {};
+  const legenda = isMobile ? { iconSize: 10, wrapperStyle: { fontSize: 12 } } : {};
+
   return (
     <Card className="w-full">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between space-y-0">
@@ -89,6 +95,7 @@ export function FluxoFinanceiroCard({
           value={chartView}
           onChange={setChartView}
           ariaLabel="Tipo de gráfico"
+          larguraTotalNoMobile
           className="max-w-full self-start overflow-x-auto"
         />
       </CardHeader>
@@ -112,9 +119,15 @@ export function FluxoFinanceiroCard({
                     tickLine={false}
                     axisLine={false}
                   />
-                  <YAxis stroke="hsl(var(--chart-neutral))" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis
+                    {...eixoValor}
+                    stroke="hsl(var(--chart-neutral))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <Tooltip {...dica} content={<CustomTooltip />} />
-                  <Legend />
+                  <Legend {...legenda} />
                   <Bar
                     {...serie}
                     dataKey="receitas"
@@ -163,9 +176,15 @@ export function FluxoFinanceiroCard({
                     tickLine={false}
                     axisLine={false}
                   />
-                  <YAxis stroke="hsl(var(--chart-neutral))" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis
+                    {...eixoValor}
+                    stroke="hsl(var(--chart-neutral))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <Tooltip {...dica} content={<CustomTooltip />} />
-                  <Legend />
+                  <Legend {...legenda} />
                   <Bar
                     {...serie}
                     dataKey="aReceber"
@@ -249,9 +268,15 @@ export function FluxoFinanceiroCard({
                     axisLine={false}
                     tickLine={false}
                   />
-                  <YAxis stroke="hsl(var(--chart-neutral))" fontSize={12} axisLine={false} tickLine={false} />
+                  <YAxis
+                    {...eixoValor}
+                    stroke="hsl(var(--chart-neutral))"
+                    fontSize={12}
+                    axisLine={false}
+                    tickLine={false}
+                  />
                   <Tooltip {...dica} content={<CustomTooltip />} />
-                  <Legend />
+                  <Legend {...legenda} />
                   <Area
                     {...serie}
                     type="monotone"

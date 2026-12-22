@@ -16,6 +16,8 @@ type Props<T extends string> = {
   ariaLabel?: string;
   /** Em telas estreitas mostra só o ícone (o rótulo vira texto para leitor de tela). */
   iconOnlyOnMobile?: boolean;
+  /** Em telas estreitas ocupa a largura toda e divide o espaço, para nenhuma opção ficar cortada. */
+  larguraTotalNoMobile?: boolean;
   className?: string;
 };
 
@@ -31,6 +33,7 @@ export function ViewSwitcher<T extends string>({
   onChange,
   ariaLabel = "Visualização",
   iconOnlyOnMobile = false,
+  larguraTotalNoMobile = false,
   className,
 }: Props<T>) {
   return (
@@ -39,6 +42,7 @@ export function ViewSwitcher<T extends string>({
       aria-label={ariaLabel}
       className={cn(
         "relative isolate inline-flex h-9 shrink-0 items-center rounded-control border border-input bg-background p-0.5",
+        larguraTotalNoMobile && "max-sm:flex max-sm:w-full",
         className
       )}
     >
@@ -57,6 +61,7 @@ export function ViewSwitcher<T extends string>({
             onClick={() => onChange(o.value)}
             className={cn(
               "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-[13px] transition-[background-color,color,scale] duration-200 active:scale-[0.97] motion-reduce:active:scale-100",
+              larguraTotalNoMobile && "max-sm:flex-auto max-sm:justify-center max-sm:px-0.5 max-sm:text-xs",
               "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               ativa ? "bg-brand-soft font-medium text-ink" : "text-muted-foreground hover:text-ink"
             )}

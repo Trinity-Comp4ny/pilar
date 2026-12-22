@@ -25,4 +25,11 @@ describe("ViewSwitcher", () => {
     fireEvent.click(screen.getByRole("button", { name: "Quadro" }));
     expect(onChange).toHaveBeenCalledWith("quadro");
   });
+
+  it("largura total no celular é opcional", () => {
+    const { rerender } = render(<ViewSwitcher options={[...OPCOES]} value="lista" onChange={() => {}} />);
+    expect(screen.getByRole("group")).not.toHaveClass("max-sm:w-full");
+    rerender(<ViewSwitcher options={[...OPCOES]} value="lista" onChange={() => {}} larguraTotalNoMobile />);
+    expect(screen.getByRole("group")).toHaveClass("max-sm:w-full");
+  });
 });
