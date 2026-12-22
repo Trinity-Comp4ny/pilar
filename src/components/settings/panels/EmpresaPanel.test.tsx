@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import type { ChainQuery, ChainResult } from "@/test/supabaseChain";
-import { EmpresaPanel } from "./EmpresaPanel";
+import { EmpresaPanel, type SecaoEmpresa } from "./EmpresaPanel";
 
 const h = vi.hoisted(() => ({
   resolve: vi.fn<(q: ChainQuery) => ChainResult>(),
@@ -68,12 +68,16 @@ function cenario() {
   });
 }
 
+const painel = (secao: SecaoEmpresa) => (
+  <MemoryRouter>
+    <EmpresaPanel secao={secao} />
+  </MemoryRouter>
+);
+let abrirSecao: (secao: SecaoEmpresa) => void;
+
 async function renderPanel() {
-  render(
-    <MemoryRouter>
-      <EmpresaPanel />
-    </MemoryRouter>
-  );
+  const { rerender } = render(painel("dados"));
+  abrirSecao = (secao) => rerender(painel(secao));
   await waitFor(() => expect(screen.getByLabelText("Nome da Empresa")).toHaveValue("Escritório Seed"));
   return userEvent.setup();
 }
@@ -92,9 +96,9 @@ beforeEach(() => {
 describe("Configurações › Empresa", () => {
   it("não-admin vê os dados mas não edita nem convida", async () => {
     h.role = "user";
-    const user = await renderPanel();
+    await renderPanel();
     expect(screen.getByRole("button", { name: "Editar" })).toBeDisabled();
-    await user.click(screen.getByRole("tab", { name: /Usuários/ }));
+    abrirSecao("usuarios");
     expect(screen.queryByRole("button", { name: "Adicionar usuário" })).not.toBeInTheDocument();
   });
 
@@ -146,7 +150,7 @@ describe("Configurações › Empresa", () => {
   describe("convite", () => {
     it("sem nome ou email o botão fica desabilitado", async () => {
       const user = await renderPanel();
-      await user.click(screen.getByRole("tab", { name: /Usuários/ }));
+      abrirSecao("usuarios");
       const add = screen.getByRole("button", { name: "Adicionar usuário" });
       expect(add).toBeDisabled();
       await user.type(screen.getByPlaceholderText("Nome"), "Caio");
@@ -155,7 +159,7 @@ describe("Configurações › Empresa", () => {
 
     it("email em formato inválido avisa no campo e não envia", async () => {
       const user = await renderPanel();
-      await user.click(screen.getByRole("tab", { name: /Usuários/ }));
+      abrirSecao("usuarios");
       await user.type(screen.getByPlaceholderText("Nome"), "Caio");
       const email = screen.getByPlaceholderText("email@empresa.com");
       await user.type(email, "caio@seed");
@@ -171,7 +175,7 @@ describe("Configurações › Empresa", () => {
 
     it("botões de editar e remover usuário têm nome acessível", async () => {
       const user = await renderPanel();
-      await user.click(screen.getByRole("tab", { name: /Usuários/ }));
+      abrirSecao("usuarios");
       expect(screen.getByRole("button", { name: "Mais ações de Bia User" })).toBeInTheDocument();
       expect(await itemDeAcao(user, "Bia User", "Editar")).toBeInTheDocument();
       expect(screen.getByRole("menuitem", { name: "Remover" })).toBeInTheDocument();
@@ -180,7 +184,7 @@ describe("Configurações › Empresa", () => {
     it("2FA negado não envia o convite", async () => {
       h.requireAal2.mockResolvedValue(false);
       const user = await renderPanel();
-      await user.click(screen.getByRole("tab", { name: /Usuários/ }));
+      abrirSecao("usuarios");
       await user.type(screen.getByPlaceholderText("Nome"), "Caio");
       await user.type(screen.getByPlaceholderText("email@empresa.com"), "caio@seed.test");
       await user.click(screen.getByRole("button", { name: "Adicionar usuário" }));
@@ -190,7 +194,7 @@ describe("Configurações › Empresa", () => {
 
     it("sucesso envia e limpa o formulário", async () => {
       const user = await renderPanel();
-      await user.click(screen.getByRole("tab", { name: /Usuários/ }));
+      abrirSecao("usuarios");
       await user.type(screen.getByPlaceholderText("Nome"), "Caio");
       await user.type(screen.getByPlaceholderText("Sobrenome"), "Reis");
       await user.type(screen.getByPlaceholderText("email@empresa.com"), " caio@seed.test ");
@@ -206,7 +210,7 @@ describe("Configurações › Empresa", () => {
     it("falha mantém o formulário preenchido", async () => {
       h.invoke.mockResolvedValue({ data: null, error: new Error("non-2xx") });
       const user = await renderPanel();
-      await user.click(screen.getByRole("tab", { name: /Usuários/ }));
+      abrirSecao("usuarios");
       await user.type(screen.getByPlaceholderText("Nome"), "Caio");
       await user.type(screen.getByPlaceholderText("email@empresa.com"), "caio@seed.test");
       await user.click(screen.getByRole("button", { name: "Adicionar usuário" }));
@@ -221,11 +225,7 @@ describe("Configurações › Empresa", () => {
 
   it("falha ao carregar avisa", async () => {
     h.getUser.mockRejectedValue(new Error("offline"));
-    render(
-      <MemoryRouter>
-        <EmpresaPanel />
-      </MemoryRouter>
-    );
+    render(painel("dados"));
     await waitFor(() =>
       expect(h.toastError).toHaveBeenCalledWith("Não foi possível carregar os dados da empresa", {
         description: "Atualize a página em instantes.",

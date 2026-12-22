@@ -1,4 +1,4 @@
-import { BellRing, Laptop, Smartphone } from "lucide-react";
+import { Laptop, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -78,10 +78,7 @@ export function NotificacoesPanel() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BellRing className="h-5 w-5" />
-            Notificação do sistema
-          </CardTitle>
+          <CardTitle className="text-base">Notificação do sistema</CardTitle>
           <CardDescription>
             O aviso aparece na tela do computador ou do celular, mesmo com o Pilar fechado. Ao clicar, abre direto no
             que precisa da sua atenção.
@@ -142,7 +139,7 @@ export function NotificacoesPanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle>O que chega</CardTitle>
+          <CardTitle className="text-base">O que chega</CardTitle>
           <CardDescription>
             Por categoria e por canal. Vale só para você. Tarefas ficam fora do aparelho por padrão, porque mudam o
             tempo todo; menção a você sempre chega.

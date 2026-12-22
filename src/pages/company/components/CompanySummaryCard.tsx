@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { PontoStatus } from "@/components/StatusBadge";
 import type { CompanyData } from "../types";
-import { getStatusBadge } from "../types";
+import { situacaoDaEmpresa } from "../types";
 import { useObjectUrl } from "@/pages/company/hooks/useObjectUrl";
 
 interface CompanySummaryCardProps {
@@ -22,13 +22,14 @@ export function CompanySummaryCard({
   onLogoPreview,
 }: CompanySummaryCardProps) {
   const previaLogo = useObjectUrl(pendingLogoFile);
+  const situacao = situacaoDaEmpresa(companyData.status);
   const openPreview = () => {
     if (pendingLogoFile || companyData.logoUrl) onLogoPreview();
   };
 
   return (
     <Card className={"overflow-hidden border border-border " + (editingCompany ? "ring-1 ring-brand/25" : "")}>
-      <CardContent className="flex flex-col gap-5 p-4 sm:p-5">
+      <CardContent className="p-4 sm:p-5">
         <div className="flex items-center gap-4">
           <div
             role="button"
@@ -49,9 +50,7 @@ export function CompanySummaryCard({
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold text-ink">{companyData.nomeEmpresa || "Empresa"}</p>
-            <Badge className={"mt-1 " + getStatusBadge(companyData.status).className}>
-              {getStatusBadge(companyData.status).label}
-            </Badge>
+            <PontoStatus tom={situacao.tom}>{situacao.label}</PontoStatus>
           </div>
           <Link
             to="/gestao/equipe"
@@ -61,28 +60,7 @@ export function CompanySummaryCard({
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2">
-          <InfoField label="Email" value={companyData.email} />
-          <InfoField label="Contato" value={companyData.contato} />
-          <InfoField label="CNPJ" value={companyData.cnpj} />
-          <InfoField
-            label="Endereço"
-            value={[companyData.endereco, companyData.cidade, companyData.estado, companyData.cep]
-              .filter(Boolean)
-              .join(", ")}
-          />
-        </div>
       </CardContent>
     </Card>
-  );
-}
-
-function InfoField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="space-y-1">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm text-ink break-words">{value || "-"}</p>
-    </div>
   );
 }

@@ -76,7 +76,7 @@ export function msgErroChat(e: unknown, porTimeout = false, motivoBloqueio?: str
   }
   if (status === 402) {
     if (motivoBloqueio === "limite_usuario") {
-      return "Você atingiu seu limite de créditos de IA deste mês. Peça mais créditos ao administrador da sua empresa em Configurações > Uso.";
+      return "Você atingiu seu limite de créditos de IA deste mês. Peça mais créditos ao administrador da sua empresa em Configurações > Uso e créditos de IA.";
     }
     if (motivoBloqueio === "assinatura_suspensa") {
       return "A assinatura da empresa está suspensa, então a IA está pausada. Regularize o pagamento para voltar a usar.";

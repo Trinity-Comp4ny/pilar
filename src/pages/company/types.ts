@@ -1,4 +1,4 @@
-import { TONE_BADGE } from "@/lib/status";
+import type { StatusTone } from "@/lib/status";
 
 export type CompanyUser = {
   id: string;
@@ -35,10 +35,10 @@ export const STATUS_OPTIONS = [
   { value: "cancelled", label: "Cancelada" },
 ] as const;
 
-export function getStatusBadge(status: string) {
+export function situacaoDaEmpresa(status: string): { label: string; tom: StatusTone } {
   const s = (status || "").toLowerCase();
-  if (s === "active") return { label: "Ativa", className: TONE_BADGE.positive };
-  if (s === "suspended") return { label: "Suspensa", className: TONE_BADGE.attention };
-  if (s === "cancelled") return { label: "Cancelada", className: TONE_BADGE.danger };
-  return { label: status || "-", className: TONE_BADGE.neutral };
+  if (s === "active") return { label: "Ativa", tom: "positive" };
+  if (s === "suspended") return { label: "Suspensa", tom: "attention" };
+  if (s === "cancelled") return { label: "Cancelada", tom: "danger" };
+  return { label: status || "-", tom: "neutral" };
 }

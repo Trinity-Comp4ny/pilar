@@ -6,10 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
-import { Pencil, Trash2, Users as UsersIcon } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { isValidEmail } from "@/lib/emailValidator";
 import type { CompanyUser } from "../types";
 import { ROLES } from "../types";
+import { ROLE_LABEL } from "@/lib/permissions";
 
 interface CompanyUsersTabProps {
   users: CompanyUser[];
@@ -61,7 +62,7 @@ export function CompanyUsersTab({
       ),
     },
     { key: "email", header: "Email", className: "text-muted-foreground", cell: (u) => u.email },
-    { key: "funcao", header: "Função", className: "text-muted-foreground", cell: (u) => u.role || "-" },
+    { key: "funcao", header: "Função", className: "text-muted-foreground", cell: (u) => ROLE_LABEL[u.role] ?? "-" },
     {
       key: "acoes",
       header: <span className="sr-only">Ações</span>,
@@ -90,11 +91,8 @@ export function CompanyUsersTab({
   return (
     <Card className="border border-border">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <UsersIcon size={20} />
-          Usuários da Empresa
-        </CardTitle>
-        <CardDescription>Gerencie os usuários com acesso ao sistema</CardDescription>
+        <CardTitle className="text-base">Quem acessa a Pilar</CardTitle>
+        <CardDescription>Convide pessoas e defina o papel de cada uma</CardDescription>
       </CardHeader>
       <CardContent>
         {isAdmin && (
@@ -139,7 +137,7 @@ export function CompanyUsersTab({
                 <Label>Qual a função?</Label>
                 <EscolhaChips
                   ariaLabel="Qual a função?"
-                  opcoes={ROLES.map((r) => ({ value: r, label: r }))}
+                  opcoes={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
                   value={inviteRole}
                   onChange={(v) => onInviteRoleChange(v as (typeof ROLES)[number])}
                 />
@@ -186,7 +184,7 @@ export function CompanyUsersTab({
                         {u.id.startsWith("pending-") && <Badge variant="secondary">Pendente</Badge>}
                       </div>
                       <p className="text-xs text-muted-foreground break-all mt-1">{u.email}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{u.role || "-"}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{ROLE_LABEL[u.role] ?? "-"}</p>
                     </div>
                     {isAdmin && !u.id.startsWith("pending-") ? (
                       <div className="flex flex-col gap-2">

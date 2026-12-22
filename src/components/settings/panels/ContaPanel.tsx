@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import { Mail, Phone, Building2, Rocket, Camera, X } from "lucide-react";
+import { Mail, Phone, Building2, Camera, X } from "lucide-react";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { FUNCOES, normalizarLinkedin } from "@/lib/perfilEscritorio";
 import { formatPhone } from "@/lib/maskUtils";
@@ -343,7 +343,7 @@ export function ContaPanel() {
 
       <Card className={"border border-black/5 " + (editing ? "ring-1 ring-brand/25" : "")}>
         <CardHeader className={editing ? "bg-brand/5" : ""}>
-          <CardTitle>Dados pessoais</CardTitle>
+          <CardTitle className="text-base">Dados pessoais</CardTitle>
           <CardDescription>Atualize seus dados</CardDescription>
         </CardHeader>
         <CardContent>
@@ -450,9 +450,7 @@ export function ContaPanel() {
 
       <Card className="border border-black/5">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Rocket size={16} className="text-ink" /> Guia de primeiros passos
-          </CardTitle>
+          <CardTitle className="text-base">Guia de primeiros passos</CardTitle>
           <CardDescription>Reative o checklist e os balões de ajuda do início.</CardDescription>
         </CardHeader>
         <CardContent>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { MfaSetup } from "@/components/MfaSetup";
 import { PasswordChangeCard } from "@/components/profile/PasswordChangeCard";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,10 +34,7 @@ function OutrosDispositivosCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <LogOut className="h-5 w-5" />
-          Outros dispositivos
-        </CardTitle>
+        <CardTitle className="text-base">Outros dispositivos</CardTitle>
         <CardDescription>
           Encerra o acesso em todos os navegadores e celulares, menos neste. O acesso termina em até 1 hora.
         </CardDescription>
@@ -62,10 +59,7 @@ export function SegurancaPanel() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5" />
-            Autenticação em dois fatores
-          </CardTitle>
+          <CardTitle className="text-base">Autenticação em dois fatores</CardTitle>
           <CardDescription>Opcional. Pede um código do app autenticador a cada login, além da senha.</CardDescription>
         </CardHeader>
         <CardContent>

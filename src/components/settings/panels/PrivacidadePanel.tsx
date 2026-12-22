@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Cookie, Download, ShieldCheck, Trash2 } from "lucide-react";
+import { Download, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { Button } from "@/components/ui/button";
@@ -104,10 +104,7 @@ export function PrivacidadePanel() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5" />
-            Seus dados
-          </CardTitle>
+          <CardTitle className="text-base">Seus dados</CardTitle>
           <CardDescription>
             Trate seus dados pessoais conforme a LGPD.{" "}
             <a
@@ -193,10 +190,7 @@ export function PrivacidadePanel() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Cookie className="h-4 w-4" />
-            Cookies
-          </CardTitle>
+          <CardTitle className="text-base">Cookies</CardTitle>
           <CardDescription>
             Cookies essenciais mantêm sua sessão e não podem ser desligados. A medição de uso você pode desligar.
           </CardDescription>

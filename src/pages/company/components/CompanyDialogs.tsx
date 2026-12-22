@@ -12,6 +12,7 @@ import {
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { ROLES } from "../types";
+import { ROLE_LABEL } from "@/lib/permissions";
 import { useObjectUrl } from "@/pages/company/hooks/useObjectUrl";
 
 interface LogoPreviewDialogProps {
@@ -100,7 +101,7 @@ export function EditUserDialog({
             <Label>Qual a função?</Label>
             <EscolhaChips
               ariaLabel="Qual a função?"
-              opcoes={ROLES.map((r) => ({ value: r, label: r }))}
+              opcoes={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
               value={role}
               onChange={(v) => onRoleChange(v as (typeof ROLES)[number])}
             />
