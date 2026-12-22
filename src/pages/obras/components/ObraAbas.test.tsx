@@ -248,7 +248,10 @@ describe("ObraAcessosTab", () => {
     renderiza(<ObraAcessosTab obraId="obra-1" canEdit />);
     expect(await screen.findByText("Ninguém tem acesso de campo ainda")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Criar acesso" })[0]);
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Novo acesso de campo" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 
   it("lista status e revoga só os ativos", async () => {

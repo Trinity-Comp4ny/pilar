@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { FormDialog } from "@/components/FormDialog";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,15 +11,7 @@ import { useObraFrentes } from "@/pages/obras/hooks/useObraFrentes";
 import { useObraOrcamento, useSalvarOrcamentoEmLote } from "@/pages/obras/hooks/useObraOrcamento";
 
 /** Preenche o orçado da obra com o previsto de uma estimativa, casando fases e etapas pelo nome. */
-export function PreencherOrcadoDialog({
-  open,
-  onOpenChange,
-  obraId,
-}: {
-  open: boolean;
-  onOpenChange: (v: boolean) => void;
-  obraId: string;
-}) {
+export function PreencherOrcado({ onFechar, obraId }: { onFechar: () => void; obraId: string }) {
   const formatCurrency = useMoneyMask();
   const { data: estimativas = [] } = useEstimativas();
   const { data: nos = [] } = useObraFrentes(obraId);
@@ -51,26 +43,27 @@ export function PreencherOrcadoDialog({
       toast.success("Orçado preenchido", {
         description: `${aGravar.length} ${aGravar.length === 1 ? "linha" : "linhas"} da estimativa.`,
       });
-      onOpenChange(false);
+      onFechar();
     } catch (e) {
       toast.error("Não foi possível preencher", { description: e instanceof Error ? e.message : "Tente de novo." });
     }
   };
 
   return (
-    <FormDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Orçado pela estimativa"
-      description="O previsto da estimativa entra nas fases e etapas da obra que têm o mesmo nome. Fora a taxa de administração, que não é custo da obra."
-      size="md"
-      submitLabel="Preencher o orçado"
-      onSubmit={() => void confirmar()}
-      isPending={salvar.isPending}
-      submitDisabled={aGravar.length === 0}
+    <form
+      aria-label="Orçado pela estimativa"
+      className="space-y-4 rounded-xl border border-border bg-card p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void confirmar();
+      }}
     >
+      <p className="text-sm text-muted-foreground">
+        O previsto da estimativa entra nas fases e etapas da obra que têm o mesmo nome. Fora a taxa de administração,
+        que não é custo da obra.
+      </p>
       <div className="space-y-4">
-        <div className="space-y-1.5">
+        <div className="max-w-md space-y-1.5">
           <Label>Estimativa</Label>
           <Select value={estimativaId} onValueChange={setEstimativaId}>
             <SelectTrigger>
@@ -137,6 +130,14 @@ export function PreencherOrcadoDialog({
           </div>
         )}
       </div>
-    </FormDialog>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={onFechar}>
+          Cancelar
+        </Button>
+        <Button type="submit" variant="brand" size="sm" loading={salvar.isPending} disabled={aGravar.length === 0}>
+          Preencher o orçado
+        </Button>
+      </div>
+    </form>
   );
 }

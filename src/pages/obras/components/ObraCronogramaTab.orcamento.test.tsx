@@ -45,7 +45,7 @@ vi.mock("@/pages/obras/hooks/useFluxosObra", () => ({
 }));
 vi.mock("./ObraOrcadoRealizado", () => ({ ObraOrcadoRealizadoCard: () => <div>Tabela orçado x realizado</div> }));
 vi.mock("./ObraFisicoFinanceiro", () => ({ ObraFisicoFinanceiro: () => <div>Grade físico-financeira</div> }));
-vi.mock("./PreencherOrcadoDialog", () => ({ PreencherOrcadoDialog: () => <div>Dialog estimativa</div> }));
+vi.mock("./PreencherOrcado", () => ({ PreencherOrcado: () => <div>Preencher pela estimativa</div> }));
 
 const tela = () => (
   <QueryClientProvider client={new QueryClient()}>
@@ -71,7 +71,7 @@ describe("ObraCronogramaTab · orçamento", () => {
     expect(screen.getByText("Tabela orçado x realizado")).toBeInTheDocument();
     expect(screen.getByText("Grade físico-financeira")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Orçado pela estimativa" }));
-    expect(screen.getByText("Dialog estimativa")).toBeInTheDocument();
+    expect(screen.getByText("Preencher pela estimativa")).toBeInTheDocument();
   });
 
   it("sem permissão financeira a visão Orçamento não existe", () => {
