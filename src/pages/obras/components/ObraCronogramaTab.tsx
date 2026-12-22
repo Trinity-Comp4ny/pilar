@@ -20,7 +20,8 @@ import { AplicarFluxoObraDialog } from "./AplicarFluxoObraDialog";
 import { SalvarComoFluxoDialog } from "./SalvarComoFluxoDialog";
 import { useFluxosObra } from "@/pages/obras/hooks/useFluxosObra";
 import { ImportarCronogramaDialog } from "./ImportarCronogramaDialog";
-import { PreencherOrcadoDialog } from "./PreencherOrcadoDialog";
+import { Recolhivel } from "@/components/motion/Recolhivel";
+import { PreencherOrcado } from "./PreencherOrcado";
 import { ObraOrcadoRealizadoCard } from "./ObraOrcadoRealizado";
 import { ObraFisicoFinanceiro } from "./ObraFisicoFinanceiro";
 import { CronogramaLista } from "./cronograma/CronogramaLista";
@@ -276,12 +277,20 @@ export function ObraCronogramaTab({
               Orçado, realizado e desembolso planejado por mês, na mesma árvore do cronograma.
             </p>
             {canEdit && (
-              <Button variant="outline" size="sm" onClick={() => setPreenchendo(true)}>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-expanded={preenchendo}
+                onClick={() => setPreenchendo(!preenchendo)}
+              >
                 <Calculator className="mr-1.5 h-4 w-4" aria-hidden="true" />
                 Orçado pela estimativa
               </Button>
             )}
           </div>
+          <Recolhivel aberto={preenchendo}>
+            {preenchendo && <PreencherOrcado onFechar={() => setPreenchendo(false)} obraId={obraId} />}
+          </Recolhivel>
           <ObraOrcadoRealizadoCard
             dados={orcado}
             canEdit={canEdit}
@@ -293,9 +302,6 @@ export function ObraCronogramaTab({
             canEdit={canEdit}
             obraNome={nomeDaObra}
           />
-          {preenchendo && (
-            <PreencherOrcadoDialog open onOpenChange={(v) => !v && setPreenchendo(false)} obraId={obraId} />
-          )}
         </div>
       ) : visao === "lista" ? (
         <CronogramaLista

@@ -19,6 +19,7 @@ import {
 import { RowActions } from "@/components/data/RowActions";
 import { MovimentoEmLinha } from "./MovimentoEmLinha";
 import { MaterialMovDialog } from "./MaterialMovDialog";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 import { ListaViva } from "@/components/motion/ListaViva";
 
 type MovDialogState = { movInicial?: MovimentoRow | null };
@@ -122,9 +123,11 @@ export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: b
                     )}
                   </div>
 
-                  {emLinha === m.id && (
-                    <MovimentoEmLinha obraId={obraId} material={m} onFechar={() => setEmLinha(null)} />
-                  )}
+                  <Recolhivel aberto={emLinha === m.id}>
+                    {emLinha === m.id && (
+                      <MovimentoEmLinha obraId={obraId} material={m} onFechar={() => setEmLinha(null)} />
+                    )}
+                  </Recolhivel>
 
                   {m.movimentos.length > 0 && (
                     <ListaViva as="ul" className="mt-3 divide-y divide-black/5 border-t border-black/5 pt-1">

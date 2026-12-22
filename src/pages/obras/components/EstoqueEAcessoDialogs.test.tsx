@@ -16,7 +16,7 @@ vi.mock("sonner", () => ({ toast }));
 Element.prototype.scrollIntoView ??= () => {};
 
 import { MaterialMovDialog } from "./MaterialMovDialog";
-import { CriarAcessoCampoDialog } from "./CriarAcessoCampoDialog";
+import { CriarAcessoCampo } from "./CriarAcessoCampo";
 
 function wrapper() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -193,16 +193,16 @@ describe("MaterialMovDialog", () => {
   });
 });
 
-describe("CriarAcessoCampoDialog", () => {
+describe("CriarAcessoCampo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fake.reset();
   });
 
   function montar() {
-    const onOpenChange = vi.fn();
-    render(<CriarAcessoCampoDialog open onOpenChange={onOpenChange} obraId="obra-1" />, { wrapper: wrapper() });
-    return { onOpenChange };
+    const onFechar = vi.fn();
+    render(<CriarAcessoCampo onFechar={onFechar} obraId="obra-1" />, { wrapper: wrapper() });
+    return { onFechar };
   }
   const criar = () => fireEvent.click(screen.getByRole("button", { name: "Criar acesso" }));
 
@@ -227,6 +227,13 @@ describe("CriarAcessoCampoDialog", () => {
       body: { obra_id: "obra-1", nome: "João", email: undefined },
     });
     expect(screen.getByText(/a senha só aparece uma vez/)).toBeInTheDocument();
+  });
+
+  it("cancelar fecha sem chamar a função", () => {
+    const { onFechar } = montar();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onFechar).toHaveBeenCalled();
+    expect(fake.invoke).not.toHaveBeenCalled();
   });
 
   it("com email: modo convite, sem senha na tela, e copia o texto", async () => {

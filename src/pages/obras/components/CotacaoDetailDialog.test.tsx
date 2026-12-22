@@ -213,7 +213,10 @@ describe("CotacaoDetailDialog: escolher vencedora", () => {
   it("marcar e lançar despesa chama a RPC financeira com a descrição e o fornecedor", async () => {
     const { onOpenChange } = montar(cotacao({ propostas: propostasPadrao }));
     fireEvent.click(within(linhaDe("Depósito Norte")).getByRole("button", { name: "Escolher" }));
-    expect(await screen.findByText("Escolher vencedora")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Escolher Depósito Norte" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("region", { name: /Escolher/ })).not.toBeInTheDocument();
+    fireEvent.click(within(linhaDe("Depósito Norte")).getByRole("button", { name: "Escolher" }));
     fireEvent.click(screen.getByRole("button", { name: "Marcar e lançar despesa" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Vencedora escolhida e despesa lançada"));
     expect(fake.escritas("obra_cotacao")[0].payload).toEqual({ status: "decidida", proposta_vencedora_id: "p-1" });
@@ -278,7 +281,7 @@ describe("CotacaoDetailDialog: escolher vencedora", () => {
     expect(await screen.findByText("Esta compra estoura o orçamento.")).toBeInTheDocument();
   });
 
-  it("erro do servidor ao decidir mostra o toast e mantém o diálogo", async () => {
+  it("erro do servidor ao decidir mostra o toast e mantém a escolha aberta", async () => {
     fake.responder((c) =>
       c.tabela === "obra_cotacao" && c.op === "update" ? { data: null, error: new Error("RLS negou") } : undefined
     );
