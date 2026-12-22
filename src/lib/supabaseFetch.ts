@@ -118,16 +118,24 @@ function isExpected(status: number, body: ErrorBody): boolean {
 }
 
 /**
+ * Dois casos em que renovar a sessão e repetir recupera a chamada.
+ *
  * 401 + PGRST303 é o PostgREST rejeitando o JWT: vencido (aba ou notebook
  * dormindo pausa o refresh automático) ou com `iat` no futuro (clock skew, corrida
  * de refresh entre abas). `supabase.auth.refreshSession()` troca o token; um retry
  * único com o token novo recupera a chamada sem o usuário perceber, em vez de a
  * tela ficar com dado vazio até um reload manual. HEAD (contagem) volta sem
  * corpo, então o 401 dele chega sem o código e conta como o mesmo caso.
+ *
+ * 401 + 42501 é o PostgREST negando a tabela a quem chegou como anônimo (com usuário
+ * logado seria 403). Acontece quando o token venceu e a renovação falhou por queda
+ * momentânea de rede: o supabase-js mantém a sessão guardada, mas manda a chave anônima
+ * no lugar do token, e a tela inteira volta vazia (PILAR-7T). Sem sessão guardada, a
+ * renovação não devolve token e o erro é reportado como antes.
  */
-function isRejectedJwt(status: number, method: string, body: ErrorBody): boolean {
+function podeRecuperarComSessaoNova(status: number, method: string, body: ErrorBody): boolean {
   if (status !== 401) return false;
-  return body.code === "PGRST303" || (method === "HEAD" && !body.code);
+  return body.code === "PGRST303" || body.code === "42501" || (method === "HEAD" && !body.code);
 }
 
 let refreshInFlight: Promise<string | null> | null = null;
@@ -253,7 +261,7 @@ export function createInstrumentedFetch(baseFetch: typeof fetch = fetch): typeof
 
     if (res.status === 401) {
       const body = await readErrorBody(res);
-      const token = isRejectedJwt(res.status, method, body) ? await refreshSessionOnce() : null;
+      const token = podeRecuperarComSessaoNova(res.status, method, body) ? await refreshSessionOnce() : null;
       if (token) {
         try {
           res = await baseFetch(input, withAccessToken(input, init, token));

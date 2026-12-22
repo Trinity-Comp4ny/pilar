@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { STORAGE_KEYS } from "@/constants";
 
@@ -188,5 +188,39 @@ describe("AuthContext: sessão, MFA e saída", () => {
     renderAuth();
     expect(await screen.findByTestId("auth")).toHaveTextContent("out");
     sessionStorage.clear();
+  });
+});
+
+describe("AuthContext: renovação que volta depois de falhar", () => {
+  const useProbeQuery = (key: string, fn: () => Promise<string>) =>
+    useQuery({ queryKey: [key], queryFn: fn, retry: false, staleTime: Infinity });
+
+  it("TOKEN_REFRESHED refaz só as consultas ativas que falharam", async () => {
+    const falhou = vi.fn().mockRejectedValueOnce(new Error("401")).mockResolvedValue("ok");
+    const certa = vi.fn().mockResolvedValue("ok");
+    function Consultas() {
+      const a = useProbeQuery("falhou", falhou);
+      useProbeQuery("certa", certa);
+      return <span data-testid="falhou">{a.status}</span>;
+    }
+    mocks.getSession.mockResolvedValue({ data: { session: sessao }, error: null });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider>
+          <Consultas />
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+    await waitFor(() => expect(screen.getByTestId("falhou")).toHaveTextContent("error"));
+
+    const emitir = mocks.onAuthStateChange.mock.calls[0][0] as (event: string, session: unknown) => void;
+    act(() => emitir("SIGNED_IN", sessao));
+    await act(() => new Promise((r) => setTimeout(r, 10)));
+    expect(falhou).toHaveBeenCalledTimes(1);
+
+    act(() => emitir("TOKEN_REFRESHED", sessao));
+    await waitFor(() => expect(screen.getByTestId("falhou")).toHaveTextContent("success"));
+    expect(falhou).toHaveBeenCalledTimes(2);
+    expect(certa).toHaveBeenCalledTimes(1);
   });
 });

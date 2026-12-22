@@ -254,7 +254,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void init();
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       authEventReceived = true;
       const currentGeneration = prepareSession(session?.user ?? null);
@@ -262,6 +262,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // A callback roda dentro do lock do Auth. Adiar evita deadlock ao buscar
       // profile/MFA e mantém loading até a primeira leitura da sessão terminar.
       setTimeout(() => void hydrate(session.user, currentGeneration), 0);
+      // Com a renovação falhando por rede, as consultas saem como anônimo e a tela fica
+      // vazia; o supabase-js só tenta de novo depois de um minuto (PILAR-7T). Quando a
+      // renovação volta, refaz o que falhou, sem o usuário precisar recarregar.
+      if (event === "TOKEN_REFRESHED") {
+        setTimeout(
+          () =>
+            void queryClient.refetchQueries({ type: "active", predicate: (query) => query.state.status === "error" }),
+          0
+        );
+      }
     });
 
     return () => {
@@ -269,7 +279,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       activeUserId.current = null;
       subscription.unsubscribe();
     };
-  }, [fetchProfile, refreshMfaLevel]);
+  }, [fetchProfile, refreshMfaLevel, queryClient]);
 
   const isAuthenticated = !!user;
   const mfaChallengeRequired = mfaNextLevel === "aal2" && mfaCurrentLevel === "aal1";
