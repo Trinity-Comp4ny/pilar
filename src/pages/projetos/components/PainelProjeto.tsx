@@ -6,6 +6,7 @@ import {
   IconLayoutDashboard,
   IconListCheck,
   IconMessage,
+  IconMessageReport,
   IconStack2,
   IconChartGantt,
   IconUserCheck,
@@ -19,6 +20,7 @@ const GRUPOS: GrupoDeSecoes[] = [
     secoes: [
       { id: "disciplinas", rotulo: "Disciplinas", icone: IconStack2 },
       { id: "cronograma", rotulo: "Cronograma", icone: IconChartGantt },
+      { id: "coordenacao", rotulo: "Coordenação", icone: IconMessageReport },
       { id: "tarefas", rotulo: "Tarefas", icone: IconListCheck },
       { id: "atividades", rotulo: "Atividades", icone: IconMessage },
       { id: "arquivos", rotulo: "Arquivos", icone: IconFolder },

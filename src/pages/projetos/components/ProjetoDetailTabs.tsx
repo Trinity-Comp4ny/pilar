@@ -1,6 +1,8 @@
 import { ProjetoIndicadoresOperacionais, type IndicadoresProjetoProps } from "./ProjetoIndicadoresOperacionais";
 import { Button } from "@/components/ui/button";
 import { useEvidencias } from "@/hooks/useConfirmacoes";
+import { useApontamentos } from "../hooks/useApontamentos";
+import { estaAberto } from "../lib/apontamentos";
 import { useTarefas } from "@/hooks/tarefas/useTarefas";
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatDateLocal } from "@/lib/businessDays";
@@ -23,6 +25,7 @@ import {
   GitBranch,
   History,
   MessageSquare,
+  MessageSquareWarning,
   FolderOpen,
   Send,
 } from "lucide-react";
@@ -57,6 +60,8 @@ import { ProjetoAtividadesPanel } from "./ProjetoAtividadesPanel";
 import { ProjetoArquivosTab } from "./ProjetoArquivosTab";
 import { SolicitacoesDoCliente } from "@/components/portal/SolicitacoesDoCliente";
 import { Esqueleto } from "@/components/motion/Esqueleto";
+
+const CoordenacaoTab = lazy(() => import("./coordenacao/CoordenacaoTab").then((m) => ({ default: m.CoordenacaoTab })));
 
 // Os gráficos (recharts, ~430 KB) só descem quando a aba Visão geral abre.
 const ProjetoVisaoGeralTab = lazy(() =>
@@ -95,6 +100,7 @@ const TAB_ARQUIVOS: SectionTab = { id: "arquivos", label: "Arquivos", icon: Fold
 const PROJETO_TABS: SectionTab[] = [
   { id: "visao-geral", label: "Visão geral", icon: LayoutDashboard },
   { id: "disciplinas", label: "Disciplinas", icon: Layers },
+  { id: "coordenacao", label: "Coordenação", icon: MessageSquareWarning },
   { id: "tarefas", label: "Tarefas", icon: ListTodo },
   { id: "atividades", label: "Atividades", icon: MessageSquare },
   { id: "cliente", label: "Cliente", icon: Send },
@@ -135,13 +141,14 @@ export function ProjetoDetailTabs({
   // Aba Arquivos (Google Drive) é opt-in por empresa: ver feature `projeto_arquivos`.
   const arquivosLiberado = can("projeto_arquivos", "view");
   const abas = useMemo(
-    () => (arquivosLiberado ? [...PROJETO_TABS.slice(0, 4), TAB_ARQUIVOS, ...PROJETO_TABS.slice(4)] : PROJETO_TABS),
+    () => (arquivosLiberado ? [...PROJETO_TABS.slice(0, 5), TAB_ARQUIVOS, ...PROJETO_TABS.slice(5)] : PROJETO_TABS),
     [arquivosLiberado]
   );
   const tarefasProjeto = useTarefas(null, projeto.id);
   const [aditivoDestacado, setAditivoDestacado] = useState<string>();
   const [novaTarefa, setNovaTarefa] = useState<NovaTarefaProjeto | null>(null);
   const [apenasAtrasadas, setApenasAtrasadas] = useState(false);
+  const { data: apontamentos } = useApontamentos(projeto.id);
   const { data: checklistCounts } = useProjetoDisciplinaChecklistCounts(projeto.id);
   const { data: revisoesCounts } = useProjetoDisciplinaRevisoesCounts(projeto.id);
   const { data: fluxos = [] } = useFluxosDisciplinas();
@@ -170,11 +177,9 @@ export function ProjetoDetailTabs({
     const h = hash.replace("#", "");
     if (h === "cronograma") return { tab: "disciplinas", view: "gantt" };
     if (h === "disciplinas") return { tab: "disciplinas", view: null };
-    if (h === "tarefas") return { tab: h, view: null };
-    if (h === "pagamentos") return { tab: "pagamentos", view: null };
-    if (h === "escopo") return { tab: "escopo", view: null };
-    if (h === "historico") return { tab: "historico", view: null };
-    if (h === "atividades") return { tab: "atividades", view: null };
+    if (["coordenacao", "tarefas", "pagamentos", "escopo", "historico", "atividades"].includes(h)) {
+      return { tab: h, view: null };
+    }
     if (h === "arquivos" && arquivosLiberado) return { tab: "arquivos", view: null };
     if (h === "cliente" || h === "solicitacoes") return { tab: "cliente", view: null };
     return { tab: "visao-geral", view: null };
@@ -398,14 +403,14 @@ export function ProjetoDetailTabs({
           oculta={(id) => id === "arquivos" && !arquivosLiberado}
           contadores={{
             disciplinas: dbDisciplinas.length,
+            coordenacao: apontamentos?.filter(estaAberto).length || undefined,
             tarefas: tarefas?.filter((tarefa) => tarefa.status !== "concluida").length,
           }}
           onAbrir={abrirPeloMenu}
         />
         {!secoesNoMenu && (
           <PageTabs>
-            {/* No desktop o seletor de visão das disciplinas fica na linha das abas, em vez de
-              ocupar uma linha só para ele acima da tabela (auditoria de espaço, 2026-11). */}
+            {/* O seletor de visão das disciplinas fica na linha das abas para não gastar outra. */}
             <div className="flex items-center">
               <SectionTabs
                 tabs={abas}
@@ -557,6 +562,20 @@ export function ProjetoDetailTabs({
             </div>
           </TabsContent>
 
+          <TabsContent value="coordenacao">
+            {activeTab === "coordenacao" && (
+              <Suspense fallback={<Esqueleto forma="tabela" />}>
+                <CoordenacaoTab
+                  projetoId={projeto.id}
+                  disciplinas={dbDisciplinas}
+                  pessoas={pessoas}
+                  canEdit={canEdit}
+                  onAbrirEscopo={() => abrirAditivos()}
+                />
+              </Suspense>
+            )}
+          </TabsContent>
+
           <TabsContent value="tarefas">
             {activeTab === "tarefas" && (
               <ProjetoTarefasTab
@@ -567,13 +586,7 @@ export function ProjetoDetailTabs({
                 fecharNovaExterna={() => setNovaTarefa(null)}
                 apenasAtrasadas={apenasAtrasadas}
                 setApenasAtrasadas={setApenasAtrasadas}
-                onRetry={
-                  tarefasProjeto.isError
-                    ? () => {
-                        void tarefasProjeto.refetch();
-                      }
-                    : undefined
-                }
+                onRetry={tarefasProjeto.isError ? () => void tarefasProjeto.refetch() : undefined}
               />
             )}
           </TabsContent>
