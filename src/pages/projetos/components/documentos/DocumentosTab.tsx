@@ -20,6 +20,7 @@ import {
 } from "@/pages/projetos/lib/documentos";
 import { DocumentoDialog } from "./DocumentoDialog";
 import { DocumentoPainel } from "./DocumentoPainel";
+import { PerguntarAoProjeto } from "./PerguntarAoProjeto";
 
 interface Props {
   projetoId: string;
@@ -33,6 +34,7 @@ export function DocumentosTab({ projetoId, disciplinas, canEdit }: Props) {
   const coordena = role === "admin" || role === "ultra_admin" || role === "coordenador";
   const consulta = useDocumentos(projetoId);
   const [recorte, setRecorte] = useState<RecorteDocumentos>("todos");
+  const [perguntando, setPerguntando] = useState(false);
   const [abertoId, setAbertoId] = useState<string | null>(null);
   const [formulario, setFormulario] = useState<{ modo: "criar" | "editar" | "versao"; id?: string } | null>(null);
 
@@ -42,6 +44,7 @@ export function DocumentosTab({ projetoId, disciplinas, canEdit }: Props) {
   const aberto = todos.find((d) => d.id === abertoId);
   const nomeDisciplina = (d: Documento) =>
     disciplinas.find((x) => x.id === d.disciplina_id)?.nome ?? "Disciplina a definir";
+  const pergunta = perguntando && <PerguntarAoProjeto projetoId={projetoId} onFechar={() => setPerguntando(false)} />;
   const dialogo = formulario && (
     <DocumentoDialog
       projetoId={projetoId}
@@ -60,8 +63,13 @@ export function DocumentosTab({ projetoId, disciplinas, canEdit }: Props) {
           title="Nenhum documento ainda"
           description="Cadastre pranchas e memoriais com a revisão de cada um. Só a versão liberada pela coordenação chega ao cliente."
           action={canEdit ? { label: "Novo documento", onClick: () => setFormulario({ modo: "criar" }) } : undefined}
-        />
+        >
+          <Button variant="ghost" size="sm" className="mt-2" onClick={() => setPerguntando(true)}>
+            Perguntar ao projeto
+          </Button>
+        </EmptyState>
         {dialogo}
+        {pergunta}
       </Card>
     );
   }
@@ -119,12 +127,17 @@ export function DocumentosTab({ projetoId, disciplinas, canEdit }: Props) {
             </button>
           ))}
         </div>
-        {canEdit && (
-          <Button variant="brand" size="sm" onClick={() => setFormulario({ modo: "criar" })}>
-            <Plus className="h-4 w-4" aria-hidden />
-            Novo documento
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setPerguntando(true)}>
+            Perguntar ao projeto
           </Button>
-        )}
+          {canEdit && (
+            <Button variant="brand" size="sm" onClick={() => setFormulario({ modo: "criar" })}>
+              <Plus className="h-4 w-4" aria-hidden />
+              Novo documento
+            </Button>
+          )}
+        </div>
       </div>
       <Card className="overflow-hidden max-md:border-0 max-md:bg-transparent max-md:shadow-none">
         <DataTable
@@ -154,6 +167,7 @@ export function DocumentosTab({ projetoId, disciplinas, canEdit }: Props) {
         />
       )}
       {dialogo}
+      {pergunta}
     </div>
   );
 }

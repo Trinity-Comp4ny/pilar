@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fake, rpcComEmpresa } from "@/pages/obras/testing/supabaseFake";
@@ -78,6 +78,10 @@ vi.mock("@/components/tarefas/TarefaDialog", () => ({
   ),
 }));
 vi.mock("./PagamentosTab", () => ({ PagamentosTab: stub("aba-pagamentos") }));
+vi.mock("./documentos/DocumentosTab", () => ({ DocumentosTab: stub("aba-documentos") }));
+vi.mock("./coordenacao/CoordenacaoTab", () => ({
+  CoordenacaoTab: (p: { onAbrirEscopo: () => void }) => <button onClick={p.onAbrirEscopo}>coordenacao-escopo</button>,
+}));
 vi.mock("./EscopoTab", () => ({ EscopoTab: stub("aba-escopo") }));
 vi.mock("./ProjetoHistoricoTab", () => ({ ProjetoHistoricoTab: stub("aba-historico") }));
 vi.mock("./ProjetoAtividadesPanel", () => ({ ProjetoAtividadesPanel: stub("aba-atividades") }));
@@ -446,6 +450,15 @@ describe("ProjetoDetailTabs", () => {
     fireEvent.click(screen.getByRole("button", { name: "abrir-pela-tabela" }));
     expect(screen.getByRole("dialog", { name: "disciplina" })).toHaveTextContent("disciplina:Estrutural");
     expect(rota.atual).toContain("#disciplinas");
+  });
+
+  it("Documentos e Coordenação abrem pelo endereço, e o pedido do cliente leva ao escopo", async () => {
+    montar("/projetos/proj-1#documentos");
+    expect(await screen.findByTestId("aba-documentos")).toBeInTheDocument();
+    cleanup();
+    montar("/projetos/proj-1#coordenacao");
+    fireEvent.click(await screen.findByText("coordenacao-escopo"));
+    expect(await screen.findByTestId("aba-escopo")).toBeInTheDocument();
   });
 
   it("aba Arquivos aparece com a feature projeto_arquivos ligada", () => {

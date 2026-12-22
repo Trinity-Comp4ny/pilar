@@ -286,6 +286,10 @@
     "dominio": "comunicacao",
     "descricao": "E-mail manual da empresa para um cliente dela (nunca endereço livre)."
   },
+  "projeto-perguntar": {
+    "dominio": "ia",
+    "descricao": "Responde sobre um projeto só com atas, documentos, apontamentos, escopo e disciplinas que a pessoa já vê, sempre com o trecho da fonte (Gemini, SPEC 189)."
+  },
   "proposta-link": {
     "dominio": "comunicacao",
     "descricao": "Abre e aceita uma versão de proposta por token, com limite de requisições e URL temporária do PDF."

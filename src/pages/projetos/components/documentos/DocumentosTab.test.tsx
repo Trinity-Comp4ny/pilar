@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Documento, VersaoDocumento } from "@/pages/projetos/lib/documentos";
 
@@ -25,7 +26,13 @@ vi.mock("@/pages/projetos/hooks/useDocumentos", () => ({
     excluir: { mutateAsync: m.excluir, isPending: false },
   }),
 }));
+vi.mock("./PerguntarAoProjeto", () => ({
+  PerguntarAoProjeto: (p: { onFechar: () => void }) => <button onClick={p.onFechar}>fechar pergunta</button>,
+}));
 import { DocumentosTab } from "./DocumentosTab";
+
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.scrollIntoView ??= () => undefined;
 
 const versao = (revisao: string, situacao: VersaoDocumento["situacao"], p: Partial<VersaoDocumento> = {}) => ({
   id: `v${revisao}`,
@@ -174,5 +181,33 @@ describe("DocumentosTab", () => {
     m.lista = { data: undefined, isPending: false, isError: true, error: new Error("x") };
     montar();
     expect(screen.queryByText("Nenhum documento ainda")).toBeNull();
+  });
+
+  it("pergunta ao projeto com ou sem documento cadastrado", () => {
+    const vazio = montar();
+    fireEvent.click(botao("Perguntar ao projeto"));
+    fireEvent.click(botao("fechar pergunta"));
+    expect(screen.queryByText("fechar pergunta")).toBeNull();
+    vazio.unmount();
+    m.lista.data = [doc([versao("R00", "rascunho")])];
+    montar(false);
+    fireEvent.click(botao("Perguntar ao projeto"));
+    expect(botao("fechar pergunta")).toBeInTheDocument();
+  });
+
+  it("ordena, escolhe a disciplina e a revisão no cadastro, e fecha o painel", async () => {
+    m.lista.data = [doc([versao("R00", "rascunho")])];
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: /^Documento/ }));
+    fireEvent.click(botao("Novo documento"));
+    await userEvent.click(screen.getByLabelText("Disciplina"));
+    await userEvent.click(screen.getByRole("option", { name: "Estrutural" }));
+    expect(screen.getByLabelText("Disciplina")).toHaveTextContent("Estrutural");
+    fireEvent.change(screen.getByLabelText("Revisão"), { target: { value: "A" } });
+    expect(screen.getByLabelText("Revisão")).toHaveValue("A");
+    fireEvent.click(botao("Cancelar"));
+    abrir();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });
