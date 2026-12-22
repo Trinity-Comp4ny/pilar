@@ -1,4 +1,4 @@
-# SPEC 199: ver como o cliente
+# SPEC 200: ver como o cliente
 
 **Status:** implementada (22/12/2026). **Origem:** protótipo, quadros `portais-*`.
 

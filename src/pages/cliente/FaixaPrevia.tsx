@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { encerrarPrevia } from "@/hooks/useClienteAuth";
 
-/** Faixa fixa enquanto o escritório vê o portal como o cliente (SPEC 199). */
+/** Faixa fixa enquanto o escritório vê o portal como o cliente (SPEC 200). */
 export function FaixaPrevia({ cliente }: { cliente: string }) {
   const navigate = useNavigate();
   return (

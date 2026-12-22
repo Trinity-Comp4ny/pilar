@@ -17,7 +17,7 @@ export interface RelatorioSemanal {
 }
 
 /**
- * Rascunho do relatório da semana (SPEC 200), só com o que já está registrado: atividades do diário,
+ * Rascunho do relatório da semana (SPEC 201), só com o que já está registrado: atividades do diário,
  * avanço das tarefas e o que começa nos próximos sete dias. Ocorrência, pendência e valor ficam de
  * fora: são assunto do escritório, e a pessoa inclui se quiser.
  */

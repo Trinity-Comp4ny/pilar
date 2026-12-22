@@ -1,4 +1,4 @@
-# SPEC 200: relatório semanal da obra
+# SPEC 201: relatório semanal da obra
 
 **Status:** implementada (22/12/2026). **Origem:** protótipo, quadro `f2-obra-relatorios`.
 
@@ -22,7 +22,7 @@ reescrevia no WhatsApp, sem saber depois o que mandou nem se foi lido.
   entram no rascunho.
 - Nada é enviado sozinho. Enviado não muda: corrige-se retirando e enviando outro.
 - Só envia obra que o cliente vê no portal (administração, visível e com cliente).
-- "Aberto" é a primeira vez que o cliente abriu a página. A prévia do escritório (SPEC 199) não conta.
+- "Aberto" é a primeira vez que o cliente abriu a página. A prévia do escritório (SPEC 200) não conta.
 - Mesma tabela da SPEC 184 (`projeto_atualizacoes`), com `obra_id` no lugar de `projeto_id`.
 
 ## Fora

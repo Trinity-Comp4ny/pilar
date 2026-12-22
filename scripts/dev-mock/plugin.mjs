@@ -231,7 +231,7 @@ export function supabaseMock() {
         }
         // Portal do cliente: sessão, projeto e aditivos (token qualquer no sessionStorage).
         if (rpc in agentesRpcs) return send(200, agentesRpcs[rpc]);
-        // "Ver como o cliente" (SPEC 199): a sessão da prévia se declara.
+        // "Ver como o cliente" (SPEC 200): a sessão da prévia se declara.
         if (rpc === "portal_verify_session") {
           let corpo = "";
           req.on("data", (c) => (corpo += c));

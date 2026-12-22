@@ -1,4 +1,4 @@
--- SPEC 199: "Ver como o cliente". O escritório abre o portal de um cliente em somente leitura.
+-- SPEC 200: "Ver como o cliente". O escritório abre o portal de um cliente em somente leitura.
 --
 -- A prévia é uma sessão própria, de 30 minutos, que não é a conta de ninguém. Só as funções de
 -- LEITURA do portal a aceitam (portal_sessao_leitura). As que gravam continuam em
@@ -15,7 +15,7 @@ CREATE TABLE seguranca.portal_previas (
   expira_em timestamptz NOT NULL
 );
 COMMENT ON TABLE seguranca.portal_previas IS
-  'SPEC 199: quem do escritório viu o portal como qual cliente, e quando. Guarda só o hash do token.';
+  'SPEC 200: quem do escritório viu o portal como qual cliente, e quando. Guarda só o hash do token.';
 CREATE INDEX idx_portal_previas_empresa ON seguranca.portal_previas(empresa_id, criada_em DESC);
 CREATE INDEX idx_portal_previas_cliente ON seguranca.portal_previas(cliente_id);
 CREATE INDEX idx_portal_previas_criada_por ON seguranca.portal_previas(criada_por);

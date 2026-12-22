@@ -12,7 +12,7 @@ export interface ClienteAccount {
   nome: string;
   email: string;
   must_change_password?: boolean;
-  /** Escritório vendo o portal como este cliente, em somente leitura (SPEC 199). */
+  /** Escritório vendo o portal como este cliente, em somente leitura (SPEC 200). */
   previa?: boolean;
 }
 
@@ -26,7 +26,7 @@ export function getPortalToken(): string | null {
 
 export function setPortalToken(token: string) {
   sessionStorage.setItem(TOKEN_KEY, token);
-  // Entrou de verdade: não é mais prévia do escritório (SPEC 199).
+  // Entrou de verdade: não é mais prévia do escritório (SPEC 200).
   sessionStorage.removeItem(CHAVE_PREVIA);
 }
 

@@ -58,9 +58,7 @@
   "_drift_2026_08_24": {
     "so_em_prod": [],
     "so_em_staging": [],
-    "diferenca_de_versao": [
-      "pg_net: 0.19.5 em prod, 0.20.3 em staging"
-    ],
+    "diferenca_de_versao": ["pg_net: 0.19.5 em prod, 0.20.3 em staging"],
     "impacto": "Drift de PRESENÇA acabou. O bloco anterior (19/08) registrava pg_graphql só em staging (~93 tabelas expostas por uma API que prod não tinha) e pgsodium só em staging, o que deixava a api_key do Asaas EM TEXTO PURO em produção. Os dois fecharam: pg_graphql não está em nenhum dos dois, pgsodium está nos dois, e a migration 20260850000000 chegou em prod no release de 24/08. Verificado em produção nesta data: asaas_config tem o segredo no Vault (api_key_secret_id preenchido) e a coluna api_key vazia. Sobra diferença de VERSÃO do pg_net, que o repo já trata como não bloqueante (commit e5c4060)."
   },
   "_mudou_em_2026_08_24": {
@@ -173,10 +171,10 @@
   "_spec_199_anexos_do_lancamento": {
     "authenticated_chamavel": "256 -> 257 em staging: pode_acessar_lancamento_anexo confere empresa, financeiro e app externo (SPEC 199)"
   },
-  "_spec_199": {
-    "authenticated_chamavel": "256 -> 258 em staging: portal_iniciar_previa (exige gestor com financeiro) e portal_sessao_leitura (valida token no corpo) (SPEC 199)"
-  },
   "_spec_200": {
-    "authenticated_chamavel": "258 -> 260 em staging: obra_relatorio_salvar (confere portal_cliente e empresa) e portal_listar_relatorios_obra (valida token no corpo) (SPEC 200)"
+    "authenticated_chamavel": "257 -> 259 em staging: portal_iniciar_previa (exige gestor com financeiro) e portal_sessao_leitura (valida token no corpo) (SPEC 200)"
+  },
+  "_spec_201": {
+    "authenticated_chamavel": "259 -> 261 em staging: obra_relatorio_salvar (confere portal_cliente e empresa) e portal_listar_relatorios_obra (valida token no corpo) (SPEC 201)"
   }
 }

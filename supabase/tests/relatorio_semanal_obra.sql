@@ -1,4 +1,4 @@
--- SPEC 200: o relatório da obra só sai pela mão de quem edita o portal, só chega ao cliente dela, e
+-- SPEC 201: o relatório da obra só sai pela mão de quem edita o portal, só chega ao cliente dela, e
 -- "aberto" só conta quando foi o cliente que abriu.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;

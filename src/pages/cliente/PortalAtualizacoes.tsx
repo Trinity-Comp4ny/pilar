@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/format";
 
 /**
- * O que o escritório publicou sobre o projeto (SPEC 184) ou a obra (SPEC 200): a mais recente aberta, as
+ * O que o escritório publicou sobre o projeto (SPEC 184) ou a obra (SPEC 201): a mais recente aberta, as
  * outras a um toque.
  */
 export function PortalAtualizacoes(alvo: { projetoId: string } | { obraId: string }) {

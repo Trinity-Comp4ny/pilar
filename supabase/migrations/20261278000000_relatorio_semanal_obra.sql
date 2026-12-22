@@ -1,4 +1,4 @@
--- SPEC 200: relatório semanal da obra ao cliente. É a mesma atualização da SPEC 184 (rascunho único,
+-- SPEC 201: relatório semanal da obra ao cliente. É a mesma atualização da SPEC 184 (rascunho único,
 -- a pessoa revisa e publica, publicada não muda), agora também por obra, e com o momento em que o
 -- cliente abriu.
 ALTER TABLE public.projeto_atualizacoes
@@ -10,7 +10,7 @@ CREATE UNIQUE INDEX projeto_atualizacoes_um_rascunho_obra ON public.projeto_atua
   WHERE publicada_em IS NULL AND obra_id IS NOT NULL;
 CREATE INDEX projeto_atualizacoes_obra ON public.projeto_atualizacoes (obra_id, publicada_em DESC);
 COMMENT ON COLUMN public.projeto_atualizacoes.vista_em IS
-  'Primeira vez que o cliente abriu no portal. A prévia do escritório (SPEC 199) não conta.';
+  'Primeira vez que o cliente abriu no portal. A prévia do escritório (SPEC 200) não conta.';
 
 CREATE FUNCTION public.obra_relatorio_salvar(p_obra uuid, p_texto text, p_publicar boolean DEFAULT false)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
