@@ -4,6 +4,7 @@ on:
   push:
     branches: [staging]
     paths:
+      - '.github/workflows/mcp-staging-public-smoke.yml'
       - 'supabase/functions/mcp/**'
       - 'supabase/functions/_shared/app-externo.ts'
       - 'supabase/functions/_shared/cors.ts'
