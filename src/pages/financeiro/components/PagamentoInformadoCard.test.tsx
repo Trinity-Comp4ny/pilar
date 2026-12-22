@@ -32,7 +32,7 @@ const INFORME = {
 };
 const onDecidido = vi.fn();
 
-function abrir(props: { temConta?: boolean; canEdit?: boolean } = {}) {
+function abrir(props: { temConta?: boolean; canEdit?: boolean; onOutroValor?: () => void } = {}) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <PagamentoInformadoCard informe={INFORME} temConta canEdit onDecidido={onDecidido} {...props} />
@@ -103,5 +103,14 @@ describe("PagamentoInformadoCard", () => {
   it("quem só visualiza vê o comprovante, sem decidir", () => {
     abrir({ canEdit: false });
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("entrou outro valor: só aparece quando dá para registrar", async () => {
+    const onOutroValor = vi.fn();
+    abrir();
+    expect(screen.queryByRole("button", { name: "Entrou outro valor" })).not.toBeInTheDocument();
+    abrir({ onOutroValor });
+    await userEvent.click(screen.getByRole("button", { name: "Entrou outro valor" }));
+    expect(onOutroValor).toHaveBeenCalled();
   });
 });

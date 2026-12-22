@@ -27,6 +27,10 @@ describe("isFaturaVencida", () => {
     expect(isFaturaVencida("Aberta", "2026-06-01")).toBe(false);
   });
 
+  it("no próprio dia do vencimento ainda não venceu", () => {
+    expect(isFaturaVencida("Fechada", "2026-03-15")).toBe(false);
+  });
+
   it("no dia do vencimento não é marcada vencida antes da meia-noite local (fuso UTC-3)", () => {
     // Com o parse "T00:00:00" (local), o dia inteiro do vencimento parse para 00:00
     // local. Sem essa correção, "2026-03-16" parseava como 15/03 21:00 local e
