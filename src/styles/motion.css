@@ -405,6 +405,18 @@
     animation: traco-check-lucide 0.24s var(--ease-out-quint) backwards;
   }
 
+  /* Momento de conquista: o selo verde da marca no aviso, com a coluna se erguendo nele. */
+  .conquista__selo {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    place-items: center;
+    border-radius: 0.625rem;
+    background: hsl(var(--brand-accent));
+    color: hsl(var(--text-on-brand));
+  }
+
   /* Barra de proporção: quando o valor muda, ela vai até o novo tamanho. */
   .barra-viva {
     transition:
