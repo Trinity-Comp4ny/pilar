@@ -1,6 +1,6 @@
 import { usePendenciasObras } from "@/hooks/usePendenciasObras";
 import { useMemo, useState } from "react";
-import { GitBranch, HardHat, LayoutGrid, List, MapPin, Plus, User } from "lucide-react";
+import { Calculator, GitBranch, HardHat, LayoutGrid, List, MapPin, Plus, User } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
@@ -11,6 +11,7 @@ import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { EmptyState } from "@/components/EmptyState";
 import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -18,7 +19,6 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useResumoCustoObras } from "@/pages/obras/hooks/useResumoCustoObras";
 import { useSituacaoCampo } from "@/pages/obras/hooks/useSituacaoCampo";
 import { useObras, useUpdateObra, type ObraResumo } from "@/pages/obras/hooks/useObras";
-import { EscolherInicioObraDialog } from "./components/EscolherInicioObraDialog";
 import { ObraFormDialog } from "./components/ObraFormDialog";
 import { ListaObras } from "./components/ListaObras";
 import { ObrasQuadro } from "./components/ObrasQuadro";
@@ -37,7 +37,7 @@ export default function ObrasPage() {
   const { can } = usePermissions();
   const navigate = useNavigate();
   const canCreate = can("obras", "create");
-  // Com a estimativa ligada na empresa, "Nova obra" pergunta como começar (SPEC 136, BEZ-24).
+  // Com a estimativa ligada na empresa, o menu de "Nova obra" oferece os dois caminhos (SPEC 136, BEZ-24).
   const podeEstimar = can("estimativa_obra", "create");
   const [params, setParams] = useSearchParams();
   const visao: Visao = params.get("v") === "lista" ? "lista" : "quadro";
@@ -53,9 +53,9 @@ export default function ObrasPage() {
     );
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [escolhaOpen, setEscolhaOpen] = useState(false);
   const [fluxosOpen, setFluxosOpen] = useState(false);
-  const iniciarObra = () => (podeEstimar ? setEscolhaOpen(true) : setDialogOpen(true));
+  const emBranco = () => setDialogOpen(true);
+  const comEstimativa = () => navigate("/obras/estimativas/nova");
   const { data: obras = [], isLoading, isError } = useObras();
   const { data: custos } = useResumoCustoObras();
   const { data: pendencias } = usePendenciasObras();
@@ -96,7 +96,23 @@ export default function ObrasPage() {
       search={{ value: search, onChange: setSearch, placeholder: "Buscar obra ou projeto" }}
       primaryAction={{
         label: "Nova obra",
-        onClick: iniciarObra,
+        onClick: emBranco,
+        opcoes: podeEstimar
+          ? [
+              {
+                label: "Começar com estimativa",
+                descricao: "Descreva a obra e receba custo e cronograma para ajustar.",
+                icon: Calculator,
+                onClick: comEstimativa,
+              },
+              {
+                label: "Começar em branco",
+                descricao: "Crie a obra e monte o cronograma você mesmo.",
+                icon: Plus,
+                onClick: emBranco,
+              },
+            ]
+          : undefined,
         icon: Plus,
         feature: "obras",
         dataTour: "onb-nova-obra",
@@ -173,8 +189,14 @@ export default function ObrasPage() {
           icon={HardHat}
           title="Nenhuma obra ainda"
           description="Crie a primeira obra a partir de um projeto para acompanhar a execução em campo."
-          action={canCreate ? { label: "Nova obra", onClick: iniciarObra } : undefined}
-        />
+          action={canCreate ? { label: "Nova obra", onClick: emBranco } : undefined}
+        >
+          {canCreate && podeEstimar && (
+            <Button variant="ghost" size="sm" className="mt-2" onClick={comEstimativa}>
+              Começar com estimativa
+            </Button>
+          )}
+        </EmptyState>
       ) : filtradas.length === 0 ? (
         <EmptyState icon={HardHat} title="Nada encontrado" description="Nenhuma obra bate com a busca." />
       ) : visao === "lista" ? (
@@ -198,11 +220,6 @@ export default function ObrasPage() {
         </div>
       )}
 
-      <EscolherInicioObraDialog
-        open={escolhaOpen}
-        onOpenChange={setEscolhaOpen}
-        onEmBranco={() => setDialogOpen(true)}
-      />
       <ObraFormDialog open={dialogOpen} onOpenChange={setDialogOpen} />
       <FluxosObraDialog open={fluxosOpen} onOpenChange={setFluxosOpen} />
     </PilarPage>

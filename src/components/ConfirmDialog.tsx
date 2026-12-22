@@ -23,13 +23,19 @@ import { cn } from "@/lib/utils";
  * só habilita quando o campo está válido (`confirmDisabled`), para o diálogo
  * nunca fechar sem executar a ação (Q5, lote estrutural dez/2026).
  */
+const VERBO_QUE_APAGA = /^(Excluir|Remover|Apagar)\b/;
+const NOME_CURTO = 60;
+
 interface ConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
   title: ReactNode;
   description: ReactNode;
-  /** Destacado acima da descrição (nome do registro que será afetado). */
+  /**
+   * Nome do registro afetado. Em "Excluir", "Remover" e "Apagar" entra no título
+   * (Excluir obra "Casa Lima"?); nos demais casos, ou se for longo, fica acima da descrição.
+   */
   itemName?: string;
   confirmText?: string;
   cancelText?: string;
@@ -57,7 +63,7 @@ export function ConfirmDialog({
   title,
   description,
   itemName,
-  confirmText = "Confirmar",
+  confirmText,
   cancelText = "Cancelar",
   variant = "destructive",
   loading = false,
@@ -66,14 +72,17 @@ export function ConfirmDialog({
   confirmDisabled = false,
   children,
 }: ConfirmDialogProps) {
+  const verbo = typeof title === "string" ? VERBO_QUE_APAGA.exec(title)?.[1] : undefined;
+  const nomeNoTitulo = !!verbo && !!itemName && itemName.length <= NOME_CURTO;
+  const tituloFinal = verbo ? `${String(title).replace(/\?$/, "")}${nomeNoTitulo ? ` “${itemName}”` : ""}?` : title;
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogTitle className="break-words">{tituloFinal}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-2">
-              {itemName && (
+              {itemName && !nomeNoTitulo && (
                 <p className="font-medium text-foreground bg-muted rounded px-2 py-1 text-sm truncate">
                   &ldquo;{itemName}&rdquo;
                 </p>
@@ -100,7 +109,7 @@ export function ConfirmDialog({
                 {loadingText && <span className="ml-2">{loadingText}</span>}
               </>
             ) : (
-              confirmText
+              (confirmText ?? verbo ?? "Confirmar")
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

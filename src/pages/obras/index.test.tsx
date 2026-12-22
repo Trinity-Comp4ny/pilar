@@ -6,11 +6,17 @@ import { MemoryRouter } from "react-router-dom";
 import ObrasPage from "./index";
 
 /**
- * Nova obra (SPEC 136, BEZ-24): com a estimativa ligada na empresa pergunta como começar; sem ela abre o formulário
+ * Nova obra (SPEC 136, BEZ-24): com a estimativa ligada na empresa o menu oferece os dois caminhos; sem ela abre o formulário
  * da obra direto, como sempre.
  */
 
 let podeEstimar = true;
+
+const { navegar } = vi.hoisted(() => ({ navegar: vi.fn() }));
+vi.mock("react-router-dom", async (original) => ({
+  ...(await original<typeof import("react-router-dom")>()),
+  useNavigate: () => navegar,
+}));
 
 vi.mock("@/hooks/usePendenciasObras", () => ({ usePendenciasObras: () => ({ data: undefined }) }));
 vi.mock("@/hooks/usePermissions", () => ({
@@ -32,11 +38,20 @@ vi.mock("@/components/PilarPage", () => ({
     primaryAction,
     children,
   }: {
-    primaryAction?: { label: string; onClick: () => void };
+    primaryAction?: {
+      label: string;
+      onClick: () => void;
+      opcoes?: { label: string; onClick: () => void }[];
+    };
     children: ReactNode;
   }) => (
     <main>
       {primaryAction && <button onClick={primaryAction.onClick}>{primaryAction.label}</button>}
+      {primaryAction?.opcoes?.map((o) => (
+        <button key={o.label} onClick={o.onClick}>
+          {o.label}
+        </button>
+      ))}
       {children}
     </main>
   ),
@@ -54,14 +69,24 @@ beforeEach(() => {
 });
 
 describe("ObrasPage: nova obra", () => {
-  it("com a estimativa, pergunta como começar antes de abrir o formulário", async () => {
+  it("com a estimativa, o menu oferece os dois caminhos, sem modal no meio", async () => {
     const user = userEvent.setup();
     abrir();
-    await user.click(screen.getAllByRole("button", { name: "Nova obra" })[0]);
-    expect(await screen.findByRole("heading", { name: "Como quer começar a obra?" })).toBeInTheDocument();
-    expect(screen.queryByText("Formulário da obra")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Começar em branco/ }));
+    expect(screen.getAllByRole("button", { name: /^Começar/ }).map((b) => b.textContent)).toEqual([
+      "Começar com estimativa",
+      "Começar em branco",
+      "Começar com estimativa",
+    ]);
+    await user.click(screen.getByRole("button", { name: "Começar em branco" }));
     expect(await screen.findByText("Formulário da obra")).toBeInTheDocument();
+  });
+
+  it("começar com estimativa leva ao assistente", async () => {
+    const user = userEvent.setup();
+    abrir();
+    await user.click(screen.getAllByRole("button", { name: "Começar com estimativa" })[0]);
+    expect(navegar).toHaveBeenCalledWith("/obras/estimativas/nova");
+    expect(screen.queryByText("Formulário da obra")).not.toBeInTheDocument();
   });
 
   it("sem a estimativa, abre o formulário da obra direto", async () => {
@@ -70,6 +95,6 @@ describe("ObrasPage: nova obra", () => {
     abrir();
     await user.click(screen.getAllByRole("button", { name: "Nova obra" })[0]);
     expect(await screen.findByText("Formulário da obra")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Como quer começar a obra?" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Começar/ })).not.toBeInTheDocument();
   });
 });

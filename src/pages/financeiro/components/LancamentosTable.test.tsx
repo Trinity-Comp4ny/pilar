@@ -243,7 +243,7 @@ describe("LancamentosTable: excluir", () => {
     itens = [lanc({})];
     const { onMutated } = setup();
     const dlg = abrirExclusao("Aluguel");
-    expect(within(dlg).getByText("Excluir despesa")).toBeInTheDocument();
+    expect(within(dlg).getByText(/^Excluir despesa “.+”\?$/)).toBeInTheDocument();
     expect(sb.client.rpc).not.toHaveBeenCalled();
     fireEvent.click(within(dlg).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(onMutated).toHaveBeenCalled());

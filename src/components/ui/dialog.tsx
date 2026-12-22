@@ -90,14 +90,22 @@ function SheetHandle() {
 /** `p-0` na lista de classes do chamador. */
 const SEM_PADDING = /(^|\s)p-0(\s|$)/;
 
+const PAINEL =
+  "content-start md:left-auto md:right-0 md:top-0 md:h-dvh md:max-h-none md:translate-x-0 md:translate-y-0 md:rounded-none md:border-y-0 md:border-r-0 md:duration-[420ms] md:data-[state=closed]:duration-200 md:data-[state=closed]:zoom-out-100 md:data-[state=open]:zoom-in-100 md:data-[state=closed]:slide-out-to-right md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=open]:slide-in-from-right";
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     // Dialog aberto de dentro de outro dialog (ex.: SettingsDialog, z-60) precisa
     // do mesmo z-70 que o AlertDialog já usa pra "sempre no topo" (ver alert-dialog.tsx).
     overlayClassName?: string;
+    /**
+     * "painel": painel lateral à direita no desktop, para consulta ou ajuste rápido sem perder a
+     * lista de vista. No celular é o mesmo painel de baixo do modal.
+     */
+    forma?: "modal" | "painel";
   }
->(({ className, overlayClassName, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+>(({ className, overlayClassName, forma = "modal", children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
   const foco = useRestaurarFoco(onOpenAutoFocus, onCloseAutoFocus);
   // Diálogo de layout próprio (`p-0`: cabeçalho, abas e rodapé com padding interno). O `sm:p-0`
   // tira também o `sm:p-6` padrão, que o `p-0` do chamador não alcança. No celular
@@ -116,7 +124,8 @@ const DialogContent = React.forwardRef<
           layoutProprio
             ? "sm:p-0 max-md:pb-[env(safe-area-inset-bottom)] max-md:pt-6"
             : "max-md:px-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:pt-8",
-          className
+          className,
+          forma === "painel" && PAINEL
         )}
         {...props}
         {...foco}

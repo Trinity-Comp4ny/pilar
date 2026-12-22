@@ -237,7 +237,7 @@ describe("Carteira: exclusão", () => {
     fireEvent.click(screen.getByText("Itaú PJ"));
     fireEvent.click(screen.getByRole("button", { name: /Excluir/ }));
     const dialog = screen.getByRole("alertdialog");
-    expect(within(dialog).getByText("Excluir conta?")).toBeInTheDocument();
+    expect(within(dialog).getByText(/^Excluir conta “.+”\?$/)).toBeInTheDocument();
     expect(mutations.deleteConta.mutate).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: "Excluir conta" }));
     expect(mutations.deleteConta.mutate).toHaveBeenCalledWith("conta-1", expect.anything());

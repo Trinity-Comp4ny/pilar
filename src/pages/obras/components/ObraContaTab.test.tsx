@@ -88,7 +88,7 @@ describe("ObraContaTab", () => {
     montar();
     await screen.findByText("Concreto");
     fireEvent.click(screen.getByRole("button", { name: "Excluir lançamento Concreto" }));
-    expect(screen.getByText("Excluir lançamento?")).toBeInTheDocument();
+    expect(screen.getByText(/^Excluir lançamento “.+”\?$/)).toBeInTheDocument();
     expect(screen.getByText(/taxa de administração correspondente é estornada/)).toBeInTheDocument();
     expect(fake.rpc).not.toHaveBeenCalled();
 

@@ -253,7 +253,7 @@ describe("ObraDetalhePage", () => {
     comObra();
     montar();
     await acaoDaObra("Excluir");
-    expect(await screen.findByText("Excluir obra?")).toBeInTheDocument();
+    expect(await screen.findByText(/^Excluir obra “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Obra removida"));
     expect(fake.rpc).toHaveBeenCalledWith("rpc_soft_delete", { p_tabela: "obras", p_id: "obra-1" });
