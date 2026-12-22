@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import { describe, expect, it } from "vitest";
-import { lerCsv, lerData, planejarImportacao } from "./importarCronograma";
+import { lerCsv, lerData } from "@/lib/planilha";
+import { planejarImportacao } from "./importarCronograma";
 
 describe("lerData", () => {
   it("lê formatos comuns", () => {

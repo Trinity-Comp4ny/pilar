@@ -13,6 +13,13 @@ O projeto é o trabalho técnico contratado: escopo, disciplinas, prazos e valor
 
 Proposta aceita vira projeto com **Criar projeto** (ou **Aceitar e criar projeto**), já com as disciplinas da proposta. Na sequência, a Pilar oferece gerar as parcelas a receber.
 
+## Trazer projetos que já existem
+
+1. Em [Projetos](/projetos), clique em **Importar** e escolha o arquivo.
+2. **Planilha** (Excel ou CSV): uma linha por projeto, com as colunas Projeto, Cliente, Situação, Início, Prazo, Valor, Local, Área e Disciplinas. A do projeto e pelo menos mais uma são obrigatórias. O botão **Modelo de planilha** baixa um exemplo.
+3. **Proposta em PDF ou foto:** a IA lê e preenche um projeto. Usa créditos, e o arquivo não fica guardado.
+4. Confira, desmarque o que não quer e confirme. Cliente que ainda não existe é cadastrado junto.
+
 ## Bom saber
 
 - O catálogo de disciplinas do escritório fica no botão **Disciplinas**, no topo da tela de projetos. A tela **Fluxos**, no menu de Projetos, guarda sequências de disciplinas que se repetem.

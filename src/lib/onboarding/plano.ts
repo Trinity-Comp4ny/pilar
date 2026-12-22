@@ -98,7 +98,9 @@ export function montarPlano({
   };
   for (const dor of ordemDeDores) for (const key of PASSOS_DA_DOR[dor]) pedir(key, dor);
 
-  if (inicio && passoPorChave(inicio)) pedir(inicio, ordemDeDores[0]);
+  // Trazer de um arquivo também abre projeto.
+  const passoInicial = inicio === "trazer" ? "projeto" : inicio;
+  if (passoInicial && passoPorChave(passoInicial)) pedir(passoInicial, ordemDeDores[0]);
 
   // Equipe grande (16+ pessoas) sempre precisa de Equipe e de colegas convidados.
   if (porte === "16-40" || porte === "40+") {

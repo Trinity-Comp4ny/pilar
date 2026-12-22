@@ -3,7 +3,7 @@
 <!-- Gerado por scripts/edge-functions-catalog.mjs a partir de supabase/functions/CATALOGO.json.
      Não editar à mão: edite o CATALOGO.json e rode `node scripts/edge-functions-catalog.mjs`. -->
 
-80 funções. **Chamada por**: app (chamada no código do front), cron (pg_cron nas
+81 funções. **Chamada por**: app (chamada no código do front), cron (pg_cron nas
 migrations) ou origem externa declarada no manifesto. **Login**: `verify_jwt` do `config.toml`
 (JWT aceita a chave anon; "própria" = a função faz a autorização). **Secrets**: lidos direto
 na pasta da função (o que vem de `_shared`, como a chave do Gemini, não aparece).
@@ -22,6 +22,7 @@ acima; candidata a remoção, lembrando que apagar o código não despublica a f
 | `comprovante-ler` | Lê a foto ou o PDF de um comprovante e devolve os campos da despesa para a pessoa conferir; não guarda o arquivo nem lança (Gemini, SPEC 196). | app | JWT |  | sim |
 | `mcp` | Conector MCP da Pilar para ChatGPT, Claude e outros clientes: OAuth 2.1 pelo Supabase Auth, seis ferramentas de leitura com o token e a RLS do usuário, e preparação financeira para revisão humana exclusivamente em staging, com flag desligada por padrão e consentimento granular (SPEC 151). | clientes MCP (ChatGPT, Claude) com token OAuth do usuário | própria | `MCP_AUTH_ISSUER` `MCP_FINANCEIRO_WRITE_ENABLED` `MCP_PROJETOS_WRITE_ENABLED` `MCP_PUBLIC_URL` `SUPABASE_ANON_KEY` `SUPABASE_SERVICE_ROLE_KEY` `SUPABASE_URL` | sim |
 | `projeto-perguntar` | Responde sobre um projeto só com atas, documentos, apontamentos, escopo e disciplinas que a pessoa já vê, sempre com o trecho da fonte (Gemini, SPEC 189). | app | JWT |  | sim |
+| `proposta-ler` | Lê a proposta em PDF ou foto e devolve os dados do projeto para a pessoa conferir; não guarda o arquivo nem cria projeto (Gemini, SPEC 202). | app | JWT |  | sim |
 | `resumo-semanal` | Resumo semanal do Início: lê os fatos da semana pelo RLS de quem pediu (empresa para quem vê dinheiro, pessoa para os demais), o modelo redige e o código confere os números (SPEC 121). | app | JWT |  | sim |
 
 ## Assinatura do Pilar (Asaas da plataforma)

@@ -32,7 +32,7 @@ import { useOnboardingRespostas } from "@/hooks/useOnboardingRespostas";
 import { ROTULOS_CADASTRO_DONO } from "@/lib/onboarding/etapasCadastro";
 import { dorPrincipalDe, type RespostasOnboarding } from "@/lib/onboarding/dores";
 import type { PlanoOnboarding } from "@/lib/onboarding/plano";
-import { primeiroPasso } from "@/lib/onboarding/personalizacao";
+import { ROTA_TRAZER, primeiroPasso } from "@/lib/onboarding/personalizacao";
 import { aplicarPersonalizacao } from "@/lib/onboarding/aplicar";
 import { PainelPilar } from "@/components/auth/PainelPilar";
 
@@ -179,7 +179,11 @@ export default function CompanySetup() {
       await salvar({ ...finais, concluidoEm: new Date().toISOString() });
       // Atualizar o perfil faz o guarda de rota tirar a pessoa daqui: o destino vai junto para ele respeitar.
       const destino =
-        inicio === "explorar" && exemploId ? `/projetos/${exemploId}` : (primeiroPasso(inicio)?.rota ?? "/inicio");
+        inicio === "trazer"
+          ? ROTA_TRAZER
+          : inicio === "explorar" && exemploId
+            ? `/projetos/${exemploId}`
+            : (primeiroPasso(inicio)?.rota ?? "/inicio");
       navigate("/company-setup", { replace: true, state: { destino } });
       await refreshProfile();
 
@@ -208,7 +212,8 @@ export default function CompanySetup() {
         toast.warning("Parte da personalização não foi salva", {
           description: "Você ajusta o menu em Configurações e os blocos no próprio Início.",
         });
-      } else {
+      } else if (inicio !== "trazer") {
+        // Em "trazer", a janela de importação abre em seguida e o aviso cobriria o botão dela no celular.
         toast.success("Escritório configurado.", { description: "Boas-vindas à Pilar." });
       }
       navigate(destino, { replace: true });

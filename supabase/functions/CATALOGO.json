@@ -330,5 +330,9 @@
     "dominio": "jobs",
     "descricao": "Monitoramento de metadados de pastas autorizadas do Google Drive e Autodesk; desativado por padrão.",
     "chamada_externa": "cron interno (ativação controlada)"
+  },
+  "proposta-ler": {
+    "dominio": "ia",
+    "descricao": "Lê a proposta em PDF ou foto e devolve os dados do projeto para a pessoa conferir; não guarda o arquivo nem cria projeto (Gemini, SPEC 202)."
   }
 }
