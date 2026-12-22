@@ -977,8 +977,8 @@ export function createAdminClient() {
  * Cria um Supabase client autenticado (com token do request)
  */
 export function createAuthClient(req: Request) {
-  // Header ausente vira string vazia — o getUser() falha e o handler responde 401,
-  // em vez de estourar por causa do non-null assertion.
+  // O handler deve extrair o Bearer e chamar auth.getUser(jwt) explicitamente:
+  // este cliente não tem sessão Auth armazenada. Header global aplica RLS.
   const authHeader = req.headers.get("Authorization") ?? "";
   return createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: { headers: { Authorization: authHeader } },
