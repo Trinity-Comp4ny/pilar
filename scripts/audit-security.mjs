@@ -76,7 +76,7 @@ const ANON_ESPERADO = new Set([
   "portal_login",
   "portal_verify_session",
   "portal_verify_session_readonly",
-  // Conta do cliente ou prévia do escritório (SPEC 199): só leitura.
+  // Conta do cliente ou prévia do escritório (SPEC 200): só leitura.
   "portal_sessao_leitura",
   "portal_change_password",
   "portal_aprovar_entrega",

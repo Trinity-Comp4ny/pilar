@@ -209,7 +209,10 @@ export function DatePicker({
                 setEditando(true);
                 setErro(null);
                 const data = parseDataDigitada(mascarado);
-                if (data && mascarado.length === 10) setMes(data);
+                if (!data || mascarado.length !== 10) return;
+                setMes(data);
+                // Data completa já vale: esperar a saída do campo deixaria o botão de salvar apagado.
+                if (!foraDoIntervalo(data) && toIso(data) !== value) onChange(toIso(data));
               }}
               onBlur={confirmarTexto}
               onKeyDown={(e) => {

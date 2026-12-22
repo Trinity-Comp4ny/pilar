@@ -67,7 +67,7 @@ test("aprovar aditivo soma o valor dele no contrato do projeto", async ({ page }
   await expect(confirmar).toBeVisible();
   const vencimento = new Date();
   vencimento.setDate(vencimento.getDate() + 7);
-  // O DatePicker recebe a data como a pessoa digita (dd/mm/aaaa).
+  // O DatePicker recebe a data como a pessoa digita (dd/mm/aaaa) e já libera o botão.
   const digitada = vencimento.toISOString().slice(0, 10).split("-").reverse().join("/");
   await confirmar.getByLabel("Primeiro vencimento").fill(digitada);
   await confirmar.getByRole("button", { name: "Aprovar e registrar cobrança" }).click();

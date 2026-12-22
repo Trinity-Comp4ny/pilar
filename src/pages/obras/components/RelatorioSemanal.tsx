@@ -27,7 +27,7 @@ const situacao = (r: RelatorioObra) =>
       : ({ tom: "warning", texto: "Ainda não aberto" } as const);
 
 /**
- * Relatório da semana (SPEC 200): o rascunho sai do diário e das tarefas, a pessoa ajusta aqui mesmo
+ * Relatório da semana (SPEC 201): o rascunho sai do diário e das tarefas, a pessoa ajusta aqui mesmo
  * e envia ao portal. Nada vai sozinho.
  */
 export function RelatorioSemanal({ obraId, noPortal }: { obraId: string; noPortal: boolean }) {

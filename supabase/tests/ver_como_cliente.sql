@@ -1,4 +1,4 @@
--- SPEC 199: a prévia do portal lê o que o cliente lê e não grava nada.
+-- SPEC 200: a prévia do portal lê o que o cliente lê e não grava nada.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;

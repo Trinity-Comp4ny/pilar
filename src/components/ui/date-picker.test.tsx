@@ -51,6 +51,17 @@ describe("DatePicker", () => {
     expect(onChange).toHaveBeenCalledWith("2026-11-05");
   });
 
+  it("data completa já vale antes de sair do campo; fora do limite, não", () => {
+    const onChange = vi.fn();
+    render(<DatePicker onChange={onChange} minDate="2026-11-01" />);
+    const campo = screen.getByRole("textbox");
+    fireEvent.focus(campo);
+    fireEvent.change(campo, { target: { value: "31102026" } });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.change(campo, { target: { value: "05112026" } });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("2026-11-05");
+  });
+
   it("Enter confirma a data digitada", () => {
     const onChange = vi.fn();
     render(<DatePicker onChange={onChange} />);

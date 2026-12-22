@@ -7,7 +7,7 @@ import { getSafeErrorMessage } from "@/lib/safeError";
 import { iniciarPrevia } from "@/hooks/useClienteAuth";
 
 /**
- * Abre o portal como o cliente vê, em somente leitura (SPEC 199). O portal mostra parcelas e a conta
+ * Abre o portal como o cliente vê, em somente leitura (SPEC 200). O portal mostra parcelas e a conta
  * da obra: quem não vê o financeiro no app também não abre a prévia (o banco confere de novo).
  */
 export function useVerComoCliente() {
