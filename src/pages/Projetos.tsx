@@ -46,7 +46,7 @@ import {
   type CriteriosDisciplina,
 } from "@/pages/projetos/lib/filtroDisciplina";
 import { projetoTemDisciplinaDaPessoa } from "@/pages/projetos/lib/ordemPrioridade";
-import { pedeAtencao, resumirEvidencias } from "@/pages/projetos/lib/situacaoProjeto";
+import { pedeAtencao, resumirEvidencias, semFonteVinculada } from "@/pages/projetos/lib/situacaoProjeto";
 import { useProjetosUrlState } from "@/pages/projetos/hooks/useProjetosUrlState";
 import { useProjetoStatusMove } from "@/pages/projetos/hooks/useProjetoStatusMove";
 import { PausarProjetoDialog } from "@/pages/projetos/components/PausarProjetoDialog";
@@ -79,6 +79,8 @@ const VISAO_OPCOES: ViewOption<"quadro" | "lista">[] = [
 const RECORTE_OPCOES: ViewOption<RecorteProjetos>[] = [
   { value: "todos", label: "Todos" },
   { value: "atencao", label: "Pedem atenção" },
+  { value: "sem_confirmacao", label: "Sem confirmação" },
+  { value: "sem_fonte", label: "Sem fonte" },
   { value: "meus", label: "Meus" },
 ];
 
@@ -244,10 +246,14 @@ export default function ProjetosKanban() {
   const { data: minhaPessoa } = useMinhaPessoa();
   const { data: evidencias } = useEvidencias();
   const resumos = useMemo(() => resumirEvidencias(evidencias), [evidencias]);
+  // Quem não ligou nenhuma pasta não precisa de um recorte que traria todos os projetos.
+  const usaFontes = useMemo(() => [...resumos.values()].some((r) => r.comFonte), [resumos]);
 
   const matchesFilters = (projeto: Projeto): boolean => {
     // O recorte só existe no quadro e na lista; Gantt, mapa e disciplinas têm os seus.
     if (isColecao && filters.recorte === "atencao" && !pedeAtencao(projeto, resumos.get(projeto.id))) return false;
+    if (isColecao && filters.recorte === "sem_confirmacao" && !resumos.get(projeto.id)?.semConfirmacao) return false;
+    if (isColecao && filters.recorte === "sem_fonte" && !semFonteVinculada(resumos.get(projeto.id))) return false;
     if (isColecao && filters.recorte === "meus") {
       if (!minhaPessoa || !projetoTemDisciplinaDaPessoa(projeto, minhaPessoa.id)) return false;
     }
@@ -425,7 +431,7 @@ export default function ProjetosKanban() {
       {isColecao && <ViewSwitcher options={VISAO_OPCOES} value={viewMode} onChange={setViewMode} iconOnlyOnMobile />}
       {isColecao && (
         <ViewSwitcher
-          options={RECORTE_OPCOES}
+          options={RECORTE_OPCOES.filter((o) => o.value !== "sem_fonte" || usaFontes)}
           value={filters.recorte}
           onChange={(recorte) => setFilters((f) => ({ ...f, recorte }))}
           ariaLabel="Quais projetos mostrar"

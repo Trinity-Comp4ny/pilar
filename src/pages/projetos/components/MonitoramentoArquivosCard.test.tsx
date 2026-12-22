@@ -65,4 +65,10 @@ describe("MonitoramentoArquivosCard", () => {
     await screen.findByText("Aguardando primeira leitura");
     expect(screen.getByRole("button", { name: "Desativar" })).toBeInTheDocument();
   });
+  it("falha de leitura aparece com o que fazer, e só na pasta autorizada", async () => {
+    h.rpc.mockResolvedValue({ data: { ativo: true, baseline_pronto: true, ultimo_estado: "erro" }, error: null });
+    abrir();
+    await screen.findByText("Última leitura falhou");
+    expect(screen.getByText(/Pode faltar versão nesta lista/)).toBeInTheDocument();
+  });
 });

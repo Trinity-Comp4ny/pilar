@@ -78,6 +78,21 @@ export function supabaseMock() {
         if (url.pathname.endsWith("/rpc/eventos_agenda_colegas"))
           return send(200, tabelas(nLeads).agenda_colegas ?? []);
         const rpc = url.pathname.split("/rpc/")[1];
+        if (rpc === "projeto_monitoramento_status") {
+          // Uma fonte em dia (dp1) e uma com falha (dp2), para a tela mostrar os dois estados.
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => {
+            const falhou = corpo.includes('"dp2"');
+            send(200, {
+              ativo: true,
+              baseline_pronto: true,
+              ultima_ok: new Date(Date.now() - (falhou ? 26 : 0.3) * 3600e3).toISOString(),
+              ultimo_estado: falhou ? "erro" : "ok",
+            });
+          });
+          return;
+        }
         if (rpc === "buscar_composicoes_sinapi") return send(200, composicoesSinapi);
         // Painel do Início: o mesmo exemplo que o app usa na prévia dos indicadores.
         if (rpc === "get_painel_gestao" || rpc === "get_painel_extra") {

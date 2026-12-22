@@ -58,7 +58,7 @@ export const profile = {
     id: EMPRESA,
     nome: "Escritório Seed",
     onboarding_completed: true,
-    features: { obras: true, estimativa_obra: true },
+    features: { obras: true, estimativa_obra: true, projeto_arquivos: true },
   },
 };
 
@@ -978,6 +978,21 @@ export function tabelas(nLeads) {
       ["ob2", 420000],
       ["ob4", 96000],
     ].map(([obra_id, valor_previsto]) => ({ obra_id, obra_frente_id: `fr-${obra_id}`, valor_previsto })),
+    obra_cotacao: [
+      cotacao("cot1", "Material elétrico", 100, "m", [
+        ["Elétrica Norte", 1180, 100, "m", 3, "28 dias", 100],
+        ["Ferro e Cia Materiais", 640, 50, "m", 2, "À vista", 50],
+        ["Casa do Eletricista", 1240, 100, "m", 5, "30/60 dias", 100],
+      ]),
+      cotacao("cot2", "Cimento CP-II 50 kg", 40, "sc", [
+        ["Ferro e Cia Materiais", 1680, 40, "sc", 2, "À vista", 40],
+        ["Depósito Central", 1740, 40, "sc", 1, "14 dias", 40],
+      ]),
+    ],
+    drive_pastas: [
+      { id: "dp1", projeto_id: PROJ, empresa_id: EMPRESA, nome: "Horizonte · Projetos" },
+      { id: "dp2", projeto_id: PROJ, empresa_id: EMPRESA, nome: "Horizonte · Recebidos" },
+    ],
     obra_conta_lancamento: [
       ["ob1", 88000],
       ["ob2", 252000],
@@ -1458,6 +1473,46 @@ const servico = (nome, ativo, preparados, extra = {}) => ({
   fontes: nome === "monitorar_arquivos" ? 3 : 0,
   ...extra,
 });
+const cotacao = (id, descricao, quantidade, unidade, propostas) => ({
+  empresa_id: EMPRESA,
+  deleted_at: null,
+  id,
+  obra_id: "ob1",
+  descricao,
+  quantidade,
+  unidade,
+  tipo: "material",
+  status: "aberta",
+  obra_frente_id: null,
+  prazo_necessidade: null,
+  observacoes: null,
+  proposta_vencedora_id: null,
+  propostas: propostas.map(([nome, valor, qtd, un, prazo, pagamento, itemQtd], i) => ({
+    empresa_id: EMPRESA,
+    deleted_at: null,
+    id: `${id}-p${i}`,
+    cotacao_id: id,
+    fornecedor: null,
+    fornecedor_id: null,
+    fornecedor_nome: nome,
+    valor,
+    quantidade: qtd,
+    unidade: un,
+    prazo_entrega_dias: prazo,
+    condicao_pagamento: pagamento,
+    itens: [
+      {
+        id: `${id}-i${i}`,
+        ordem: 0,
+        descricao,
+        quantidade: itemQtd,
+        unidade: un,
+        preco_unitario: valor / itemQtd,
+        valor_total: valor,
+      },
+    ],
+  })),
+});
 const evidencia = (id, extra) => ({
   disciplina_id: id,
   projeto_id: PROJ,
@@ -1637,5 +1692,6 @@ export const agentesRpcs = {
       resposta: "em_revisao",
     }),
     evidencia("d2", { fonte: null, pasta: null }),
+    evidencia("d0-0", { projeto_id: "00000000-0000-0000-0000-000000000500", fonte: null, pasta: null }),
   ],
 };

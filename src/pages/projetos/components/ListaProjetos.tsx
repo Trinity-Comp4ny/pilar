@@ -27,6 +27,7 @@ import { type ProjetoEtapa } from "@/pages/projetos/hooks/useProjetoEtapas";
 import {
   disciplinaAtual,
   resumirEvidencias,
+  semFonteVinculada,
   situacaoDoProjeto,
   type ResumoEvidencia,
 } from "@/pages/projetos/lib/situacaoProjeto";
@@ -108,7 +109,15 @@ function AndamentoProjeto({ projeto }: { projeto: Projeto }) {
   );
 }
 
-function SituacaoProjeto({ projeto, resumo }: { projeto: Projeto; resumo: ResumoEvidencia | undefined }) {
+function SituacaoProjeto({
+  projeto,
+  resumo,
+  usaFontes,
+}: {
+  projeto: Projeto;
+  resumo: ResumoEvidencia | undefined;
+  usaFontes: boolean;
+}) {
   const { tom, texto } = situacaoDoProjeto(projeto, resumo);
   return (
     <div className="min-w-0">
@@ -117,6 +126,11 @@ function SituacaoProjeto({ projeto, resumo }: { projeto: Projeto; resumo: Resumo
         <p className="max-w-44 truncate pl-4 text-xs text-muted-foreground">
           {resumoArquivos(resumo.arquivo.arquivos_novos, resumo.arquivo.arquivos_alterados)},{" "}
           {haQuanto(resumo.arquivo.arquivo_em)}
+        </p>
+      )}
+      {usaFontes && semFonteVinculada(resumo) && (
+        <p className="pl-4 text-xs text-muted-foreground" title="Sem pasta ligada, a Pilar não sabe se houve entrega.">
+          Sem fonte vinculada
         </p>
       )}
     </div>
@@ -157,6 +171,7 @@ export function ListaProjetos({
   const dinheiro = useMoneyMask();
   const { data: evidencias } = useEvidencias();
   const resumos = useMemo(() => resumirEvidencias(evidencias), [evidencias]);
+  const usaFontes = useMemo(() => [...resumos.values()].some((r) => r.comFonte), [resumos]);
 
   const columns: ColumnDef<Projeto>[] = [
     {
@@ -188,7 +203,7 @@ export function ListaProjetos({
           {isMobile && (
             <div className="mt-2 space-y-2">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-[13px]">
-                <SituacaoProjeto projeto={p} resumo={resumos.get(p.id)} />
+                <SituacaoProjeto projeto={p} resumo={resumos.get(p.id)} usaFontes={usaFontes} />
                 {p.data_previsao && <PrazoProjeto projeto={p} />}
               </div>
               <div className="flex items-end justify-between gap-4">
@@ -204,7 +219,7 @@ export function ListaProjetos({
     {
       key: "situacao",
       header: "Situação",
-      cell: (p) => <SituacaoProjeto projeto={p} resumo={resumos.get(p.id)} />,
+      cell: (p) => <SituacaoProjeto projeto={p} resumo={resumos.get(p.id)} usaFontes={usaFontes} />,
     },
     { key: "prazo", header: "Prazo", cell: (p) => <PrazoProjeto projeto={p} /> },
     { key: "responsaveis", header: "Resp.", cell: (p) => <ResponsaveisProjeto projeto={p} /> },

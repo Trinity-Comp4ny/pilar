@@ -57,7 +57,9 @@ export function parseFiltersFromParams(params: URLSearchParams): {
 } {
   return {
     filters: {
-      recorte: (["atencao", "meus"] as RecorteProjetos[]).find((r) => r === params.get("r")) ?? "todos",
+      recorte:
+        (["atencao", "sem_confirmacao", "sem_fonte", "meus"] as RecorteProjetos[]).find((r) => r === params.get("r")) ??
+        "todos",
       search: params.get("q") || "",
       prioridades: (params.get("prio")?.split(",").filter(Boolean) as ProjectPriority[]) || [],
       pessoaIds: params.get("p")?.split(",").filter(Boolean) || [],

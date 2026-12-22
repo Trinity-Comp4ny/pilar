@@ -3,13 +3,14 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { supabase } from "@/lib/supabase";
 import { invocar } from "@/lib/googleDrive";
 
 const call = <T,>(acao: string, params: Record<string, unknown> = {}) =>
   invocar<T>("autodesk", { acao, ...params }, "Falha na conexão com a Autodesk.");
 const mensagem = (error: Error) => toast.error(error.message || "Tente novamente.");
-const useEstadoAutodesk = () =>
+export const useEstadoAutodesk = () =>
   useQuery({
     queryKey: ["autodesk", "status"],
     queryFn: () => call<{ configurado: boolean; conectado: boolean }>("status"),
@@ -30,11 +31,13 @@ async function conectarAutodesk(disciplina?: string) {
 export function AutodeskCard() {
   const cache = useQueryClient();
   const status = useEstadoAutodesk();
+  const [confirmar, setConfirmar] = useState(false);
   const action = useMutation({
     mutationFn: async () => {
       if (status.data?.conectado) {
         await call("desconectar");
         await cache.invalidateQueries({ queryKey: ["autodesk"] });
+        setConfirmar(false);
       } else {
         await conectarAutodesk();
       }
@@ -55,7 +58,8 @@ export function AutodeskCard() {
         ) : (
           <Button
             disabled={action.isPending || !status.data || (!status.data.configurado && !status.data.conectado)}
-            onClick={() => action.mutate()}
+            variant={status.data?.conectado ? "outline" : "brand"}
+            onClick={() => (status.data?.conectado ? setConfirmar(true) : action.mutate())}
           >
             {status.data?.conectado
               ? "Desconectar"
@@ -65,6 +69,17 @@ export function AutodeskCard() {
           </Button>
         )}
       </CardContent>
+      <ConfirmDialog
+        open={confirmar}
+        onOpenChange={setConfirmar}
+        onConfirm={() => action.mutate()}
+        loading={action.isPending}
+        keepOpen
+        variant="destructive"
+        title="Desconectar a Autodesk?"
+        description="A Pilar para de acompanhar as versões dos arquivos vinculados. Nada muda na sua conta Autodesk."
+        confirmText="Desconectar"
+      />
     </Card>
   );
 }

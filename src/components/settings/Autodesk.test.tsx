@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -41,6 +41,9 @@ describe("AutodeskCard", () => {
       .mockResolvedValueOnce({ configurado: true, conectado: false });
     const user = montar(<AutodeskCard />);
     await user.click(await screen.findByRole("button", { name: "Desconectar" }));
+    expect(invocar).toHaveBeenCalledTimes(1);
+    const dialogo = await screen.findByRole("alertdialog");
+    await user.click(within(dialogo).getByRole("button", { name: "Desconectar" }));
     expect(await screen.findByRole("button", { name: "Conectar Autodesk" })).toBeEnabled();
     expect(invocar).toHaveBeenCalledWith("autodesk", { acao: "desconectar" }, expect.any(String));
   });
