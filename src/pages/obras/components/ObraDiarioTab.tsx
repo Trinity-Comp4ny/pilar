@@ -36,6 +36,7 @@ import { RegistroGravarDialog } from "./RegistroGravarDialog";
 import { MobileFab } from "@/components/MobileFab";
 import { rascunhoDoRdo, type RascunhoRdo } from "@/pages/obras/lib/resumoDia";
 import { useObraRegistros, type ObraRegistro } from "@/pages/obras/hooks/useObraRegistros";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 const RESULTADO_LABEL: Record<ResultadoRdoTarefa, string> = {
   avancou: "Avançou",
@@ -211,7 +212,7 @@ export function ObraDiarioTab({ obraId, canEdit }: { obraId: string; canEdit: bo
           })}
         </div>
       ) : (
-        <div className="space-y-3">
+        <ListaViva className="space-y-3">
           {rdos.map((r) => (
             <Card key={r.id} className="rounded-2xl border border-black/5 bg-white">
               <CardContent className="space-y-3 p-4">
@@ -367,7 +368,7 @@ export function ObraDiarioTab({ obraId, canEdit }: { obraId: string; canEdit: bo
               </CardContent>
             </Card>
           ))}
-        </div>
+        </ListaViva>
       )}
 
       {canEdit && <MobileFab label="Gravar registro" icon={Mic} onClick={() => setGravarAberto(true)} />}

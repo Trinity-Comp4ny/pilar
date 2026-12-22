@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export interface ChecklistItem {
   id: string;
@@ -91,6 +92,12 @@ export function useDisciplinaChecklist(disciplinaId: string | undefined) {
       const { error } = await supabase.from("projeto_disciplina_checklist").update({ concluido }).eq("id", id);
       if (error) throw error;
     },
+    ...otimista<{ id: string; concluido: boolean }, ChecklistItem>(
+      queryClient,
+      ["disciplina-checklist", disciplinaId],
+      (i, { id, concluido }) => (i.id === id ? { ...i, concluido } : i),
+      "Não foi possível marcar o item"
+    ),
     onSuccess: invalidate,
   });
 
@@ -99,6 +106,12 @@ export function useDisciplinaChecklist(disciplinaId: string | undefined) {
       const { error } = await supabase.from("projeto_disciplina_checklist").delete().eq("id", id);
       if (error) throw error;
     },
+    ...otimista<string>(
+      queryClient,
+      ["disciplina-checklist", disciplinaId],
+      semOItem,
+      "Não foi possível remover o item"
+    ),
     onSuccess: invalidate,
   });
 

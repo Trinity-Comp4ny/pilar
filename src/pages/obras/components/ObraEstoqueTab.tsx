@@ -17,6 +17,7 @@ import {
   type MovimentoRow,
 } from "@/pages/obras/hooks/useObraEstoque";
 import { MaterialMovDialog } from "./MaterialMovDialog";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 type MovDialogState = { movInicial?: MovimentoRow | null; materialIdInicial?: string | null };
 
@@ -66,7 +67,7 @@ export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: b
           action={canEdit ? { label: "Registrar movimento", onClick: () => setMovDialog({}) } : undefined}
         />
       ) : (
-        <div className="space-y-3">
+        <ListaViva className="space-y-3">
           {materiais.map((m) => {
             const { comprado, aplicado, saldo, valorParado } = saldoMaterial(m.movimentos);
             return (
@@ -117,7 +118,7 @@ export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: b
                   </div>
 
                   {m.movimentos.length > 0 && (
-                    <ul className="mt-3 divide-y divide-black/5 border-t border-black/5 pt-1">
+                    <ListaViva as="ul" className="mt-3 divide-y divide-black/5 border-t border-black/5 pt-1">
                       {m.movimentos.map((mv) => {
                         const isEntrada = mv.tipo === "entrada";
                         return (
@@ -162,13 +163,13 @@ export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: b
                           </li>
                         );
                       })}
-                    </ul>
+                    </ListaViva>
                   )}
                 </CardContent>
               </Card>
             );
           })}
-        </div>
+        </ListaViva>
       )}
 
       {movDialog && (

@@ -33,6 +33,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setFaviconBadge } from "@/lib/favicon";
 import { SwipeRow } from "@/components/mobile/SwipeRow";
 import { definirBadgeApp } from "@/lib/badgeApp";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 // Só baixa quando a pessoa abre as preferências: fora do carregamento inicial.
 const PreferenciasDialog = lazy(() =>
@@ -213,7 +214,7 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
           )}
 
           {/* Lista */}
-          <div className="max-h-[420px] overflow-y-auto">
+          <ListaViva className="max-h-[420px] overflow-y-auto">
             {itens.length === 0 ? (
               <div className="px-4 py-10 text-center text-sm text-muted-foreground">
                 {categoria
@@ -293,7 +294,7 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
                 );
               })
             )}
-          </div>
+          </ListaViva>
 
           {/* Ações (só no inbox e com itens) */}
           {aba === "inbox" && itens.length > 0 && (

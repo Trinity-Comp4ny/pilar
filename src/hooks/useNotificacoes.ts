@@ -11,6 +11,7 @@ import {
   type CategoriaFiltro,
   type TipoPortal,
 } from "@/lib/notificacoes";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export type Notificacao = Tables<"notificacoes">;
 export type AbaNotificacao = "inbox" | "archive";
@@ -126,6 +127,12 @@ export function useMarcarLida() {
         .is("lido_em", null);
       if (error) throw error;
     },
+    ...otimista<string, Notificacao>(
+      queryClient,
+      LISTA_KEY,
+      (n, id) => (n.id === id ? { ...n, lido_em: n.lido_em ?? new Date().toISOString() } : n),
+      "Não foi possível marcar como lida"
+    ),
     onSuccess: () => invalidar(queryClient),
   });
 }
@@ -186,6 +193,7 @@ export function useArquivar() {
         .is("arquivada_em", null);
       if (error) throw error;
     },
+    ...otimista<string, Notificacao>(queryClient, [...LISTA_KEY, "inbox"], semOItem, "Não foi possível arquivar"),
     onSuccess: () => invalidar(queryClient),
   });
 }

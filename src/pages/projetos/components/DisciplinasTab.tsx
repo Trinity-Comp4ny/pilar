@@ -29,6 +29,7 @@ import { DisciplinaStatusBadge } from "@/pages/projetos/components/DisciplinaSta
 import { DisciplinaProjetoLinha } from "@/pages/projetos/components/DisciplinaProjetoLinha";
 import { DisciplinaGrupoAcoes } from "@/pages/projetos/components/DisciplinaGrupoAcoes";
 import type { CatalogoLinha } from "@/pages/projetos/lib/disciplinaEmLote";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 interface DisciplinaAgrupada {
   nome: string;
@@ -544,21 +545,19 @@ export function DisciplinasTab({
                 </div>
 
                 {/* Expanded: uma linha por projeto, com cabeçalho de colunas para não misturar os dois status */}
-                {isExpanded && (
-                  <div className="border-t bg-muted/10">
-                    <div className="hidden sm:grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)] gap-4 px-4 py-2 pl-11 text-xs font-semibold text-muted-foreground">
-                      <span>Projeto</span>
-                      <span>Responsável</span>
-                      <span>Prazo da disciplina</span>
-                      <span>Status da disciplina</span>
-                    </div>
-                    <div className="divide-y border-t">
-                      {grupo.projetos.map(({ projeto, disciplina }) => (
-                        <DisciplinaProjetoLinha key={projeto.id} projeto={projeto} disciplina={disciplina} />
-                      ))}
-                    </div>
+                <Recolhivel aberto={isExpanded} className="border-t bg-muted/10">
+                  <div className="hidden sm:grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)] gap-4 px-4 py-2 pl-11 text-xs font-semibold text-muted-foreground">
+                    <span>Projeto</span>
+                    <span>Responsável</span>
+                    <span>Prazo da disciplina</span>
+                    <span>Status da disciplina</span>
                   </div>
-                )}
+                  <div className="divide-y border-t">
+                    {grupo.projetos.map(({ projeto, disciplina }) => (
+                      <DisciplinaProjetoLinha key={projeto.id} projeto={projeto} disciplina={disciplina} />
+                    ))}
+                  </div>
+                </Recolhivel>
               </Card>
             );
           })}

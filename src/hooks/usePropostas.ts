@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { analytics } from "@/lib/analytics";
 import { statusBadgeClasses, statusLabel } from "@/lib/status";
 import { supabase } from "@/integrations/supabase/client";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export interface Proposta {
   id: string;
@@ -152,6 +153,7 @@ export const useDeleteProposta = () => {
       const { error } = await supabase.from("propostas").update({ deleted_at: new Date().toISOString() }).eq("id", id);
       if (error) throw error;
     },
+    ...otimista<string>(queryClient, ["propostas"], semOItem),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["propostas"] });
     },

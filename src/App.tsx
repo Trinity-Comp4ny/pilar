@@ -8,10 +8,8 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useSe
 import { ManifestDoApp } from "@/components/instalar/ManifestDoApp";
 import { toast } from "sonner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { monitoring } from "@/lib/monitoring";
-import { getSafeErrorMessage, getRawErrorMessage } from "@/lib/safeError";
-import { avisarAssinaturaSuspensa, ehErroDeAssinaturaSuspensa } from "@/lib/assinaturaSuspensa";
-import { jaReportadoPelaRede } from "@/lib/supabaseFetch";
+import { getSafeErrorMessage } from "@/lib/safeError";
+import { registrarFalhaDeAcao, reportarFalha } from "@/lib/falhaDeQuery";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ImpersonationProvider } from "@/contexts/ImpersonationContext";
@@ -164,22 +162,6 @@ const PasswordReset = lazy(() => import("./pages/PasswordReset"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const SemAcesso = lazy(() => import("./pages/SemAcesso"));
 
-/**
- * Falha do react-query que a camada de rede (supabaseFetch) ainda não reportou: sem duplicar, e
- * com fingerprint por origem para não virar tudo uma issue só, "Erro inesperado".
- */
-function reportarFalha(origem: "query" | "mutation", err: unknown, extra: Record<string, unknown>, chave = "") {
-  if (jaReportadoPelaRede(err)) return;
-  // Supabase retorna PostgrestError (objeto plano, não instanceof Error);
-  // sem isso o Sentry recebia "[object Object]" e perdia a causa real.
-  const raw = getRawErrorMessage(err) || "Erro inesperado";
-  monitoring.captureException(
-    err instanceof Error ? err : new Error(raw),
-    { source: `react-query.${origem}`, ...extra },
-    { fingerprint: ["react-query", origem, chave, raw] }
-  );
-}
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -191,8 +173,7 @@ const queryClient = new QueryClient({
     mutations: {
       onError: (error, variables) => {
         toast.error(getSafeErrorMessage(error));
-        if (ehErroDeAssinaturaSuspensa(error)) avisarAssinaturaSuspensa();
-        reportarFalha("mutation", error, { variables });
+        registrarFalhaDeAcao(error, variables);
       },
     },
   },

@@ -7,6 +7,7 @@ import { errorMessage } from "@/lib/errors";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { softDelete, restaurar } from "@/lib/softDelete";
 import { analytics } from "@/lib/analytics";
+import { otimista, semOItem } from "@/lib/otimista";
 
 /**
  * Mensagem escrita pela própria edge function (`safeErrorResponse`) para o usuário:
@@ -307,6 +308,7 @@ export const useClientes = (options: UseClientesOptions = {}) => {
     },
   });
 
+  const tirar = otimista<string>(queryClient, ["clientes"], semOItem);
   const deleteMutation = useMutation({
     // Soft delete: preserva receitas/propostas/leads históricos (FK ON DELETE
     // SET NULL orfanaria esses registros num hard delete).
@@ -315,6 +317,7 @@ export const useClientes = (options: UseClientesOptions = {}) => {
       const error = await softDelete("clientes", id);
       if (error) throw error;
     },
+    onMutate: tirar.onMutate,
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ["clientes"] });
       toast.success("Cliente excluído", {
@@ -324,7 +327,8 @@ export const useClientes = (options: UseClientesOptions = {}) => {
         },
       });
     },
-    onError: (error: unknown) => {
+    onError: (error: unknown, id, contexto) => {
+      tirar.onError(error, id, contexto);
       toast.error("Erro ao excluir", { description: errorMessage(error) });
     },
   });

@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toPrioridade, type Prioridade, type StatusBucket } from "@/lib/tarefas/status";
 import type { LinkItem } from "@/components/LinksEditor";
 import type { Json, TablesUpdate } from "@/integrations/supabase/types";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export type PessoaOpcao = { id: string; nome: string; avatarUrl?: string | null; profileId?: string | null };
 
@@ -413,7 +414,8 @@ export function useTarefaMutations() {
         await syncResponsaveis(id, empresaId, responsaveis);
       }
     },
-    onSuccess: invalidate,
+    // Também na falha: quem chama já mostrou o valor novo, e ele não foi salvo.
+    onSettled: invalidate,
   });
 
   const excluir = useMutation({
@@ -421,6 +423,7 @@ export function useTarefaMutations() {
       const { error } = await supabase.from("tarefas").delete().eq("id", id);
       if (error) throw error;
     },
+    ...otimista<string>(qc, ["meu-trabalho", "tarefas"], semOItem),
     onSuccess: invalidate,
   });
 

@@ -3,6 +3,7 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { softDelete } from "@/lib/softDelete";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export type CotacaoRow = Tables<"obra_cotacao">;
 export type PropostaRow = Tables<"obra_cotacao_proposta">;
@@ -101,6 +102,7 @@ export function useDeleteCotacao(obraId: string) {
       const error = await softDelete("obra_cotacao", id);
       if (error) throw error;
     },
+    ...otimista<string>(qc, cotacoesKey(obraId), semOItem, "Não foi possível excluir a cotação"),
     onSuccess: () => qc.invalidateQueries({ queryKey: cotacoesKey(obraId) }),
   });
 }

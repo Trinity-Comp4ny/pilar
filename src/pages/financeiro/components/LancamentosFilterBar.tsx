@@ -35,6 +35,7 @@ import {
   type LancamentosFilters,
   type QuickFilter,
 } from "./lancamentosFilters";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 interface Props {
   filters: LancamentosFilters;
@@ -471,31 +472,29 @@ function CheckboxSearchSection({
         </div>
         <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
-      {open && (
-        <div className="px-4 pb-3 space-y-2">
-          <Input
-            placeholder={placeholder}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-8 text-xs"
-          />
-          <div className="max-h-48 overflow-y-auto -mx-1">
-            {filtered.length === 0 ? (
-              <p className="text-xs text-muted-foreground text-center py-3">Nenhum resultado</p>
-            ) : (
-              filtered.map((i) => (
-                <label
-                  key={i.value}
-                  className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted cursor-pointer text-xs"
-                >
-                  <Checkbox checked={selected.includes(i.value)} onCheckedChange={() => toggle(i.value)} />
-                  <span className="truncate">{i.label}</span>
-                </label>
-              ))
-            )}
-          </div>
+      <Recolhivel aberto={open} className="px-4 pb-3 space-y-2">
+        <Input
+          placeholder={placeholder}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-8 text-xs"
+        />
+        <div className="max-h-48 overflow-y-auto -mx-1">
+          {filtered.length === 0 ? (
+            <p className="text-xs text-muted-foreground text-center py-3">Nenhum resultado</p>
+          ) : (
+            filtered.map((i) => (
+              <label
+                key={i.value}
+                className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted cursor-pointer text-xs"
+              >
+                <Checkbox checked={selected.includes(i.value)} onCheckedChange={() => toggle(i.value)} />
+                <span className="truncate">{i.label}</span>
+              </label>
+            ))
+          )}
         </div>
-      )}
+      </Recolhivel>
     </div>
   );
 }

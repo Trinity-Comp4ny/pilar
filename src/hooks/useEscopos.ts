@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { otimista, semOItem } from "@/lib/otimista";
 
 /**
  * Escopo lido da view escopos_safe (ADR 0046): valor do aditivo, custo do escopo e custo
@@ -180,6 +181,7 @@ export function useRejeitarEscopo() {
       const { error } = await supabase.from("escopos").update({ status: "rejeitado" }).eq("id", params.escopoId);
       if (error) throw error;
     },
+    ...otimista<{ escopoId: string; projetoId: string }>(qc, pendenciasKey, (e, { escopoId }) => semOItem(e, escopoId)),
     onSuccess: (_data, params) => {
       qc.invalidateQueries({ queryKey: escoposKey(params.projetoId) });
       qc.invalidateQueries({ queryKey: ["projeto-timeline", params.projetoId] });
@@ -202,6 +204,7 @@ export function useAdiarEscopo() {
       const { error } = await supabase.from("escopos").update({ adiado_ate: adiadoAte }).eq("id", params.escopoId);
       if (error) throw error;
     },
+    ...otimista<{ escopoId: string; dias: number }>(qc, pendenciasKey, (e, { escopoId }) => semOItem(e, escopoId)),
     onSuccess: () => qc.invalidateQueries({ queryKey: pendenciasKey }),
   });
 }

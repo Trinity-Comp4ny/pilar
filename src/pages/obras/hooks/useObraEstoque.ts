@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { softDelete } from "@/lib/softDelete";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export type MaterialRow = Tables<"obra_material">;
 export type MovimentoRow = Tables<"obra_material_mov">;
@@ -78,6 +79,7 @@ export function useDeleteMaterial(obraId: string) {
       const error = await softDelete("obra_material", id);
       if (error) throw error;
     },
+    ...otimista<string>(qc, estoqueKey(obraId), semOItem, "Não foi possível excluir o material"),
     onSuccess: () => qc.invalidateQueries({ queryKey: estoqueKey(obraId) }),
   });
 }

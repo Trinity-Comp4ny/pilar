@@ -35,6 +35,7 @@ import { McpProjetoCard } from "./McpProjetoCard";
 import { McpFinanceiroCard } from "./McpFinanceiroCard";
 import { PendenciaCard } from "./PendenciaCard";
 import { AREAS, agrupar, contarPorArea, plural } from "./lib/pendencias";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 const HEARTBEAT_STALE_HORAS = 30; // roda diariamente às 06:15 UTC; folga sobre 24h pra não alarmar à toa
 const POR_GRUPO = 6;
@@ -153,7 +154,7 @@ export function PendenciasTab() {
     const aberto = expandidos[id] ?? false;
     const lote = aberto ? itens : itens.slice(0, POR_GRUPO);
     return (
-      <section aria-labelledby={`grupo-${id}`} className="space-y-2">
+      <ListaViva as="section" aria-labelledby={`grupo-${id}`} className="space-y-2">
         <h2 id={`grupo-${id}`} className="flex items-baseline gap-2 text-xs font-semibold text-muted-foreground">
           {titulo}
           <span className="text-xs font-normal normal-case tracking-normal">{nota}</span>
@@ -177,7 +178,7 @@ export function PendenciasTab() {
             {aberto ? "Mostrar menos" : `Mostrar mais ${itens.length - POR_GRUPO}`}
           </Button>
         )}
-      </section>
+      </ListaViva>
     );
   };
 
@@ -302,7 +303,7 @@ export function PendenciasTab() {
             (mostrarAditivos && itensAditivo.length > 0) ||
             (mostrarMcp && pedidosMcp.length > 0) ||
             (mostrarProjetos && pedidosProjetos.length > 0)) && (
-            <section aria-labelledby="grupo-prontas" className="space-y-2">
+            <ListaViva as="section" aria-labelledby="grupo-prontas" className="space-y-2">
               <h2 id="grupo-prontas" className="flex items-baseline gap-2 text-xs font-semibold text-muted-foreground">
                 Prontos para você aprovar
                 <span className="text-xs font-normal normal-case tracking-normal">
@@ -357,14 +358,14 @@ export function PendenciasTab() {
                   onDispensar={handleDispensar}
                 />
               ))}
-            </section>
+            </ListaViva>
           )}
 
           {renderGrupo("urgentes", "Urgente", "sem ação preparada", grupos.urgentes)}
           {renderGrupo("semana", "Esta semana", plural(grupos.semana.length, "item", "itens"), grupos.semana)}
 
           {grupos.planejar.length > 0 && (
-            <section aria-labelledby="grupo-planejar" className="space-y-2">
+            <ListaViva as="section" aria-labelledby="grupo-planejar" className="space-y-2">
               <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed bg-surface-card p-3 text-sm">
                 <h2 id="grupo-planejar" className="font-normal text-ink-soft">
                   <strong className="font-semibold text-foreground">Para planejar</strong> ·{" "}
@@ -384,7 +385,7 @@ export function PendenciasTab() {
                     onDispensar={handleDispensar}
                   />
                 ))}
-            </section>
+            </ListaViva>
           )}
 
           {visiveis.length === 0 &&
