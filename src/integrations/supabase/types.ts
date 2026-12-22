@@ -3294,6 +3294,184 @@ export type Database = {
           },
         ]
       }
+      extrato_importacoes: {
+        Row: {
+          arquivo_hash: string
+          arquivo_nome: string
+          ate: string
+          conta_id: string
+          criado_em: string
+          criado_por: string | null
+          de: string
+          empresa_id: string
+          id: string
+          novas: number
+          repetidas: number
+        }
+        Insert: {
+          arquivo_hash: string
+          arquivo_nome: string
+          ate: string
+          conta_id: string
+          criado_em?: string
+          criado_por?: string | null
+          de: string
+          empresa_id: string
+          id?: string
+          novas?: number
+          repetidas?: number
+        }
+        Update: {
+          arquivo_hash?: string
+          arquivo_nome?: string
+          ate?: string
+          conta_id?: string
+          criado_em?: string
+          criado_por?: string | null
+          de?: string
+          empresa_id?: string
+          id?: string
+          novas?: number
+          repetidas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_importacoes_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "contas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "view_financas_resumo"
+            referencedColumns: ["conta_id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extrato_movimentos: {
+        Row: {
+          alvo_id: string | null
+          alvo_tipo: string | null
+          chave: string
+          conta_id: string
+          criou_alvo: boolean
+          data: string
+          decidido_em: string | null
+          decidido_por: string | null
+          descricao: string
+          empresa_id: string
+          estado_anterior: Json | null
+          id: string
+          importacao_id: string
+          motivo: string | null
+          situacao: string
+          valor: number
+        }
+        Insert: {
+          alvo_id?: string | null
+          alvo_tipo?: string | null
+          chave: string
+          conta_id: string
+          criou_alvo?: boolean
+          data: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          descricao: string
+          empresa_id: string
+          estado_anterior?: Json | null
+          id?: string
+          importacao_id: string
+          motivo?: string | null
+          situacao?: string
+          valor: number
+        }
+        Update: {
+          alvo_id?: string | null
+          alvo_tipo?: string | null
+          chave?: string
+          conta_id?: string
+          criou_alvo?: boolean
+          data?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          descricao?: string
+          empresa_id?: string
+          estado_anterior?: Json | null
+          id?: string
+          importacao_id?: string
+          motivo?: string | null
+          situacao?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_movimentos_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "contas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "view_financas_resumo"
+            referencedColumns: ["conta_id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_decidido_por_fkey"
+            columns: ["decidido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_decidido_por_fkey"
+            columns: ["decidido_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_importacao_id_fkey"
+            columns: ["importacao_id"]
+            isOneToOne: false
+            referencedRelation: "extrato_importacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       faturas: {
         Row: {
           ano_referencia: number
@@ -12864,6 +13042,51 @@ export type Database = {
         Returns: undefined
       }
       executar_acao_agente: { Args: { p_run_id: string }; Returns: Json }
+      extrato_conciliar: { Args: { p_pares: Json }; Returns: number }
+      extrato_desfazer: { Args: { p_movimento: string }; Returns: undefined }
+      extrato_fila: {
+        Args: { p_conta: string }
+        Returns: {
+          alvo: Json
+          candidatos: Json
+          criou_alvo: boolean
+          data: string
+          decidido_em: string
+          decidido_por: string
+          descricao: string
+          id: string
+          motivo: string
+          situacao: string
+          valor: number
+        }[]
+      }
+      extrato_ignorar: {
+        Args: { p_motivo: string; p_movimento: string }
+        Returns: undefined
+      }
+      extrato_importar: {
+        Args: {
+          p_arquivo: string
+          p_conta: string
+          p_hash: string
+          p_linhas: Json
+        }
+        Returns: {
+          importacao_id: string
+          ja_importado_em: string
+          novas: number
+          repetidas: number
+        }[]
+      }
+      extrato_lancar: {
+        Args: {
+          p_categoria?: string
+          p_descricao: string
+          p_movimento: string
+          p_projeto?: string
+        }
+        Returns: string
+      }
       fases_do_projeto: {
         Args: { p_projeto_id: string }
         Returns: {
