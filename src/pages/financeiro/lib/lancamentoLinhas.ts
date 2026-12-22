@@ -34,6 +34,9 @@ export function montarLinhasNovas(
 ) {
   const valorParcela = Math.round((valorNum / numParcelas) * 100) / 100;
   const dataCompetenciaStr = dataCompetencia;
+  // Parcelado já tem as próximas; repetir por cima criaria lançamento em dobro.
+  const recorrente = data.recorrente && numParcelas === 1;
+  const recorrencia = { recorrente, periodicidade: recorrente ? data.periodicidade : null };
   return Array.from({ length: numParcelas }, (_, i) => {
     const dataParcela = addMonths(data.dataVencimento, i);
     const dataStr = format(dataParcela, "yyyy-MM-dd");
@@ -60,6 +63,7 @@ export function montarLinhasNovas(
           grupo_parcela: grupoParcela,
           parcela_numero: numParcelas > 1 ? i + 1 : null,
           parcela_total: numParcelas > 1 ? numParcelas : null,
+          ...recorrencia,
         }
       : {
           data_vencimento: dataStr,
@@ -80,8 +84,7 @@ export function montarLinhasNovas(
           grupo_parcela: grupoParcela,
           parcela_numero: numParcelas > 1 ? i + 1 : null,
           parcela_total: numParcelas > 1 ? numParcelas : null,
-          recorrente: data.recorrente,
-          periodicidade: data.recorrente ? data.periodicidade : null,
+          ...recorrencia,
         };
   });
 }

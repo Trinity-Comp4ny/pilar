@@ -124,14 +124,14 @@ SELECT is(
 );
 
 -- =============================================
--- View lancamentos: recorrente/periodicidade só p/ despesa
+-- View lancamentos: receita também pode ser recorrente (SPEC 199)
 -- (RESET ROLE: checagem estrutural, não depende de RLS/empresa)
 -- =============================================
 RESET ROLE;
 SELECT is(
   (SELECT recorrente FROM public.lancamentos WHERE tipo = 'receita' LIMIT 1),
-  NULL::boolean,
-  'view lancamentos: recorrente é sempre NULL pra receita'
+  false,
+  'view lancamentos: recorrente vem da receita'
 );
 
 SELECT * FROM finish();
