@@ -41,6 +41,9 @@ vi.mock("sonner", () => ({ toast: m.toast }));
 
 import { CoordenacaoTab } from "./CoordenacaoTab";
 
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.scrollIntoView ??= () => undefined;
+
 const ap = (numero: number, titulo: string, p: Partial<Apontamento> = {}): Apontamento => ({
   id: `a${numero}`,
   numero,
@@ -275,5 +278,63 @@ describe("CoordenacaoTab", () => {
     expect(screen.getByText(/já substituída/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     expect(screen.getByLabelText("Documento")).toHaveTextContent("EST-05 R03");
+  });
+
+  it("ordena pelas colunas e filtra por disciplina e responsável", async () => {
+    m.lista.data = [
+      ap(1, "Primeiro", { prazo: "2027-02-01", responsavel_id: "pe1" }),
+      ap(2, "Segundo", { prioridade: "critica", prazo: "2027-01-01" }),
+    ];
+    montar();
+    const titulos = () => screen.getAllByText(/^(Primeiro|Segundo)$/).map((e) => e.textContent);
+    for (const coluna of ["Prazo", "Prioridade", "Apontamento"]) {
+      await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${coluna}`) }));
+      expect(titulos()).toHaveLength(2);
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Responsável" }));
+    await userEvent.click(screen.getByRole("option", { name: "A definir" }));
+    expect(titulos()).toEqual(["Segundo"]);
+    await userEvent.click(screen.getByRole("button", { name: "Disciplina" }));
+    await userEvent.click(screen.getByRole("option", { name: "Hidráulico" }));
+    expect(screen.queryByText("Segundo")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Novo apontamento" }));
+    expect(screen.getByRole("dialog", { name: "Novo apontamento" })).toBeInTheDocument();
+  });
+
+  it("comenta sem mudar a situação e cancela com motivo", async () => {
+    m.lista.data = [ap(1, "Aberto")];
+    montar();
+    fireEvent.click(screen.getByText("Aberto", { selector: "p" }));
+    const painel = within(screen.getByRole("dialog"));
+    fireEvent.change(painel.getByRole("textbox"), { target: { value: "Ciente" } });
+    fireEvent.click(painel.getByRole("button", { name: "Só comentar" }));
+    await waitFor(() => expect(m.mover).toHaveBeenCalledWith(expect.objectContaining({ acao: "comentar" })));
+    await waitFor(() => expect(painel.getByRole("textbox")).toHaveValue(""));
+    fireEvent.change(painel.getByRole("textbox"), { target: { value: "Duplicado" } });
+    fireEvent.click(painel.getByRole("button", { name: "Cancelar apontamento" }));
+    await waitFor(() => expect(m.mover).toHaveBeenLastCalledWith(expect.objectContaining({ acao: "cancelar" })));
+  });
+
+  it("escolhe responsável, categoria e documento no formulário", async () => {
+    m.lista.data = [ap(1, "Editar isto")];
+    montar();
+    fireEvent.click(screen.getByText("Editar isto"));
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    for (const [campo, opcao] of [
+      ["Responsável", "Beatriz Rocha"],
+      ["Categoria", "Definição"],
+      ["Documento", "EST-05 R03"],
+    ]) {
+      await userEvent.click(screen.getByRole("combobox", { name: campo }));
+      await userEvent.click(screen.getByRole("option", { name: opcao }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(m.salvar).toHaveBeenCalledWith({
+        id: "a1",
+        dados: expect.objectContaining({ categoria: "definicao", documento_versao_id: "dv1" }),
+      })
+    );
+    expect(m.salvar.mock.calls[0][0].dados.responsavel_id).toBe("pe1");
   });
 });

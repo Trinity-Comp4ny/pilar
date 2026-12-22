@@ -1,4 +1,5 @@
 import { z } from "../_shared/schemas.ts";
+import { espacos, trechoLiteral } from "../_shared/trecho.ts";
 
 export const CATEGORIAS = [
   "interferencia",
@@ -47,20 +48,6 @@ export interface ItemConferido {
   responsavel_id: string | null;
   prazo: string | null;
   parecido_id: string | null;
-}
-
-const espacos = (t: string) => t.replace(/\s+/g, " ");
-
-/** Acha o trecho na ata tolerando só espaço e quebra de linha, e devolve o pedaço exatamente como está lá. */
-export function trechoLiteral(texto: string, trecho: string): string | null {
-  const alvo = espacos(trecho).trim();
-  if (alvo.length < 8) return null;
-  const padrao = alvo
-    .split(" ")
-    .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("\\s+");
-  const achado = texto.match(new RegExp(padrao, "i"))?.[0];
-  return achado ? achado.slice(0, 600) : null;
 }
 
 const dataValida = (d: string | null | undefined) => {

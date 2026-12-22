@@ -111,6 +111,32 @@ export function supabaseMock() {
         }
         if (rpc === "listar_origens_clientes")
           return send(200, [{ origem: "indicação" }, { origem: "site" }, { origem: "Instagram" }]);
+        if (url.pathname.endsWith("/functions/v1/projeto-perguntar")) {
+          return send(200, {
+            resposta:
+              "O traçado do tubo de queda ainda está em correção. Beatriz ficou de rever, porque ele cruza a viga V12 no 2º pavimento.",
+            citacoes: [
+              {
+                tipo: "ata",
+                id: "ata8",
+                titulo: "Compatibilização, semana 50",
+                data: "2026-12-15",
+                obsoleta: false,
+                trecho: "O tubo de queda do Banheiro 2 cruza a viga V12. Beatriz vai rever o traçado.",
+              },
+              {
+                tipo: "apontamento",
+                id: "ap5",
+                titulo: "AP-005",
+                data: "2026-12-10",
+                obsoleta: false,
+                trecho: "Shaft hidráulico cruza a viga V12. Situação: em correção.",
+              },
+            ],
+            consultadas: 18,
+            total: 18,
+          });
+        }
         if (url.pathname.endsWith("/functions/v1/proposta-link")) {
           // Página pública da proposta (link compartilhado): dado fixo para os prints.
           let corpo = "";

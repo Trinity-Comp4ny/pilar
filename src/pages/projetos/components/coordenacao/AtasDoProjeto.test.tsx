@@ -214,4 +214,12 @@ describe("AtasDoProjeto", () => {
     abrir();
     expect(screen.queryByText("Item 1")).toBeNull();
   });
+
+  it("com atas na lista, abre e fecha a nova ata", () => {
+    m.atas.data = [ata()];
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: "Nova ata" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });

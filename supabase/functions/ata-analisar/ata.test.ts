@@ -1,5 +1,6 @@
 import { assertEquals, assertStringIncludes } from "https://deno.land/std@0.168.0/testing/asserts.ts";
-import { conferirSaida, SaidaSchema, trechoLiteral } from "./esquema.ts";
+import { trechoLiteral } from "../_shared/trecho.ts";
+import { conferirSaida, SaidaSchema } from "./esquema.ts";
 import { mensagemDoUsuario, promptDoSistema } from "./prompt.ts";
 
 const TEXTO = "1. O shaft hidráulico cruza a viga V12.\n   Camila vai desviar até 30/11.\n2. Aprovado o piso vinílico.";
