@@ -1,7 +1,11 @@
+import { diffDays, parseDate, startOfWeek } from "@/lib/cronograma";
+import type { StatusTone } from "@/lib/status";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 
 export type FlatRow =
-  { kind: "item"; data: Lancamento; isChild: boolean } | { kind: "group"; groupId: string; items: Lancamento[] };
+  | { kind: "item"; data: Lancamento; isChild: boolean }
+  | { kind: "group"; groupId: string; items: Lancamento[] }
+  | { kind: "semana"; id: string; rotulo: string };
 
 export const isPaidStatus = (l: Lancamento) =>
   (l.tipo === "receita" && (l.status === "Recebido" || l.status === "Recebida")) ||
@@ -81,4 +85,48 @@ export function montarLinhasAgrupadas(
   }
   for (const gid of grupos.keys()) if (!emitidos.has(gid)) emitirGrupo(gid);
   return resultado;
+}
+
+/** Nome da semana de uma data, em relação a hoje. */
+export function rotuloDaSemana(dia: string | null, hoje: Date = new Date()): string {
+  const data = parseDate(dia);
+  if (!data) return "Sem data";
+  const inicio = startOfWeek(data);
+  const semanas = Math.round(diffDays(startOfWeek(parseDate(chaveDoDia(hoje))!), inicio) / 7);
+  if (semanas === 0) return "Esta semana";
+  if (semanas === 1) return "Próxima semana";
+  if (semanas === -1) return "Semana passada";
+  return `Semana de ${inicio.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })}`;
+}
+
+const chaveDoDia = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/**
+ * Separa as linhas por semana. Só faz sentido com a lista ordenada por data, que no banco é a do
+ * pagamento quando houve e a do vencimento quando não. A parcela aberta dentro do grupo segue o grupo.
+ */
+export function separarPorSemana(linhas: FlatRow[], hoje: Date = new Date()): FlatRow[] {
+  const saida: FlatRow[] = [];
+  let atual = "";
+  for (const linha of linhas) {
+    if (linha.kind !== "semana" && !(linha.kind === "item" && linha.isChild)) {
+      const l = linha.kind === "group" ? linha.items[0] : linha.data;
+      const rotulo = rotuloDaSemana(l.data_efetivacao ?? l.data_vencimento, hoje);
+      if (rotulo !== atual) {
+        atual = rotulo;
+        saida.push({ kind: "semana", id: `${rotulo}-${saida.length}`, rotulo });
+      }
+    }
+    saida.push(linha);
+  }
+  return saida;
+}
+
+/** Situação em palavras de quem cobra e paga. "Pendente" não dizia o que falta. */
+export function situacaoDoLancamento(l: Lancamento): { rotulo: string; tom: StatusTone } {
+  if (isPaidStatus(l)) return { rotulo: l.status, tom: "positive" };
+  if (isOverdue(l)) return { rotulo: "Atrasado", tom: "danger" };
+  if (l.status !== "Pendente" || l.tipo === "transferencia") return { rotulo: l.status, tom: "neutral" };
+  return { rotulo: l.tipo === "receita" ? "A receber" : "A pagar", tom: "info" };
 }

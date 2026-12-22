@@ -1,6 +1,6 @@
-import { ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, Check, Pencil, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Check, Pencil, Trash2 } from "lucide-react";
+import { PontoStatus } from "@/components/StatusBadge";
+import { RowActions } from "@/components/data/RowActions";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDateDisplay } from "@/lib/dateUtils";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
+import { situacaoDoLancamento } from "./lancamentosRows";
 
 interface Props {
   l: Lancamento;
@@ -23,7 +24,6 @@ interface Props {
   cellTextSize: string;
   measureRef: (el: Element | null) => void;
   dataIndex: number;
-  isPaidStatus: (l: Lancamento) => boolean;
   isOverdue: (l: Lancamento) => boolean;
   getDisplayDate: (
     efetivacao: string | null | undefined,
@@ -38,23 +38,10 @@ interface Props {
   onStatusChange: (l: Lancamento, s: string) => void;
 }
 
-function StatusBadge({
-  l,
-  canEdit,
-  isPaidStatus,
-  isOverdue,
-  onChange,
-}: {
-  l: Lancamento;
-  canEdit: boolean;
-  isPaidStatus: (l: Lancamento) => boolean;
-  isOverdue: (l: Lancamento) => boolean;
-  onChange: (s: string) => void;
-}) {
+function Situacao({ l, canEdit, onChange }: { l: Lancamento; canEdit: boolean; onChange: (s: string) => void }) {
   const isReceita = l.tipo === "receita";
   const isTransf = l.tipo === "transferencia";
-  const paid = isPaidStatus(l);
-  const overdue = isOverdue(l);
+  const { rotulo, tom } = situacaoDoLancamento(l);
 
   const options: { value: string; label: string }[] = isTransf
     ? [
@@ -71,33 +58,21 @@ function StatusBadge({
           { value: "Pago", label: "Pago" },
         ];
 
-  const badge = (
-    <Badge
-      variant={paid && isReceita ? "default" : "secondary"}
-      className={cn(
-        "text-xs cursor-pointer transition-colors",
-        paid && !isReceita && !isTransf && "bg-negative text-white hover:bg-negative/90",
-        paid && isTransf && "bg-info-mid text-white hover:bg-info-mid/90",
-        !paid && overdue && "bg-warning-soft text-warning-strong hover:bg-warning-mid"
-      )}
-    >
-      {overdue && !paid ? "Atrasado" : l.status}
-    </Badge>
-  );
+  const ponto = <PontoStatus tom={tom}>{rotulo}</PontoStatus>;
 
-  if (!canEdit) return badge;
+  if (!canEdit) return ponto;
 
   return (
     <DropdownMenu>
-      {/* O Badge é um div: o gatilho precisa ser um botão de verdade para o aria-expanded
+      {/* O ponto é só texto: o gatilho precisa ser um botão de verdade para o aria-expanded
           do menu ser válido e o status ser alcançável pelo teclado. */}
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Status: ${overdue && !paid ? "Atrasado" : l.status}. Alterar`}
-          className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`Status: ${rotulo}. Alterar`}
+          className="rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {badge}
+          {ponto}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="text-xs">
@@ -125,7 +100,6 @@ export function LancamentosItemRow({
   cellTextSize,
   measureRef,
   dataIndex,
-  isPaidStatus,
   isOverdue,
   getDisplayDate,
   rowKey,
@@ -141,6 +115,12 @@ export function LancamentosItemRow({
   const dataExibir = getDisplayDate(l.data_efetivacao, l.data_vencimento, l.status);
   const overdue = isOverdue(l);
   const k = rowKey(l);
+  const parcela =
+    !isTransf && l.parcela_numero && l.parcela_total && l.parcela_total > 1
+      ? `parcela ${l.parcela_numero} de ${l.parcela_total}`
+      : null;
+  const conta = isTransf ? ["Transferência", l.conta_nome] : [];
+  const apoio = [...conta, l.contraparte_nome, parcela].filter(Boolean).join(" · ");
 
   return (
     <tr
@@ -160,46 +140,27 @@ export function LancamentosItemRow({
           <Checkbox checked={isSel} onCheckedChange={() => onToggleRow(l)} aria-label="Selecionar linha" />
         </td>
       )}
-      <td className={cn(cellPad, isChild && "pl-8")}>
-        <span
-          className={cn(
-            "inline-flex items-center justify-center h-7 w-7 rounded-full",
-            isTransf
-              ? "bg-info-soft text-info-mid"
-              : isReceita
-                ? "bg-positive/10 text-positive-strong"
-                : "bg-negative/10 text-negative-strong"
-          )}
-          title={isTransf ? "Transferência" : isReceita ? "Receita" : "Despesa"}
-        >
-          {isTransf ? (
-            <ArrowLeftRight className="h-4 w-4" />
-          ) : isReceita ? (
-            <ArrowUpCircle className="h-4 w-4" />
-          ) : (
-            <ArrowDownCircle className="h-4 w-4" />
-          )}
-        </span>
-      </td>
-      <td className={cn(cellPad, cellTextSize, "whitespace-nowrap", overdue && "text-danger-mid font-medium")}>
-        {formatDateDisplay(dataExibir)}
-        {/* "Atrasado" embaixo da data, não ao lado: na mesma linha a coluna dobrava de largura. */}
-        {overdue && <span className="block text-xs uppercase leading-none">atrasado</span>}
-      </td>
       <td
-        className={cn(cellPad, "font-medium max-w-[200px] 2xl:max-w-[280px] truncate", cellTextSize)}
-        title={l.descricao}
-      >
-        {l.descricao}
-        {isTransf && l.conta_nome && (
-          <span className="ml-1 text-xs text-muted-foreground font-normal">({l.conta_nome})</span>
+        className={cn(
+          cellPad,
+          cellTextSize,
+          "whitespace-nowrap",
+          isChild && "pl-8",
+          overdue && "text-danger-mid font-medium"
         )}
-      </td>
-      <td
-        className={cn(cellPad, "max-w-[140px] truncate 2xl:max-w-[200px]", cellTextSize)}
-        title={l.contraparte_nome ?? undefined}
       >
-        {isTransf ? (l.contraparte_nome ?? "-") : l.contraparte_nome || "-"}
+        {formatDateDisplay(dataExibir)}
+      </td>
+      {/* Quem paga ou recebe e a parcela ficam embaixo da descrição: três colunas a menos. */}
+      <td className={cn(cellPad, "max-w-[260px] 2xl:max-w-[380px]", cellTextSize)}>
+        <span className="block truncate font-medium" title={l.descricao}>
+          {l.descricao}
+        </span>
+        {apoio && (
+          <span className="block truncate text-xs text-muted-foreground" title={apoio}>
+            {apoio}
+          </span>
+        )}
       </td>
       {/* Categoria e projeto cortam com reticências (nome inteiro no title): sem limite, um
           nome longo empurrava Valor e Status para fora da tela num notebook 13". */}
@@ -215,11 +176,6 @@ export function LancamentosItemRow({
       >
         {isTransf ? "-" : l.projeto_nome || "-"}
       </td>
-      <td className={cn(cellPad, "whitespace-nowrap text-xs text-muted-foreground")}>
-        {!isTransf && l.parcela_numero && l.parcela_total && l.parcela_total > 1
-          ? `${l.parcela_numero}/${l.parcela_total}`
-          : ""}
-      </td>
       <td
         className={cn(
           cellPad,
@@ -232,36 +188,17 @@ export function LancamentosItemRow({
         {isTransf ? "⇄" : isReceita ? "+" : "−"} {formatCurrency(l.valor)}
       </td>
       <td className={cellPad} onClick={(e) => e.stopPropagation()}>
-        <StatusBadge
-          l={l}
-          canEdit={canEdit}
-          isPaidStatus={isPaidStatus}
-          isOverdue={isOverdue}
-          onChange={(s) => onStatusChange(l, s)}
-        />
+        <Situacao l={l} canEdit={canEdit} onChange={(s) => onStatusChange(l, s)} />
       </td>
       <td className={cellPad} onClick={(e) => e.stopPropagation()}>
         {canEdit && (
-          <div className="flex gap-1 justify-end">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 sm:h-8 sm:w-8 text-info-mid hover:bg-info-soft"
-              onClick={() => onEdit(l)}
-              aria-label="Editar lançamento"
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 sm:h-8 sm:w-8 text-danger-mid hover:bg-danger-soft"
-              onClick={() => onDelete(l)}
-              aria-label="Excluir lançamento"
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
+          <RowActions
+            label={l.descricao}
+            actions={[
+              { label: "Editar", icon: Pencil, onClick: () => onEdit(l) },
+              { label: "Excluir", icon: Trash2, destructive: true, onClick: () => onDelete(l) },
+            ]}
+          />
         )}
       </td>
     </tr>

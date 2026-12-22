@@ -1044,6 +1044,8 @@ export function tabelas(nLeads) {
       ...[
         ["lc7", "receita", "Parcela 2 de 4", "Construtora Horizonte", "Edifício Seed", 80000, atras(5), "Atrasado"],
         ["lc8", "despesa", "Medição nº 4", "João Silva", "Reforma Parque das Águas", 6200, atras(0), "Pendente"],
+        ["lc10", "despesa", "Ferro e Cia · NF 4471", "Ferro e Cia", "Reforma Parque das Águas", 780, atras(8), "Pago"],
+        ["lc11", "receita", "Aditivo 1", "Construtora Horizonte", "Edifício Seed", 20000, atras(9), "Recebido"],
         ["lc9", "despesa", "Aluguel do escritório", "Imobiliária Centro", null, 4800, atras(-3), "Pendente"],
       ].map(([id, tipo, descricao, contraparte_nome, projeto_nome, valor, quando, status]) => ({
         id,
@@ -1054,7 +1056,8 @@ export function tabelas(nLeads) {
         projeto_id: null,
         valor,
         data_vencimento: quando.slice(0, 10),
-        data_efetivacao: null,
+        data_efetivacao: status === "Pago" || status === "Recebido" ? quando.slice(0, 10) : null,
+        categoria_nome: tipo === "receita" ? "Honorários" : "Material e serviço",
         status,
       })),
       {

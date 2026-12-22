@@ -234,6 +234,10 @@ function setup(filters: LancamentosFilters = defaultFilters) {
 }
 
 const linha = (texto: string) => screen.getByText(texto).closest("tr") as HTMLTableRowElement;
+const acao = async (texto: string, nome: "Editar" | "Excluir") => {
+  await userEvent.click(within(linha(texto)).getByRole("button", { name: `Mais ações de ${texto}` }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: nome }));
+};
 const nb = (s: string | null | undefined) => (s ?? "").replace(/\u00a0/g, " ");
 
 const despesa = lanc({ id: "d-1", descricao: "Aluguel", contraparte_nome: "Imobiliária", categoria_nome: "Fixas" });
@@ -291,21 +295,17 @@ describe("LancamentosTable desktop: linhas", () => {
     pag.itens = [despesa, receita, transf];
     setup();
     const d = linha("Aluguel");
-    expect(within(d).getByTitle("Despesa")).toBeInTheDocument();
     expect(within(d).getByText("Imobiliária")).toBeInTheDocument();
     expect(within(d).getByText("Fixas")).toBeInTheDocument();
     expect(nb(d.textContent)).toContain("− R$ 3.000,00");
 
     const r = linha("Honorários");
-    expect(within(r).getByTitle("Receita")).toBeInTheDocument();
-    expect(within(r).getByText("atrasado")).toBeInTheDocument();
     expect(within(r).getByRole("button", { name: "Status: Atrasado. Alterar" })).toBeInTheDocument();
     expect(within(r).getByText("Torre A")).toBeInTheDocument();
     expect(nb(r.textContent)).toContain("+ R$ 5.000,00");
 
     const t = linha("Reserva");
-    expect(within(t).getByTitle("Transferência")).toBeInTheDocument();
-    expect(within(t).getByText("(Itaú)")).toBeInTheDocument();
+    expect(within(t).getByText("Transferência · Itaú")).toBeInTheDocument();
     expect(nb(t.textContent)).toContain("⇄ R$ 700,00");
   });
 
@@ -314,9 +314,9 @@ describe("LancamentosTable desktop: linhas", () => {
     pag.itens = [despesa];
     setup();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Editar lançamento" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Mais ações/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Status:/ })).not.toBeInTheDocument();
-    expect(within(linha("Aluguel")).getByText("Pendente")).toBeInTheDocument();
+    expect(within(linha("Aluguel")).getByText("A pagar")).toBeInTheDocument();
   });
 
   it("clicar na linha abre o detalhe; transferência abre o formulário de transferência", () => {
@@ -337,16 +337,16 @@ describe("LancamentosTable desktop: linhas", () => {
   it("editar pela linha: despesa abre o formulário e salvar recarrega; transferência abre o dela", async () => {
     pag.itens = [despesa, transf];
     const { onMutated } = setup();
-    fireEvent.click(within(linha("Aluguel")).getByRole("button", { name: "Editar lançamento" }));
+    await acao("Aluguel", "Editar");
     fireEvent.click(screen.getByRole("button", { name: "form-salvar" }));
     expect(onMutated).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("form:Aluguel")).not.toBeInTheDocument();
 
-    fireEvent.click(within(linha("Aluguel")).getByRole("button", { name: "Editar lançamento" }));
+    await acao("Aluguel", "Editar");
     fireEvent.click(screen.getByRole("button", { name: "form-fechar" }));
     expect(screen.queryByText("form:Aluguel")).not.toBeInTheDocument();
 
-    fireEvent.click(within(linha("Reserva")).getByRole("button", { name: "Editar lançamento" }));
+    await acao("Reserva", "Editar");
     fireEvent.click(screen.getByRole("button", { name: "transf-salvar" }));
     expect(onMutated).toHaveBeenCalledTimes(2);
   });
@@ -354,7 +354,7 @@ describe("LancamentosTable desktop: linhas", () => {
   it("excluir pela linha pede confirmação e exclui a transferência pela RPC", async () => {
     pag.itens = [transf];
     const { onMutated } = setup();
-    fireEvent.click(within(linha("Reserva")).getByRole("button", { name: "Excluir lançamento" }));
+    await acao("Reserva", "Excluir");
     const dlg = screen.getByRole("alertdialog");
     expect(within(dlg).getByText("Excluir transferência")).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole("button", { name: "Excluir" }));
@@ -367,15 +367,15 @@ describe("LancamentosTable desktop: linhas", () => {
     sb.rpcResultado("rpc_excluir_transferencia", { data: null, error: { message: "x" } });
     pag.itens = [transf];
     setup();
-    fireEvent.click(within(linha("Reserva")).getByRole("button", { name: "Excluir lançamento" }));
+    await acao("Reserva", "Excluir");
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível excluir", expect.anything()));
   });
 
-  it("receita: título de exclusão fala em receita", () => {
+  it("receita: título de exclusão fala em receita", async () => {
     pag.itens = [receita];
     setup();
-    fireEvent.click(within(linha("Honorários")).getByRole("button", { name: "Excluir lançamento" }));
+    await acao("Honorários", "Excluir");
     expect(within(screen.getByRole("alertdialog")).getByText("Excluir receita")).toBeInTheDocument();
   });
 });
@@ -409,7 +409,7 @@ describe("LancamentosTable desktop: status pelo badge", () => {
     const user = userEvent.setup();
     pag.itens = [despesa];
     setup();
-    await user.click(screen.getByRole("button", { name: "Status: Pendente. Alterar" }));
+    await user.click(screen.getByRole("button", { name: "Status: A pagar. Alterar" }));
     await user.click(await screen.findByRole("menuitem", { name: "Pago" }));
     expect(await screen.findByRole("heading", { name: "Confirmar recebimento/pagamento" })).toBeInTheDocument();
     expect(sb.de("despesas", "update")).toHaveLength(0);
@@ -448,6 +448,15 @@ describe("LancamentosTable desktop: status pelo badge", () => {
 });
 
 describe("LancamentosTable desktop: ordenação", () => {
+  it("separa por semana de vencimento só quando a lista está ordenada por data", () => {
+    pag.itens = [despesa, receita];
+    setup();
+    expect(screen.getByRole("rowheader", { name: "Próxima semana" })).toBeInTheDocument();
+    expect(screen.getByRole("rowheader", { name: "Semana de 26/10/2026" })).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Valor"));
+    expect(screen.queryByRole("rowheader")).not.toBeInTheDocument();
+  });
+
   it("clicar no cabeçalho ordena desc; clicar de novo inverte; outra coluna volta a desc", () => {
     pag.itens = [despesa];
     setup();
@@ -576,7 +585,7 @@ describe("LancamentosTable desktop: grupos de parcelas", () => {
     parcelasPlano = new Map([["g1", [parcela(3)]]]);
     setup();
     const g = linha("Notebook");
-    expect(within(g).getByText("1 de 3 pagas")).toBeInTheDocument();
+    expect(within(g).getByText("Loja · 1 de 3 pagas")).toBeInTheDocument();
     expect(within(g).getByText("Parcial")).toBeInTheDocument();
     expect(within(g).getByText("—")).toBeInTheDocument();
     expect(nb(g.textContent)).toContain("− R$ 2.000,00");
@@ -586,7 +595,7 @@ describe("LancamentosTable desktop: grupos de parcelas", () => {
     fireEvent.click(g);
     expect(screen.getByText("Notebook (1/3)")).toBeInTheDocument();
     expect(screen.getByText("Notebook (3/3)")).toBeInTheDocument();
-    expect(within(linha("Notebook (2/3)")).getByText("2/3")).toBeInTheDocument();
+    expect(within(linha("Notebook (2/3)")).getByText("Loja · parcela 2 de 3")).toBeInTheDocument();
 
     fireEvent.click(linha("Notebook"));
     expect(screen.queryByText("Notebook (2/3)")).not.toBeInTheDocument();
@@ -614,7 +623,7 @@ describe("LancamentosTable desktop: grupos de parcelas", () => {
     const g = linha("Notebook");
     expect(within(g).getByText("Quitado")).toBeInTheDocument();
     expect(within(g).getByText("quitado")).toBeInTheDocument();
-    expect(within(g).getByText("3 de 3 pagas")).toBeInTheDocument();
+    expect(within(g).getByText("Loja · 3 de 3 pagas")).toBeInTheDocument();
     expect(nb(g.textContent)).toContain("+ R$ 9.000,00");
     expect(nb(g.textContent)).not.toContain("falta");
   });
@@ -682,7 +691,7 @@ describe("LancamentosTable desktop: grupos de parcelas", () => {
     const user = userEvent.setup();
     pag.itens = [parcela(1), parcela(2)];
     const { onMutated } = setup();
-    await user.click(within(linha("Notebook")).getByRole("button", { name: "Mais opções" }));
+    await user.click(within(linha("Notebook")).getByRole("button", { name: "Mais ações de Notebook" }));
     await user.click(await screen.findByRole("menuitem", { name: /Marcar todas como pagas/ }));
     expect(
       await screen.findByRole("heading", { name: "Marcar 2 lançamento(s) como pago/recebido" })
@@ -696,7 +705,7 @@ describe("LancamentosTable desktop: grupos de parcelas", () => {
     const user = userEvent.setup();
     pag.itens = [parcela(1), parcela(2)];
     setup();
-    await user.click(within(linha("Notebook")).getByRole("button", { name: "Mais opções" }));
+    await user.click(within(linha("Notebook")).getByRole("button", { name: "Mais ações de Notebook" }));
     await user.click(await screen.findByRole("menuitem", { name: /Excluir grupo inteiro/ }));
     const dlg = await screen.findByRole("alertdialog");
     expect(within(dlg).getByText("Excluir grupo inteiro (2 parcelas)?")).toBeInTheDocument();
@@ -716,7 +725,7 @@ describe("LancamentosTable desktop: grupos de parcelas", () => {
     setup();
     const g = linha("Notebook");
     expect(within(g).queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(within(g).queryByRole("button", { name: "Mais opções" })).not.toBeInTheDocument();
+    expect(within(g).queryByRole("button", { name: /^Mais ações/ })).not.toBeInTheDocument();
     expect(within(g).getByText("Em aberto")).toBeInTheDocument();
   });
 });
