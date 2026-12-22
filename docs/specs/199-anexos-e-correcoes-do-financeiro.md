@@ -44,7 +44,9 @@ não se repetia e quitar parcelas com desconto apagava o valor original.
 
 ## Riscos e limites
 
-- Compras parceladas antigas, já presas numa fatura só, **não** são redistribuídas: mexer nelas muda fatura já paga.
+- Compras parceladas antigas, presas numa fatura só, são redistribuídas só entre faturas não pagas (decisão do dono,
+  2026-12-22). Se a origem ou um destino já recebeu pagamento, a compra inteira fica como está. Situação, valor e datas das
+  parcelas não mudam; muda o total de cada fatura.
 - O limite usado do cartão passa a contar compra marcada como paga em fatura ainda em aberto.
 - Excluir a empresa apaga as linhas, mas não os arquivos do Storage (vale também para os PDFs de proposta).
 

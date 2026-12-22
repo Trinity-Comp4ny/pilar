@@ -9,8 +9,7 @@
 --  5. O limite usado ignorava compra marcada como paga antes de a fatura ser paga.
 --  6. Compra no cartão contava como vencida no dia seguinte: quem vence é a fatura.
 --
--- Não corrige o que já está gravado: realocar parcelas antigas muda o valor de faturas que o escritório já
--- conferiu. Isso é decisão à parte.
+-- O que já está gravado é corrigido à parte, em 20261275000000, e só nas faturas não pagas.
 
 -- Fatura da compra: antes do fechamento, a do mês; no dia do fechamento ou depois, a do mês seguinte.
 -- p_meses desloca a partir daí (a parcela 3 é a fatura da compra + 2).
