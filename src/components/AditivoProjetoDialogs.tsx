@@ -69,7 +69,7 @@ export function NovoAditivoProjeto({
       isPending={criar.isPending}
       submitDisabled={!podeSalvar}
     >
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="aditivo-descricao">Descrição</Label>
         <Input
           id="aditivo-descricao"
@@ -79,7 +79,7 @@ export function NovoAditivoProjeto({
           required
         />
       </div>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="aditivo-motivo">Motivo</Label>
         <Textarea
           id="aditivo-motivo"
@@ -90,7 +90,7 @@ export function NovoAditivoProjeto({
         />
       </div>
       {disciplinas.length > 0 && (
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor="aditivo-disciplina">Disciplina</Label>
           <select
             id="aditivo-disciplina"
@@ -108,7 +108,7 @@ export function NovoAditivoProjeto({
           </select>
         </div>
       )}
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="aditivo-valor">Valor adicional</Label>
         <MoneyInput id="aditivo-valor" value={valor} onChange={setValor} />
       </div>
@@ -167,7 +167,7 @@ export function EnviarAditivoCliente({ escopo, fechar }: { escopo: EscopoRow; fe
       <p className="rounded-md border p-3 text-sm">
         Valor adicional: <strong>{formatCurrency(escopo.valor_aditivo ?? 0)}</strong>
       </p>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="envio-descricao">O que muda</Label>
         <Input
           id="envio-descricao"
@@ -177,7 +177,7 @@ export function EnviarAditivoCliente({ escopo, fechar }: { escopo: EscopoRow; fe
           required
         />
       </div>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="envio-motivo">Por que muda</Label>
         <Textarea
           id="envio-motivo"
@@ -188,7 +188,7 @@ export function EnviarAditivoCliente({ escopo, fechar }: { escopo: EscopoRow; fe
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor="envio-dias">Dias a mais no prazo</Label>
           <Input
             id="envio-dias"
@@ -202,7 +202,7 @@ export function EnviarAditivoCliente({ escopo, fechar }: { escopo: EscopoRow; fe
             required
           />
         </div>
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor="envio-responder">Responder até</Label>
           <Input
             id="envio-responder"
@@ -352,7 +352,7 @@ export function AprovarAditivoProjeto({
         )}
       </fieldset>
       {modo === "grupo" ? (
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor="grupo-aditivo">Grupo de parcelas do contrato</Label>
           <select
             id="grupo-aditivo"
@@ -370,7 +370,7 @@ export function AprovarAditivoProjeto({
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label htmlFor="vencimento-aditivo">Primeiro vencimento</Label>
             <Input
               id="vencimento-aditivo"
@@ -379,7 +379,7 @@ export function AprovarAditivoProjeto({
               onChange={(e) => setVencimento(e.target.value)}
             />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label htmlFor="parcelas-aditivo">Parcelas mensais</Label>
             <Input
               id="parcelas-aditivo"
@@ -417,7 +417,7 @@ export function AprovarAditivoProjeto({
           ))}
         </ul>
       )}
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="aditivo-aceite">Registro do aceite do cliente (opcional)</Label>
         <p className="text-sm text-muted-foreground">
           Registre um aceite já recebido. Esta aprovação atualiza a cobrança do projeto.

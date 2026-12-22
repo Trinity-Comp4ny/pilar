@@ -483,7 +483,7 @@ function NavegadorDePastas({ raiz, pastas, canEdit }: { raiz: PastaDrive; pastas
         isPending={criando}
         submitDisabled={!nomeNovaPasta.trim()}
       >
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="nova-pasta-nome">Nome</Label>
           <Input
             id="nova-pasta-nome"

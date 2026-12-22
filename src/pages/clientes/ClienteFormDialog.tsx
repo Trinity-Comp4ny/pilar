@@ -29,6 +29,8 @@ import { detectTipoChavePix, normalizarChavePix, TIPO_CHAVE_PIX_LABEL } from "@/
 import { lookupCEP } from "@/lib/brasilApi";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { RodapeFormulario } from "@/components/RodapeFormulario";
+import { TituloSecao } from "@/components/TituloSecao";
 
 type TipoPessoa = "PF" | "PJ";
 
@@ -274,7 +276,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
         <form onSubmit={(e) => e.preventDefault()} onChange={medir.aoMexer} className="divide-y">
           {/* Identificação */}
           <div className="px-6 py-4 space-y-3">
-            <Label className="text-xs uppercase text-muted-foreground tracking-wider">Identificação</Label>
+            <TituloSecao>Identificação</TituloSecao>
 
             {/* Seletor PF / PJ */}
             <div className="grid grid-cols-2 gap-2">
@@ -314,9 +316,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className={cn("space-y-1.5", isPJ && "md:col-span-2")}>
-                <Label htmlFor="cliente-nome" className="text-xs">
-                  {isPJ ? "Razão social *" : "Nome *"}
-                </Label>
+                <Label htmlFor="cliente-nome">{isPJ ? "Razão social *" : "Nome *"}</Label>
                 <Input
                   id="cliente-nome"
                   value={nome}
@@ -338,9 +338,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
               </div>
               {!isPJ && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="cliente-sobrenome" className="text-xs">
-                    Sobrenome
-                  </Label>
+                  <Label htmlFor="cliente-sobrenome">Sobrenome</Label>
                   <Input
                     id="cliente-sobrenome"
                     value={sobrenome}
@@ -350,9 +348,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label htmlFor="cliente-email" className="text-xs">
-                  Email
-                </Label>
+                <Label htmlFor="cliente-email">Email</Label>
                 <Input
                   id="cliente-email"
                   type="email"
@@ -373,9 +369,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="cliente-contato" className="text-xs">
-                  Telefone
-                </Label>
+                <Label htmlFor="cliente-contato">Telefone</Label>
                 <Input
                   id="cliente-contato"
                   value={contato}
@@ -385,9 +379,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="cliente-doc" className="text-xs">
-                  {isPJ ? "CNPJ" : "CPF"}
-                </Label>
+                <Label htmlFor="cliente-doc">{isPJ ? "CNPJ" : "CPF"}</Label>
                 <Input
                   id="cliente-doc"
                   value={cpfCnpj}
@@ -409,9 +401,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="cliente-cep" className="text-xs">
-                  CEP
-                </Label>
+                <Label htmlFor="cliente-cep">CEP</Label>
                 <div className="relative">
                   <Input
                     id="cliente-cep"
@@ -428,9 +418,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
                 </div>
               </div>
               <div className="md:col-span-2 space-y-1.5">
-                <Label htmlFor="cliente-endereco" className="text-xs">
-                  Endereço
-                </Label>
+                <Label htmlFor="cliente-endereco">Endereço</Label>
                 <Input
                   id="cliente-endereco"
                   value={endereco}
@@ -450,7 +438,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
                   type="button"
                   className="w-full flex items-center justify-between py-4 text-xs text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  <span className="font-medium uppercase tracking-wider">Dados bancários (opcional)</span>
+                  <span className="font-medium">Dados bancários (opcional)</span>
                   <ChevronDown className={cn("h-4 w-4 transition-transform", bankOpen && "rotate-180")} />
                 </button>
               </CollapsibleTrigger>
@@ -458,28 +446,28 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
                 {/* Contas Bancárias */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs uppercase text-muted-foreground tracking-wider">Contas bancárias</Label>
+                    <TituloSecao>Contas bancárias</TituloSecao>
                     <span className="text-xs text-muted-foreground">Para recebimento</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-                    <div className="space-y-1">
-                      <Label className="text-xs">Banco</Label>
+                    <div className="space-y-1.5">
+                      <Label>Banco</Label>
                       <Input
                         placeholder="Nome do banco"
                         value={newConta.banco}
                         onChange={(e) => setNewConta({ ...newConta, banco: e.target.value })}
                       />
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">Agência</Label>
+                    <div className="space-y-1.5">
+                      <Label>Agência</Label>
                       <Input
                         placeholder="0000"
                         value={newConta.agencia}
                         onChange={(e) => setNewConta({ ...newConta, agencia: formatAgency(e.target.value) })}
                       />
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">Conta</Label>
+                    <div className="space-y-1.5">
+                      <Label>Conta</Label>
                       <Input
                         placeholder="000000-0"
                         value={newConta.conta}
@@ -556,7 +544,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
 
                 {/* Chaves PIX */}
                 <div className="space-y-3">
-                  <Label className="text-xs uppercase text-muted-foreground tracking-wider">Chaves PIX</Label>
+                  <TituloSecao>Chaves PIX</TituloSecao>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Input
@@ -623,23 +611,12 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
           </div>
 
           {/* Footer */}
-          <div className="flex items-center gap-2 px-6 py-4 bg-muted/30">
-            <Button type="button" variant="ghost" onClick={cancelar} disabled={isSaving}>
-              Cancelar
-            </Button>
-            <div className="flex-1" />
-            <Button type="button" onClick={handleSave} variant="brand" disabled={isSaving}>
-              {isSaving ? (
-                <>
-                  <BusyMark className="mr-2 h-4 w-4" /> Salvando...
-                </>
-              ) : isEditMode ? (
-                "Atualizar"
-              ) : (
-                "Salvar"
-              )}
-            </Button>
-          </div>
+          <RodapeFormulario
+            onCancelar={cancelar}
+            onSalvar={handleSave}
+            salvando={isSaving}
+            rotulo={isEditMode ? "Atualizar" : "Salvar"}
+          />
         </form>
       </DialogContent>
     </Dialog>

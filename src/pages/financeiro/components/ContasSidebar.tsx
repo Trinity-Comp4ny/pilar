@@ -115,7 +115,7 @@ export function ContasSidebar({
       {/* Contas + cartões aninhados */}
       <div className="p-4 border-b">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+          <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
             <Wallet className="h-3.5 w-3.5" /> Contas
           </span>
           {contaDialog}
@@ -172,7 +172,7 @@ export function ContasSidebar({
       {orfaos.length > 0 && (
         <div className="p-4">
           <div className="mb-3">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
               <CreditCard className="h-3.5 w-3.5" /> Sem conta vinculada
             </span>
           </div>

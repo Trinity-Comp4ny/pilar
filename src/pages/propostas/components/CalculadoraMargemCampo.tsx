@@ -32,7 +32,7 @@ export function CalculadoraMargemCampo({
   return (
     <>
       {obra && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="proposta-custo-obra">Custo previsto da obra (só você vê)</Label>
           <MoneyInput
             id="proposta-custo-obra"

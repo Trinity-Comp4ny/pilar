@@ -141,7 +141,7 @@ export function ManutencoesProgramadas() {
         onSubmit={() => form && !erro && criar.mutate(form)}
       >
         <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="manut-titulo">Título</Label>
             <Input
               id="manut-titulo"
@@ -153,7 +153,7 @@ export function ManutencoesProgramadas() {
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="manut-inicio">Início</Label>
               <Input
                 id="manut-inicio"
@@ -162,7 +162,7 @@ export function ManutencoesProgramadas() {
                 onChange={(e) => setForm((f) => f && { ...f, inicio: e.target.value })}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="manut-fim">Fim</Label>
               <Input
                 id="manut-fim"
@@ -172,7 +172,7 @@ export function ManutencoesProgramadas() {
               />
             </div>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="manut-mensagem">Mensagem para o cliente (opcional)</Label>
             <Textarea
               id="manut-mensagem"

@@ -56,7 +56,7 @@ export function PropostaLinksPanel({
         )
       )}
       {anexando && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="proposta-link-arquivo">PDF com o escopo e as condições desta versão</Label>
           <Input
             id="proposta-link-arquivo"

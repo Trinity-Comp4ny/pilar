@@ -30,7 +30,7 @@ export function PlanCard({ plan, cycle }: PlanCardProps) {
       )}
     >
       {plan.destaque && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand text-ink text-[11px] uppercase tracking-widest font-semibold px-3 py-1 rounded-tag">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand text-ink text-[11px] font-semibold px-3 py-1 rounded-tag">
           Mais popular
         </span>
       )}

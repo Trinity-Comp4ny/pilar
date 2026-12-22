@@ -11,6 +11,7 @@ import { MoneyInput } from "@/components/forms/MoneyInput";
 import { OrigemField } from "@/components/forms/OrigemField";
 import { ValidatedField } from "@/components/forms/ValidatedField";
 import { emailFormatValidator, isPersonalEmail } from "@/lib/emailValidator";
+import { TituloSecao } from "@/components/TituloSecao";
 
 export type LeadFormData = {
   nome: string;
@@ -131,7 +132,7 @@ export function LeadFormDialog({
       isPending={isPending}
     >
       <div className="space-y-3">
-        <Label className="text-xs uppercase text-muted-foreground tracking-wider">Informações do Lead</Label>
+        <TituloSecao>Informações do lead</TituloSecao>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor={`${prefix}nome`} className="text-xs">

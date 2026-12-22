@@ -43,7 +43,7 @@ export function RegistrosPortal({
           const fotos = fotosPorRegistro[r.id] ?? [];
           return (
             <li key={r.id} className="space-y-2 rounded-2xl border border-border/60 bg-white p-4 shadow-card">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{rotuloDoDia(r.data)}</p>
+              <p className="text-xs font-medium text-muted-foreground">{rotuloDoDia(r.data)}</p>
               {r.texto && <p className="text-sm text-ink">{r.texto}</p>}
               {fotos.length > 0 && (
                 <div className="grid grid-cols-3 gap-2">

@@ -173,7 +173,7 @@ export function FisicoFinanceiroGrade({
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">Desembolso previsto por período, por fase, etapa e serviço</caption>
         <thead>
-          <tr className="border-b bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <tr className="border-b bg-muted/30 text-[11px] font-semibold text-muted-foreground">
             <th scope="col" className={cn("sticky left-0 z-10 bg-muted/30 px-3 py-2 text-left", COL_NOME)}>
               Fase / etapa / serviço
             </th>

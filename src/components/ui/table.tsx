@@ -7,16 +7,16 @@ import { cn } from "@/lib/utils";
  * por meio de `TableHead`/`TableCell`, e as tabelas que precisam de `<table>` própria (ex.:
  * `LancamentosTable`, virtualizada) importam daqui em vez de reescrever o estilo.
  */
-export const TABLE_HEAD_CLASS = "px-4 text-left align-middle font-medium text-muted-foreground";
-const TABLE_CELL_CLASS = "p-4 align-middle";
+export const TABLE_HEAD_CLASS = "px-4 text-left align-middle text-[13px] font-normal text-muted-foreground";
+const TABLE_CELL_CLASS = "px-4 py-2.5 align-middle";
 /** Densidade das listas longas e virtualizadas (muitas colunas): menos altura e menos respiro lateral. */
-export const TABLE_CELL_DENSE_CLASS = "px-3 py-3 align-middle";
+export const TABLE_CELL_DENSE_CLASS = "px-3 py-2.5 align-middle";
 
 /** `container-type`: `100cqw` nos filhos = largura visível do scroll (estado vazio e erro do DataTable). */
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
     <div className="relative w-full overflow-auto [container-type:inline-size]">
-      <table ref={ref} className={cn("min-w-full caption-bottom text-sm", className)} {...props} />
+      <table ref={ref} className={cn("min-w-full caption-bottom text-sm tabular-nums", className)} {...props} />
     </div>
   )
 );
@@ -45,7 +45,10 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <tr
       ref={ref}
-      className={cn("border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted", className)}
+      className={cn(
+        "border-b border-black/5 transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+        className
+      )}
       {...props}
     />
   )
@@ -54,7 +57,7 @@ TableRow.displayName = "TableRow";
 
 const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
   ({ className, ...props }, ref) => (
-    <th ref={ref} className={cn(`h-12 ${TABLE_HEAD_CLASS} has-[[role=checkbox]]:pr-0`, className)} {...props} />
+    <th ref={ref} className={cn(`h-10 ${TABLE_HEAD_CLASS} has-[[role=checkbox]]:pr-0`, className)} {...props} />
   )
 );
 TableHead.displayName = "TableHead";

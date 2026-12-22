@@ -399,7 +399,7 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
         {cfg.fields.map((f) => {
           const val = form[f.key];
           const label = (
-            <Label htmlFor={fieldId(f.key)} className="text-xs text-muted-foreground">
+            <Label htmlFor={fieldId(f.key)} className="text-muted-foreground">
               {f.label} {f.required && <span className="text-negative-strong">*</span>}
             </Label>
           );

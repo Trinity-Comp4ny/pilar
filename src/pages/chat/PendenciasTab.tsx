@@ -154,10 +154,7 @@ export function PendenciasTab() {
     const lote = aberto ? itens : itens.slice(0, POR_GRUPO);
     return (
       <section aria-labelledby={`grupo-${id}`} className="space-y-2">
-        <h2
-          id={`grupo-${id}`}
-          className="flex items-baseline gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-        >
+        <h2 id={`grupo-${id}`} className="flex items-baseline gap-2 text-xs font-semibold text-muted-foreground">
           {titulo}
           <span className="text-xs font-normal normal-case tracking-normal">{nota}</span>
         </h2>
@@ -306,10 +303,7 @@ export function PendenciasTab() {
             (mostrarMcp && pedidosMcp.length > 0) ||
             (mostrarProjetos && pedidosProjetos.length > 0)) && (
             <section aria-labelledby="grupo-prontas" className="space-y-2">
-              <h2
-                id="grupo-prontas"
-                className="flex items-baseline gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-              >
+              <h2 id="grupo-prontas" className="flex items-baseline gap-2 text-xs font-semibold text-muted-foreground">
                 Prontos para você aprovar
                 <span className="text-xs font-normal normal-case tracking-normal">
                   o agente já preparou o próximo passo

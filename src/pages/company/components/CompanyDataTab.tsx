@@ -77,7 +77,7 @@ export function CompanyDataTab({
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="company-nome">Nome da Empresa</Label>
                 <Input
                   id="company-nome"
@@ -87,7 +87,7 @@ export function CompanyDataTab({
                   className={inputClass}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="company-cnpj">CNPJ</Label>
                 <Input
                   id="company-cnpj"
@@ -97,7 +97,7 @@ export function CompanyDataTab({
                   className={inputClass}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="company-email">Email</Label>
                 <Input
                   id="company-email"
@@ -108,7 +108,7 @@ export function CompanyDataTab({
                   className={inputClass}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="company-contato">Contato</Label>
                 <Input
                   id="company-contato"
@@ -118,7 +118,7 @@ export function CompanyDataTab({
                   className={inputClass}
                 />
               </div>
-              <div className="space-y-2 md:col-span-2">
+              <div className="space-y-1.5 md:col-span-2">
                 <Label>{editing ? "Qual a situação da empresa?" : "Status"}</Label>
                 {editing ? (
                   <EscolhaChips
@@ -135,7 +135,7 @@ export function CompanyDataTab({
                   </div>
                 )}
               </div>
-              <div className="space-y-2 md:col-span-2">
+              <div className="space-y-1.5 md:col-span-2">
                 <Label htmlFor="company-endereco">Endereço</Label>
                 <Input
                   id="company-endereco"
@@ -145,7 +145,7 @@ export function CompanyDataTab({
                   className={inputClass}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="company-cidade">Cidade</Label>
                 <Input
                   id="company-cidade"
@@ -155,7 +155,7 @@ export function CompanyDataTab({
                   className={inputClass}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="company-estado">Estado</Label>
                 <Input
                   id="company-estado"
@@ -166,7 +166,7 @@ export function CompanyDataTab({
                   maxLength={2}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="company-cep">CEP</Label>
                 <Input
                   id="company-cep"
@@ -184,7 +184,7 @@ export function CompanyDataTab({
                 <span className="text-sm font-semibold">Perfil do escritório</span>
               </div>
               <div className="grid grid-cols-1 gap-4">
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="company-site">Site</Label>
                   <Input
                     id="company-site"
@@ -195,7 +195,7 @@ export function CompanyDataTab({
                     placeholder="seuescritorio.com.br"
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label>Disciplinas</Label>
                   <EscolhaChips
                     multiplo
@@ -206,7 +206,7 @@ export function CompanyDataTab({
                     disabled={!editing}
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label>Porte</Label>
                   <EscolhaChips
                     ariaLabel="Porte do escritório"
@@ -229,7 +229,7 @@ export function CompanyDataTab({
                 por Pix.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="company-pix-chave">Chave Pix</Label>
                   <Input
                     id="company-pix-chave"
@@ -240,7 +240,7 @@ export function CompanyDataTab({
                     placeholder="CPF, CNPJ, email, telefone ou aleatória"
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="company-pix-instrucoes">Instruções (opcional)</Label>
                   <Textarea
                     id="company-pix-instrucoes"

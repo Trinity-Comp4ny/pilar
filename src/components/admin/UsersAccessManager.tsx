@@ -358,7 +358,7 @@ function InviteDialog({ open, onClose, isSubmitting, onSubmit }: InviteDialogPro
 
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="invite-first-name">
                 Nome <span className="text-destructive">*</span>
               </Label>
@@ -369,7 +369,7 @@ function InviteDialog({ open, onClose, isSubmitting, onSubmit }: InviteDialogPro
                 placeholder="Nome"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="invite-last-name">Sobrenome</Label>
               <Input
                 id="invite-last-name"
@@ -378,7 +378,7 @@ function InviteDialog({ open, onClose, isSubmitting, onSubmit }: InviteDialogPro
                 placeholder="Sobrenome"
               />
             </div>
-            <div className="space-y-2 sm:col-span-2">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="invite-email">
                 Email <span className="text-destructive">*</span>
               </Label>
@@ -473,13 +473,13 @@ function EditDialog({ user, onClose, onSubmit, onToggleFinanceiro, onToggleEquip
               coordenador pode receber cada um por concessão individual — nunca
               um "user" comum (o próprio backend recusa a concessão nesse caso). */}
           {role === "coordenador" && (onToggleFinanceiro || onToggleEquipe || onToggleMetas) && (
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Acesso concedido por você</Label>
+            <div className="space-y-1.5">
+              <Label>Acesso concedido por você</Label>
 
               {onToggleFinanceiro && (
                 <div className="flex items-start justify-between gap-4 rounded-lg border border-black/10 p-3">
                   <div className="space-y-0.5">
-                    <Label htmlFor="toggle-financeiro" className="flex items-center gap-1.5 text-sm font-medium">
+                    <Label htmlFor="toggle-financeiro" className="flex items-center gap-1.5">
                       <Wallet size={14} strokeWidth={1.75} />
                       Financeiro
                     </Label>
@@ -500,7 +500,7 @@ function EditDialog({ user, onClose, onSubmit, onToggleFinanceiro, onToggleEquip
               {onToggleEquipe && (
                 <div className="flex items-start justify-between gap-4 rounded-lg border border-black/10 p-3">
                   <div className="space-y-0.5">
-                    <Label htmlFor="toggle-equipe" className="flex items-center gap-1.5 text-sm font-medium">
+                    <Label htmlFor="toggle-equipe" className="flex items-center gap-1.5">
                       <UsersIcon size={14} strokeWidth={1.75} />
                       Equipe
                     </Label>
@@ -521,7 +521,7 @@ function EditDialog({ user, onClose, onSubmit, onToggleFinanceiro, onToggleEquip
               {onToggleMetas && (
                 <div className="flex items-start justify-between gap-4 rounded-lg border border-black/10 p-3">
                   <div className="space-y-0.5">
-                    <Label htmlFor="toggle-metas" className="flex items-center gap-1.5 text-sm font-medium">
+                    <Label htmlFor="toggle-metas" className="flex items-center gap-1.5">
                       <Target size={14} strokeWidth={1.75} />
                       Metas
                     </Label>
@@ -586,9 +586,7 @@ const ROLE_OPTIONS: readonly {
 function RoleSelector({ value, onChange }: RoleSelectorProps) {
   return (
     <div>
-      <Label className="text-sm font-medium" id="role-selector-label">
-        Tipo de conta
-      </Label>
+      <Label id="role-selector-label">Tipo de conta</Label>
       <div className="mt-2 grid gap-2 sm:grid-cols-3" role="radiogroup" aria-labelledby="role-selector-label">
         {ROLE_OPTIONS.map((option) => {
           const active = value === option.value;

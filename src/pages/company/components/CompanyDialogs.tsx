@@ -79,11 +79,11 @@ export function EditUserDialog({
           <DialogDescription>Altere o nome, contato e função do usuário.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Nome *</Label>
             <Input value={firstName} onChange={(e) => onFirstNameChange(e.target.value)} placeholder="Nome" required />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Sobrenome *</Label>
             <Input
               value={lastName}
@@ -92,11 +92,11 @@ export function EditUserDialog({
               required
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Contato</Label>
             <Input value={contact} onChange={(e) => onContactChange(e.target.value)} placeholder="(11) 99999-9999" />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Qual a função?</Label>
             <EscolhaChips
               ariaLabel="Qual a função?"

@@ -265,7 +265,7 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
       submitDisabled={submitDisabled}
       submitLabel={isEdit ? "Atualizar meta" : "Salvar meta"}
     >
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label>Para quem</Label>
         <Select value={form.pessoa_id || EMPRESA} onValueChange={setPessoa}>
           <SelectTrigger>
@@ -282,7 +282,7 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
         </Select>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label>O que medir</Label>
         <Select value={form.indicador} onValueChange={setIndicador}>
           <SelectTrigger>
@@ -315,7 +315,7 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
 
       {!def && (
         <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 space-y-2">
+          <div className="col-span-2 space-y-1.5">
             <Label>Como a meta é medida?</Label>
             <EscolhaChips
               ariaLabel="Como a meta é medida?"
@@ -325,7 +325,7 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
             />
           </div>
           {form.unidade === "quantity" && (
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Nome da unidade (opcional)</Label>
               <Input
                 value={form.unidade_rotulo}
@@ -339,12 +339,12 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
       )}
 
       <div className={def ? "space-y-2" : "grid grid-cols-2 gap-4"}>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>{unidade === "currency" ? "Valor alvo" : "Alvo"}</Label>
           <ValorInput unidade={unidade} value={form.alvo} onChange={(v) => set("alvo", v)} />
         </div>
         {!def && (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>{unidade === "currency" ? "Valor atual" : "Atual"}</Label>
             <ValorInput unidade={unidade} value={form.atual} onChange={(v) => set("atual", v)} />
           </div>
@@ -352,7 +352,7 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
       </div>
 
       {def && comPeriodo && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>De quanto em quanto tempo?</Label>
           <EscolhaChips
             ariaLabel="De quanto em quanto tempo?"
@@ -390,11 +390,11 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
             </div>
           )}
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>{def ? "Início" : "Início (opcional)"}</Label>
               <DatePicker value={form.periodo_inicio} onChange={(v) => set("periodo_inicio", v)} />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>{def ? "Fim" : "Prazo (opcional)"}</Label>
               <DatePicker value={form.prazo} onChange={(v) => set("prazo", v)} />
             </div>
@@ -403,7 +403,7 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
         </div>
       )}
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label>Nome da meta</Label>
         <Input
           value={nome}
@@ -414,7 +414,7 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Área (opcional)</Label>
           <Select value={form.categoria || SEM_AREA} onValueChange={(v) => set("categoria", v === SEM_AREA ? "" : v)}>
             <SelectTrigger>
@@ -430,7 +430,7 @@ export function MetaFormDialog({ open, onOpenChange, meta }: MetaFormDialogProps
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Descrição (opcional)</Label>
           <Input
             value={form.descricao}

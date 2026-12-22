@@ -237,9 +237,7 @@ export function LeadPagina({
 
             {lead.status === "Perdido" && lead.motivo_perda && (
               <div className="space-y-1.5">
-                <Label className="text-xs uppercase text-muted-foreground tracking-wider text-danger-strong">
-                  Motivo da Perda
-                </Label>
+                <Label className="text-muted-foreground text-danger-strong">Motivo da Perda</Label>
                 <p className="text-sm text-danger-mid bg-danger-soft p-3 rounded-lg border border-danger-soft-border">
                   {lead.motivo_perda}
                 </p>
@@ -248,9 +246,7 @@ export function LeadPagina({
 
             {lead.status === "Ganho" && lead.convertido_em && (
               <div className="space-y-1.5">
-                <Label className="text-xs uppercase text-muted-foreground tracking-wider text-positive-strong">
-                  Convertido em
-                </Label>
+                <Label className="text-muted-foreground text-positive-strong">Convertido em</Label>
                 <p className="text-sm text-positive-strong bg-positive/10 p-3 rounded-lg border border-positive/10">
                   {formatDateDisplay(lead.convertido_em)}
                 </p>

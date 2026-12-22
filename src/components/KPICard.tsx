@@ -2,8 +2,12 @@ import type { LucideIcon } from "lucide-react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
-import { TONE_BADGE, TONE_VALUE, type StatusTone } from "@/lib/status";
+import { TONE_VALUE, type StatusTone } from "@/lib/status";
 import { cn } from "@/lib/utils";
+
+/** Zero não é alerta: "0 em atraso" fica neutro. */
+const ehZero = (value: string | number) =>
+  typeof value === "number" ? value === 0 : /^(R\$\s*)?0([.,]0+)?\s*%?$/.test(value.trim());
 
 /**
  * Card de indicador único do app (ADR 0008, spec 003 onda 3).
@@ -25,8 +29,8 @@ export interface KPICardProps {
   loading?: boolean;
   onClick?: () => void;
   className?: string;
-  /** Força a cor do número, ignorando o `tone`. Use quando o número deve ficar
-   *  neutro mas o ícone/badge carrega o tom (raro). */
+  /** Força a cor do número. Sem ela o número é neutro e só o tom `danger` colore, quando
+   *  há algo a resolver (valor diferente de zero). */
   valueTone?: StatusTone;
   /** Substitui o `value` formatado por um campo editável (ex.: DatePicker, MoneyInput).
    *  `value` continua obrigatório como fallback pro estado não-editável/loading. */
@@ -69,11 +73,12 @@ export function KPICard({
   ) : null;
 
   const interactive = !!onClick;
+  const tomDoValor = valueTone ?? (tone === "danger" && !ehZero(value) ? "danger" : "neutral");
 
   return (
     <Card
       className={cn(
-        "@container rounded-2xl border border-black/5 bg-white w-full",
+        "@container rounded-lg border border-black/5 bg-white w-full",
         density === "compact" ? "p-3" : "p-4",
         interactive &&
           "cursor-pointer transition-[box-shadow,translate,scale] duration-200 ease-out-quint hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] motion-reduce:translate-none motion-reduce:scale-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
@@ -100,12 +105,8 @@ export function KPICard({
           (container query); se ainda não couber, corta com reticências e o valor
           completo fica no title. */}
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 pt-0.5 text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
-        {Icon && (
-          <span className={cn("-mr-1 -mt-1 shrink-0 rounded-full p-1.5", TONE_BADGE[tone])}>
-            <Icon className="h-3.5 w-3.5" />
-          </span>
-        )}
+        <p className="min-w-0 pt-0.5 text-[13px] leading-tight text-muted-foreground">{label}</p>
+        {Icon && <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />}
       </div>
       {!loading && valueSlot ? (
         <div className="mt-1 -ml-1 min-w-0">{valueSlot}</div>
@@ -115,10 +116,10 @@ export function KPICard({
           key={loading ? "carregando" : `valor-${valorFormatado}`}
           title={loading ? undefined : valorFormatado}
           className={cn(
-            "mt-1 truncate font-bold tabular-nums",
+            "mt-1 truncate font-medium tracking-tight tabular-nums",
             !loading && "chega",
-            emphasis === "primary" ? "text-xl @[9rem]:text-2xl" : "text-base @[9rem]:text-lg",
-            TONE_VALUE[valueTone ?? tone]
+            emphasis === "primary" ? "text-xl @[9rem]:text-2xl" : "text-lg @[9rem]:text-xl",
+            TONE_VALUE[tomDoValor]
           )}
         >
           {loading ? (

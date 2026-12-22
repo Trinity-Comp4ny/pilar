@@ -375,7 +375,7 @@ export function ContaPanel() {
                   </FormItem>
                 )}
               />
-              <div className="space-y-2 md:col-span-2">
+              <div className="space-y-1.5 md:col-span-2">
                 <Label htmlFor="company">Empresa</Label>
                 <Input id="company" value={companyName} readOnly className={alwaysReadonlyClass} />
               </div>

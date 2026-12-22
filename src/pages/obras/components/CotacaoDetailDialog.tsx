@@ -992,7 +992,7 @@ function PropostaFormDialog({
           {permiteCesta && (
             <div className="space-y-2 rounded-lg border border-black/5 bg-muted/30 p-3">
               <div>
-                <Label className="text-sm">Itens da cesta</Label>
+                <Label>Itens da cesta</Label>
                 <p className="text-xs text-muted-foreground">Materiais deste fornecedor. Adicione ou ajuste à mão.</p>
               </div>
               <ItensEditor itens={itens} setItens={setItens} />

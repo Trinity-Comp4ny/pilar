@@ -212,8 +212,8 @@ export function AditivoCard({ index, draft, onConfirmar, onCancelar, onDesfazer 
           />
         </div>
 
-        <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Itens</Label>
+        <div className="space-y-1.5">
+          <Label className="text-muted-foreground">Itens</Label>
           {itens.map((it, i) => (
             <div key={i} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2">
               <Input

@@ -45,7 +45,7 @@ export function CategoriaDetalheDialog({
           <div className="max-h-[60dvh] overflow-y-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-black/5 text-xs uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b border-black/5 text-xs text-muted-foreground">
                   <th className="py-2 text-left font-medium">Categoria</th>
                   <th className="py-2 text-right font-medium">Lanç.</th>
                   <th className="py-2 text-right font-medium">Valor</th>

@@ -41,9 +41,7 @@ export function AgendasEquipe({
 
   return (
     <div className="space-y-1.5">
-      {!compacto && (
-        <h3 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Agendas da equipe</h3>
-      )}
+      {!compacto && <h3 className="text-xs font-medium text-muted-foreground">Agendas da equipe</h3>}
 
       <Popover open={aberto} onOpenChange={setAberto}>
         <PopoverTrigger asChild>

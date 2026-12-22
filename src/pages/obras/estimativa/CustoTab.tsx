@@ -41,7 +41,7 @@ function ResumoDoCusto({ r }: { r: ResultadoEstimativa }) {
   return (
     <section className="space-y-3 rounded-2xl border bg-card p-4 md:p-5" aria-labelledby="custo-provavel">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p id="custo-provavel" className="text-xs font-medium uppercase tracking-wider text-ink-soft">
+        <p id="custo-provavel" className="text-xs font-medium text-ink-soft">
           Custo provável da obra
         </p>
         <Badge variant="outline" className="font-normal" title="Fonte do preço de referência">

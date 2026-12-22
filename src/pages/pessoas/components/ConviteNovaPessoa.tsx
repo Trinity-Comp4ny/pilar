@@ -19,9 +19,7 @@ export function CampoDarAcesso({
           className="mt-0.5"
         />
         <div className="space-y-0.5">
-          <Label htmlFor="enviar_convite" className="text-sm font-medium">
-            Dar acesso à Pilar
-          </Label>
+          <Label htmlFor="enviar_convite">Dar acesso à Pilar</Label>
           <p className="text-xs text-muted-foreground">
             Envia o convite para o e-mail acima. Com acesso, a pessoa aparece no @ das atividades e recebe os avisos.
           </p>

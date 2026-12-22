@@ -64,7 +64,7 @@ export function ContaFormDialog({
         submitLabel={selectedConta ? "Atualizar conta" : "Salvar conta"}
       >
         <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>
               Nome da Conta <span className="text-destructive">*</span>
             </Label>
@@ -79,7 +79,7 @@ export function ContaFormDialog({
             />
             {contaErrors.nome && <p className="text-xs text-destructive">Campo obrigatório</p>}
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>
               Banco <span className="text-destructive">*</span>
             </Label>
@@ -94,7 +94,7 @@ export function ContaFormDialog({
             />
             {contaErrors.banco && <p className="text-xs text-destructive">Campo obrigatório</p>}
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Saldo Inicial (R$)</Label>
             <Input
               type="text"
@@ -108,7 +108,7 @@ export function ContaFormDialog({
             />
             {contaErrors.saldoInicial && <p className="text-xs text-destructive">Campo obrigatório</p>}
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label className="flex items-center gap-2">
               Chave PIX
               {chavePix && (

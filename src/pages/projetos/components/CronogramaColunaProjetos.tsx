@@ -51,7 +51,7 @@ export function CronogramaColunaProjetos({
     // cliente e a alça de arraste, e fica só o nome truncado.
     <div className={cn("shrink-0 border-r bg-muted/30", GANTT_LABEL_W)}>
       <div className="h-10 border-b px-3 flex items-center">
-        <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <span className="text-[11px] font-semibold text-muted-foreground">
           {pessoaId ? "Meus projetos" : "Projeto"}
         </span>
       </div>

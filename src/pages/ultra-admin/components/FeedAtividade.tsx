@@ -49,7 +49,7 @@ export function FeedAtividade({ itens, mostrarEmpresa = true }: { itens: ItemFee
     <div className="space-y-6">
       {grupos.map((g) => (
         <section key={g.dia} aria-label={g.dia}>
-          <h3 className="mb-1 text-xs font-medium uppercase tracking-wider text-ink-muted">{g.dia}</h3>
+          <h3 className="mb-1 text-xs font-medium text-ink-muted">{g.dia}</h3>
           <ol className="divide-y divide-black/5">
             {g.itens.map((item) => {
               const Icon = ICONE[item.tipo];

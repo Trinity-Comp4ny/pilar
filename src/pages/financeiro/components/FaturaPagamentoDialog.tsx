@@ -120,7 +120,7 @@ export function FaturaPagamentoDialog({ fatura, contas, open, onOpenChange, onPa
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Conta bancária para pagamento</Label>
             <Select value={contaPagamentoId} onValueChange={setContaPagamentoId}>
               <SelectTrigger>
@@ -136,7 +136,7 @@ export function FaturaPagamentoDialog({ fatura, contas, open, onOpenChange, onPa
             </Select>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Valor do pagamento (R$)</Label>
             <Input
               type="number"

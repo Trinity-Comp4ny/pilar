@@ -57,11 +57,11 @@ export function ClienteMessageDialog({
       submitLabel="Enviar"
     >
       <div className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="subject">Assunto</Label>
           <Input id="subject" value={subject} onChange={(e) => onSubjectChange(e.target.value)} placeholder="Assunto" />
         </div>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="message">Mensagem</Label>
           <Textarea
             id="message"

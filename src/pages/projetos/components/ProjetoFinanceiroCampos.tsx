@@ -6,6 +6,7 @@ import { MoneyInput } from "@/components/forms/MoneyInput";
 import { parseCurrencyString } from "@/lib/currencyUtils";
 import { MarcosCobrancaEditor } from "./MarcosCobrancaEditor";
 import type { useProjetoForm } from "./useProjetoForm";
+import { TituloSecao } from "@/components/TituloSecao";
 
 interface Props {
   form: ReturnType<typeof useProjetoForm>;
@@ -16,14 +17,12 @@ interface Props {
 export function ProjetoFinanceiroCampos({ form, porEtapa }: Props) {
   return (
     <div className="space-y-3">
-      <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+      <TituloSecao>
         <DollarSign size={12} /> Financeiro
-      </Label>
+      </TituloSecao>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="valorTotal" className="text-xs">
-            Valor (R$)
-          </Label>
+          <Label htmlFor="valorTotal">Valor (R$)</Label>
           <MoneyInput
             id="valorTotal"
             value={form.formData.valor_contrato}
@@ -33,9 +32,7 @@ export function ProjetoFinanceiroCampos({ form, porEtapa }: Props) {
         {!porEtapa && (
           <>
             <div className="space-y-1.5">
-              <Label htmlFor="parcelas" className="text-xs">
-                Parcelas
-              </Label>
+              <Label htmlFor="parcelas">Parcelas</Label>
               <Input
                 id="parcelas"
                 type="number"
@@ -77,9 +74,7 @@ export function ProjetoFinanceiroCampos({ form, porEtapa }: Props) {
       )}
       {!form.isEditMode && !porEtapa && (
         <div className="space-y-1.5">
-          <Label htmlFor="diaPagamento" className="text-xs">
-            Dia fixo de pagamento (opcional)
-          </Label>
+          <Label htmlFor="diaPagamento">Dia fixo de pagamento (opcional)</Label>
           <Input
             id="diaPagamento"
             type="number"

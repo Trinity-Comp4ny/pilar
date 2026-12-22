@@ -21,7 +21,7 @@ export function CycleToggle({ value, onChange, yearlySavingPct }: CycleTogglePro
         aria-selected={value === "monthly"}
         onClick={() => onChange("monthly")}
         className={cn(
-          "px-5 py-2 rounded-control text-xs font-medium uppercase tracking-wider transition-all",
+          "px-5 py-2 rounded-control text-xs font-medium transition-all",
           value === "monthly" ? "bg-ink-soft text-white" : "text-ink-muted hover:text-ink"
         )}
       >
@@ -33,7 +33,7 @@ export function CycleToggle({ value, onChange, yearlySavingPct }: CycleTogglePro
         aria-selected={value === "yearly"}
         onClick={() => onChange("yearly")}
         className={cn(
-          "px-5 py-2 rounded-control text-xs font-medium uppercase tracking-wider transition-all flex items-center gap-2",
+          "px-5 py-2 rounded-control text-xs font-medium transition-all flex items-center gap-2",
           value === "yearly" ? "bg-ink-soft text-white" : "text-ink-muted hover:text-ink"
         )}
       >

@@ -16,9 +16,7 @@ export function RemuneracaoCampos({ form, isEstagio }: RemuneracaoCamposProps) {
   return (
     <>
       <div className="space-y-1.5">
-        <Label htmlFor="salario_fixo" className="text-xs">
-          {isEstagio ? "Bolsa (R$)" : "Salário Fixo (R$)"}
-        </Label>
+        <Label htmlFor="salario_fixo">{isEstagio ? "Bolsa (R$)" : "Salário Fixo (R$)"}</Label>
         <MoneyInput
           id="salario_fixo"
           value={form.watch("salario_fixo") ?? ""}
@@ -26,15 +24,11 @@ export function RemuneracaoCampos({ form, isEstagio }: RemuneracaoCamposProps) {
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="valor_m2" className="text-xs">
-          Valor m² (R$)
-        </Label>
+        <Label htmlFor="valor_m2">Valor m² (R$)</Label>
         <MoneyInput id="valor_m2" value={form.watch("valor_m2") ?? ""} onChange={(v) => form.setValue("valor_m2", v)} />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="percentual_producao" className="text-xs">
-          % do valor do projeto
-        </Label>
+        <Label htmlFor="percentual_producao">% do valor do projeto</Label>
         <div className="relative">
           <Input
             id="percentual_producao"

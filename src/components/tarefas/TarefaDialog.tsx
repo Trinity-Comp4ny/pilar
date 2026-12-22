@@ -275,7 +275,7 @@ function TarefaFormBody({
           Propriedades e descrição à esquerda; atividades à direita.
         </DialogDescription>
         <div className="mb-2 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
             <CheckSquare className="h-3 w-3" /> Tarefa
           </span>
           {tarefa?.numero != null && (
@@ -440,8 +440,8 @@ function TarefaFormBody({
               </Prop>
             </div>
 
-            <div className="space-y-2 border-t pt-6">
-              <Label className="text-sm font-semibold">Descrição</Label>
+            <div className="space-y-1.5 border-t pt-6">
+              <Label className="font-semibold">Descrição</Label>
               <Textarea
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
@@ -451,8 +451,8 @@ function TarefaFormBody({
               />
             </div>
 
-            <div className="space-y-2 border-t pt-6">
-              <Label className="text-sm font-semibold">Links (Drive, planilha, referência...)</Label>
+            <div className="space-y-1.5 border-t pt-6">
+              <Label className="font-semibold">Links (Drive, planilha, referência...)</Label>
               <LinksEditor value={links} onChange={setLinks} readOnly={readOnly} />
             </div>
           </div>
@@ -460,7 +460,7 @@ function TarefaFormBody({
         secondary={
           <div className="flex h-full min-h-0 flex-col bg-muted/10">
             <div className="shrink-0 border-b px-5 py-4">
-              <Label className="flex items-center gap-2 text-sm font-semibold">
+              <Label className="flex items-center gap-2 font-semibold">
                 <MessageSquare size={16} /> Atividades
               </Label>
             </div>

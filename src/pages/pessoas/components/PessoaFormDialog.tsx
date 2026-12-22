@@ -34,11 +34,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { detectTipoChavePix, normalizarChavePix, TIPO_CHAVE_PIX_LABEL } from "@/lib/pixUtils";
 import type { Pessoa, ContaBancaria, ChavePix } from "../types";
-import { BusyMark } from "@/components/motion/BusyMark";
 import { parseSupabaseError } from "./pessoaErros";
 import { CampoDarAcesso } from "./ConviteNovaPessoa";
 import { convidarNovaPessoa } from "./convidarNovaPessoa";
 import { RemuneracaoCampos } from "./RemuneracaoCampos";
+import { RodapeFormulario } from "@/components/RodapeFormulario";
+import { TituloSecao } from "@/components/TituloSecao";
 
 interface PessoaFormDialogProps {
   open: boolean;
@@ -278,14 +279,12 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
         </div>
 
         <form onSubmit={(e) => e.preventDefault()} onChange={medir.aoMexer} className="divide-y">
-          {/* Dados Pessoais */}
+          {/* Dados pessoais */}
           <div className="px-6 py-4 space-y-3">
-            <Label className="text-xs uppercase text-muted-foreground tracking-wider">Dados Pessoais</Label>
+            <TituloSecao>Dados pessoais</TituloSecao>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="primeiro_nome" className="text-xs">
-                  Nome *
-                </Label>
+                <Label htmlFor="primeiro_nome">Nome *</Label>
                 <Input
                   id="primeiro_nome"
                   {...form.register("primeiro_nome")}
@@ -303,9 +302,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="sobrenome" className="text-xs">
-                  Sobrenome *
-                </Label>
+                <Label htmlFor="sobrenome">Sobrenome *</Label>
                 <Input
                   id="sobrenome"
                   {...form.register("sobrenome")}
@@ -321,9 +318,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="cargo" className="text-xs">
-                  Cargo/Função *
-                </Label>
+                <Label htmlFor="cargo">Cargo/Função *</Label>
                 <Input
                   id="cargo"
                   {...form.register("cargo")}
@@ -339,9 +334,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 )}
               </div>
               <div className="md:col-span-2 space-y-1.5">
-                <Label htmlFor="email" className="text-xs">
-                  Email *
-                </Label>
+                <Label htmlFor="email">Email *</Label>
                 <Input
                   id="email"
                   type="email"
@@ -358,9 +351,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="telefone" className="text-xs">
-                  Telefone
-                </Label>
+                <Label htmlFor="telefone">Telefone</Label>
                 <Input
                   id="telefone"
                   value={form.watch("telefone")}
@@ -370,9 +361,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="cpf" className="text-xs">
-                  CPF
-                </Label>
+                <Label htmlFor="cpf">CPF</Label>
                 <Input
                   id="cpf"
                   value={canEditSensitive ? form.watch("cpf") : (editPessoa?.cpf ?? "")}
@@ -392,9 +381,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="data_nascimento_picker" className="text-xs">
-                  Data de Nascimento
-                </Label>
+                <Label htmlFor="data_nascimento_picker">Data de Nascimento</Label>
                 <DatePicker
                   id="data_nascimento_picker"
                   value={form.watch("data_nascimento") || undefined}
@@ -406,9 +393,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 />
               </div>
               <div className="md:col-span-2 space-y-1.5">
-                <Label htmlFor="endereco" className="text-xs">
-                  Endereço
-                </Label>
+                <Label htmlFor="endereco">Endereço</Label>
                 <Input id="endereco" {...form.register("endereco")} placeholder="Endereço completo" />
               </div>
             </div>
@@ -416,11 +401,11 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
 
           {/* Vínculo */}
           <div className="px-6 py-4 space-y-3">
-            <Label className="text-xs uppercase text-muted-foreground tracking-wider">Vínculo</Label>
+            <TituloSecao>Vínculo</TituloSecao>
             <div className="grid grid-cols-2 gap-3">
               {/* Tipo de contrato (S3/R14): 5 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Tipo de contrato</Label>
+                <Label>Tipo de contrato</Label>
                 <EscolhaChips
                   ariaLabel="Tipo de contrato"
                   opcoes={Object.values(CONTRACT_TYPES).map((type) => ({
@@ -433,7 +418,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
               </div>
               {/* Status (S3/R14): 3 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Situação</Label>
+                <Label>Situação</Label>
                 <EscolhaChips
                   ariaLabel="Situação"
                   opcoes={Object.values(PESSOA_STATUS).map((status) => ({
@@ -449,12 +434,10 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
 
           {isPJ && (
             <div className="px-6 py-4 space-y-3 bg-highlight-soft/30">
-              <Label className="text-xs uppercase text-muted-foreground tracking-wider">Dados PJ</Label>
+              <TituloSecao>Dados PJ</TituloSecao>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="cnpj" className="text-xs">
-                    CNPJ *
-                  </Label>
+                  <Label htmlFor="cnpj">CNPJ *</Label>
                   <Input
                     id="cnpj"
                     value={form.watch("cnpj")}
@@ -472,24 +455,20 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="razao_social" className="text-xs">
-                    Razão Social
-                  </Label>
+                  <Label htmlFor="razao_social">Razão Social</Label>
                   <Input id="razao_social" {...form.register("razao_social")} placeholder="Razão social da PJ" />
                 </div>
               </div>
             </div>
           )}
 
-          {/* Remuneração e Datas */}
+          {/* Remuneração e datas */}
           <div className="px-6 py-4 space-y-3">
-            <Label className="text-xs uppercase text-muted-foreground tracking-wider">Remuneração e Datas</Label>
+            <TituloSecao>Remuneração e datas</TituloSecao>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {canEditSensitive && <RemuneracaoCampos form={form} isEstagio={isEstagio} />}
               <div className="space-y-1.5">
-                <Label htmlFor="data_admissao_picker" className="text-xs">
-                  Admissão
-                </Label>
+                <Label htmlFor="data_admissao_picker">Admissão</Label>
                 <DatePicker
                   id="data_admissao_picker"
                   value={form.watch("data_admissao") || undefined}
@@ -498,9 +477,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="data_demissao_picker" className="text-xs">
-                  Demissão
-                </Label>
+                <Label htmlFor="data_demissao_picker">Demissão</Label>
                 <DatePicker
                   id="data_demissao_picker"
                   value={form.watch("data_demissao") || undefined}
@@ -528,32 +505,32 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                     type="button"
                     className="w-full flex items-center justify-between py-4 text-xs text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    <span className="font-medium uppercase tracking-wider">Dados bancários (opcional)</span>
+                    <span className="font-medium">Dados bancários (opcional)</span>
                     <ChevronDown className={cn("h-4 w-4 transition-transform", bankOpen && "rotate-180")} />
                   </button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pb-4 space-y-4">
                   <div className="space-y-3">
-                    <Label className="text-xs uppercase text-muted-foreground tracking-wider">Contas Bancárias</Label>
+                    <TituloSecao>Contas bancárias</TituloSecao>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-                      <div className="space-y-1">
-                        <Label className="text-xs">Banco</Label>
+                      <div className="space-y-1.5">
+                        <Label>Banco</Label>
                         <Input
                           placeholder="Nome do banco"
                           value={newConta.banco}
                           onChange={(e) => setNewConta({ ...newConta, banco: e.target.value })}
                         />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Agência</Label>
+                      <div className="space-y-1.5">
+                        <Label>Agência</Label>
                         <Input
                           placeholder="0000"
                           value={newConta.agencia}
                           onChange={(e) => setNewConta({ ...newConta, agencia: formatAgency(e.target.value) })}
                         />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Conta</Label>
+                      <div className="space-y-1.5">
+                        <Label>Conta</Label>
                         <Input
                           placeholder="000000-0"
                           value={newConta.conta}
@@ -631,7 +608,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
                   </div>
 
                   <div className="space-y-3">
-                    <Label className="text-xs uppercase text-muted-foreground tracking-wider">Chaves PIX</Label>
+                    <TituloSecao>Chaves PIX</TituloSecao>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <Input
@@ -688,7 +665,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
               </Collapsible>
             ) : (
               <div className="py-4">
-                <Label className="text-xs uppercase text-muted-foreground tracking-wider">Dados bancários</Label>
+                <TituloSecao>Dados bancários</TituloSecao>
                 <p className="text-sm text-muted-foreground mt-2">
                   Dados bancários e PIX são restritos a quem tem acesso à folha.
                 </p>
@@ -698,31 +675,15 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
 
           {podeConvidar && !isEditMode && <CampoDarAcesso checked={enviarConvite} onCheckedChange={setEnviarConvite} />}
           {/* Footer */}
-          <div className="flex items-center gap-2 px-6 py-4 bg-muted/30">
-            <Button type="button" variant="ghost" size="sm" onClick={cancelar} disabled={isSubmitting}>
-              Cancelar
-            </Button>
-            <div className="flex-1" />
-            <Button
-              type="button"
-              onClick={() => {
-                medir.aoEnviar();
-                handleSubmit();
-              }}
-              variant="brand"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <BusyMark className="mr-2 h-4 w-4" /> Salvando...
-                </>
-              ) : isEditMode ? (
-                "Atualizar"
-              ) : (
-                "Salvar"
-              )}
-            </Button>
-          </div>
+          <RodapeFormulario
+            onCancelar={cancelar}
+            onSalvar={() => {
+              medir.aoEnviar();
+              handleSubmit();
+            }}
+            salvando={isSubmitting}
+            rotulo={isEditMode ? "Atualizar" : "Salvar"}
+          />
         </form>
       </DialogContent>
     </Dialog>

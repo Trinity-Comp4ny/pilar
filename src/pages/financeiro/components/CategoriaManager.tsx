@@ -235,7 +235,7 @@ export function CategoriaCampo({ value, onChange, categorias, tipo }: CampoProps
   const [jaAbriu, setJaAbriu] = useState(false);
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs flex items-center justify-between">
+      <Label className="flex items-center justify-between">
         Categoria
         <button
           type="button"

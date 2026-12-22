@@ -12,7 +12,7 @@ interface Props {
   só o texto do nível, que é o que decide. Usado só pelo ProjetoFormDialog. */
 export function PrioridadeSelect({ value, onChange }: Props) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <Label>Prioridade</Label>
       <EscolhaChips
         ariaLabel="Prioridade"

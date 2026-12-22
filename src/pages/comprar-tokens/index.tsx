@@ -303,11 +303,7 @@ export default function ComprarTokens() {
                     <div className="space-y-1.5">
                       <Label htmlFor="ccNumber" className="flex items-center justify-between">
                         Número do cartão
-                        {cardBrand && (
-                          <span className="text-[11px] font-medium text-ink-disabled uppercase tracking-wider">
-                            {cardBrand}
-                          </span>
-                        )}
+                        {cardBrand && <span className="text-[11px] font-medium text-ink-disabled">{cardBrand}</span>}
                       </Label>
                       <Input
                         id="ccNumber"
@@ -487,7 +483,7 @@ export default function ComprarTokens() {
         {!result && (
           <aside className="sticky top-[73px] space-y-4">
             <div className="bg-white rounded-2xl border border-paper-border p-6 shadow-sm">
-              <p className="text-xs uppercase tracking-widest text-ink-disabled mb-4">Escolha o pacote</p>
+              <p className="text-xs text-ink-disabled mb-4">Escolha o pacote</p>
 
               <div className="space-y-2.5">
                 {TIER_ORDER.map((id) => {
@@ -517,7 +513,7 @@ export default function ComprarTokens() {
               </div>
 
               <div className="mt-5 pt-4 border-t border-border flex justify-between items-baseline">
-                <span className="text-xs uppercase tracking-wider text-ink-muted">Total</span>
+                <span className="text-xs text-ink-muted">Total</span>
                 <div className="text-right">
                   <p className="text-2xl font-semibold text-ink">
                     {formatCurrency(tier.valorCentavos / 100, { decimals: 2 })}

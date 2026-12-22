@@ -70,8 +70,8 @@ export function NovaTarefaNoDia({
     <form onSubmit={criar} className="space-y-3">
       <h4 className="text-sm font-medium">Nova tarefa em {rotuloDia}</h4>
 
-      <div className="space-y-1">
-        <Label htmlFor="nova-tarefa-nome" className="text-xs text-muted-foreground">
+      <div className="space-y-1.5">
+        <Label htmlFor="nova-tarefa-nome" className="text-muted-foreground">
           Nome
         </Label>
         <Input
@@ -91,8 +91,8 @@ export function NovaTarefaNoDia({
         )}
       </div>
 
-      <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">Responsável</Label>
+      <div className="space-y-1.5">
+        <Label className="text-muted-foreground">Responsável</Label>
         <Select
           value={responsavelId ?? SEM}
           onValueChange={(v) => setResponsavelId(v === SEM ? null : v)}
@@ -112,8 +112,8 @@ export function NovaTarefaNoDia({
         </Select>
       </div>
 
-      <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">Projeto (opcional)</Label>
+      <div className="space-y-1.5">
+        <Label className="text-muted-foreground">Projeto (opcional)</Label>
         <Select value={projetoId ?? SEM} onValueChange={(v) => setProjetoId(v === SEM ? null : v)}>
           <SelectTrigger className="h-9">
             <SelectValue placeholder="Sem projeto" />

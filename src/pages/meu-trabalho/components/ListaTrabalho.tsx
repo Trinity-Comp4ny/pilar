@@ -523,7 +523,7 @@ export function ListaTrabalho({
                     {grupo.itens.length > 0 && (
                       <div
                         style={{ gridTemplateColumns: template }}
-                        className="grid items-center gap-4 border-b bg-muted/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                        className="grid items-center gap-4 border-b bg-muted/10 px-4 py-2 text-xs font-semibold text-muted-foreground"
                       >
                         <span>Nome</span>
                         {ativas.map((c) => (

@@ -8,7 +8,7 @@ import type { FormData, FormInput } from "../lib/lancamentoFormSchema";
 export function CampoRecorrencia({ form }: { form: UseFormReturn<FormInput, unknown, FormData> }) {
   return (
     <div className="space-y-1.5 md:col-span-2">
-      <Label className="text-xs">Recorrência</Label>
+      <Label>Recorrência</Label>
       <div className="flex items-center gap-4">
         <label className="flex items-center gap-2 text-sm cursor-pointer">
           <Checkbox

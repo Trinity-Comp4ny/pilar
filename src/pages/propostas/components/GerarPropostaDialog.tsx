@@ -28,6 +28,7 @@ import { useNavigate } from "react-router-dom";
 import { BusyMark } from "@/components/motion/BusyMark";
 import { PageLoader } from "@/components/motion/PageLoader";
 import { analytics } from "@/lib/analytics";
+import { TituloSecao } from "@/components/TituloSecao";
 
 type Step = "config" | "preview" | "send";
 
@@ -366,7 +367,7 @@ export function GerarPropostaDialog({
         {/* STEP 1 — Config */}
         {step === "config" && (
           <div className="flex-1 overflow-y-auto space-y-5 mt-2 pr-1">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Template *</Label>
               {templates.length === 0 ? (
                 <div className="bg-warning-soft border border-warning-mid-border rounded-lg p-3 text-sm text-warning-mid space-y-2">
@@ -406,9 +407,7 @@ export function GerarPropostaDialog({
             {selectedTemplate && (
               <>
                 <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-                    Preenchido automaticamente
-                  </Label>
+                  <TituloSecao>Preenchido automaticamente</TituloSecao>
                   <div className="bg-positive/5 rounded-lg p-3 space-y-1.5">
                     {selectedTemplate.variaveis
                       .filter((v) => v in AUTO_VARIABLES)
@@ -428,12 +427,10 @@ export function GerarPropostaDialog({
 
                 {manualVars.length > 0 && (
                   <div className="space-y-3">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-                      Preencher manualmente
-                    </Label>
+                    <TituloSecao>Preencher manualmente</TituloSecao>
                     {manualVars.map((v) => (
                       <div key={v} className="space-y-1.5">
-                        <Label className="text-sm flex items-center gap-2">
+                        <Label className="flex items-center gap-2">
                           {humanizeVar(v)}
                           <Badge variant="secondary" className="text-xs bg-warning-soft text-warning-mid font-mono">
                             {`{{${v.replace(/[{}]/g, "")}}}`}
@@ -492,7 +489,7 @@ export function GerarPropostaDialog({
         {/* STEP 3 — Send */}
         {step === "send" && (
           <div className="flex-1 overflow-y-auto space-y-4 mt-2 pr-1">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Email do destinatário *</Label>
               <Input
                 type="email"
@@ -513,11 +510,11 @@ export function GerarPropostaDialog({
                 )
               )}
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Assunto</Label>
               <Input value={sendSubject} onChange={(e) => setSendSubject(e.target.value)} />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Mensagem (opcional)</Label>
               <Textarea
                 value={sendMensagem}

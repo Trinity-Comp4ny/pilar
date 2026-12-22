@@ -159,10 +159,7 @@ export function PrazoDrawer({ pendencia, onOpenChange, canEdit }: PrazoDrawerPro
               </details>
 
               <section aria-labelledby="disciplinas-abertas" className="space-y-2">
-                <h4
-                  id="disciplinas-abertas"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                >
+                <h4 id="disciplinas-abertas" className="text-xs font-semibold text-muted-foreground">
                   Disciplinas em aberto
                 </h4>
                 {abertas.length === 0 ? (
@@ -183,7 +180,7 @@ export function PrazoDrawer({ pendencia, onOpenChange, canEdit }: PrazoDrawerPro
               </section>
 
               <section aria-labelledby="plano-acoes" className="space-y-3">
-                <h4 id="plano-acoes" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h4 id="plano-acoes" className="text-xs font-semibold text-muted-foreground">
                   Plano preparado: marque o que quer aplicar
                 </h4>
 

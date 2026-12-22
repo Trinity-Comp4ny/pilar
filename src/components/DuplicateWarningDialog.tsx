@@ -85,9 +85,7 @@ export function DuplicateWarningDialog({
           <div className="my-2 space-y-3 text-sm">
             {novo && (
               <div className="rounded-md border p-3">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Você está lançando
-                </p>
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">Você está lançando</p>
                 <Linha
                   titulo={novo.descricao}
                   valor={novo.valor}
@@ -98,7 +96,7 @@ export function DuplicateWarningDialog({
               </div>
             )}
             <div className="max-h-56 space-y-2 overflow-y-auto">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Já cadastrado</p>
+              <p className="text-xs font-semibold text-muted-foreground">Já cadastrado</p>
               {duplicates.map((dup) => {
                 const conf = CONFIANCA[dup.confianca] ?? CONFIANCA.media;
                 return (

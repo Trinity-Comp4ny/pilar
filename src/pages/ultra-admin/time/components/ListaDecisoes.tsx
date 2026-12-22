@@ -69,9 +69,7 @@ export function ListaDecisoes({
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="text-sm text-ink">
                   {mostrarAgente && (
-                    <span className="mr-2 text-xs font-medium uppercase tracking-wide text-ink-muted">
-                      {AGENTE_LABEL[d.agente]}
-                    </span>
+                    <span className="mr-2 text-xs font-medium text-ink-muted">{AGENTE_LABEL[d.agente]}</span>
                   )}
                   {d.titulo}
                 </p>
@@ -173,7 +171,7 @@ export function ListaDecisoes({
           setEditando(null);
         }}
       >
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="texto-acao">Texto que vai no WhatsApp</Label>
           <Textarea
             id="texto-acao"

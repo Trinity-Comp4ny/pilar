@@ -24,7 +24,7 @@
 }
 
 .driver-popover.onb-popover .driver-popover-footer button {
-  border-radius: 9999px;
+  border-radius: var(--tema-canto-botao);
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;

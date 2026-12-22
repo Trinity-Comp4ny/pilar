@@ -212,7 +212,7 @@ export default function Releases() {
         }
       >
         <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="release-titulo">Título</Label>
             <Input
               id="release-titulo"
@@ -223,7 +223,7 @@ export default function Releases() {
               autoFocus
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="release-versao">Versão (opcional)</Label>
             <Input
               id="release-versao"
@@ -257,7 +257,7 @@ export default function Releases() {
         }
       >
         <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="item-texto">Texto para o cliente</Label>
             <Textarea
               id="item-texto"
@@ -270,7 +270,7 @@ export default function Releases() {
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Impacto</Label>
               <EscolhaChips
                 ariaLabel="Impacto"
@@ -280,7 +280,7 @@ export default function Releases() {
               />
               <p className="text-xs text-ink-muted">{DICA_IMPACTO[itemForm.impacto]}</p>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Módulo</Label>
               <Select
                 value={itemForm.modulo ?? TODOS}

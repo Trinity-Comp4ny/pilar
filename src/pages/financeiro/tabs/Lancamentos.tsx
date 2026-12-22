@@ -234,7 +234,6 @@ export default function Lancamentos() {
                 label="Pago"
                 value={resumo.pago}
                 icon={TrendingDown}
-                tone="danger"
                 loading={loadingResumo}
                 onClick={() => patchFilters({ tipo: "despesa", status: "pagos" })}
               />
@@ -254,7 +253,6 @@ export default function Lancamentos() {
                 label="A pagar"
                 value={resumo.aPagar}
                 icon={Clock}
-                tone="danger"
                 loading={loadingResumo}
                 subtitle={resumo.atrasadosPagar > 0 ? `${resumo.atrasadosPagar} atrasado(s)` : undefined}
                 subtitleTone="danger"

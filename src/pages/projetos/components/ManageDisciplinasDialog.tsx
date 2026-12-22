@@ -227,7 +227,7 @@ export function ManageDisciplinasDialog({
           </DialogHeader>
           <div className="space-y-3 mt-2">
             <div className="space-y-1.5">
-              <Label className="text-sm">Nome *</Label>
+              <Label>Nome *</Label>
               <Input
                 placeholder="Ex.: Arquitetônico"
                 value={newDisciplina}
@@ -271,7 +271,7 @@ export function ManageDisciplinasDialog({
           </DialogHeader>
           <div className="space-y-3 mt-2">
             <div className="space-y-1.5">
-              <Label className="text-sm">Nome *</Label>
+              <Label>Nome *</Label>
               <Input
                 placeholder="Ex: Estrutural"
                 value={editName}

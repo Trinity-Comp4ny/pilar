@@ -120,7 +120,7 @@ export function PessoaDetailDialog({
         <div className="space-y-4 mt-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label className="text-xs text-muted-foreground">CPF</Label>
+              <Label className="text-muted-foreground">CPF</Label>
               <div className="flex items-center gap-1.5">
                 <p className="font-medium">{pessoa.cpf ? (showCpf ? pessoa.cpf : maskedCpf) : "-"}</p>
                 {pessoa.cpf && podeVerSensivel && (
@@ -136,31 +136,31 @@ export function PessoaDetailDialog({
               </div>
             </div>
             <div>
-              <Label className="text-xs text-muted-foreground">RG</Label>
+              <Label className="text-muted-foreground">RG</Label>
               <p className="font-medium">{pessoa.rg || "-"}</p>
             </div>
             <div>
-              <Label className="text-xs text-muted-foreground">Cargo</Label>
+              <Label className="text-muted-foreground">Cargo</Label>
               <p className="font-medium">{pessoa.cargo}</p>
             </div>
             <div>
-              <Label className="text-xs text-muted-foreground">Nascimento</Label>
+              <Label className="text-muted-foreground">Nascimento</Label>
               <p className="font-medium">{formatDateBR(pessoa.data_nascimento)}</p>
             </div>
             <div>
-              <Label className="text-xs text-muted-foreground">Admissão</Label>
+              <Label className="text-muted-foreground">Admissão</Label>
               <p className="font-medium">{formatDateBR(pessoa.data_admissao)}</p>
             </div>
             {pessoa.data_demissao && (
               <div>
-                <Label className="text-xs text-muted-foreground">Demissão</Label>
+                <Label className="text-muted-foreground">Demissão</Label>
                 <p className="font-medium">{formatDateBR(pessoa.data_demissao)}</p>
               </div>
             )}
             {podeVerSensivel && (
               <>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Salário Fixo</Label>
+                  <Label className="text-muted-foreground">Salário Fixo</Label>
                   <p className="font-medium">
                     {pessoa.salario_fixo
                       ? `R$ ${pessoa.salario_fixo.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
@@ -168,7 +168,7 @@ export function PessoaDetailDialog({
                   </p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Valor m²</Label>
+                  <Label className="text-muted-foreground">Valor m²</Label>
                   <p className="font-medium">
                     {pessoa.valor_m2
                       ? `R$ ${pessoa.valor_m2.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
@@ -176,7 +176,7 @@ export function PessoaDetailDialog({
                   </p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">% do valor do projeto</Label>
+                  <Label className="text-muted-foreground">% do valor do projeto</Label>
                   <p className="font-medium">
                     {pessoa.percentual_producao ? formatPercent(Number(pessoa.percentual_producao)) : "-"}
                   </p>
@@ -190,11 +190,11 @@ export function PessoaDetailDialog({
               <h4 className="font-medium text-sm text-muted-foreground mb-2">Dados PJ</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-xs text-muted-foreground">CNPJ</Label>
+                  <Label className="text-muted-foreground">CNPJ</Label>
                   <p className="font-medium">{pessoa.cnpj || "-"}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Razão Social</Label>
+                  <Label className="text-muted-foreground">Razão Social</Label>
                   <p className="font-medium">{pessoa.razao_social || "-"}</p>
                 </div>
               </div>
@@ -205,7 +205,7 @@ export function PessoaDetailDialog({
             <div className="border-t pt-4">
               <h4 className="font-medium text-sm text-muted-foreground mb-2">Dados CLT</h4>
               <div>
-                <Label className="text-xs text-muted-foreground">PIS/NIT</Label>
+                <Label className="text-muted-foreground">PIS/NIT</Label>
                 <p className="font-medium">{pessoa.pis_nit}</p>
               </div>
             </div>

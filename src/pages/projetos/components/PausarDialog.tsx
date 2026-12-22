@@ -50,7 +50,7 @@ export function PausarDialog({
     >
       <div className="space-y-3">
         {aviso && <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">{aviso}</p>}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="motivo-pausa">Motivo da pausa</Label>
           <Textarea
             id="motivo-pausa"
