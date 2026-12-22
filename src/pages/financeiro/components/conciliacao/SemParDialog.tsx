@@ -6,9 +6,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDate } from "@/lib/format";
-import { useIgnorarMovimento, useLancarMovimento } from "../../hooks/useConciliacao";
+import { useConciliarVarios, useIgnorarMovimento, useLancarMovimento } from "../../hooks/useConciliacao";
 import type { FiltersData } from "../../hooks/useLancamentosFiltersData";
 import { sugestaoDeLancamento, type LinhaConciliacao } from "../../lib/conciliacao";
+import { distribuir } from "@/lib/pagamento";
+import { EscolherLancamentos, type Escolha as Escolhidos } from "./EscolherLancamentos";
 
 const NENHUM = "nenhum";
 
@@ -19,13 +21,20 @@ type Props = {
   onFechar: () => void;
 };
 
-/** Movimentação sem lançamento correspondente: a pessoa cria um ou diz por que ela fica de fora. */
+/**
+ * Movimentação sem par claro: a pessoa aponta o que ela pagou (um ou vários lançamentos), cria um novo
+ * ou diz por que ela fica de fora.
+ */
 export function SemParDialog({ linha, categorias, projetos, onFechar }: Props) {
   const dinheiro = useMoneyMask();
   const lancar = useLancarMovimento();
   const ignorar = useIgnorarMovimento();
   const [sugestao] = useState(() => sugestaoDeLancamento(linha, categorias));
-  const [acao, setAcao] = useState("lancar");
+  const varios = useConciliarVarios();
+  // Tarifa, imposto e juros raramente têm lançamento esperando: nesses, criar é o caminho provável.
+  const [acao, setAcao] = useState(sugestao.descricao === linha.descricao ? "escolher" : "lancar");
+  const [escolhidos, setEscolhidos] = useState<Escolhidos>({ marcados: [], sobra: "aberto" });
+  const conta = distribuir(linha.valor, escolhidos.marcados, escolhidos.sobra);
   const [descricao, setDescricao] = useState(sugestao.descricao);
   const [categoria, setCategoria] = useState(sugestao.categoriaId ?? NENHUM);
   const [projeto, setProjeto] = useState(NENHUM);
@@ -34,9 +43,14 @@ export function SemParDialog({ linha, categorias, projetos, onFechar }: Props) {
   const entrada = linha.valor > 0;
   const tipo = entrada ? "receita" : "despesa";
   const lancando = acao === "lancar";
+  const escolhendo = acao === "escolher";
 
-  const salvar = () =>
-    lancando
+  const salvar = () => {
+    if (escolhendo) {
+      if (conta.itens) varios.mutate({ movimento: linha.id, itens: conta.itens }, { onSuccess: onFechar });
+      return;
+    }
+    return lancando
       ? lancar.mutate(
           {
             movimento: linha.id,
@@ -47,16 +61,17 @@ export function SemParDialog({ linha, categorias, projetos, onFechar }: Props) {
           { onSuccess: onFechar }
         )
       : ignorar.mutate({ movimento: linha.id, motivo: motivo.trim() }, { onSuccess: onFechar });
+  };
 
   return (
     <FormDialog
       open
       onOpenChange={(v) => !v && onFechar()}
-      title="Movimentação sem par"
+      title="O que é esta movimentação?"
       description={`${linha.descricao}, ${formatDate(linha.data)}, ${dinheiro(linha.valor)}`}
-      submitLabel={lancando ? `Lançar ${tipo}` : "Deixar de fora"}
-      submitDisabled={lancando ? !descricao.trim() : !motivo.trim()}
-      isPending={lancar.isPending || ignorar.isPending}
+      submitLabel={escolhendo ? "Conciliar" : lancando ? `Lançar ${tipo}` : "Deixar de fora"}
+      submitDisabled={escolhendo ? !conta.itens : lancando ? !descricao.trim() : !motivo.trim()}
+      isPending={lancar.isPending || ignorar.isPending || varios.isPending}
       onSubmit={salvar}
     >
       <EscolhaChips
@@ -64,11 +79,14 @@ export function SemParDialog({ linha, categorias, projetos, onFechar }: Props) {
         value={acao}
         onChange={setAcao}
         opcoes={[
+          { value: "escolher", label: "Já está lançado" },
           { value: "lancar", label: `Lançar como ${tipo}` },
           { value: "ignorar", label: "Deixar de fora" },
         ]}
       />
-      {lancando ? (
+      {escolhendo ? (
+        <EscolherLancamentos linha={linha} escolha={escolhidos} conta={conta} onChange={setEscolhidos} />
+      ) : lancando ? (
         <>
           <div className="space-y-1.5">
             <Label htmlFor="sem-par-descricao">Descrição</Label>
