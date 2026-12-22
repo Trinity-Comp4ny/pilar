@@ -20,6 +20,7 @@ export function DisciplinasKPIs({ metrics }: { metrics: DisciplinasMetricas }) {
   return (
     <CollapsibleKpiSection
       storageKey="disciplinas"
+      comecaRecolhida
       resumo={
         <KpiResumo
           itens={[

@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fake, rpcComEmpresa } from "@/pages/obras/testing/supabaseFake";
@@ -114,6 +115,12 @@ const abas = () =>
     .getAllByRole("tab")
     .map((t) => t.textContent);
 
+async function acaoDaObra(nome: string) {
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Mais ações da obra" }));
+  await user.click(await screen.findByRole("menuitem", { name: nome }));
+}
+
 describe("ObraDetalhePage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -179,8 +186,7 @@ describe("ObraDetalhePage", () => {
     await screen.findByRole("heading", { name: "Residência Silva" });
     expect(abas()).toEqual(["Visão geral", "Tarefas"]);
     expect(screen.getByText("Sem responsável")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Excluir" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mais ações da obra" })).not.toBeInTheDocument();
   });
 
   it("deep link ?tab=cotacoes abre direto na aba", async () => {
@@ -235,20 +241,18 @@ describe("ObraDetalhePage", () => {
     expect(await screen.findByText("Clima pode atrapalhar uma etapa")).toBeInTheDocument();
   });
 
-  it("no celular os botões ficam só com ícone e mantêm o rótulo acessível", async () => {
+  it("editar fica no menu de ações e abre o formulário, também no celular", async () => {
     mobile.value = true;
     comObra();
     montar();
-    const editar = await screen.findByRole("button", { name: "Editar" });
-    expect(editar).not.toHaveTextContent("Editar");
-    fireEvent.click(editar);
+    await acaoDaObra("Editar");
     expect(screen.getByRole("dialog")).toHaveTextContent("form-obra");
   });
 
   it("excluir confirma, remove e volta para a lista", async () => {
     comObra();
     montar();
-    fireEvent.click(await screen.findByRole("button", { name: "Excluir" }));
+    await acaoDaObra("Excluir");
     expect(await screen.findByText("Excluir obra?")).toBeInTheDocument();
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Obra removida"));
@@ -260,7 +264,7 @@ describe("ObraDetalhePage", () => {
     rpcComEmpresa({ rpc_soft_delete: { data: null, error: new Error("sem permissão") } });
     comObra();
     montar();
-    fireEvent.click(await screen.findByRole("button", { name: "Excluir" }));
+    await acaoDaObra("Excluir");
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("Não foi possível remover", { description: "sem permissão" })

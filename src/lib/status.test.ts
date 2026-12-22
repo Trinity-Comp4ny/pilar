@@ -53,6 +53,6 @@ describe("registry de status", () => {
 
   it("colunas do kanban de projeto seguem o mesmo tom do badge", () => {
     expect(statusColumnClasses("projeto", "Concluído")).toBe(TONE_COLUMN.done);
-    expect(statusColumnClasses("projeto", "Paralisado")).toBe(TONE_COLUMN.brand);
+    expect(statusColumnClasses("projeto", "Paralisado")).toBe(TONE_COLUMN.attention);
   });
 });

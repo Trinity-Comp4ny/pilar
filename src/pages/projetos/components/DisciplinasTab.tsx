@@ -1,6 +1,7 @@
 import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { createPortal } from "react-dom";
-import { filterTriggerClass } from "@/components/filters/filterStyles";
+import { FilterSelect } from "@/components/filters/FilterBar";
+import { StatusBadge } from "@/components/StatusBadge";
 import { useState, useMemo } from "react";
 import { DisciplinasKPIs } from "./DisciplinasKPIs";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Search, Layers, CheckCircle2, Clock, AlertTriangle, ChevronDown, LayoutGrid, List } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
@@ -30,6 +30,14 @@ import { DisciplinaProjetoLinha } from "@/pages/projetos/components/DisciplinaPr
 import { DisciplinaGrupoAcoes } from "@/pages/projetos/components/DisciplinaGrupoAcoes";
 import type { CatalogoLinha } from "@/pages/projetos/lib/disciplinaEmLote";
 import { Recolhivel } from "@/components/motion/Recolhivel";
+
+const STATUS_OPCOES = [
+  { value: "todos", label: "Todos os status" },
+  { value: "Não Iniciado", label: "Aguardando" },
+  { value: "Em Andamento", label: "Em andamento" },
+  { value: "Concluído", label: "Concluída" },
+  { value: "Pendente", label: "Pendente" },
+];
 
 interface DisciplinaAgrupada {
   nome: string;
@@ -337,11 +345,7 @@ export function DisciplinasTab({
       key: "projeto-status",
       header: "Status do projeto",
       cell: ({ projeto }) =>
-        PROJECT_STATUS_CONFIG[projeto.status] ? (
-          <Badge variant="outline" className={cn("text-xs", PROJECT_STATUS_CONFIG[projeto.status].color)}>
-            {PROJECT_STATUS_CONFIG[projeto.status].label}
-          </Badge>
-        ) : null,
+        PROJECT_STATUS_CONFIG[projeto.status] ? <StatusBadge domain="projeto" status={projeto.status} /> : null,
     },
   ];
 
@@ -357,38 +361,23 @@ export function DisciplinasTab({
         />
       </div>
 
-      <Select value={statusFilter} onValueChange={setStatusFilter}>
-        <SelectTrigger
-          className={filterTriggerClass(statusFilter !== "todos", "w-auto")}
-          aria-label="Filtrar por status"
-        >
-          <SelectValue placeholder="Status" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="todos">Todos os status</SelectItem>
-          <SelectItem value="Não Iniciado">Aguardando</SelectItem>
-          <SelectItem value="Em Andamento">Em andamento</SelectItem>
-          <SelectItem value="Concluído">Concluída</SelectItem>
-          <SelectItem value="Pendente">Pendente</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select value={projetoFilter} onValueChange={setProjetoFilter}>
-        <SelectTrigger
-          className={filterTriggerClass(projetoFilter !== "todos", "w-auto")}
-          aria-label="Filtrar por projeto"
-        >
-          <SelectValue placeholder="Projeto" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="todos">Todos os projetos</SelectItem>
-          {projetosUnicos.map((p) => (
-            <SelectItem key={p.id} value={p.id}>
-              {p.nome}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <FilterSelect
+        label="Status"
+        value={statusFilter}
+        emptyValue="todos"
+        onChange={setStatusFilter}
+        options={STATUS_OPCOES}
+      />
+      <FilterSelect
+        label="Projeto"
+        value={projetoFilter}
+        emptyValue="todos"
+        onChange={setProjetoFilter}
+        options={[
+          { value: "todos", label: "Todos os projetos" },
+          ...projetosUnicos.map((p) => ({ value: p.id, label: p.nome })),
+        ]}
+      />
 
       <div className="flex items-center gap-1">
         <Button

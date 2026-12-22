@@ -103,13 +103,17 @@ export default function ObrasPage() {
     >
       <CollapsibleKpiSection
         storageKey="obras"
+        comecaRecolhida
         resumo={
           isLoading ? undefined : (
             <KpiResumo
               itens={[
-                { texto: `${obras.length} obras` },
+                { texto: `${obras.length} ${obras.length === 1 ? "obra" : "obras"}` },
                 { texto: `${ativas} em andamento` },
-                { texto: `${paralisadas} paralisadas`, alerta: paralisadas > 0 },
+                {
+                  texto: `${paralisadas} ${paralisadas === 1 ? "paralisada" : "paralisadas"}`,
+                  alerta: paralisadas > 0,
+                },
               ]}
             />
           )
