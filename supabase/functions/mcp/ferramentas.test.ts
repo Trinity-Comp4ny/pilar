@@ -37,7 +37,7 @@ function bancoFalso(tabelas: Record<string, unknown[]>, rpc: Record<string, unkn
     },
     rpc(nome: string, _args: unknown, opcoes: unknown) {
       rpcs.push({ nome, opcoes });
-      return Promise.resolve({ data: rpc[nome] ?? null, error: null });
+      return Promise.resolve({ data: nome === "user_has_feature" && !(nome in rpc) ? true : (rpc[nome] ?? null), error: null });
     },
   };
   return { db: db as unknown as SupabaseClient, consultas, rpcs };
@@ -115,6 +115,19 @@ Deno.test("tarefas: projeto inacessível impede até a primeira leitura de taref
   const res = await executarFerramenta(db, "buscar_tarefas_projeto", { projeto_id: PROJECT_ID });
   assertEquals(res?.isError, true);
   assertEquals(consultas.map((x) => x.tabela), ["projetos_safe"]);
+});
+
+Deno.test("recurso Projetos negado bloqueia tarefas e disciplinas antes de consultar tabelas", async () => {
+  for (const nome of ["buscar_tarefas_projeto", "buscar_disciplinas_projeto"]) {
+    const { db, consultas, rpcs } = bancoFalso(
+      { projetos_safe: [{ id: PROJECT_ID, nome: "Outro", codigo_projeto: "PRJ-X" }] },
+      { user_has_feature: false }
+    );
+    const resultado = await executarFerramenta(db, nome, { projeto_id: PROJECT_ID });
+    assertEquals(resultado?.isError, true);
+    assertEquals(consultas.length, 0);
+    assertEquals(rpcs, [{ nome: "user_has_feature", opcoes: { get: true } }]);
+  }
 });
 
 Deno.test("disciplinas: escopo do projeto, sem custo nem horas e até 50 linhas", async () => {
