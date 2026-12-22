@@ -1,5 +1,5 @@
 import { parseDate, startOfDay } from "@/lib/cronograma";
-import type { FaseCronograma, ObraCronograma } from "@/hooks/useObrasCronograma";
+import type { FaseCronograma, ObraCronograma } from "@/pages/projetos/hooks/useObrasCronograma";
 import { type EventoEstado, type PrazoEvento, addDays, fmtKey } from "@/components/calendario/eventos";
 
 /** O que mostrar no cronograma geral. */

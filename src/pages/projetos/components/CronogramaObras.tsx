@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { barPosition, parseDate, textoSobreBarra } from "@/lib/cronograma";
 import { statusLabel } from "@/lib/status";
 import { cn } from "@/lib/utils";
-import type { ObraCronograma } from "@/hooks/useObrasCronograma";
+import type { ObraCronograma } from "@/pages/projetos/hooks/useObrasCronograma";
 import { fasesDaObra, obraAtrasada, periodoDaObra } from "@/pages/projetos/lib/obrasNoCronograma";
 
 const COR: Record<string, string> = {

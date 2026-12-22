@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ObraCronograma } from "@/hooks/useObrasCronograma";
+import type { ObraCronograma } from "@/pages/projetos/hooks/useObrasCronograma";
 import {
   SEM_FILTRO_OBRAS,
   buildEventosObras,

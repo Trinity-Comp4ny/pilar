@@ -7,7 +7,7 @@ import { CalendarioLegenda } from "@/components/calendario/EventoItem";
 import { MesView } from "@/components/calendario/MesView";
 import { type PrazoEvento, buildEventosProjetos, groupByDia } from "@/components/calendario/eventos";
 import { labelPeriodo, useCalendarioNav } from "@/components/calendario/useCalendario";
-import type { ObraCronograma } from "@/hooks/useObrasCronograma";
+import type { ObraCronograma } from "@/pages/projetos/hooks/useObrasCronograma";
 import { buildEventosObras } from "@/pages/projetos/lib/obrasNoCronograma";
 import type { Projeto } from "@/types/projetos";
 
