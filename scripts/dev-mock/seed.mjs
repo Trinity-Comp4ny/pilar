@@ -193,6 +193,25 @@ export const aditivos = [
 ];
 
 /** Respostas das RPCs do portal, usadas pelo mock e pela regressão visual. */
+const fechamentoNovembro = {
+  mes: "2026-11-01",
+  ate: "2026-11-30",
+  em_andamento: false,
+  contas: [
+    { nome: "Banco Seed", situacao: "parcial", falta_de: "2026-11-24", falta_ate: "2026-11-30", a_conferir: 2 },
+    { nome: "Conta reserva", situacao: "ausente", falta_de: "2026-11-01", falta_ate: "2026-11-30", a_conferir: 0 },
+  ],
+  receitas: 212400,
+  despesas: 129910,
+  receitas_anterior: 186000,
+  despesas_anterior: 122900,
+  entrou: 186400,
+  saiu: 141700,
+  sem_categoria: 0,
+  sem_conta: 1,
+  receber_vencido: { qtd: 1, valor: 26000 },
+  pagar_vencido: { qtd: 0, valor: 0 },
+};
 export const portalRpcs = {
   portal_verify_session: {
     id: "pa1",
@@ -216,6 +235,7 @@ export const portalRpcs = {
     empresa_nome: "Escritório Seed",
     portal_entregas_pendentes: 0,
   },
+  fechamento_previa: fechamentoNovembro,
   portal_listar_atualizacoes: [
     {
       id: "at1",
@@ -1027,6 +1047,17 @@ export function tabelas(nLeads) {
         projeto_disciplina_responsaveis: [{ pessoa_id: pessoas[0].id, pessoas: pessoas[0] }],
       },
       ...carteira.flatMap((c) => c.discs),
+    ],
+    fechamentos: [
+      {
+        id: "f1",
+        mes: "2026-11-01",
+        versao: 1,
+        dados: fechamentoNovembro,
+        comentario: "Resultado acima de outubro. Acompanhar a parcela vencida.",
+        gerado_em: "2026-12-01T12:05:00Z",
+        gerado_por_nome: "Dev Seed",
+      },
     ],
     projeto_atualizacoes: [
       {

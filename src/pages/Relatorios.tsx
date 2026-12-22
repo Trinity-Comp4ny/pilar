@@ -39,6 +39,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { FechamentoDoMes } from "./relatorios/FechamentoDoMes";
 import { RelatoriosSummary } from "./relatorios/RelatoriosSummary";
 import { useRelatorioData, parseDDMMYYYY, type ReportRow } from "./relatorios/useRelatorioData";
 import { toCurrency, computeReportTotal, generateCSV, generatePDF, generateXLSX } from "./relatorios/relatorioExport";
@@ -554,7 +555,10 @@ export default function Relatorios() {
         ) : isLoading ? (
           renderLoadingSkeleton()
         ) : reportData.length === 0 ? (
-          renderEmptyState()
+          <>
+            <FechamentoDoMes />
+            {renderEmptyState()}
+          </>
         ) : (
           <>
             {/* Resumo + Gráfico lado a lado */}
