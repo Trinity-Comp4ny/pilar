@@ -58,7 +58,7 @@ export function Catalogo() {
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {areas.map((area) => (
-              <article key={area.id} className="flex flex-col rounded-[22px] border border-paper-border bg-white p-6">
+              <article key={area.id} className="flex flex-col rounded-2xl border border-paper-border bg-white p-6">
                 <Link to={area.href} className="group mb-1 flex items-center gap-2.5">
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${corDaArea(area.id)}`} />
                   <h2 className="text-[22px] font-medium tracking-[-0.02em] text-ink">{area.titulo}</h2>
@@ -99,7 +99,7 @@ function RecursosDaArea({ area }: { area: string }) {
         {paginas.map((pagina) => (
           <li key={pagina.slug}>
             <Link
-              className="group flex items-center justify-between gap-3 rounded-[10px] px-2 py-2 text-[13.5px] text-ink transition-colors hover:bg-card-brand-soft"
+              className="group flex items-center justify-between gap-3 rounded-control px-2 py-2 text-[13.5px] text-ink transition-colors hover:bg-card-brand-soft"
               to={caminhoRecurso(pagina.slug)}
             >
               {pagina.titulo}
@@ -130,7 +130,7 @@ export function RecursoPage({ slug }: { slug: (typeof PAGINAS_RECURSO)[number]["
         <Reveal variant="up" className="mb-8">
           <nav aria-label="Localização" className="flex flex-wrap items-center gap-2 text-[13px]">
             <Link
-              className="rounded-full border border-ink/15 bg-white/70 px-3.5 py-1.5 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
+              className="rounded-control border border-ink/15 bg-white/70 px-3.5 py-1.5 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
               to="/funcionalidades"
             >
               Funcionalidades
@@ -139,7 +139,7 @@ export function RecursoPage({ slug }: { slug: (typeof PAGINAS_RECURSO)[number]["
               /
             </span>
             <Link
-              className="flex items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-3.5 py-1.5 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
+              className="flex items-center gap-2 rounded-control border border-ink/15 bg-white/70 px-3.5 py-1.5 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
               to={area.href}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${corDaArea(area.id)}`} />
@@ -160,7 +160,7 @@ export function RecursoPage({ slug }: { slug: (typeof PAGINAS_RECURSO)[number]["
                 <MidiaProduto midia={midia} />
               ) : (
                 "mock" in pagina && (
-                  <figure className="min-w-0 overflow-x-auto rounded-[22px] border border-paper-border bg-white p-4">
+                  <figure className="min-w-0 overflow-x-auto rounded-2xl border border-paper-border bg-white p-4">
                     <GroupMock mock={pagina.mock} />
                     <figcaption className="mt-3 text-sm text-ink-muted">Ilustração com dados de exemplo.</figcaption>
                   </figure>
@@ -180,7 +180,7 @@ export function RecursoPage({ slug }: { slug: (typeof PAGINAS_RECURSO)[number]["
           </Reveal>
           <ol className="grid gap-4 md:grid-cols-3">
             {pagina.passos.map((passo, i) => (
-              <li key={passo} className="rounded-[22px] bg-card-brand-soft p-6">
+              <li key={passo} className="rounded-2xl bg-card-brand-soft p-6">
                 <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[14px] font-medium tabular-nums text-ink">
                   {i + 1}
                 </span>
@@ -224,7 +224,7 @@ function Atalho({ to, rotulo, sub }: { to: string; rotulo: string; sub?: string 
   return (
     <Link
       to={to}
-      className="group flex items-start justify-between gap-4 rounded-[20px] border border-paper-border bg-white p-5 transition-colors hover:border-ink/30"
+      className="group flex items-start justify-between gap-4 rounded-2xl border border-paper-border bg-white p-5 transition-colors hover:border-ink/30"
     >
       <span className="min-w-0">
         <span className="block text-[15px] font-medium text-ink">{rotulo}</span>
@@ -250,7 +250,7 @@ export function AgentesPage() {
         <Reveal variant="up" className="max-w-3xl">
           <Link
             to="/funcionalidades"
-            className="mb-6 inline-block rounded-full border border-ink/15 bg-white/70 px-3.5 py-1.5 text-[13px] text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
+            className="mb-6 inline-block rounded-control border border-ink/15 bg-white/70 px-3.5 py-1.5 text-[13px] text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
           >
             Todas as funcionalidades
           </Link>

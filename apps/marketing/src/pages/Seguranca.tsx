@@ -95,7 +95,7 @@ export function Seguranca() {
       <section className="bg-paper px-5 pb-16 md:px-10 md:pb-24">
         <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-3">
           {PILARES.map(({ icone: Icone, titulo, itens }) => (
-            <article key={titulo} className="rounded-[22px] border border-paper-border bg-white p-6">
+            <article key={titulo} className="rounded-2xl border border-paper-border bg-white p-6">
               <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-card-brand-soft">
                 <Icone className="h-5 w-5 text-ink" strokeWidth={1.8} />
               </span>

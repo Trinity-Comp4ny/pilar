@@ -96,7 +96,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
           <div className="grid gap-4 md:grid-cols-3">
             {p.dores.map((d, i) => (
               <Reveal key={d.titulo} variant="up" delay={i * 0.06}>
-                <div className="h-full rounded-[20px] border border-paper-border/80 p-6">
+                <div className="h-full rounded-2xl border border-paper-border/80 p-6">
                   <h3 className="mb-2 text-[16px] font-medium text-ink">{d.titulo}</h3>
                   <p className="text-[13.5px] leading-relaxed text-ink-muted">{d.texto}</p>
                 </div>
@@ -120,7 +120,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
                 <Reveal key={f.titulo} variant="up" delay={i * 0.05}>
                   <Link
                     to={`/${f.slug}`}
-                    className="group flex h-full flex-col rounded-[20px] bg-card-brand-soft p-7 transition-colors hover:bg-card-brand-soft/80"
+                    className="group flex h-full flex-col rounded-2xl bg-card-brand-soft p-7 transition-colors hover:bg-card-brand-soft/80"
                   >
                     <p className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/55">
                       <span className={`h-1.5 w-1.5 rounded-full ${m.cor.strong}`} />
@@ -143,7 +143,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
       <section className="bg-paper px-5 pb-16 md:px-10 md:pb-20">
         <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2">
           <Reveal variant="up">
-            <div className="h-full rounded-[20px] border border-paper-border/80 p-7">
+            <div className="h-full rounded-2xl border border-paper-border/80 p-7">
               <h2 className="mb-4 text-[20px] font-medium text-ink">Para quem é</h2>
               <ul className="flex flex-col gap-3">
                 {p.paraQuem.map((t) => (
@@ -156,7 +156,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
             </div>
           </Reveal>
           <Reveal variant="up" delay={0.06}>
-            <div className="h-full rounded-[20px] border border-paper-border/80 p-7">
+            <div className="h-full rounded-2xl border border-paper-border/80 p-7">
               <h2 className="mb-4 text-[20px] font-medium text-ink">O que a Pilar não é</h2>
               <ul className="flex flex-col gap-3">
                 {p.naoE.map((t) => (
@@ -189,7 +189,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
                   <Link
                     to={`/vs/${c}`}
                     onClick={() => trackCta("ver_comparativo", `publico_${slug}_${c}`)}
-                    className="group flex h-full flex-col rounded-[20px] border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
+                    className="group flex h-full flex-col rounded-2xl border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
                   >
                     <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">
                       Pilar vs {comp.adversario}
@@ -234,7 +234,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
                 <Link
                   key={a.slug}
                   to={`/blog/${a.slug}`}
-                  className="group flex h-full flex-col rounded-[20px] border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
+                  className="group flex h-full flex-col rounded-2xl border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
                 >
                   <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">{a.categoria}</p>
                   <h3 className="mb-3 text-[16.5px] font-medium leading-snug text-ink">{a.titulo}</h3>

@@ -9,7 +9,7 @@ import { getCookieConsent, hasCookieDecision, CONSENT_REVIEW_REQUESTED_EVENT } f
  * o "aceitar" empurra a escolha. Os dois botões usam esta mesma classe.
  */
 const BOTAO_ESCOLHA =
-  "flex-1 rounded-full border border-ink/25 bg-frame px-3 py-2 text-xs font-medium sm:flex-none sm:px-4 sm:text-sm text-ink transition-colors hover:bg-paper-alt";
+  "flex-1 rounded-control border border-ink/25 bg-frame px-3 py-2 text-xs font-medium sm:flex-none sm:px-4 sm:text-sm text-ink transition-colors hover:bg-paper-alt";
 
 /**
  * Alternador on/off pra uma categoria de cookie. Essencial não usa isso (é

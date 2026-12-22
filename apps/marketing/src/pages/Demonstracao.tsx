@@ -83,7 +83,7 @@ export function Demonstracao() {
         </Reveal>
 
         <Reveal variant="up" delay={0.1} className="min-w-0">
-          <div className="overflow-hidden rounded-[22px] border border-paper-border bg-white">
+          <div className="overflow-hidden rounded-2xl border border-paper-border bg-white">
             <iframe
               ref={agendaRef}
               title="Agenda da demonstração da Pilar"
@@ -106,7 +106,7 @@ export function Demonstracao() {
             .
           </p>
 
-          <div className="mt-6 flex flex-col items-start gap-4 rounded-[22px] border border-paper-border bg-frame p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-paper-border bg-frame p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-[15px] font-medium text-ink">Ainda não quer marcar horário?</p>
               <p className="text-[13px] leading-snug text-ink-soft">Mande sua dúvida pelo WhatsApp.</p>
@@ -116,7 +116,7 @@ export function Demonstracao() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackCta("whatsapp", "demonstracao")}
-              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-medium text-ink transition-colors hover:bg-brand/85"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-control bg-brand px-5 text-[14px] font-medium text-ink transition-colors hover:bg-brand/85"
             >
               <IconeWhatsapp className="h-5 w-5" />
               Chamar no WhatsApp

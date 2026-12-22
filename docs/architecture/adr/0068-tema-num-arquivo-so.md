@@ -29,4 +29,4 @@ fonte de forma padronizada, sem caça a arquivo. O canto estava escrito à mão:
 **Positivas:** troca de visual em uma linha; teste impede canto solto em botão e selo.
 
 **Negativas / riscos:** o cartão do menu guarda a escolha por aparelho; duas famílias de ícone, com o
-traço igualado por CSS. A landing entra no tema em PR próprio e até lá mantém os valores antigos.
+traço igualado por CSS. A landing entrou no tema no PR seguinte (22/12/2026), com as mesmas variáveis.

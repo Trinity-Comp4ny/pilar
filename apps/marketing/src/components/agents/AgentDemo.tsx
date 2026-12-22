@@ -134,7 +134,7 @@ export function AgentDemo() {
             {/* 4 e 5. O aval, e o botão vira confirmação. */}
             <div className="mt-3.5 flex gap-2">
               <m.span
-                className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-[11.5px] font-medium text-ink-on-brand"
+                className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-control text-[11.5px] font-medium text-ink-on-brand"
                 animate={{
                   backgroundColor: p >= 5 ? "hsl(var(--brand-accent-soft))" : "hsl(var(--brand-accent))",
                   scale: p === 4 ? [1, 0.96, 1] : 1,
@@ -144,7 +144,7 @@ export function AgentDemo() {
                 {p >= 5 && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                 {p >= 5 ? "Gravado no financeiro" : "Confirmar"}
               </m.span>
-              <span className="flex h-8 items-center rounded-full border border-white/15 px-3.5 text-[11.5px] text-white/70">
+              <span className="flex h-8 items-center rounded-control border border-white/15 px-3.5 text-[11.5px] text-white/70">
                 Editar
               </span>
             </div>

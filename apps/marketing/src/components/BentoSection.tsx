@@ -51,7 +51,7 @@ function CabecalhoCartao({
       <Link
         to={href}
         aria-label={`Ver ${rotulo}`}
-        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-control border transition-colors ${
           escuro
             ? "border-white/20 text-white hover:bg-white hover:text-ink"
             : "border-ink/15 text-ink hover:bg-ink hover:text-white"
@@ -75,7 +75,7 @@ function Cartao({
 }) {
   return (
     <Reveal variant="scale" delay={atraso} className="h-full">
-      <div className={`flex h-full flex-col rounded-[26px] p-7 ${className}`}>{children}</div>
+      <div className={`flex h-full flex-col rounded-2xl p-7 ${className}`}>{children}</div>
     </Reveal>
   );
 }
@@ -105,18 +105,18 @@ function CartaoComodos() {
 
   return (
     <Cartao className="bg-card-brand">
-      <span className="mb-3 self-start rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">Em breve</span>
+      <span className="mb-3 self-start rounded-tag bg-ink px-3 py-1 text-xs font-semibold text-white">Em breve</span>
       <CabecalhoCartao
         rotulo="Obra por cômodo"
         titulo="A planta mostra o que avançou"
         legenda="Avanço de cada cômodo direto na planta da obra."
         href="/obra"
       />
-      <div className="mt-6 grid flex-1 grid-cols-2 gap-1.5 rounded-2xl bg-frame p-3 sm:grid-cols-4">
+      <div className="mt-6 grid flex-1 grid-cols-2 gap-1.5 rounded-xl bg-frame p-3 sm:grid-cols-4">
         {comodos.map(([nome, pct], i) => (
           <m.div
             key={nome}
-            className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-lg border border-ink/10 p-2.5"
+            className="relative flex min-h-[76px] flex-col justify-between overflow-hidden rounded-md border border-ink/10 p-2.5"
             initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={VISTA}
@@ -146,11 +146,11 @@ function CartaoComercial() {
         href="/gestao"
       />
       <div className="mt-auto flex flex-col gap-2 pt-6">
-        <div className="rounded-2xl border border-paper-border/70 p-4">
+        <div className="rounded-xl border border-paper-border/70 p-4">
           <Linha rotulo="Proposta · Centro cirúrgico" valor="Aceita" />
           <p className="mt-2 text-[20px] font-semibold tabular-nums text-ink">R$ 128.400</p>
         </div>
-        <div className="rounded-2xl bg-card-brand-soft p-4">
+        <div className="rounded-xl bg-card-brand-soft p-4">
           <Linha rotulo="Projeto criado" valor="4 disciplinas · 3 parcelas" />
         </div>
       </div>
@@ -191,7 +191,7 @@ function CartaoProjetos() {
 
   return (
     <Reveal variant="scale" delay={0.08} className="h-full">
-      <div className="flex h-full flex-col rounded-[26px] bg-card-brand-soft p-7">
+      <div className="flex h-full flex-col rounded-2xl bg-card-brand-soft p-7">
         <CabecalhoCartao
           rotulo="Projetos"
           titulo="Disciplina, prazo e responsável"
@@ -199,7 +199,7 @@ function CartaoProjetos() {
           href="/projetos"
         />
 
-        <div aria-hidden="true" className="mt-6 rounded-2xl border border-paper-border/70 bg-frame p-4">
+        <div aria-hidden="true" className="mt-6 rounded-xl border border-paper-border/70 bg-frame p-4">
           {/* Régua de meses: sem ela as barras não significam prazo. */}
           <div className="mb-2.5 flex gap-2 pl-[80px]">
             {["ago", "set", "out", "nov"].map((mes) => (
@@ -263,7 +263,7 @@ function CartaoProjetos() {
 function CartaoCampo() {
   return (
     <Reveal variant="scale" delay={0.24} className="h-full">
-      <div className="flex h-full flex-col rounded-[26px] bg-ink p-7">
+      <div className="flex h-full flex-col rounded-2xl bg-ink p-7">
         <CabecalhoCartao
           escuro
           rotulo="Pilar Campo"
@@ -272,7 +272,7 @@ function CartaoCampo() {
           href="/campo"
         />
 
-        <div aria-hidden="true" className="mt-6 rounded-2xl border border-white/10 bg-white/6 p-4">
+        <div aria-hidden="true" className="mt-6 rounded-xl border border-white/10 bg-white/6 p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.09em] text-white/50">
               <WifiOff className="h-3 w-3" strokeWidth={2.2} />
@@ -294,7 +294,7 @@ function CartaoCampo() {
             {[0, 1, 2].map((i) => (
               <m.span
                 key={i}
-                className="h-11 w-11 shrink-0 rounded-lg border border-white/10 bg-linear-to-br from-white/20 to-white/5"
+                className="h-11 w-11 shrink-0 rounded-md border border-white/10 bg-linear-to-br from-white/20 to-white/5"
                 initial={{ opacity: 0, scale: 0.85 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={VISTA}
@@ -323,7 +323,7 @@ function CartaoPortal() {
 
   return (
     <Reveal variant="scale" delay={0.32} className="h-full">
-      <div className="flex h-full flex-col rounded-[26px] bg-card-brand-soft p-7">
+      <div className="flex h-full flex-col rounded-2xl bg-card-brand-soft p-7">
         <CabecalhoCartao
           rotulo="Portal do cliente"
           titulo="Seu cliente acompanha por uma plataforma"
@@ -331,8 +331,8 @@ function CartaoPortal() {
           href="/portal"
         />
 
-        <div aria-hidden="true" className="mt-6 rounded-2xl border border-paper-border/70 bg-frame p-4">
-          <div className="mb-3.5 flex items-center gap-2 rounded-full bg-paper-alt px-3.5 py-2">
+        <div aria-hidden="true" className="mt-6 rounded-xl border border-paper-border/70 bg-frame p-4">
+          <div className="mb-3.5 flex items-center gap-2 rounded-control bg-paper-alt px-3.5 py-2">
             <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
             <span className="truncate text-xs text-ink-soft">pilar.app/portal/centro-cirurgico</span>
           </div>

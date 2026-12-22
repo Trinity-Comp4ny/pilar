@@ -159,7 +159,7 @@ export function LandingTour({ publico }: { publico: keyof typeof CENAS }) {
                   setId(cena.id);
                   trackCta("abrir_cena", `${publico}_${cena.id}`);
                 }}
-                className="rounded-full border border-paper-border bg-frame px-4 py-2 text-sm text-ink aria-current:bg-card-brand"
+                className="rounded-control border border-paper-border bg-frame px-4 py-2 text-sm text-ink aria-current:bg-card-brand"
               >
                 {cena.titulo}
               </button>
@@ -167,7 +167,7 @@ export function LandingTour({ publico }: { publico: keyof typeof CENAS }) {
           </nav>
         )}
         <div
-          className="mt-5 grid items-center gap-6 rounded-3xl bg-frame p-5 md:grid-cols-[1fr_2fr] md:p-8"
+          className="mt-5 grid items-center gap-6 rounded-2xl bg-frame p-5 md:grid-cols-[1fr_2fr] md:p-8"
           aria-live="polite"
         >
           <div>

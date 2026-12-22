@@ -16,7 +16,7 @@ export function CTASection() {
   return (
     <section className="w-full bg-paper px-4 md:px-10 pb-10 md:pb-20">
       <Reveal variant="scale" loose className="max-w-6xl mx-auto">
-        <div className="relative overflow-hidden rounded-[24px] md:rounded-[32px] px-5 md:px-6 py-14 md:py-28 text-center">
+        <div className="relative overflow-hidden rounded-2xl px-5 md:px-6 py-14 md:py-28 text-center">
           {/* A mesma paisagem da hero, agora preenchendo o cartão: o fecho da
               página rima com a abertura em vez de inventar outro fundo. */}
           <div aria-hidden="true" className="absolute inset-0 bg-card-brand-soft/50">

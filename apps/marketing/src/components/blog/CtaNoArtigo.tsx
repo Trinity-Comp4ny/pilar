@@ -13,7 +13,7 @@ export function CtaNoArtigo({ slug, cta }: { slug: string; cta: CtaArtigo }) {
   const local = `blog_${slug}_meio`;
 
   return (
-    <aside aria-label={cta.titulo} className="my-10 rounded-[20px] bg-card-brand-soft p-6 md:p-7">
+    <aside aria-label={cta.titulo} className="my-10 rounded-2xl bg-card-brand-soft p-6 md:p-7">
       <p className="mb-2 text-[19px] font-medium leading-snug tracking-[-0.02em] text-ink">{cta.titulo}</p>
       <p className="mb-5 text-[14.5px] leading-relaxed text-ink-soft">{cta.texto}</p>
       <Link

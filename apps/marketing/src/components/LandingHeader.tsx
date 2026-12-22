@@ -103,8 +103,8 @@ export function LandingHeader() {
     };
   }, [mobile, painel]);
 
-  const link = "block rounded-xl px-3 py-2 text-sm text-ink hover:bg-card-brand-soft focus-visible:outline-2";
-  const demo = "rounded-full bg-card-brand px-4 py-2.5 text-sm font-medium text-ink hover:bg-card-brand-soft";
+  const link = "block rounded-control px-3 py-2 text-sm text-ink hover:bg-card-brand-soft focus-visible:outline-2";
+  const demo = "rounded-control bg-card-brand px-4 py-2.5 text-sm font-medium text-ink hover:bg-card-brand-soft";
 
   return (
     <header
@@ -112,7 +112,7 @@ export function LandingHeader() {
       className="fixed inset-x-0 z-50 px-3 md:px-6"
       style={{ top: "var(--frame-w)", paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
-      <div className="relative mx-auto max-w-[1216px] rounded-b-[22px] glass">
+      <div className="relative mx-auto max-w-[1216px] rounded-b-2xl glass">
         <div className="flex h-16 items-center justify-between gap-4 px-5 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr] lg:px-7">
           <Link to="/" aria-label="Pilar, página inicial" onClick={fechar} className="lg:justify-self-start">
             <Logo size="sm" className="text-ink" />
@@ -120,7 +120,7 @@ export function LandingHeader() {
           <button
             ref={menuMobile}
             type="button"
-            className="rounded-xl p-2 lg:hidden"
+            className="rounded-control p-2 lg:hidden"
             aria-label={mobile ? "Fechar menu" : "Abrir menu"}
             aria-controls="navegacao-pilar"
             aria-expanded={mobile}
@@ -155,7 +155,7 @@ export function LandingHeader() {
                   <div
                     id={`painel-pilar-${index}`}
                     hidden={painel !== index}
-                    className="lg:absolute lg:inset-x-0 lg:top-full lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:rounded-b-3xl lg:border lg:border-paper-border lg:bg-frame lg:p-5 lg:shadow-xl"
+                    className="lg:absolute lg:inset-x-0 lg:top-full lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:rounded-b-2xl lg:border lg:border-paper-border lg:bg-frame lg:p-5 lg:shadow-xl"
                   >
                     <div className="grid gap-3 lg:grid-cols-[210px_1fr]">
                       <Link

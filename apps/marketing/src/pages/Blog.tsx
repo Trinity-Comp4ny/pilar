@@ -72,7 +72,7 @@ export function Blog() {
                   type="button"
                   onClick={() => setFiltro(f)}
                   aria-pressed={filtro === f}
-                  className={`rounded-full border px-4 py-1.5 text-[13px] transition-colors ${
+                  className={`rounded-control border px-4 py-1.5 text-[13px] transition-colors ${
                     filtro === f
                       ? "border-ink bg-ink text-paper"
                       : "border-paper-border text-ink-soft hover:border-ink/40 hover:text-ink"
@@ -87,7 +87,7 @@ export function Blog() {
           {destaque && (
             <Link
               to={`/blog/${destaque.slug}`}
-              className="group mb-6 grid gap-6 rounded-[24px] bg-card-brand-soft p-7 transition-colors hover:bg-card-brand-soft/80 md:grid-cols-[1.4fr_1fr] md:p-10"
+              className="group mb-6 grid gap-6 rounded-2xl bg-card-brand-soft p-7 transition-colors hover:bg-card-brand-soft/80 md:grid-cols-[1.4fr_1fr] md:p-10"
             >
               <div>
                 <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/55">
@@ -112,7 +112,7 @@ export function Blog() {
               <Link
                 key={a.slug}
                 to={`/blog/${a.slug}`}
-                className="group flex h-full flex-col rounded-[20px] border border-paper-border/80 bg-paper p-6 transition-colors hover:border-ink/25"
+                className="group flex h-full flex-col rounded-2xl border border-paper-border/80 bg-paper p-6 transition-colors hover:border-ink/25"
               >
                 <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">
                   {a.categoria} · {a.minutosLeitura} min

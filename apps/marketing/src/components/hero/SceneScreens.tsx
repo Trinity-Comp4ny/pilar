@@ -62,7 +62,7 @@ function CartaoLead({
     >
       {virouProjeto && (
         <m.span
-          className="absolute -top-2 right-2 flex items-center gap-0.5 rounded-full bg-positive px-1.5 text-[8.5px] font-semibold leading-4 text-ink shadow-sm"
+          className="absolute -top-2 right-2 flex items-center gap-0.5 rounded-tag bg-positive px-1.5 text-[8.5px] font-semibold leading-4 text-ink shadow-sm"
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.3, ease: EASE.out }}
@@ -87,11 +87,11 @@ function CartaoLead({
 /** Alternância Quadro/Lista do app: pílula de contorno com o ativo em brand. */
 function AlternanciaVisao({ itens, ativo }: { itens: string[]; ativo: string }) {
   return (
-    <span className="flex items-center gap-0.5 rounded-full border border-black/10 bg-white p-0.5 shrink-0">
+    <span className="flex items-center gap-0.5 rounded-control border border-black/10 bg-white p-0.5 shrink-0">
       {itens.map((item) => (
         <span
           key={item}
-          className={`px-2.5 py-[3px] rounded-full text-xs ${
+          className={`px-2.5 py-[3px] rounded-tag text-xs ${
             item === ativo ? "bg-brand text-ink font-medium" : "text-ink-muted"
           }`}
         >
@@ -105,7 +105,7 @@ function AlternanciaVisao({ itens, ativo }: { itens: string[]; ativo: string }) 
 /** Filtro em pílula, como a barra de ferramentas do quadro. */
 function FiltroPilula({ rotulo }: { rotulo: string }) {
   return (
-    <span className="flex items-center gap-1 h-6 rounded-full border border-black/10 bg-white px-2.5 text-xs font-medium text-ink shrink-0">
+    <span className="flex items-center gap-1 h-6 rounded-tag border border-black/10 bg-white px-2.5 text-xs font-medium text-ink shrink-0">
       {rotulo}
       <ChevronDown className="w-2.5 h-2.5 text-black/40" strokeWidth={2} />
     </span>
@@ -145,7 +145,7 @@ export function TelaLeads({ ato }: { ato: number }) {
         <FiltroPilula rotulo="Origem" />
         <FiltroPilula rotulo="Responsável" />
         <FiltroPilula rotulo="Previsão" />
-        <span className="ml-auto flex items-center h-6 rounded-full border border-black/10 bg-white px-2.5 text-xs font-medium text-ink">
+        <span className="ml-auto flex items-center h-6 rounded-tag border border-black/10 bg-white px-2.5 text-xs font-medium text-ink">
           Criação
         </span>
       </div>
@@ -195,7 +195,7 @@ export function TelaLeads({ ato }: { ato: number }) {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, ease: EASE.out }}
-                    className="ml-auto rounded-full bg-app-muted px-1.5 text-[9px] text-ink-muted tabular-nums"
+                    className="ml-auto rounded-tag bg-app-muted px-1.5 text-[9px] text-ink-muted tabular-nums"
                   >
                     {total}
                   </m.span>
@@ -255,10 +255,10 @@ export function TelaLeads({ ato }: { ato: number }) {
             valor do contrato.
           </p>
           <div className="mt-4 flex justify-end gap-2">
-            <span className="flex h-8 items-center rounded-full border border-black/10 px-3.5 text-[11.5px] text-ink-muted">
+            <span className="flex h-8 items-center rounded-control border border-black/10 px-3.5 text-[11.5px] text-ink-muted">
               Agora não
             </span>
-            <span className="flex h-8 items-center rounded-full bg-brand px-4 text-[11.5px] font-medium text-ink">
+            <span className="flex h-8 items-center rounded-control bg-brand px-4 text-[11.5px] font-medium text-ink">
               Converter em projeto
             </span>
           </div>
@@ -350,7 +350,7 @@ export function TelaFinanceiro({ ato }: { ato: number }) {
       </div>
 
       <div className="flex-1 px-6 py-4 overflow-hidden">
-        <span className="mb-3 inline-flex items-center gap-1.5 h-6 rounded-full border border-black/10 bg-white px-2.5 text-xs font-medium text-ink">
+        <span className="mb-3 inline-flex items-center gap-1.5 h-6 rounded-tag border border-black/10 bg-white px-2.5 text-xs font-medium text-ink">
           <CalendarDays className="w-3 h-3" strokeWidth={1.6} />
           Este mês
         </span>
@@ -574,16 +574,16 @@ export function TelaProjeto({ ato }: { ato: number }) {
             verde cheio com texto escuro. */}
         <div className="flex items-center gap-2 mb-3.5">
           <span className="text-[17px] font-bold tracking-tight text-ink">Climatização de centro cirúrgico</span>
-          <span className="flex items-center gap-1 h-5 rounded-full bg-info-soft px-2 text-[9.5px] font-medium text-info-strong">
+          <span className="flex items-center gap-1 h-5 rounded-tag bg-info-soft px-2 text-[9.5px] font-medium text-info-strong">
             Em andamento
             <ChevronDown className="w-2.5 h-2.5" strokeWidth={2} />
           </span>
-          <span className="flex items-center gap-1 h-5 rounded-full bg-danger-soft px-2 text-[9.5px] font-medium text-danger-strong">
+          <span className="flex items-center gap-1 h-5 rounded-tag bg-danger-soft px-2 text-[9.5px] font-medium text-danger-strong">
             <span className="w-1.5 h-1.5 rounded-full bg-chart-danger" />
             Alta
             <ChevronDown className="w-2.5 h-2.5" strokeWidth={2} />
           </span>
-          <span className="flex items-center h-5 rounded-full bg-status-done px-2 text-[9.5px] font-medium text-ink">
+          <span className="flex items-center h-5 rounded-tag bg-status-done px-2 text-[9.5px] font-medium text-ink">
             No Prazo (12d)
           </span>
         </div>
@@ -642,7 +642,7 @@ export function TelaProjeto({ ato }: { ato: number }) {
         <div className="rounded-2xl border border-black/5 bg-white p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-ink-muted">{gantt ? "4 disciplinas" : "3 disciplinas"}</span>
-            <span className="flex items-center h-6 rounded-full bg-brand px-3 text-xs font-medium text-ink">
+            <span className="flex items-center h-6 rounded-tag bg-brand px-3 text-xs font-medium text-ink">
               Adicionar disciplina
             </span>
           </div>

@@ -31,7 +31,7 @@ export function NotFound() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/"
-              className="px-6 py-3 rounded-full bg-brand text-ink text-[14px] font-medium hover:opacity-90 transition-opacity"
+              className="px-6 py-3 rounded-control bg-brand text-ink text-[14px] font-medium hover:opacity-90 transition-opacity"
             >
               Ir para a página inicial
             </Link>
