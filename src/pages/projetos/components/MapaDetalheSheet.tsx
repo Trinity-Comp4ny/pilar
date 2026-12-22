@@ -1,10 +1,10 @@
+import { StatusBadge } from "@/components/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Building2, Calendar, DollarSign, ExternalLink, MapPin } from "lucide-react";
 import { PlacaSelect } from "@/components/placa/PlacaSelect";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
-import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { STATUS_MARKER_COLORS, type ProjetoMapa } from "@/pages/mapa/constants";
 import type { PlacaStatus } from "@/lib/placa";
 import { formatDate as formatDateLib, formatNumber } from "@/lib/format";
@@ -52,7 +52,7 @@ export function MapaDetalheSheet({ item, onClose, onTrocarPlaca, onAbrir }: Prop
                 <Badge variant="outline" className="text-xs">
                   {item.tipo === "obra" ? "Obra" : "Projeto"}
                 </Badge>
-                <Badge className={PROJECT_STATUS_CONFIG[item.status]?.color || ""}>{item.status}</Badge>
+                <StatusBadge domain={item.tipo === "obra" ? "obra" : "projeto"} status={item.status} />
                 {item.prioridade && (
                   <Badge variant="outline" className="text-xs">
                     {item.prioridade}

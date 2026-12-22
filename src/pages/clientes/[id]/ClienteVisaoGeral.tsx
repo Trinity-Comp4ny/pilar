@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Banknote, FileText, FolderOpen, Globe, HardHat, Landmark, MapPin, Plus, Users, Eye } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { PontoStatus, StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { IconeCaixa, Indicador, LINHA, Parcela, Secao } from "./Secao";
 import { ContatosCliente } from "./ContatosCliente";
@@ -149,7 +149,7 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
                             <span className="text-xs tabular-nums text-muted-foreground">{progresso}%</span>
                           </div>
                         )}
-                        {config && <Badge className={cn("shrink-0 text-xs", config.color)}>{config.label}</Badge>}
+                        {config && <StatusBadge domain="projeto" status={p.status} className="shrink-0" />}
                       </Link>
                     </li>
                   );
@@ -164,9 +164,7 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
                         <p className="truncate text-sm font-medium">{o.nome}</p>
                         <p className="text-xs text-muted-foreground">Obra</p>
                       </div>
-                      <Badge variant="neutral" className="shrink-0 text-xs">
-                        {o.status}
-                      </Badge>
+                      <StatusBadge domain="obra" status={o.status} className="shrink-0" />
                     </Link>
                   </li>
                 ))}
@@ -204,7 +202,7 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
                         <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                           {p.valor_proposto != null ? formatMoney(p.valor_proposto, { decimals: 0 }) : "Sem valor"}
                         </span>
-                        {config && <Badge className={cn("shrink-0 text-xs", config.color)}>{config.label}</Badge>}
+                        {config && <StatusBadge domain="proposta" status={p.status} className="shrink-0" />}
                       </button>
                     </li>
                   );
@@ -267,9 +265,9 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
               titulo="Portal do cliente"
               acao={
                 !isLoadingPortal && (
-                  <Badge variant={portalStatus?.exists ? "success" : "neutral"} className="text-xs">
+                  <PontoStatus tom={portalStatus?.exists ? "positive" : "neutral"}>
                     {portalStatus?.exists ? "Ativo" : "Sem acesso"}
-                  </Badge>
+                  </PontoStatus>
                 )
               }
             >

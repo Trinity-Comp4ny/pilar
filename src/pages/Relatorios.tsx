@@ -1,8 +1,8 @@
+import { StatusBadge } from "@/components/StatusBadge";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { PageToolbar } from "@/components/PageSlots";
 import { FilterBar, FilterClear, FilterDivider } from "@/components/filters/FilterBar";
 import { filterTriggerClass } from "@/components/filters/filterStyles";
-import { statusBadgeClasses, statusLabel } from "@/lib/status";
 import { Button } from "@/components/ui/button";
 import { TableCell } from "@/components/ui/table";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
@@ -37,7 +37,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { FechamentoDoMes } from "./relatorios/FechamentoDoMes";
 import { RelatoriosSummary } from "./relatorios/RelatoriosSummary";
@@ -59,26 +58,6 @@ type RentabilidadeMode = "projeto" | "cliente";
 // DataTable exige rowKey estável; ReportRow não tem id próprio (é linha
 // derivada de agregação), então carimba o índice original em cada linha.
 type IndexedReportRow = ReportRow & { __idx: number };
-
-// Cores derivam do registry único (ADR 0008): "Pago" tem a MESMA cor em todas
-// as telas. Mudar tom = src/lib/status.ts.
-const finStatus = (s: string) => ({
-  label: statusLabel("financeiro", s),
-  className: statusBadgeClasses("financeiro", s),
-});
-
-const statusConfig: Record<string, { label: string; className: string }> = {
-  Pendente: finStatus("Pendente"),
-  Pago: finStatus("Pago"),
-  Recebido: finStatus("Recebido"),
-  Atrasado: finStatus("Atrasado"),
-  Cancelado: finStatus("Cancelado"),
-};
-
-const tipoConfig: Record<string, { className: string }> = {
-  Receita: { className: statusBadgeClasses("tipo", "Receita") },
-  Despesa: { className: statusBadgeClasses("tipo", "Despesa") },
-};
 
 export default function Relatorios() {
   const [tipoRelatorio, setTipoRelatorio] = useState("");
@@ -415,30 +394,10 @@ export default function Relatorios() {
     </div>
   );
 
-  const renderStatusBadge = (status: string) => {
-    const cfg = statusConfig[status];
-    if (!cfg) return <span>{status}</span>;
-    return (
-      <Badge variant="outline" className={cn("text-xs font-medium", cfg.className)}>
-        {cfg.label}
-      </Badge>
-    );
-  };
-
-  const renderTipoBadge = (tipo: string) => {
-    const cfg = tipoConfig[tipo];
-    if (!cfg) return <span>{tipo}</span>;
-    return (
-      <Badge variant="outline" className={cn("text-xs font-medium", cfg.className)}>
-        {tipo}
-      </Badge>
-    );
-  };
-
   const renderCellValue = (key: string, value: unknown) => {
     if (key === "Valor") return toCurrency(value as number);
-    if (key === "Status") return renderStatusBadge(value as string);
-    if (key === "Tipo") return renderTipoBadge(value as string);
+    if (key === "Status") return <StatusBadge domain="financeiro" status={value as string} />;
+    if (key === "Tipo") return <StatusBadge domain="tipo" status={value as string} />;
     if (value === null || value === undefined) return "-";
     return String(value);
   };

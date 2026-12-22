@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -58,9 +59,7 @@ export function ProjetoDetailHeader({
           </SelectContent>
         </Select>
       ) : (
-        <Badge className={PROJECT_STATUS_CONFIG[projeto.status]?.color}>
-          {PROJECT_STATUS_CONFIG[projeto.status]?.label}
-        </Badge>
+        <StatusBadge domain="projeto" status={projeto.status} />
       )}
 
       {canEdit && onUpdatePrioridade ? (

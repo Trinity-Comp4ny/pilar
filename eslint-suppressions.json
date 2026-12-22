@@ -89,11 +89,6 @@
       "count": 5
     }
   },
-  "src/pages/billing/components/StatusBadge.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/pages/checkout/components/CheckoutForm.tsx": {
     "no-restricted-syntax": {
       "count": 1

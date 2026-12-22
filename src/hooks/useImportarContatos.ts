@@ -1,22 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { emPaginas } from "@/lib/emPaginas";
 import type { ContatoImportado, TipoContato } from "@/lib/importarContatos";
 
-const PAGINA = 1000;
-
-/** Todos os já cadastrados, em páginas: lista cortada deixaria entrar repetido. */
+/** Todos os já cadastrados: lista cortada deixaria entrar repetido. */
 export async function lerExistentes(tipo: TipoContato): Promise<{ nome: string; documento: string | null }[]> {
-  const todos: { nome: string; documento: string | null }[] = [];
-  for (let de = 0; ; de += PAGINA) {
-    const ate = de + PAGINA - 1;
-    const { data, error } =
-      tipo === "clientes"
-        ? await supabase.from("clientes").select("nome, cpf_cnpj").order("id").range(de, ate)
-        : await supabase.from("fornecedores").select("nome, cnpj").order("id").range(de, ate);
-    if (error) throw error;
-    for (const c of data) todos.push({ nome: c.nome, documento: "cnpj" in c ? c.cnpj : c.cpf_cnpj });
-    if (data.length < PAGINA) return todos;
+  if (tipo === "clientes") {
+    const linhas = await emPaginas((de, ate) =>
+      supabase.from("clientes").select("nome, cpf_cnpj").order("id").range(de, ate)
+    );
+    return linhas.map((c) => ({ nome: c.nome, documento: c.cpf_cnpj }));
   }
+  const linhas = await emPaginas((de, ate) =>
+    supabase.from("fornecedores").select("nome, cnpj").order("id").range(de, ate)
+  );
+  return linhas.map((f) => ({ nome: f.nome, documento: f.cnpj }));
 }
 
 /** Grava tudo num insert só: ou entra a planilha inteira, ou não entra nada. */

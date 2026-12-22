@@ -1,28 +1,15 @@
-import { cn } from "@/lib/utils";
+import { PontoStatus } from "@/components/StatusBadge";
+import type { StatusTone } from "@/lib/status";
 import type { MySubscription } from "../hooks/useMySubscription";
 
-const LABELS: Record<MySubscription["status"], string> = {
-  active: "Ativa",
-  trialing: "Em teste",
-  overdue: "Em atraso",
-  canceled: "Cancelada",
-  expired: "Expirada",
-};
-
-const COLORS: Record<MySubscription["status"], string> = {
-  active: "bg-positive/10 text-positive-strong border-positive/20",
-  trialing: "bg-info-soft text-info-strong border-info-mid-border",
-  overdue: "bg-warning-soft text-warning-strong border-warning-mid-border",
-  canceled: "bg-muted text-ink-muted border-border",
-  expired: "bg-danger-soft text-danger-strong border-danger-mid-border",
+const SITUACAO: Record<MySubscription["status"], { rotulo: string; tom: StatusTone }> = {
+  active: { rotulo: "Ativa", tom: "positive" },
+  trialing: { rotulo: "Em teste", tom: "info" },
+  overdue: { rotulo: "Em atraso", tom: "warning" },
+  canceled: { rotulo: "Cancelada", tom: "neutral" },
+  expired: { rotulo: "Expirada", tom: "danger" },
 };
 
 export function StatusBadge({ status }: { status: MySubscription["status"] }) {
-  return (
-    <span
-      className={cn("inline-flex items-center px-2.5 py-1 rounded-tag text-[11px] font-medium border", COLORS[status])}
-    >
-      {LABELS[status]}
-    </span>
-  );
+  return <PontoStatus tom={SITUACAO[status].tom}>{SITUACAO[status].rotulo}</PontoStatus>;
 }
