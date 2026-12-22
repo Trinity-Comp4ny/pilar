@@ -79,6 +79,8 @@ function TarefasOuAgenda() {
 const Agenda = lazy(() => import("./pages/meu-trabalho/AgendaPagina"));
 const Obras = lazy(() => import("./pages/obras"));
 const ObraClima = lazy(() => import("./pages/obras/clima"));
+const FluxosObra = lazy(() => import("./pages/obras/fluxos/FluxosObraPage"));
+const FluxoObraEditor = lazy(() => import("./pages/obras/fluxos/FluxoObraEditorPage"));
 const ObraDetalhe = lazy(() => import("./pages/obras/[id]"));
 // Estimativa de obra (SPEC 136): um chunk só para lista, assistente e resultado.
 const estimativaObra = () => import("./pages/obras/estimativa");
@@ -387,6 +389,8 @@ const App = () => {
                                 <Route path="/obras/estimativas/:id" element={<EstimativaObraDetalhe />} />
                                 <Route path="/obras/estimativas/:id/editar" element={<NovaEstimativaObra />} />
                               </Route>
+                              <Route path="/obras/fluxos" element={<FluxosObra />} />
+                              <Route path="/obras/fluxos/:fluxoId" element={<FluxoObraEditor />} />
                               <Route path="/obras/:id" element={<ObraDetalhe />} />
                             </Route>
 
