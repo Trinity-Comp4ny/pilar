@@ -26,8 +26,10 @@ import {
   NovoAditivoProjeto,
   type DisciplinaAditivo,
 } from "@/components/AditivoProjetoDialogs";
-import { useResumoAditivos } from "@/hooks/useAditivosProjeto";
-import { ListaViva } from "@/components/motion/ListaViva";
+import { useResumoAditivos, type OrigemAditivo } from "@/hooks/useAditivosProjeto";
+
+import type { ProjetoDisciplinaDB } from "@/types/projetos";
+import { ContratoXExecucao } from "./ContratoXExecucao";
 
 interface EscopoTabProps {
   projetoId: string;
@@ -35,6 +37,8 @@ interface EscopoTabProps {
   /** Nomes das disciplinas do projeto (spec 083) — cada uma vira uma linha editável de orçamento. */
   disciplinas: string[];
   opcoesDisciplina?: DisciplinaAditivo[];
+  /** Disciplinas do banco, para comparar contrato e execução (SPEC 183). */
+  dbDisciplinas?: ProjetoDisciplinaDB[];
   podeVerFinanceiro?: boolean;
   aditivoDestacado?: string;
 }
@@ -121,12 +125,13 @@ export function EscopoTab({
   canEdit,
   disciplinas,
   opcoesDisciplina,
+  dbDisciplinas = [],
   podeVerFinanceiro,
   aditivoDestacado,
 }: EscopoTabProps) {
   const escopos = useEscopos(projetoId);
   const orcamentoFases = useOrcamentoFases(projetoId);
-  const [novoAditivo, setNovoAditivo] = useState(false);
+  const [novoAditivo, setNovoAditivo] = useState<OrigemAditivo | null>(null);
   const rejeitar = useRejeitarEscopo();
 
   const [confirmAprovar, setConfirmAprovar] = useState<EscopoRow | null>(null);
@@ -163,6 +168,47 @@ export function EscopoTab({
 
   return (
     <div className="space-y-4">
+      <ContratoXExecucao
+        projetoId={projetoId}
+        disciplinas={dbDisciplinas}
+        canEdit={canEdit}
+        onPrepararAditivo={podeVerFinanceiro ? setNovoAditivo : undefined}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">Aditivos</h3>
+        {canEdit && podeVerFinanceiro && (
+          <Button size="sm" onClick={() => setNovoAditivo({})}>
+            <Plus className="h-4 w-4" /> Novo aditivo
+          </Button>
+        )}
+      </div>
+      {podeVerFinanceiro && <ResumoAditivos projetoId={projetoId} />}
+      {aditivos.length === 0 ? (
+        <Card>
+          <CardContent className="p-6 text-center text-sm text-muted-foreground">
+            Nenhum aditivo por aqui ainda. Registre uma mudança cobrável aqui ou a partir de uma revisão.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {aditivos.map((escopo) => (
+            <div
+              key={escopo.id}
+              ref={escopo.id === aditivoDestacado ? cardDestacado : undefined}
+              tabIndex={escopo.id === aditivoDestacado ? -1 : undefined}
+            >
+              <AditivoReviewCard
+                escopo={escopo}
+                canEdit={canEdit}
+                onAprovar={() => setConfirmAprovar(escopo)}
+                onRejeitar={() => setConfirmRejeitar(escopo)}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
       <KPICard label="Orçamento vivo do projeto" value={orcamentoTotal} icon={ScrollText} tone="info" />
 
       <Card>
@@ -203,46 +249,12 @@ export function EscopoTab({
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Aditivos</h3>
-        {canEdit && podeVerFinanceiro && (
-          <Button size="sm" onClick={() => setNovoAditivo(true)}>
-            <Plus className="h-4 w-4" /> Novo aditivo
-          </Button>
-        )}
-      </div>
-      {podeVerFinanceiro && <ResumoAditivos projetoId={projetoId} />}
-      {aditivos.length === 0 ? (
-        <Card>
-          <CardContent className="p-6 text-center text-sm text-muted-foreground">
-            Nenhum aditivo por aqui ainda. Registre uma mudança cobrável aqui ou a partir de uma revisão.
-          </CardContent>
-        </Card>
-      ) : (
-        <ListaViva className="space-y-3">
-          {aditivos.map((escopo) => (
-            <div
-              key={escopo.id}
-              ref={escopo.id === aditivoDestacado ? cardDestacado : undefined}
-              tabIndex={escopo.id === aditivoDestacado ? -1 : undefined}
-            >
-              <AditivoReviewCard
-                escopo={escopo}
-                canEdit={canEdit}
-                onAprovar={() => setConfirmAprovar(escopo)}
-                onRejeitar={() => setConfirmRejeitar(escopo)}
-              />
-            </div>
-          ))}
-        </ListaViva>
-      )}
-
       {novoAditivo && (
         <NovoAditivoProjeto
           projetoId={projetoId}
           disciplinas={opcoesDisciplina}
-          origem={{}}
-          fechar={() => setNovoAditivo(false)}
+          origem={novoAditivo}
+          fechar={() => setNovoAditivo(null)}
         />
       )}
       {confirmAprovar && (

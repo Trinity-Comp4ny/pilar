@@ -112,4 +112,20 @@ describe("aditivo no escritório", () => {
     expect(screen.getByText("Recusado por Maria Dona")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Enviar/ })).toBeNull();
   });
+
+  it("marcos: enviar não é aceite, aprovado sem aceite não finge aceite e rejeitado não mostra", () => {
+    const feitos = () => screen.getAllByText("concluído").length;
+    montar(base);
+    expect(feitos()).toBe(1);
+    cleanup();
+    montar(enviado);
+    expect(feitos()).toBe(2);
+    cleanup();
+    montar({ ...base, status: "aprovado" } as EscopoRow);
+    expect(feitos()).toBe(2);
+    expect(screen.getByText("Aceite do cliente")).toHaveTextContent("falta");
+    cleanup();
+    montar({ ...base, status: "rejeitado" } as EscopoRow);
+    expect(screen.queryByRole("list", { name: "Andamento do aditivo" })).not.toBeInTheDocument();
+  });
 });

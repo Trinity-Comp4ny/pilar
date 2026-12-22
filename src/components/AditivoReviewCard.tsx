@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, User } from "lucide-react";
+import { Check, Circle, Sparkles, User } from "lucide-react";
 import { EnviarAditivoCliente } from "@/components/AditivoProjetoDialogs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,29 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EscopoRow } from "@/hooks/useEscopos";
+
+/** Enviar não é vender: o contrato só muda na aprovação do escritório (SPEC 183). */
+function Marcos({ escopo }: { escopo: EscopoRow }) {
+  if (escopo.status === "rejeitado") return null;
+  // O escritório pode aprovar sem envio nem aceite pelo portal: cada marco só acende com o seu registro.
+  const etapas = [
+    { nome: "Rascunho", feito: true },
+    { nome: "Enviado ao cliente", feito: !!escopo.enviado_cliente_em },
+    { nome: "Aceite do cliente", feito: escopo.resposta_cliente === "aceito" },
+    { nome: "No contrato", feito: escopo.status === "aprovado" },
+  ];
+  return (
+    <ol aria-label="Andamento do aditivo" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      {etapas.map((e) => (
+        <li key={e.nome} className={cn("flex items-center gap-1.5", e.feito ? "text-ink" : "text-muted-foreground")}>
+          {e.feito ? <Check className="h-3 w-3" aria-hidden /> : <Circle className="h-3 w-3" aria-hidden />}
+          {e.nome}
+          <span className="sr-only">{e.feito ? "concluído" : "falta"}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 const STATUS_ATIVOS = ["rascunho", "pendente_aprovacao"];
 
@@ -39,7 +62,7 @@ export function AditivoReviewCard({ escopo, canEdit, onAprovar, onRejeitar, proj
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
             {projetoNome && <p className="text-xs font-medium text-muted-foreground">{projetoNome}</p>}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <p className="text-sm font-medium text-foreground">{escopo.descricao}</p>
               <StatusBadge domain="escopo" status={escopo.status ?? "rascunho"} />
             </div>
@@ -64,6 +87,8 @@ export function AditivoReviewCard({ escopo, canEdit, onAprovar, onRejeitar, proj
             </p>
           )}
         </div>
+
+        <Marcos escopo={escopo} />
 
         {escopo.justificativa && <p className="text-sm text-muted-foreground">{escopo.justificativa}</p>}
 

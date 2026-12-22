@@ -35,6 +35,7 @@ import {
 import { filtersToParams, parseFiltersFromParams, useProjetosUrlState } from "./useProjetosUrlState";
 import { useDisciplinaChecklist, useProjetoDisciplinaChecklistCounts } from "./useProjetoDisciplinaChecklist";
 import { revisaoAberta, useDisciplinaRevisoes, useProjetoDisciplinaRevisoesCounts } from "./useDisciplinaRevisoes";
+import { useDefinirCausa, useDefinirRevisoesIncluidas, useRevisoesDoProjeto } from "./useRevisoesDoProjeto";
 import { corDaEtapaProjeto, useProjetoEtapaMutations, useProjetoEtapas } from "./useProjetoEtapas";
 import { useProjetoAtividades } from "./useProjetoAtividades";
 import { useReordenarProjetos } from "./useReordenarProjetos";
@@ -449,6 +450,47 @@ describe("checklist da disciplina", () => {
   });
 });
 
+describe("revisões do projeto (contrato x execução)", () => {
+  it("lista, classifica a causa e muda o limite", async () => {
+    fake.responder(() => ({
+      data: [
+        {
+          id: "r1",
+          projeto_disciplina_id: "d-1",
+          motivo: "vão",
+          causa: null,
+          solicitada_em: "2026-11-18",
+          concluida_em: null,
+        },
+      ],
+      error: null,
+    }));
+    const lista = hook(() => useRevisoesDoProjeto("p-1"));
+    await waitFor(() => expect(lista.result.current.data).toHaveLength(1));
+    expect(lista.result.current.data![0]).toMatchObject({ disciplinaId: "d-1", causa: null });
+
+    const causa = hook(() => useDefinirCausa("p-1"));
+    const limite = hook(() => useDefinirRevisoesIncluidas());
+    await act(() => causa.result.current.mutateAsync({ revisaoId: "r1", causa: "cliente" }));
+    expect(fake.rpc).toHaveBeenCalledWith("rpc_definir_causa_revisao", { p_revisao_id: "r1", p_causa: "cliente" });
+    await act(() => limite.result.current.mutateAsync({ disciplinaId: "d-1", incluidas: 2 }));
+    expect(limite.invalidar).toHaveBeenCalledWith({ queryKey: ["projeto-disciplinas"] });
+  });
+
+  it("erros do servidor sobem", async () => {
+    fake.responder(() => ({ data: null, error: erro("x") }));
+    rpcComEmpresa({ rpc_definir_causa_revisao: { data: null, error: erro("sem permissão") } });
+    const lista = hook(() => useRevisoesDoProjeto("p-1"));
+    await waitFor(() => expect(lista.result.current.isError).toBe(true));
+    const causa = hook(() => useDefinirCausa("p-1"));
+    const limite = hook(() => useDefinirRevisoesIncluidas());
+    await act(async () => {
+      await expect(causa.result.current.mutateAsync({ revisaoId: "r1", causa: "interno" })).rejects.toBeTruthy();
+      await expect(limite.result.current.mutateAsync({ disciplinaId: "d", incluidas: null })).rejects.toBeTruthy();
+    });
+  });
+});
+
 describe("revisões da disciplina", () => {
   it("histórico, aberta, registrar e concluir", async () => {
     fake.responder(() => ({
@@ -478,7 +520,11 @@ describe("revisões da disciplina", () => {
     expect(revisaoAberta(result.current.data!)?.id).toBe("r-2");
     await act(async () => {
       await result.current.registrar.mutateAsync({ motivo: "nova" });
-      await result.current.registrar.mutateAsync({ motivo: "retroativa", solicitadaEm: "2026-08-01" });
+      await result.current.registrar.mutateAsync({
+        motivo: "retroativa",
+        solicitadaEm: "2026-08-01",
+        causa: "cliente",
+      });
       await result.current.concluir.mutateAsync("r-2");
     });
     expect(fake.rpc).toHaveBeenCalledWith("rpc_registrar_revisao", { p_disciplina_id: "d-1", p_motivo: "nova" });
@@ -486,6 +532,7 @@ describe("revisões da disciplina", () => {
       p_disciplina_id: "d-1",
       p_motivo: "retroativa",
       p_solicitada_em: "2026-08-01",
+      p_causa: "cliente",
     });
     expect(fake.rpc).toHaveBeenCalledWith("rpc_concluir_revisao", { p_revisao_id: "r-2" });
   });

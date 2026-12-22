@@ -221,10 +221,11 @@ describe("DisciplinaDetailDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: /Registrar revisão/ }));
     const motivo = await screen.findByPlaceholderText("Ex.: cliente pediu mudar a posição do pilar P12");
     fireEvent.change(motivo, { target: { value: "  mover pilar P3 " } });
+    fireEvent.click(screen.getByRole("radio", { name: "Pedido do cliente" }));
     fireEvent.click(screen.getAllByRole("button", { name: /Registrar/ }).at(-1)!);
     await waitFor(() =>
       expect(rev.registrar).toHaveBeenCalledWith(
-        { motivo: "mover pilar P3", solicitadaEm: undefined },
+        { motivo: "mover pilar P3", solicitadaEm: undefined, causa: "cliente" },
         expect.anything()
       )
     );
