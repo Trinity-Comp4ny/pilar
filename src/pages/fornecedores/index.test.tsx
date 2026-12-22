@@ -293,3 +293,24 @@ describe("Fornecedores: lista, busca e estados", () => {
     expect(within(titulo.parentElement as HTMLElement).queryByRole("button")).not.toBeInTheDocument();
   });
 });
+
+describe("Fornecedores: compras e nota", () => {
+  it("soma as compras do ano por fornecedor e tira a média das notas", async () => {
+    supabaseFake.respond("obra_conta_lancamento", "select", {
+      data: [
+        { fornecedor_id: "f1", obra_id: "o1", valor: 1000 },
+        { fornecedor_id: "f1", obra_id: "o2", valor: 500 },
+      ],
+    });
+    supabaseFake.respond("fornecedor_avaliacao", "select", {
+      data: [
+        { fornecedor_id: "f1", nota_geral: 4 },
+        { fornecedor_id: "f1", nota_geral: 5 },
+      ],
+    });
+    abrir();
+    expect(await screen.findByText(/1\.500/)).toBeInTheDocument();
+    expect(screen.getByText("2 obras")).toBeInTheDocument();
+    expect(screen.getByText("4,5")).toBeInTheDocument();
+  });
+});

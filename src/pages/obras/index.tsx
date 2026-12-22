@@ -1,7 +1,7 @@
 import { usePendenciasObras } from "@/hooks/usePendenciasObras";
 import { useMemo, useState } from "react";
-import { GitBranch, HardHat, MapPin, Plus, User } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { GitBranch, HardHat, LayoutGrid, List, MapPin, Plus, User } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
 import { PilarPage } from "@/components/PilarPage";
@@ -10,16 +10,25 @@ import { KpiResumo } from "@/components/KpiResumo";
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { EmptyState } from "@/components/EmptyState";
 import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
+import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useResumoCustoObras } from "@/pages/obras/hooks/useResumoCustoObras";
+import { useSituacaoCampo } from "@/pages/obras/hooks/useSituacaoCampo";
 import { useObras, useUpdateObra, type ObraResumo } from "@/pages/obras/hooks/useObras";
 import { EscolherInicioObraDialog } from "./components/EscolherInicioObraDialog";
 import { ObraFormDialog } from "./components/ObraFormDialog";
+import { ListaObras } from "./components/ListaObras";
 import { ObrasQuadro } from "./components/ObrasQuadro";
 import { FluxosObraDialog } from "./components/FluxosObraDialog";
+
+type Visao = "quadro" | "lista";
+const VISOES: ViewOption<Visao>[] = [
+  { value: "quadro", label: "Quadro", icon: LayoutGrid },
+  { value: "lista", label: "Lista", icon: List },
+];
 
 const carregarDetalhe = () => import("@/pages/obras/[id]");
 
@@ -30,6 +39,18 @@ export default function ObrasPage() {
   const canCreate = can("obras", "create");
   // Com a estimativa ligada na empresa, "Nova obra" pergunta como começar (SPEC 136, BEZ-24).
   const podeEstimar = can("estimativa_obra", "create");
+  const [params, setParams] = useSearchParams();
+  const visao: Visao = params.get("v") === "lista" ? "lista" : "quadro";
+  const mudarVisao = (v: Visao) =>
+    setParams(
+      (atual) => {
+        const p = new URLSearchParams(atual);
+        if (v === "lista") p.set("v", v);
+        else p.delete("v");
+        return p;
+      },
+      { replace: true }
+    );
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [escolhaOpen, setEscolhaOpen] = useState(false);
@@ -38,6 +59,7 @@ export default function ObrasPage() {
   const { data: obras = [], isLoading, isError } = useObras();
   const { data: custos } = useResumoCustoObras();
   const { data: pendencias } = usePendenciasObras();
+  const { data: campo } = useSituacaoCampo();
   const atualizar = useUpdateObra();
   const mudarStatus = (obra: ObraResumo, status: string) =>
     atualizar.mutate(
@@ -61,9 +83,10 @@ export default function ObrasPage() {
     });
   }, [obras, search, responsavel]);
 
-  const quadro = !isLoading && !isError && filtradas.length > 0;
+  const temObras = !isLoading && !isError && filtradas.length > 0;
+  const quadro = temObras && visao === "quadro";
   useAdiantarDetalhe(carregarDetalhe);
-  useAcomodar(quadro);
+  useAcomodar(temObras);
   const ativas = obras.filter((o) => o.status === "em_andamento").length;
   const paralisadas = obras.filter((o) => o.status === "paralisada").length;
 
@@ -86,6 +109,7 @@ export default function ObrasPage() {
       ]}
       toolbar={
         <FilterBar>
+          <ViewSwitcher options={VISOES} value={visao} onChange={mudarVisao} iconOnlyOnMobile />
           <FilterSelect
             label="Responsável"
             icon={User}
@@ -153,6 +177,15 @@ export default function ObrasPage() {
         />
       ) : filtradas.length === 0 ? (
         <EmptyState icon={HardHat} title="Nada encontrado" description="Nenhuma obra bate com a busca." />
+      ) : visao === "lista" ? (
+        <ListaObras
+          obras={filtradas}
+          podeEditar={can("obras", "edit")}
+          onMudarStatus={mudarStatus}
+          custos={custos}
+          pendencias={pendencias?.porObra}
+          campo={campo}
+        />
       ) : (
         <div className="min-h-0 flex-1">
           <ObrasQuadro

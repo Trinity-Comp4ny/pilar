@@ -18,6 +18,7 @@ import { ListaTrabalho, SeletorColunas } from "./components/ListaTrabalho";
 import { TarefaDialog } from "@/components/tarefas/TarefaDialog";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
+import { AgruparTarefas, useAgrupamento } from "./components/AgruparTarefas";
 import { ParaResponder } from "./ParaResponder";
 import { FiltrosAgrupados, type FiltroAgrupado } from "@/components/filters/FiltrosAgrupados";
 import { FiltroPessoa } from "./components/FiltrosTrabalho";
@@ -97,6 +98,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
   const { data: etapas } = useEtapas();
   const etapaMut = useEtapaMutations();
   const colunas = useColunasLista();
+  const [agrupar, setAgrupar] = useAgrupamento(!!obra);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const chaveVisao = obra ? LS_VISAO_OBRA : LS_VISAO;
@@ -553,6 +555,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
           <KanbanSortControl sort={ordem} onChange={setOrdem} keys={TAREFAS_SORT_KEYS} />
         ) : visao === "lista" ? (
           <>
+            <AgruparTarefas value={agrupar} onChange={setAgrupar} />
             <KanbanSortControl sort={ordem} onChange={setOrdem} keys={TAREFAS_SORT_KEYS} />
             <SeletorColunas colunas={colunas} />
           </>
@@ -620,6 +623,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
           onCriarNoGrupo={abrirNova}
           etapaControls={etapaControls}
           recolherConcluidas={!!obra}
+          agrupar={agrupar}
         />
       ) : (
         <QuadroTrabalho

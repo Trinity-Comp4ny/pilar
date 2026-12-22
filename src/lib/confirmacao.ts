@@ -1,3 +1,4 @@
+import { formatDateLocal } from "@/lib/businessDays";
 import { formatDate } from "@/lib/dateUtils";
 
 /** Resposta de uma pessoa sobre a situação da disciplina (SPEC 177). */
@@ -36,5 +37,5 @@ export function haQuanto(iso: string, agora: Date = new Date()): string {
   const dias = Math.round((dia(agora) - dia(new Date(iso))) / 86_400_000);
   if (dias <= 0) return "hoje";
   if (dias === 1) return "ontem";
-  return dias <= 30 ? `há ${dias} dias` : `em ${formatDate(iso)}`;
+  return dias <= 30 ? `há ${dias} dias` : `em ${formatDate(formatDateLocal(new Date(iso)))}`;
 }

@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useCargaDaEquipe } from "./hooks/useCargaDaEquipe";
+import { maisApertada, textoAtrasadas, textoSemana } from "./lib/cargaDaEquipe";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
@@ -24,6 +28,7 @@ export default function Pessoas() {
   const { profile } = useAuth();
   const podeConvidar = ["admin", "owner", "ultra_admin"].includes(String(profile?.role ?? ""));
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const {
     data: pessoas = [],
@@ -52,6 +57,13 @@ export default function Pessoas() {
       });
     }
   }, [fetchError]);
+
+  const { data: cargas } = useCargaDaEquipe();
+  const apertada = useMemo(() => {
+    const visiveis = new Map([...(cargas ?? [])].filter(([id]) => pessoas.some((p) => p.id === id)));
+    const m = maisApertada(visiveis);
+    return m && { ...m, nome: pessoas.find((p) => p.id === m.pessoaId)?.nome.split(" ")[0] };
+  }, [cargas, pessoas]);
 
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [editingPessoa, setEditingPessoa] = useState<Pessoa | null>(null);
@@ -121,10 +133,23 @@ export default function Pessoas() {
         pessoas={pessoas}
         isLoading={isLoading}
         isAdmin={isAdmin}
+        cargas={cargas}
         onRowClick={handleRowClick}
         onEditClick={handleEditClick}
         onDeleteClick={handleDeleteClick}
       />
+
+      {apertada && (
+        <div className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3">
+          <p className="text-[13px] text-ink-soft">
+            {apertada.nome} tem {textoAtrasadas(apertada.carga.atrasadas)} e {textoSemana(apertada.carga.semana)} até
+            domingo. Vale redistribuir?
+          </p>
+          <Button variant="outline" size="sm" onClick={() => navigate(`/projetos/disciplinas?p=${apertada.pessoaId}`)}>
+            Ver disciplinas
+          </Button>
+        </div>
+      )}
 
       <PessoaDetailDialog
         open={isDetailOpen}

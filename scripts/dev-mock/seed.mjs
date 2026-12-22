@@ -475,6 +475,10 @@ export function tabelas(nLeads) {
     resolvido_em: null,
   });
   return {
+    contas: [
+      { id: "cb1", empresa_id: EMPRESA, nome: "Bradesco", banco: "Bradesco", saldo_inicial: 0, deleted_at: null },
+      { id: "cb2", empresa_id: EMPRESA, nome: "Reserva", banco: "Itaú", saldo_inicial: 0, deleted_at: null },
+    ],
     feature_suggestions: [
       chamado(CH, "CH-2026-000003", "bug", "Relatório sem a coluna de saldo", "aguardando_pilar"),
       chamado("00000000-0000-0000-0000-0000000000c2", "CH-2026-000002", "duvida", "Como convidar o cliente", "novo"),
@@ -554,11 +558,11 @@ export function tabelas(nLeads) {
       },
     ],
     obras: [
-      ["ob1", "Reforma Parque das Águas", "em_andamento", "Marília"],
-      ["ob2", "Obra Edifício Horizonte", "em_andamento", "Marília"],
-      ["ob3", "Casa Jardins", "planejada", "Bauru"],
-      ["ob4", "Clínica Bem Estar", "paralisada", "Garça"],
-    ].map(([id, nome, status, cidade]) => ({
+      ["ob1", "Reforma Parque das Águas", "em_andamento", "Marília", "Acabamento", ["criado_em", 0.1, 6]],
+      ["ob2", "Obra Edifício Horizonte", "em_andamento", "Marília", "Estrutura", ["created_at", 1.2]],
+      ["ob3", "Casa Jardins", "planejada", "Bauru", null, null],
+      ["ob4", "Clínica Bem Estar", "paralisada", "Garça", "Instalações", ["created_at", 9]],
+    ].map(([id, nome, status, cidade, fase, registro]) => ({
       id,
       nome,
       status,
@@ -572,6 +576,102 @@ export function tabelas(nLeads) {
       data_inicio_prevista: "2026-09-01",
       data_fim_prevista: "2027-03-18",
       deleted_at: null,
+      obra_frente: fase
+        ? [{ nome: fase, nivel: "fase", ordem: 1, data_inicio: "2026-11-01", data_fim: "2027-01-30" }]
+        : [],
+      obra_rdo:
+        registro?.[0] === "created_at"
+          ? [{ created_at: new Date(Date.now() - registro[1] * 864e5).toISOString() }]
+          : [],
+      obra_registro:
+        registro?.[0] === "criado_em"
+          ? [
+              {
+                criado_em: new Date(Date.now() - registro[1] * 864e5).toISOString(),
+                tipo: "foto",
+                fotos: Array(registro[2]).fill("x"),
+              },
+            ]
+          : [],
+    })),
+    obra_frente: ["ob1", "ob2", "ob4"].map((obra_id) => ({
+      id: `fr-${obra_id}`,
+      obra_id,
+      parent_id: null,
+      nivel: "fase",
+      nome: "Execução",
+      ordem: 1,
+      created_at: "2026-09-01T12:00:00Z",
+    })),
+    pessoas_safe: pessoas.map((p, i) => ({
+      ...p,
+      cargo: ["Engenheira estrutural", "Engenheiro MEP", "Coordenador de obras", "Estagiária"][i],
+      tipo_contrato: ["clt", "pj", "clt", "estagiario"][i],
+      telefone: `(14) 99800-10${i}0`,
+      status: "ativo",
+    })),
+    projeto_disciplina_responsaveis: [
+      [0, "pj1", -3],
+      [0, "pj2", 0],
+      [0, "pj3", 0],
+      [1, "pj1", 0],
+      [1, "pj4", 9],
+      [3, "pj2", 12],
+    ].map(([p, projeto_id, dias]) => ({
+      pessoa_id: pessoas[p].id,
+      disciplina: {
+        projeto_id,
+        status: "Em Andamento",
+        data_fim: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10),
+      },
+    })),
+    tarefa_responsaveis: [
+      [2, "ob1", 0],
+      [2, "ob2", 6],
+    ].map(([p, obra_id, dias]) => ({
+      pessoa_id: pessoas[p].id,
+      tarefa: { obra_id, projeto_id: null, prazo: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10) },
+    })),
+    fornecedores: [
+      ["f1", "Ferro e Cia Materiais", "Material básico", "Rui Prado", "11222333000181"],
+      ["f2", "Concreteira Alfa", "Concreto usinado", "Vendas", "11444777000161"],
+      ["f3", "Elétrica Norte", "Mão de obra elétrica", "Sérgio Lima", null],
+      ["f4", "Topografia Precisa", "Serviço técnico", null, null],
+    ].map(([id, nome, categoria, contato, cnpj], i) => ({
+      id,
+      nome,
+      cnpj,
+      contato,
+      telefone: `1499800200${i}`,
+      email: null,
+      categorias: [categoria],
+      deleted_at: null,
+    })),
+    fornecedor_avaliacao: [
+      ["f1", 4.2],
+      ["f2", 4.8],
+      ["f3", 4.6],
+    ].map(([fornecedor_id, nota_geral]) => ({ id: `av-${fornecedor_id}`, fornecedor_id, nota_geral })),
+    obra_orcamento_etapa: [
+      ["ob1", 180000],
+      ["ob2", 420000],
+      ["ob4", 96000],
+    ].map(([obra_id, valor_previsto]) => ({ obra_id, obra_frente_id: `fr-${obra_id}`, valor_previsto })),
+    obra_conta_lancamento: [
+      ["ob1", 88000],
+      ["ob2", 252000],
+      ["ob4", 9600],
+    ].map(([obra_id, valor], i) => ({
+      id: `ocl${i}`,
+      obra_id,
+      tipo: "despesa",
+      valor,
+      obra_frente_id: `fr-${obra_id}`,
+      fornecedor_id: `f${i + 1}`,
+      data: "2026-12-10",
+      descricao: "Material e mão de obra",
+      empresa_id: EMPRESA,
+      deleted_at: null,
     })),
     // Tarefas soltas e de obra, em situações diferentes de prazo (telas Tarefas e Obra).
     tarefas: [
@@ -580,6 +680,9 @@ export function tabelas(nLeads) {
       ["t3", "Medir o terreno", "pendente", "baixa", 9, null],
       ["t4", "Conferir impermeabilização", "concluida", "alta", -8, "ob1"],
       ["t5", "Assentar piso da sala", "em_andamento", "media", 4, "ob1"],
+      ["t6", "Concretar laje do 2º pavimento", "concluida", "alta", -5, "ob2"],
+      ["t7", "Montar formas do 3º pavimento", "em_andamento", "alta", 0, "ob2"],
+      ["t8", "Conferir armação", "pendente", "media", 6, "ob2"],
     ].map(([id, titulo, status, prioridade, dias, obra_id], i) => ({
       id,
       numero: i + 1,
@@ -597,11 +700,14 @@ export function tabelas(nLeads) {
       labels: [],
       links: [],
       responsaveis: [],
-      obra: obra_id && { id: obra_id, nome: "Reforma Parque das Águas" },
+      obra: obra_id && {
+        id: obra_id,
+        nome: obra_id === "ob1" ? "Reforma Parque das Águas" : "Obra Edifício Horizonte",
+      },
     })),
     tarefa_etapas: [
-      { id: "et-pendente", nome: "A fazer", ordem: 1, cor: null, bucket: "pendente" },
-      { id: "et-em_andamento", nome: "Em andamento", ordem: 2, cor: null, bucket: "em_andamento" },
+      { id: "et-pendente", nome: "A fazer", ordem: 1, cor: null, bucket: "a_fazer" },
+      { id: "et-em_andamento", nome: "Em andamento", ordem: 2, cor: null, bucket: "fazendo" },
       { id: "et-concluida", nome: "Concluída", ordem: 3, cor: null, bucket: "concluida" },
     ],
     propostas: [
@@ -906,7 +1012,75 @@ const registro = (id, dias, nome, evento, titulo, extra = {}) => ({
   link: null,
   ...extra,
 });
+const noExtrato = (id, data, descricao, valor, extra = {}) => ({
+  id,
+  data: `2026-11-${data}`,
+  descricao,
+  valor,
+  situacao: "aberta",
+  motivo: null,
+  criou_alvo: false,
+  decidido_em: null,
+  decidido_por: null,
+  alvo: null,
+  candidatos: [],
+  ...extra,
+});
+const candidato = (id, tipo, descricao, data, distancia, extra = {}) => ({
+  id,
+  tipo,
+  descricao,
+  data,
+  distancia,
+  em_aberto: true,
+  projeto: null,
+  contraparte: null,
+  ...extra,
+});
+const conciliada = (tipo, descricao, projeto = null) => ({
+  situacao: "conciliada",
+  decidido_em: "2026-11-19T14:00:00Z",
+  decidido_por: "Dev Local",
+  alvo: { tipo, id: "x", descricao, projeto, excluido: false },
+});
 export const agentesRpcs = {
+  extrato_fila: [
+    noExtrato("e1", "25", "PIX CONSTRUTORA HORIZONTE", 53333, {
+      candidatos: [
+        candidato("r3", "receita", "Parcela 3 de 6", "2026-11-05", 20, {
+          projeto: "Edifício Horizonte",
+          contraparte: "Construtora Horizonte",
+        }),
+        candidato("r4", "receita", "Parcela 4 de 6", "2026-12-05", 10, {
+          projeto: "Edifício Horizonte",
+          contraparte: "Construtora Horizonte",
+        }),
+      ],
+    }),
+    noExtrato("e2", "22", "FERRO E CIA MATERIAIS", -780, {
+      candidatos: [
+        candidato("d1", "despesa", "Cimento e areia", "2026-11-22", 0, {
+          em_aberto: false,
+          projeto: "Parque das Águas",
+          contraparte: "Ferro e Cia",
+        }),
+      ],
+    }),
+    noExtrato("e3", "21", "ALUGUEL ESCRITORIO", -5200, {
+      candidatos: [candidato("d2", "despesa", "Aluguel de novembro", "2026-11-20", 1)],
+    }),
+    noExtrato("e4", "20", "TRANSF ENTRE CONTAS", -2000, {
+      candidatos: [
+        candidato("t1", "transferencia", "Transferência entre contas", "2026-11-20", 0, {
+          em_aberto: false,
+          contraparte: "Bradesco para Reserva",
+        }),
+      ],
+    }),
+    noExtrato("e5", "18", "TARIFA BANCARIA CESTA", -89),
+    noExtrato("e6", "17", "PIX LUMINA PROJETOS", 8400, conciliada("receita", "Parcela 1 de 3", "Clínica Lumina")),
+    noExtrato("e7", "14", "POSTO AVENIDA", -260, conciliada("despesa", "Combustível")),
+  ],
   agentes_servicos: [
     servico("acompanhamento", true, 4),
     servico("cobranca", true, 2),
