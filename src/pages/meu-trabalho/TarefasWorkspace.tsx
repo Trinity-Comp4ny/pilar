@@ -570,7 +570,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
           minhaPessoaId={minhaPessoaId}
           onChange={setFiltroPessoas}
         />
-        <FiltrosAgrupados filtros={filtrosDaBarra} onLimparTudo={limparGrupo} />
+        <FiltrosAgrupados filtros={filtrosDaBarra} onLimparTudo={limparGrupo} resultados={itensFiltrados.length} />
         <FilterClear count={filtrosAtivos} onClick={limparFiltros} />
       </>
     </FilterBar>

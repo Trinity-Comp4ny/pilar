@@ -1,12 +1,10 @@
 import { useState, useEffect } from "react";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { mensagemDaFunction } from "@/lib/edgeError";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { useRecentes } from "@/hooks/useRecentes";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
 import { Mail, Pencil, Trash2, User, FolderOpen, Banknote, Package, FileSignature, History } from "lucide-react";
@@ -18,7 +16,6 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ClienteMessageDialog } from "@/pages/clientes/ClienteMessageDialog";
 import { ClienteFormDialog } from "@/pages/clientes/ClienteFormDialog";
 import { EntregaFormDialog } from "@/components/portal/EntregaFormDialog";
-import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { reportInvokeError } from "@/lib/monitoring";
 
@@ -39,7 +36,6 @@ export default function ClienteDetalhePage() {
   const { isAdmin, role, can } = usePermissions();
   const canEdit = can("clientes", "edit");
   const canEditEntregas = can("portal_cliente", "edit");
-  const isMobile = useIsMobile();
   const nomeDaLista = useNomeDaLista();
   usePouso(id);
   const [tab, setTab] = useState("visao-geral");
@@ -152,52 +148,19 @@ export default function ClienteDetalhePage() {
     <PageLayout
       tabs={<SectionTabs tabs={secoes} value={tab} onValueChange={setTab} ariaLabel="Seções do cliente" />}
       header={
-        <PageHeader title={clienteNomeCompleto} breadcrumbs={BREADCRUMB}>
-          {/* Ícone-only em mobile: os 3 botões com texto completo estouravam o
-              header em 390px, escondidos até um swipe revelar (achado da
-              auditoria, mesmo padrão já corrigido no cabeçalho do Gantt). */}
-          <div className="flex items-center gap-2">
-            {canEdit && (
-              <Button
-                variant="outline"
-                size="sm"
-                className={cn(isMobile && "w-9 px-0")}
-                onClick={() => setIsMessageOpen(true)}
-                aria-label="Mensagem"
-              >
-                <Mail className={cn("h-4 w-4", !isMobile && "mr-1.5")} />
-                {!isMobile && "Mensagem"}
-              </Button>
-            )}
-            {isAdmin && (
-              <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={cn(isMobile && "w-9 px-0")}
-                  onClick={() => setIsEditOpen(true)}
-                  aria-label="Editar"
-                >
-                  <Pencil className={cn("h-4 w-4", !isMobile && "mr-1.5")} />
-                  {!isMobile && "Editar"}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={cn(
-                    "text-danger-mid border-danger-mid-border hover:bg-danger-soft",
-                    isMobile && "w-9 px-0"
-                  )}
-                  onClick={() => setConfirmDeleteOpen(true)}
-                  aria-label="Excluir"
-                >
-                  <Trash2 className={cn("h-4 w-4", !isMobile && "mr-1.5")} />
-                  {!isMobile && "Excluir"}
-                </Button>
-              </>
-            )}
-          </div>
-        </PageHeader>
+        <PageHeader
+          title={clienteNomeCompleto}
+          breadcrumbs={BREADCRUMB}
+          acoes={[
+            ...(canEdit ? [{ label: "Mensagem", icon: Mail, onClick: () => setIsMessageOpen(true) }] : []),
+            ...(isAdmin
+              ? [
+                  { label: "Editar", icon: Pencil, onClick: () => setIsEditOpen(true) },
+                  { label: "Excluir", icon: Trash2, onClick: () => setConfirmDeleteOpen(true), perigo: true },
+                ]
+              : []),
+          ]}
+        />
       }
     >
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">

@@ -39,6 +39,26 @@ describe("PageHeader", () => {
     expect(screen.queryByText("Projetos", { selector: "span" })).not.toBeInTheDocument();
   });
 
+  it("ação de perigo fica no menu, longe das outras", async () => {
+    const excluir = vi.fn();
+    renderAt(
+      "/clientes/1",
+      <PageHeader
+        title="Fulano"
+        acoes={[
+          { label: "Excluir", icon: Plus, onClick: excluir, perigo: true },
+          { label: "Editar", icon: Plus, onClick: vi.fn() },
+        ]}
+      />
+    );
+    expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Excluir" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(screen.getAllByRole("menuitem")).toHaveLength(1);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Excluir" }));
+    expect(excluir).toHaveBeenCalledOnce();
+  });
+
   it("breadcrumbs: ancestral com `to` vira link e a folha é o título", () => {
     renderAt("/clientes/1", <PageHeader title="Fulano" breadcrumbs={[{ label: "Clientes", to: "/clientes" }]} />);
     expect(screen.getByRole("link", { name: "Clientes" })).toHaveAttribute("href", "/clientes");

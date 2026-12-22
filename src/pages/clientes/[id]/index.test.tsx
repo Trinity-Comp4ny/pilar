@@ -69,7 +69,7 @@ vi.mock("sonner", () => ({ toast: { error: h.toastError, success: h.toastSuccess
 vi.mock("@/lib/monitoring", () => ({ reportInvokeError: h.reportInvokeError }));
 vi.mock("@/components/ui/sidebar", async (orig) => ({
   ...(await orig<typeof import("@/components/ui/sidebar")>()),
-  useSidebar: () => ({ state: "expanded", isMobile: false, open: true, setOpenMobile: vi.fn() }),
+  useSidebar: () => ({ state: "expanded", isMobile: h.mobile, open: true, setOpenMobile: vi.fn() }),
 }));
 vi.mock("@/components/ModuleChipNav", () => ({ ModuleChipNav: () => null }));
 vi.mock("@/pages/clientes/ClienteFormDialog", () => ({
@@ -225,14 +225,15 @@ describe("ClienteDetalhePage: ações do cabeçalho", () => {
     renderPagina();
     expect(screen.queryByRole("button", { name: "Mensagem" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Excluir" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
     expect(screen.queryByText("Portal do cliente")).not.toBeInTheDocument();
   });
 
-  it("no mobile os botões ficam só com ícone, mas acessíveis pelo nome", () => {
+  it("no celular as ações ficam no menu, com excluir por último", async () => {
     h.mobile = true;
-    renderPagina();
-    expect(screen.getByRole("button", { name: "Mensagem" })).not.toHaveTextContent("Mensagem");
+    const user = renderPagina();
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Mensagem", "Editar", "Excluir"]);
   });
 
   it("editar abre o formulário do cliente", async () => {
@@ -278,7 +279,8 @@ describe("ClienteDetalhePage: ações do cabeçalho", () => {
   it("excluir confirma, apaga e volta para a lista", async () => {
     h.deleteCliente.mockResolvedValue(undefined);
     const user = renderPagina();
-    await user.click(screen.getByRole("button", { name: "Excluir" }));
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/gestao/clientes"));
     expect(h.deleteCliente).toHaveBeenCalledWith("c1");
@@ -287,7 +289,8 @@ describe("ClienteDetalhePage: ações do cabeçalho", () => {
   it("falha ao excluir mantém o usuário no cliente", async () => {
     h.deleteCliente.mockRejectedValue(new Error("violates foreign key"));
     const user = renderPagina();
-    await user.click(screen.getByRole("button", { name: "Excluir" }));
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(h.deleteCliente).toHaveBeenCalled());
     expect(screen.queryByTestId("local")).not.toBeInTheDocument();

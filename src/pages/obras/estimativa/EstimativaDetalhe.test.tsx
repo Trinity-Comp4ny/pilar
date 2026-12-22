@@ -52,10 +52,12 @@ vi.mock("@/components/PilarPage", () => ({
     title,
     tabs,
     actions,
+    acoes,
     children,
   }: {
     title: string;
     tabs?: ReactNode;
+    acoes?: { label: string; onClick: () => void }[];
     actions?: ReactNode;
     children: ReactNode;
   }) => (
@@ -63,6 +65,11 @@ vi.mock("@/components/PilarPage", () => ({
       <h1>{title}</h1>
       {tabs}
       {actions}
+      {acoes?.map((a) => (
+        <button key={a.label} type="button" onClick={a.onClick}>
+          {a.label}
+        </button>
+      ))}
       {children}
     </main>
   ),
