@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Lead } from "@/hooks/useLeads";
-import { quandoCurto, situacaoDoLead } from "./proximoPasso";
+import { quandoCurto, situacaoDoLead, sugestaoDoLead } from "./proximoPasso";
 
 const hoje = new Date(2026, 11, 14, 15, 0);
 const lead = (extra: Partial<Lead> = {}) => ({ id: "l", nome: "A", status: "Novo", ...extra }) as Lead;
@@ -29,5 +29,28 @@ describe("situacaoDoLead", () => {
 
   it("não cobra lead ganho ou perdido", () => {
     expect(situacaoDoLead(lead({ status: "Ganho", proximo_passo: "x" }), undefined, hoje)).toBeNull();
+  });
+});
+
+describe("sugestaoDoLead", () => {
+  const ultima = { texto: "Pediu retorno", ocorrido_em: "2026-12-02T12:00:00" };
+
+  it("sugere o próximo dia útil e diz de onde veio", () => {
+    expect(sugestaoDoLead(lead(), ultima, hoje)).toEqual({
+      passo: "Ligar para retomar",
+      em: "2026-12-15",
+      porque: "Último registro em 02/12/2026: Pediu retorno",
+    });
+    // Sexta 18/12: o próximo dia útil é segunda.
+    expect(sugestaoDoLead(lead(), ultima, new Date(2026, 11, 18))?.em).toBe("2026-12-21");
+    expect(sugestaoDoLead(lead({ created_at: "2026-11-01T12:00:00" }), undefined, hoje)?.porque).toMatch(/Nenhum/);
+    expect(sugestaoDoLead(lead(), { ...ultima, texto: "a".repeat(120) }, hoje)?.porque).toMatch(/a\.\.\.$/);
+  });
+
+  it("não sugere para lead em dia, com passo ou recém dispensado", () => {
+    expect(sugestaoDoLead(lead(), { ...ultima, ocorrido_em: "2026-12-12T12:00:00" }, hoje)).toBeNull();
+    expect(sugestaoDoLead(lead({ proximo_passo: "Visita" }), ultima, hoje)).toBeNull();
+    expect(sugestaoDoLead(lead({ sugestao_dispensada_em: "2026-12-10T12:00:00" }), ultima, hoje)).toBeNull();
+    expect(sugestaoDoLead(lead({ sugestao_dispensada_em: "2026-12-04T12:00:00" }), ultima, hoje)).not.toBeNull();
   });
 });

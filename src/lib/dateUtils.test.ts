@@ -86,3 +86,12 @@ describe("formatDateShort", () => {
     expect(formatDateShort(null)).toBe("-");
   });
 });
+
+describe("formatDate com timestamp", () => {
+  it("aceita data pura e timestamp; o que não é data vira traço", () => {
+    expect(formatDate("2026-12-09")).toBe("09/12/2026");
+    expect(formatDate("2026-12-09T15:00:00Z")).toBe("09/12/2026");
+    expect(formatDate("2026-12-09T15:00:00.123+00:00")).toBe("09/12/2026");
+    expect(formatDate("ontem")).toBe("-");
+  });
+});

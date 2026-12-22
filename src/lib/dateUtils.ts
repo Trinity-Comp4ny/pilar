@@ -64,8 +64,9 @@ export const getDisplayDate = (
  */
 export const formatDate = (dateString: string | null | undefined): string => {
   if (!dateString) return "-";
-  const date = new Date(dateString + "T00:00:00");
-  return date.toLocaleDateString("pt-BR");
+  // Data pura ganha hora local (sem ela, o dia recua no fuso do Brasil); timestamp já traz a sua.
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(dateString) ? `${dateString}T00:00:00` : dateString);
+  return isNaN(date.getTime()) ? "-" : date.toLocaleDateString("pt-BR");
 };
 
 /**

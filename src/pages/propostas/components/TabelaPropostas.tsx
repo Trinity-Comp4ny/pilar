@@ -7,12 +7,14 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { clienteViu, proximoPasso, statusDaProposta, type VersaoVista } from "../lib/listaPropostas";
+import type { RetornoDaProposta } from "../lib/retorno";
 
 interface Props {
   propostas: Proposta[];
   versoes: VersaoVista[];
   hoje: string;
-  onAbrir: (p: Proposta) => void;
+  retornos?: Map<string, RetornoDaProposta>;
+  onAbrir: (id: string) => void;
   /** Ausente quando o usuário não pode excluir. */
   onExcluir?: (p: Proposta) => void;
 }
@@ -20,11 +22,11 @@ interface Props {
 /** "Vence · 06/12": o ano só polui a coluna do próximo passo. */
 const curta = (iso: string) => formatDate(iso).slice(0, 5);
 
-export function TabelaPropostas({ propostas, versoes, hoje, onAbrir, onExcluir }: Props) {
+export function TabelaPropostas({ propostas, versoes, hoje, retornos, onAbrir, onExcluir }: Props) {
   const formatCurrency = useMoneyMask();
 
   const passoDe = (p: Proposta) => {
-    const passo = proximoPasso(p, hoje);
+    const passo = proximoPasso(p, hoje, retornos?.get(p.id));
     return (
       <span className={cn("text-xs", passo.tom === "alerta" && "font-medium text-danger-strong")}>
         {passo.texto}

@@ -767,7 +767,7 @@ export function tabelas(nLeads) {
         "Construtora Seed",
         { proximo_passo: "Retomar", proximo_passo_em: "2026-12-11" },
       ],
-      ["pr3", "PRP-13", "Reforma de cobertura", "enviada", 33000, "2026-12-18", "Cond. Primavera"],
+      ["pr3", "PRP-13", "Reforma de cobertura", "enviada", 33000, "2027-01-18", "Cond. Primavera"],
       ["pr4", "PRP-14", "Sistema fotovoltaico", "enviada", 71200, "2026-12-08", "Cond. Alvorada"],
       ["pr5", "PRP-15", "Retrofit galpão logístico", "rascunho", null, null, "Log Sul"],
       ["pr6", "PRP-11", "Gases medicinais", "recusada", 56000, "2026-11-30", "Clínica Vitta"],
@@ -789,6 +789,20 @@ export function tabelas(nLeads) {
       updated_at: "2026-11-19T10:00:00Z",
       deleted_at: null,
     })),
+    propostas_retorno: [
+      { proposta_id: "pr1", enviada_em: atras(9), contatos: 1, respondida_em: null, retorno_em: atras(0).slice(0, 10) },
+      { proposta_id: "pr3", enviada_em: atras(4), contatos: 0, respondida_em: null, retorno_em: atras(1).slice(0, 10) },
+    ],
+    proposta_retornos: [
+      {
+        id: "rt1",
+        proposta_id: "pr1",
+        tipo: "contato",
+        canal: "whatsapp",
+        texto: "Olá. Enviei a proposta do retrofit. Ficou alguma dúvida sobre o escopo ou o prazo?",
+        created_at: atras(4),
+      },
+    ],
     fluxos_disciplinas: [
       {
         id: "fl1",

@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import type { Proposta } from "@/hooks/usePropostas";
+import type { RetornoDaProposta } from "./retorno";
 
 export type Segmento = "abertas" | "aceitas" | "recusadas" | "todas";
 export type Ordem = "passo" | "valor" | "criacao" | "validade" | "titulo";
@@ -34,7 +35,7 @@ export function noSegmento(status: string, segmento: Segmento): boolean {
 /** Ainda em jogo: só essas entram na soma do topo. */
 export const emAberto = (status: string) => noSegmento(status, "abertas");
 
-export function proximoPasso(p: Proposta, hoje: string): Passo {
+export function proximoPasso(p: Proposta, hoje: string, retorno?: RetornoDaProposta): Passo {
   const status = statusDaProposta(p, hoje);
   if (status === "aceita") {
     return { texto: p.projeto_id ? "Virou projeto" : "Converter em projeto", quando: null, tom: "encerrado" };
@@ -49,6 +50,15 @@ export function proximoPasso(p: Proposta, hoje: string): Passo {
   if (status === "rascunho") {
     return { texto: p.valor_proposto ? "Enviar ao cliente" : "Terminar valores", quando: null, tom: "normal" };
   }
+  if (retorno?.respondida_em) return { texto: "Cliente respondeu", quando: null, tom: "normal" };
+  // Retorno depois da validade não ajuda: aí o que importa é o vencimento.
+  if (retorno?.retorno_em && (!p.validade || retorno.retorno_em <= p.validade)) {
+    return {
+      texto: "Retomar contato",
+      quando: retorno.retorno_em,
+      tom: retorno.retorno_em <= hoje ? "alerta" : "normal",
+    };
+  }
   return { texto: p.validade ? "Vence" : "Aguardar resposta", quando: p.validade, tom: "normal" };
 }
 
@@ -61,10 +71,15 @@ export function clienteViu(versoes: VersaoVista[], hoje: string): string {
   return dias === 1 ? "ontem" : `há ${dias} dias`;
 }
 
-export function ordenarPropostas(lista: Proposta[], ordem: Ordem, hoje: string): Proposta[] {
+export function ordenarPropostas(
+  lista: Proposta[],
+  ordem: Ordem,
+  hoje: string,
+  retornos?: Map<string, RetornoDaProposta>
+): Proposta[] {
   const SEM_DATA = "9999-12-31";
   const chavePasso = (p: Proposta) => {
-    const passo = proximoPasso(p, hoje);
+    const passo = proximoPasso(p, hoje, retornos?.get(p.id));
     // Encerradas por último; entre as abertas, o prazo mais próximo primeiro.
     return `${passo.tom === "encerrado" ? 1 : 0}${passo.quando ?? SEM_DATA}`;
   };
