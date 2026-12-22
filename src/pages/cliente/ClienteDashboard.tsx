@@ -9,6 +9,8 @@ import { ClienteShell } from "./ClienteShell";
 import { EntregasContent } from "@/components/portal/PortalEntregas";
 import { PortalAditivos } from "./PortalAditivos";
 import { aguardaResposta, usePortalAditivos } from "./usePortalAditivos";
+import { itensPendentes, PendenciasDeDinheiro } from "./PendenciasDeDinheiro";
+import { usePortalFinanceiro } from "@/hooks/usePortalFinanceiro";
 import { ConviteInstalarApp } from "@/components/instalar/ConviteInstalarApp";
 import { useClienteProjetos, type ClienteProjeto } from "./useClienteProjetos";
 import { useClienteObras } from "./useClienteObraData";
@@ -36,7 +38,14 @@ export default function ClienteDashboard() {
   const { obras, loading: carregandoObras } = useClienteObras();
   useAdiantarDetalhe(carregarDetalhes);
   useAcomodar(!loading && !carregandoObras);
-  const temAditivoPendente = !!usePortalAditivos().data?.some(aguardaResposta);
+  const aditivos = usePortalAditivos();
+  const financeiro = usePortalFinanceiro();
+  // "Em dia" só com tudo carregado: enquanto falta resposta, a tela não afirma nada.
+  const emDia =
+    !!aditivos.data &&
+    !aditivos.data.some(aguardaResposta) &&
+    !!financeiro.data &&
+    itensPendentes(financeiro.data, String).length === 0;
 
   return (
     <ClienteShell account={account}>
@@ -53,11 +62,28 @@ export default function ClienteDashboard() {
         {/* Pendências: o que o escritório pediu ao cliente, de todos os projetos e obras. */}
         <section aria-label="Precisa de você" className="space-y-3">
           <h2 className="text-sm font-semibold text-ink">Precisa de você</h2>
+          {financeiro.isLoading && <Esqueleto linhas={1} label="Conferindo suas parcelas" />}
+          {financeiro.data && <PendenciasDeDinheiro financeiro={financeiro.data} />}
+          {financeiro.isError && (
+            <Card>
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+                <p role="alert">Não foi possível conferir suas parcelas agora.</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  loading={financeiro.isFetching}
+                  onClick={() => void financeiro.refetch()}
+                >
+                  Tentar de novo
+                </Button>
+              </CardContent>
+            </Card>
+          )}
           <PortalAditivos mostrar="pendentes" resumido />
           <EntregasContent
             apenasPendentes
             mostrarOrigem
-            vazioTexto={temAditivoPendente ? undefined : "Nada pendente. Você está em dia."}
+            vazioTexto={emDia ? "Nada pendente. Você está em dia." : undefined}
           />
         </section>
 

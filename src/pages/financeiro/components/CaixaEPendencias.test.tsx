@@ -119,6 +119,25 @@ describe("PedeAcaoCard", () => {
     expect(aba).toHaveBeenLastCalledWith("lancamentos");
   });
 
+  it("comprovante do cliente vem primeiro e a parcela dele não se repete", async () => {
+    sb.resultado("lancamentos.select", { data: [titulo()], count: 1 });
+    sb.resultado("pagamentos_informados.select", {
+      data: [
+        {
+          id: "i1",
+          receita_id: "t1",
+          informado_por_nome: "Marina Prado",
+          receitas: { descricao: "Parcela 2", valor: 80000, projetos: { nome: "Edifício Horizonte" } },
+        },
+      ],
+    });
+    const abrir = vi.fn();
+    const user = montar(<PedeAcaoCard onAbrirLancamento={abrir} />);
+    await user.click(await screen.findByRole("button", { name: /Marina Prado/ }));
+    expect(abrir).toHaveBeenCalledWith("t1");
+    expect(screen.queryByRole("button", { name: /Construtora Horizonte/ })).not.toBeInTheDocument();
+  });
+
   it("nada pendente diz isso; falha não se passa por vazio", async () => {
     sb.resultado("lancamentos.select", { data: [], count: 0 });
     montar(<PedeAcaoCard onAbrirLancamento={vi.fn()} />);

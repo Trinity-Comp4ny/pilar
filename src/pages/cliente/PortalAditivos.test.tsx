@@ -140,13 +140,13 @@ describe("PendenciasCard com aditivo esperando resposta", () => {
   it("não diz que não há pendência", () => {
     const { container, rerender } = render(
       <MemoryRouter>
-        <PendenciasCard baseUrl="/p" receitas={[]} haOutraPendencia />
+        <PendenciasCard baseUrl="/p" parcelas={[]} haOutraPendencia />
       </MemoryRouter>
     );
     expect(container.textContent).toBe("");
     rerender(
       <MemoryRouter>
-        <PendenciasCard baseUrl="/p" receitas={[]} />
+        <PendenciasCard baseUrl="/p" parcelas={[]} />
       </MemoryRouter>
     );
     expect(screen.getByText("Nada pendente")).toBeTruthy();

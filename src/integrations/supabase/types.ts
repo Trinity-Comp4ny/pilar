@@ -7853,6 +7853,79 @@ export type Database = {
           },
         ]
       }
+      pagamentos_informados: {
+        Row: {
+          cliente_id: string
+          comprovante_nome: string
+          comprovante_path: string
+          created_at: string
+          data_pagamento: string
+          decidido_em: string | null
+          decidido_por: string | null
+          empresa_id: string
+          id: string
+          informado_por_nome: string
+          motivo_recusa: string | null
+          observacao: string | null
+          receita_id: string
+          status: string
+        }
+        Insert: {
+          cliente_id: string
+          comprovante_nome: string
+          comprovante_path: string
+          created_at?: string
+          data_pagamento: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          empresa_id: string
+          id?: string
+          informado_por_nome: string
+          motivo_recusa?: string | null
+          observacao?: string | null
+          receita_id: string
+          status?: string
+        }
+        Update: {
+          cliente_id?: string
+          comprovante_nome?: string
+          comprovante_path?: string
+          created_at?: string
+          data_pagamento?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          empresa_id?: string
+          id?: string
+          informado_por_nome?: string
+          motivo_recusa?: string | null
+          observacao?: string | null
+          receita_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_informados_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagamentos_informados_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagamentos_informados_receita_id_fkey"
+            columns: ["receita_id"]
+            isOneToOne: false
+            referencedRelation: "receitas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pesquisas_satisfacao: {
         Row: {
           comentario: string | null
@@ -14900,6 +14973,7 @@ export type Database = {
         }
         Returns: string
       }
+      portal_financeiro: { Args: { p_token: string }; Returns: Json }
       portal_get_projeto_disciplinas: {
         Args: { p_projeto_id: string; p_token: string }
         Returns: Json
@@ -15030,6 +15104,17 @@ export type Database = {
           p_token: string
         }
         Returns: undefined
+      }
+      portal_registrar_pagamento_informado: {
+        Args: {
+          p_comprovante_nome: string
+          p_comprovante_path: string
+          p_data_pagamento: string
+          p_observacao: string
+          p_receita: string
+          p_token: string
+        }
+        Returns: string
       }
       portal_responder_aditivo: {
         Args: {
@@ -15351,6 +15436,16 @@ export type Database = {
       rpc_custo_real_projeto: { Args: { p_projeto_id: string }; Returns: Json }
       rpc_daily_maintenance: { Args: never; Returns: Json }
       rpc_dashboard_rentabilidade: { Args: never; Returns: Json }
+      rpc_decidir_pagamento_informado: {
+        Args: {
+          p_confirmar: boolean
+          p_conta?: string
+          p_data?: string
+          p_id: string
+          p_motivo?: string
+        }
+        Returns: undefined
+      }
       rpc_definir_causa_revisao: {
         Args: { p_causa: string; p_revisao_id: string }
         Returns: undefined

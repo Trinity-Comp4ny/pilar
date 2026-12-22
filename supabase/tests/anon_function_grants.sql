@@ -47,6 +47,8 @@ WITH allowed(sig) AS (
     ('portal_listar_atualizacoes(text, uuid)'),
     ('portal_listar_relatorios_obra(text, uuid)'),
     ('portal_listar_documentos(text, uuid)'),
+    -- Parcelas, propostas e Pix no portal: valida o token no corpo (SPEC 203).
+    ('portal_financeiro(text)'),
     ('portal_responder_aditivo(text, uuid, text, text, timestamp with time zone, text)'),
     -- SPEC 135: o campo (sem usuário Supabase) lê os registros da própria obra e aceita o
     -- aviso do áudio guardado; as duas validam o token de sessão no corpo.

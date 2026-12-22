@@ -224,6 +224,10 @@
     "dominio": "portal",
     "descricao": "Dados do projeto para o portal (auth pelo token do portal)."
   },
+  "portal-informar-pagamento": {
+    "dominio": "portal",
+    "descricao": "Cliente do portal informa que pagou uma parcela e manda o comprovante; o escritório confere e dá a baixa (SPEC 203)."
+  },
   "portal-resumo-semana": {
     "dominio": "portal",
     "descricao": "Resumo da semana da obra para o portal do cliente, escrito pela IA só com os registros liberados e guardado até o conjunto mudar (SPEC 135)."

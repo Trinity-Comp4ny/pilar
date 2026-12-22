@@ -164,6 +164,74 @@ describe("ClienteDashboard", () => {
     expect(await screen.findByText("Nada pendente. Você está em dia.")).toBeInTheDocument();
   });
 
+  describe("dinheiro em Precisa de você", () => {
+    const PARCELA = {
+      id: "r1",
+      projeto_id: "p1",
+      projeto_nome: "Residência Seed",
+      descricao: "Entrada",
+      valor: 1500,
+      data_vencimento: "2020-01-10",
+      data_recebimento: null,
+      status: "Atrasado",
+      informe: null,
+    };
+    const financeiro = (extra: object) => ({
+      data: { pix_chave: null, pix_instrucoes: null, propostas: [], parcelas: [], ...extra },
+      error: null,
+    });
+    const EM_DIA = "Nada pendente. Você está em dia.";
+    beforeEach(() => {
+      h.rpcs.portal_listar_solicitacoes = { data: [], error: null };
+    });
+
+    it("parcela em atraso aparece no início, leva ao financeiro do projeto e tira o 'em dia'", async () => {
+      h.rpcs.portal_financeiro = financeiro({ parcelas: [PARCELA, { ...PARCELA, id: "r2", status: "Recebido" }] });
+      renderPage();
+      expect(await screen.findByText("1 parcela em atraso")).toBeInTheDocument();
+      expect(screen.getByText(/Residência Seed · .*1\.500,00 · venceu em 10\/01\/2020/)).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Ver parcela" })).toHaveAttribute(
+        "href",
+        "/cliente/projeto/p1/financeiro"
+      );
+      expect(screen.queryByText(EM_DIA)).not.toBeInTheDocument();
+    });
+
+    it("comprovante em conferência não é pendência do cliente", async () => {
+      h.rpcs.portal_financeiro = financeiro({ parcelas: [{ ...PARCELA, informe: { status: "em_analise" } }] });
+      renderPage();
+      expect(await screen.findByText(EM_DIA)).toBeInTheDocument();
+    });
+
+    it("comprovante recusado volta para o cliente", async () => {
+      h.rpcs.portal_financeiro = financeiro({ parcelas: [{ ...PARCELA, informe: { status: "recusado" } }] });
+      renderPage();
+      expect(await screen.findByText("1 comprovante recusado")).toBeInTheDocument();
+      expect(screen.queryByText("1 parcela em atraso")).not.toBeInTheDocument();
+    });
+
+    it("proposta sem aceite aparece, e as parcelas dela não são cobradas", async () => {
+      h.rpcs.portal_financeiro = financeiro({
+        propostas: [{ projeto_id: "p1", projeto_nome: "Residência Seed" }],
+        parcelas: [PARCELA],
+      });
+      renderPage();
+      expect(await screen.findByText("Proposta aguardando sua aprovação")).toBeInTheDocument();
+      expect(screen.queryByText("1 parcela em atraso")).not.toBeInTheDocument();
+      expect(screen.queryByText(EM_DIA)).not.toBeInTheDocument();
+    });
+
+    it("falha ao ler as parcelas não vira 'em dia'", async () => {
+      h.rpcs.portal_financeiro = { data: null, error: new Error("falha") };
+      renderPage();
+      expect(await screen.findByText("Não foi possível conferir suas parcelas agora.")).toBeInTheDocument();
+      expect(screen.queryByText(EM_DIA)).not.toBeInTheDocument();
+      h.rpcs.portal_financeiro = financeiro({});
+      await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+      expect(await screen.findByText(EM_DIA)).toBeInTheDocument();
+    });
+  });
+
   it("clicar no projeto abre o detalhe", async () => {
     renderPage();
     await userEvent.setup().click(await screen.findByText("Residência Seed"));

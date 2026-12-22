@@ -14,6 +14,7 @@ import { authenticateUser, jsonResponse, optionsResponse, safeErrorResponse } fr
 import { sendEmail, templateCobrancaDireta } from "../_shared/email/index.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { getRateLimitKey, RateLimiter } from "../_shared/rate-limiter.ts";
+import { COMPROVANTE_EM_CONFERENCIA, comprovanteEmConferencia } from "../_shared/pagamento-informado.ts";
 import { lerJson } from "../_shared/schemas.ts";
 import { lerEntrada } from "./entrada.ts";
 import {
@@ -117,6 +118,10 @@ serve(
           .eq("id", cobranca.id);
         await admin.rpc("agente_pendencias_varrer", { p_empresa: cobranca.empresa_id });
         return safeErrorResponse(409, "A parcela já foi paga ou excluída; nada foi enviado", req);
+      }
+
+      if (await comprovanteEmConferencia(admin, receita.id)) {
+        return safeErrorResponse(409, COMPROVANTE_EM_CONFERENCIA, req);
       }
 
       const destinos = verificarDestinos(cobranca.destinatario_email, receita.empresas.email);

@@ -13,7 +13,9 @@ import type { Lancamento } from "../hooks/useLancamentosUnified";
 import { useGruposParcelaResumo } from "../hooks/useGruposParcelaResumo";
 import { useParcelasDosGrupos } from "../hooks/useParcelasDosGrupos";
 import { AnexosLancamento } from "./AnexosLancamento";
+import { usePagamentosInformados } from "@/hooks/usePagamentosInformados";
 import { GrupoParcelaActions } from "./GrupoParcelaActions";
+import { PagamentoInformadoCard } from "./PagamentoInformadoCard";
 import { isOverdue, isPaidStatus } from "./lancamentosRows";
 
 interface Props {
@@ -85,6 +87,7 @@ export function LancamentoDetailSheet({
   const resumoGrupos = useGruposParcelaResumo(grupoIds);
   const parcelasDosGrupos = useParcelasDosGrupos(grupoIds);
   const rateio = useRateio(open ? l : null);
+  const informados = usePagamentosInformados(open && l?.tipo === "receita");
 
   if (!l) return null;
 
@@ -92,6 +95,7 @@ export function LancamentoDetailSheet({
   const isTransf = l.tipo === "transferencia";
   const paga = isPaidStatus(l);
   const status = statusVisivel(l);
+  const informe = isReceita && !paga ? informados.data?.find((i) => i.receita_id === l.id) : undefined;
   const resumoGrupo = l.grupo_parcela ? resumoGrupos.get(l.grupo_parcela) : undefined;
   const parcelas = l.grupo_parcela ? (parcelasDosGrupos.get(l.grupo_parcela) ?? []) : [];
   const progresso =
@@ -150,15 +154,21 @@ export function LancamentoDetailSheet({
           )}
           {canEdit && !isTransf && (
             <div className="flex items-center gap-2 pt-1">
-              {!paga && !l.fatura_id && onRegistrarPagamento && (
-                <Button variant="brand" className="flex-1 gap-2" onClick={() => onRegistrarPagamento(l)}>
+              {!paga && !informe && !l.fatura_id && onRegistrarPagamento && (
+                <Button
+                  variant="brand"
+                  className="flex-1 gap-2"
+                  // Espera saber se há comprovante: aí a ação é conferir, e este botão sai.
+                  disabled={isReceita && informados.isLoading}
+                  onClick={() => onRegistrarPagamento(l)}
+                >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   {rotuloAcao}
                 </Button>
               )}
               <Button
                 variant="outline"
-                className={cn("gap-2", (paga || l.fatura_id) && "flex-1")}
+                className={cn("gap-2", (paga || informe || l.fatura_id) && "flex-1")}
                 onClick={() => onEditInTab(l)}
               >
                 <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -178,6 +188,18 @@ export function LancamentoDetailSheet({
         </SheetHeader>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+          {informe && (
+            <PagamentoInformadoCard
+              key={informe.id}
+              informe={informe}
+              temConta={!!l.conta_id}
+              canEdit={canEdit}
+              onDecidido={() => {
+                onGroupChanged?.();
+                onOpenChange(false);
+              }}
+            />
+          )}
           <Secao titulo="Datas">
             <Campo label={l.fatura_id ? "Data da compra" : "Vencimento"}>{formatDateDisplay(l.data_vencimento)}</Campo>
             <Campo label={rotuloEfetivacao}>{l.data_efetivacao ? formatDateDisplay(l.data_efetivacao) : "—"}</Campo>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { formatDate } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useParams, useOutletContext, useLocation } from "react-router-dom";
@@ -15,6 +16,7 @@ import { PortalAditivos } from "./PortalAditivos";
 import { PortalAtualizacoes } from "./PortalAtualizacoes";
 import { PortalDocumentos } from "./PortalDocumentos";
 import { aguardaResposta, usePortalAditivos } from "./usePortalAditivos";
+import { usePortalFinanceiro } from "@/hooks/usePortalFinanceiro";
 import { PendenciasCard } from "@/pages/portal/PendenciasCard";
 import { ArquivosDoProjeto } from "./ArquivosDoProjeto";
 import type { ClienteAccount } from "@/hooks/useClienteAuth";
@@ -35,6 +37,7 @@ const formatDataProjeto = (d: string | null | undefined) => (d ? formatDate(d) :
 
 function AprovarPropostaCard({ projeto, refresh }: { projeto: ClienteProjetoData; refresh: () => void }) {
   const formatCurrency = useMoneyMask();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -60,6 +63,7 @@ function AprovarPropostaCard({ projeto, refresh }: { projeto: ClienteProjetoData
         description: "O escritório recebeu a sua aprovação e vai seguir com os próximos passos.",
       });
       refresh();
+      void queryClient.invalidateQueries({ queryKey: ["portal-financeiro"] });
     } catch (err) {
       reportInvokeError(err, "portal-aprovar-proposta");
       toast.error("Erro ao aprovar proposta", {
@@ -184,6 +188,8 @@ function ProjetoOverview({ projeto, refresh }: { projeto: ClienteProjetoData; re
   // A proposta enviada é o sinal, não o status do projeto: status_projeto não tem
   // "Proposta", e a checagem antiga nunca mostrava o cartão (corrigido em 13/10).
   const mostrarAprovar = projeto.proposta_aguardando_aprovacao === true;
+  const financeiro = usePortalFinanceiro();
+  const parcelas = financeiro.data?.parcelas.filter((p) => p.projeto_id === projeto.projeto_id);
   const aditivoPendente = !!usePortalAditivos(projeto.projeto_id).data?.some(aguardaResposta);
 
   return (
@@ -196,12 +202,14 @@ function ProjetoOverview({ projeto, refresh }: { projeto: ClienteProjetoData; re
 
       {mostrarAprovar ? (
         <AprovarPropostaCard projeto={projeto} refresh={refresh} />
-      ) : (
+      ) : parcelas ? (
         <PendenciasCard
           baseUrl={`/cliente/projeto/${projeto.projeto_id}`}
-          receitas={projeto.receitas ?? []}
+          parcelas={parcelas}
           haOutraPendencia={aditivoPendente}
         />
+      ) : (
+        <ParcelasIndisponiveis financeiro={financeiro} />
       )}
 
       <div className="grid grid-cols-2 gap-4">
@@ -221,6 +229,34 @@ function ProjetoOverview({ projeto, refresh }: { projeto: ClienteProjetoData; re
 
       <TimelineContent disciplinas={(projeto.disciplinas as TimelineDisciplina[]) ?? []} />
     </div>
+  );
+}
+
+function ParcelasIndisponiveis({ financeiro }: { financeiro: ReturnType<typeof usePortalFinanceiro> }) {
+  if (!financeiro.isError) return <Esqueleto linhas={2} label="Carregando as parcelas" />;
+  return (
+    <Card>
+      <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+        <p role="alert">Não foi possível carregar as parcelas agora.</p>
+        <Button size="sm" variant="outline" loading={financeiro.isFetching} onClick={() => void financeiro.refetch()}>
+          Tentar de novo
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ProjetoFinanceiro({ projeto }: { projeto: ClienteProjetoData }) {
+  const financeiro = usePortalFinanceiro();
+  if (!financeiro.data) return <ParcelasIndisponiveis financeiro={financeiro} />;
+  const { parcelas, pix_chave, pix_instrucoes } = financeiro.data;
+  return (
+    <FinanceiroContent
+      parcelas={parcelas.filter((p) => p.projeto_id === projeto.projeto_id)}
+      pixChave={pix_chave}
+      pixInstrucoes={pix_instrucoes}
+      aguardaAprovacao={projeto.proposta_aguardando_aprovacao === true}
+    />
   );
 }
 
@@ -265,7 +301,7 @@ export default function ClienteProjetoDetail() {
 
   let content: React.ReactNode;
   if (subPath === "/financeiro") {
-    content = <FinanceiroContent receitas={data.receitas ?? []} />;
+    content = <ProjetoFinanceiro projeto={data} />;
   } else if (subPath === "/arquivos") {
     content = <ArquivosDoProjeto projetoId={data.projeto_id} />;
   } else {

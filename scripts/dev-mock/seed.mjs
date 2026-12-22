@@ -7,6 +7,12 @@ const TERMS_VERSION =
     readFileSync(new URL("../../src/lib/legalVersions.ts", import.meta.url), "utf8")
   )?.[1] ?? "";
 export const UID = "00000000-0000-0000-0000-000000000001";
+const atras = (dias, hora = 9) => {
+  const d = new Date();
+  d.setDate(d.getDate() - dias);
+  d.setHours(hora, 12, 0, 0);
+  return d.toISOString();
+};
 const PROJ = "00000000-0000-0000-0000-000000000401";
 export const EMPRESA = "00000000-0000-0000-0000-0000000000e1";
 
@@ -343,8 +349,37 @@ const fechamentoNovembro = {
   receber_vencido: { qtd: 1, valor: 26000 },
   pagar_vencido: { qtd: 0, valor: 0 },
 };
+/** Parcelas no portal: uma paga, uma em conferência, uma em atraso e uma por vir. */
+const parcelasPortal = [
+  ["lc11", "Entrada", 20000, atras(40), "Recebido", null],
+  ["lc7", "Parcela 2 de 4", 80000, atras(5), "Atrasado", "em_analise"],
+  ["lc12", "Revisões extras", 16000, atras(3), "Atrasado", null],
+  ["lc4", "Parcela 3 de 4", 32000, atras(-25), "Pendente", null],
+].map(([id, descricao, valor, vencimento, status, informe]) => ({
+  id,
+  projeto_id: "00000000-0000-0000-0000-000000000401",
+  projeto_nome: "Edifício Seed",
+  descricao,
+  valor,
+  data_vencimento: vencimento.slice(0, 10),
+  data_recebimento: status === "Recebido" ? vencimento.slice(0, 10) : null,
+  status,
+  informe: informe && {
+    status: informe,
+    data_pagamento: atras(2).slice(0, 10),
+    enviado_em: atras(1),
+    motivo_recusa: null,
+  },
+}));
 export const portalRpcs = {
   portal_iniciar_previa: "previa",
+  portal_financeiro: {
+    pix_chave: "financeiro@escritorioseed.com.br",
+    pix_instrucoes: "Em nome de Escritório Seed Engenharia.",
+    propostas: [],
+    parcelas: parcelasPortal,
+  },
+  portal_listar_solicitacoes: [],
   portal_verify_session: {
     id: "pa1",
     cliente_id: "c1",
@@ -362,7 +397,7 @@ export const portalRpcs = {
     data_inicio: "2026-10-01",
     data_previsao: "2027-02-28",
     disciplinas: [],
-    receitas: [],
+    receitas: parcelasPortal,
     cliente_nome: "Marcelo Andrade",
     empresa_nome: "Escritório Seed",
     portal_entregas_pendentes: 0,
@@ -1314,6 +1349,20 @@ export function tabelas(nLeads) {
       { id: "em1", empresa_id: EMPRESA, situacao: "aberta" },
       { id: "em2", empresa_id: EMPRESA, situacao: "aberta" },
     ],
+    pagamentos_informados: [
+      {
+        id: "pi1",
+        receita_id: "lc7",
+        status: "em_analise",
+        informado_por_nome: "Marcelo Andrade",
+        data_pagamento: atras(2).slice(0, 10),
+        observacao: "Paguei pela conta da construtora.",
+        comprovante_path: "seed/lc7/comprovante.pdf",
+        comprovante_nome: "comprovante.pdf",
+        created_at: atras(1),
+        receitas: { descricao: "Parcela 2 de 4", valor: 80000, projetos: { nome: "Edifício Seed" } },
+      },
+    ],
     lancamentos: [
       ...[
         ["lc7", "receita", "Parcela 2 de 4", "Construtora Horizonte", "Edifício Seed", 80000, atras(5), "Atrasado"],
@@ -1654,12 +1703,6 @@ export const resumoSemanal = {
 };
 
 /** RPCs dos agentes (SPEC 177): serviços, histórico e evidência das disciplinas. */
-const atras = (dias, hora = 9) => {
-  const d = new Date();
-  d.setDate(d.getDate() - dias);
-  d.setHours(hora, 12, 0, 0);
-  return d.toISOString();
-};
 const servico = (nome, ativo, preparados, extra = {}) => ({
   servico: nome,
   ativo,

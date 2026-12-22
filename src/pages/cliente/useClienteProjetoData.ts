@@ -8,7 +8,7 @@ function msgErro(e: unknown, padrao: string): string {
   return e instanceof Error ? e.message : ((e as { message?: string } | null)?.message ?? padrao);
 }
 
-export interface ClienteReceita {
+interface ClienteReceita {
   id: string;
   descricao: string;
   valor: number;

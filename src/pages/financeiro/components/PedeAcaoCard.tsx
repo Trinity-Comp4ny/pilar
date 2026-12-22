@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { cn } from "@/lib/utils";
+import { usePagamentosInformados } from "@/hooks/usePagamentosInformados";
 import { usePedeAcao, type TituloAberto } from "../hooks/usePedeAcao";
 
 export function quandoVence(t: Pick<TituloAberto, "tipo" | "data_vencimento">, hoje = new Date()): string {
@@ -26,6 +27,9 @@ interface Props {
 export function PedeAcaoCard({ onAbrirLancamento, onNavigateTab }: Props) {
   const formatCurrency = useMoneyMask();
   const { data, isLoading, isError, refetch } = usePedeAcao();
+  const informados = usePagamentosInformados().data ?? [];
+  // A parcela com comprovante aparece uma vez, no topo: a ação dela é conferir.
+  const titulos = data?.titulos.filter((t) => !informados.some((i) => i.receita_id === t.id)) ?? [];
   if (isLoading) return <Esqueleto forma="painel" />;
 
   return (
@@ -41,10 +45,26 @@ export function PedeAcaoCard({ onAbrirLancamento, onNavigateTab }: Props) {
               Tentar de novo
             </Button>
           </div>
-        ) : data.titulos.length === 0 && data.aConciliar === 0 ? (
+        ) : titulos.length === 0 && informados.length === 0 && data.aConciliar === 0 ? (
           <p className="px-2 text-sm text-muted-foreground">Nada vencido e nada a vencer nos próximos 7 dias.</p>
         ) : (
           <ul>
+            {informados.map((i) => (
+              <li key={i.id}>
+                <button type="button" className={LINHA} onClick={() => onAbrirLancamento(i.receita_id)}>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{i.informado_por_nome}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      <span className="text-info-strong">Comprovante para conferir</span>
+                      {` · ${i.receitas?.projetos?.nome ?? i.receitas?.descricao ?? ""}`}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-sm font-medium tabular-nums">
+                    + {formatCurrency(i.receitas?.valor ?? 0)}
+                  </span>
+                </button>
+              </li>
+            ))}
             {data.aConciliar > 0 && (
               <li>
                 <button type="button" className={LINHA} onClick={() => onNavigateTab?.("conciliacao")}>
@@ -57,7 +77,7 @@ export function PedeAcaoCard({ onAbrirLancamento, onNavigateTab }: Props) {
                 </button>
               </li>
             )}
-            {data.titulos.map((t) => {
+            {titulos.map((t) => {
               const quando = quandoVence(t);
               // Sem cliente ou fornecedor a descrição já é o título: não repete embaixo.
               const complemento = t.projeto_nome || (t.contraparte_nome ? t.descricao : null);

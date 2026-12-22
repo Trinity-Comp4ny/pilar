@@ -1,41 +1,24 @@
 import { useNavigate } from "react-router-dom";
-import { addDays, format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, FileCheck, Clock, ChevronRight } from "lucide-react";
-import type { ClienteReceita } from "@/pages/cliente/useClienteProjetoData";
+import { AlertCircle, FileCheck, FileX, Clock, ChevronRight } from "lucide-react";
+import type { ParcelaPortal } from "@/hooks/usePortalFinanceiro";
 
-import { receitaRecebida } from "./receitaRecebida";
+import { emConferencia, pendenciasDasParcelas } from "./pendenciasFinanceiras";
 
 interface PendenciasCardProps {
   baseUrl: string;
-  receitas: ClienteReceita[];
+  parcelas: ParcelaPortal[];
   /** Há algo pendente mostrado fora deste cartão: não dizer "Nada pendente". */
   haOutraPendencia?: boolean;
 }
 
-export function PendenciasCard({ baseUrl, receitas, haOutraPendencia }: PendenciasCardProps) {
+export function PendenciasCard({ baseUrl, parcelas, haOutraPendencia }: PendenciasCardProps) {
   const navigate = useNavigate();
 
-  // Datas locais (YYYY-MM-DD): toISOString (UTC) à noite já cai no dia seguinte e
-  // marcava como atrasada a parcela que vence hoje.
-  const hoje = format(new Date(), "yyyy-MM-dd");
-  const em7dias = format(addDays(new Date(), 7), "yyyy-MM-dd");
-
-  const naoRecebidas = receitas.filter((r) => !receitaRecebida(r.status) && r.data_vencimento);
-  const faturasAtrasadasList = naoRecebidas.filter((r) => r.data_vencimento < hoje);
-  const faturasAtrasadas = faturasAtrasadasList.length;
-  const faturasProximasVencimentoList = naoRecebidas.filter(
-    (r) => r.data_vencimento >= hoje && r.data_vencimento <= em7dias
-  );
-  const faturasProximasVencimento = faturasProximasVencimentoList.length;
-
-  const pendencias = {
-    faturasProximasVencimento,
-    faturasAtrasadas,
-  };
-
-  const totalPendencias = pendencias.faturasProximasVencimento + pendencias.faturasAtrasadas;
+  const { recusadas, atrasadas, proximas } = pendenciasDasParcelas(parcelas);
+  const conferindo = parcelas.filter(emConferencia).length;
+  const totalPendencias = recusadas.length + atrasadas.length + proximas.length;
 
   if (totalPendencias === 0) {
     if (haOutraPendencia) return null;
@@ -48,7 +31,11 @@ export function PendenciasCard({ baseUrl, receitas, haOutraPendencia }: Pendenci
           </div>
           <div>
             <p className="text-sm font-medium text-ink">Nada pendente</p>
-            <p className="text-xs text-ink/60">Você está em dia com este projeto.</p>
+            <p className="text-xs text-ink/60">
+              {conferindo > 0
+                ? `O escritório está conferindo ${conferindo === 1 ? "o comprovante" : `${conferindo} comprovantes`} que você enviou.`
+                : "Você está em dia com este projeto."}
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -71,7 +58,21 @@ export function PendenciasCard({ baseUrl, receitas, haOutraPendencia }: Pendenci
         </div>
 
         <div className="space-y-1.5">
-          {pendencias.faturasAtrasadas > 0 && (
+          {recusadas.length > 0 && (
+            <button
+              onClick={() => navigate(`${baseUrl}/financeiro`)}
+              className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md bg-white hover:bg-danger-soft border border-danger-mid-border text-sm transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <FileX className="h-3.5 w-3.5 text-danger-strong" />
+                <span className="text-danger-strong">
+                  {recusadas.length === 1 ? "1 comprovante recusado" : `${recusadas.length} comprovantes recusados`}
+                </span>
+              </div>
+              <ChevronRight className="h-3.5 w-3.5 text-danger-strong" />
+            </button>
+          )}
+          {atrasadas.length > 0 && (
             <div className="flex items-center gap-2">
               <button
                 onClick={() => navigate(`${baseUrl}/financeiro`)}
@@ -80,7 +81,7 @@ export function PendenciasCard({ baseUrl, receitas, haOutraPendencia }: Pendenci
                 <div className="flex items-center gap-2">
                   <Clock className="h-3.5 w-3.5 text-danger-strong" />
                   <span className="text-danger-strong">
-                    {pendencias.faturasAtrasadas} parcela{pendencias.faturasAtrasadas === 1 ? "" : "s"} em atraso
+                    {atrasadas.length} parcela{atrasadas.length === 1 ? "" : "s"} em atraso
                   </span>
                 </div>
                 <ChevronRight className="h-3.5 w-3.5 text-danger-strong" />
@@ -88,7 +89,7 @@ export function PendenciasCard({ baseUrl, receitas, haOutraPendencia }: Pendenci
             </div>
           )}
 
-          {pendencias.faturasProximasVencimento > 0 && (
+          {proximas.length > 0 && (
             <div className="flex items-center gap-2">
               <button
                 onClick={() => navigate(`${baseUrl}/financeiro`)}
@@ -97,8 +98,8 @@ export function PendenciasCard({ baseUrl, receitas, haOutraPendencia }: Pendenci
                 <div className="flex items-center gap-2">
                   <Clock className="h-3.5 w-3.5 text-warning-mid" />
                   <span>
-                    {pendencias.faturasProximasVencimento} parcela
-                    {pendencias.faturasProximasVencimento === 1 ? "" : "s"} vencendo em 7 dias
+                    {proximas.length} parcela
+                    {proximas.length === 1 ? "" : "s"} vencendo em 7 dias
                   </span>
                 </div>
                 <ChevronRight className="h-3.5 w-3.5 text-warning-mid" />

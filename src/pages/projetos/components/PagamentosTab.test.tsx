@@ -184,6 +184,16 @@ describe("PagamentosTab", () => {
     });
   });
 
+  it("parcela com comprovante do cliente leva à conferência em vez de registrar direto", async () => {
+    tabelas.receitas = { data: [receita({ id: "a" })], error: null };
+    tabelas.pagamentos_informados = { data: [{ id: "i1", receita_id: "a" }], error: null };
+    montar();
+    expect(await screen.findByText("Cliente enviou o comprovante")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ações do pagamento" }));
+    expect(await screen.findByRole("menuitem", { name: "Conferir comprovante" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Registrar recebimento" })).not.toBeInTheDocument();
+  });
+
   it("cancelar a confirmação não grava nada", async () => {
     const user = userEvent.setup();
     tabelas.receitas = { data: [receita({ id: "rec-1" })], error: null };

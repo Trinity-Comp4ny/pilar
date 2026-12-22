@@ -27,6 +27,7 @@ vi.mock("../hooks/useParcelasDosGrupos", () => ({ useParcelasDosGrupos: () => pa
 let resumos = new Map();
 vi.mock("../hooks/useGruposParcelaResumo", () => ({ useGruposParcelaResumo: () => resumos }));
 
+import { sb } from "../testing/supabaseMock";
 import { LancamentoDetailSheet } from "./LancamentoDetailSheet";
 
 beforeAll(() => {
@@ -91,6 +92,7 @@ function setup(l: Lancamento, extra: Partial<React.ComponentProps<typeof Lancame
 }
 
 beforeEach(() => {
+  sb.reset();
   acesso.canEdit = true;
   parcelas = new Map();
   resumos = new Map();
@@ -123,6 +125,28 @@ describe("LancamentoDetailSheet", () => {
   it("receita oferece registrar recebimento", () => {
     setup(lanc({ tipo: "receita", contraparte_tipo: "cliente" }));
     expect(screen.getByRole("button", { name: "Registrar recebimento" })).toBeInTheDocument();
+  });
+
+  it("com comprovante do cliente, conferir toma o lugar de registrar recebimento", async () => {
+    sb.resultado("pagamentos_informados.select", {
+      data: [
+        {
+          id: "i1",
+          receita_id: "d-1",
+          informado_por_nome: "Marina Prado",
+          data_pagamento: "2026-11-08",
+          observacao: null,
+          comprovante_path: "e1/d-1/x.pdf",
+          comprovante_nome: "x.pdf",
+          created_at: "2026-11-08T12:00:00Z",
+          receitas: null,
+        },
+      ],
+    });
+    setup(lanc({ tipo: "receita", contraparte_tipo: "cliente" }));
+    expect(await screen.findByText("Cliente informou o pagamento")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirmar recebimento" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Registrar recebimento" })).not.toBeInTheDocument();
   });
 
   it("já pago não oferece registrar pagamento", () => {
