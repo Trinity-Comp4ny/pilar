@@ -449,6 +449,14 @@ export const portalRpcs = {
         liberada_em: v.decidida_em,
       };
     }),
+  portal_listar_relatorios_obra: [
+    {
+      id: "ra1",
+      texto:
+        "Semana de 08/12 a 14/12\n\nO que foi feito\n10/12: contrapiso do Banho 2.\n12/12: tubulação da cozinha testada.\n\nAndamento: 45% das tarefas concluídas.",
+      publicada_em: "2026-12-14T19:00:00Z",
+    },
+  ],
   portal_listar_atualizacoes: [
     {
       id: "at1",
@@ -860,6 +868,7 @@ export function tabelas(nLeads) {
       projeto: { id: projeto.id, nome: projeto.nome },
       responsavel: { id: "ps1", nome: "Thiago Alves" },
       modelo_cobranca: "administracao",
+      visivel_portal: true,
       data_inicio_prevista: "2026-09-01",
       data_fim_prevista: "2027-03-18",
       deleted_at: null,
@@ -894,6 +903,24 @@ export function tabelas(nLeads) {
       interna: false,
       created_at: `2026-12-18T1${4 + i}:20:00Z`,
       lida_pela_equipe_em: "2026-12-18T15:00:00Z",
+    })),
+    obra_rdo: [
+      [5, "Contrapiso do Banho 2 regularizado."],
+      [3, "Impermeabilização do Banho 2, primeira demão."],
+      [1, "Teste de estanqueidade e bancada da cozinha medida."],
+    ].map(([dias, atividades], i) => ({
+      id: `rdo${i}`,
+      empresa_id: EMPRESA,
+      obra_id: "ob1",
+      data: new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10),
+      clima: "sol",
+      condicao_trabalho: "praticavel",
+      efetivo: 4,
+      atividades,
+      ocorrencias: null,
+      pendencias: null,
+      created_by: UID,
+      created_at: "2026-12-18T19:00:00Z",
     })),
     obra_registro: [
       {
@@ -1549,6 +1576,19 @@ export function tabelas(nLeads) {
       },
     ],
     projeto_atualizacoes: [
+      ...[
+        ["ra1", "08/12 a 14/12", "2026-12-14T19:00:00Z", "2026-12-15T11:20:00Z"],
+        ["ra0", "01/12 a 07/12", "2026-12-07T19:00:00Z", null],
+      ].map(([id, semana, publicada_em, vista_em]) => ({
+        id,
+        obra_id: "ob1",
+        texto: `Semana de ${semana}\n\nO que foi feito\n10/12: contrapiso do Banho 2.`,
+        criada_em: publicada_em,
+        publicada_em,
+        publicada_por_nome: "Dev Seed",
+        retirada_em: null,
+        vista_em,
+      })),
       {
         id: "at1",
         projeto_id: PROJ,
