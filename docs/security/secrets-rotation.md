@@ -10,7 +10,6 @@ Rotação imediata em caso de suspeita de exposição.
 | `SUPABASE_SERVICE_ROLE_KEY`        | Supabase Project Settings → API; Vercel env; Edge Functions secrets | **90d**                     | Tech Lead        | Ao rotacionar, redeploy de tudo                     |
 | `SUPABASE_ANON_KEY`                | Mesmo lugar                                                         | **180d** ou nunca (público) | Tech Lead        | Pode ficar mais tempo                               |
 | `SUPABASE_URL`                     | —                                                                   | nunca                       | —                | Não é secret, mas listado por completude            |
-| `SUPER_ADMIN_KEY`                  | Edge Functions secrets (`ultra-admin-*`)                            | **90d**                     | CTO/Founder      | Restringe quem invoca admin functions               |
 | `ASAAS_PLATFORM_API_KEY`           | Edge Functions secrets                                              | **90d**                     | Owner financeiro | Painel Asaas → Integrações → Gerar nova key         |
 | `ASAAS_PLATFORM_WEBHOOK_TOKEN`     | Edge Functions secrets + painel Asaas (webhook)                     | **90d**                     | Owner financeiro | Atualizar nos dois lados juntos                     |
 | `ASAAS_WEBHOOK_TOKEN`              | Edge Functions secrets                                              | **90d**                     | Owner financeiro | Token alternativo                                   |

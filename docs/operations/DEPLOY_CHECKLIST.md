@@ -40,7 +40,6 @@ Todas as ações que **precisam** ser feitas manualmente (config de dashboards) 
 
 ### Edge Functions → Secrets
 
-- [ ] `SUPER_ADMIN_KEY` = `openssl rand -hex 32`
 - [ ] `ALLOWED_ORIGINS` = `https://pilarsoft.com.br,https://app.pilarsoft.com.br`
 - [x] `TURNSTILE_SECRET_KEY` = (copiar de Cloudflare após criar widget) (17/08)
 - [ ] `ASAAS_WEBHOOK_TOKEN` = fallback global (opcional; por empresa já tem)
