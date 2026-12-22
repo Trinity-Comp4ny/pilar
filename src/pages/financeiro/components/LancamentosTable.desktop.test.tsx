@@ -483,8 +483,14 @@ describe("LancamentosTable desktop: seleção e ações em massa", () => {
     expect(sb.de("receitas", "update")[0].args[0]).toEqual({ status: "Recebido", data_recebimento: "2026-11-10" });
     expect(sb.de("receitas", "in")[0].args).toEqual(["id", ["r-1"]]);
     expect(sb.de("despesas", "in")[0].args).toEqual(["id", ["d-1"]]);
-    expect(toast.success).toHaveBeenCalledWith("2 marcado(s) como pago/recebido");
+    expect(toast.success).toHaveBeenCalledWith("2 marcado(s) como pago/recebido", expect.anything());
     expect(screen.queryByText(/selecionado/)).not.toBeInTheDocument();
+
+    // Desfazer cobre os dois que mudaram, não o que já estava pago.
+    (vi.mocked(toast.success).mock.calls.at(-1)![1] as unknown as { action: { onClick: () => void } }).action.onClick();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("2 pagamentos desfeitos"));
+    expect(sb.de("receitas", "update")[1].args[0]).toEqual({ status: receita.status, data_recebimento: null });
+    expect(sb.de("despesas", "update")).toHaveLength(2);
   });
 
   it("só já efetivados: avisa que não há nada a marcar", async () => {

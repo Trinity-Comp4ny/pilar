@@ -13,6 +13,9 @@ import { isPaidStatus } from "./lancamentosRows";
 
 type Alvo = { l: Lancamento; novoStatus: string } | Lancamento[];
 
+/** Confirmou sem querer: o aviso fica na tela tempo de ler e voltar atrás. */
+const TEMPO_PARA_DESFAZER = 8000;
+
 const semContaNemCartao = (l: Lancamento) =>
   l.tipo !== "transferencia" && !isPaidStatus(l) && !l.conta_id && !l.cartao_id;
 
@@ -40,6 +43,39 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
     setAoConcluirLote(() => aoConcluir ?? null);
     setAlvo(novo);
   };
+
+  /** Volta cada lançamento ao que era: situação, sem data e, se a conta veio do diálogo, sem conta. */
+  const desfazer = async (rows: Lancamento[]) => {
+    const results = await Promise.all(
+      rows.map((l) => {
+        const receita = l.tipo === "receita";
+        const payload = {
+          status: l.status,
+          [receita ? "data_recebimento" : "data_pagamento"]: null,
+          ...(semContaNemCartao(l) ? { conta_id: null } : {}),
+        };
+        return supabase
+          .from(receita ? "receitas" : "despesas")
+          .update(payload as never)
+          .eq("id", l.id) as unknown as PromiseLike<{ error: unknown }>;
+      })
+    );
+    const erro = results.find((r) => r.error)?.error;
+    if (erro) {
+      toast.error("Não foi possível desfazer", {
+        description: getSafeErrorMessage(erro, "Tente de novo em instantes."),
+      });
+    } else {
+      toast.success(rows.length === 1 ? "Pagamento desfeito" : `${rows.length} pagamentos desfeitos`);
+    }
+    onDone();
+  };
+
+  const avisar = (titulo: string, rows: Lancamento[]) =>
+    toast.success(titulo, {
+      duration: TEMPO_PARA_DESFAZER,
+      action: { label: "Desfazer", onClick: () => void desfazer(rows) },
+    });
 
   const gravarLote = async (rows: Lancamento[]): Promise<boolean> => {
     const abertos = rows.filter((l) => !isPaidStatus(l) && l.tipo !== "transferencia");
@@ -72,7 +108,7 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
       toast.error("Falha em alguns registros");
       return false;
     }
-    toast.success(`${abertos.length} marcado(s) como pago/recebido`);
+    avisar(`${abertos.length} marcado(s) como pago/recebido`, abertos);
     return true;
   };
 
@@ -92,7 +128,10 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
       });
       return false;
     }
-    toast.success("Status atualizado");
+    const titulo = l.tipo === "receita" ? "Recebimento registrado" : "Pagamento registrado";
+    // Já estava efetivado e só mudou a data: não há "aberto" para onde voltar.
+    if (isPaidStatus(l)) toast.success(titulo);
+    else avisar(titulo, [l]);
     return true;
   };
 
