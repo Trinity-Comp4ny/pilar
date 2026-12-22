@@ -16,7 +16,8 @@ Importar o extrato e receber cada movimentação já com o lançamento correspon
 o que é claro em lote, escolhe só quando há dúvida e resolve o que ficou sem par.
 
 **Fora de escopo:** Open Finance e saldo ao vivo, movimentar dinheiro, conciliar conta de obra (tem
-extrato próprio), um pagamento que cobre vários lançamentos, conciliar fatura de cartão item a item.
+extrato próprio), conciliar fatura de cartão item a item. Um pagamento que cobre vários lançamentos
+chegou na [SPEC 204](./204-pagamento-parcial-e-conciliacao-de-varios.md).
 
 ## Requisitos
 

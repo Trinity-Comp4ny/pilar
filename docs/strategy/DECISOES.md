@@ -11,6 +11,15 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-22 · Pagamento parcial é um lançamento próprio
+
+**Decisão:** pagar parte de um título cria um lançamento já pago, ligado ao título, que fica com o que falta.
+
+Contexto: assim caixa, relatórios e projeto continuam somando certo sem mudar. Detalhe na
+[SPEC 204](../specs/204-pagamento-parcial-e-conciliacao-de-varios.md).
+
+**Supera:** a tabela `lancamento_baixas` prevista na SPEC 150.
+
 ## 2026-12-22 · Trazer o que já existe é uma opção do começo, não o onboarding
 
 **Decisão:** quem já tem projetos em andamento pode trazê-los de uma planilha (sem IA e sem crédito) ou de uma proposta em
