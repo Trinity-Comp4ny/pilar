@@ -30,6 +30,7 @@ import { useResumoAditivos, type OrigemAditivo } from "@/hooks/useAditivosProjet
 
 import type { ProjetoDisciplinaDB } from "@/types/projetos";
 import { ContratoXExecucao } from "./ContratoXExecucao";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 interface EscopoTabProps {
   projetoId: string;
@@ -191,7 +192,7 @@ export function EscopoTab({
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <ListaViva className="space-y-3">
           {aditivos.map((escopo) => (
             <div
               key={escopo.id}
@@ -206,7 +207,7 @@ export function EscopoTab({
               />
             </div>
           ))}
-        </div>
+        </ListaViva>
       )}
 
       <KPICard label="Orçamento vivo do projeto" value={orcamentoTotal} icon={ScrollText} tone="info" />
