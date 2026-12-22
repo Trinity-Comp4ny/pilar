@@ -195,7 +195,7 @@ describe("Fluxos de obra: editor", () => {
     await user.click(screen.getByRole("button", { name: "Salvar fluxo" }));
     await waitFor(() => expect(h.toast.success).toHaveBeenCalledWith("Fluxo criado"));
     expect(h.salvar.mock.calls[0][0].nome).toBe("Comercial");
-    expect(screen.getByRole("heading", { name: "Fluxos" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Fluxos" })).toBeInTheDocument();
   });
 
   it("adiciona e remove linhas, mudando duração, prestador e paralelo", async () => {
