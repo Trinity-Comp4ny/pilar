@@ -1,7 +1,7 @@
 -- pgTAP: check_rate_limit (rate limiter DB-backed, cross-instance).
 --
 -- A função já existia (migration 20260836000000) e já é usada por
--- pilar-checkout-create/create-company-owner/delete-user via _shared/db-rate-limit.ts,
+-- pilar-checkout-create/delete-user via _shared/db-rate-limit.ts,
 -- mas nunca tinha teste automatizado. Este arquivo trava o contrato antes de
 -- estender o uso pra mais endpoints públicos (turnstile-verify, pilar-checkout-status,
 -- portal-get-projeto, portal-aprovar-proposta, portal-entrega-download).

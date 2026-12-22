@@ -230,10 +230,6 @@ verify_jwt = false
 # O deploy por --use-api não converge a flag quando a seção não existe; explícito, converge.
 #
 # Autenticação própria, sem JWT de usuário: ficam false de propósito.
-# Bootstrap manual: exige X-Super-Admin-Key, Origin permitida e Content-Type.
-[functions.create-company-owner]
-verify_jwt = false
-
 # Chamada pelo trigger via pg_net com o segredo x-pilar-secret (sem Authorization).
 [functions.send-data-deletion-notification]
 verify_jwt = false
