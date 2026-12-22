@@ -52,7 +52,9 @@ vi.mock("@/components/ui/sidebar", async (orig) => ({
 vi.mock("@/components/ModuleChipNav", () => ({ ModuleChipNav: () => null }));
 // O cartão de boas-vindas tem teste próprio (CartaoBoasVindas.test.tsx).
 vi.mock("./CartaoBoasVindas", () => ({ CartaoBoasVindas: () => null }));
-vi.mock("./CartaoPendenciasAgentes", () => ({ CartaoPendenciasAgentes: () => <div data-testid="pendencias" /> }));
+// A aba Hoje tem teste próprio (hoje/Hoje.test.tsx).
+vi.mock("./hoje/Hoje", () => ({ Hoje: () => <div data-testid="hoje" /> }));
+vi.mock("./hoje/FaixaIndicadores", () => ({ FaixaIndicadores: () => null }));
 vi.mock("./hero/HeroInicio", () => ({
   HeroInicio: (p: { nome: string | null; tema: string; editando: boolean; acoes: ReactNode }) => (
     <header data-testid="hero">
@@ -89,9 +91,9 @@ function Agentes() {
   return <div data-testid="agentes">{JSON.stringify(state)}</div>;
 }
 
-function renderInicio() {
+function renderInicio(rota = "/inicio?aba=empresa") {
   render(
-    <MemoryRouter initialEntries={["/inicio"]}>
+    <MemoryRouter initialEntries={[rota]}>
       <Routes>
         <Route path="/inicio" element={<Inicio />} />
         <Route path="/agentes" element={<Agentes />} />
@@ -117,12 +119,21 @@ beforeEach(() => {
 });
 
 describe("Início", () => {
+  it("abre em Hoje; Empresa mostra o painel e volta", async () => {
+    const user = renderInicio("/inicio");
+    expect(screen.getByTestId("hoje")).toBeInTheDocument();
+    expect(screen.queryByTestId("grade")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Empresa" }));
+    expect(screen.getByTestId("grade")).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Hoje" }));
+    expect(screen.getByTestId("hoje")).toBeInTheDocument();
+  });
+
   it("com dado mostra a grade com o layout padrão e a saudação pelo primeiro nome", () => {
     renderInicio();
     const grade = screen.getByTestId("grade");
     expect(grade).toHaveTextContent("projetos_numeros,gestao_propostas_numeros");
     expect(screen.getByTestId("hero")).toHaveTextContent("Ana|verde|false");
-    expect(screen.getByTestId("pendencias")).toBeInTheDocument();
   });
 
   it("carregando mostra o cabeçalho sem a grade", () => {

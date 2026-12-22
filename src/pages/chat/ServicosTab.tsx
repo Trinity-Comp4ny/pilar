@@ -8,8 +8,8 @@ import { PontoStatus } from "@/components/StatusBadge";
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatDateTimeCurto } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import { useAgentesServicos, useDefinirServico, type ServicoEstado } from "./hooks/useAgentesServicos";
-import { LIMITES, ORDEM_SERVICOS, SERVICOS } from "./lib/servicos";
+import { useAgentesServicos, useDefinirServico, type ServicoEstado } from "@/hooks/useAgentesServicos";
+import { LIMITES, ORDEM_SERVICOS, SERVICOS } from "@/lib/servicosAgentes";
 
 function Situacao({ s }: { s: ServicoEstado }) {
   if (!s.ativo) {

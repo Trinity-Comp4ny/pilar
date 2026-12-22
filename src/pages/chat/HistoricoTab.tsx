@@ -7,8 +7,8 @@ import { FilterSelect } from "@/components/filters/FilterBar";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { PontoStatus } from "@/components/StatusBadge";
 import { formatDateTimeCurto } from "@/lib/format";
-import { useAgentesHistorico } from "./hooks/useAgentesServicos";
-import { frasesDaEvidencia, ORDEM_SERVICOS, rotuloEvento, SERVICOS, type ServicoId } from "./lib/servicos";
+import { useAgentesHistorico } from "@/hooks/useAgentesServicos";
+import { frasesDaEvidencia, ORDEM_SERVICOS, rotuloEvento, SERVICOS, type ServicoId } from "@/lib/servicosAgentes";
 
 const OPCOES = [
   { value: "todos", label: "Todos os serviços" },

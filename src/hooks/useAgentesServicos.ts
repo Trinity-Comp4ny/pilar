@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import type { ServicoId } from "../lib/servicos";
+import type { ServicoId } from "@/lib/servicosAgentes";
 
 type Funcoes = Database["public"]["Functions"];
 export type ServicoEstado = Omit<Funcoes["agentes_servicos"]["Returns"][number], "servico"> & { servico: ServicoId };

@@ -1,4 +1,4 @@
-import type { Pendencia, PendenciaArea, PendenciaSeveridade } from "../hooks/useAgentePendencias";
+import type { Pendencia, PendenciaArea, PendenciaSeveridade } from "@/hooks/useAgentePendencias";
 
 export const AREAS: { key: PendenciaArea; label: string }[] = [
   { key: "financeiro", label: "Financeiro" },
