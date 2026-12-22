@@ -82,7 +82,7 @@ describe("ClienteDashboard", () => {
     expect(screen.getByText("Olá, Marina")).toBeInTheDocument();
     expect(await screen.findByText("Residência Seed")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Etapas concluídas" })).toHaveAttribute("aria-valuenow", "50");
-    expect(screen.getByText("Início: 10/01/2026")).toBeInTheDocument();
+    expect(screen.getByText("30/06/2026")).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith("get_cliente_projetos", { p_token: "tok" });
   });
 
@@ -103,8 +103,7 @@ describe("ClienteDashboard", () => {
     };
     renderPage();
     expect(await screen.findByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-    // formatDate compartilhado (lib/format) usa "-" para data ausente, não "—".
-    expect(screen.getByText("Início: -")).toBeInTheDocument();
+    expect(screen.getByText("A definir")).toBeInTheDocument();
   });
 
   it("Pendências do início juntam as solicitações de projetos e obras, com a origem", async () => {
@@ -201,7 +200,7 @@ describe("ClienteDashboard", () => {
     };
     renderPage();
     expect(await screen.findByText("Obra Seed")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Avanço da obra" })).toHaveAttribute("aria-valuenow", "35");
+    expect(screen.getByRole("progressbar", { name: "Tarefas concluídas" })).toHaveAttribute("aria-valuenow", "35");
     expect(screen.queryByText("Você ainda não tem projetos liberados")).not.toBeInTheDocument();
   });
 

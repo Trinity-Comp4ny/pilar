@@ -105,7 +105,7 @@ export function ObraClienteTab({ obraId, empresaId, clienteId, projetoId, canEdi
           <ObraAcessosTab obraId={obraId} empresaId={empresaId} canEdit={canEdit} />
         </section>
       )}
-      {comPedidos && <SolicitacoesDoCliente obraId={obraId} />}
+      {comPedidos && <SolicitacoesDoCliente obraId={obraId} projetoDaObra={projetoId} />}
     </div>
   );
 }

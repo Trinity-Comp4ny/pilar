@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Eye, Lock, Mic, Pencil, RotateCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { ViraApontamento } from "@/components/apontamentos/ViraApontamento";
 import { AvatarStack } from "@/components/AvatarStack";
 import { BusyMark } from "@/components/motion/BusyMark";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -41,10 +42,13 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: 
  */
 export function ObraRegistrosTimeline({
   obraId,
+  projetoId,
   canEdit,
   onFecharDia,
 }: {
   obraId: string;
+  /** Projeto da obra: com ele, o registro pode virar apontamento da coordenação. */
+  projetoId?: string | null;
   canEdit: boolean;
   /** Abre o RDO do dia pelo resumo (SPEC 135, fase B). */
   onFecharDia?: (data: string, registros: ObraRegistro[]) => void;
@@ -103,7 +107,7 @@ export function ObraRegistrosTimeline({
             />
           )}
           {d.registros.map((r) => (
-            <CartaoDoRegistro key={r.id} registro={r} obraId={obraId} canEdit={canEdit} />
+            <CartaoDoRegistro key={r.id} registro={r} obraId={obraId} projetoId={projetoId} canEdit={canEdit} />
           ))}
         </ListaViva>
       ))}
@@ -114,10 +118,12 @@ export function ObraRegistrosTimeline({
 function CartaoDoRegistro({
   registro: r,
   obraId,
+  projetoId,
   canEdit,
 }: {
   registro: ObraRegistro;
   obraId: string;
+  projetoId?: string | null;
   canEdit: boolean;
 }) {
   const atualizar = useAtualizarRegistro(obraId);
@@ -313,6 +319,9 @@ function CartaoDoRegistro({
                 <Pencil className="h-4 w-4" aria-hidden="true" />
                 Corrigir texto
               </Button>
+            )}
+            {projetoId && textoAtual && !organizando && (
+              <ViraApontamento projetoId={projetoId} origem={{ registro: r.id }} texto={textoAtual} />
             )}
             <Button
               variant="ghost"

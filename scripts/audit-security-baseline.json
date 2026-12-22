@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 254,
+    "authenticated_chamavel": 255,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -163,5 +163,8 @@
   },
   "pedir_acesso_2026_12_22": {
     "authenticated_chamavel": "253 -> 254 em staging: pedir_acesso avisa os administradores da propria empresa, sem conceder nada (SPEC 191)"
+  },
+  "apontamento_de_origem_2026_12_22": {
+    "authenticated_chamavel": "254 -> 255 em staging: apontamento_de_origem liga pedido do portal ou registro da obra ao apontamento, com as permissoes de projeto e portal (SPEC 192)"
   }
 }

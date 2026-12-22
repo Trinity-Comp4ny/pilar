@@ -1,8 +1,10 @@
+import { codigo, PRIORIDADES, type Prioridade } from "@/lib/apontamentos";
 import type { StatusTone } from "@/lib/status";
+
+export { codigo, PRIORIDADES, type Prioridade } from "@/lib/apontamentos";
 
 export type Situacao =
   "aberto" | "em_analise" | "em_correcao" | "aguardando_validacao" | "resolvido" | "reaberto" | "cancelado";
-export type Prioridade = "critica" | "alta" | "media" | "baixa";
 export type Acao = "comentar" | "analisar" | "iniciar" | "responder" | "validar" | "devolver" | "reabrir" | "cancelar";
 
 export interface Apontamento {
@@ -31,12 +33,6 @@ export const SITUACAO: Record<Situacao, { label: string; tom: StatusTone }> = {
   cancelado: { label: "Cancelado", tom: "neutral" },
 };
 
-export const PRIORIDADES: { value: Prioridade; label: string; tom: StatusTone }[] = [
-  { value: "critica", label: "Crítica", tom: "danger" },
-  { value: "alta", label: "Alta", tom: "attention" },
-  { value: "media", label: "Média", tom: "info" },
-  { value: "baixa", label: "Baixa", tom: "neutral" },
-];
 export const prioridadeDef = (p: Prioridade) => PRIORIDADES.find((x) => x.value === p) ?? PRIORIDADES[2];
 export const PRIORIDADE_ORDEM: Record<Prioridade, number> = { critica: 0, alta: 1, media: 2, baixa: 3 };
 
@@ -57,8 +53,6 @@ export const COLUNAS: { titulo: string; situacoes: Situacao[] }[] = [
   { titulo: "Para validar", situacoes: ["aguardando_validacao"] },
   { titulo: "Resolvidos", situacoes: ["resolvido"] },
 ];
-
-export const codigo = (numero: number) => `AP-${String(numero).padStart(3, "0")}`;
 
 export const estaAberto = (a: Pick<Apontamento, "situacao">) =>
   a.situacao !== "resolvido" && a.situacao !== "cancelado";
