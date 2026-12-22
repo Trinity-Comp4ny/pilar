@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,6 +6,7 @@ import { extrairTextoPdf } from "@/lib/pdfText";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { classificar, type LinhaConciliacao, type Movimento, type TipoAlvo } from "../lib/conciliacao";
 import { lerExtrato, type ExtratoLido } from "../lib/lerExtrato";
+import type { ItemConciliado, LancamentoDaMovimentacao } from "@/lib/pagamento";
 import { useImportFinanceiro, type AuxData } from "./useImportFinanceiro";
 
 export type ResultadoImportacao = { arquivo: string; novas: number; repetidas: number; jaImportadoEm: string | null };
@@ -27,8 +28,28 @@ export function useFilaConciliacao(contaId: string | null) {
   });
 }
 
+/** Lançamentos que podem compor a movimentação, do mais parecido para o menos (SPEC 204). */
+export function useBuscarLancamentos(movimento: string, busca: string) {
+  return useQuery({
+    queryKey: ["extrato_buscar_lancamentos", movimento, busca],
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<LancamentoDaMovimentacao[]> => {
+      const { data, error } = await supabase.rpc("extrato_buscar_lancamentos", {
+        p_movimento: movimento,
+        p_busca: busca,
+      });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 /** Tudo que uma baixa muda nas outras telas do financeiro. */
 const AFETADAS = [
+  "extrato_buscar_lancamentos",
+  "pagamentos-do-titulo",
+  "pagamentos-projeto",
+  "pagamentos-informados",
   "extrato_fila",
   "lancamentos-pagina",
   "lancamentos-resumo",
@@ -57,6 +78,13 @@ function useGravar<V>(gravar: (v: V) => PromiseLike<{ error: unknown }>, falha: 
 
 export const useConciliar = () =>
   useGravar((pares: Par[]) => supabase.rpc("extrato_conciliar", { p_pares: pares }), "Não foi possível conciliar");
+
+export const useConciliarVarios = () =>
+  useGravar(
+    (v: { movimento: string; itens: ItemConciliado[] }) =>
+      supabase.rpc("extrato_conciliar_varios", { p_movimento: v.movimento, p_itens: v.itens }),
+    "Não foi possível conciliar"
+  );
 
 export const useLancarMovimento = () =>
   useGravar(

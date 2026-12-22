@@ -162,6 +162,42 @@ describe("Conciliacao", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
+  it("nenhum dos sugeridos: um Pix paga duas parcelas e parte da segunda fica em aberto", async () => {
+    const lanc = (id: string, valor: number, data: string) => ({
+      tipo: "receita",
+      id,
+      descricao: `Parcela ${id}`,
+      valor,
+      data,
+      em_aberto: true,
+      projeto: null,
+      contraparte: null,
+    });
+    const banco = 53333;
+    respostas.extrato_buscar_lancamentos = {
+      data: [lanc("x1", banco - 100, "2026-10-01"), lanc("x2", 300, "2026-11-01")],
+      error: null,
+    };
+    const user = montar();
+    await user.click(await screen.findByText("PIX HORIZONTE"));
+    await user.click(await screen.findByRole("button", { name: "Nenhum destes" }));
+    const conciliar = await screen.findByRole("button", { name: "Conciliar" });
+    expect(conciliar).toBeDisabled();
+    await user.click(await screen.findByRole("checkbox", { name: /Parcela x1/ }));
+    await user.click(screen.getByRole("checkbox", { name: /Parcela x2/ }));
+    expect(screen.getByRole("radio", { name: "Fica em aberto" })).toBeChecked();
+    await user.click(conciliar);
+    await waitFor(() =>
+      expect(chamada("extrato_conciliar_varios")).toEqual({
+        p_movimento: "m1",
+        p_itens: [
+          { alvo: "x1", principal: banco - 100, juros: 0, desconto: 0 },
+          { alvo: "x2", principal: 100, juros: 0, desconto: 0 },
+        ],
+      })
+    );
+  });
+
   it("sem par: lança com a sugestão conferida ou deixa de fora com motivo", async () => {
     const user = montar();
     await user.click(await screen.findByRole("radio", { name: "Sem par 1" }));

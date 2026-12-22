@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FormDialog } from "@/components/FormDialog";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
@@ -9,7 +10,16 @@ import { useConciliar } from "../../hooks/useConciliacao";
 import { motivoDoPar, type LinhaConciliacao } from "../../lib/conciliacao";
 
 /** A movimentação do banco ao lado do lançamento: confirma o par ou escolhe entre iguais. */
-export function ConciliarDialog({ linha, onFechar }: { linha: LinhaConciliacao; onFechar: () => void }) {
+export function ConciliarDialog({
+  linha,
+  onNenhum,
+  onFechar,
+}: {
+  linha: LinhaConciliacao;
+  /** Nenhum dos sugeridos serve: procurar outros, lançar ou deixar de fora. */
+  onNenhum: () => void;
+  onFechar: () => void;
+}) {
   const dinheiro = useMoneyMask();
   const conciliar = useConciliar();
   const [escolhido, setEscolhido] = useState(linha.par?.id ?? "");
@@ -67,6 +77,9 @@ export function ConciliarDialog({ linha, onFechar }: { linha: LinhaConciliacao; 
           </Label>
         ))}
       </RadioGroup>
+      <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={onNenhum}>
+        {varios ? "Nenhum destes" : "Não é este"}
+      </Button>
     </FormDialog>
   );
 }

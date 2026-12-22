@@ -116,12 +116,19 @@ export default function Conciliacao({ onIrParaCarteira }: { onIrParaCarteira: ()
 
   const [recorte, setRecorte] = useState<Recorte>("preparadas");
   const [aberta, setAberta] = useState<LinhaConciliacao | null>(null);
+  const [semSugestao, setSemSugestao] = useState(false);
   const [lote, setLote] = useState(false);
   const [aDesfazer, setADesfazer] = useState<LinhaConciliacao | null>(null);
 
   const linhas = useMemo(() => fila.data ?? [], [fila.data]);
   const n = contar(linhas);
   const visiveis = linhas.filter((l) => NO_RECORTE[recorte].includes(l.estado));
+
+  const procurando = semSugestao || aberta?.estado === "sem_par";
+  const fechar = () => {
+    setAberta(null);
+    setSemSugestao(false);
+  };
 
   const trocarConta = (id: string) => {
     importar.reset();
@@ -287,9 +294,11 @@ export default function Conciliacao({ onIrParaCarteira }: { onIrParaCarteira: ()
         />
       )}
 
-      {aberta && aberta.estado !== "sem_par" && <ConciliarDialog linha={aberta} onFechar={() => setAberta(null)} />}
-      {aberta?.estado === "sem_par" && (
-        <SemParDialog linha={aberta} categorias={categorias} projetos={projetos} onFechar={() => setAberta(null)} />
+      {aberta && !procurando && (
+        <ConciliarDialog linha={aberta} onNenhum={() => setSemSugestao(true)} onFechar={fechar} />
+      )}
+      {aberta && procurando && (
+        <SemParDialog linha={aberta} categorias={categorias} projetos={projetos} onFechar={fechar} />
       )}
       {lote && <LoteDialog linhas={linhas.filter((l) => l.estado === "pronta")} onFechar={() => setLote(false)} />}
       <ConfirmDialog
