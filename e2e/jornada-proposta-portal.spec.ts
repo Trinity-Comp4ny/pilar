@@ -57,8 +57,11 @@ test("cliente aprova no portal a proposta enviada e o projeto avança", async ({
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/cliente\/dashboard/, { timeout: 15_000 });
 
+  // A proposta sem aceite aparece no início, em "Precisa de você", além do cartão do projeto.
+  await expect(page.locator(`a[href="/cliente/projeto/${projeto!.id}"]:not([data-card])`)).toBeVisible();
+
   // A sessão do portal vive na página: navegar por clique, não por goto.
-  await page.locator(`a[href="/cliente/projeto/${projeto!.id}"]`).click();
+  await page.locator(`a[data-card][href="/cliente/projeto/${projeto!.id}"]`).click();
   await expect(page.getByText("Proposta aguardando aprovação")).toBeVisible({ timeout: 10_000 });
 
   await page.getByRole("button", { name: "Aprovar proposta" }).click();
