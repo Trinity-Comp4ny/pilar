@@ -9,6 +9,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useMedirFormulario } from "@/hooks/useMedirFormulario";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,8 +58,10 @@ export function FormDialog({
   zClassName,
   children,
 }: FormDialogProps) {
+  const medir = useMedirFormulario(open, typeof title === "string" ? title : null);
+
   return (
-    <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
+    <Dialog open={open} onOpenChange={(next) => !isPending && medir.aoAlternar(next, onOpenChange)}>
       {/* max-w vem por último no cn: tailwind-merge sobrepõe o default do DialogContent. */}
       <DialogContent className={cn(SIZE[size], zClassName)} overlayClassName={zClassName}>
         <DialogHeader>
@@ -68,8 +71,10 @@ export function FormDialog({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            medir.aoEnviar();
             onSubmit();
           }}
+          onChange={medir.aoMexer}
           // min-w-0: o DialogContent é grid; sem isso um filho largo (tabela, grafo) estoura o modal.
           className="space-y-4 min-w-0"
         >

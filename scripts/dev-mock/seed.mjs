@@ -140,6 +140,8 @@ export const session = {
     email: "dev@local.test",
     app_metadata: {},
     user_metadata: {},
+    // Sem fator de MFA: o app não consulta o Auth com o token fictício e segue até ligar a medição.
+    factors: [],
   },
 };
 

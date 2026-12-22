@@ -1,5 +1,5 @@
 import { origemAtual } from "./origem";
-import { scrubTelemetry } from "@/lib/scrubTelemetry";
+import { CHAVES_SENSIVEIS_ANALYTICS, scrubTelemetry } from "@/lib/scrubTelemetry";
 /**
  * Analytics layer: PostHog backed com fallback no-op.
  *
@@ -16,8 +16,8 @@ import { scrubTelemetry } from "@/lib/scrubTelemetry";
  * preferência da conta no login, seja pelo toggle em Configurações →
  * Privacidade.
  *
- * PII scrubbing: todos os traits/properties passam por scrub() antes de sair,
- * mesma blocklist e regex do monitoring.ts.
+ * PII scrubbing: traits/properties passam por scrub() aqui, e todo evento (inclusive os que o
+ * SDK gera sozinho: clique, visita, clique de raiva) passa por `limparEvento` em posthogApp.ts.
  *
  * Google Tag Manager (gtm.ts) passa pelo mesmo portão: só carrega com o aceite.
  *
@@ -47,36 +47,13 @@ interface Analytics {
   trackLogin(userId: string, traits: AnalyticsTraits): void;
   reset(): void;
   isFeatureEnabled(key: string): boolean | undefined;
-  getAnonId(): string;
 }
 
 const DEV = import.meta.env.DEV;
 const KEY = env.VITE_POSTHOG_KEY;
 const HOST = env.VITE_POSTHOG_HOST ?? "https://us.i.posthog.com";
 
-// E-mail e telefone também: o registro de tratamento (docs/ROPA.md, item 11) declara
-// que o PostHog recebe evento, rota, empresa_id e role, nunca contato da pessoa.
-const SENSITIVE_KEYS =
-  /password|senha|token|api_key|secret|authorization|cookie|cpf|cnpj|rg|pix|conta_bancaria|agencia|salario|e_?mail|telefone|phone|celular/i;
-
-const scrub = (value: unknown) => scrubTelemetry(value, SENSITIVE_KEYS, true);
-
-const ANON_KEY = "pilar-analytics-anon-id";
-
-function ensureAnonId(): string {
-  try {
-    const existing = localStorage.getItem(ANON_KEY);
-    if (existing) return existing;
-    const fresh =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `anon-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    localStorage.setItem(ANON_KEY, fresh);
-    return fresh;
-  } catch {
-    return `anon-${Date.now().toString(36)}`;
-  }
-}
+const scrub = (value: unknown) => scrubTelemetry(value, CHAVES_SENSIVEIS_ANALYTICS, true);
 
 const noopAnalytics: Analytics = {
   init() {
@@ -95,12 +72,12 @@ const noopAnalytics: Analytics = {
   isFeatureEnabled() {
     return undefined;
   },
-  getAnonId() {
-    return ensureAnonId();
-  },
 };
 
+type ModuloPosthog = typeof import("./posthogApp");
+
 let posthog: PostHog | null = null;
+let modulo: ModuloPosthog | null = null;
 let posthogLoading: Promise<PostHog | null> | null = null;
 let posthogInitialized = false;
 
@@ -128,10 +105,11 @@ export function applyLegitimateInterest() {
 
 function loadPosthog(): Promise<PostHog | null> {
   if (posthog) return Promise.resolve(posthog);
-  posthogLoading ??= import("posthog-js")
-    .then(({ default: ph }) => {
-      posthog = ph;
-      return ph;
+  posthogLoading ??= import("./posthogApp")
+    .then((m) => {
+      modulo = m;
+      posthog = m.posthog;
+      return posthog;
     })
     .catch(() => {
       // Falha de rede no chunk não pode quebrar o app: tenta de novo no próximo uso.
@@ -142,25 +120,8 @@ function loadPosthog(): Promise<PostHog | null> {
 }
 
 function ensurePosthogInit(ph: PostHog) {
-  if (posthogInitialized || !KEY) return;
-  ph.init(KEY, {
-    api_host: HOST,
-    capture_pageview: true,
-    capture_pageleave: true,
-    autocapture: false,
-    person_profiles: "identified_only",
-    // Replay só liga com o aceite (withPosthog) E com o replay ligado no projeto PostHog.
-    // Tudo mascarado: o vídeo mostra layout, cliques e navegação, nunca texto, campo ou
-    // imagem (docs/ROPA.md, item 11), mesmo padrão do replay do Sentry (OPCOES_REPLAY).
-    disable_session_recording: false,
-    session_recording: {
-      maskAllInputs: true,
-      maskTextSelector: "*",
-      blockSelector: "img, video, canvas, iframe",
-    },
-    bootstrap: { distinctID: ensureAnonId() },
-    sanitize_properties: (props) => scrub(props) as Record<string, unknown>,
-  });
+  if (posthogInitialized || !KEY || !modulo) return;
+  modulo.iniciarPosthog(KEY, HOST);
   // A escolha da Pilar pode ter mudado desde o último uso deste navegador.
   if (ph.has_opted_out_capturing()) ph.opt_in_capturing({ captureEventName: false });
   posthogInitialized = true;
@@ -226,9 +187,6 @@ const posthogAnalytics: Analytics = {
   isFeatureEnabled(key) {
     if (!hasAnalyticsConsent() || !posthogInitialized || !posthog) return undefined;
     return posthog.isFeatureEnabled(key);
-  },
-  getAnonId() {
-    return ensureAnonId();
   },
 };
 

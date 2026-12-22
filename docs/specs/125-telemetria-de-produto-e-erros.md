@@ -1,7 +1,7 @@
 # SPEC 125: Telemetria de produto e erros para os agentes
 
 **Data:** 2026-10-15
-**Status:** Draft
+**Status:** Em andamento (ver "O que já foi entregue")
 **Autor:** Matheus Rezende
 **Módulo:** cross-cutting (analytics, monitoring, landing)
 **Relacionada:** [SPEC 098](098-instrumentacao-eventos-de-produto.md) (eventos de ativação), [SPEC 126](126-time-de-agentes-no-ultra.md) (time de agentes), [SPEC 105](105-golden-signals-slos-e-status-page.md) (sinais de saúde), [ADR 0027](../architecture/adr/0027-sentry-metrics-e-agent-replay-completo.md), [ADR 0053](../architecture/adr/0053-conteudo-de-prompt-no-sentry-so-em-dev.md)
@@ -149,6 +149,31 @@ responde "a feature X pegou?" para as três últimas features entregues.
 4. Landing: `cadastro_iniciado`, `cadastro_erro`, rolagem, web vitals, UTM em pessoa.
 5. Template de SPEC com "Telemetria"; flags de rollout.
 6. `ops-coleta-produto` (depende da SPEC 126 fase 0).
+
+## O que já foi entregue (22/12/2026)
+
+O PostHog do app não recebia nenhum evento: o filtro de dados sensíveis trocava a chave do
+projeto (`token`) por `***` e o servidor descartava tudo. A correção está coberta em
+`src/lib/posthogApp.test.ts`, que sobe o filtro com o formato real do evento.
+
+| Pergunta                     | Evento                                                             | Como ler                                         |
+| ---------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| O que mais usam?             | `$pageview`, `$autocapture`                                        | por `modulo`, `path`, `botao`, `regiao`          |
+| Onde clicam e nada acontece? | `$dead_click`, `$rageclick`                                        | por `botao` e `path`                             |
+| O que procuram e não acham?  | `busca_global` (`achou: false`)                                    | por `path`; o termo digitado não é enviado       |
+| Qual formulário largam?      | `formulario_aberto`, `formulario_enviado`, `formulario_abandonado` | por `rotulo`; `campos_mexidos` e `tentou_salvar` |
+| Que erro aparece?            | `aviso_erro_exibido`, `erro_exibido`                               | por `rotulo` (`contexto`)                        |
+| Onde param no cadastro?      | `cadastro_iniciado`, `cadastro_passo_concluido`, `cadastro_erro`   | funil                                            |
+| A landing leva ao cadastro?  | `$pageview`, `landing_cta_clicked`, `cadastro_iniciado`            | funil, por `canal_origem`                        |
+
+Diferente do plano original:
+
+- O clique leva o **nome do botão**, mas só quando ele é texto fixo da interface. O build extrai
+  esses textos (`vite/rotulosUi.ts`); o que não está na lista sai como `(fora do catálogo)`. Nome
+  de cliente, projeto ou valor num botão nunca é enviado.
+- Base legal no app logado é legítimo interesse, com oposição em Configurações → Privacidade
+  (DECISOES 2026-11-27). Na landing continua só com consentimento.
+- `busca_sem_resultado` do `DataTable`, `scroll_profundidade`, A/B e `ops-coleta-produto` não entraram.
 
 ## Decisões e riscos
 

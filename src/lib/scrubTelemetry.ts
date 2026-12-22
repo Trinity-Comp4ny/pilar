@@ -12,7 +12,19 @@ const PII_PATTERNS: Array<{ re: RegExp; replace: string }> = [
   { re: /\b(?:\d[ -]?){13,16}\d\b/g, replace: "[CARD]" },
 ];
 
+/**
+ * Nomes de propriedade que o PostHog nunca recebe. E-mail e telefone também: o registro de
+ * tratamento (docs/ROPA.md, item 11) declara que ele recebe evento, rota, empresa_id e role,
+ * nunca contato da pessoa.
+ */
+export const CHAVES_SENSIVEIS_ANALYTICS =
+  /password|senha|token|api_key|secret|authorization|cookie|cpf|cnpj|rg|pix|conta_bancaria|agencia|salario|e_?mail|telefone|phone|celular/i;
+
+const UUID_INTEIRO = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export function scrubString(s: string, maskEmail = false): string {
+  // Id com trecho só de números ("11111111-...") parecia CEP ou cartão e saía corrompido.
+  if (UUID_INTEIRO.test(s)) return s;
   let out = s;
   for (const { re, replace } of PII_PATTERNS) {
     out = out.replace(re, replace);

@@ -1,6 +1,7 @@
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { analytics } from "@/lib/analytics";
 import { EmptyStateIllustration } from "@/components/EmptyStateIllustration";
 
 interface EmptyStateProps {
@@ -30,6 +31,10 @@ export function EmptyState({
   className = "",
   compact = false,
 }: EmptyStateProps) {
+  useEffect(() => {
+    if (!compact) analytics.track("estado_vazio_visto", { rotulo: title });
+  }, [compact, title]);
+
   if (compact) {
     return (
       <p className={`py-6 text-center text-sm text-muted-foreground ${className}`} role="status">

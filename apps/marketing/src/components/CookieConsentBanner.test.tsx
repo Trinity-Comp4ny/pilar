@@ -11,6 +11,7 @@ import { CookieConsentBanner } from "./CookieConsentBanner";
  */
 const posthog = vi.hoisted(() => ({
   init: vi.fn(),
+  register_once: vi.fn(),
   capture: vi.fn(),
   opt_out_capturing: vi.fn(),
   reset: vi.fn(),

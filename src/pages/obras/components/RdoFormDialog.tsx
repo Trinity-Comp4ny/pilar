@@ -25,6 +25,7 @@ import { useCreateRdo, useUpdateRdo, type RdoRow } from "@/pages/obras/hooks/use
 import { useObraTarefas, useCreateObraTarefa } from "@/pages/obras/hooks/useObraTarefas";
 import { useObraFrentes } from "@/pages/obras/hooks/useObraFrentes";
 import { useObraRdoTarefas, useSaveRdoTarefas, type ResultadoRdoTarefa } from "@/pages/obras/hooks/useObraRdoTarefas";
+import { useMedirFormulario } from "@/hooks/useMedirFormulario";
 import { useFornecedoresLite } from "@/hooks/useFornecedorDetalhe";
 import { useObraRdoEfetivo, useSaveRdoEfetivo, type EntradaEfetivo } from "@/pages/obras/hooks/useObraRdoEfetivo";
 import {
@@ -358,6 +359,8 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
     }
   };
 
+  const medir = useMedirFormulario(open, editandoId || rdoInicial ? "Editar dia" : "Registrar dia");
+
   const onSubmit = handleSubmit(async (d) => {
     // efetivo (total) é derivado da soma das linhas quando há alguma lançada;
     // sem nenhuma linha, continua o número solto do campo (spec 062).
@@ -430,7 +433,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
   const saving = formState.isSubmitting;
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
+    <Dialog open={open} onOpenChange={(next) => !saving && medir.aoAlternar(next, onOpenChange)}>
       <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col overflow-hidden p-0">
         <div className="border-b border-black/5 px-6 pb-4 pt-6">
           <DialogHeader>
@@ -440,7 +443,14 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
-          <form onSubmit={onSubmit} className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              medir.aoEnviar();
+              void onSubmit(e);
+            }}
+            onChange={medir.aoMexer}
+            className="space-y-4"
+          >
             {/* Bloco de decisão — O dia (S3/R15). */}
             <p className="text-sm font-semibold text-ink">O dia</p>
             <div className="grid grid-cols-2 gap-3">

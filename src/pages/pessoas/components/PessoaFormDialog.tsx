@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Plus, Trash2, Landmark, X, ChevronDown } from "lucide-react";
+import { useMedirFormulario } from "@/hooks/useMedirFormulario";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { formatValorToInput, parseCurrencyString } from "@/lib/currencyUtils";
@@ -49,6 +50,11 @@ interface PessoaFormDialogProps {
 
 export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, podeConvidar }: PessoaFormDialogProps) {
   const isEditMode = editPessoa !== null;
+  const medir = useMedirFormulario(open, isEditMode ? "Editar pessoa" : "Nova pessoa");
+  const cancelar = () => {
+    medir.aoFechar();
+    onOpenChange(false);
+  };
   // Na criação todos veem/gravam os campos sensíveis. Na edição, quem não
   // tem acesso à folha abre o registro mascarado (salário/contas/PIX/CPF vêm
   // nulos/mascarados da view pessoas_safe); esconder e NÃO gravar esses campos
@@ -258,7 +264,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
   });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : cancelar())}>
       <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto p-0">
         <div className="px-6 pt-6 pb-4 border-b">
           <DialogHeader>
@@ -271,7 +277,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
           </DialogHeader>
         </div>
 
-        <form onSubmit={(e) => e.preventDefault()} className="divide-y">
+        <form onSubmit={(e) => e.preventDefault()} onChange={medir.aoMexer} className="divide-y">
           {/* Dados Pessoais */}
           <div className="px-6 py-4 space-y-3">
             <Label className="text-xs uppercase text-muted-foreground tracking-wider">Dados Pessoais</Label>
@@ -693,11 +699,19 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
           {podeConvidar && !isEditMode && <CampoDarAcesso checked={enviarConvite} onCheckedChange={setEnviarConvite} />}
           {/* Footer */}
           <div className="flex items-center gap-2 px-6 py-4 bg-muted/30">
-            <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
+            <Button type="button" variant="ghost" size="sm" onClick={cancelar} disabled={isSubmitting}>
               Cancelar
             </Button>
             <div className="flex-1" />
-            <Button type="button" onClick={() => handleSubmit()} variant="brand" disabled={isSubmitting}>
+            <Button
+              type="button"
+              onClick={() => {
+                medir.aoEnviar();
+                handleSubmit();
+              }}
+              variant="brand"
+              disabled={isSubmitting}
+            >
               {isSubmitting ? (
                 <>
                   <BusyMark className="mr-2 h-4 w-4" /> Salvando...

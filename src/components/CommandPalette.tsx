@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   BarChart,
@@ -31,6 +31,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { useAuth } from "@/contexts/AuthContext";
+import { analytics } from "@/lib/analytics";
 import { useSettingsModal } from "@/contexts/SettingsModalContext";
 import { abrirAtalhosTeclado } from "@/hooks/useAtalhosTeclado";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -147,6 +148,22 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   // Central de ajuda (SPEC 154): artigos que respondem ao que foi digitado.
   const ajuda = query.trim().length >= 3 ? buscarArtigos(query).slice(0, 4) : [];
   const createFiltrado = CREATE_COMMANDS.filter((cmd) => combina(query, cmd.label, cmd.keywords));
+
+  // Busca que não acha é função que a pessoa não encontrou. O termo fica de fora: pode ser nome de cliente.
+  const registros = grupos.reduce((n, g) => n + g.itens.length, 0);
+  const atalhos = navFiltrado.length + createFiltrado.length;
+  const buscaPronta = open && enabled && !isFetching;
+  useEffect(() => {
+    if (!buscaPronta) return;
+    analytics.track("busca_global", {
+      achou: registros + atalhos + ajuda.length > 0,
+      registros,
+      atalhos,
+      artigos: ajuda.length,
+    });
+    // Uma vez por termo pesquisado, quando o resultado dele chega.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buscaPronta, termo]);
 
   const close = () => {
     onOpenChange(false);
