@@ -232,6 +232,11 @@ export default function EstimativaDetalhe() {
       tabs={
         <SectionTabs tabs={ABAS} value={aba} onValueChange={(v) => setAba(v as Aba)} ariaLabel="Seções da estimativa" />
       }
+      acoes={
+        podeEditar
+          ? [{ label: "Excluir", icon: Trash2, onClick: () => setConfirmaExcluir(true), perigo: true }]
+          : undefined
+      }
       actions={
         podeEditar || e.obraId ? (
           <div className="flex items-center gap-2">
@@ -252,18 +257,12 @@ export default function EstimativaDetalhe() {
               )
             )}
             {podeEditar && (
-              <>
-                <Button variant="outline" size="sm" asChild>
-                  <Link to={`/obras/estimativas/${id}/editar`} aria-label="Editar a ficha">
-                    <Pencil className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
-                    <span className="max-sm:sr-only">Editar a ficha</span>
-                  </Link>
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setConfirmaExcluir(true)} aria-label="Excluir">
-                  <Trash2 className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
-                  <span className="max-sm:sr-only">Excluir</span>
-                </Button>
-              </>
+              <Button variant="outline" size="sm" asChild>
+                <Link to={`/obras/estimativas/${id}/editar`} aria-label="Editar a ficha">
+                  <Pencil className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+                  <span className="max-sm:sr-only">Editar a ficha</span>
+                </Link>
+              </Button>
             )}
           </div>
         ) : undefined

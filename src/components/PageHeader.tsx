@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MenuDaAcao, type OpcaoDaAcao } from "@/components/MenuDaAcao";
@@ -49,8 +50,9 @@ interface PageHeaderProps {
    * celular, onde vários botões com texto não cabem ao lado do título (o "Portal do
    * cliente" do projeto ficava fora da tela sem como alcançar, feedback do dono 12/11).
    * `destaque` pinta o botão com a marca no desktop (ex.: "Retomar projeto").
+   * `perigo` (excluir) fica no fim do menu "Mais ações" também no computador, longe do que se usa todo dia.
    */
-  acoes?: Array<{ label: string; icon: LucideIcon; onClick: () => void; destaque?: boolean }>;
+  acoes?: Array<{ label: string; icon: LucideIcon; onClick: () => void; destaque?: boolean; perigo?: boolean }>;
   /** Ação primária. Com `feature`, aplica getButtonProps(feature, "edit"). */
   primaryAction?: {
     label: string;
@@ -75,6 +77,19 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
   // Expandida, ela cobre a linha toda (título e ações somem), como o padrão que
   // Notion/ClickUp já usam no mobile.
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+
+  const acoesNormais = acoes?.filter((a) => !a.perigo) ?? [];
+  const acoesDePerigo = acoes?.filter((a) => a.perigo) ?? [];
+  const itemDoMenu = ({ label, icon: Icon, onClick, perigo }: NonNullable<typeof acoes>[number]) => (
+    <DropdownMenuItem
+      key={label}
+      onClick={onClick}
+      className={cn("gap-2.5 py-2.5 text-[15px]", perigo && "text-danger-strong focus:text-danger-strong")}
+    >
+      <Icon className="h-4 w-4" />
+      {label}
+    </DropdownMenuItem>
+  );
 
   const temTrilha = !!breadcrumbs?.length;
 
@@ -259,7 +274,14 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         {/* Central de ajuda (SPEC 154): "?" com o artigo da tela, quando existe. */}
         <AjudaDaTela />
         {children}
-        {acoes && acoes.length > 0 && isMobile && (
+        {!isMobile &&
+          acoesNormais.map(({ label, icon: Icon, onClick, destaque }) => (
+            <Button key={label} variant={destaque ? "brand" : "outline"} onClick={onClick} className="h-9 text-sm">
+              <Icon className="mr-1.5 h-3.5 w-3.5" />
+              {label}
+            </Button>
+          ))}
+        {(acoesDePerigo.length > 0 || (isMobile && acoesNormais.length > 0)) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Mais ações">
@@ -267,23 +289,12 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-52">
-              {acoes.map(({ label, icon: Icon, onClick }) => (
-                <DropdownMenuItem key={label} onClick={onClick} className="gap-2.5 py-2.5 text-[15px]">
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </DropdownMenuItem>
-              ))}
+              {isMobile && acoesNormais.map(itemDoMenu)}
+              {isMobile && acoesNormais.length > 0 && acoesDePerigo.length > 0 && <DropdownMenuSeparator />}
+              {acoesDePerigo.map(itemDoMenu)}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        {acoes &&
-          !isMobile &&
-          acoes.map(({ label, icon: Icon, onClick, destaque }) => (
-            <Button key={label} variant={destaque ? "brand" : "outline"} onClick={onClick} className="h-9 text-sm">
-              <Icon className="mr-1.5 h-3.5 w-3.5" />
-              {label}
-            </Button>
-          ))}
         {/* Celular (SPEC 134): a ação principal vira o botão flutuante (MobileFab). */}
         {primaryAction && isMobile && (
           <MobileFab
