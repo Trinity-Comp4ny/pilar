@@ -51,8 +51,22 @@ function validCpf(value: string): boolean {
   return parseInt(d[9]) === (r1 < 2 ? 0 : 11 - r1) && parseInt(d[10]) === (r2 < 2 ? 0 : 11 - r2);
 }
 
+/** DDD + celular (9 dígitos, começa em 9) ou fixo (8 dígitos). O Asaas recusa o cadastro fora disso. */
+function validTelefone(value: string): boolean {
+  return /^[1-9]{2}(9\d{8}|[2-5]\d{7})$/.test(onlyDigits(value));
+}
+
+/** Tira o +55 de número colado ou preenchido pelo navegador. DDD 55 (RS) sem o +55 fica como está. */
+function semCodigoDoPais(value: string): string {
+  const d = onlyDigits(value);
+  const temPais =
+    d.startsWith("55") &&
+    (value.trim().startsWith("+") || d.length === 13 || (d.length === 12 && !validTelefone(d.slice(0, 11))));
+  return temPais ? d.slice(2) : d;
+}
+
 function formatTelefone(value: string): string {
-  const d = onlyDigits(value).slice(0, 11);
+  const d = semCodigoDoPais(value).slice(0, 11);
   if (d.length <= 2) return d.length ? `(${d}` : "";
   if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
   if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
@@ -141,6 +155,11 @@ export function CheckoutForm({
     const cpfCnpjValid = digits.length === 11 ? validCpf(digits) : digits.length === 14 ? validCnpj(digits) : false;
     if (!cpfCnpjValid) {
       toast.error("CPF/CNPJ inválido", { description: "Verifique o número informado." });
+      return;
+    }
+
+    if (!validTelefone(telefone)) {
+      toast.error("Telefone inválido", { description: "Informe o DDD e o número, sem o +55." });
       return;
     }
 

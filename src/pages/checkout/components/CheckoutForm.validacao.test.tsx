@@ -2,7 +2,7 @@
 // verificador, cartão (Luhn e validade), forma de pagamento e o payload que vai para
 // a edge pilar-checkout-create.
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CheckoutPayload } from "../hooks/useCheckoutCreate";
 
@@ -107,6 +107,42 @@ describe("CheckoutForm: validação antes do pagamento", () => {
     await user.click(pagar());
     expect(onSubmit).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith("CPF/CNPJ inválido", expect.anything());
+  });
+
+  it.each([
+    ["sem DDD", "987654321"],
+    ["DDD começando em zero", "01198765432"],
+    ["celular sem o 9", "11887654321"],
+  ])("telefone inválido (%s) é barrado com aviso e não chama o servidor", async (_caso, telefone) => {
+    const onSubmit = renderForm();
+    const user = await preencherDados();
+    await user.clear(screen.getByLabelText("Telefone"));
+    await user.type(screen.getByLabelText("Telefone"), telefone);
+    await user.click(screen.getByRole("button", { name: "Pix Automático" }));
+    await user.click(pagar());
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Telefone inválido", expect.anything());
+  });
+
+  it.each([
+    ["+55 11 98765-4321", "(11) 98765-4321"],
+    ["5511987654321", "(11) 98765-4321"],
+    ["551134567890", "(11) 3456-7890"],
+    ["(55) 99999-1234", "(55) 99999-1234"],
+  ])("telefone colado ou preenchido pelo navegador: %s vira %s", (colado, esperado) => {
+    renderForm();
+    fireEvent.change(screen.getByLabelText("Telefone"), { target: { value: colado } });
+    expect(screen.getByLabelText("Telefone")).toHaveValue(esperado);
+  });
+
+  it("o 55 digitado antes do DDD sai sozinho e o número vai certo", async () => {
+    const onSubmit = renderForm();
+    const user = await preencherDados();
+    await user.clear(screen.getByLabelText("Telefone"));
+    await user.type(screen.getByLabelText("Telefone"), "5511987654321");
+    await user.click(screen.getByRole("button", { name: "Pix Automático" }));
+    await user.click(pagar());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ telefone: "11987654321" });
   });
 
   it("formulário vazio não chama o servidor", async () => {

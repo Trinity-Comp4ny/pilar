@@ -21,13 +21,15 @@ export const cpfCnpjSchema = z
 
 export const nameSchema = z.string().trim().min(2, "mínimo 2 caracteres").max(200);
 
+/** Telefone opcional: DDD + celular ou fixo, com ou sem +55. Sai só com dígitos e sem o 55. */
 export const phoneSchema = z
   .string()
   .trim()
   .max(20)
-  .optional()
-  .or(z.literal(""))
-  .transform((v) => (v === "" ? undefined : v));
+  .transform((v) => v.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""))
+  .refine((v) => v === "" || /^[1-9]{2}(9\d{8}|[2-5]\d{7})$/.test(v), "Telefone inválido. Informe o DDD e o número.")
+  .transform((v) => v || undefined)
+  .optional();
 
 /** Helper: parse seguro, retorna 400 jsonResponse em caso de erro. */
 export function parseOr400<T>(
