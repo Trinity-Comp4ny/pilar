@@ -1,3 +1,5 @@
+import { monitoramentoCarregando } from "./monitoring";
+
 /**
  * Deploy troca o hash dos chunks (Vite). Quem já tinha a SPA aberta e navega para
  * uma rota ou componente lazy ainda não carregado tenta buscar um arquivo que não
@@ -82,8 +84,19 @@ export function tentarReloadPorChunkVelho(agora: number = Date.now()): boolean {
   return true;
 }
 
+/**
+ * O SDK de monitoramento vem por import dinâmico (ADR 0070) e a falha dele não pode
+ * recarregar a página de quem está usando. O Safari não diz qual arquivo falhou: na
+ * dúvida, fica para o ErrorBoundary, que ainda pega a tela lazy que não abriu.
+ */
+function falhaDoMonitoramento(erro: Error): boolean {
+  if (!monitoramentoCarregando()) return false;
+  return /monitoringSentry/.test(erro.message) || !/\.(js|css)/.test(erro.message);
+}
+
 export function initStaleChunkReload(): void {
   window.addEventListener("vite:preloadError", (event) => {
+    if (falhaDoMonitoramento(event.payload)) return;
     if (tentarReloadPorChunkVelho()) event.preventDefault();
   });
 

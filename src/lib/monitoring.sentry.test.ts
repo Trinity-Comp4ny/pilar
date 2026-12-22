@@ -1,16 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Caminho com DSN (Sentry ligado). O monitoring.test.ts cobre o modo no-op.
+// Implementação sobre o SDK. O monitoring.test.ts cobre o modo no-op e o
+// monitoring.fila.test.ts, a espera até o SDK chegar.
 const s = vi.hoisted(() => {
-  const scope = { setLevel: vi.fn(), setFingerprint: vi.fn(), setTags: vi.fn() };
   const handlers: Record<string, (arg: unknown) => void> = {};
   return {
-    scope,
     handlers,
     init: vi.fn(),
     captureException: vi.fn(() => "evt-123"),
     captureMessage: vi.fn(),
-    withScope: vi.fn((fn: (sc: typeof scope) => unknown) => fn(scope)),
     setUser: vi.fn(),
     setTag: vi.fn(),
     addBreadcrumb: vi.fn(),
@@ -30,7 +28,7 @@ vi.mock("./env", () => ({
 }));
 vi.mock("./marketingSite", () => ({ appEnvironmentFromHost: () => null }));
 
-import { initMonitoring, monitoring, OPCOES_REPLAY, reportInvokeError } from "./monitoring";
+import { sentryMonitoring as monitoring, OPCOES_REPLAY } from "./monitoringSentry";
 
 type InitOpts = {
   dsn: string;
@@ -55,7 +53,7 @@ afterEach(() => {
 
 describe("monitoring com Sentry", () => {
   it("init configura DSN, ambiente, amostragem e integrações preguiçosas", async () => {
-    initMonitoring();
+    monitoring.init();
     const o = opcoesInit();
     expect(o).toMatchObject({ dsn: "https://key@sentry.test/1", environment: "teste", tracesSampleRate: 0.25 });
     await vi.waitFor(() => expect(s.addIntegration).toHaveBeenCalledTimes(2));
@@ -109,23 +107,23 @@ describe("monitoring com Sentry", () => {
     expect(() => s.handlers.beforeSendFeedback({})).not.toThrow();
   });
 
-  it("captureException simples e com escopo", () => {
+  it("captureException leva extra mascarado, ajustes e origem", () => {
     expect(monitoring.captureException(new Error("x"), { senha: "1" })).toBe("evt-123");
-    expect(s.captureException).toHaveBeenCalledWith(expect.any(Error), { extra: { senha: "***" } });
-    expect(s.withScope).not.toHaveBeenCalled();
-
-    monitoring.captureException(new Error("y"), undefined, {
-      level: "warning",
-      fingerprint: ["403", "/rota"],
-      tags: { area: "fin" },
+    expect(s.captureException).toHaveBeenCalledWith(expect.any(Error), {
+      captureContext: { extra: { senha: "***" } },
     });
-    expect(s.scope.setLevel).toHaveBeenCalledWith("warning");
-    expect(s.scope.setFingerprint).toHaveBeenCalledWith(["403", "/rota"]);
-    expect(s.scope.setTags).toHaveBeenCalledWith({ area: "fin" });
 
-    vi.clearAllMocks();
-    monitoring.captureException(new Error("z"), {}, {});
-    expect(s.scope.setLevel).not.toHaveBeenCalled();
+    monitoring.captureException(
+      new Error("y"),
+      undefined,
+      { level: "warning", fingerprint: ["403", "/rota"], tags: { area: "fin" } },
+      { eventId: "abc", mecanismo: "auto.browser.global_handlers.onerror" }
+    );
+    expect(s.captureException).toHaveBeenLastCalledWith(expect.any(Error), {
+      event_id: "abc",
+      mechanism: { handled: false, type: "auto.browser.global_handlers.onerror" },
+      captureContext: { level: "warning", fingerprint: ["403", "/rota"], tags: { area: "fin" } },
+    });
   });
 
   it("captureMessage, breadcrumb e usuário sem PII", () => {
@@ -133,6 +131,9 @@ describe("monitoring com Sentry", () => {
     expect(s.captureMessage).toHaveBeenCalledWith("oi", { level: "info", extra: { token: "***" } });
     monitoring.addBreadcrumb("clicou", { cnpj: "x" });
     expect(s.addBreadcrumb).toHaveBeenCalledWith({ message: "clicou", data: { cnpj: "***" }, level: "info" });
+
+    monitoring.addBreadcrumb("antes", undefined, 12);
+    expect(s.addBreadcrumb).toHaveBeenLastCalledWith(expect.objectContaining({ message: "antes", timestamp: 12 }));
 
     monitoring.setUser({ id: "u1", empresa_id: "e1", role: "admin" });
     expect(s.setUser).toHaveBeenCalledWith({ id: "u1" });
@@ -169,18 +170,6 @@ describe("monitoring com Sentry", () => {
     expect(s.metrics.distribution).toHaveBeenCalledWith("c", 3, { attributes: { token: "***", rota: "/a" } });
   });
 
-  it("reportInvokeError conta 429 como métrica de rate limit", () => {
-    expect(reportInvokeError({ context: { status: 429 } }, "ai-chat", { extra: 1 })).toBe("evt-123");
-    expect(s.metrics.count).toHaveBeenCalledWith("ai.rate_limited", 1, { attributes: { fn: "ai-chat" } });
-    expect(s.captureException).toHaveBeenCalledWith(
-      { context: { status: 429 } },
-      { extra: { fn: "ai-chat", extra: 1 } }
-    );
-    vi.clearAllMocks();
-    reportInvokeError(new Error("rede"), "x");
-    expect(s.metrics.count).not.toHaveBeenCalled();
-  });
-
   it("scrub corta strings longas, listas e profundidade", () => {
     const fundo = { a: { b: { c: { d: { e: { f: { g: 1 } } } } } } };
     monitoring.captureException(new Error("x"), {
@@ -190,7 +179,9 @@ describe("monitoring com Sentry", () => {
       n: 5,
       nulo: null,
     });
-    const extra = (s.captureException.mock.calls[0] as unknown[])[1] as { extra: Record<string, unknown> };
+    const { captureContext: extra } = (s.captureException.mock.calls[0] as unknown[])[1] as {
+      captureContext: { extra: Record<string, unknown> };
+    };
     expect((extra.extra.longo as string).length).toBe(501);
     expect(extra.extra.lista).toHaveLength(20);
     expect(JSON.stringify(extra.extra.fundo)).toContain("[max depth]");
