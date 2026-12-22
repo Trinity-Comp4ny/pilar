@@ -61,6 +61,30 @@ async function fixarResumoSemanal(page: Page) {
   );
 }
 
+/**
+ * "Feito pela Pilar" lista o que as rotinas agendadas (pg_cron) fizeram: a lista muda com o
+ * minuto em que o CI roda, e a referência do Início oscilava a cada execução (22/12).
+ */
+async function fixarHistoricoDosAgentes(page: Page) {
+  await page.route("**/rest/v1/rpc/agentes_historico", (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: "pedido-fixo",
+          quando: new Date().toISOString(),
+          servico: "confirmacao_tecnica",
+          evento: "pedido",
+          titulo: "Projeto Hidráulico",
+          evidencia: { motivo: "sem_noticia" },
+          autor: null,
+          falha: false,
+          link: null,
+        },
+      ],
+    })
+  );
+}
+
 function mascaras(page: Page) {
   return [
     // Saudação e data do cabeçalho do Início: mudam com a hora e o dia.
@@ -248,7 +272,10 @@ test.describe("Telas do app (desktop 1280×720)", () => {
 
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
-      if (nome === "inicio") await fixarResumoSemanal(page);
+      if (nome === "inicio") {
+        await fixarResumoSemanal(page);
+        await fixarHistoricoDosAgentes(page);
+      }
       await abrir(page, rota, { esperarAvisos: true });
       await expect(page.locator("#main-content")).toBeVisible();
       await expect(page).toHaveScreenshot(`${nome}.png`, opcoes(page));
@@ -509,6 +536,7 @@ test.describe("Celular (390×844)", () => {
 
   test("inicio-celular", async ({ page }) => {
     await fixarResumoSemanal(page);
+    await fixarHistoricoDosAgentes(page);
     await abrir(page, "/inicio", { esperarAvisos: true });
     await expect(page.locator("#main-content")).toBeVisible();
     await expect(page).toHaveScreenshot("inicio-celular.png", opcoes(page));

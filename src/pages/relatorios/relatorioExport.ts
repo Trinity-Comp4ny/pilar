@@ -3,6 +3,7 @@
 // que o que se exporta é exatamente o que se vê na tela.
 import { format } from "date-fns";
 import { formatCurrency } from "@/lib/format";
+import { INK } from "@/lib/pdfMarca";
 import { toast } from "sonner";
 import type { ReportRow } from "./useRelatorioData";
 
@@ -133,7 +134,7 @@ export async function generatePDF(data: ReportRow[], columns: (keyof ReportRow)[
     startY: 36,
     theme: "grid",
     headStyles: {
-      fillColor: [249, 115, 22],
+      fillColor: INK,
       textColor: 255,
       fontSize: 8,
       fontStyle: "bold",
@@ -249,12 +250,38 @@ function buildSheet(data: ReportRow[], columns: (keyof ReportRow)[]): string {
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.join("")}</sheetData></worksheet>`;
 }
 
+/** Linha de planilha livre: número sai como moeda, texto como texto. */
+export type LinhaPlanilha = { celulas: (string | number)[]; negrito?: boolean };
+
+/** Planilha de uma aba a partir de linhas prontas (ex.: fechamento do mês). */
+export async function gerarPlanilha(linhas: LinhaPlanilha[], filename: string) {
+  const rows = linhas.map(({ celulas, negrito }, r) =>
+    buildRow(
+      r + 1,
+      celulas.map((v, i) => {
+        const ref = `${colLetter(i)}${r + 1}`;
+        return typeof v === "number"
+          ? numberCell(ref, centavos(v), negrito ? 3 : 2)
+          : textCell(ref, v, negrito ? 1 : 0);
+      })
+    )
+  );
+  await salvarXlsx(
+    `${XML_HEADER}
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="60" customWidth="1"/><col min="2" max="4" width="18" customWidth="1"/></cols><sheetData>${rows.join("")}</sheetData></worksheet>`,
+    filename
+  );
+}
+
 export async function generateXLSX(data: ReportRow[], columns: (keyof ReportRow)[], filename: string) {
   if (!data.length) {
     toast.error("Sem dados", { description: "Não há dados para exportar." });
     return;
   }
+  await salvarXlsx(buildSheet(data, columns), filename);
+}
 
+async function salvarXlsx(sheet: string, filename: string) {
   // PizZip pesa: só baixa o chunk ao exportar de fato.
   const { default: PizZip } = await import("pizzip");
   const zip = new PizZip();
@@ -297,7 +324,7 @@ export async function generateXLSX(data: ReportRow[], columns: (keyof ReportRow)
   );
 
   zip.file("xl/styles.xml", XLSX_STYLES);
-  zip.file("xl/worksheets/sheet1.xml", buildSheet(data, columns));
+  zip.file("xl/worksheets/sheet1.xml", sheet);
 
   const blob = zip.generate({
     type: "blob",

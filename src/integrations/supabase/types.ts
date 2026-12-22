@@ -3793,6 +3793,64 @@ export type Database = {
           },
         ]
       }
+      fechamentos: {
+        Row: {
+          comentario: string | null
+          dados: Json
+          empresa_id: string
+          gerado_em: string
+          gerado_por: string | null
+          gerado_por_nome: string | null
+          id: string
+          mes: string
+          versao: number
+        }
+        Insert: {
+          comentario?: string | null
+          dados: Json
+          empresa_id: string
+          gerado_em?: string
+          gerado_por?: string | null
+          gerado_por_nome?: string | null
+          id?: string
+          mes: string
+          versao: number
+        }
+        Update: {
+          comentario?: string | null
+          dados?: Json
+          empresa_id?: string
+          gerado_em?: string
+          gerado_por?: string | null
+          gerado_por_nome?: string | null
+          id?: string
+          mes?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fechamentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fechamentos_gerado_por_fkey"
+            columns: ["gerado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fechamentos_gerado_por_fkey"
+            columns: ["gerado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       fluxos_disciplinas: {
         Row: {
           ativo: boolean | null
@@ -13298,6 +13356,7 @@ export type Database = {
           id: string
         }[]
       }
+      fechamento_previa: { Args: { p_mes: string }; Returns: Json }
       fechar_folha_agente: { Args: { p_run_id: string }; Returns: Json }
       find_or_create_fatura: {
         Args: { p_cartao_id: string; p_data_compra: string }

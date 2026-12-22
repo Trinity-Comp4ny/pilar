@@ -13,6 +13,7 @@ vi.mock("@/integrations/supabase/client", async () => ({
 vi.mock("@/components/ui/select", async () => await import("@/pages/financeiro/testing/nativeSelect"));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/analytics", () => ({ analytics: { track: vi.fn() } }));
+vi.mock("./relatorios/FechamentoDoMes", () => ({ FechamentoDoMes: () => null }));
 vi.mock("./relatorios/RelatoriosChart", () => ({ default: () => <div>grafico</div> }));
 vi.mock("./relatorios/RelatoriosRentabilidade", () => ({
   default: ({ modo }: { modo: string }) => <div>rentabilidade-{modo}</div>,
