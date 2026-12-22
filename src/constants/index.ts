@@ -154,12 +154,6 @@ export const PESSOA_STATUS_LABELS: Record<PessoaStatus, string> = {
   [PESSOA_STATUS.AFASTADO]: "Afastado",
 };
 
-export const PESSOA_STATUS_COLORS: Record<PessoaStatus, string> = {
-  [PESSOA_STATUS.ATIVO]: "bg-positive/10 text-positive-strong border-positive/20",
-  [PESSOA_STATUS.INATIVO]: "bg-gray-100 text-gray-600 border-gray-200",
-  [PESSOA_STATUS.AFASTADO]: "bg-yellow-100 text-yellow-700 border-yellow-200",
-};
-
 // Payment Methods
 export const PAYMENT_METHODS = {
   PIX: "PIX",

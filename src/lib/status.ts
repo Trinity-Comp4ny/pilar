@@ -68,6 +68,7 @@ export const TONE_COLUMN: Record<StatusTone, string> = {
 };
 
 export type StatusDomain =
+  | "pessoa"
   | "projeto"
   | "proposta"
   | "lead"
@@ -103,6 +104,11 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     Paralisado: { label: "Paralisado", tone: "attention" },
     Concluído: { label: "Concluído", tone: "done" },
     Cancelado: { label: "Cancelado", tone: "danger" },
+  },
+  pessoa: {
+    ativo: { label: "Ativo", tone: "positive" },
+    inativo: { label: "Inativo", tone: "neutral" },
+    afastado: { label: "Afastado", tone: "warning" },
   },
   proposta: {
     rascunho: { label: "Rascunho", tone: "neutral" },

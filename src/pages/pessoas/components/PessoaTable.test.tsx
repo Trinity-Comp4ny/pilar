@@ -72,8 +72,9 @@ describe("PessoaTable", () => {
     expect(screen.queryByText("***.***.***-25")).not.toBeInTheDocument();
     expect(screen.queryByText("529.982.247-25")).not.toBeInTheDocument();
     expect(screen.getByText("desconhecido")).toBeInTheDocument();
-    // Status ausente vale "ativo"; inativo aparece rotulado.
-    expect(screen.getAllByText("Ativo").length).toBeGreaterThan(0);
+    // Ativo é o esperado e não se anuncia; inativo aparece rotulado.
+    expect(screen.queryByText("Ativo")).not.toBeInTheDocument();
+    expect(screen.getByText("Inativo")).toBeInTheDocument();
   });
 
   it("busca ignora acento e caixa e aceita letras fora de sequência contígua", async () => {
@@ -137,6 +138,16 @@ describe("PessoaTable", () => {
     await clicarAcao(user, linha, "Excluir");
     expect(onDeleteClick).toHaveBeenCalledWith("p2");
     expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("mostra onde a pessoa trabalha e a carga até domingo, com o atraso à parte", () => {
+    renderTabela({ cargas: new Map([["p1", { projetos: 2, obras: 1, semana: 3, atrasadas: 1 }]]) });
+    const joao = within(linhas().find((r) => within(r).queryByText("João Conceição"))!);
+    expect(joao.getByText("2 projetos · 1 obra")).toBeInTheDocument();
+    expect(joao.getAllByText("3 entregas")[0]).toBeInTheDocument();
+    expect(joao.getAllByText(/1 atrasada/)[0]).toBeInTheDocument();
+    const davi = within(linhas().find((r) => within(r).queryByText("Davi Melo"))!);
+    expect(davi.getAllByText("Nada até domingo")[0]).toBeInTheDocument();
   });
 
   it("carregando não mostra o vazio", () => {

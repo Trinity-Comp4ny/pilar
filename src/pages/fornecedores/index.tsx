@@ -23,7 +23,10 @@ import { toast } from "sonner";
 import { getRawErrorMessage, getSafeErrorMessage } from "@/lib/safeError";
 import { formatCNPJ, formatPhone, onlyDigits, validateEmail } from "@/lib/maskUtils";
 import { isValidCNPJ } from "@/lib/brasilApi";
+import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { useResumoFornecedores } from "./useResumoFornecedores";
 import { ReconciliarDialog } from "./ReconciliarDialog";
+import { CATEGORIAS_SUGERIDAS, chaveCategoria, EMPTY_FORM, SEM_CATEGORIA, type FormState } from "./formulario";
 import { softDelete, restaurar } from "@/lib/softDelete";
 
 import { BusyMark } from "@/components/motion/BusyMark";
@@ -33,23 +36,6 @@ import { CONTAINER_TELA_DADOS } from "@/lib/shellLayout";
 interface Fornecedor extends LinhaFornecedor {
   id: string;
 }
-
-const CATEGORIAS_SUGERIDAS = ["Pisos e revestimentos", "Concreto", "Iluminação", "Móveis planejados"];
-const SEM_CATEGORIA = "__sem_categoria__";
-const chaveCategoria = (valor: string) => valor.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
-
-type FormState = {
-  nome: string;
-  cnpj: string;
-  contato: string;
-  email: string;
-  telefone: string;
-  categorias: string[];
-};
-
-const EMPTY_FORM: FormState = { nome: "", cnpj: "", contato: "", email: "", telefone: "", categorias: [] };
-
-const carregarDetalhe = () => import("@/pages/fornecedores/[id]");
 
 export default function Fornecedores() {
   usePageTitle("Fornecedores");
@@ -64,6 +50,9 @@ export default function Fornecedores() {
   const canEdit = can("obras", "edit");
   const [reconciliarOpen, setReconciliarOpen] = useState(false);
 
+  const ano = new Date().getFullYear();
+  const { data: compras } = useResumoFornecedores(ano);
+  const dinheiro = useMoneyMask();
   const [catalogo, setCatalogo] = useState<string[]>([]);
   const [categoriasFiltro, setCategoriasFiltro] = useState<string[]>([]);
   const [novaCategoria, setNovaCategoria] = useState("");
@@ -345,42 +334,68 @@ export default function Fornecedores() {
     {
       key: "nome",
       mobile: "title",
-      header: "Nome",
+      header: "Fornecedor",
       className: "font-medium",
       getSortValue: (f) => f.nome.toLowerCase(),
-      cell: (f) => <span data-voa={f.id}>{f.nome}</span>,
+      cell: (f) => (
+        <>
+          {f.nome}
+          {(f.contato || f.telefone) && (
+            <span className="block text-xs font-normal text-muted-foreground">
+              {[f.contato, f.telefone && formatPhone(f.telefone)].filter(Boolean).join(" · ")}
+            </span>
+          )}
+        </>
+      ),
     },
     {
       key: "categorias",
       header: "Categorias",
       mobile: "subtitle",
-      cell: (f) => f.categorias.join(", ") || "Sem categoria",
+      className: "text-[13px] text-ink-soft",
+      cell: (f) => f.categorias.join(", ") || <span className="text-muted-foreground">Sem categoria</span>,
     },
     {
       key: "cnpj",
       header: "CNPJ",
+      className: "hidden xl:table-cell whitespace-nowrap text-[13px] tabular-nums text-ink-soft",
       getSortValue: (f) => f.cnpj ?? "",
-      cell: (f) => (f.cnpj ? formatCNPJ(f.cnpj) : "-"),
+      cell: (f) => (f.cnpj ? formatCNPJ(f.cnpj) : "—"),
     },
     {
-      key: "contato",
-      header: "Contato",
-      className: "hidden md:table-cell text-sm text-muted-foreground",
-      getSortValue: (f) => (f.contato ?? "").toLowerCase(),
-      cell: (f) => f.contato || "-",
+      key: "comprado",
+      header: `Comprado em ${ano}`,
+      align: "end",
+      className: "tabular-nums",
+      getSortValue: (f) => compras?.get(f.id)?.comprado ?? 0,
+      cell: (f) => {
+        const c = compras?.get(f.id);
+        return c?.comprado ? dinheiro(c.comprado) : <span className="text-muted-foreground">—</span>;
+      },
     },
     {
-      key: "telefone",
-      header: "Telefone",
-      className: "hidden lg:table-cell text-sm text-muted-foreground",
-      cell: (f) => (f.telefone ? formatPhone(f.telefone) : "-"),
+      key: "onde",
+      header: "Onde",
+      className: "text-[13px] text-ink-soft",
+      cell: (f) => {
+        const n = compras?.get(f.id)?.obras ?? 0;
+        return n > 0 ? `${n} ${n === 1 ? "obra" : "obras"}` : <span className="text-muted-foreground">—</span>;
+      },
     },
     {
-      key: "email",
-      header: "Email",
-      className: "hidden md:table-cell text-sm text-muted-foreground",
-      getSortValue: (f) => (f.email ?? "").toLowerCase(),
-      cell: (f) => f.email || "-",
+      key: "nota",
+      header: "Nota da equipe",
+      align: "end",
+      className: "tabular-nums",
+      getSortValue: (f) => compras?.get(f.id)?.nota ?? 0,
+      cell: (f) => {
+        const nota = compras?.get(f.id)?.nota;
+        return nota != null ? (
+          nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        );
+      },
     },
     ...(canEdit
       ? [

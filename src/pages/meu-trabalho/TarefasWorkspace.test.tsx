@@ -203,6 +203,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.calls.length = 0;
   localStorage.clear();
+  // Os grupos por etapa são o caso daqui; o padrão (por prazo) tem teste próprio.
+  localStorage.setItem("pilar:tarefas:agrupar", "etapa");
   h.perm = { isAdmin: false, role: "user" };
   h.temProjetos = true;
   h.minhaPessoa = { id: "pe-me", nome: "Ana" };
@@ -286,6 +288,19 @@ describe("TarefasWorkspace: lista", () => {
     h.resolve.mockImplementation((q) => (q.table === "tarefas" ? { error: { message: "rls" } } : padrao(q)));
     renderWorkspace();
     expect(await screen.findByText("Não deu para carregar. Recarregue a página.")).toBeInTheDocument();
+  });
+});
+
+describe("TarefasWorkspace: agrupada por prazo", () => {
+  it("é o padrão, mostra a etapa na linha e não deixa mexer nas etapas", async () => {
+    localStorage.removeItem("pilar:tarefas:agrupar");
+    renderWorkspace();
+    await screen.findByRole("group", { name: "Revisar prancha" });
+    expect(screen.queryByRole("button", { name: "Ações da lista" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Nova lista/ })).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: /Atrasadas|Hoje|Esta semana|Depois|Sem prazo/ }).length
+    ).toBeGreaterThan(0);
   });
 });
 
