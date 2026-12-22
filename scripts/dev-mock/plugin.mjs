@@ -1,4 +1,4 @@
-import { composicoesSinapi, resumoSemanal, session, tabelas, portalRpcs } from "./seed.mjs";
+import { agentesRpcs, composicoesSinapi, resumoSemanal, session, tabelas, portalRpcs } from "./seed.mjs";
 
 export const MOCK_PREFIX = "/__mock";
 const CHAVE_SESSAO = "sb-localhost-auth-token";
@@ -145,6 +145,7 @@ export function supabaseMock() {
           return;
         }
         // Portal do cliente: sessão, projeto e aditivos (token qualquer no sessionStorage).
+        if (rpc in agentesRpcs) return send(200, agentesRpcs[rpc]);
         if (rpc in portalRpcs) return send(200, portalRpcs[rpc]);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 

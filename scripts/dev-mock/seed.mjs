@@ -7,6 +7,7 @@ const TERMS_VERSION =
     readFileSync(new URL("../../src/lib/legalVersions.ts", import.meta.url), "utf8")
   )?.[1] ?? "";
 export const UID = "00000000-0000-0000-0000-000000000001";
+const PROJ = "00000000-0000-0000-0000-000000000401";
 export const EMPRESA = "00000000-0000-0000-0000-0000000000e1";
 
 const ETAPAS = [
@@ -235,7 +236,6 @@ export const portalRpcs = {
 /** Tabelas com dado; qualquer outra responde vazio (200, []). */
 export function tabelas(nLeads) {
   const leads = gerarLeads(nLeads);
-  const PROJ = "00000000-0000-0000-0000-000000000401";
   const projeto = {
     id: PROJ,
     empresa_id: EMPRESA,
@@ -717,6 +717,20 @@ export function tabelas(nLeads) {
         receita_id: null,
       },
     ],
+    disciplina_confirmacoes: [
+      {
+        id: "pc1",
+        empresa_id: EMPRESA,
+        disciplina_id: "d1",
+        projeto_id: PROJ,
+        pedido_a: UID,
+        motivo: "arquivo_novo",
+        evidencia: { fonte: "drive", pasta: "Executivo", novos: 2, alterados: 1 },
+        pedido_em: atras(0),
+        projeto_disciplinas: { nome: "Estrutural" },
+        projetos: { nome: "Edifício Seed", deleted_at: null },
+      },
+    ],
     projeto_disciplinas: [disc(1, "Estrutural", "Em andamento"), disc(2, "Hidráulico", "A iniciar")],
     leads_safe: leads,
     lead_atividades: [
@@ -757,4 +771,96 @@ export const resumoSemanal = {
       ],
     },
   },
+};
+
+/** RPCs dos agentes (SPEC 177): serviços, histórico e evidência das disciplinas. */
+const atras = (dias, hora = 9) => {
+  const d = new Date();
+  d.setDate(d.getDate() - dias);
+  d.setHours(hora, 12, 0, 0);
+  return d.toISOString();
+};
+const servico = (nome, ativo, preparados, extra = {}) => ({
+  servico: nome,
+  ativo,
+  alterado_em: null,
+  alterado_por: null,
+  ultima_execucao: ativo ? atras(0, 8) : null,
+  com_falha: false,
+  preparados,
+  fontes: nome === "monitorar_arquivos" ? 3 : 0,
+  ...extra,
+});
+const evidencia = (id, extra) => ({
+  disciplina_id: id,
+  projeto_id: PROJ,
+  fonte: "drive",
+  pasta: "Executivo",
+  leitura_em: atras(0, 8),
+  leitura_ok: true,
+  arquivo_em: null,
+  arquivos_novos: 0,
+  arquivos_alterados: 0,
+  arquivo_sem_resposta: false,
+  confirmado_em: null,
+  confirmado_por: null,
+  resposta: null,
+  observacao: null,
+  confirmacao_id: null,
+  previsao: null,
+  previsao_aplicada: false,
+  pedido_id: null,
+  pedido_em: null,
+  pedido_a: null,
+  sem_confirmacao: false,
+  ...extra,
+});
+const registro = (id, dias, nome, evento, titulo, extra = {}) => ({
+  id,
+  quando: atras(dias, 10),
+  servico: nome,
+  evento,
+  titulo,
+  evidencia: {},
+  autor: null,
+  falha: false,
+  link: null,
+  ...extra,
+});
+export const agentesRpcs = {
+  agentes_servicos: [
+    servico("acompanhamento", true, 4),
+    servico("cobranca", true, 2),
+    servico("guardiao_margem", true, 1),
+    servico("monitorar_arquivos", true, 3),
+    servico("confirmacao_tecnica", false, 0),
+  ],
+  agentes_historico: [
+    registro("h1", 0, "monitorar_arquivos", "arquivos", "Reforma Escritório Lima", {
+      evidencia: { fonte: "drive", novos: 2, alterados: 1 },
+      link: `/projetos/${PROJ}#arquivos`,
+    }),
+    registro("h2", 1, "confirmacao_tecnica", "resposta", "Estrutural", {
+      evidencia: { resposta: "em_revisao" },
+      autor: "Ana Ribeiro",
+      link: `/projetos/${PROJ}#disciplinas`,
+    }),
+    registro("h3", 2, "confirmacao_tecnica", "pedido", "Hidráulico", {
+      evidencia: { motivo: "sem_noticia" },
+      link: `/projetos/${PROJ}#disciplinas`,
+    }),
+  ],
+  disciplinas_evidencias: [
+    evidencia("d1", {
+      arquivo_em: atras(1),
+      arquivos_novos: 2,
+      arquivos_alterados: 1,
+      confirmado_em: atras(1, 11),
+      confirmado_por: "Ana Ribeiro",
+      resposta: "em_revisao",
+      confirmacao_id: "c1",
+      previsao: "2027-02-10",
+    }),
+    evidencia("d2", { fonte: null, pasta: null, sem_confirmacao: true }),
+  ],
 };

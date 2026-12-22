@@ -3,6 +3,13 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import type { DisciplinaResponsavel, ProjetoDisciplinaDB } from "@/types/projetos";
 
+vi.mock("@/hooks/useConfirmacoes", () => ({
+  useEvidencias: () => ({ data: undefined }),
+  usePedirConfirmacao: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useAplicarPrevisao: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useConfirmarDisciplina: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
 vi.mock("@/components/ui/date-picker", () => ({
   DatePicker: ({
     value,

@@ -6,7 +6,7 @@ import { IndicadorDeslizante } from "@/components/motion/IndicadorDeslizante";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export interface SecaoDoPainel {
+interface SecaoDoPainel {
   id: string;
   rotulo: string;
   icone: Icon;

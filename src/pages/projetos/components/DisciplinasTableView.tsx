@@ -14,6 +14,10 @@ import { DisciplinaStatusCelula } from "./DisciplinaStatusCelula";
 import { earlierOf, isoSlice, laterOf } from "@/pages/projetos/lib/limitesDeData";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { AlertTriangle, GitBranch, MessageSquare, Plus, RotateCcw, Trash2, User, X, Layers } from "lucide-react";
+import { EvidenciaArquivo, UltimaConfirmacao } from "@/pages/projetos/components/EvidenciaDisciplina";
+import { useAcoesDeConfirmacao } from "@/pages/projetos/components/useAcoesDeConfirmacao";
+import { useEvidencias } from "@/hooks/useConfirmacoes";
+import { estaConcluida } from "@/pages/projetos/lib/agruparDisciplinas";
 import { EmptyState } from "@/components/EmptyState";
 import { cn } from "@/lib/utils";
 import { PROJECT_PRIORITY, PROJECT_PRIORITY_CONFIG, PRIORITY_OPTIONS, type ProjectPriority } from "@/constants";
@@ -74,6 +78,8 @@ export function DisciplinasTableView({
   onAplicarFluxo,
   projetoDataInicio,
 }: DisciplinasTableViewProps) {
+  const evidencias = useEvidencias(dbDisciplinas[0]?.projeto_id, dbDisciplinas.length > 0);
+  const confirmacao = useAcoesDeConfirmacao();
   const [isAddingDisc, setIsAddingDisc] = useState(false);
   const [newDisc, setNewDisc] = useState({ disciplina: "", responsavel_id: "" });
   const [justificativaDialog, setJustificativaDialog] = useState<{ idx: number; newStatus: string } | null>(null);
@@ -216,6 +222,17 @@ export function DisciplinasTableView({
           </>
         );
       },
+    },
+    {
+      key: "evidencia",
+      header: "Evidência",
+      cell: ({ disc, dbDisc }) =>
+        dbDisc && !estaConcluida(disc) ? <EvidenciaArquivo e={evidencias.data?.get(dbDisc.id)} /> : null,
+    },
+    {
+      key: "confirmado",
+      header: "Última confirmação",
+      cell: ({ dbDisc }) => (dbDisc ? <UltimaConfirmacao e={evidencias.data?.get(dbDisc.id)} /> : null),
     },
     {
       key: "inicio",
@@ -406,6 +423,12 @@ export function DisciplinasTableView({
                 <RowActions
                   label={r.disc.disciplina}
                   actions={[
+                    ...(r.dbDisc && !estaConcluida(r.disc)
+                      ? confirmacao.acoes(
+                          { disciplinaId: r.dbDisc.id, disciplina: r.disc.disciplina },
+                          evidencias.data?.get(r.dbDisc.id)
+                        )
+                      : []),
                     { label: "Excluir", icon: Trash2, destructive: true, onClick: () => setDeleteDiscIdx(idx) },
                   ]}
                 />
@@ -418,6 +441,7 @@ export function DisciplinasTableView({
 
   return (
     <>
+      {confirmacao.dialogo}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-xs text-muted-foreground">

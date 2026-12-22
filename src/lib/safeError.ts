@@ -23,6 +23,8 @@ const KNOWN_USER_ERRORS: Record<string, string> = {
   "Invalid login credentials": "Credenciais inválidas.",
   "Lead não encontrado": "Lead não encontrado.",
   "Lead já foi convertido": "Este lead já foi convertido em cliente.",
+  "checklist da disciplina": "O checklist da disciplina ainda tem itens em aberto.",
+  "não tem responsável com acesso": "A disciplina não tem responsável com acesso à Pilar.",
   "Usuário não associado": "Usuário não está associado a uma empresa.",
 };
 

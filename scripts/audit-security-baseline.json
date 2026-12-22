@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 224,
+    "authenticated_chamavel": 231,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -58,9 +58,7 @@
   "_drift_2026_08_24": {
     "so_em_prod": [],
     "so_em_staging": [],
-    "diferenca_de_versao": [
-      "pg_net: 0.19.5 em prod, 0.20.3 em staging"
-    ],
+    "diferenca_de_versao": ["pg_net: 0.19.5 em prod, 0.20.3 em staging"],
     "impacto": "Drift de PRESENÇA acabou. O bloco anterior (19/08) registrava pg_graphql só em staging (~93 tabelas expostas por uma API que prod não tinha) e pgsodium só em staging, o que deixava a api_key do Asaas EM TEXTO PURO em produção. Os dois fecharam: pg_graphql não está em nenhum dos dois, pgsodium está nos dois, e a migration 20260850000000 chegou em prod no release de 24/08. Verificado em produção nesta data: asaas_config tem o segredo no Vault (api_key_secret_id preenchido) e a coluna api_key vazia. Sobra diferença de VERSÃO do pg_net, que o repo já trata como não bloqueante (commit e5c4060)."
   },
   "_mudou_em_2026_08_24": {
@@ -139,5 +137,8 @@
   "_mudou_em_2026_12_21": {
     "motivo": "PR #1305: mcp_projetos_preparar_chat(uuid,text,uuid) SECURITY DEFINER executável apenas por authenticated, porque prepara pedido de status a partir do chatbot interno. Valida auth.uid, sessão humana ativa, bloqueia OAuth externo, perfil administrador, tenant, plano, estado e idempotência; escrita efetiva segue exclusiva da revisão humana com verificações transacionais. A função está na allowlist pgTAP.",
     "authenticated_chamavel": "223 -> 224 em staging (+1), a partir da migration 20261252000000. Produção não recebe esta mudança até release explícito. O baseline de produção continua 206."
+  },
+  "_mudou_em_2026_12_22_agentes": {
+    "authenticated_chamavel": "224 -> 231 em staging: central dos agentes e confirmação técnica (SPEC 177): agente_servico_definir (só administrador), agentes_servicos, agentes_historico, disciplinas_evidencias, disciplina_confirmacao_pedir, disciplina_confirmar e disciplina_previsao_aplicar. Todas conferem empresa, feature e recusam app externo; cron e geração são só do service_role."
   }
 }
