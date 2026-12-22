@@ -70,19 +70,9 @@ interface Props {
   frentes: ObraFrenteRow[];
   /** Quando presente, edita este movimento (o material fica fixo). */
   movInicial?: MovimentoRow | null;
-  /** Pré-seleciona um material (ao registrar a partir de um card). */
-  materialIdInicial?: string | null;
 }
 
-export function MaterialMovDialog({
-  open,
-  onOpenChange,
-  obraId,
-  materiais,
-  frentes,
-  movInicial,
-  materialIdInicial,
-}: Props) {
+export function MaterialMovDialog({ open, onOpenChange, obraId, materiais, frentes, movInicial }: Props) {
   const saveMaterial = useSaveMaterial(obraId);
   const saveMov = useSaveMovimento(obraId);
   const editando = !!movInicial;
@@ -101,7 +91,7 @@ export function MaterialMovDialog({
     if (!open) return;
     materialCriado.current = null;
     reset({
-      material: movInicial?.obra_material_id ?? materialIdInicial ?? "",
+      material: movInicial?.obra_material_id ?? "",
       nome: "",
       unidade: "",
       tipo: (movInicial?.tipo as "entrada" | "baixa") ?? "entrada",
@@ -111,7 +101,7 @@ export function MaterialMovDialog({
       valor_unitario: movInicial?.valor_unitario != null ? String(movInicial.valor_unitario) : "",
       observacoes: movInicial?.observacoes ?? "",
     });
-  }, [open, movInicial, materialIdInicial, reset]);
+  }, [open, movInicial, reset]);
 
   const materialFixoNome = editando ? materiais.find((m) => m.id === movInicial?.obra_material_id)?.nome : null;
 

@@ -41,7 +41,7 @@ describe("MaterialMovDialog", () => {
     rpcComEmpresa();
   });
 
-  function montar(props: { movInicial?: MovimentoRow | null; materialIdInicial?: string | null } = {}) {
+  function montar(props: { movInicial?: MovimentoRow | null } = {}) {
     const onOpenChange = vi.fn();
     render(
       <MaterialMovDialog
@@ -67,7 +67,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it.each(["0", "-2", "abc"])("quantidade %s é recusada", async (q) => {
-    montar({ materialIdInicial: "mat-1" });
+    montar();
+    escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", q);
     salvar();
     expect(await screen.findByText("Informe uma quantidade maior que zero")).toBeInTheDocument();
@@ -75,7 +76,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it("valor unitário negativo é recusado antes do servidor", async () => {
-    montar({ materialIdInicial: "mat-1" });
+    montar();
+    escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", "10");
     digitar(/Valor unitário/, "-5");
     salvar();
@@ -84,7 +86,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it("entrada com vírgula decimal grava quantidade e valor como número", async () => {
-    const { onOpenChange } = montar({ materialIdInicial: "mat-1" });
+    const { onOpenChange } = montar();
+    escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", "12,5");
     digitar(/Valor unitário/, "38,90");
     digitar("Observações", "  NF 123 ");
@@ -106,7 +109,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it("baixa não envia valor unitário", async () => {
-    montar({ materialIdInicial: "mat-1" });
+    montar();
+    escolher("Material *", "Cimento (sc)");
     fireEvent.click(screen.getByRole("radio", { name: /Baixa/ }));
     digitar("Quantidade *", "3");
     salvar();
@@ -178,7 +182,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it("data no futuro é barrada pelo campo", async () => {
-    montar({ materialIdInicial: "mat-1" });
+    montar();
+    escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", "1");
     digitar("Data *", "2999-01-01");
     salvar();
