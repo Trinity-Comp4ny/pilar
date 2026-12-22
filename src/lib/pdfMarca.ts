@@ -40,6 +40,24 @@ export function decorarPaginas(doc: JsPDFType) {
   }
 }
 
+const LOGO_ALTURA = 18;
+const LOGO_LARGURA_MAX = 45;
+
+/** Logo no cabeçalho, sem esticar: cabe em 45 x 18 mm. Devolve onde o texto ao lado começa. */
+export function desenharLogo(doc: JsPDFType, logo: string | undefined): number {
+  if (!logo) return MARGIN;
+  try {
+    const { width, height } = doc.getImageProperties(logo);
+    const escala = Math.min(LOGO_LARGURA_MAX / width, LOGO_ALTURA / height);
+    const [w, h] = [width * escala, height * escala];
+    doc.addImage(logo, MARGIN, 12 + (LOGO_ALTURA - h) / 2, w, h);
+    return MARGIN + w + 5;
+  } catch {
+    // Logo ilegível: segue só com o nome.
+    return MARGIN;
+  }
+}
+
 // Logo da empresa como data URL para o jsPDF. Falha (CORS, 404) devolve undefined e o
 // PDF sai só com o nome da empresa.
 export async function carregarLogo(url?: string | null): Promise<string | undefined> {

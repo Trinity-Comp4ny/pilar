@@ -13,6 +13,7 @@ import { getSafeErrorMessage } from "@/lib/safeError";
 import { Mail, Phone, Building2, Camera, X } from "lucide-react";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { FUNCOES, normalizarLinkedin } from "@/lib/perfilEscritorio";
+import { TIPOS_FOTO, encolherImagem, enviarFoto, problemaDaImagem } from "@/lib/envioDeImagem";
 import { formatPhone } from "@/lib/maskUtils";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -31,9 +32,6 @@ import { useOnboardingState } from "@/hooks/useOnboardingState";
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { startStepTour } from "@/lib/onboarding/tour";
 import { PESSOAS_EMPRESA_QUERY_KEY } from "@/hooks/tarefas/useTarefas";
-
-const AVATAR_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
-const AVATAR_MAX_SIZE = 2 * 1024 * 1024; // 2MB, mesmo limite do logo de empresa
 
 // Aba Conta do modal: identidade do usuário (nome, sobrenome, contato) e o email de
 // login (troca com confirmação). Empresa é apenas-leitura aqui (muda na aba Empresa).
@@ -147,36 +145,15 @@ export function ContaPanel() {
     e.target.value = "";
     if (!file || !user) return;
 
-    if (!AVATAR_ALLOWED_TYPES.includes(file.type)) {
-      toast.error("Formato inválido", { description: "Use PNG, JPG ou WebP." });
-      return;
-    }
-    if (file.size > AVATAR_MAX_SIZE) {
-      toast.error("Arquivo muito grande", { description: "A foto deve ter no máximo 2MB." });
-      return;
-    }
-
     setUploadingAvatar(true);
     try {
-      // Path fixo por usuário (upsert): troca de foto substitui a anterior no
-      // bucket em vez de acumular arquivo novo a cada upload.
-      const filePath = `${user.id}/avatar`;
-      const { error: uploadError } = await supabase.storage
-        .from("user-avatars")
-        .upload(filePath, file, { upsert: true });
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage.from("user-avatars").getPublicUrl(filePath);
-      // Querystring de cache-busting: o path não muda entre uploads, então sem isso
-      // o browser/CDN poderia continuar servindo a foto antiga na mesma URL.
-      const avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
-
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_url: avatarUrl })
-        .eq("id", user.id);
-      if (updateError) throw updateError;
-
+      const foto = await encolherImagem(file);
+      const problema = problemaDaImagem(foto, "foto");
+      if (problema) {
+        toast.error(problema.titulo, { description: problema.descricao });
+        return;
+      }
+      await enviarFoto(user.id, foto);
       await sincronizarAvatarLocal();
       toast.success("Foto atualizada");
     } catch (err) {
@@ -285,7 +262,7 @@ export function ContaPanel() {
             <input
               ref={avatarInputRef}
               type="file"
-              accept={AVATAR_ALLOWED_TYPES.join(",")}
+              accept={TIPOS_FOTO.join(",")}
               className="hidden"
               onChange={handleAvatarFileChange}
             />
