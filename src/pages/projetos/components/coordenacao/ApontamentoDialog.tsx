@@ -17,35 +17,50 @@ interface Props {
   apontamento?: Apontamento;
   disciplinas: { id: string; nome: string }[];
   pessoas: { id: string; nome: string }[];
+  /** Preenchimento inicial, para revisar o que veio de uma ata. */
+  inicial?: Partial<DadosApontamento>;
+  /** Troca o destino do envio (ex.: criar a partir da sugestão). */
+  enviarPara?: (dados: DadosApontamento) => Promise<unknown>;
   onFechar: () => void;
 }
 
 const SEM = "sem";
 
 /** Criar ou editar um apontamento (SPEC 186). Título, disciplinas e prioridade bastam. */
-export function ApontamentoDialog({ projetoId, apontamento: a, disciplinas, pessoas, onFechar }: Props) {
+export function ApontamentoDialog({
+  projetoId,
+  apontamento: a,
+  disciplinas,
+  pessoas,
+  inicial,
+  enviarPara,
+  onFechar,
+}: Props) {
   const id = useId();
   const { salvar } = useApontamentoMutations(projetoId);
+  const [enviando, setEnviando] = useState(false);
   const [d, setD] = useState<DadosApontamento>({
-    titulo: a?.titulo ?? "",
-    descricao: a?.descricao ?? "",
-    categoria: a?.categoria ?? "interferencia",
-    prioridade: a?.prioridade ?? "media",
+    titulo: a?.titulo ?? inicial?.titulo ?? "",
+    descricao: a?.descricao ?? inicial?.descricao ?? "",
+    categoria: a?.categoria ?? inicial?.categoria ?? "interferencia",
+    prioridade: a?.prioridade ?? inicial?.prioridade ?? "media",
     local: a?.local ?? "",
-    evidencia: a?.evidencia ?? "",
-    responsavel_id: a?.responsavel_id ?? "",
-    prazo: a?.prazo ?? "",
-    disciplinas: a?.apontamento_disciplinas.map((x) => x.disciplina_id) ?? [],
+    evidencia: a?.evidencia ?? inicial?.evidencia ?? "",
+    responsavel_id: a?.responsavel_id ?? inicial?.responsavel_id ?? "",
+    prazo: a?.prazo ?? inicial?.prazo ?? "",
+    disciplinas: a?.apontamento_disciplinas.map((x) => x.disciplina_id) ?? inicial?.disciplinas ?? [],
   });
   const muda = (patch: Partial<DadosApontamento>) => setD((atual) => ({ ...atual, ...patch }));
 
   const enviar = async () => {
+    setEnviando(true);
     try {
-      await salvar.mutateAsync({ id: a?.id, dados: d });
+      await (enviarPara ? enviarPara(d) : salvar.mutateAsync({ id: a?.id, dados: d }));
       toast.success(a ? "Apontamento atualizado" : "Apontamento criado");
       onFechar();
     } catch (e) {
       toast.error("O apontamento não foi salvo", { description: getRpcErrorMessage(e, "Tente de novo.") });
+      setEnviando(false);
     }
   };
 
@@ -56,7 +71,7 @@ export function ApontamentoDialog({ projetoId, apontamento: a, disciplinas, pess
       title={a ? `Editar ${codigo(a.numero)}` : "Novo apontamento"}
       onSubmit={() => void enviar()}
       submitLabel={a ? "Salvar" : "Criar apontamento"}
-      isPending={salvar.isPending}
+      isPending={enviando}
       submitDisabled={!d.titulo.trim() || d.disciplinas.length === 0}
     >
       <div className="space-y-4">

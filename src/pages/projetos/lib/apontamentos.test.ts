@@ -88,6 +88,7 @@ describe("apontamentos", () => {
     expect(prioridadeDef("x" as never).label).toBe("Média");
     expect(eventoTexto({ acao: "responder", detalhe: "Hidráulico" })).toBe("respondeu por Hidráulico");
     expect(eventoTexto({ acao: "responder", detalhe: null })).toBe("respondeu");
+    expect(eventoTexto({ acao: "criou", detalhe: "ata: Reunião 1" })).toBe("criou o apontamento (ata: Reunião 1)");
     expect(eventoTexto({ acao: "nova", detalhe: null })).toBe("nova");
   });
 });
