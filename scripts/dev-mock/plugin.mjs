@@ -1,5 +1,30 @@
 import { agentesRpcs, composicoesSinapi, resumoSemanal, session, tabelas, portalRpcs } from "./seed.mjs";
 
+/** Lista e totais de Lançamentos com o filtro de tipo e período, como as RPCs fazem no banco. */
+function lancamentosRpc(rpc, args, todos) {
+  const pago = (l) => l.status === "Recebido" || l.status === "Pago";
+  const itens = todos.filter(
+    (l) =>
+      l.descricao &&
+      (!args.p_tipo || args.p_tipo === "todos" || l.tipo === args.p_tipo) &&
+      (!args.p_from || l.data_vencimento >= args.p_from) &&
+      (!args.p_to || l.data_vencimento <= args.p_to)
+  );
+  if (rpc === "get_lancamentos_pagina") {
+    const sinal = args.p_sort_dir === "asc" ? 1 : -1;
+    return args.p_offset ? [] : itens.sort((a, b) => sinal * a.data_vencimento.localeCompare(b.data_vencimento));
+  }
+  const soma = (tipo, quitado) =>
+    itens.filter((l) => l.tipo === tipo && pago(l) === quitado).reduce((t, l) => t + l.valor, 0);
+  return {
+    total_count: itens.length,
+    recebido: soma("receita", true),
+    a_receber: soma("receita", false),
+    pago: soma("despesa", true),
+    a_pagar: soma("despesa", false),
+  };
+}
+
 export const MOCK_PREFIX = "/__mock";
 const CHAVE_SESSAO = "sb-localhost-auth-token";
 
@@ -60,6 +85,12 @@ export function supabaseMock() {
             ({ DADOS_EXEMPLO: { extra, ...painel } }) => send(200, rpc === "get_painel_extra" ? extra : painel),
             (e) => send(500, { message: String(e) })
           );
+          return;
+        }
+        if (rpc === "get_lancamentos_pagina" || rpc === "get_lancamentos_resumo") {
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => send(200, lancamentosRpc(rpc, JSON.parse(corpo || "{}"), tabelas(nLeads).lancamentos)));
           return;
         }
         if (rpc === "get_resumo_semanal") return send(200, resumoSemanal);

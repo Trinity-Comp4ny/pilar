@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { montarLinhasAgrupadas } from "./lancamentosRows";
+import { montarLinhasAgrupadas, rotuloDaSemana, separarPorSemana, situacaoDoLancamento } from "./lancamentosRows";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 
 // BEZ-442: ao expandir um plano parcelado, as parcelas de outros meses precisam aparecer,
@@ -63,5 +63,50 @@ describe("montarLinhasAgrupadas", () => {
       "g1",
       "g2",
     ]);
+  });
+});
+
+describe("separarPorSemana", () => {
+  const HOJE = new Date(2026, 11, 22, 23, 30);
+
+  it("dá nome às semanas vizinhas e data às outras", () => {
+    expect(rotuloDaSemana("2026-12-27", HOJE)).toBe("Esta semana");
+    expect(rotuloDaSemana("2026-12-28", HOJE)).toBe("Próxima semana");
+    expect(rotuloDaSemana("2026-12-20", HOJE)).toBe("Semana passada");
+    expect(rotuloDaSemana("2026-11-05", HOJE)).toBe("Semana de 02/11/2026");
+    expect(rotuloDaSemana(null, HOJE)).toBe("Sem data");
+  });
+
+  it("usa a data do pagamento quando houve e não separa a parcela aberta dentro do grupo", () => {
+    const pago = { ...avulso, data_vencimento: "2026-11-01", data_efetivacao: "2026-12-22" };
+    const linhas = separarPorSemana(
+      [
+        { kind: "item", data: pago, isChild: false },
+        { kind: "group", groupId: "g1", items: [parcela("p4", 4)] },
+        { kind: "item", data: parcela("p1", 1), isChild: true },
+      ],
+      HOJE
+    );
+    expect(linhas.map((l) => (l.kind === "semana" ? l.rotulo : l.kind))).toEqual([
+      "Esta semana",
+      "item",
+      "Semana de 09/11/2026",
+      "group",
+      "item",
+    ]);
+  });
+});
+
+describe("situacaoDoLancamento", () => {
+  const de = (p: Partial<Lancamento>) => situacaoDoLancamento({ ...avulso, ...p } as Lancamento).rotulo;
+
+  it("diz o que falta em vez de Pendente", () => {
+    const futuro = { status: "Pendente", data_vencimento: "2999-01-01" };
+    expect(de({})).toBe("Pago");
+    expect(de(futuro)).toBe("A pagar");
+    expect(de({ ...futuro, tipo: "receita" })).toBe("A receber");
+    expect(de({ ...futuro, tipo: "transferencia" })).toBe("Pendente");
+    expect(de({ status: "Pendente", data_vencimento: "2020-01-01" })).toBe("Atrasado");
+    expect(de({ ...futuro, status: "Cancelado" })).toBe("Cancelado");
   });
 });
