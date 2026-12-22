@@ -27,6 +27,7 @@ import type { ClienteProjetoData } from "./useClienteProjetoData";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
+import { emPrevia } from "@/lib/previaPortal";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Datas do projeto ainda podem não ter sido definidas: mostra "A definir".
@@ -145,7 +146,12 @@ function AprovarPropostaCard({ projeto, refresh }: { projeto: ClienteProjetoData
         </div>
 
         <div className="space-y-2">
-          <Button variant="brand" className="w-full gap-2" onClick={() => setConfirmOpen(true)} disabled={loading}>
+          <Button
+            variant="brand"
+            className="w-full gap-2"
+            onClick={() => setConfirmOpen(true)}
+            disabled={loading || emPrevia()}
+          >
             {loading ? <BusyMark className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
             {loading ? "Aprovando…" : "Aprovar proposta"}
           </Button>

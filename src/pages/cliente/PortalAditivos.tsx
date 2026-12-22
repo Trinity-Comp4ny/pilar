@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { emPrevia } from "@/lib/previaPortal";
 import { getRpcErrorMessage } from "@/lib/safeError";
 import { aguardaResposta, usePortalAditivos, useResponderAditivo, type AditivoPortal } from "./usePortalAditivos";
 
@@ -130,12 +131,12 @@ function AditivoCard({ aditivo, mostrarOrigem, resumido }: AditivoCardProps) {
             <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
-                disabled={!nomeValido || !comentario.trim()}
+                disabled={emPrevia() || !nomeValido || !comentario.trim()}
                 onClick={() => setConfirmar("recusado")}
               >
                 Recusar
               </Button>
-              <Button variant="brand" disabled={!nomeValido} onClick={() => setConfirmar("aceito")}>
+              <Button variant="brand" disabled={emPrevia() || !nomeValido} onClick={() => setConfirmar("aceito")}>
                 Aceitar
               </Button>
             </div>

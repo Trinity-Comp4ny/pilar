@@ -36,6 +36,15 @@ function montar(ui: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
+it("na prévia do escritório, a resposta fica desligada", async () => {
+  sessionStorage.setItem("pilar_portal_previa", "/projetos/p1");
+  lista = [pendente];
+  montar(<PortalAditivos projetoId="p1" />);
+  fireEvent.change(await screen.findByLabelText(/Seu nome/), { target: { value: "Ana Souza" } });
+  expect(screen.getByRole("button", { name: "Aceitar" })).toBeDisabled();
+  sessionStorage.clear();
+});
+
 const preencher = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const botao = (name: string) => screen.getByRole("button", { name });

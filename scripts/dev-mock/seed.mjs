@@ -344,6 +344,7 @@ const fechamentoNovembro = {
   pagar_vencido: { qtd: 0, valor: 0 },
 };
 export const portalRpcs = {
+  portal_iniciar_previa: "previa",
   portal_verify_session: {
     id: "pa1",
     cliente_id: "c1",

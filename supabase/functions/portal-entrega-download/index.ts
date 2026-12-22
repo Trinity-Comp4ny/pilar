@@ -14,7 +14,7 @@ const log = createLogger("portal-entrega-download");
  * Retorna signed URL de 5min para arquivo do bucket portal-entregas.
  *
  * Entrada: { session_token, entrega_id }, sessão do portal validada por
- * portal_verify_session_readonly. Valida que a entrega pertence à empresa e a um projeto
+ * portal_sessao_leitura. Valida que a entrega pertence à empresa e a um projeto
  * do cliente da sessão e gera a signed URL com SERVICE_ROLE_KEY (contorna RLS do storage).
  */
 serve(
@@ -54,7 +54,7 @@ serve(
       // Verificador read-only: NÃO rotaciona o token. O portal_verify_session
       // rotaciona e devolve new_token; como este endpoint de download descartava
       // o new_token, cada download invalidava a sessão e deslogava o cliente.
-      const { data, error } = await anonClient.rpc("portal_verify_session_readonly", { p_token: session_token });
+      const { data, error } = await anonClient.rpc("portal_sessao_leitura", { p_token: session_token });
       if (error || !data) return safeErrorResponse(401, "Sessão inválida", req);
       const empresa_id = (data as { empresa_id?: string }).empresa_id;
       const cliente_id = (data as { cliente_id?: string }).cliente_id;

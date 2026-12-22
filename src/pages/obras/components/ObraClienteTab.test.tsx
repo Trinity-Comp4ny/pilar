@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { ObraClienteTab } from "./ObraClienteTab";
 
 const h = vi.hoisted(() => ({
+  abrir: vi.fn(),
+  podeVer: true,
   perm: { isAdmin: true, role: "admin" },
   cliente: { data: undefined as unknown, isLoading: false, isError: false },
   acessos: { data: undefined as unknown, isLoading: false, isError: false },
@@ -13,6 +15,9 @@ vi.mock("@/pages/obras/hooks/useClienteDaObra", () => ({ useClienteDaObra: () =>
 vi.mock("@/hooks/useAcessoPortal", () => ({ useAcessosPortal: () => h.acessos }));
 vi.mock("@/components/portal/AcessoPortalDialog", () => ({
   AcessoPortalDialog: ({ open }: { open: boolean }) => (open ? <div>dialogo-portal</div> : null),
+}));
+vi.mock("@/components/portal/useVerComoCliente", () => ({
+  useVerComoCliente: () => ({ pode: h.podeVer, abrir: h.abrir, abrindo: false }),
 }));
 vi.mock("@/components/portal/SolicitacoesDoCliente", () => ({ SolicitacoesDoCliente: () => <div>pedidos</div> }));
 vi.mock("./ObraAcessosTab", () => ({ ObraAcessosTab: () => <div>campo</div> }));
@@ -31,6 +36,23 @@ beforeEach(() => {
 });
 
 describe("ObraClienteTab", () => {
+  it("abre o portal na própria obra, ou no início quando a obra não aparece no portal", async () => {
+    const { unmount } = montar();
+    await userEvent.click(screen.getByRole("button", { name: "Ver como o cliente" }));
+    expect(h.abrir).toHaveBeenLastCalledWith("c1", "/cliente/obra/o1");
+    unmount();
+    montar({ comPedidos: false });
+    await userEvent.click(screen.getByRole("button", { name: "Ver como o cliente" }));
+    expect(h.abrir).toHaveBeenLastCalledWith("c1", undefined);
+  });
+
+  it("quem não vê o financeiro não tem o botão", () => {
+    h.podeVer = false;
+    montar();
+    expect(screen.queryByRole("button", { name: "Ver como o cliente" })).not.toBeInTheDocument();
+    h.podeVer = true;
+  });
+
   it("lista quem entra no portal, com a situação, e abre os acessos", async () => {
     h.acessos.data = [
       { id: "a1", email: "helena@seed.test", nome: null, status: "ativo", ultimoAcesso: "2026-12-01T12:00:00Z" },

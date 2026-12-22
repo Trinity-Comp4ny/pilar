@@ -48,7 +48,7 @@ export default function ClienteDashboard() {
         </div>
 
         {/* Celular aberto pelo navegador: convite para pôr o portal na tela inicial. */}
-        <ConviteInstalarApp publico="portal" />
+        {!account.previa && <ConviteInstalarApp publico="portal" />}
 
         {/* Pendências: o que o escritório pediu ao cliente, de todos os projetos e obras. */}
         <section aria-label="Precisa de você" className="space-y-3">

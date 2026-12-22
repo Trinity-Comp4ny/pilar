@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Banknote, FileText, FolderOpen, Globe, HardHat, Landmark, MapPin, Plus, Users } from "lucide-react";
+import { Banknote, FileText, FolderOpen, Globe, HardHat, Landmark, MapPin, Plus, Users, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconeCaixa, Indicador, LINHA, Parcela, Secao } from "./Secao";
@@ -12,6 +12,7 @@ import { linkDoPortal } from "@/hooks/useAcessoPortal";
 import { CopiarButton } from "@/components/CopiarButton";
 import { Progress } from "@/components/ui/progress";
 import { BusyMark } from "@/components/motion/BusyMark";
+import { useVerComoCliente } from "@/components/portal/useVerComoCliente";
 import { AcessoPortalDialog } from "@/components/portal/AcessoPortalDialog";
 import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { PROPOSTA_STATUS_CONFIG } from "@/hooks/usePropostas";
@@ -44,6 +45,7 @@ interface Props {
 export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, propostas }: Props) {
   const navigate = useNavigate();
   const { can } = usePermissions();
+  const verComoCliente = useVerComoCliente();
   const formatMoney = useMoneyMask();
   const [confirmPortalOpen, setConfirmPortalOpen] = useState(false);
   const { portalStatus, isLoadingPortal } = useClienteDetalhe(cliente.id);
@@ -308,6 +310,17 @@ export function ClienteVisaoGeral({ cliente, podeGerirPortal, projetos, proposta
                       >
                         <Globe className="mr-1.5 h-3.5 w-3.5" />
                         Criar acesso ao portal
+                      </Button>
+                    )}
+                    {verComoCliente.pode && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        loading={verComoCliente.abrindo}
+                        onClick={() => void verComoCliente.abrir(cliente.id)}
+                      >
+                        <Eye className="mr-1.5 h-3.5 w-3.5" />
+                        Ver como o cliente
                       </Button>
                     )}
                   </div>

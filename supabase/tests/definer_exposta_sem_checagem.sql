@@ -24,7 +24,7 @@ SELECT plan(2);
 
 -- Controles aceitos no corpo da função.
 CREATE TEMP TABLE _padrao_checagem AS
-SELECT '(auth\.uid|auth\.role|auth\.jwt|get_user_empresa_id|my_empresa_id|is_ultra_admin|has_role|can_view|can_manage|current_effective_role|is_company_admin|user_has_feature|verify_session|token_sessao|_assert|exigir|require|get_user_role|_soft_delete_guard)'::text AS re;
+SELECT '(auth\.uid|auth\.role|auth\.jwt|get_user_empresa_id|my_empresa_id|is_ultra_admin|has_role|can_view|can_manage|current_effective_role|is_company_admin|user_has_feature|verify_session|portal_sessao_leitura|token_sessao|_assert|exigir|require|get_user_role|_soft_delete_guard)'::text AS re;
 
 -- Exceções justificadas (nome(args)). Cada linha precisa de motivo.
 CREATE TEMP TABLE _excecao (assinatura text PRIMARY KEY, motivo text NOT NULL);

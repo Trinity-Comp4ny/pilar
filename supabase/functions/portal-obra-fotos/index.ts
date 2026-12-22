@@ -17,7 +17,7 @@ const log = createLogger("portal-obra-fotos");
  * (useObraFotos.ts). Em lote (não uma chamada por foto).
  *
  * Mesmo padrão de segurança do portal-entrega-download: valida a sessão via
- * portal_verify_session_readonly, depois revalida CADA foto contra
+ * portal_sessao_leitura, depois revalida CADA foto contra
  * obra_rdo_foto → obras.cliente_id da própria sessão (nunca confia no
  * obra_id que o cliente manda, evita vazar foto de obra de outro cliente da
  * mesma empresa — mesma classe de proteção do ACH-PORT-02).
@@ -52,7 +52,7 @@ serve(
       const { session_token, foto_ids, registro_ids } = entrada.data;
 
       const anonClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
-      const { data: session, error: sessionError } = await anonClient.rpc("portal_verify_session_readonly", {
+      const { data: session, error: sessionError } = await anonClient.rpc("portal_sessao_leitura", {
         p_token: session_token,
       });
       if (sessionError || !session) return safeErrorResponse(401, "Sessão inválida", req);
