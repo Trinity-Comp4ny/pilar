@@ -124,7 +124,8 @@ export default function Financeiro() {
     queryClient.invalidateQueries({ queryKey: ["grupos-parcela-resumo"] });
     queryClient.invalidateQueries({ queryKey: ["finance-data"] });
     queryClient.invalidateQueries({ queryKey: ["lancamentos-recentes"] });
-    queryClient.invalidateQueries({ queryKey: ["dashboard-v2"] });
+    queryClient.invalidateQueries({ queryKey: ["caixa-previsto"] });
+    queryClient.invalidateQueries({ queryKey: ["financeiro-pede-acao"] });
   };
 
   const filterValue = useMemo(

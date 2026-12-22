@@ -42,6 +42,8 @@ export function useAgentePendencias() {
         .eq("empresa_id", empresa!)
         .eq("status", "aberta")
         .order("primeira_deteccao", { ascending: true })
+        // Uma rodada acha várias no mesmo instante: sem o título, a ordem mudaria a cada leitura.
+        .order("titulo", { ascending: true })
         .limit(500);
       if (error) throw error;
       return (data ?? []) as unknown as Pendencia[];

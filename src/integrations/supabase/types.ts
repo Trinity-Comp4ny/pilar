@@ -12759,6 +12759,7 @@ export type Database = {
         Args: { p_login: string }
         Returns: boolean
       }
+      caixa_previsto: { Args: { p_semanas?: number }; Returns: Json }
       campo_aceitar_audio: { Args: { p_token: string }; Returns: Json }
       campo_convite_definir_senha: {
         Args: { p_senha: string; p_token: string }

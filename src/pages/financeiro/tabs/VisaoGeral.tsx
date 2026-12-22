@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { formatPercent } from "@/lib/format";
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { KpiResumo } from "@/components/KpiResumo";
@@ -8,7 +9,7 @@ import { DataFrescor } from "@/components/DataFrescor";
 import { Button } from "@/components/ui/button";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowUpRight, ArrowDownRight, ArrowRight, Trophy, CalendarClock, Receipt } from "lucide-react";
+import { ArrowUpRight, ArrowDownRight, ArrowRight, Trophy, Receipt } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { formatDateDisplay } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,6 @@ import { CustomTooltip } from "../components/CustomTooltip";
 import { FinanceErrorState } from "../components/FinanceErrorState";
 import { CategoriaDetalheDialog } from "../components/CategoriaDetalheDialog";
 import { useFinanceData } from "@/pages/financeiro/hooks/useFinanceData";
-import { useDashboardData } from "@/pages/financeiro/hooks/useDashboardData";
 import { useFinanceFilter } from "../hooks/useFinanceFilter";
 import { useLancamentosRecentes } from "../hooks/useLancamentosRecentes";
 import { FluxoFinanceiroCard, type GraficoView } from "../components/FluxoFinanceiroCard";
@@ -25,7 +25,8 @@ import { usePendenciasMensais } from "../hooks/usePendenciasMensais";
 import { useEtapasAReceber } from "../hooks/useEtapasAReceber";
 import { EtapasAReceberCard } from "../components/EtapasAReceberCard";
 import { comPrevistas } from "../lib/etapasAReceber";
-import { VencimentoRow } from "../components/VencimentoRow";
+import { CaixaPrevistoCard } from "../components/CaixaPrevistoCard";
+import { PedeAcaoCard } from "../components/PedeAcaoCard";
 
 function VisaoGeralSkeleton() {
   return (
@@ -171,14 +172,12 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
     isError,
     refetch,
   } = useFinanceData(dateFrom, dateTo);
-  // Próximos vencimentos migraram do antigo Dashboard (spec 005). Sem args, reusa o
-  // cache que a Início já mantém; a lista independe do filtro de período (é a partir de hoje).
-  const { data: radar } = useDashboardData();
   const { data: recentes = [], isLoading: recentesLoading } = useLancamentosRecentes();
   const { data: pendenciasBase = [] } = usePendenciasMensais();
   const { data: etapasAReceber = [] } = useEtapasAReceber();
   const pendencias = comPrevistas(pendenciasBase, etapasAReceber);
   const formatCurrency = useMoneyMask();
+  const [, setSearchParams] = useSearchParams();
 
   const [detalheCategoria, setDetalheCategoria] = useState<"receitas" | "despesas" | null>(null);
   const [chartView, setChartView] = useState<GraficoView>("comparativo");
@@ -215,8 +214,22 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
 
   const margem = stats.receitasTotal > 0 ? formatPercent((stats.saldo / stats.receitasTotal) * 100) : "0%";
 
+  const abrirLancamento = (id: string) => {
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      params.set("lancamento", id);
+      return params;
+    });
+    onNavigateTab?.("lancamentos");
+  };
+
   return (
     <div className="space-y-8 w-full max-w-none">
+      <div className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <CaixaPrevistoCard onIrParaCarteira={onNavigateTab && (() => onNavigateTab("carteira"))} />
+        <PedeAcaoCard onAbrirLancamento={abrirLancamento} onNavigateTab={onNavigateTab} />
+      </div>
+
       {/* KPIs uniformes: Lucro líquido é o primeiro do grid (métrica da tagline), margem no subtítulo.
           Os 5 numa linha pela largura real (container): em 1440 px o grid de 3 colunas quebrava
           em 2 linhas (~220 px). O "Atualizado" divide a linha do gatilho, e a faixa recolhe com
@@ -433,8 +446,7 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
         </Card>
       </div>
 
-      {/* Atalhos: lançamentos recentes (passado) + próximos vencimentos (futuro) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+      <div className="w-full">
         {/* Atalho para Lançamentos: ver os últimos e criar um novo sem sair da Visão Geral */}
         <Card className="w-full">
           <CardHeader>
@@ -499,31 +511,6 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Próximos vencimentos (migrado do antigo Dashboard, spec 005) */}
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <CalendarClock size={18} className="text-muted-foreground" />
-              Próximos vencimentos
-            </CardTitle>
-            <CardDescription>Recebimentos e pagamentos a partir de hoje</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {(radar?.proximosVencimentos ?? []).length === 0 ? (
-              <div className="h-[120px] flex flex-col items-center justify-center text-muted-foreground">
-                <CalendarClock size={24} className="mb-2 opacity-40" />
-                <p className="text-sm">Sem vencimentos próximos</p>
-              </div>
-            ) : (
-              <div>
-                {(radar?.proximosVencimentos ?? []).map((v) => (
-                  <VencimentoRow key={v.id} item={v} />
-                ))}
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>

@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { sb } from "../testing/supabaseMock";
@@ -7,7 +8,7 @@ import { FinanceFilterProvider, type Visualizacao } from "../contexts/FinanceFil
 
 // Visão geral do Financeiro: KPIs (lucro e margem primeiro), gráfico de fluxo
 // (comparativo/performance), rosca por categoria com detalhe, top 5, lançamentos
-// recentes e próximos vencimentos. Estados de carregamento, erro e vazio.
+// recentes e os atalhos de caixa e pendência. Estados de carregamento, erro e vazio.
 
 const financeState: {
   data: unknown;
@@ -17,7 +18,6 @@ const financeState: {
   dataUpdatedAt: number;
   refetch: ReturnType<typeof vi.fn>;
 } = { data: undefined, isLoading: false, isError: false, isFetching: false, dataUpdatedAt: 0, refetch: vi.fn() };
-const radarState: { data: unknown } = { data: undefined };
 const useFinanceData = vi.fn((_from?: Date, _to?: Date) => financeState);
 
 vi.mock("@/integrations/supabase/client", async () => ({
@@ -26,7 +26,16 @@ vi.mock("@/integrations/supabase/client", async () => ({
 vi.mock("@/pages/financeiro/hooks/useFinanceData", () => ({
   useFinanceData: (f?: Date, t?: Date) => useFinanceData(f, t),
 }));
-vi.mock("@/pages/financeiro/hooks/useDashboardData", () => ({ useDashboardData: () => radarState }));
+vi.mock("../components/CaixaPrevistoCard", () => ({
+  CaixaPrevistoCard: ({ onIrParaCarteira }: { onIrParaCarteira?: () => void }) => (
+    <button onClick={onIrParaCarteira}>Previsão de caixa</button>
+  ),
+}));
+vi.mock("../components/PedeAcaoCard", () => ({
+  PedeAcaoCard: ({ onAbrirLancamento }: { onAbrirLancamento: (id: string) => void }) => (
+    <button onClick={() => onAbrirLancamento("l9")}>Título vencido</button>
+  ),
+}));
 // ResponsiveContainer mede o pai (0x0 no jsdom): dá tamanho fixo ao gráfico.
 vi.mock("recharts", async (orig) => {
   const real = await orig<typeof import("recharts")>();
@@ -70,6 +79,8 @@ const dadosCheios = {
   despesasCategoriaData: [{ name: "Pessoal", value: 60000, color: "#a00", count: 6 }],
 };
 
+const Busca = () => <output data-testid="busca">{useLocation().search}</output>;
+
 function setup(
   props: { onNavigateTab?: (t: string) => void; onNovoLancamento?: () => void } = {},
   viz: Visualizacao = "mes"
@@ -86,7 +97,10 @@ function setup(
   render(
     <QueryClientProvider client={client}>
       <FinanceFilterProvider value={filtro}>
-        <VisaoGeral {...props} />
+        <MemoryRouter>
+          <VisaoGeral {...props} />
+          <Busca />
+        </MemoryRouter>
       </FinanceFilterProvider>
     </QueryClientProvider>
   );
@@ -104,19 +118,6 @@ beforeEach(() => {
     dataUpdatedAt: Date.now(),
     refetch: vi.fn(),
   });
-  radarState.data = {
-    proximosVencimentos: [
-      {
-        id: "v1",
-        tipo: "receita",
-        descricao: "Parcela 2/3",
-        entidade: "Construtora Alfa",
-        projeto: "Casa Verde",
-        valor: 5000,
-        diasRestantes: 0,
-      },
-    ],
-  };
   sb.resultado("lancamentos.select", {
     data: [
       { id: "l1", tipo: "despesa", descricao: "Cimento", valor: "150", data_vencimento: "2026-10-04", status: "Pago" },
@@ -173,14 +174,12 @@ describe("VisaoGeral", () => {
 
   it("sem dados: zera KPIs, margem 0 e mostra os vazios", async () => {
     financeState.data = undefined;
-    radarState.data = undefined;
     sb.resultado("lancamentos.select", { data: [], error: null });
     setup({ onNovoLancamento: vi.fn() });
     expect(screen.getByText("Margem de 0%")).toBeInTheDocument();
     expect(screen.getAllByText("Sem registros no período")).toHaveLength(3);
     expect(screen.getByText("Sem receitas no período")).toBeInTheDocument();
     expect(screen.getByText("Sem despesas no período")).toBeInTheDocument();
-    expect(screen.getByText("Sem vencimentos próximos")).toBeInTheDocument();
     expect(await screen.findByText("Nenhum lançamento ainda")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Ver detalhes/ })).not.toBeInTheDocument();
   });
@@ -260,9 +259,13 @@ describe("VisaoGeral", () => {
     expect(screen.getByText("Lucro líquido")).toBeInTheDocument();
   });
 
-  it("próximos vencimentos listados", () => {
-    setup();
-    expect(screen.getByText("Construtora Alfa")).toBeInTheDocument();
-    expect(screen.getByText("Hoje")).toBeInTheDocument();
+  it("abre com o caixa e o que pede ação; cada um leva à aba certa", () => {
+    const onNavigateTab = vi.fn();
+    setup({ onNavigateTab });
+    fireEvent.click(screen.getByText("Previsão de caixa"));
+    expect(onNavigateTab).toHaveBeenCalledWith("carteira");
+    fireEvent.click(screen.getByText("Título vencido"));
+    expect(onNavigateTab).toHaveBeenLastCalledWith("lancamentos");
+    expect(screen.getByTestId("busca")).toHaveTextContent("lancamento=l9");
   });
 });

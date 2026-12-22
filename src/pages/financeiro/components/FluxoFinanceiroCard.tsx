@@ -24,7 +24,7 @@ export type GraficoView = "comparativo" | "performance" | "pendencias" | "margem
 const GRAFICO_OPCOES: ViewOption<GraficoView>[] = [
   { value: "comparativo", label: "Comparativo" },
   { value: "performance", label: "Performance" },
-  { value: "pendencias", label: "A receber x a pagar" },
+  { value: "pendencias", label: "Em aberto" },
   { value: "margem", label: "Margem" },
 ];
 
@@ -84,7 +84,7 @@ export function FluxoFinanceiroCard({
           value={chartView}
           onChange={setChartView}
           ariaLabel="Tipo de gráfico"
-          className="self-start"
+          className="max-w-full self-start overflow-x-auto"
         />
       </CardHeader>
       <CardContent>
