@@ -312,3 +312,15 @@ export function montarResposta(
 
   return { http: status === "down" ? 503 : 200, status };
 }
+
+/**
+ * Componentes que levaram a resposta a 503: o pedido, ou os críticos fora do ar. Vai no
+ * título do erro no Sentry: "health retornou HTTP 503" sozinho não diz o que investigar.
+ */
+export function componentesDo503(
+  componentes: Record<Componente, CheckStatus>,
+  componentePedido: string | null
+): Componente[] {
+  if (componentePedido !== null) return COMPONENTES.filter((c) => c === componentePedido);
+  return CRITICOS.filter((c) => componentes[c] === "down");
+}
