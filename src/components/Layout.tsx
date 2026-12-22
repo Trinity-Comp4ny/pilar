@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
+import { PainelDaPaginaProvider } from "@/components/menu/PainelDaPagina";
 import { sidebarOffset, telaEstreitaParaPainel } from "@/lib/shellLayout";
 import { BottomNav } from "@/components/BottomNav";
 import { useCommandPalette } from "@/hooks/useCommandPalette";
@@ -146,7 +147,9 @@ export default function Layout() {
     // Tela estreita começa com o painel recolhido; o cookie com a escolha da pessoa vence.
     <SidebarProvider defaultOpen={!telaEstreitaParaPainel()}>
       <AvatarDiretorioProvider>
-        <LayoutContent />
+        <PainelDaPaginaProvider>
+          <LayoutContent />
+        </PainelDaPaginaProvider>
       </AvatarDiretorioProvider>
     </SidebarProvider>
   );

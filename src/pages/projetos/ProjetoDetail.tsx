@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { CalendarDays, Globe, Pause, Pencil, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { useProjetoDetail } from "./hooks/useProjetoDetail";
 import { ProjetoDetailHeader } from "./components/ProjetoDetailHeader";
 import { ProjetoDetailInfo } from "./components/ProjetoDetailInfo";
 import { AvisoFluxoAlterado } from "./components/AvisoFluxoAlterado";
+import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
+import { PainelProjetoCarregando } from "./components/PainelProjeto";
 import { ProjetoDetailTabs } from "./components/ProjetoDetailTabs";
 import { ProjetoFormDialog } from "./components/ProjetoFormDialog";
 import { PausarProjetoDialog } from "./components/PausarProjetoDialog";
@@ -64,6 +66,8 @@ export default function ProjetoDetail() {
     refetchProjeto,
   } = useProjetoDetail(id);
 
+  // Com o menu lateral fixo, Cronograma já é item dele: o botão do topo seria repetido.
+  const { fixo: secoesNoMenu } = useContext(PainelDaPaginaContext);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   // Resumo dos indicadores mascarado como os cards ("ocultar valores").
   const [pausarOpen, setPausarOpen] = useState(false);
@@ -99,6 +103,7 @@ export default function ProjetoDetail() {
           nomeDaLista && <PageHeader title={nomeDaLista} breadcrumbs={[{ label: "Projetos", to: "/projetos" }]} />
         }
       >
+        <PainelProjetoCarregando />
         <Esqueleto forma="detalhe" linhas={6} label="Carregando o projeto" />
       </PageLayout>
     );
@@ -126,7 +131,9 @@ export default function ProjetoDetail() {
           title={projeto.nome}
           breadcrumbs={[{ label: "Projetos", to: "/projetos" }]}
           acoes={[
-            { label: "Cronograma", icon: CalendarDays, onClick: () => navigate("#cronograma") },
+            ...(secoesNoMenu
+              ? []
+              : [{ label: "Cronograma", icon: CalendarDays, onClick: () => navigate("#cronograma") }]),
             ...(canEdit && pausado
               ? [{ label: "Retomar projeto", icon: Play, onClick: () => setRetomarOpen(true), destaque: true }]
               : []),

@@ -7,7 +7,7 @@ import { ProjetoTarefasTab, type NovaTarefaProjeto } from "./ProjetoTarefasTab";
 import { tarefaAtrasada } from "../lib/tarefaAtrasada";
 import { atribuicaoDisciplina } from "../lib/atribuicaoDisciplina";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { lazy, Suspense, useState, useEffect, useMemo, type ReactNode } from "react";
+import { lazy, Suspense, useContext, useState, useEffect, useMemo, type ReactNode } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -26,6 +26,8 @@ import {
   Send,
 } from "lucide-react";
 import { PageTabs } from "@/components/PageSlots";
+import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
+import { PainelProjeto } from "./PainelProjeto";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import {
@@ -327,10 +329,20 @@ export function ProjetoDetailTabs({
   }, [location.hash]);
 
   const isMobile = useIsMobile();
+  // Com o menu lateral fixo, as seções moram nele e a linha de abas sai da página.
+  const { fixo: secoesNoMenu } = useContext(PainelDaPaginaContext);
+  const seletorNoConteudo = isMobile || secoesNoMenu;
 
   const handleTabChange = (v: string) => {
     setActiveTab(v);
     navigate(`#${v}`, { replace: true });
+  };
+
+  // No menu lateral, Cronograma e Disciplinas são itens separados da mesma seção.
+  const abrirPeloMenu = (id: string) => {
+    setApenasAtrasadas(false);
+    if (id === "cronograma") handleViewChange("gantt");
+    if (id === "disciplinas" && disciplinaView === "gantt") handleViewChange("tabela");
   };
 
   const abrirAditivos = (id?: string) => {
@@ -355,29 +367,43 @@ export function ProjetoDetailTabs({
   return (
     <Tabs value={activeTab} onValueChange={handleTabChange}>
       <div className="flex flex-col md:flex-row gap-4 md:items-start">
-        <PageTabs>
-          {/* No desktop o seletor de visão das disciplinas fica na linha das abas, em vez de
+        <PainelProjeto
+          nome={projeto.nome}
+          cliente={projeto.cliente_nome}
+          progresso={progresso}
+          secaoAtiva={activeTab === "disciplinas" && disciplinaView === "gantt" ? "cronograma" : activeTab}
+          oculta={(id) => id === "arquivos" && !arquivosLiberado}
+          contadores={{
+            disciplinas: dbDisciplinas.length,
+            tarefas: tarefas?.filter((tarefa) => tarefa.status !== "concluida").length,
+          }}
+          onAbrir={abrirPeloMenu}
+        />
+        {!secoesNoMenu && (
+          <PageTabs>
+            {/* No desktop o seletor de visão das disciplinas fica na linha das abas, em vez de
               ocupar uma linha só para ele acima da tabela (auditoria de espaço, 2026-11). */}
-          <div className="flex items-center">
-            <SectionTabs
-              tabs={abas}
-              value={activeTab}
-              onValueChange={handleTabChange}
-              ariaLabel="Seções do projeto"
-              className="min-w-0 flex-1"
-            />
-            {activeTab === "disciplinas" && !isMobile && (
-              <div className="shrink-0 pr-6">
-                <ViewSwitcher
-                  options={DISCIPLINA_VISOES}
-                  value={disciplinaView}
-                  onChange={handleViewChange}
-                  ariaLabel="Visualização das disciplinas"
-                />
-              </div>
-            )}
-          </div>
-        </PageTabs>
+            <div className="flex items-center">
+              <SectionTabs
+                tabs={abas}
+                value={activeTab}
+                onValueChange={handleTabChange}
+                ariaLabel="Seções do projeto"
+                className="min-w-0 flex-1"
+              />
+              {activeTab === "disciplinas" && !isMobile && (
+                <div className="shrink-0 pr-6">
+                  <ViewSwitcher
+                    options={DISCIPLINA_VISOES}
+                    value={disciplinaView}
+                    onChange={handleViewChange}
+                    ariaLabel="Visualização das disciplinas"
+                  />
+                </div>
+              )}
+            </div>
+          </PageTabs>
+        )}
         <div className="flex-1 min-w-0">
           <TabsContent value="visao-geral">
             {activeTab === "visao-geral" && (
@@ -427,8 +453,8 @@ export function ProjetoDetailTabs({
 
           <TabsContent value="disciplinas">
             <div className="space-y-3">
-              {/* Toggle de visualização: no celular fica aqui (no desktop, na linha das abas). */}
-              {isMobile && (
+              {/* Sem a linha de abas (celular ou menu lateral fixo), o seletor de visão fica aqui. */}
+              {seletorNoConteudo && (
                 <div className="flex items-center justify-end">
                   <ViewSwitcher
                     options={DISCIPLINA_VISOES}

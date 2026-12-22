@@ -156,6 +156,7 @@ globalThis.ResizeObserver ??= class {
 } as unknown as typeof ResizeObserver;
 
 import { PageSlotsContext } from "@/components/pageSlotsContext";
+import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
 import { ProjetoDetailTabs } from "./ProjetoDetailTabs";
 
 const projeto = {
@@ -229,6 +230,15 @@ function Local() {
   return null;
 }
 
+const menu = { el: null as HTMLElement | null, fixo: false };
+beforeEach(() => Object.assign(menu, { el: null, fixo: false }));
+/** Menu lateral aberto e fixo, como na tela larga. */
+function fixarMenu() {
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  Object.assign(menu, { el, fixo: true });
+}
+
 function montar(url = "/projetos/proj-1#disciplinas", props: Partial<Parameters<typeof ProjetoDetailTabs>[0]> = {}) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const tabsEl = document.createElement("div");
@@ -257,21 +267,23 @@ function montar(url = "/projetos/proj-1#disciplinas", props: Partial<Parameters<
     {
       wrapper: ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={qc}>
-          <PageSlotsContext.Provider value={{ tabsEl, toolbarEl: null }}>
-            <MemoryRouter initialEntries={[url]}>
-              <Routes>
-                <Route
-                  path="*"
-                  element={
-                    <>
-                      {children}
-                      <Local />
-                    </>
-                  }
-                />
-              </Routes>
-            </MemoryRouter>
-          </PageSlotsContext.Provider>
+          <PainelDaPaginaContext.Provider value={{ ...menu, setEl: vi.fn(), ocupado: true, ocupar: () => () => {} }}>
+            <PageSlotsContext.Provider value={{ tabsEl, toolbarEl: null }}>
+              <MemoryRouter initialEntries={[url]}>
+                <Routes>
+                  <Route
+                    path="*"
+                    element={
+                      <>
+                        {children}
+                        <Local />
+                      </>
+                    }
+                  />
+                </Routes>
+              </MemoryRouter>
+            </PageSlotsContext.Provider>
+          </PainelDaPaginaContext.Provider>
         </QueryClientProvider>
       ),
     }
@@ -446,6 +458,19 @@ describe("ProjetoDetailTabs", () => {
     montar("/projetos/proj-1#arquivos");
     expect(screen.queryByRole("tab", { name: "Arquivos" })).not.toBeInTheDocument();
     expect(screen.getByTestId("aba-visao-geral")).toBeInTheDocument();
+  });
+
+  it("com o menu lateral fixo as seções saem das abas e Cronograma abre o Gantt", async () => {
+    fixarMenu();
+    montar();
+    expect(screen.queryByRole("tab", { name: "Pagamentos" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Cronograma" }));
+    await waitFor(() => expect(screen.queryByTestId("tabela-disciplinas")).not.toBeInTheDocument());
+    expect(screen.getByRole("link", { name: "Cronograma" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("link", { name: /Disciplinas/ }));
+    expect(await screen.findByTestId("tabela-disciplinas")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Pagamentos" }));
+    expect(await screen.findByTestId("aba-pagamentos")).toBeInTheDocument();
   });
 
   it("abre em Disciplinas/tabela e troca de aba atualiza o hash", async () => {
