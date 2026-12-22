@@ -109,6 +109,21 @@ const casos: Array<[string, () => { subject: string; html: string }]> = [
       }),
   ],
   [
+    "comprovante recusado",
+    () =>
+      T.templateConferenciaPagamento({
+        nomeCliente: XSS,
+        empresaNome: empresaX,
+        projetoNome: XSS,
+        descricao: XSS,
+        valorFormatado: XSS,
+        faltaFormatado: XSS,
+        pagoEm: XSS,
+        motivoRecusa: XSS,
+        portalUrl: "https://l",
+      }),
+  ],
+  [
     "convite-campo",
     () =>
       T.templateConviteAcessoCampo({

@@ -129,6 +129,9 @@ verify_jwt = false
 [functions.notificacoes-email-cron]
 verify_jwt = false
 
+[functions.cliente-avisos-cron]
+verify_jwt = false
+
 # Chamada pelo gatilho de notificacoes com CRON_SECRET (Web Push).
 [functions.notificacoes-push]
 verify_jwt = false

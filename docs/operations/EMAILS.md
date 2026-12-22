@@ -49,16 +49,18 @@ A operação da BEZ Company usa uma única caixa Google Workspace. A identidade 
 ## 2. Escritório para o cliente final (via Pilar)
 
 Remetente é `"<Empresa> via Pilar"`, a resposta vai para o e-mail da empresa, e o cabeçalho é
-sempre o da Pilar. O disparo é sempre manual, por alguém da empresa.
+sempre o da Pilar. O disparo é manual, por alguém da empresa, menos nos dois casos marcados como cron.
 
-| E-mail                     | Quem dispara                   | Quem recebe                             | Conteúdo sensível                  |
-| -------------------------- | ------------------------------ | --------------------------------------- | ---------------------------------- |
-| Lembrete de pagamento      | quem vê financeiro, na receita | e-mail do cliente cadastrado na receita | **valor, vencimento e chave Pix**  |
-| Fatura em atraso           | idem                           | idem                                    | **valor e vencimento**             |
-| Proposta enviada           | quem edita propostas           | e-mail informado no envio               | proposta em anexo, com preços      |
-| Acesso ao portal criado    | admin                          | e-mail da conta do portal               | senha temporária                   |
-| Senha do portal redefinida | admin                          | idem                                    | senha temporária                   |
-| Mensagem manual            | qualquer usuário da empresa    | cliente da empresa                      | texto livre escrito pelo remetente |
+| E-mail                             | Quem dispara                                                                    | Quem recebe                             | Conteúdo sensível                  |
+| ---------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------- |
+| Lembrete de pagamento              | quem vê financeiro, na receita                                                  | e-mail do cliente cadastrado na receita | **valor, vencimento e chave Pix**  |
+| Fatura em atraso                   | idem                                                                            | idem                                    | **valor e vencimento**             |
+| Lembrete automático                | cron, 09h, se um administrador ligou "Lembrar cliente do vencimento" em Agentes | idem, até 3 dias antes do vencimento    | **valor, vencimento e chave Pix**  |
+| Comprovante confirmado ou recusado | cron, até 7 minutos depois da decisão do escritório (SPEC 205)                  | acessos ativos do cliente no portal     | **valor** e motivo da recusa       |
+| Proposta enviada                   | quem edita propostas                                                            | e-mail informado no envio               | proposta em anexo, com preços      |
+| Acesso ao portal criado            | admin                                                                           | e-mail da conta do portal               | senha temporária                   |
+| Senha do portal redefinida         | admin                                                                           | idem                                    | senha temporária                   |
+| Mensagem manual                    | qualquer usuário da empresa                                                     | cliente da empresa                      | texto livre escrito pelo remetente |
 
 ## 3. Notificação da central (SPEC 096)
 

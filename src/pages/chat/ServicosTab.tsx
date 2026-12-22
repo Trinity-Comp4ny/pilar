@@ -28,7 +28,7 @@ function Situacao({ s }: { s: ServicoEstado }) {
 /**
  * Aba "Serviços" de /agentes (SPEC 177): o que a Pilar faz sem ninguém pedir, de onde lê, quando roda,
  * até onde vai e o botão de pausar. A autonomia é fixa: quem fala com cliente ou mexe em dinheiro
- * sempre passa por aprovação.
+ * passa por aprovação, menos o lembrete de vencimento, que um administrador liga (SPEC 205).
  */
 export function ServicosTab() {
   const { data, isPending, error, refetch } = useAgentesServicos();

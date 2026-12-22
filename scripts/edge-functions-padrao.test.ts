@@ -31,6 +31,7 @@ const SEM_RATE_LIMIT: Record<string, string> = {
   "auth-email-hook": "chamada pelo Supabase Auth, autenticada por segredo do hook",
   "aviso-legal-admins": "só ultra admin com MFA; conteúdo fixo do catálogo",
   "aviso-ultra-admin-email": "trigger via pg_net, autenticado por segredo",
+  "cliente-avisos-cron": "cron (cronAutorizado); o banco limita cada rodada",
   "excluir-dados-titular": "só ultra admin (fila LGPD)",
   "exportar-dados-titular": "trigger via pg_net, autenticado por segredo",
   "guardiao-margem-cron": "cron (cronAutorizado)",

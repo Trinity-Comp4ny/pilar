@@ -52,6 +52,13 @@ describe("ServicosTab", () => {
     expect(h.definir).toHaveBeenCalledWith({ servico: "confirmacao_tecnica", ativo: true });
   });
 
+  it("o lembrete sai sozinho, mas cobrar atraso segue com aprovação", () => {
+    expect(SERVICOS.lembrete_vencimento.autonomia).toBe("Automático");
+    expect(SERVICOS.cobranca.autonomia).toBe("Com aprovação");
+    montar(<ServicosTab />);
+    expect(screen.getByText("Não cobra atraso nem escreve a fornecedor sem aprovação.")).toBeInTheDocument();
+  });
+
   it("quem não é administrador vê, mas não muda", () => {
     h.admin = false;
     montar(<ServicosTab />);
