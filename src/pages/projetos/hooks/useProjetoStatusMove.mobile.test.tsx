@@ -69,6 +69,25 @@ beforeEach(() => {
   mockEq.mockResolvedValue({ error: null });
 });
 
+describe("conclusão do projeto", () => {
+  it("comemora na virada para Concluído, com o nome do projeto", async () => {
+    const r = montar();
+    await act(() => r.current.handleMoveStatus("p-and", "Concluído"));
+    const nome = projetos.find((p) => p.id === "p-and")!.nome;
+    expect(toast.success).toHaveBeenCalledWith(
+      "Projeto concluído",
+      expect.objectContaining({ description: expect.stringContaining(nome) })
+    );
+  });
+
+  it("não comemora se o banco recusou", async () => {
+    mockEq.mockResolvedValue({ error: { message: "RLS" } });
+    const r = montar();
+    await act(() => r.current.handleMoveStatus("p-and", "Concluído"));
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+});
+
 describe("handleMoveStatus (mobile)", () => {
   it("move pelo status, atualiza o cache e avisa com o rótulo do status", async () => {
     const r = montar();

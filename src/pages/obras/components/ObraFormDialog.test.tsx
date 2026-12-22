@@ -336,6 +336,25 @@ describe("ObraFormDialog: edição", () => {
     expect(toast.success).toHaveBeenCalledWith("Obra atualizada");
   });
 
+  it("concluir a obra vira o aviso de conquista, com o nome dela", async () => {
+    const { onSaved } = montar(obra);
+    fireEvent.click(screen.getByRole("radio", { name: "Concluída" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(toast.success).toHaveBeenCalledWith(
+      "Obra concluída",
+      expect.objectContaining({ description: expect.stringContaining("Obra Existente") })
+    );
+  });
+
+  it("obra que já estava concluída é só atualizada, sem aviso de conquista", async () => {
+    const { onSaved } = montar({ ...obra, status: "concluida" });
+    digitar("Nome da obra *", "Obra Renomeada");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(toast.success).toHaveBeenCalledWith("Obra atualizada");
+  });
+
   it("apagar o nome na edição bloqueia", async () => {
     montar(obra);
     digitar("Nome da obra *", "");

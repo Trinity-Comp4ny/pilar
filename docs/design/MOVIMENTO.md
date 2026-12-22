@@ -48,15 +48,16 @@ e não foi feita.
 
 ## 4. Espera
 
-| #   | Regra                                                                                                | Como                                                             | Situação |
-| --- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------- |
-| 22  | Dado carregando é esqueleto com a forma do que vem                                                   | `Esqueleto`                                                      | Pronta   |
-| 23  | Símbolo animado só em processo sem formato, depois de 300 ms                                         | `PageLoader`                                                     | Pronta   |
-| 24  | Nunca "0", "R$ 0,00" ou "Nenhum item" enquanto carrega                                               | `loading`, `isLoading`                                           | Parcial  |
-| 25  | Atualização em segundo plano não apaga o que já está na tela                                         | TanStack Query                                                   | Parcial  |
-| 26  | Lista chega em sequência curta (25 ms por item, até 200 ms)                                          | `.chega-cascata`                                                 | Pronta   |
-| 27  | Ação comum aparece feita na hora e volta atrás se falhar                                             | `otimista()` (`src/lib/otimista.ts`); dinheiro espera o servidor | Parcial  |
-| 42  | Gráfico se desenha uma vez, em 380 ms; na volta chega pronto; no filtro, vai do valor antigo ao novo | `useGrafico`, `.barra-viva`                                      | Pronta   |
+| #   | Regra                                                                                                                                                          | Como                                                             | Situação |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------- |
+| 22  | Dado carregando é esqueleto com a forma do que vem                                                                                                             | `Esqueleto`                                                      | Pronta   |
+| 23  | Símbolo animado só em processo sem formato, depois de 300 ms                                                                                                   | `PageLoader`                                                     | Pronta   |
+| 24  | Nunca "0", "R$ 0,00" ou "Nenhum item" enquanto carrega                                                                                                         | `loading`, `isLoading`                                           | Parcial  |
+| 25  | Atualização em segundo plano não apaga o que já está na tela                                                                                                   | TanStack Query                                                   | Parcial  |
+| 26  | Lista chega em sequência curta (25 ms por item, até 200 ms)                                                                                                    | `.chega-cascata`                                                 | Pronta   |
+| 27  | Ação comum aparece feita na hora e volta atrás se falhar                                                                                                       | `otimista()` (`src/lib/otimista.ts`); dinheiro espera o servidor | Parcial  |
+| 42  | Gráfico se desenha uma vez, em 380 ms; na volta chega pronto; no filtro, vai do valor antigo ao novo                                                           | `useGrafico`, `.barra-viva`                                      | Pronta   |
+| 43  | Conquista (proposta aceita, lead ganho, projeto ou obra concluída) ergue a coluna da Pilar no aviso, uma vez, com um fato ao lado; só na virada, para quem fez | `conquista()`                                                    | Pronta   |
 
 ## 5. O que flutua
 

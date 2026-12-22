@@ -7,6 +7,8 @@ import { callUntypedRpc } from "@/lib/supabaseRpc";
 import { analytics } from "@/lib/analytics";
 import { perguntarEsforco } from "@/components/pesquisas/perguntarEsforco";
 import { otimista, semOItem } from "@/lib/otimista";
+import { conquista } from "@/components/motion/conquista";
+import { useMoneyMask } from "@/hooks/useMoneyMask";
 
 // Detecta violação do índice único de email por empresa (leads_empresa_email_uidx).
 // Backstop do DB para a corrida que a checagem em JS não cobre.
@@ -189,8 +191,14 @@ export const useCreateLead = () => {
 // Destino de um movimento: a coluna (o status deriva do bucket dela no banco).
 export type EtapaDestino = { id: string; nome: string; bucket: Lead["status"] };
 
+const fatosDoGanho = (lead: Lead, formatar: (v: number) => string) => [
+  [lead.nome, lead.sobrenome].filter(Boolean).join(" "),
+  lead.valor_estimado ? formatar(lead.valor_estimado) : null,
+];
+
 export const useUpdateLeadStatus = () => {
   const queryClient = useQueryClient();
+  const formatCurrency = useMoneyMask();
 
   return useMutation({
     mutationFn: async ({
@@ -226,7 +234,12 @@ export const useUpdateLeadStatus = () => {
 
       return { previous };
     },
-    onSuccess: (_data, { etapa }) => {
+    onSuccess: (_data, { leadId, etapa }, context) => {
+      const antes = context?.previous?.find((l) => l.id === leadId);
+      if (etapa.bucket === "Ganho" && antes && antes.status !== "Ganho") {
+        conquista("Lead ganho", fatosDoGanho(antes, formatCurrency));
+        return;
+      }
       toast.success("Lead movido", {
         description: `Lead movido para ${etapa.nome}`,
       });
@@ -275,6 +288,7 @@ export function buildClienteEnrichmentUpdate(
 
 export const useConvertLeadToClient = () => {
   const queryClient = useQueryClient();
+  const formatCurrency = useMoneyMask();
 
   return useMutation({
     mutationFn: async ({
@@ -315,8 +329,13 @@ export const useConvertLeadToClient = () => {
 
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data, { leadId }) => {
+      const antes = queryClient.getQueryData<Lead[]>(["leads"])?.find((l) => l.id === leadId);
       queryClient.invalidateQueries({ queryKey: ["leads"] });
+      if (antes && antes.status !== "Ganho") {
+        conquista("Lead ganho", [...fatosDoGanho(antes, formatCurrency), "Cliente criado"]);
+        return;
+      }
       toast.success("Lead convertido!", {
         description: "Cliente criado automaticamente a partir do lead.",
       });

@@ -139,7 +139,16 @@ describe("useUpdateLeadStatus", () => {
     expect(typeof (upd.payload as { convertido_em: string }).convertido_em).toBe("string");
     expect(upd.payload).not.toHaveProperty("status");
     expect(upd.chain).toContainEqual(["eq", ["id", "l1"]]);
-    expect(toastSuccess).toHaveBeenCalledWith("Lead movido", { description: "Lead movido para Fechado" });
+    expect(toastSuccess).toHaveBeenCalledWith("Lead ganho", expect.objectContaining({ description: "Ana" }));
+  });
+
+  it("trocar de coluna dentro de Ganho não comemora de novo", async () => {
+    client.setQueryData(["leads"], [{ ...leads[0], status: "Ganho", etapa_id: "e-ganho" }]);
+    supabaseFake.respond("leads", "update", { data: null });
+    const { result } = renderHook(() => useUpdateLeadStatus(), { wrapper });
+    result.current.mutate({ leadId: "l1", etapa: { id: "e-ganho-2", nome: "Contrato", bucket: "Ganho" } });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(toastSuccess).toHaveBeenCalledWith("Lead movido", { description: "Lead movido para Contrato" });
   });
 
   it("Perdido grava o motivo informado", async () => {

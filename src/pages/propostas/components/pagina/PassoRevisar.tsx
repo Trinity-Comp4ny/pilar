@@ -25,6 +25,7 @@ import { GerarPropostaDialog } from "../GerarPropostaDialog";
 import { PropostaSituacao } from "../PropostaSituacao";
 import { RetornoDoCliente } from "../RetornoDoCliente";
 import { SmartInvoiceDialog } from "../SmartInvoiceDialog";
+import { conquista } from "@/components/motion/conquista";
 
 interface Props {
   proposta: Proposta;
@@ -56,6 +57,11 @@ export function PassoRevisar({ proposta, hoje, enviando, onEnviar, onEditar, onE
   const [capacidade, setCapacidade] = useState<CapacidadeErro | null>(null);
   const [faturar, setFaturar] = useState<string | null>(null);
 
+  const fatosDoAceite = [
+    proposta.cliente_nome || proposta.lead_nome,
+    proposta.valor_proposto ? formatCurrency(proposta.valor_proposto) : null,
+  ];
+
   const mudarStatus = (id: string, status: string) => {
     if (!canEdit) return;
     update.mutate(
@@ -63,7 +69,8 @@ export function PassoRevisar({ proposta, hoje, enviando, onEnviar, onEditar, onE
       {
         onSuccess: () => {
           analytics.track("proposta_status_alterado", { proposta_id: id, status });
-          toast.success(`Proposta ${PROPOSTA_STATUS_CONFIG[status]?.label || status}`);
+          if (status === "aceita") conquista("Proposta aceita", fatosDoAceite);
+          else toast.success(`Proposta ${PROPOSTA_STATUS_CONFIG[status]?.label || status}`);
         },
         onError: () => toast.error("Erro"),
       }
@@ -73,9 +80,14 @@ export function PassoRevisar({ proposta, hoje, enviando, onEnviar, onEditar, onE
   const criarProjeto = () =>
     converter.mutate(proposta.id, {
       onSuccess: (projetoId) => {
-        toast.success("Projeto criado!", {
-          description: "A proposta foi convertida em projeto com orçamento pré-preenchido.",
-        });
+        // Vindo de "Aceitar e criar projeto", o aceite é a notícia; de uma já aceita, é só a criação.
+        if (proposta.status === "aceita") {
+          toast.success("Projeto criado", {
+            description: "A proposta foi convertida em projeto com orçamento pré-preenchido.",
+          });
+        } else {
+          conquista("Proposta aceita, projeto criado", fatosDoAceite);
+        }
         setCriando(false);
         setFaturar(projetoId);
       },

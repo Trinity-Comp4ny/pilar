@@ -33,6 +33,7 @@ import { PlacaSelect } from "@/components/placa/PlacaSelect";
 import { dataDaPlaca, placaStatusDe } from "@/lib/placa";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { conquista, noPrazo } from "@/components/motion/conquista";
 
 const SEM_RESPONSAVEL = "__none__";
 const SEM_FLUXO = "__sem_fluxo__";
@@ -214,7 +215,9 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
     try {
       if (isEdit && obra) {
         await atualizar.mutateAsync({ id: obra.id, ...payload });
-        toast.success("Obra atualizada");
+        if (payload.status === "concluida" && obra.status !== "concluida")
+          conquista("Obra concluída", [payload.nome, noPrazo(payload.data_fim_prevista)]);
+        else toast.success("Obra atualizada");
       } else {
         const nova = await criar.mutateAsync(payload);
         analytics.track("obra_criada", { com_projeto: Boolean(payload.projeto_id) });
