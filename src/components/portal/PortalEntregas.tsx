@@ -1,10 +1,12 @@
+import { PontoStatus } from "@/components/StatusBadge";
+import type { StatusTone } from "@/lib/status";
 import { analytics } from "@/lib/analytics";
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { FileCheck, CheckCircle2, RotateCcw, FileText, ExternalLink, Clock } from "lucide-react";
+import { FileCheck, CheckCircle2, RotateCcw, FileText, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { reportInvokeError } from "@/lib/monitoring";
@@ -45,14 +47,10 @@ const TIPO_LABEL: Record<string, string> = {
   informacao: "Informação para você",
 };
 
-const STATUS_CONFIG: Record<Entrega["status"], { label: string; color: string; icon: typeof Clock }> = {
-  pendente: { label: "Aguardando resposta", color: "bg-warning-soft text-warning-strong", icon: Clock },
-  aprovado: { label: "Aprovado", color: "bg-positive/10 text-positive-strong", icon: CheckCircle2 },
-  revisao_solicitada: {
-    label: "Revisão solicitada",
-    color: "bg-attention-soft text-attention-strong",
-    icon: RotateCcw,
-  },
+const STATUS_CONFIG: Record<Entrega["status"], { label: string; tom: StatusTone }> = {
+  pendente: { label: "Aguardando resposta", tom: "warning" },
+  aprovado: { label: "Aprovado", tom: "positive" },
+  revisao_solicitada: { label: "Revisão solicitada", tom: "attention" },
 };
 
 /**
@@ -305,7 +303,6 @@ function EntregaCard({
 }) {
   const origem = entrega.obra_nome ?? entrega.projeto_nome;
   const config = STATUS_CONFIG[entrega.status];
-  const StatusIcon = config.icon;
   const tipoLabel = entrega.tipo ? TIPO_LABEL[entrega.tipo] : undefined;
   const rotulo = entrega.status === "pendente" ? (readOnly ? "Aguardando o cliente" : "Aguardando você") : config.label;
 
@@ -348,10 +345,9 @@ function EntregaCard({
               )}
             </div>
           </div>
-          <Badge className={cn("text-xs border shrink-0", config.color)}>
-            <StatusIcon className="h-3 w-3 mr-1" />
+          <PontoStatus tom={config.tom} className="shrink-0">
             {rotulo}
-          </Badge>
+          </PontoStatus>
         </div>
 
         {entrega.resposta_cliente && (

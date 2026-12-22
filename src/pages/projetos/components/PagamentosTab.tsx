@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/StatusBadge";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -51,48 +52,40 @@ interface PagamentosTabProps {
 type FiltroStatus = "todos" | "pendentes" | "atrasados" | "recebidos";
 
 // Cor do badge vem do registry único (financeiro), evitando mapa divergente.
-// bgCard (accent lateral do card) não tem token equivalente no design system
-// ainda; mantido cru (ver relatório do lote).
-const STATUS_CONFIG: Record<string, { label: string; color: string; bgCard: string; icon: typeof Clock }> = {
+const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof Clock }> = {
   Pendente: {
     label: "Pendente",
     color: statusBadgeClasses("financeiro", "Pendente"),
-    bgCard: "border-l-yellow-400",
     icon: Clock,
   },
   Atrasado: {
     label: "Atrasado",
     color: statusBadgeClasses("financeiro", "Atrasado"),
-    bgCard: "border-l-red-500",
     icon: AlertTriangle,
   },
   Recebido: {
     label: "Recebido",
     color: statusBadgeClasses("financeiro", "Recebido"),
-    bgCard: "border-l-green-500",
     icon: CheckCircle2,
   },
   Pago: {
     label: "Pago",
     color: statusBadgeClasses("financeiro", "Pago"),
-    bgCard: "border-l-green-500",
     icon: CheckCircle2,
   },
   Cancelado: {
     label: "Cancelado",
     color: statusBadgeClasses("financeiro", "Cancelado"),
-    bgCard: "border-l-gray-400",
     icon: XCircle,
   },
 };
 
 function StatusBadgeAlerta({ pagamento }: { pagamento: PagamentoProjeto }) {
   const { dias, tipo } = getDiasStatus(pagamento);
-  const config = STATUS_CONFIG[pagamento.status] || STATUS_CONFIG.Pendente;
 
   return (
     <div className="flex items-center gap-1.5">
-      <Badge className={`text-xs ${config.color}`}>{config.label}</Badge>
+      <StatusBadge domain="financeiro" status={pagamento.status} />
       {tipo === "atrasado" && <span className="text-xs font-medium text-danger-mid">{dias}d atrasado</span>}
       {tipo === "proximo" && dias <= 7 && (
         <span className="text-xs font-medium text-warning-mid">vence em {dias}d</span>
@@ -230,10 +223,7 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
               const informado = isPendente && informados.data?.some((i) => i.receita_id === pag.id);
 
               return (
-                <div
-                  key={pag.id}
-                  className={`flex items-center gap-3 p-3 border rounded-lg border-l-4 ${config.bgCard}`}
-                >
+                <div key={pag.id} className="flex items-center gap-3 rounded-lg border p-3">
                   <div className={`p-1.5 rounded ${config.color}`}>
                     <Icon className="h-4 w-4" />
                   </div>
