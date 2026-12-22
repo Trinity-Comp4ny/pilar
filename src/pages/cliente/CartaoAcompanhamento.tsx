@@ -25,13 +25,13 @@ export function CartaoAcompanhamento({ to, tipo, nome, status, avanco, previsao 
       to={to}
       className="block space-y-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-ink/20"
     >
-      <span className="flex items-start justify-between gap-3">
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-ink">{nome}</span>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-semibold text-ink">{nome}</h3>
           <StatusBadge domain={tipo} status={status} className="mt-1 text-xs" />
-        </span>
+        </div>
         <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      </span>
+      </div>
       <span className="flex items-end justify-between gap-3">
         <span>
           <span className="block text-3xl font-semibold tabular-nums leading-none text-ink">{avanco}%</span>
