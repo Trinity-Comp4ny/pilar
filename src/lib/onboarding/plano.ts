@@ -5,6 +5,8 @@ import {
   type OnboardingStep,
 } from "@/lib/onboarding/steps";
 import { OBJETIVO_DA_DOR, rotuloDaDor, type Dor, type ProjetosAtivos } from "@/lib/onboarding/dores";
+import { objetivoVisivel } from "@/lib/onboarding/personalizacao";
+import { moduleOfFeature, type FeatureKey, type FeatureModuleId as ModuleId } from "@/lib/features";
 import type { Objetivo } from "@/lib/perfilEscritorio";
 
 /**
@@ -70,9 +72,20 @@ export interface EntradaDoPlano {
   projetosAtivos?: ProjetosAtivos;
   /** Faixa de pessoas do escritório (`empresas.porte`). Equipe grande puxa Equipe para antes de tudo. */
   porte?: string | null;
+  /** Por onde a pessoa quis começar (SPEC 177): o passo entra no plano mesmo que a dor não o peça. */
+  inicio?: string;
+  /** Módulos fora do menu: os passos deles não entram. */
+  ocultos?: ModuleId[];
 }
 
-export function montarPlano({ dores, dorPrincipal, projetosAtivos, porte }: EntradaDoPlano): PlanoOnboarding {
+export function montarPlano({
+  dores,
+  dorPrincipal,
+  projetosAtivos,
+  porte,
+  inicio,
+  ocultos = [],
+}: EntradaDoPlano): PlanoOnboarding {
   // Sem resposta (pulou): plano padrão de começo, o mesmo da dor "outra".
   const ordemDeDores: Dor[] =
     dores.length === 0 ? ["outra"] : [...new Set<Dor>([...(dorPrincipal ? [dorPrincipal] : []), ...dores])];
@@ -84,6 +97,8 @@ export function montarPlano({ dores, dorPrincipal, projetosAtivos, porte }: Entr
     for (const dep of prerequisitosObrigatorios(key)) if (!motivoDe.has(dep)) motivoDe.set(dep, dor);
   };
   for (const dor of ordemDeDores) for (const key of PASSOS_DA_DOR[dor]) pedir(key, dor);
+
+  if (inicio && passoPorChave(inicio)) pedir(inicio, ordemDeDores[0]);
 
   // Equipe grande (16+ pessoas) sempre precisa de Equipe e de colegas convidados.
   if (porte === "16-40" || porte === "40+") {
@@ -100,6 +115,8 @@ export function montarPlano({ dores, dorPrincipal, projetosAtivos, porte }: Entr
     const motivo = motivoDe.get(key);
     const passo = passoPorChave(key);
     if (!motivo || !passo) continue;
+    const modulo = passo.feature ? moduleOfFeature(passo.feature as FeatureKey) : null;
+    if (modulo && ocultos.includes(modulo)) continue;
     passos.push({
       key,
       titulo: passo.titulo,
@@ -114,6 +131,6 @@ export function montarPlano({ dores, dorPrincipal, projetosAtivos, porte }: Entr
   return {
     passos,
     minutosTotal: passos.reduce((soma, p) => soma + p.minutos, 0),
-    objetivo: OBJETIVO_DA_DOR[ordemDeDores[0]],
+    objetivo: objetivoVisivel(OBJETIVO_DA_DOR[ordemDeDores[0]], ocultos),
   };
 }

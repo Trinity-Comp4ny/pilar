@@ -86,7 +86,8 @@ test("pagamento confirmado vira conta com empresa e o dono entra pelo convite", 
   await page.waitForURL(/\/profile-setup/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "Seu acesso" })).toBeVisible({ timeout: 15_000 });
 
-  // SPEC 165: duas etapas. Acesso (nome, senha sem confirmação, termos) e contato (celular e função).
+  // SPEC 165: duas etapas. Acesso (nome, senha sem confirmação, termos) e contato (celular).
+  // SPEC 177: a função do dono é pergunta do onboarding, depois do escritório.
   await page.getByPlaceholder("Ex: Maria").fill("Ana");
   await page.getByPlaceholder("Ex: Souza").fill("Jornada");
   const senha = page.getByPlaceholder("••••••••");
@@ -97,8 +98,6 @@ test("pagamento confirmado vira conta com empresa e o dono entra pelo convite", 
   await page.getByRole("button", { name: /Continuar/ }).click();
 
   await page.getByPlaceholder("(00) 00000-0000").fill("11988887777");
-  // SPEC 149: a função no escritório é obrigatória no perfil.
-  await page.getByRole("radio", { name: "Sócio ou diretor" }).click();
   await page.getByRole("button", { name: /Continuar/ }).click();
 
   await page.waitForURL(/\/(inicio|company-setup)/, { timeout: 20_000 });

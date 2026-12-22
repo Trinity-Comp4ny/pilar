@@ -11,6 +11,20 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-22 · O onboarding monta o aplicativo
+
+**Decisão:** depois de criar a conta, a pessoa responde perguntas curtas e a Pilar se ajusta na hora: menu, Início,
+primeiro fluxo e primeiro passo. Cada pergunta muda algo visível; se não muda, sai. Módulo que o escritório oculta
+some também para o dono, com "mostrar" sempre à mão em Configurações → Módulos.
+
+Contexto: o dono recusou a ideia centrada em subir uma proposta em PDF e aprovou o protótipo de perguntas que
+personalizam. PDF, planilha e projeto de exemplo ficam para as próximas fases. Detalhe na
+[SPEC 177](../specs/177-onboarding-que-monta-o-aplicativo.md) e no
+[ADR 0071](../architecture/adr/0071-modulo-oculto-da-empresa-vale-para-o-admin.md).
+
+**Supera:** as perguntas de aprofundamento, projetos ativos e ferramentas da SPEC 165, e "admin nunca é restringido" do
+ADR 0066.
+
 ## 2026-12-21 · Visual mais sóbrio: canto de 8 px, Geist no app e tema num lugar só
 
 **Decisão:** botão deixa de ser pílula e passa a 8 px no app e na landing; o app usa Geist; o verde

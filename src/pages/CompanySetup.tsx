@@ -20,17 +20,18 @@ import {
 } from "@/schemas";
 import { Logo } from "@/components/Logo";
 import { BusyMark } from "@/components/motion/BusyMark";
-import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { EtapasProgress } from "@/components/onboarding/EtapasProgress";
 import { cn } from "@/lib/utils";
 import { useConsultaCnpj, type ConsultaCnpj } from "@/hooks/useConsultaCnpj";
-import { PORTES, normalizarSite } from "@/lib/perfilEscritorio";
+import { DISCIPLINAS, normalizarSite } from "@/lib/perfilEscritorio";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useOnboardingRespostas } from "@/hooks/useOnboardingRespostas";
 import { ROTULOS_CADASTRO_DONO } from "@/lib/onboarding/etapasCadastro";
 import { dorPrincipalDe, type RespostasOnboarding } from "@/lib/onboarding/dores";
 import type { PlanoOnboarding } from "@/lib/onboarding/plano";
+import { primeiroPasso } from "@/lib/onboarding/personalizacao";
+import { aplicarPersonalizacao } from "@/lib/onboarding/aplicar";
 import { PainelPilar } from "@/components/auth/PainelPilar";
 
 type Etapa = "escritorio" | "wizard";
@@ -47,9 +48,8 @@ function formatarCnpj(v: string): string {
 
 /**
  * Configuração do escritório pelo dono (SPEC 149), etapas 3 e 4 de 4:
- * "Seu escritório" (nome, CNPJ, site, porte) e
- * "Por onde começar" (pilar de partida e convite opcional de colegas). Tudo
- * que o ultra-admin anotou na criação já vem preenchido.
+ * "Seu escritório" (nome, CNPJ, site) e as perguntas que montam o app (SPEC 177).
+ * Tudo que o ultra-admin anotou na criação já vem preenchido.
  */
 export default function CompanySetup() {
   usePageTitle("Configuração da Empresa");
@@ -57,7 +57,7 @@ export default function CompanySetup() {
   const [isLoading, setIsLoading] = useState(false);
   const [concluindo, setConcluindo] = useState(false);
   const navigate = useNavigate();
-  const { profile, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
 
   const form = useForm<CompanySetupFormInput, unknown, CompanySetupFormData>({
     resolver: zodResolver(companySetupSchema),
@@ -76,8 +76,6 @@ export default function CompanySetup() {
       name: empresa.nome ?? "",
       cnpj: empresa.cnpj ? formatarCnpj(empresa.cnpj) : "",
       site: empresa.site ?? "",
-      porte: empresa.porte ?? "",
-      disciplinas: empresa.disciplinas ?? [],
     });
     setHydrated(true);
   }, [profile?.empresas, hydrated, reset]);
@@ -85,8 +83,8 @@ export default function CompanySetup() {
   const empresaId = profile?.empresa_id ?? null;
   const receita = useConsultaCnpj(form.watch("cnpj") ?? "");
 
-  // Etapa 2: grava o perfil do escritório já (sem concluir o onboarding), para
-  // não perder o que foi digitado se a pessoa fechar a aba na etapa 3.
+  // Grava o perfil do escritório já (sem concluir o onboarding), para
+  // não perder o que foi digitado se a pessoa fechar a aba nas perguntas.
   const salvarEscritorio = async (values: CompanySetupFormData) => {
     if (!empresaId) {
       toast.error("Empresa não encontrada");
@@ -111,8 +109,6 @@ export default function CompanySetup() {
           nome: values.name,
           cnpj: values.cnpj || null,
           site: normalizarSite(values.site ?? ""),
-          porte: values.porte || null,
-          disciplinas: values.disciplinas.length > 0 ? values.disciplinas : null,
           ...doEndereco,
         })
         .eq("id", empresaId);
@@ -129,8 +125,6 @@ export default function CompanySetup() {
 
       analytics.track("onboarding_etapa_concluida", {
         etapa: "escritorio",
-        porte: values.porte || "sem_resposta",
-        disciplinas: values.disciplinas.length,
         tem_site: Boolean(values.site),
         tem_cnpj: Boolean(values.cnpj),
       });
@@ -156,32 +150,57 @@ export default function CompanySetup() {
   };
 
   const concluir = async (finais: RespostasOnboarding, plano: PlanoOnboarding) => {
-    if (!empresaId) return;
+    if (!empresaId || !user) return;
     setConcluindo(true);
     try {
+      const { funcao, porte, tipoNegocio, inicio, entregas = [] } = finais.contexto;
+      const { falhas, ocultos } = await aplicarPersonalizacao(finais, empresaId, user.id);
+
+      const disciplinas = entregas.filter((e) => DISCIPLINAS.some((d) => d.value === e));
       const { error } = await supabase
         .from("empresas")
-        .update({ objetivo_inicial: plano.objetivo, onboarding_completed: true })
+        .update({
+          objetivo_inicial: plano.objetivo,
+          onboarding_completed: true,
+          ...(porte ? { porte } : {}),
+          ...(disciplinas.length > 0 ? { disciplinas } : {}),
+        })
         .eq("id", empresaId);
       if (error) throw error;
 
       await salvar({ ...finais, concluidoEm: new Date().toISOString() });
+      // Atualizar o perfil faz o guarda de rota tirar a pessoa daqui: o destino vai junto para ele respeitar.
+      const destino = primeiroPasso(inicio)?.rota ?? "/inicio";
+      navigate("/company-setup", { replace: true, state: { destino } });
       await refreshProfile();
 
       analytics.track("onboarding_dor_escolhida", {
         dores: finais.dores,
         principal: dorPrincipalDe(finais.dores, finais.dorPrincipal) ?? "sem_resposta",
-        tem_texto: Boolean(finais.textoLivre.trim()),
       });
       analytics.track("onboarding_plano_gerado", {
         passos: plano.passos.map((p) => p.key),
         minutos: plano.minutosTotal,
       });
+      analytics.track("onboarding_personalizado", {
+        tipo_negocio: tipoNegocio ?? "sem_resposta",
+        funcao: funcao ?? "sem_resposta",
+        porte: porte ?? "sem_resposta",
+        inicio: inicio ?? "sem_resposta",
+        modulos_ocultos: ocultos,
+        falhas,
+      });
       analytics.track("onboarding_objetivo_escolhido", { objetivo: plano.objetivo });
       analytics.track("empresa_onboarding_concluido", { empresa_id: empresaId });
 
-      toast.success("Escritório configurado.", { description: "Boas-vindas à Pilar." });
-      navigate("/inicio");
+      if (falhas.length > 0) {
+        toast.warning("Parte da personalização não foi salva", {
+          description: "Você ajusta o menu em Configurações e os blocos no próprio Início.",
+        });
+      } else {
+        toast.success("Escritório configurado.", { description: "Boas-vindas à Pilar." });
+      }
+      navigate(destino, { replace: true });
     } catch (err: unknown) {
       toast.error("Erro ao salvar", { description: getSafeErrorMessage(err) });
     } finally {
@@ -196,16 +215,20 @@ export default function CompanySetup() {
       <OnboardingWizard
         nome={nome}
         empresaNome={form.getValues("name") || profile?.empresas?.nome || "seu escritório"}
-        porte={form.getValues("porte") || profile?.empresas?.porte || null}
-        respostasIniciais={respostas}
+        respostasIniciais={{
+          ...respostas,
+          // O que já se sabe entra marcado: a pessoa confirma em vez de responder de novo.
+          contexto: {
+            entregas: (profile?.empresas?.disciplinas ?? []).filter((d) => d !== "outra"),
+            funcao: profile?.funcao ?? undefined,
+            porte: profile?.empresas?.porte ?? undefined,
+            ...respostas.contexto,
+          },
+        }}
         onSalvar={salvarRascunho}
         onConcluir={concluir}
-        onResponder={(pergunta, r) =>
-          analytics.track("onboarding_pergunta_respondida", {
-            pergunta,
-            respondeu:
-              r.dores.length > 0 || Boolean(r.contexto.projetosAtivos) || (r.contexto.ferramentas ?? []).length > 0,
-          })
+        onResponder={(pergunta, respondeu) =>
+          analytics.track("onboarding_pergunta_respondida", { pergunta, respondeu })
         }
         concluindo={concluindo}
         onVoltarAoCadastro={() => setEtapa("escritorio")}
@@ -313,25 +336,6 @@ export default function CompanySetup() {
                 </div>
 
                 <ResultadoReceita consulta={receita} />
-
-                <FormField
-                  control={form.control}
-                  name="porte"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-ink-soft font-medium">Quantas pessoas trabalham aí</FormLabel>
-                      <FormControl>
-                        <EscolhaChips
-                          ariaLabel="Quantas pessoas trabalham no escritório"
-                          opcoes={PORTES}
-                          value={field.value || null}
-                          onChange={field.onChange}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
                 <Button
                   variant="brand"

@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   resolve: vi.fn<(q: ChainQuery) => ChainResult>(),
   calls: [] as ChainQuery[],
   auth: { getUser: vi.fn(), updateUser: vi.fn() },
+  rpc: vi.fn(),
   refreshProfile: vi.fn(),
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
@@ -19,7 +20,7 @@ vi.mock("@/integrations/supabase/client", async () => {
   const { createSupabaseFrom } = await import("@/test/supabaseChain");
   const chain = createSupabaseFrom((q) => h.resolve(q));
   h.calls = chain.calls;
-  return { supabase: { from: chain.from, auth: h.auth } };
+  return { supabase: { from: chain.from, auth: h.auth, rpc: h.rpc } };
 });
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ refreshProfile: h.refreshProfile }) }));
 vi.mock("sonner", () => ({ toast: { error: h.toastError, success: h.toastSuccess } }));
@@ -125,6 +126,7 @@ beforeEach(() => {
   h.calls.length = 0;
   h.auth.updateUser.mockResolvedValue({ error: null });
   h.refreshProfile.mockResolvedValue(undefined);
+  h.rpc.mockResolvedValue({ error: null });
   usuario({ invite: true });
   cenario();
 });
@@ -264,9 +266,52 @@ describe("ProfileSetup", () => {
     renderPage();
     const user = userEvent.setup();
     await user.click(await screen.findByRole("checkbox", { name: /Li e concordo/ }));
-    await preencherBasico(user);
+    await preencherAcesso(user);
+    await user.type(await screen.findByPlaceholderText("(00) 00000-0000"), "11999998888");
+    // SPEC 177: o dono responde a função nas perguntas do escritório, não aqui.
+    expect(screen.queryByRole("radio", { name: "Sócio ou diretor" })).not.toBeInTheDocument();
     await user.click(salvar());
     expect(await screen.findByTestId("company-setup")).toBeInTheDocument();
+    const update = h.calls.find((c) => c.table === "profiles" && c.op === "update");
+    expect(update?.payload).not.toHaveProperty("funcao");
+    expect(h.rpc).not.toHaveBeenCalled();
+  });
+
+  it("convidado entra com o Início da função dele, sem módulo que a empresa ocultou (SPEC 177)", async () => {
+    usuario({ provider: "google", identities: ["google"] });
+    cenario({
+      profile: {
+        first_name: "",
+        last_name: "",
+        contato: "",
+        empresa_id: "e1",
+        empresas: { nome: "Alfa Engenharia", onboarding_completed: true, modulos_ocultos: ["obras"] },
+      },
+    });
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("checkbox", { name: /Li e concordo/ }));
+    await preencherBasico(user);
+    await user.click(salvar());
+    await screen.findByTestId("inicio");
+    expect(h.rpc).toHaveBeenCalledWith("set_painel_layout", {
+      p_layout: [
+        { w: "projetos_numeros", s: "meia", z: "topo" },
+        { w: "gestao_propostas_numeros", s: "meia", z: "topo" },
+      ],
+    });
+  });
+
+  it("falha ao montar o Início do convidado não trava a entrada", async () => {
+    usuario({ provider: "google", identities: ["google"] });
+    h.rpc.mockResolvedValue({ error: { message: "boom" } });
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("checkbox", { name: /Li e concordo/ }));
+    await preencherBasico(user);
+    await user.click(salvar());
+    expect(await screen.findByTestId("inicio")).toBeInTheDocument();
+    expect(h.toastError).not.toHaveBeenCalled();
   });
 
   it("pré-preenche com o que já existe no perfil", async () => {

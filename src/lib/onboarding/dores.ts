@@ -1,4 +1,6 @@
 import type { Objetivo } from "@/lib/perfilEscritorio";
+import type { FeatureModuleId as ModuleId } from "@/lib/features";
+import type { Inicio, TipoNegocio } from "@/lib/onboarding/personalizacao";
 
 /**
  * Questionário do onboarding inteligente (SPEC 165). Fonte única das dores, das
@@ -6,7 +8,8 @@ import type { Objetivo } from "@/lib/perfilEscritorio";
  * `onboarding_respostas` (a migration valida a lista de dores: mudou aqui, mude lá).
  */
 
-export const VERSAO_QUESTIONARIO = 1;
+/** 2 = perguntas que personalizam o app (SPEC 177). A versão 1 perguntava aprofundamento, projetos e ferramentas. */
+export const VERSAO_QUESTIONARIO = 2;
 export const MAX_DORES = 3;
 
 export const DORES = [
@@ -161,6 +164,13 @@ export interface RespostasOnboarding {
     aprofundamento?: { dor: Dor; resposta: string };
     projetosAtivos?: ProjetosAtivos;
     ferramentas?: Ferramenta[];
+    tipoNegocio?: TipoNegocio;
+    entregas?: string[];
+    funcao?: string;
+    porte?: string;
+    inicio?: Inicio;
+    /** Ajuste do dono na última tela. Ausente = vale a sugestão do tipo de negócio. */
+    modulosOcultos?: ModuleId[];
   };
   etapaAtual: number;
   concluidoEm: string | null;

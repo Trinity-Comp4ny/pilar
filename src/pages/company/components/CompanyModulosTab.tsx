@@ -39,7 +39,8 @@ export function CompanyModulosTab({ empresaId }: { empresaId: string | null | un
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
         Ocultar um módulo o tira do menu e das telas, sem apagar nenhum dado. Reative a qualquer momento. Ocultar não
-        restringe o acesso aos dados: serve para deixar o sistema limpo.
+        restringe o acesso aos dados: serve para deixar o sistema limpo. "Escritório todo" vale também para os
+        administradores.
       </p>
 
       <Card>

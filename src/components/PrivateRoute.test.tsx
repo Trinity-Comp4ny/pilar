@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import type { ComponentType } from "react";
 import type { ProfileWithEmpresa } from "@/contexts/AuthContext";
 
@@ -61,7 +61,12 @@ const baseAuth = {
 // não reconsultar a cada navegação. Isso vaza entre testes se o componente
 // for importado uma vez só: resetModules + reimport a cada teste garante
 // cache limpo, coerente com o mockSubStatus que cada teste define antes.
-async function renderPrivateRoute(initialRoute = "/inicio") {
+// O Layout é falso e não desenha a página filha: o destino se confere pelo endereço.
+function Endereco() {
+  return <div data-testid="endereco">{useLocation().pathname}</div>;
+}
+
+async function renderPrivateRoute(initialRoute: string | { pathname: string; state: unknown } = "/inicio") {
   vi.resetModules();
   const { PrivateRoute } = (await import("./PrivateRoute")) as { PrivateRoute: ComponentType };
 
@@ -74,9 +79,11 @@ async function renderPrivateRoute(initialRoute = "/inicio") {
             <Route path="/inicio" element={<div data-testid="inicio">Início</div>} />
             <Route path="/profile-setup" element={<div data-testid="profile-setup">Profile Setup</div>} />
             <Route path="/company-setup" element={<div data-testid="company-setup">Company Setup</div>} />
+            <Route path="/gestao/clientes" element={null} />
             <Route path="/mfa" element={<div data-testid="mfa">MFA</div>} />
           </Route>
         </Routes>
+        <Endereco />
       </MemoryRouter>
     </QueryClientProvider>
   );
@@ -207,6 +214,23 @@ describe("PrivateRoute", () => {
     await waitFor(() => {
       expect(screen.getByTestId("company-setup")).toBeInTheDocument();
     });
+  });
+
+  it("quem conclui o onboarding segue para o começo que escolheu (SPEC 177)", async () => {
+    mockUseAuth.mockReturnValue({
+      ...baseAuth,
+      isAuthenticated: true,
+      loading: false,
+      profile: {
+        id: "user-123",
+        empresa_id: "empresa-123",
+        role: "admin",
+        onboarding_completed: true,
+        empresas: { onboarding_completed: true } as ProfileWithEmpresa["empresas"],
+      } as ProfileWithEmpresa,
+    });
+    await renderPrivateRoute({ pathname: "/company-setup", state: { destino: "/gestao/clientes" } });
+    await waitFor(() => expect(screen.getByTestId("endereco")).toHaveTextContent("/gestao/clientes"));
   });
 
   it("não empurra para /mfa/setup quem não tem MFA ativo (ADR 0031)", async () => {

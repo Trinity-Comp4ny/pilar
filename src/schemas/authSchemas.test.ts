@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { companySetupSchema, loginSchema, profileSetupSchema, signupSchema } from "./authSchemas";
+import {
+  companySetupSchema,
+  loginSchema,
+  profileSetupDonoSchema,
+  profileSetupSchema,
+  signupSchema,
+} from "./authSchemas";
 
 describe("companySetupSchema — CNPJ checksum", () => {
   it("aceita CNPJ válido formatado", () => {
@@ -103,21 +109,8 @@ describe("profileSetupSchema", () => {
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.issues.find((i) => i.path.includes("funcao"))?.message).toContain("função");
   });
-});
 
-describe("companySetupSchema — perfil do escritório (SPEC 149)", () => {
-  it("aceita o perfil completo", () => {
-    const r = companySetupSchema.safeParse({
-      name: "Alfa",
-      site: "alfa.com.br",
-      porte: "6-15",
-      disciplinas: ["estrutural", "arquitetura"],
-    });
-    expect(r.success).toBe(true);
-  });
-
-  it("recusa valor fora das listas", () => {
-    expect(companySetupSchema.safeParse({ name: "Alfa", porte: "100" }).success).toBe(false);
-    expect(companySetupSchema.safeParse({ name: "Alfa", disciplinas: ["eletrica"] }).success).toBe(false);
+  it("para o dono a função é pergunta do onboarding e não trava (SPEC 177)", () => {
+    expect(profileSetupDonoSchema.safeParse({ ...validBase, funcao: "" }).success).toBe(true);
   });
 });

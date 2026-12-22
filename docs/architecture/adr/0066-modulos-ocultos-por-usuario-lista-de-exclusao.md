@@ -22,7 +22,8 @@ usa Obras não carregue o módulo no menu.
 2. **Dois níveis, mesma lista.** Módulo oculto para a empresa (`empresas.modulos_ocultos`) e para o
    usuário (`profiles.modulos_ocultos`). O efetivo é a união dos dois.
 3. **Granularidade só por módulo** (`gestao`, `projetos`, `obras`). Sem sub-feature por usuário.
-4. **Admin da empresa e ultra_admin nunca são restringidos.**
+4. **Admin da empresa e ultra_admin nunca são restringidos.** Superado em parte pelo
+   [ADR 0071](./0071-modulo-oculto-da-empresa-vale-para-o-admin.md): a lista da empresa vale para o admin.
 5. **Fase 1 é gate de experiência** (menu, rota, atalhos, cards), no mesmo espírito do
    [ADR 0019](./0019-features-como-controle-de-rollout-nao-de-plano.md): não é fronteira de dados. A
    fronteira de dados (RLS) fica para a fase 2, só se cliente exigir confidencialidade, começando
