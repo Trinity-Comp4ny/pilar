@@ -102,6 +102,15 @@ export function recusarAppExterno(req: Request): Response | null {
   return safeErrorResponse(403, "Apps conectados à Pilar têm acesso somente leitura, pelo conector.", req);
 }
 
+// A stateless Edge Function has no stored Supabase Auth session. Always pass
+// the JWT explicitly to auth.getUser(token), rather than getUser() which relies
+// on a cached session. Never log or parse the token as authorization evidence.
+export function extrairJwtBearer(req: Request): string | null {
+  const header = req.headers.get("Authorization");
+  const match = header?.match(/^Bearer\\s+([^\\s]+)$/i);
+  return match?.[1] ?? null;
+}
+
 // ---------------------------------------------------------------------------
 // Auth — validate Bearer format and return authenticated Supabase client
 // ---------------------------------------------------------------------------
@@ -115,7 +124,8 @@ export async function authenticateUser(req: Request): Promise<AuthSuccess | Auth
     return { error: safeErrorResponse(401, "Authorization token required", req) };
   }
 
-  if (!authHeader.startsWith("Bearer ") || authHeader.length <= "Bearer ".length) {
+  const jwt = extrairJwtBearer(req);
+  if (!jwt) {
     return { error: safeErrorResponse(401, "Invalid authorization format", req) };
   }
 
@@ -126,7 +136,7 @@ export async function authenticateUser(req: Request): Promise<AuthSuccess | Auth
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser(jwt);
   if (authError || !user) {
     return { error: safeErrorResponse(401, "User not authenticated", req) };
   }
