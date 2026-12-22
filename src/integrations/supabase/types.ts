@@ -942,10 +942,12 @@ export type Database = {
           evidencia: string | null
           id: string
           local: string | null
+          mensagem_id: string | null
           numero: number
           prazo: string | null
           prioridade: string
           projeto_id: string
+          registro_id: string | null
           resolvido_em: string | null
           responsavel_id: string | null
           situacao: string
@@ -963,10 +965,12 @@ export type Database = {
           evidencia?: string | null
           id?: string
           local?: string | null
+          mensagem_id?: string | null
           numero: number
           prazo?: string | null
           prioridade?: string
           projeto_id: string
+          registro_id?: string | null
           resolvido_em?: string | null
           responsavel_id?: string | null
           situacao?: string
@@ -984,10 +988,12 @@ export type Database = {
           evidencia?: string | null
           id?: string
           local?: string | null
+          mensagem_id?: string | null
           numero?: number
           prazo?: string | null
           prioridade?: string
           projeto_id?: string
+          registro_id?: string | null
           resolvido_em?: string | null
           responsavel_id?: string | null
           situacao?: string
@@ -1030,6 +1036,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "apontamentos_mensagem_id_fkey"
+            columns: ["mensagem_id"]
+            isOneToOne: false
+            referencedRelation: "portal_mensagens"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "apontamentos_projeto_id_fkey"
             columns: ["projeto_id"]
             isOneToOne: false
@@ -1041,6 +1054,13 @@ export type Database = {
             columns: ["projeto_id"]
             isOneToOne: false
             referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_registro_id_fkey"
+            columns: ["registro_id"]
+            isOneToOne: false
+            referencedRelation: "obra_registro"
             referencedColumns: ["id"]
           },
           {
@@ -13453,6 +13473,15 @@ export type Database = {
           servico: string
           ultima_execucao: string
         }[]
+      }
+      apontamento_de_origem: {
+        Args: {
+          p_dados: Json
+          p_mensagem?: string
+          p_projeto: string
+          p_registro?: string
+        }
+        Returns: string
       }
       apontamento_mover: {
         Args: {

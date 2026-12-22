@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MessageSquare, Send, StickyNote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,7 +16,7 @@ import {
 } from "@/components/portal/useConversaPortal";
 import { formatDateTimeCurto } from "@/lib/format";
 
-function Balao({ m, lado }: { m: MensagemPortal; lado: LadoConversa }) {
+function Balao({ m, lado, acao }: { m: MensagemPortal; lado: LadoConversa; acao?: ReactNode }) {
   // O lado de quem olha fica à direita: o cliente vê as dele à direita, a equipe vê as do escritório.
   const direita = (lado === "cliente") === (m.autor_tipo === "cliente");
   const minha = m.minha;
@@ -42,6 +42,7 @@ function Balao({ m, lado }: { m: MensagemPortal; lado: LadoConversa }) {
       <span className="px-1 text-xs text-muted-foreground">
         {minha ? "Você" : m.autor_nome} · {formatDateTimeCurto(m.created_at)}
       </span>
+      {acao}
     </li>
   );
 }
@@ -55,13 +56,15 @@ interface ConversaPortalProps {
   className?: string;
   /** Conversa fechada (ex.: painel recolhido) não consulta nem marca como lida. */
   ativo?: boolean;
+  /** Ação embaixo de cada mensagem do cliente (só para a equipe). */
+  acaoDaMensagem?: (m: MensagemPortal) => ReactNode;
 }
 
 /**
  * Conversa do portal, a mesma para o cliente e para a equipe (BEZ-575). Aparece no painel
  * "Falar com o escritório", na aba Cliente do projeto/obra e no fio de cada solicitação.
  */
-export function ConversaPortal({ lado, escopo, vazio, className, ativo = true }: ConversaPortalProps) {
+export function ConversaPortal({ lado, escopo, vazio, className, ativo = true, acaoDaMensagem }: ConversaPortalProps) {
   const { mensagens, enviar } = useConversaPortal(lado, escopo, ativo);
   const [texto, setTexto] = useState("");
   const [interna, setInterna] = useState(false);
@@ -113,7 +116,7 @@ export function ConversaPortal({ lado, escopo, vazio, className, ativo = true }:
         ) : (
           <ul className="space-y-3">
             {(mensagens.data ?? []).map((m) => (
-              <Balao key={m.id} m={m} lado={lado} />
+              <Balao key={m.id} m={m} lado={lado} acao={m.autor_tipo === "cliente" && acaoDaMensagem?.(m)} />
             ))}
           </ul>
         )}

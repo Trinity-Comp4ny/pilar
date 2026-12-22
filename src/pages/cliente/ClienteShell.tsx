@@ -40,7 +40,7 @@ interface ClienteShellProps {
 }
 
 const projetoNavItems = [
-  { path: "", label: "Visão Geral", icon: FolderKanban, end: true },
+  { path: "", label: "Visão geral", icon: FolderKanban, end: true },
   { path: "/financeiro", label: "Financeiro", icon: DollarSign, end: false },
   { path: "/arquivos", label: "Arquivos", icon: FolderOpen, end: false },
 ];
@@ -69,7 +69,7 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
   };
 
   return (
-    <div className="min-h-dvh bg-muted flex flex-col">
+    <div className="min-h-dvh bg-background flex flex-col">
       {/* Header: subtítulo "Portal do Cliente" e o texto de "Voltar ao
           painel" somem em mobile (achado da auditoria: "Portal do Cliente"
           quebrava em 2 linhas coladas no logo, e o botão de admin espremia o

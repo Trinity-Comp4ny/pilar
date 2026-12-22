@@ -116,6 +116,17 @@ describe("PortalAditivos", () => {
   });
 });
 
+describe("PortalAditivos no início do portal", () => {
+  it("abre resumido e mostra a resposta ao tocar em Ver e responder", async () => {
+    lista = [pendente];
+    montar(<PortalAditivos mostrar="pendentes" resumido />);
+    const abrir = await screen.findByRole("button", { name: "Ver e responder" });
+    expect(screen.queryByLabelText("Seu nome completo")).not.toBeInTheDocument();
+    fireEvent.click(abrir);
+    expect(screen.getByLabelText("Seu nome completo")).toBeInTheDocument();
+  });
+});
+
 describe("PendenciasCard com aditivo esperando resposta", () => {
   it("não diz que não há pendência", () => {
     const { container, rerender } = render(

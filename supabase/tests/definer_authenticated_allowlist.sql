@@ -29,9 +29,9 @@ CREATE TEMP TABLE _declarada (nome text PRIMARY KEY);
 INSERT INTO _declarada (nome)
 SELECT unnest(ARRAY[
   'aceitar_convite_pendente', 'admin_create_company_owner', 'agente_pendencias_atualizar',
-  'agente_servico_definir', 'agentes_historico', 'agentes_servicos', 'apontamento_mover',
-  'apontamento_salvar', 'apontamentos_cobrar', 'aprovar_orcamento_agente', 'ata_excluir',
-  'ata_item_decidir', 'ata_salvar', 'avisar_admin_capacidade', 'campo_aceitar_audio',
+  'agente_servico_definir', 'agentes_historico', 'agentes_servicos', 'apontamento_de_origem',
+  'apontamento_mover', 'apontamento_salvar', 'apontamentos_cobrar', 'aprovar_orcamento_agente',
+  'ata_excluir', 'ata_item_decidir', 'ata_salvar', 'avisar_admin_capacidade', 'campo_aceitar_audio',
   'campo_convite_definir_senha', 'campo_criar_tarefa', 'campo_listar_contas_obra',
   'campo_listar_fornecedores', 'campo_listar_rdos', 'campo_listar_registros',
   'campo_listar_tarefas', 'campo_login', 'campo_registrar_efetivo', 'campo_registrar_impedimento',

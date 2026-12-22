@@ -260,7 +260,7 @@ export default function ObraDetalhePage() {
         </TabsContent>
         {showDiario && (
           <TabsContent value="diario">
-            <ObraDiarioTab obraId={obra.id} canEdit={canEdit} />
+            <ObraDiarioTab obraId={obra.id} projetoId={obra.projeto_id} canEdit={canEdit} />
           </TabsContent>
         )}
         {showCronograma && (
