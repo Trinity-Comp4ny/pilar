@@ -191,6 +191,8 @@ export interface ProjetoDisciplinaDB {
   data_fim: string | null;
   data_fim_real: string | null;
   data_fim_base?: string | null;
+  /** Revisões previstas no contrato. Nulo = não informado (SPEC 183). */
+  revisoes_incluidas?: number | null;
   observacoes: string | null;
   prioridade: string | null;
   justificativa_atraso: string | null;

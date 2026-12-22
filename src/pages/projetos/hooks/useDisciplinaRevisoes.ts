@@ -54,15 +54,25 @@ export function useDisciplinaRevisoes(disciplinaId: string | undefined) {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["disciplina-revisoes", disciplinaId] });
     queryClient.invalidateQueries({ queryKey: ["projeto-disciplina-revisoes-counts"] });
+    queryClient.invalidateQueries({ queryKey: ["revisoes-do-projeto"] });
   };
 
   const registrar = useMutation({
-    mutationFn: async ({ motivo, solicitadaEm }: { motivo: string; solicitadaEm?: string }) => {
+    mutationFn: async ({
+      motivo,
+      solicitadaEm,
+      causa,
+    }: {
+      motivo: string;
+      solicitadaEm?: string;
+      causa?: string | null;
+    }) => {
       if (!disciplinaId) throw new Error("Disciplina ainda não foi salva");
       const { error } = await supabase.rpc("rpc_registrar_revisao", {
         p_disciplina_id: disciplinaId,
         p_motivo: motivo,
         ...(solicitadaEm ? { p_solicitada_em: solicitadaEm } : {}),
+        ...(causa ? { p_causa: causa } : {}),
       });
       if (error) throw error;
     },

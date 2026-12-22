@@ -7,7 +7,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(11);
+SELECT plan(16);
 
 INSERT INTO public.empresas (id, nome, owner_id, onboarding_completed, features)
 VALUES
@@ -152,6 +152,37 @@ SELECT throws_ok(
 SELECT lives_ok(
   $$ SELECT public.rpc_registrar_revisao('ffffffff-0000-0000-0000-00000000e001', 'segunda rodada de ajuste') $$,
   'nova revisão é aceita depois da anterior concluída'
+);
+
+-- =============================================
+-- Causa da revisão (SPEC 183)
+-- =============================================
+RESET ROLE;
+UPDATE public.projeto_disciplina_revisoes SET concluida_em = current_date WHERE concluida_em IS NULL;
+SET LOCAL session_replication_role = 'replica';
+UPDATE public.profiles SET role = 'admin' WHERE id IN
+  ('77777777-0000-0000-0000-00000000e001', '77777777-0000-0000-0000-00000000e002');
+SET LOCAL session_replication_role = 'origin';
+SELECT test_set_auth('77777777-0000-0000-0000-00000000e001');
+SELECT lives_ok(
+  $$ SELECT public.rpc_registrar_revisao('ffffffff-0000-0000-0000-00000000e001', 'vão novo na sala', current_date, 'cliente') $$,
+  'registra já com a causa'
+);
+SELECT throws_ok(
+  $$ SELECT public.rpc_definir_causa_revisao((SELECT id FROM public.projeto_disciplina_revisoes WHERE motivo = 'vão novo na sala'), 'azar') $$,
+  '23514', NULL, 'causa fora da lista é recusada'
+);
+SELECT public.rpc_definir_causa_revisao((SELECT id FROM public.projeto_disciplina_revisoes WHERE motivo = 'vão novo na sala'), 'interno');
+SELECT is((SELECT causa FROM public.projeto_disciplina_revisoes WHERE motivo = 'vão novo na sala'), 'interno', 'a pessoa reclassifica');
+SELECT throws_ok(
+  $$ UPDATE public.projeto_disciplinas SET revisoes_incluidas = -1 WHERE id = 'ffffffff-0000-0000-0000-00000000e001' $$,
+  '23514', NULL, 'limite negativo é recusado'
+);
+SELECT set_config('teste.rev', (SELECT id::text FROM public.projeto_disciplina_revisoes WHERE motivo = 'vão novo na sala'), true);
+SELECT test_set_auth('77777777-0000-0000-0000-00000000e002');
+SELECT throws_ok(
+  $$ SELECT public.rpc_definir_causa_revisao(current_setting('teste.rev')::uuid, 'cliente') $$,
+  '42501', NULL, 'outra empresa não classifica'
 );
 
 SELECT * FROM finish();

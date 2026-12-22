@@ -611,6 +611,7 @@ export function ProjetoDetailTabs({
               canEdit={canEdit}
               disciplinas={Array.from(new Set(dbDisciplinas.map((d) => d.nome)))}
               opcoesDisciplina={dbDisciplinas.map(({ id, nome }) => ({ id, nome }))}
+              dbDisciplinas={dbDisciplinas}
               podeVerFinanceiro={can("financeiro")}
               aditivoDestacado={aditivoDestacado}
             />

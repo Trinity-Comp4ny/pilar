@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 237,
+    "authenticated_chamavel": 238,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -145,5 +145,8 @@
   },
   "_aumento_conciliacao_bancaria": {
     "authenticated_chamavel": "231 -> 237 em staging: extrato_importar, fila, conciliar, lancar, ignorar e desfazer conferem empresa e acesso ao financeiro (SPEC 178)"
+  },
+  "_aumento_causa_revisao": {
+    "authenticated_chamavel": "237 -> 238 em staging: rpc_definir_causa_revisao confere empresa e edição de projetos (SPEC 183)"
   }
 }

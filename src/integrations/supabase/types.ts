@@ -8567,6 +8567,7 @@ export type Database = {
       }
       projeto_disciplina_revisoes: {
         Row: {
+          causa: string | null
           concluida_em: string | null
           concluida_por: string | null
           created_at: string
@@ -8577,6 +8578,7 @@ export type Database = {
           solicitada_em: string
         }
         Insert: {
+          causa?: string | null
           concluida_em?: string | null
           concluida_por?: string | null
           created_at?: string
@@ -8587,6 +8589,7 @@ export type Database = {
           solicitada_em?: string
         }
         Update: {
+          causa?: string | null
           concluida_em?: string | null
           concluida_por?: string | null
           created_at?: string
@@ -8672,6 +8675,7 @@ export type Database = {
           prestador_nome: string | null
           prioridade: string | null
           projeto_id: string
+          revisoes_incluidas: number | null
           status: string | null
           tipo_execucao: string
           updated_at: string | null
@@ -8699,6 +8703,7 @@ export type Database = {
           prestador_nome?: string | null
           prioridade?: string | null
           projeto_id: string
+          revisoes_incluidas?: number | null
           status?: string | null
           tipo_execucao?: string
           updated_at?: string | null
@@ -8726,6 +8731,7 @@ export type Database = {
           prestador_nome?: string | null
           prioridade?: string | null
           projeto_id?: string
+          revisoes_incluidas?: number | null
           status?: string | null
           tipo_execucao?: string
           updated_at?: string | null
@@ -14257,6 +14263,10 @@ export type Database = {
       rpc_custo_real_projeto: { Args: { p_projeto_id: string }; Returns: Json }
       rpc_daily_maintenance: { Args: never; Returns: Json }
       rpc_dashboard_rentabilidade: { Args: never; Returns: Json }
+      rpc_definir_causa_revisao: {
+        Args: { p_causa: string; p_revisao_id: string }
+        Returns: undefined
+      }
       rpc_editar_transferencia: {
         Args: {
           p_conta_destino_id: string
@@ -14499,6 +14509,7 @@ export type Database = {
       }
       rpc_registrar_revisao: {
         Args: {
+          p_causa?: string
           p_disciplina_id: string
           p_motivo: string
           p_solicitada_em?: string
