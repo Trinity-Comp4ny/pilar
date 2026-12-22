@@ -69,7 +69,7 @@ test.describe("Portal Cliente — autenticado", () => {
 
     // Cliente com projeto: o detalhe abre. No seed local o cliente demo sempre tem um
     // (scripts/seed-demo.sql); em staging depende do usuário provisionado.
-    const projetos = page.locator('a[href^="/cliente/projeto/"]');
+    const projetos = page.locator('a[data-card][href^="/cliente/projeto/"]');
     if ((await projetos.count()) > 0) {
       const nomeProjeto = (await projetos.first().getByRole("heading").textContent())?.trim() ?? "";
       await projetos.first().click();
