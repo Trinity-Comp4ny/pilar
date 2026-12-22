@@ -44,6 +44,8 @@ pelo CEO em 2026-08-18). Encerrado com o CNPJ acima.
   (DECISOES 2026-11-27). Em `staging` o app já registrava o aceite como v2.2 com a página na v2.1.
 - **Publicar o site junto com o release do app:** até lá, produção mede o app só com consentimento e a
   v2.1 no ar está correta.
+- **No mesmo dia a página voltou para a v2.1**, para o site poder sair antes do app. No release do app:
+  trazer de volta o texto da v2.2 (commit 7ca78e0d) e ajustar `Privacidade.test.ts`.
 - Pendente: aviso por e-mail aos administradores (seção 12 da política), revisão de advogado e teste
   de legítimo interesse no RIPD.
 
