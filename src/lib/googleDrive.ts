@@ -80,13 +80,22 @@ export const criarPasta = (pastaPaiId: string, nome: string) =>
 export const moverParaLixeira = (arquivoId: string) =>
   invocar<{ ok: true }>("google-drive", { acao: "lixeira", arquivo_id: arquivoId }, "Não foi possível excluir.");
 
-/** Baixa o arquivo; documento do Google (sem binário) volta como link para abrir. */
-export async function baixarArquivo(item: ItemDrive): Promise<void> {
-  const r = await invocar<Blob | { abrir?: string }>(
+const pedirArquivo = (id: string) =>
+  invocar<Blob | { abrir?: string }>(
     "google-drive",
-    { acao: "baixar", arquivo_id: item.id },
+    { acao: "baixar", arquivo_id: id },
     "Não foi possível baixar o arquivo."
   );
+
+/** Conteúdo de um arquivo do Drive do escritório. Documento nativo do Google não tem binário: volta nulo. */
+export async function lerArquivoDoDrive(id: string): Promise<Blob | null> {
+  const r = await pedirArquivo(id);
+  return r instanceof Blob ? r : null;
+}
+
+/** Baixa o arquivo; documento do Google (sem binário) volta como link para abrir. */
+export async function baixarArquivo(item: ItemDrive): Promise<void> {
+  const r = await pedirArquivo(item.id);
   if (!(r instanceof Blob)) {
     if (r?.abrir) window.open(r.abrir, "_blank", "noopener,noreferrer");
     return;
