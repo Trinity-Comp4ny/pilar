@@ -17,6 +17,7 @@ import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supa
 import { withSentry, setSentryUser } from "../_shared/sentry.ts";
 import { checkDbRateLimit, limitarOuResponder } from "../_shared/db-rate-limit.ts";
 import { lerCorpoMcp } from "./entrada.ts";
+import { verificarUsuarioOAuth } from "./auth-bearer.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { claimsDoToken, clientIdDoAppExterno } from "../_shared/app-externo.ts";
 import { DESCRICOES, executarFerramenta } from "./ferramentas.ts";
@@ -153,7 +154,7 @@ serve(
     const {
       data: { user },
       error: erroAuth,
-    } = await comoUsuario.auth.getUser(bearer[1]);
+    } = await verificarUsuarioOAuth(comoUsuario, bearer[1]);
     if (erroAuth || !user) return naoAutorizado(true);
 
     // Stateless Streamable HTTP: GET autenticado continua 405 (não oferece SSE).
