@@ -15,7 +15,7 @@ vi.mock("@/integrations/supabase/client", async () => ({
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => true }));
 vi.mock("@/components/ui/select", async () => await import("../testing/nativeSelect"));
-vi.mock("../hooks/useContasOpcoes", () => ({
+vi.mock("@/hooks/useContasOpcoes", () => ({
   useContasOpcoes: () => [
     { id: "conta-1", nome: "Itaú PJ" },
     { id: "conta-2", nome: "Nubank" },
@@ -157,7 +157,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
     itens = [lanc({})];
     const { onMutated } = setup();
     fireEvent.click(botaoMarcar("Marcar pago"));
-    expect(screen.getByRole("heading", { name: "Confirmar recebimento/pagamento" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Registrar (pagamento|recebimento)$/ })).toBeInTheDocument();
     expect(sb.de("despesas", "update")).toHaveLength(0);
 
     escolherConta("conta-1");
@@ -245,7 +245,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
       expect(toast.error).toHaveBeenCalledWith("Não foi possível atualizar o status", expect.anything())
     );
     expect(onMutated).not.toHaveBeenCalled();
-    expect(screen.getByRole("heading", { name: "Confirmar recebimento/pagamento" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Registrar (pagamento|recebimento)$/ })).toBeInTheDocument();
   });
 
   it("já pago, transferência ou sem permissão: não oferece marcar", () => {
@@ -277,7 +277,7 @@ describe("LancamentosTable: excluir", () => {
     const { onMutated } = setup();
     const dlg = abrirExclusao("Aluguel");
     expect(within(dlg).getByText(/^Excluir despesa “.+”\?$/)).toBeInTheDocument();
-    expect(sb.client.rpc).not.toHaveBeenCalled();
+    expect(sb.argsRpc("rpc_soft_delete")).toBeUndefined();
     fireEvent.click(within(dlg).getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(onMutated).toHaveBeenCalled());
     // Soft delete (reversível), nunca DELETE físico.

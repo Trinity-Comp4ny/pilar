@@ -65,7 +65,7 @@ SELECT unnest(ARRAY[
   'mfa_generate_backup_codes', 'my_empresa_id', 'novidades_publicadas', 'ops_decidir_acao',
   'ops_definir_agente_ativo', 'ops_marcar_empresa_interna', 'ops_produto', 'ops_receita',
   'ops_saude_empresas', 'pagar_fatura', 'pedir_acesso', 'pilar_set_ultra_admin_scope',
-  'pode_acessar_proposta_pdf', 'portal_aprovar_entrega', 'portal_change_password',
+  'pode_acessar_lancamento_anexo', 'pode_acessar_proposta_pdf', 'portal_aprovar_entrega', 'portal_change_password',
   'portal_contar_mensagens_nao_lidas', 'portal_convite_consultar', 'portal_convite_definir_senha',
   'portal_enviar_mensagem', 'portal_get_projeto_disciplinas', 'portal_get_projeto_full',
   'portal_listar_aditivos', 'portal_listar_atualizacoes', 'portal_listar_documentos',

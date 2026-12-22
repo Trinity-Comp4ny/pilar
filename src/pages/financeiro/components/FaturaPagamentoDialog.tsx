@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
+import { MoneyInput } from "@/components/forms/MoneyInput";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormDialog } from "@/components/FormDialog";
 import { Separator } from "@/components/ui/separator";
+import { format, parseISO } from "date-fns";
 import { AlertCircle } from "lucide-react";
+import { formatValorToInput, parseCurrencyString } from "@/lib/currencyUtils";
 import { toast } from "sonner";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { usePagarFatura } from "../hooks/usePagarFatura";
@@ -37,6 +40,7 @@ export function FaturaPagamentoDialog({ fatura, contas, open, onOpenChange, onPa
   const formatCurrency = useMoneyMask();
   const [contaPagamentoId, setContaPagamentoId] = useState("");
   const [valorPagamento, setValorPagamento] = useState("");
+  const [data, setData] = useState("");
   const [prefilledFor, setPrefilledFor] = useState<string | null>(null);
   const pagarMutation = usePagarFatura();
 
@@ -48,7 +52,8 @@ export function FaturaPagamentoDialog({ fatura, contas, open, onOpenChange, onPa
   } else if (open && fatura && fatura.id !== prefilledFor) {
     setPrefilledFor(fatura.id);
     setContaPagamentoId(fatura.conta_pagamento_id || "");
-    setValorPagamento((fatura.valor_total - fatura.valor_pago).toFixed(2));
+    setValorPagamento(formatValorToInput(fatura.valor_total - fatura.valor_pago));
+    setData(format(new Date(), "yyyy-MM-dd"));
   }
 
   const handlePagar = () => {
@@ -57,8 +62,8 @@ export function FaturaPagamentoDialog({ fatura, contas, open, onOpenChange, onPa
       return;
     }
 
-    const valor = parseFloat(valorPagamento);
-    if (!valor || valor <= 0) {
+    const valor = parseCurrencyString(valorPagamento);
+    if (valor <= 0) {
       toast.error("Informe um valor de pagamento válido");
       return;
     }
@@ -71,7 +76,7 @@ export function FaturaPagamentoDialog({ fatura, contas, open, onOpenChange, onPa
     }
 
     pagarMutation.mutate(
-      { faturaId: fatura.id, contaId: contaPagamentoId, valor, dataPagamento: new Date() },
+      { faturaId: fatura.id, contaId: contaPagamentoId, valor, dataPagamento: data ? parseISO(data) : new Date() },
       {
         onSuccess: () => {
           toast.success("Fatura paga com sucesso!");
@@ -137,13 +142,13 @@ export function FaturaPagamentoDialog({ fatura, contas, open, onOpenChange, onPa
           </div>
 
           <div className="space-y-1.5">
-            <Label>Valor do pagamento (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              value={valorPagamento}
-              onChange={(e) => setValorPagamento(e.target.value)}
-            />
+            <Label>Data do pagamento</Label>
+            <DatePicker value={data} onChange={setData} />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="valor-fatura">Valor do pagamento (R$)</Label>
+            <MoneyInput id="valor-fatura" value={valorPagamento} onChange={setValorPagamento} />
             <p className="text-xs text-muted-foreground">
               Deixe o valor total para pagamento integral ou altere para pagamento parcial.
             </p>

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChainQuery, ChainResult } from "@/test/supabaseChain";
 import type { Celula } from "@/lib/planilha";
 
-/** Trazer projetos de uma planilha ou de uma proposta (SPEC 199). */
+/** Trazer projetos de uma planilha ou de uma proposta (SPEC 202). */
 
 const h = vi.hoisted(() => ({
   resolve: vi.fn<(q: ChainQuery) => ChainResult>(),

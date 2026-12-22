@@ -18,7 +18,7 @@ import { conferir, EntradaSchema, MAX_BYTES, promptDoSistema, SaidaSchema } from
 
 const TIPO = "proposta-ler";
 
-// SPEC 199: lê uma proposta (PDF ou foto) e devolve os dados do projeto para a pessoa conferir. Não guarda o arquivo e
+// SPEC 202: lê uma proposta (PDF ou foto) e devolve os dados do projeto para a pessoa conferir. Não guarda o arquivo e
 // não cria nada: quem cria o projeto é a pessoa, no aplicativo.
 serve(
   withSentry(TIPO, async (req) => {

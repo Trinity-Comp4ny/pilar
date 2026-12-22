@@ -16,6 +16,7 @@ import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 import { useLancamentosPaginados } from "../hooks/useLancamentosPaginados";
+import { temAnexo, useLancamentosComAnexo } from "../hooks/useLancamentoAnexos";
 import { useGruposParcelaResumo } from "../hooks/useGruposParcelaResumo";
 import type { LancamentosResumo } from "../hooks/useLancamentosResumo";
 import { invalidateLancamentos } from "../tabs/Lancamentos";
@@ -72,6 +73,7 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
   const paginated = useLancamentosPaginados({ filters, sortKey: sort.key, sortDir: sort.dir });
   const items = paginated.data;
   const loading = paginated.isLoading;
+  const comAnexo = useLancamentosComAnexo(items);
 
   // "Nenhum lançamento ainda" só quando vê tudo e sem filtro; senão é recorte.
   const hasActiveFilters =
@@ -85,7 +87,8 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
     filters.fornecedores.length > 0 ||
     filters.formasPagamento.length > 0 ||
     filters.valorMin.trim() !== "" ||
-    filters.valorMax.trim() !== "";
+    filters.valorMax.trim() !== "" ||
+    filters.semAnexo;
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [grouped, setGrouped] = useState<boolean>(() => localStorage.getItem("lancamentos.grouped") !== "false");
@@ -365,6 +368,7 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
           loading={loading}
           temFiltro={hasActiveFilters}
           canEdit={canEdit}
+          comAnexo={(l) => temAnexo(comAnexo, l)}
           isPaid={isPaidStatus}
           isOverdue={isOverdue}
           onOpen={setDetailTarget}
@@ -537,6 +541,7 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
                           l={row.data}
                           isChild={row.isChild}
                           isSel={selected.has(rowKey(row.data))}
+                          comAnexo={temAnexo(comAnexo, row.data)}
                           canEdit={canEdit}
                           cellPad={cellPad}
                           cellTextSize={cellTextSize}

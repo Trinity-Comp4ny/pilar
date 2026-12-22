@@ -2422,6 +2422,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
           valor: number
+          valor_original: number | null
         }
         Insert: {
           cartao_id?: string | null
@@ -2457,6 +2458,7 @@ export type Database = {
           updated_at?: string | null
           updated_by?: string | null
           valor: number
+          valor_original?: number | null
         }
         Update: {
           cartao_id?: string | null
@@ -2492,6 +2494,7 @@ export type Database = {
           updated_at?: string | null
           updated_by?: string | null
           valor?: number
+          valor_original?: number | null
         }
         Relationships: [
           {
@@ -4992,6 +4995,80 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lancamento_anexos: {
+        Row: {
+          caminho: string
+          created_at: string
+          criado_por: string | null
+          empresa_id: string
+          grupo_parcela: string | null
+          id: string
+          lancamento_id: string
+          mime: string
+          nome: string
+          tamanho_bytes: number
+          tipo: string
+          tipo_lancamento: string
+        }
+        Insert: {
+          caminho: string
+          created_at?: string
+          criado_por?: string | null
+          empresa_id?: string
+          grupo_parcela?: string | null
+          id?: string
+          lancamento_id: string
+          mime: string
+          nome: string
+          tamanho_bytes: number
+          tipo?: string
+          tipo_lancamento: string
+        }
+        Update: {
+          caminho?: string
+          created_at?: string
+          criado_por?: string | null
+          empresa_id?: string
+          grupo_parcela?: string | null
+          id?: string
+          lancamento_id?: string
+          mime?: string
+          nome?: string
+          tamanho_bytes?: number
+          tipo?: string
+          tipo_lancamento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lancamento_anexos_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_anexos_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "lancamento_anexos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_anexos_grupo_parcela_fkey"
+            columns: ["grupo_parcela"]
+            isOneToOne: false
+            referencedRelation: "grupos_parcela"
             referencedColumns: ["id"]
           },
         ]
@@ -10976,12 +11053,16 @@ export type Database = {
           observacao: string | null
           parcela_numero: number | null
           parcela_total: number | null
+          periodicidade: string | null
           projeto_id: string | null
+          receita_pai_id: string | null
+          recorrente: boolean
           status: Database["public"]["Enums"]["status_financeiro"] | null
           tags: string[] | null
           updated_at: string | null
           updated_by: string | null
           valor: number
+          valor_original: number | null
         }
         Insert: {
           categoria_id?: string | null
@@ -11006,12 +11087,16 @@ export type Database = {
           observacao?: string | null
           parcela_numero?: number | null
           parcela_total?: number | null
+          periodicidade?: string | null
           projeto_id?: string | null
+          receita_pai_id?: string | null
+          recorrente?: boolean
           status?: Database["public"]["Enums"]["status_financeiro"] | null
           tags?: string[] | null
           updated_at?: string | null
           updated_by?: string | null
           valor: number
+          valor_original?: number | null
         }
         Update: {
           categoria_id?: string | null
@@ -11036,12 +11121,16 @@ export type Database = {
           observacao?: string | null
           parcela_numero?: number | null
           parcela_total?: number | null
+          periodicidade?: string | null
           projeto_id?: string | null
+          receita_pai_id?: string | null
+          recorrente?: boolean
           status?: Database["public"]["Enums"]["status_financeiro"] | null
           tags?: string[] | null
           updated_at?: string | null
           updated_by?: string | null
           valor?: number
+          valor_original?: number | null
         }
         Relationships: [
           {
@@ -11105,6 +11194,13 @@ export type Database = {
             columns: ["projeto_id"]
             isOneToOne: false
             referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receitas_receita_pai_id_fkey"
+            columns: ["receita_pai_id"]
+            isOneToOne: false
+            referencedRelation: "receitas"
             referencedColumns: ["id"]
           },
         ]
@@ -12399,6 +12495,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
           valor: number | null
+          valor_original: number | null
         }
         Relationships: []
       }
@@ -13004,32 +13101,6 @@ export type Database = {
           tipo: string | null
           usado: number | null
         }
-        Insert: {
-          conta_pagamento_id?: string | null
-          cor?: string | null
-          dia_fechamento?: number | null
-          dia_vencimento?: number | null
-          disponivel?: never
-          empresa_id?: string | null
-          id?: string | null
-          limite?: number | null
-          nome?: string | null
-          tipo?: string | null
-          usado?: never
-        }
-        Update: {
-          conta_pagamento_id?: string | null
-          cor?: string | null
-          dia_fechamento?: number | null
-          dia_vencimento?: number | null
-          disponivel?: never
-          empresa_id?: string | null
-          id?: string | null
-          limite?: number | null
-          nome?: string | null
-          tipo?: string | null
-          usado?: never
-        }
         Relationships: [
           {
             foreignKeyName: "cartoes_conta_pagamento_id_fkey"
@@ -13265,11 +13336,18 @@ export type Database = {
       }
       _coordena_projetos: { Args: never; Returns: boolean }
       _cron_secret: { Args: { p_name: string }; Returns: string }
+      _dia_no_mes: { Args: { p_dia: number; p_mes: string }; Returns: string }
       _disciplina_liberada: { Args: { p_disciplina: string }; Returns: boolean }
+      _fatura_recalcular: { Args: { p_fatura: string }; Returns: undefined }
       _feature_catalog: { Args: never; Returns: string[] }
       _finance_display_date: {
         Args: { p_efetivacao: string; p_status: string; p_vencimento: string }
         Returns: string
+      }
+      _gerar_recorrencias: { Args: { p_empresa?: string }; Returns: number }
+      _meses_da_recorrencia: {
+        Args: { p_periodicidade: string }
+        Returns: number
       }
       _meta_janela: {
         Args: {
@@ -14153,6 +14231,10 @@ export type Database = {
           id: string
         }[]
       }
+      fatura_da_compra: {
+        Args: { p_cartao_id: string; p_data_compra: string; p_meses?: number }
+        Returns: string
+      }
       fechamento_previa: { Args: { p_mes: string }; Returns: Json }
       fechar_folha_agente: { Args: { p_run_id: string }; Returns: Json }
       find_or_create_fatura: {
@@ -14289,12 +14371,17 @@ export type Database = {
           total_parcelas: number
         }[]
       }
+      get_lancamentos_com_anexo: {
+        Args: { p_grupos: string[]; p_lancamentos: string[] }
+        Returns: string[]
+      }
       get_lancamentos_kpis: {
         Args: { p_from?: string; p_to?: string }
         Returns: Json
       }
       get_lancamentos_pagina: {
         Args: {
+          p_anexo?: string
           p_categorias?: string[]
           p_clientes?: string[]
           p_formas?: string[]
@@ -14354,6 +14441,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
           valor: number | null
+          valor_original: number | null
         }[]
         SetofOptions: {
           from: "*"
@@ -14364,6 +14452,7 @@ export type Database = {
       }
       get_lancamentos_resumo: {
         Args: {
+          p_anexo?: string
           p_categorias?: string[]
           p_clientes?: string[]
           p_formas?: string[]
@@ -14448,6 +14537,10 @@ export type Database = {
       juntar_cadastro_financeiro: {
         Args: { p_de: string; p_para: string; p_tabela: string }
         Returns: number
+      }
+      lancamento_aceita_anexo: {
+        Args: { p_grupo: string; p_lancamento: string; p_tipo: string }
+        Returns: boolean
       }
       limites_empresa: {
         Args: { p_empresa_id: string }
@@ -14746,6 +14839,10 @@ export type Database = {
         Returns: boolean
       }
       pilar_status_bucket: { Args: { p_status: string }; Returns: string }
+      pode_acessar_lancamento_anexo: {
+        Args: { p_escrita?: boolean; p_path: string }
+        Returns: boolean
+      }
       pode_acessar_proposta_pdf: {
         Args: { p_escrita?: boolean; p_path: string }
         Returns: boolean

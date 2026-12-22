@@ -5,7 +5,7 @@ import type { ProjectStatus } from "@/constants";
 import type { FluxoDisciplinaTemplate } from "@/types/fluxoDisciplinas";
 
 /**
- * Trazer projetos que já existem (SPEC 199). Planilha e proposta em PDF viram a mesma lista de
+ * Trazer projetos que já existem (SPEC 202). Planilha e proposta em PDF viram a mesma lista de
  * `ProjetoLido`, que a pessoa confere antes de criar. Aqui só há leitura: gravar é com o hook.
  */
 export interface ProjetoLido {

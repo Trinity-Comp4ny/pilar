@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, QrCode, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, QrCode } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { parseCurrencyString } from "@/lib/currencyUtils";
@@ -29,8 +29,13 @@ import type { Lancamento, TipoLancamento } from "../hooks/useLancamentosUnified"
 import { CampoRecorrencia } from "./CampoRecorrencia";
 import { LerComprovante } from "./LerComprovante";
 import type { ComprovanteLido } from "../hooks/useLerComprovante";
+import { CampoRateio } from "./CampoRateio";
+import { AnexosCampo } from "./AnexosCampo";
 import { TipoLancamentoChips, type NovoLancamentoEscolha } from "./TipoLancamentoChips";
 import { registrarLancamentoCriado } from "../lib/lancamentoCriado";
+import { faturaDaCompra } from "../lib/faturaDaCompra";
+import type { AnexoPendente } from "../lib/anexos";
+import { avisarFalhaAnexos, enviarAnexos } from "../hooks/useLancamentoAnexos";
 import type { Json } from "@/integrations/supabase/types";
 import { montarLinhasNovas, statusEmAberto } from "../lib/lancamentoLinhas";
 
@@ -63,11 +68,10 @@ export function LancamentoFormDialog({
   const criarCentro = useCadastroRapido("centro_custo");
   const criarFornecedor = useCadastroRapido("fornecedor");
   const criarCliente = useCadastroRapido("cliente");
-  // Recorrência só existe na tabela despesas. Em edição só é seguro
-  // mostrar/gravar quando o `lancamento` já traz o valor real (get_lancamentos_pagina
+  // Em edição só é seguro mostrar/gravar a recorrência quando o `lancamento` já traz o valor real (get_lancamentos_pagina
   // devolve a coluna, mas um `Lancamento` montado à mão por fora do RPC pode não
   // trazer) — senão o form mostraria "desligado" e apagaria um valor real ao salvar.
-  const recorrenteApplicable = !isReceita && (!isEdit || lancamento?.recorrente !== undefined);
+  const recorrenteApplicable = !isEdit || (lancamento?.recorrente != null && !lancamento.grupo_parcela);
 
   const form = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(schema),
@@ -80,6 +84,7 @@ export function LancamentoFormDialog({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [rateios, setRateios] = useState<{ centro_custo_id: string; percentual: string }[]>([]);
   const [rateioOn, setRateioOn] = useState(false);
+  const [anexos, setAnexos] = useState<AnexoPendente[]>([]);
 
   const erros = form.formState.errors;
   // No modo cartão o campo Conta some: o erro "efetivado sem conta" (path contaId) aparece no cartão.
@@ -100,16 +105,19 @@ export function LancamentoFormDialog({
   useEffect(() => {
     if (isCartaoPayment) {
       form.setValue("contaId", "");
+      // Compra no crédito fica em aberto até a fatura ser paga.
+      if (!isEdit && !isReceita && formaPagamento === "Cartão de Crédito") form.setValue("status", "Pendente");
     } else {
       form.setValue("cartaoId", "");
     }
-  }, [isCartaoPayment, form]);
+  }, [isCartaoPayment, formaPagamento, isEdit, isReceita, form]);
 
   useEffect(() => {
     if (!open) {
       jaEstavaAberto.current = false;
       return;
     }
+    if (!jaEstavaAberto.current) setAnexos([]);
     if (lancamento) {
       form.reset({
         descricao: lancamento.descricao,
@@ -199,6 +207,10 @@ export function LancamentoFormDialog({
     if (error) throw error;
   };
 
+  // O lançamento já está salvo: arquivo que não sobe vira aviso, não erro do formulário.
+  const subirAnexos = async (id: string, grupoParcela: string | null) =>
+    avisarFalhaAnexos(await enviarAnexos({ tipo: isReceita ? "receita" : "despesa", id, grupoParcela }, anexos));
+
   const save = async (data: FormData) => {
     setSaving(true);
     try {
@@ -212,6 +224,10 @@ export function LancamentoFormDialog({
       const dataCompetenciaStr = data.dataCompetencia
         ? format(data.dataCompetencia, "yyyy-MM-dd")
         : format(data.dataVencimento, "yyyy-MM-dd");
+
+      const recorrencia = recorrenteApplicable
+        ? { recorrente: data.recorrente, periodicidade: data.recorrente ? data.periodicidade : null }
+        : {};
 
       if (isEdit && lancamento) {
         const payload = isReceita
@@ -235,6 +251,7 @@ export function LancamentoFormDialog({
               centro_custo_id: data.centroCustoId || null,
               nota_fiscal: data.notaFiscal || null,
               observacao: data.observacao || null,
+              ...recorrencia,
             }
           : {
               data_vencimento: format(data.dataVencimento, "yyyy-MM-dd"),
@@ -255,9 +272,7 @@ export function LancamentoFormDialog({
               centro_custo_id: data.centroCustoId || null,
               nota_fiscal: data.notaFiscal || null,
               observacao: data.observacao || null,
-              ...(recorrenteApplicable
-                ? { recorrente: data.recorrente, periodicidade: data.recorrente ? data.periodicidade : null }
-                : {}),
+              ...recorrencia,
             };
         const { error } = await supabase
           .from(table)
@@ -266,6 +281,7 @@ export function LancamentoFormDialog({
         if (error) throw new Error(error.message + (error.details ? ` (${error.details})` : ""));
 
         await persistRateio(lancamento.id, tipo);
+        await subirAnexos(lancamento.id, lancamento.grupo_parcela);
         toast.success("Lançamento atualizado");
       } else {
         const rows = montarLinhasNovas(data, {
@@ -277,7 +293,7 @@ export function LancamentoFormDialog({
         });
         // Linhas + rateio numa transação só (rpc_lancamentos_criar): se o rateio
         // falhar, nenhuma parcela fica gravada. empresa_id vem do servidor.
-        const { error } = await supabase.rpc("rpc_lancamentos_criar", {
+        const { data: ids, error } = await supabase.rpc("rpc_lancamentos_criar", {
           p_tipo: tipo,
           p_linhas: rows as unknown as Json,
           p_rateios: rateiosValidos(rateioOn, rateios).map((r) => ({
@@ -287,11 +303,14 @@ export function LancamentoFormDialog({
         });
         if (error) throw new Error(error.message + (error.details ? ` (${error.details})` : ""));
 
+        if (ids?.[0]) await subirAnexos(ids[0], grupoParcela);
         registrarLancamentoCriado(tipo, numParcelas, rateioOn);
         toast.success(isReceita ? "Receita cadastrada" : "Despesa cadastrada", {
           description: `${numParcelas} registro(s) criado(s)`,
         });
       }
+      // As próximas da série aparecem já; se falhar, a rotina diária cria.
+      if (recorrenteApplicable && data.recorrente) await supabase.rpc("rpc_gerar_despesas_recorrentes");
       onOpenChange(false);
       onSaved();
     } catch (e) {
@@ -305,19 +324,28 @@ export function LancamentoFormDialog({
   const duplicata = useChecagemDuplicata({
     isReceita,
     contrapartes: isReceita ? aux.clientes : aux.fornecedores,
+    original: lancamento,
     salvar: save,
   });
 
-  const onSubmit = form.handleSubmit(async (data) => {
-    if (isEdit) {
-      await save(data);
-      return;
-    }
-    await duplicata.verificarESalvar(data);
-  });
+  const onSubmit = form.handleSubmit((data) => duplicata.verificarESalvar(data));
+
+  // Compra no crédito: a data é a da compra e quem vence é a fatura.
+  const noCredito = !isReceita && formaPagamento === "Cartão de Crédito";
+  const dataCompra = form.watch("dataVencimento");
+  const cartaoEscolhido = noCredito ? aux.cartoes.find((c) => c.id === form.watch("cartaoId")) : undefined;
+  const fatura = cartaoEscolhido && dataCompra ? faturaDaCompra(dataCompra, cartaoEscolhido) : null;
+  const parcelado = (parseInt(form.watch("parcelas") || "1") || 1) > 1;
+
+  const mudarData = (v: string) => {
+    const antes = paraIso(form.getValues("dataVencimento"));
+    // No cartão a competência é a data da compra: anda junto, senão a fatura não muda.
+    if (noCredito && paraIso(form.getValues("dataCompetencia")) === antes) form.setValue("dataCompetencia", deIso(v));
+    form.setValue("dataVencimento", deIso(v));
+  };
 
   // Só preenche o que foi lido; o resto fica como a pessoa deixou.
-  const aplicarComprovante = (c: ComprovanteLido) => {
+  const aplicarComprovante = (c: ComprovanteLido, arquivo: File) => {
     if (c.valor) form.setValue("valorTotal", formatCurrency(c.valor));
     if (c.descricao) form.setValue("descricao", c.descricao);
     if (c.data) form.setValue("dataVencimento", deIso(c.data));
@@ -327,6 +355,11 @@ export function LancamentoFormDialog({
     if (c.nota_fiscal) form.setValue("notaFiscal", c.nota_fiscal);
     // Compra no crédito se paga pela fatura, então continua em aberto.
     if (c.pago && c.forma_pagamento !== "Cartão de Crédito") form.setValue("status", "Pago");
+    // No crédito a data lida é a da compra, e a competência anda junto.
+    if (c.data && c.forma_pagamento === "Cartão de Crédito") form.setValue("dataCompetencia", deIso(c.data));
+    // A foto lida já fica guardada; "Outra foto" troca a anterior.
+    const tipoAnexo = c.nota_fiscal && !c.pago ? "nota_fiscal" : "comprovante";
+    setAnexos((as) => [...as.filter((a) => a.id !== "lido"), { id: "lido", arquivo, tipo: tipoAnexo }]);
     form.clearErrors();
   };
 
@@ -343,22 +376,6 @@ export function LancamentoFormDialog({
         { value: "Pendente", label: "Pendente" },
         { value: "Pago", label: "Pago" },
       ];
-
-  function RateioSomaBadge({ rateios }: { rateios: { percentual: string }[] }) {
-    const soma = rateios.reduce((acc, r) => acc + Number(r.percentual || 0), 0);
-    const ok = Math.abs(soma - 100) < 0.01;
-    return (
-      <Badge
-        variant="secondary"
-        className={cn(
-          "tabular-nums",
-          ok ? "bg-positive/10 text-positive-strong" : "bg-warning-soft text-warning-strong"
-        )}
-      >
-        Soma: {soma.toFixed(2)}%
-      </Badge>
-    );
-  }
 
   return (
     <>
@@ -417,10 +434,10 @@ export function LancamentoFormDialog({
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Vencimento *</Label>
+              <Label>{noCredito ? "Data da compra" : "Vencimento"} *</Label>
               <DatePicker
                 value={paraIso(form.watch("dataVencimento"))}
-                onChange={(v) => v && form.setValue("dataVencimento", deIso(v))}
+                onChange={(v) => v && mudarData(v)}
                 placeholder="Selecionar"
                 className="h-9 text-xs"
               />
@@ -445,6 +462,12 @@ export function LancamentoFormDialog({
                   </SelectContent>
                 </Select>
                 {erroCartao && <p className="text-xs text-destructive">{erroCartao.message}</p>}
+                {fatura && !lancamento?.grupo_parcela && (
+                  <p className="text-xs text-muted-foreground">
+                    {parcelado ? "A 1ª parcela entra" : "Entra"} na fatura de{" "}
+                    {format(fatura.mes, "MMMM", { locale: ptBR })}, que vence em {format(fatura.vencimento, "dd/MM")}.
+                  </p>
+                )}
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -509,6 +532,13 @@ export function LancamentoFormDialog({
               />
             </div>
           </div>
+
+          <AnexosCampo
+            value={anexos}
+            onChange={setAnexos}
+            pago={form.watch("status") === "Recebida" || form.watch("status") === "Pago"}
+            disabled={saving}
+          />
         </div>
 
         {/* Seção avançada colapsável */}
@@ -594,16 +624,18 @@ export function LancamentoFormDialog({
                 </div>
               )}
 
-              {/* Status (S3/R14): 2 opções à vista, em chips. */}
-              <div className="space-y-1.5">
-                <Label>Situação</Label>
-                <EscolhaChips
-                  ariaLabel="Situação"
-                  opcoes={statusOptions}
-                  value={form.watch("status") ?? null}
-                  onChange={(v) => form.setValue("status", v)}
-                />
-              </div>
+              {/* Status (S3/R14): 2 opções à vista, em chips. No crédito quem se paga é a fatura. */}
+              {(!noCredito || form.watch("status") === "Pago") && (
+                <div className="space-y-1.5">
+                  <Label>Situação</Label>
+                  <EscolhaChips
+                    ariaLabel="Situação"
+                    opcoes={statusOptions}
+                    value={form.watch("status") ?? null}
+                    onChange={(v) => form.setValue("status", v)}
+                  />
+                </div>
+              )}
 
               <div className="space-y-1.5">
                 <Label>Data de competência</Label>
@@ -630,94 +662,13 @@ export function LancamentoFormDialog({
                 />
               </div>
 
-              <div className="md:col-span-2 space-y-2 rounded-md border p-3 bg-muted/20">
-                <div className="flex items-center justify-between">
-                  <Label>Rateio entre centros de custo</Label>
-                  <button
-                    type="button"
-                    className={cn(
-                      "text-xs px-2 py-0.5 rounded border",
-                      rateioOn ? "bg-brand text-ink border-brand" : "bg-transparent text-muted-foreground"
-                    )}
-                    onClick={() => {
-                      const next = !rateioOn;
-                      setRateioOn(next);
-                      if (next && rateios.length === 0) {
-                        setRateios([
-                          { centro_custo_id: "", percentual: "" },
-                          { centro_custo_id: "", percentual: "" },
-                        ]);
-                      }
-                    }}
-                  >
-                    {rateioOn ? "ON" : "OFF"}
-                  </button>
-                </div>
-                {rateioOn && (
-                  <>
-                    <div className="space-y-1.5">
-                      {rateios.map((r, i) => (
-                        <div key={i} className="flex items-center gap-2">
-                          <Select
-                            value={r.centro_custo_id}
-                            onValueChange={(v) =>
-                              setRateios((prev) => prev.map((p, idx) => (idx === i ? { ...p, centro_custo_id: v } : p)))
-                            }
-                          >
-                            <SelectTrigger className="h-8 flex-1 text-xs">
-                              <SelectValue placeholder="Centro" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {aux.centrosCusto.map((c) => (
-                                <SelectItem key={c.id} value={c.id}>
-                                  {c.codigo ? `${c.codigo} — ` : ""}
-                                  {c.nome}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            placeholder="%"
-                            className="h-8 w-20 text-xs"
-                            value={r.percentual}
-                            onChange={(e) =>
-                              setRateios((prev) =>
-                                prev.map((p, idx) => (idx === i ? { ...p, percentual: e.target.value } : p))
-                              )
-                            }
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-danger-mid"
-                            onClick={() => setRateios((prev) => prev.filter((_, idx) => idx !== i))}
-                            aria-label="Remover rateio"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setRateios((prev) => [...prev, { centro_custo_id: "", percentual: "" }])}
-                      >
-                        <Plus className="h-3 w-3 mr-1" />
-                        Adicionar centro
-                      </Button>
-                      <RateioSomaBadge rateios={rateios} />
-                    </div>
-                  </>
-                )}
-              </div>
+              <CampoRateio
+                ligado={rateioOn}
+                onLigar={setRateioOn}
+                rateios={rateios}
+                setRateios={setRateios}
+                centrosCusto={aux.centrosCusto}
+              />
 
               <div className="space-y-1.5">
                 {/* Número da NF (antes era um Sim/Não): é o sinal mais forte de duplicata. */}
@@ -729,7 +680,9 @@ export function LancamentoFormDialog({
                 <Input {...form.register("observacao")} placeholder="Observações adicionais" className="h-9" />
               </div>
 
-              {recorrenteApplicable && <CampoRecorrencia form={form} />}
+              {recorrenteApplicable && !parcelado && (
+                <CampoRecorrencia form={form} rotulo={isReceita ? "Receita" : "Despesa"} />
+              )}
             </div>
           </CollapsibleContent>
         </Collapsible>

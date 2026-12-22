@@ -1,4 +1,4 @@
-# SPEC 199: trazer projetos de uma planilha ou de uma proposta
+# SPEC 202: trazer projetos de uma planilha ou de uma proposta
 
 Antes = `origin/staging` em 2026-12-22; depois = branch do PR. Dado seed do `npm run dev:mock`, 1440 px e 390 px.
 

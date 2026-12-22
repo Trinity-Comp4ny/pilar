@@ -20,7 +20,7 @@ import {
   useImportarExtrato,
   type ResultadoImportacao,
 } from "../hooks/useConciliacao";
-import { useContasBancarias } from "../hooks/useContasOpcoes";
+import { useContasBancarias } from "@/hooks/useContasOpcoes";
 import { useLancamentosFiltersData } from "../hooks/useLancamentosFiltersData";
 import { contar, motivoDoPar, type LinhaConciliacao, type Situacao } from "../lib/conciliacao";
 

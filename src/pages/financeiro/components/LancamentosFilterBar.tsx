@@ -11,6 +11,7 @@ import {
   CircleDashed,
   Layers,
   LayoutList,
+  Paperclip,
   Search,
   X,
 } from "lucide-react";
@@ -102,7 +103,8 @@ export function LancamentosFilterBar({
     filters.clientes.length +
     filters.fornecedores.length +
     filters.formasPagamento.length +
-    (filters.valorMin || filters.valorMax ? 1 : 0);
+    (filters.valorMin || filters.valorMax ? 1 : 0) +
+    (filters.semAnexo ? 1 : 0);
 
   const hasActive = !!filters.search || filters.tipo !== "todos" || filters.periodo !== "mes-atual" || filtrosCount > 0;
 
@@ -154,8 +156,8 @@ export function LancamentosFilterBar({
           <div className="relative w-[260px] shrink-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
-              placeholder="Buscar lançamento"
-              aria-label="Buscar descrição, cliente, fornecedor ou projeto"
+              placeholder="Buscar nome, valor ou nota"
+              aria-label="Buscar descrição, cliente, fornecedor, projeto, valor ou nº da nota"
               value={filters.search}
               onChange={(e) => onChange({ search: e.target.value })}
               className="h-9 pl-9 pr-8 rounded-md text-[13px]"
@@ -256,6 +258,7 @@ export function LancamentosFilterBar({
               onRemove={() => onChange({ valorMin: "", valorMax: "" })}
             />
           )}
+          {filters.semAnexo && <Chip label="Sem anexo" onRemove={() => onChange({ semAnexo: false })} />}
         </div>
       )}
     </div>
@@ -309,6 +312,7 @@ function FiltrosPopover({
           formasPagamento: [],
           valorMin: "",
           valorMax: "",
+          semAnexo: false,
         })
       }
     >
@@ -337,6 +341,20 @@ function FiltrosPopover({
                 </button>
               );
             })}
+            <button
+              type="button"
+              aria-pressed={filters.semAnexo}
+              onClick={() => onChange({ semAnexo: !filters.semAnexo })}
+              className={cn(
+                "inline-flex items-center gap-1.5 h-8 px-3 rounded-control text-xs font-medium border transition-colors",
+                filters.semAnexo
+                  ? "bg-brand text-ink border-brand"
+                  : "bg-white border-black/10 text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Paperclip className="h-3.5 w-3.5" />
+              Sem anexo
+            </button>
           </div>
         </div>
         <Separator />

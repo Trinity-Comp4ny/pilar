@@ -1,4 +1,4 @@
-# SPEC 199: Trazer projetos de uma planilha ou de uma proposta
+# SPEC 202: Trazer projetos de uma planilha ou de uma proposta
 
 **Data:** 2026-12-22
 **Status:** Em implementação

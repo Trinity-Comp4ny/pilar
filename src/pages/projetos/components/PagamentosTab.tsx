@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { format } from "date-fns";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { KPICard } from "@/components/KPICard";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +13,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { FormDialog } from "@/components/FormDialog";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Label } from "@/components/ui/label";
 import {
   CheckCircle2,
   Clock,
@@ -20,7 +24,9 @@ import {
   DollarSign,
   TrendingUp,
   CalendarClock,
+  ExternalLink,
   MoreVertical,
+  Plus,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -29,7 +35,11 @@ import {
   getDiasStatus,
   type PagamentoProjeto,
 } from "@/pages/projetos/hooks/usePagamentosProjeto";
+import { useContasOpcoes } from "@/hooks/useContasOpcoes";
 import { formatDate } from "@/lib/format";
+import { getSafeErrorMessage } from "@/lib/safeError";
+import { useMarcosCobranca } from "../hooks/useMarcosCobranca";
+import { ParcelasProjetoDialog } from "./ParcelasProjetoDialog";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { statusBadgeClasses } from "@/lib/status";
 
@@ -97,7 +107,13 @@ function StatusBadgeAlerta({ pagamento }: { pagamento: PagamentoProjeto }) {
 export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
   const formatCurrency = useMoneyMask();
   const [filtro, setFiltro] = useState<FiltroStatus>("todos");
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [receber, setReceber] = useState<PagamentoProjeto | null>(null);
+  const [dataReceb, setDataReceb] = useState("");
+  const [conta, setConta] = useState("");
+  const [gerando, setGerando] = useState(false);
+  const navigate = useNavigate();
+  const contas = useContasOpcoes(!!receber);
+  const { data: marcos = [] } = useMarcosCobranca(projetoId);
   const { data, isLoading } = usePagamentosProjeto(projetoId);
   const marcarRecebido = useMarcarRecebido();
 
@@ -112,17 +128,36 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
     return true;
   });
 
+  const abrirReceber = (p: PagamentoProjeto) => {
+    setDataReceb(format(new Date(), "yyyy-MM-dd"));
+    setConta(p.conta_id ?? "");
+    setReceber(p);
+  };
+
   const handleConfirmRecebido = () => {
-    if (!confirmId) return;
+    if (!receber) return;
+    if (!conta) {
+      toast.error("Escolha a conta", { description: "Sem ela, o saldo da conta não bate com o banco." });
+      return;
+    }
     marcarRecebido.mutate(
-      { receitaId: confirmId },
+      { receitaId: receber.id, dataRecebimento: dataReceb, contaId: conta },
       {
-        onSuccess: () => toast.success("Pagamento marcado como recebido"),
-        onError: () => toast.error("Erro ao atualizar pagamento"),
-        onSettled: () => setConfirmId(null),
+        onSuccess: () => {
+          toast.success("Recebimento registrado");
+          setReceber(null);
+        },
+        onError: (e) =>
+          toast.error("Não foi possível registrar o recebimento", {
+            description: getSafeErrorMessage(e, "Tente de novo em instantes."),
+          }),
       }
     );
   };
+
+  // Quem cobra por etapa gera o título ao concluir a etapa: parcela por cima cobraria duas vezes.
+  const saldoALancar = Math.round(((resumo?.totalContrato ?? 0) - (resumo?.totalFaturado ?? 0)) * 100) / 100;
+  const podeGerar = canEdit && marcos.length === 0 && saldoALancar > 0;
 
   if (isLoading) {
     return <Esqueleto forma="detalhe" linhas={4} label="Carregando os pagamentos" />;
@@ -185,23 +220,33 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
         {/* Filtro + Lista */}
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold">Pagamentos</h3>
-          <Select value={filtro} onValueChange={(v) => setFiltro(v as FiltroStatus)}>
-            <SelectTrigger className="w-[160px] h-8 text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todos">Todos</SelectItem>
-              <SelectItem value="pendentes">Pendentes</SelectItem>
-              <SelectItem value="atrasados">Atrasados</SelectItem>
-              <SelectItem value="recebidos">Recebidos</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            {podeGerar && (
+              <Button size="sm" variant="outline" onClick={() => setGerando(true)}>
+                <Plus aria-hidden="true" />
+                Gerar parcelas
+              </Button>
+            )}
+            <Select value={filtro} onValueChange={(v) => setFiltro(v as FiltroStatus)}>
+              <SelectTrigger className="w-[160px] h-8 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos</SelectItem>
+                <SelectItem value="pendentes">Pendentes</SelectItem>
+                <SelectItem value="atrasados">Atrasados</SelectItem>
+                <SelectItem value="recebidos">Recebidos</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {filtrados.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
             {pagamentos.length === 0
-              ? "Nenhum pagamento registrado para este projeto."
+              ? podeGerar
+                ? "Nenhuma parcela ainda. Gere as parcelas do contrato e elas entram no Financeiro."
+                : "Nenhum pagamento registrado para este projeto."
               : "Nenhum pagamento encontrado com este filtro."}
           </p>
         ) : (
@@ -255,7 +300,7 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
                     <StatusBadgeAlerta pagamento={pag} />
                   </div>
 
-                  {canEdit && isPendente && (
+                  {canEdit && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon-sm" className="shrink-0" aria-label="Ações do pagamento">
@@ -263,9 +308,15 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => setConfirmId(pag.id)}>
-                          <CheckCircle2 className="mr-2 h-4 w-4 text-positive-strong" />
-                          Marcar como recebido
+                        {isPendente && (
+                          <DropdownMenuItem onClick={() => abrirReceber(pag)}>
+                            <CheckCircle2 className="mr-2 h-4 w-4 text-positive-strong" />
+                            Registrar recebimento
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem onClick={() => navigate(`/financeiro?tab=lancamentos&lancamento=${pag.id}`)}>
+                          <ExternalLink className="mr-2 h-4 w-4" />
+                          Abrir no Financeiro
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -277,16 +328,48 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
         )}
       </CardContent>
 
-      <ConfirmDialog
-        open={!!confirmId}
-        onOpenChange={(open) => !open && setConfirmId(null)}
-        onConfirm={handleConfirmRecebido}
-        title="Marcar pagamento como recebido?"
-        description="O pagamento será marcado como recebido. Esta ação não pode ser desfeita."
-        variant="default"
-        confirmText="Marcar como recebido"
-        loading={marcarRecebido.isPending}
-      />
+      <FormDialog
+        open={!!receber}
+        onOpenChange={(open) => !open && setReceber(null)}
+        onSubmit={handleConfirmRecebido}
+        title="Registrar recebimento"
+        description={receber && `${receber.descricao}, ${formatCurrency(receber.valor)}`}
+        size="sm"
+        submitLabel="Confirmar"
+        isPending={marcarRecebido.isPending}
+      >
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label>Data em que caiu na conta</Label>
+            <DatePicker value={dataReceb} onChange={setDataReceb} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="conta-recebimento">Conta *</Label>
+            <Select value={conta} onValueChange={setConta}>
+              <SelectTrigger id="conta-recebimento" aria-label="Conta">
+                <SelectValue placeholder="Em qual conta entrou" />
+              </SelectTrigger>
+              <SelectContent>
+                {contas.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </FormDialog>
+
+      {gerando && resumo && data?.projeto && (
+        <ParcelasProjetoDialog
+          projetoId={projetoId}
+          projeto={data.projeto}
+          contrato={resumo.totalContrato}
+          jaLancado={resumo.totalFaturado}
+          onClose={() => setGerando(false)}
+        />
+      )}
     </Card>
   );
 }

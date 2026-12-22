@@ -47,7 +47,16 @@ export function usePagarFatura() {
       queryClient.invalidateQueries({ queryKey: ["cartoes-resumo"] });
       // Pagar debita a conta: atualiza o saldo no overview e no painel da conta.
       queryClient.invalidateQueries({ queryKey: ["contas-resumo"] });
-      queryClient.invalidateQueries({ queryKey: ["lancamentos-paginados"] });
+      for (const chave of [
+        "contas-cartoes",
+        "lancamentos-pagina",
+        "lancamentos-resumo",
+        "titulos-posicao",
+        "finance-data",
+        "caixa-previsto",
+        "financeiro-pede-acao",
+      ])
+        queryClient.invalidateQueries({ queryKey: [chave] });
     },
     // Não limpamos a key em onError: retry deve usar a mesma chave para
     // ser reconhecido como idempotente pelo backend.

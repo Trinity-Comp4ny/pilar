@@ -18,7 +18,7 @@ PDF ou foto (com IA). É uma das respostas de "Por onde você quer começar?" e 
 criado sem a pessoa conferir.
 
 Contexto: fase 3 do onboarding, mantendo a recusa do dono à ideia centrada no PDF. Detalhe na
-[SPEC 199](../specs/199-trazer-projetos-de-planilha-ou-proposta.md).
+[SPEC 202](../specs/202-trazer-projetos-de-planilha-ou-proposta.md).
 
 ## 2026-12-22 · O escritório já entra com a cara dele e com trabalho pronto
 
@@ -27,6 +27,16 @@ e entrega fluxos com tarefas e prazos mais um projeto de exemplo em andamento.
 
 Contexto: pedido do dono ao abrir a fase 2. O exemplo não gera aviso e só sai quando alguém exclui. Detalhe na
 [SPEC 198](../specs/198-fluxos-prontos-e-projeto-de-exemplo.md).
+
+## 2026-12-22 · Documento do lançamento financeiro fica guardado na Pilar
+
+**Decisão:** nota fiscal, boleto e comprovante anexados a um lançamento do Financeiro ficam no armazenamento da Pilar, em
+área privada da empresa, até 10 MB por arquivo. É exceção só do Financeiro: arquivo de projeto segue no Drive do escritório.
+
+Contexto: quem lança pelo celular precisa fotografar e seguir em frente, sem ligar o Drive antes. São arquivos pequenos e
+restritos a quem vê o Financeiro. Detalhe na [SPEC 199](../specs/199-anexos-e-correcoes-do-financeiro.md).
+
+**Supera:** "a Pilar não guarda arquivo" (2026-07-30 e 2026-11-10), só para documento de lançamento.
 
 ## 2026-12-22 · O onboarding monta o aplicativo
 

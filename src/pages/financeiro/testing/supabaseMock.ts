@@ -79,6 +79,18 @@ export function criarSupabaseMock() {
 
   const rpc = vi.fn(async (nome: string, _args?: unknown) => proximo(rpcResultados, nome, { data: null, error: null }));
 
+  const bucket = {
+    upload: vi.fn(async (_caminho: string, _corpo: unknown, _opcoes?: unknown): Promise<Resultado> => ({
+      error: null,
+    })),
+    remove: vi.fn(async (_caminhos: string[]): Promise<Resultado> => ({ error: null })),
+    createSignedUrls: vi.fn(async (caminhos: string[], _segundos: number) => ({
+      data: caminhos.map((path) => ({ path, signedUrl: `https://exemplo.test/${path}`, error: null })),
+      error: null,
+    })),
+    getPublicUrl: vi.fn(() => ({ data: { publicUrl: "" } })),
+  };
+
   const client = {
     from: vi.fn((tabela: string) => builder(tabela)),
     rpc,
@@ -87,12 +99,7 @@ export function criarSupabaseMock() {
       getSession: vi.fn(async () => ({ data: { session: null }, error: null })),
     },
     functions: { invoke: vi.fn(async () => ({ data: null, error: null })) },
-    storage: {
-      from: vi.fn(() => ({
-        upload: vi.fn(async () => ({ data: null, error: null })),
-        getPublicUrl: vi.fn(() => ({ data: { publicUrl: "" } })),
-      })),
-    },
+    storage: { from: vi.fn(() => bucket) },
   };
 
   return {
@@ -118,6 +125,7 @@ export function criarSupabaseMock() {
       chamadas.length = 0;
       rpc.mockClear();
       client.from.mockClear();
+      Object.values(bucket).forEach((f) => f.mockClear());
     },
   };
 }

@@ -13,7 +13,7 @@ import { lerErro } from "@/lib/registroUpload";
 import type { FluxoDisciplinaTemplate } from "@/types/fluxoDisciplinas";
 import { montarDisciplinas, type ProjetoLido, type PropostaLida } from "../lib/importarProjetos";
 
-/** Manda a proposta para leitura (SPEC 199). Nada é gravado: devolve os dados para conferir. */
+/** Manda a proposta para leitura (SPEC 202). Nada é gravado: devolve os dados para conferir. */
 export function useLerProposta() {
   return useMutation({
     mutationFn: async (file: File): Promise<PropostaLida> => {

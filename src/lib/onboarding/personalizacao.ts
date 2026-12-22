@@ -248,7 +248,7 @@ export function iniciosOferecidos(ocultos: ModuleId[]) {
   );
 }
 
-/** "Trazer o que já tenho" abre a importação em Projetos (SPEC 199). */
+/** "Trazer o que já tenho" abre a importação em Projetos (SPEC 202). */
 export const ROTA_TRAZER = "/projetos?new=importar";
 
 /** Para onde a pessoa vai ao terminar: o passo escolhido ou o primeiro pré-requisito dele. */

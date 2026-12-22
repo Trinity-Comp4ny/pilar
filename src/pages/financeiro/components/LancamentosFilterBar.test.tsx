@@ -75,7 +75,7 @@ describe("LancamentosFilterBar: barra", () => {
         onToggleExpandAll={vi.fn()}
       />
     );
-    expect(screen.queryByPlaceholderText("Buscar lançamento")).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Buscar nome, valor ou nota")).not.toBeInTheDocument();
   });
 
   it("filtros padrão: contador, sem chips e sem Limpar", () => {
@@ -87,7 +87,7 @@ describe("LancamentosFilterBar: barra", () => {
 
   it("busca digitada e limpar busca", () => {
     const { onChange } = setup({ search: "cimento" });
-    fireEvent.change(screen.getByPlaceholderText("Buscar lançamento"), { target: { value: "areia" } });
+    fireEvent.change(screen.getByPlaceholderText("Buscar nome, valor ou nota"), { target: { value: "areia" } });
     expect(onChange).toHaveBeenLastCalledWith({ search: "areia" });
     fireEvent.click(screen.getByRole("button", { name: "Limpar busca" }));
     expect(onChange).toHaveBeenLastCalledWith({ search: "" });
@@ -283,6 +283,7 @@ describe("LancamentosFilterBar: popover de filtros", () => {
       formasPagamento: [],
       valorMin: "",
       valorMax: "",
+      semAnexo: false,
     });
     expect(patch).not.toHaveProperty("search");
     expect(patch).not.toHaveProperty("tipo");

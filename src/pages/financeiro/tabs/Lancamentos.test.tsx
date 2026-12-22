@@ -225,13 +225,15 @@ describe("Lancamentos: recorte, filtros na URL e recarga", () => {
         ["lancamentos-resumo"],
         ["grupos-parcela-resumo"],
         ["titulos-posicao"],
+        ["lancamento-anexos"],
+        ["lancamentos-com-anexo"],
         ["agente_pendencias"],
       ])
     );
     expect(screen.queryByRole("button", { name: "importado" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Importar/ }));
     await user.click(screen.getByRole("button", { name: "importado" }));
-    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(10));
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(14));
     expect(agent.rpc).toHaveBeenCalledTimes(2);
   });
 });

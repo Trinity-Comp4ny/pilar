@@ -333,6 +333,6 @@
   },
   "proposta-ler": {
     "dominio": "ia",
-    "descricao": "Lê a proposta em PDF ou foto e devolve os dados do projeto para a pessoa conferir; não guarda o arquivo nem cria projeto (Gemini, SPEC 199)."
+    "descricao": "Lê a proposta em PDF ou foto e devolve os dados do projeto para a pessoa conferir; não guarda o arquivo nem cria projeto (Gemini, SPEC 202)."
   }
 }

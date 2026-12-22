@@ -32,7 +32,7 @@ interface Props {
   fluxos: FluxoDisciplinaTemplate[][];
 }
 
-/** Trazer o que já existe (SPEC 199): planilha de projetos ou proposta em PDF. A pessoa confere e só então cria. */
+/** Trazer o que já existe (SPEC 202): planilha de projetos ou proposta em PDF. A pessoa confere e só então cria. */
 export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos }: Props) {
   const entrada = useRef<HTMLInputElement>(null);
   const { can, isAdmin } = usePermissions();

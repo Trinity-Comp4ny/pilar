@@ -17,7 +17,7 @@ function faltando(c: ComprovanteLido): string[] {
 }
 
 interface Props {
-  onLido: (c: ComprovanteLido) => void;
+  onLido: (c: ComprovanteLido, arquivo: File) => void;
   /** Sem ela, a pessoa não pode cadastrar fornecedor. */
   criarFornecedor?: (nome: string) => Promise<string>;
   onFornecedorCriado: (id: string) => void;
@@ -36,7 +36,7 @@ export function LerComprovante({ onLido, criarFornecedor, onFornecedorCriado }: 
     setNovoFornecedor(null);
     try {
       const lido = await ler.mutateAsync(file);
-      onLido(lido);
+      onLido(lido, file);
       if (!lido.fornecedor_id) setNovoFornecedor(lido.fornecedor_nome);
     } catch {
       // A mensagem fica no próprio bloco.
@@ -87,7 +87,7 @@ export function LerComprovante({ onLido, criarFornecedor, onFornecedorCriado }: 
           <>
             <p className="font-medium">Tem o comprovante?</p>
             <p className="text-xs text-muted-foreground">
-              A IA lê a foto e preenche os campos. Usa créditos e não guarda o arquivo.
+              A IA lê a foto e preenche os campos. Usa créditos, e o arquivo fica anexado à despesa.
             </p>
           </>
         )}
