@@ -72,6 +72,22 @@ describe("FilterPopover", () => {
     await waitFor(() => expect(screen.queryByText("opções")).not.toBeInTheDocument());
     celular.valor = false;
   });
+
+  it.each([
+    [0, "Nenhum resultado"],
+    [1, "Ver 1 resultado"],
+    [12, "Ver 12 resultados"],
+  ])("no celular o botão diz quantos resultados há (%i)", (resultados, nome) => {
+    celular.valor = true;
+    render(
+      <FilterPopover count={0} onClear={vi.fn()} resultados={resultados}>
+        <p>opções</p>
+      </FilterPopover>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    expect(screen.getByRole("button", { name: nome })).toBeInTheDocument();
+    celular.valor = false;
+  });
 });
 
 describe("FilterBar", () => {

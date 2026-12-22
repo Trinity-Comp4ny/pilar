@@ -53,6 +53,7 @@ interface ProjetosFilterBarProps {
   disciplinas: { id: string; nome: string }[];
   filters: ProjetosFilters;
   onChange: (filters: ProjetosFilters) => void;
+  resultados?: number;
 }
 
 const DEADLINE_OPTIONS: { id: DeadlineFilter; label: string; dot: string }[] = [
@@ -61,7 +62,14 @@ const DEADLINE_OPTIONS: { id: DeadlineFilter; label: string; dot: string }[] = [
   { id: "no_prazo", label: "No prazo", dot: "bg-positive" },
 ];
 
-export function ProjetosFilterBar({ pessoas, clientes, disciplinas, filters, onChange }: ProjetosFilterBarProps) {
+export function ProjetosFilterBar({
+  pessoas,
+  clientes,
+  disciplinas,
+  filters,
+  onChange,
+  resultados,
+}: ProjetosFilterBarProps) {
   // A busca de texto (filters.search) vive no PageHeader (spec 002); aqui ficam
   // só os filtros estruturados. "Limpar" continua zerando tudo, busca incluída.
   const filtroCount =
@@ -80,6 +88,7 @@ export function ProjetosFilterBar({ pessoas, clientes, disciplinas, filters, onC
     <>
       <FilterPopover
         count={filtroCount}
+        resultados={resultados}
         onClear={() => onChange({ ...EMPTY_FILTERS, search: filters.search, recorte: filters.recorte })}
       >
         <FiltersPanel

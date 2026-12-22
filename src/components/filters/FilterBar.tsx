@@ -192,6 +192,8 @@ interface FilterPopoverProps {
   label?: string;
   align?: "start" | "center" | "end";
   className?: string;
+  /** Quantas linhas a lista mostra com estes filtros: no celular, o botão de fechar diz o número. */
+  resultados?: number;
 }
 
 /**
@@ -206,6 +208,7 @@ export function FilterPopover({
   label = "Filtros",
   align = "end",
   className,
+  resultados,
 }: FilterPopoverProps) {
   const ativo = count > 0;
   const celular = useIsMobile();
@@ -244,7 +247,11 @@ export function FilterPopover({
           <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
           <div className="border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <Button variant="brand" size="lg" className="w-full" onClick={() => setAberto(false)}>
-              Ver resultados
+              {resultados === undefined
+                ? "Ver resultados"
+                : resultados === 0
+                  ? "Nenhum resultado"
+                  : `Ver ${resultados} ${resultados === 1 ? "resultado" : "resultados"}`}
             </Button>
           </div>
         </SheetContent>

@@ -36,7 +36,7 @@ export function gerarLeads(n) {
     nome: NOMES[i % NOMES.length],
     sobrenome: `Silva ${i}`,
     email: `lead${i}@seed.test`,
-    contato: null,
+    contato: `(11) 98888-00${String(i % 100).padStart(2, "0")}`,
     status: etapas[i % etapas.length].bucket,
     etapa_id: etapas[i % etapas.length].id,
     origem: ORIGENS[i % ORIGENS.length],
