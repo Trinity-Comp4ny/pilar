@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PedidosDoApp } from "./PedidosDoApp";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 type AppConectado = { id: string; nome: string; financeiro: boolean | null; projetos: boolean | null };
@@ -154,6 +155,7 @@ export function AppsConectadosCard() {
                     </div>
                   </div>
                 ))}
+                <PedidosDoApp clientId={app.id} />
               </div>
             ))}
           </div>

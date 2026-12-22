@@ -19,7 +19,7 @@ export const DATE_FIELD_OPTIONS: { id: DateField; label: string }[] = [
 ];
 
 /** Recorte rápido do topo: tudo, o que pede atenção ou só o que é da pessoa. */
-export type RecorteProjetos = "todos" | "atencao" | "meus";
+export type RecorteProjetos = "todos" | "atencao" | "sem_confirmacao" | "sem_fonte" | "meus";
 
 export interface ProjetosFilters {
   recorte: RecorteProjetos;

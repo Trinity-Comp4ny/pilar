@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("../AppsConectadosCard", () => ({ AppsConectadosCard: () => null }));
+vi.mock("../ResumoFontes", () => ({ ResumoFontes: () => null }));
 vi.mock("../Autodesk", () => ({ AutodeskCard: () => null }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: h.isAdmin }) }));
 vi.mock("@/hooks/useGoogleDrive", () => ({ CHAVE_STATUS_DRIVE: ["s"], useStatusDrive: () => h.status }));

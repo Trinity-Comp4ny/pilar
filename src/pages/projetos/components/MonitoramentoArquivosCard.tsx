@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, FolderSync } from "lucide-react";
+import { FolderSync } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,8 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { PontoStatus } from "@/components/StatusBadge";
+import type { StatusTone } from "@/lib/status";
 import { BusyMark } from "@/components/motion/BusyMark";
 import { formatDateTime } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
@@ -135,18 +137,25 @@ function MonitoramentoLinha({ vinculo, podeConfigurar }: { vinculo: Vinculo; pod
       }),
   });
   const estado = query.data;
-  const status = !estado?.ativo
-    ? "Não autorizado"
-    : estado.ultimo_estado && estado.ultimo_estado !== "ok"
-      ? "Leitura pendente de nova tentativa"
+  const falhou = !!estado?.ativo && !!estado.ultimo_estado && estado.ultimo_estado !== "ok";
+  const [tom, status]: [StatusTone, string] = !estado?.ativo
+    ? ["neutral", "Não autorizado"]
+    : falhou
+      ? ["danger", "Última leitura falhou"]
       : !estado.baseline_pronto
-        ? "Aguardando primeira leitura"
-        : "Acompanhando alterações";
+        ? ["info", "Aguardando primeira leitura"]
+        : ["done", "Acompanhando alterações"];
   return (
     <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 flex-1">
         <p className="break-words text-sm font-medium text-ink">{vinculo.nome}</p>
         <p className="text-xs text-muted-foreground">{vinculo.fonte === "drive" ? "Google Drive" : "Autodesk"}</p>
+        {falhou && (
+          <p className="mt-1 text-xs text-danger-strong">
+            Pode faltar versão nesta lista. A Pilar tenta de novo sozinha; se continuar, reconecte em Configurações,
+            Integrações.
+          </p>
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
         {query.isLoading ? (
@@ -158,10 +167,7 @@ function MonitoramentoLinha({ vinculo, podeConfigurar }: { vinculo: Vinculo; pod
         ) : (
           <>
             <div className="space-y-0.5">
-              <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Activity className="h-3.5 w-3.5 shrink-0" />
-                {status}
-              </p>
+              <PontoStatus tom={tom}>{status}</PontoStatus>
               {estado?.ultima_ok && (
                 <p className="text-xs text-muted-foreground">Última leitura: {formatDateTime(estado.ultima_ok)}</p>
               )}

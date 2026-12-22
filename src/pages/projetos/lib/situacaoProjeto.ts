@@ -53,6 +53,11 @@ export function situacaoDoProjeto(
   return prazo ? { tom: "done", texto: "No prazo" } : { tom: "neutral", texto: "Sem prazo" };
 }
 
+/** Aberto e sem pasta ligada: a Pilar não sabe se houve entrega. Não é atraso nem avanço. */
+export function semFonteVinculada(resumo: ResumoEvidencia | undefined): boolean {
+  return !!resumo && !resumo.comFonte;
+}
+
 /** Atrasado, vencendo ou sem notícia da equipe. Pausado e concluído não pedem nada agora. */
 export function pedeAtencao(projeto: Projeto, resumo: ResumoEvidencia | undefined): boolean {
   const { tom } = situacaoDoProjeto(projeto, resumo);

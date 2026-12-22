@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { menorValorProposta, nomeFornecedorProposta } from "@/lib/obras";
+import { diferencasDoComparativo } from "@/pages/obras/lib/comparativoCotacao";
 import {
   useSaveProposta,
   useDeleteProposta,
@@ -34,6 +35,7 @@ import { BusyMark } from "@/components/motion/BusyMark";
 import { DecisaoCotacaoDialog } from "./DecisaoCotacaoDialog";
 import { ImportStepper, useImportSteps } from "./ImportStepper";
 import { CotacaoConvites } from "./CotacaoConvites";
+import { AvisoNaoEquivalente } from "./AvisoNaoEquivalente";
 import { AvaliarFornecedor } from "./AvaliarFornecedor";
 
 const OUTRO = "__outro__";
@@ -60,7 +62,9 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
   const reabrir = useReabrirCotacao(obraId);
 
   const propostas = cotacao.propostas;
-  const menor = useMemo(() => menorValorProposta(propostas), [propostas]);
+  const diferencas = useMemo(() => diferencasDoComparativo(cotacao), [cotacao]);
+  // Propostas que não são a mesma coisa não têm "menor preço": apontar um enganaria.
+  const menor = useMemo(() => (diferencas.length ? null : menorValorProposta(propostas)), [propostas, diferencas]);
   const decidida = cotacao.status === "decidida";
   const editavel = canEdit && cotacao.status === "aberta";
 
@@ -73,7 +77,7 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent forma="painel" className="max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 pr-6">
             <span className="truncate">{cotacao.descricao}</span>
@@ -108,13 +112,14 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
             />
           ) : (
             <div className="overflow-x-auto">
+              <AvisoNaoEquivalente diferencas={diferencas} editavel={editavel} />
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-black/5 text-left text-xs text-muted-foreground">
                     <th className="pb-2 font-normal">Fornecedor</th>
                     <th className="pb-2 text-right font-normal">Valor</th>
-                    <th className="pb-2 text-right font-normal">Prazo</th>
-                    <th className="pb-2 font-normal">Pagamento</th>
+                    <th className="pb-2 pl-4 text-right font-normal">Prazo</th>
+                    <th className="pb-2 pl-4 font-normal">Pagamento</th>
                     <th className="pb-2" />
                   </tr>
                 </thead>
@@ -195,7 +200,7 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
                           <td className="py-2 text-right text-muted-foreground">
                             {p.prazo_entrega_dias != null ? `${p.prazo_entrega_dias} d` : "—"}
                           </td>
-                          <td className="py-2 text-muted-foreground">{p.condicao_pagamento || "—"}</td>
+                          <td className="py-2 pl-4 text-muted-foreground">{p.condicao_pagamento || "—"}</td>
                           <td className="py-2">
                             <div className="flex justify-end gap-0.5">
                               {editavel && (

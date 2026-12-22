@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Evidencia } from "@/hooks/useConfirmacoes";
 import { formatDateLocal } from "@/lib/businessDays";
 import type { DisciplinaResponsavel, Projeto } from "@/types/projetos";
-import { disciplinaAtual, resumirEvidencias, situacaoDoProjeto } from "./situacaoProjeto";
+import { disciplinaAtual, resumirEvidencias, situacaoDoProjeto, semFonteVinculada } from "./situacaoProjeto";
 
 const em = (dias: number) => {
   const d = new Date();
@@ -67,5 +67,13 @@ describe("resumo das evidências", () => {
     expect(r?.arquivo?.disciplina_id).toBe("d2");
     expect(r).toMatchObject({ semConfirmacao: 2, comFonte: true });
     expect(resumirEvidencias(undefined).size).toBe(0);
+  });
+});
+
+describe("fonte vinculada", () => {
+  it("sem fonte só quando há disciplina aberta e nenhuma pasta ligada", () => {
+    expect(semFonteVinculada({ arquivo: null, semConfirmacao: 0, comFonte: false })).toBe(true);
+    expect(semFonteVinculada({ arquivo: null, semConfirmacao: 0, comFonte: true })).toBe(false);
+    expect(semFonteVinculada(undefined)).toBe(false);
   });
 });

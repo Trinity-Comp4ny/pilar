@@ -1,5 +1,6 @@
 import { AppsConectadosCard } from "../AppsConectadosCard";
 import { AutodeskCard } from "../Autodesk";
+import { ResumoFontes } from "../ResumoFontes";
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, FolderOpen, Video } from "lucide-react";
 import { toast } from "sonner";
@@ -40,6 +41,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export function IntegracoesPanel() {
   return (
     <div className="space-y-4">
+      <ResumoFontes />
       <AppsConectadosCard />
       <AgendaCard />
       <DriveCard />
