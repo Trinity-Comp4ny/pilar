@@ -59,7 +59,10 @@ const TABELA_A_MAO: Record<string, string> = {
   "src/pages/financeiro/components/CategoriaDetalheDialog.tsx": "diálogo",
   "src/pages/propostas/components/SmartInvoiceDialog.tsx": "diálogo",
   "src/pages/propostas/components/DisciplinasEditor.tsx": "editor",
-  "src/pages/obras/components/CotacaoDetailDialog.tsx": "diálogo",
+  // Era um arquivo só (CotacaoDetailDialog), separado em três:
+  "src/pages/obras/components/CotacaoDetalhe.tsx": "comparativo com linha que expande itens e a decisão",
+  "src/pages/obras/components/AnalisarOrcamento.tsx": "diálogo",
+  "src/pages/obras/components/ItensEditor.tsx": "editor",
   "src/pages/chat/FolhaCard.tsx": "card do chat",
 };
 
