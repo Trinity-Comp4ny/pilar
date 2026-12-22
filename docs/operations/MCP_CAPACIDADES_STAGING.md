@@ -1,6 +1,6 @@
 # Capacidades MCP da Pilar — estado atual em staging
 
-> Matriz verificada no código em 21/12/2026. **Não equivale a homologação OAuth ponta a ponta**. Status de produção não decorre deste documento. Para diagnosticar em um cliente MCP, chame `consultar_capacidades`; o resultado depende da identidade, escritórios, consentimentos e flags.
+> Matriz atualizada no código em 22/12/2026. **Não equivale a homologação OAuth ponta a ponta**. Status de produção não decorre deste documento. Para diagnosticar em um cliente MCP, chame `consultar_capacidades`; o resultado depende da identidade, escritórios, consentimentos e flags.
 
 ## O que o conector expõe
 
@@ -12,6 +12,8 @@
 | `buscar_leads` | Leitura | Conforme RLS | Lista com filtros e limite de paginação |
 | `buscar_clientes` | Leitura | Conforme RLS | Lista com filtros e limite de paginação |
 | `resumo_financeiro` | Leitura | Somente quando há acesso autorizado aos valores | Período limitado, valores protegidos |
+| `buscar_tarefas_projeto` | Leitura | UUID de um projeto visível na `projetos_safe` e RLS de tarefas | Status, título, prazo e prioridade; até 50 por chamada, sem comentários nem pessoas |
+| `buscar_disciplinas_projeto` | Leitura | UUID de um projeto visível na `projetos_safe` e RLS de disciplinas | Status e datas; até 50 por chamada, sem custos nem horas |
 | `consultar_capacidades` | Leitura | Após OAuth válido | Informa `disponivel`, `ambiente_desativado`, `sessao_oauth_necessaria`, `autorizacao_necessaria` ou `escritorio_bloqueado` para domínios de escrita |
 | `preparar_status_projeto` | Preparação, sem execução | **Apenas staging**, flag `MCP_PROJETOS_WRITE_ENABLED=true`, OAuth e sessão externa verificadas, consentimento granular de projetos, direitos de edição, projeto ativo | Estados de destino: `Planejamento`, `Em andamento`, `Execução`, `Revisão`; UUID do projeto e chave de idempotência. Não conclui, cancela, pausa ou edita disciplinas |
 | `preparar_lancamento_financeiro` | Preparação, sem execução | **Apenas staging**, flag `MCP_FINANCEIRO_WRITE_ENABLED=true`, consentimento financeiro e permissões | Solicita receita/despesa para revisão humana; não paga, não baixa, não envia dinheiro |
@@ -28,7 +30,7 @@ O catálogo `tools/list` pode omitir as duas ferramentas de preparação quando 
 
 ## O que ainda NÃO é oferecido pela API MCP pública
 
-Não há ferramentas públicas do conector para criar/editar/apagar: projetos (exceto a **preparação de status ativo** acima), tarefas, disciplinas, cronogramas, marcos, propostas, leads, clientes, documentos, notas, medições, compras, estoque, pessoas, folha de pagamento ou configurações. Também não há pagamentos, baixas, movimentação bancária, disparos a fornecedores ou contratos pelo MCP.
+Não há ferramentas públicas do conector para criar/editar/apagar: projetos (exceto a **preparação de status ativo** acima), tarefas, disciplinas, cronogramas, marcos, propostas, leads, clientes, documentos, notas, medições, compras, estoque, pessoas, folha de pagamento ou configurações. As novas ferramentas de tarefas e disciplinas são **exclusivamente de consulta**. Também não há pagamentos, baixas, movimentação bancária, disparos a fornecedores ou contratos pelo MCP.
 
 Algumas dessas ações já existem na interface humana ou no **chat interno** e por isso não devem ser confundidas com ferramentas MCP publicadas. Não assumir que o MCP pode executá-las indiretamente; implementar um adaptador seguro por operação, com RLS/tenancy, idempotência, auditoria e política de aprovação antes de anunciar `tools/list`.
 
