@@ -1,14 +1,21 @@
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Layers, Plus, SearchX } from "lucide-react";
+import { AlertTriangle, FileUp, Layers, Plus, SearchX } from "lucide-react";
 
 interface ProjetosEmptyStateProps {
   variant: "no-projetos" | "no-results" | "error";
   onCreate?: () => void;
+  onImportar?: () => void;
   onClearFilters?: () => void;
   onRetry?: () => void;
 }
 
-export function ProjetosEmptyState({ variant, onCreate, onClearFilters, onRetry }: ProjetosEmptyStateProps) {
+export function ProjetosEmptyState({
+  variant,
+  onCreate,
+  onImportar,
+  onClearFilters,
+  onRetry,
+}: ProjetosEmptyStateProps) {
   if (variant === "error") {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -55,9 +62,16 @@ export function ProjetosEmptyState({ variant, onCreate, onClearFilters, onRetry 
         Cadastre seu primeiro projeto para começar a acompanhar disciplinas, prazos e pagamentos.
       </p>
       {onCreate && (
-        <Button variant="brand" className="mt-4" onClick={onCreate}>
-          <Plus className="h-4 w-4 mr-2" /> Criar primeiro projeto
-        </Button>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {onImportar && (
+            <Button variant="outline" onClick={onImportar}>
+              <FileUp className="h-4 w-4 mr-2" /> Trazer de um arquivo
+            </Button>
+          )}
+          <Button variant="brand" onClick={onCreate}>
+            <Plus className="h-4 w-4 mr-2" /> Criar primeiro projeto
+          </Button>
+        </div>
       )}
     </div>
   );

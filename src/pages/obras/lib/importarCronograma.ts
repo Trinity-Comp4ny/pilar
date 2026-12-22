@@ -1,7 +1,7 @@
 // Importar o cronograma da obra de uma planilha (Excel ou CSV): colunas Fase, Etapa, Serviço, Tarefa,
 // Início e Fim. A leitura é pura (recebe as células, devolve o plano); gravar é com o hook.
 
-export type Celula = string | number | Date | boolean | null | undefined;
+import { lerData, normalizarCelula as normalizar, type Celula } from "@/lib/planilha";
 
 export interface ItemImportado {
   /** Caminho normalizado ("fase|etapa|servico"): identifica o nó e liga filho a pai. */
@@ -31,13 +31,6 @@ export interface PlanoImportacao {
   erro: string | null;
 }
 
-const normalizar = (t: unknown) =>
-  String(t ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .trim()
-    .toLowerCase();
-
 const SINONIMOS: Record<"fase" | "etapa" | "servico" | "tarefa" | "inicio" | "fim", string[]> = {
   fase: ["fase", "macroetapa", "macro etapa"],
   etapa: ["etapa", "subetapa", "sub etapa"],
@@ -48,33 +41,6 @@ const SINONIMOS: Record<"fase" | "etapa" | "servico" | "tarefa" | "inicio" | "fi
 };
 
 type Coluna = keyof typeof SINONIMOS;
-
-function dataIso(ano: number, mes: number, dia: number): string | null {
-  const d = new Date(Date.UTC(ano, mes - 1, dia));
-  if (d.getUTCFullYear() !== ano || d.getUTCMonth() !== mes - 1 || d.getUTCDate() !== dia) return null;
-  return d.toISOString().slice(0, 10);
-}
-
-/** Aceita Date do Excel, número de série, dd/mm/aaaa, dd-mm-aa e aaaa-mm-dd. */
-export function lerData(v: Celula): string | null {
-  if (v == null || v === "") return null;
-  if (v instanceof Date) {
-    if (Number.isNaN(v.getTime())) return null;
-    // O Excel entrega a data à meia-noite local: lê pelas partes locais, sem deslocar o dia.
-    return dataIso(v.getFullYear(), v.getMonth() + 1, v.getDate());
-  }
-  if (typeof v === "number") {
-    if (v < 20000 || v > 80000) return null; // fora do que é data de obra
-    const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000);
-    return d.toISOString().slice(0, 10);
-  }
-  const t = String(v).trim();
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
-  if (m) return dataIso(Number(m[1]), Number(m[2]), Number(m[3]));
-  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(t);
-  if (m) return dataIso(m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]), Number(m[2]), Number(m[1]));
-  return null;
-}
 
 const texto = (v: Celula) => (v == null ? "" : v instanceof Date ? "" : String(v).trim());
 
@@ -202,44 +168,3 @@ export const MODELO_CRONOGRAMA_CSV = [
   "Estrutura;Pilares;Pilares do térreo;Armar;10/03/2026;15/03/2026",
   "Acabamento;Pintura;Parede interna;Aplicar massa;01/05/2026;10/05/2026",
 ].join("\n");
-
-/**
- * Lê CSV sem passar pelo leitor de Excel, que trata "01/03/2026" como 3 de janeiro (formato americano).
- * Aceita ; , ou tab como separador (o do cabeçalho) e campos entre aspas.
- */
-export function lerCsv(conteudo: string): string[][] {
-  const texto = conteudo.replace(/^\uFEFF/, "");
-  const primeira = texto.split(/\r?\n/, 1)[0] ?? "";
-  const separador = [";", "\t", ","].reduce((melhor, s) =>
-    primeira.split(s).length > primeira.split(melhor).length ? s : melhor
-  );
-  const linhas: string[][] = [];
-  let campo = "";
-  let linha: string[] = [];
-  let entreAspas = false;
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto[i];
-    if (entreAspas) {
-      if (c === '"' && texto[i + 1] === '"') {
-        campo += '"';
-        i++;
-      } else if (c === '"') entreAspas = false;
-      else campo += c;
-    } else if (c === '"') entreAspas = true;
-    else if (c === separador) {
-      linha.push(campo);
-      campo = "";
-    } else if (c === "\n" || c === "\r") {
-      if (c === "\r" && texto[i + 1] === "\n") i++;
-      linha.push(campo);
-      linhas.push(linha);
-      linha = [];
-      campo = "";
-    } else campo += c;
-  }
-  if (campo !== "" || linha.length > 0) {
-    linha.push(campo);
-    linhas.push(linha);
-  }
-  return linhas;
-}

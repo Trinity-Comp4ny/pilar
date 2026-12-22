@@ -51,7 +51,8 @@ globalThis.ResizeObserver ??= class {
 const CNPJ_VALIDO = "11222333000181";
 
 function Destino() {
-  return <div data-testid="destino">{useLocation().pathname}</div>;
+  const { pathname, search } = useLocation();
+  return <div data-testid="destino">{pathname + search}</div>;
 }
 
 function renderPage() {
@@ -413,6 +414,17 @@ describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 194)", () =>
     await user.click(continuar());
     await user.click(botao(/Ver o projeto de exemplo/));
     expect(await screen.findByTestId("destino")).toHaveTextContent("/projetos/ex1");
+  });
+
+  it("trazer o que já tenho abre a importação em Projetos", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await irParaWizard(user);
+    for (let i = 0; i < 5; i++) await user.click(pular());
+    await escolher(user, "radio", "Trazer o que já tenho");
+    await user.click(continuar());
+    await user.click(botao(/Trazer meus projetos/));
+    expect(await screen.findByTestId("destino")).toHaveTextContent("/projetos?new=importar");
   });
 
   it("exemplo que falha não assusta: a pessoa entra no Início sem aviso", async () => {

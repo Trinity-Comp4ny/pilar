@@ -223,11 +223,17 @@ export function montarFluxosDeObra(tipo: TipoNegocio | undefined, obras: TipoObr
     }));
 }
 
-/** Jeitos de começar. Só entra o que o app já faz hoje; cada um aponta para um passo do checklist. */
+/** Jeitos de começar. Só entra o que o app já faz hoje. Quase todos apontam para um passo do checklist. */
 export const INICIOS = [
   { value: "projeto", label: "Abrir um projeto", descricao: "Disciplinas, prazos e entregas", modulo: "projetos" },
   { value: "obra", label: "Cadastrar uma obra", descricao: "Diário, compras e avanço", modulo: "obras" },
   { value: "proposta", label: "Montar uma proposta", descricao: "Escopo, valor e condições", modulo: "gestao" },
+  {
+    value: "trazer",
+    label: "Trazer o que já tenho",
+    descricao: "Planilha de projetos ou proposta em PDF",
+    modulo: "projetos",
+  },
   { value: "colega", label: "Chamar a equipe", descricao: "Cada pessoa com o acesso dela", modulo: null },
   { value: "explorar", label: "Olhar antes de cadastrar", descricao: "Entrar direto no Início", modulo: null },
 ] as const satisfies readonly { value: string; label: string; descricao: string; modulo: ModuleId | null }[];
@@ -242,9 +248,12 @@ export function iniciosOferecidos(ocultos: ModuleId[]) {
   );
 }
 
+/** "Trazer o que já tenho" abre a importação em Projetos (SPEC 199). */
+export const ROTA_TRAZER = "/projetos?new=importar";
+
 /** Para onde a pessoa vai ao terminar: o passo escolhido ou o primeiro pré-requisito dele. */
 export function primeiroPasso(inicio: Inicio | undefined): OnboardingStep | null {
-  if (!inicio || inicio === "explorar") return null;
+  if (!inicio || inicio === "explorar" || inicio === "trazer") return null;
   const antes = prerequisitosObrigatorios(inicio);
   const chave = ordemTopologica().find((k) => antes.includes(k)) ?? inicio;
   return ONBOARDING_STEPS.find((s) => s.key === chave) ?? null;

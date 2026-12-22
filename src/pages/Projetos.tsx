@@ -1,22 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
-import { LayoutGrid, List, Plus, Settings2 } from "lucide-react";
+import { LayoutGrid, List, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { DragDropContext } from "@hello-pangea/dnd";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { Can } from "@/components/Can";
-import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAbrirCriacaoPelaUrl } from "@/hooks/useAbrirCriacaoPelaUrl";
 import { useEvidencias } from "@/hooks/useConfirmacoes";
 import { useMinhaPessoa } from "@/hooks/useMinhaPessoa";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { PROJECT_PRIORITY_CONFIG, type ProjectPriority } from "@/constants";
 import { type Projeto, getDeadlineStatus } from "@/types/projetos";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ProjetoFormDialog } from "@/pages/projetos/components/ProjetoFormDialog";
+import { AcoesDeProjetos } from "@/pages/projetos/components/AcoesDeProjetos";
+import { ImportarProjetosDialog } from "@/pages/projetos/components/ImportarProjetosDialog";
 import { ManageDisciplinasDialog } from "@/pages/projetos/components/ManageDisciplinasDialog";
 import { DisciplinasTab } from "@/pages/projetos/components/DisciplinasTab";
 import { CronogramaProjetosTab } from "@/pages/projetos/components/CronogramaProjetosTab";
@@ -127,10 +127,10 @@ export default function ProjetosKanban() {
 
   const { data: etapas = [], isLoading: loadingEtapas } = useProjetoEtapas();
   const etapaMut = useProjetoEtapaMutations();
-  const isMobile = useIsMobile();
 
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [editingProjeto, setEditingProjeto] = useState<Projeto | null>(null);
+  const [importando, setImportando] = useState(false);
   const [isDisciplinasOpen, setIsDisciplinasOpen] = useState(false);
   const [projetoToDelete, setProjetoToDelete] = useState<{ id: string; nome: string } | null>(null);
   const [editandoEtapa, setEditandoEtapa] = useState<ColunaEditavel | null>(null);
@@ -166,8 +166,8 @@ export default function ProjetosKanban() {
     setIsFormDialogOpen(true);
   };
 
-  // "Novo projeto" da busca rápida (⌘K) chega com ?new=1. Mesmo gate do botão.
-  useAbrirCriacaoPelaUrl(canEdit, handleNewProjeto);
+  // "Novo projeto" da busca rápida (⌘K) chega com ?new=1; o onboarding, com ?new=importar. Mesmo gate do botão.
+  useAbrirCriacaoPelaUrl(canEdit, (valor) => (valor === "importar" ? setImportando(true) : handleNewProjeto()));
 
   const handleDelete = (id: string) => {
     const projeto = projetos.find((p) => p.id === id);
@@ -472,22 +472,10 @@ export default function ProjetosKanban() {
           }}
         >
           <Can feature="projetos" action="edit">
-            {isMobile ? (
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-9 w-9 shrink-0"
-                onClick={() => setIsDisciplinasOpen(true)}
-              >
-                <Settings2 className="h-4 w-4" />
-                <span className="sr-only">Disciplinas</span>
-              </Button>
-            ) : (
-              <Button variant="outline" className="text-sm h-9" onClick={() => setIsDisciplinasOpen(true)}>
-                <Settings2 className="mr-2 h-4 w-4" />
-                Disciplinas
-              </Button>
-            )}
+            <AcoesDeProjetos
+              onDisciplinas={() => setIsDisciplinasOpen(true)}
+              onImportar={canEdit ? () => setImportando(true) : undefined}
+            />
           </Can>
         </PageHeader>
       }
@@ -525,7 +513,11 @@ export default function ProjetosKanban() {
 
       {/* Empty states globais */}
       {!projetosError && noProjetos && isColecao && (
-        <ProjetosEmptyState variant="no-projetos" onCreate={canEdit ? handleNewProjeto : undefined} />
+        <ProjetosEmptyState
+          variant="no-projetos"
+          onCreate={canEdit ? handleNewProjeto : undefined}
+          onImportar={canEdit ? () => setImportando(true) : undefined}
+        />
       )}
 
       {projetosError ? null : isColecao && !noProjetos ? (
@@ -617,6 +609,13 @@ export default function ProjetosKanban() {
         fluxosData={fluxosData}
         currentUser={currentUser}
         onSaved={() => queryClient.invalidateQueries({ queryKey: ["projetos"] })}
+      />
+
+      <ImportarProjetosDialog
+        open={importando}
+        onOpenChange={setImportando}
+        existentes={projetos.map((p) => p.nome)}
+        fluxos={fluxosData.map((f) => f.disciplinas)}
       />
 
       <ManageDisciplinasDialog

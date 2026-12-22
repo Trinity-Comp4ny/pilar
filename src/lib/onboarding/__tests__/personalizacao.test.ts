@@ -7,6 +7,7 @@ import {
   BLOCOS,
   FIXAVEIS,
   INICIOS,
+  ROTA_TRAZER,
   TIPOS_NEGOCIO,
   blocosDoInicio,
   diasDoFluxo,
@@ -139,7 +140,8 @@ describe("por onde começar", () => {
       const ocultos = ocultosSugeridos(tipo.value);
       for (const i of iniciosOferecidos(ocultos)) {
         const passo = primeiroPasso(i.value);
-        if (i.value === "explorar") {
+        // Os dois abrem uma tela própria, não um passo do checklist.
+        if (i.value === "explorar" || i.value === "trazer") {
           expect(passo).toBeNull();
           continue;
         }
@@ -148,7 +150,9 @@ describe("por onde começar", () => {
         if (modulo) expect(modulosVisiveis(ocultos), `${tipo.value}/${i.value}`).toContain(modulo);
       }
     }
-    expect(INICIOS).toHaveLength(5);
+    expect(INICIOS).toHaveLength(6);
+    expect(ROTA_TRAZER).toMatch(/^\/projetos\?/);
+    expect(iniciosOferecidos(["projetos"]).map((i) => i.value)).not.toContain("trazer");
   });
 });
 
@@ -160,5 +164,10 @@ describe("plano com módulos ocultos", () => {
     expect(chaves).not.toContain("projeto");
     expect(chaves).not.toContain("fluxo");
     expect(plano.objetivo).toBe("obras");
+  });
+
+  it("trazer de um arquivo põe o projeto no plano", () => {
+    const plano = montarPlano({ dores: ["financeiro"], dorPrincipal: "financeiro", inicio: "trazer" });
+    expect(plano.passos.map((p) => p.key)).toContain("projeto");
   });
 });

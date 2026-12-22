@@ -379,6 +379,9 @@ vi.mock("@/pages/projetos/components/ProjetoFormDialog", () => ({
       </div>
     ) : null,
 }));
+vi.mock("@/pages/projetos/components/ImportarProjetosDialog", () => ({
+  ImportarProjetosDialog: ({ open }: { open: boolean }) => (open ? <div>dialogo-importar</div> : null),
+}));
 vi.mock("@/pages/projetos/components/ManageDisciplinasDialog", () => ({
   ManageDisciplinasDialog: ({ open, onDisciplinasChanged }: { open: boolean; onDisciplinasChanged: () => void }) =>
     open ? (
@@ -469,7 +472,7 @@ function Url() {
 function abrir(url = "/projetos") {
   const client = new QueryClient();
   const invalidate = vi.spyOn(client, "invalidateQueries");
-  render(
+  const { unmount } = render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[url]}>
         <ProjetosKanban />
@@ -477,7 +480,7 @@ function abrir(url = "/projetos") {
       </MemoryRouter>
     </QueryClientProvider>
   );
-  return { invalidate };
+  return { invalidate, unmount };
 }
 
 const visiveis = () =>
@@ -605,6 +608,16 @@ describe("Projetos: estados e abas", () => {
     expect(screen.getByText("vazio:no-projetos")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "criar-primeiro" }));
     expect(screen.getByText("form:novo")).toBeInTheDocument();
+  });
+
+  it("Importar no topo e o link do onboarding abrem a importação, não o formulário", () => {
+    const { unmount } = abrir();
+    fireEvent.click(screen.getByRole("button", { name: "Importar" }));
+    expect(screen.getByText("dialogo-importar")).toBeInTheDocument();
+    unmount();
+    abrir("/projetos?new=importar");
+    expect(screen.getByText("dialogo-importar")).toBeInTheDocument();
+    expect(screen.queryByText("form:novo")).not.toBeInTheDocument();
   });
 
   it("erro de carregamento oferece tentar de novo", () => {

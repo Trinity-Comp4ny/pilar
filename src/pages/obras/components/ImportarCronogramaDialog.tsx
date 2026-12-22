@@ -4,37 +4,12 @@ import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
 import { useImportarCronograma } from "@/pages/obras/hooks/useImportarCronograma";
-import {
-  lerCsv,
-  MODELO_CRONOGRAMA_CSV,
-  planejarImportacao,
-  type Celula,
-  type PlanoImportacao,
-} from "@/pages/obras/lib/importarCronograma";
+import { baixarCsv, lerPlanilha } from "@/lib/planilha";
+import { MODELO_CRONOGRAMA_CSV, planejarImportacao, type PlanoImportacao } from "@/pages/obras/lib/importarCronograma";
 
 const LIMITE_BYTES = 5 * 1024 * 1024;
 
-async function lerPlanilha(arquivo: File): Promise<Celula[][]> {
-  // CSV não passa pelo leitor de Excel: ele lê 01/03/2026 como 3 de janeiro.
-  if (/\.csv$/i.test(arquivo.name)) return lerCsv(await arquivo.text());
-  const XLSX = await import("xlsx");
-  const buffer = await arquivo.arrayBuffer();
-  const livro = XLSX.read(buffer, { type: "array", cellDates: true });
-  const aba = livro.Sheets[livro.SheetNames[0]];
-  if (!aba) return [];
-  return XLSX.utils.sheet_to_json<Celula[]>(aba, { header: 1, raw: true, defval: "" });
-}
-
-function baixarModelo() {
-  // BOM para o Excel abrir o UTF-8 com acento.
-  const blob = new Blob(["﻿" + MODELO_CRONOGRAMA_CSV], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "modelo-cronograma-obra.csv";
-  a.click();
-  URL.revokeObjectURL(url);
-}
+const baixarModelo = () => baixarCsv("modelo-cronograma-obra.csv", MODELO_CRONOGRAMA_CSV);
 
 /** Importa o cronograma (fase, etapa, serviço, tarefa) de uma planilha Excel ou CSV. */
 export function ImportarCronogramaDialog({

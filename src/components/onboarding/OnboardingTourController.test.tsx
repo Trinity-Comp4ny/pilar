@@ -66,6 +66,18 @@ describe("OnboardingTourController", () => {
     expect(h.destroy).toHaveBeenCalled();
   });
 
+  it("com uma janela aberta espera ela fechar: a dica cobriria os botões", () => {
+    const janela = document.body.appendChild(document.createElement("div"));
+    janela.setAttribute("role", "dialog");
+    janela.dataset.state = "open";
+    montar();
+    act(() => vi.advanceTimersByTime(3000));
+    expect(h.startStepTour).not.toHaveBeenCalled();
+    janela.remove();
+    act(() => vi.advanceTimersByTime(700));
+    expect(h.startStepTour).toHaveBeenCalledTimes(1);
+  });
+
   it("sair antes do atraso cancela o tour", () => {
     const { unmount } = montar();
     unmount();

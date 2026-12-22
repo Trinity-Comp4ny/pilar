@@ -19,6 +19,8 @@ export function rotaCasa(rota: string, pathname: string, search: string): boolea
   return [...new URLSearchParams(query)].every(([k, v]) => atual.get(k) === v);
 }
 
+const JANELA_ABERTA = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]';
+
 export function OnboardingTourController() {
   const { pathname, search } = useLocation();
   const { steps, loading } = useOnboardingProgress();
@@ -44,7 +46,12 @@ export function OnboardingTourController() {
     if (!candidate) return;
 
     // Espera a tela montar antes de mirar o elemento.
-    const timer = setTimeout(() => {
+    let timer = setTimeout(function mostrar() {
+      // Com uma janela aberta, a dica cobriria os botões dela: espera fechar.
+      if (document.querySelector(JANELA_ABERTA)) {
+        timer = setTimeout(mostrar, 700);
+        return;
+      }
       activeRef.current = startStepTour(candidate, () => {
         void markTourSeen(candidate.key);
       });

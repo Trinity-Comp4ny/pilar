@@ -328,9 +328,11 @@ export function OnboardingWizard({
                 >
                   {passo
                     ? passo.titulo
-                    : inicio === "explorar" && temProjetos
-                      ? "Ver o projeto de exemplo"
-                      : "Entrar na Pilar"}{" "}
+                    : inicio === "trazer"
+                      ? "Trazer meus projetos"
+                      : inicio === "explorar" && temProjetos
+                        ? "Ver o projeto de exemplo"
+                        : "Entrar na Pilar"}{" "}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Acoes>

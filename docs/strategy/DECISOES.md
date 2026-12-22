@@ -11,6 +11,15 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-22 · Trazer o que já existe é uma opção do começo, não o onboarding
+
+**Decisão:** quem já tem projetos em andamento pode trazê-los de uma planilha (sem IA e sem crédito) ou de uma proposta em
+PDF ou foto (com IA). É uma das respostas de "Por onde você quer começar?" e fica sempre em Projetos → Importar. Nada é
+criado sem a pessoa conferir.
+
+Contexto: fase 3 do onboarding, mantendo a recusa do dono à ideia centrada no PDF. Detalhe na
+[SPEC 199](../specs/199-trazer-projetos-de-planilha-ou-proposta.md).
+
 ## 2026-12-22 · O escritório já entra com a cara dele e com trabalho pronto
 
 **Decisão:** o onboarding também pede o logo e o e-mail do escritório (dono) e a foto de perfil (todos), sempre opcionais,

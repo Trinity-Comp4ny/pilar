@@ -55,6 +55,7 @@ export type EventoProduto =
   | "cliente_criado"
   | "lead_criado"
   | "projeto_criado"
+  | "projetos_importados"
   | "proposta_criada"
   | "proposta_status_alterado"
   | "proposta_enviada"
