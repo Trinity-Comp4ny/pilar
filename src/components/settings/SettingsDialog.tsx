@@ -9,6 +9,7 @@ import {
   Palette,
   Plug,
   ShieldCheck,
+  Tags,
   User,
   Users,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import { UsoPanel } from "./panels/UsoPanel";
 import { PagamentoPanel } from "./panels/PagamentoPanel";
 import { PrivacidadePanel } from "./panels/PrivacidadePanel";
 import { NotificacoesPanel } from "./panels/NotificacoesPanel";
+import { CadastrosPanel } from "./panels/CadastrosPanel";
 import { IntegracoesPanel } from "./panels/IntegracoesPanel";
 import { lerRetornoDoDrive } from "@/lib/googleDrive";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -34,6 +36,8 @@ type SectionDef = {
   icon: typeof User;
   painel: ReactNode;
   soAdmin?: boolean;
+  /** Só para quem vê o financeiro. */
+  soFinanceiro?: boolean;
 };
 
 const empresa = (secao: SecaoEmpresa) => <EmpresaPanel secao={secao} />;
@@ -54,6 +58,7 @@ const GRUPOS: { titulo: string; secoes: SectionDef[] }[] = [
       { id: "usuarios", label: "Usuários e acessos", icon: Users, painel: empresa("usuarios") },
       { id: "modulos", label: "Módulos", icon: LayoutGrid, painel: empresa("modulos"), soAdmin: true },
       { id: "personalizacao", label: "Personalização", icon: Palette, painel: empresa("visual") },
+      { id: "cadastros", label: "Cadastros", icon: Tags, painel: <CadastrosPanel />, soFinanceiro: true },
     ],
   },
   {
@@ -114,8 +119,11 @@ export function SettingsDialog() {
     else toast.error("A conexão com a Autodesk não foi concluída");
   }, [queryClient]);
 
-  const { isAdmin } = usePermissions();
-  const grupos = GRUPOS.map((g) => ({ ...g, secoes: g.secoes.filter((s) => !s.soAdmin || isAdmin) }));
+  const { isAdmin, can } = usePermissions();
+  const grupos = GRUPOS.map((g) => ({
+    ...g,
+    secoes: g.secoes.filter((s) => (!s.soAdmin || isAdmin) && (!s.soFinanceiro || can("financeiro"))),
+  }));
   const active = grupos.flatMap((g) => g.secoes).find((s) => s.id === section) ?? GRUPOS[0].secoes[0];
 
   // Celular: o menu é uma faixa que rola; a seção aberta por um atalho precisa aparecer nela.

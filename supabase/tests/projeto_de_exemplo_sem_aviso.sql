@@ -1,4 +1,4 @@
--- pgTAP: projeto de exemplo não vira aviso, pendência nem número do resumo (SPEC 195, migration 20261269000000).
+-- pgTAP: projeto de exemplo não vira aviso, pendência nem número do resumo (SPEC 198, migration 20261271000000).
 -- Compara três projetos iguais e atrasados: um de verdade, o exemplo intocado e o exemplo que alguém renomeou
 -- (virou projeto de verdade, então avisa). A transação inteira é revertida.
 BEGIN;

@@ -63,6 +63,11 @@ beforeEach(() => {
   rpcComEmpresa();
 });
 
+async function acaoDoMenu(botao: HTMLElement, acao: string) {
+  fireEvent.keyDown(botao, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: acao }));
+}
+
 describe("ObraEstoqueTab", () => {
   const materiais = [
     {
@@ -126,14 +131,14 @@ describe("ObraEstoqueTab", () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit={false} />);
     expect(await screen.findByText("Cimento")).toBeInTheDocument();
-    expect(screen.queryByTitle("Excluir material")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Registrar movimento/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Mais ações/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Registrar movimento|Movimentar/ })).not.toBeInTheDocument();
   });
 
   it("excluir material pede confirmação e usa o soft delete", async () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
-    fireEvent.click((await screen.findAllByTitle("Excluir material"))[0]);
+    await acaoDoMenu(await screen.findByRole("button", { name: "Mais ações de Cimento" }), "Excluir material");
     expect(await screen.findByText(/^Excluir material “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() =>
@@ -145,8 +150,7 @@ describe("ObraEstoqueTab", () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
     const linha = (await screen.findByText("Baixa 4,000 sc")).closest("li") as HTMLElement;
-    const [, excluir] = within(linha).getAllByRole("button");
-    fireEvent.click(excluir);
+    await acaoDoMenu(within(linha).getByRole("button"), "Excluir");
     expect(await screen.findByText("Excluir movimento?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() =>
@@ -154,16 +158,23 @@ describe("ObraEstoqueTab", () => {
     );
   });
 
-  it("editar movimento e lançar no material abrem o diálogo", async () => {
+  it("editar abre o diálogo; movimentar abre os campos na própria linha", async () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
     const linha = (await screen.findByText("Entrada 10,000 sc")).closest("li") as HTMLElement;
-    fireEvent.click(within(linha).getAllByRole("button")[0]);
+    await acaoDoMenu(within(linha).getByRole("button"), "Editar");
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    fireEvent.click(screen.getAllByTitle("Registrar movimento deste material")[1]);
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    const movimentar = screen.getByRole("button", { name: "Movimentar Areia" });
+    fireEvent.click(movimentar);
+    expect(screen.getByRole("form", { name: "Movimento de Areia" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(movimentar);
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    fireEvent.click(movimentar);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 });
 
@@ -237,7 +248,10 @@ describe("ObraAcessosTab", () => {
     renderiza(<ObraAcessosTab obraId="obra-1" canEdit />);
     expect(await screen.findByText("Ninguém tem acesso de campo ainda")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Criar acesso" })[0]);
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Novo acesso de campo" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 
   it("lista status e revoga só os ativos", async () => {
@@ -327,8 +341,6 @@ describe("ObraTimelineTab", () => {
     const irDiario = vi.fn();
     renderiza(<ObraTimelineTab obra={obra} onIrParaDiario={irDiario} />);
     expect(await screen.findByText(/Nenhuma fase ainda/)).toBeInTheDocument();
-    expect(screen.getByText("40%")).toBeInTheDocument();
-    expect(screen.getByText("0 de 0 tarefas concluídas")).toBeInTheDocument();
     expect(screen.getByText(/não está ligada a um projeto/)).toBeInTheDocument();
     expect(screen.getByText(/Defina prazo nas tarefas/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Registrar dia" }));
@@ -346,7 +358,7 @@ describe("ObraTimelineTab", () => {
         { id: "t-2", created_at: "2026-10-02", titulo: "t-2", status: "pendente", obra_frente_id: "f-1", prazo: null },
         { id: "t-3", created_at: "2026-10-03", titulo: "t-3", status: "pendente", obra_frente_id: "f-1", prazo: null },
       ],
-      obra_rdo: [{ id: "r-1", data: "2026-11-01", clima: "sol" }],
+      obra_rdo: [{ id: "r-1", data: "2026-11-01", clima: "ensolarado", efetivo: 7 }],
       marcos_faturamento: [
         { id: "m-1", nome: "Sinal", valor: 1000, data_prevista: "2026-12-01", status: "previsto" },
         { id: "m-2", nome: "Entrega", valor: 5000, data_prevista: null, status: "previsto" },
@@ -358,7 +370,8 @@ describe("ObraTimelineTab", () => {
     expect(screen.getByText("Obra 40% concluída")).toBeInTheDocument();
     expect(await screen.findByText("Estrutura")).toBeInTheDocument();
     expect(screen.getByText("sem pendências")).toBeInTheDocument();
-    expect(screen.getByText("1 de 3 tarefas concluídas")).toBeInTheDocument();
+    expect(screen.getByText(/33% · 2 pendentes/)).toBeInTheDocument();
+    expect(await screen.findByText("7 pessoas · Ensolarado")).toBeInTheDocument();
   });
 
   it("projeto sem marcos avisa", async () => {

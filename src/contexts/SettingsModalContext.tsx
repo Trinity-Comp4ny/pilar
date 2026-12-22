@@ -12,6 +12,7 @@ export type SettingsSection =
   | "usuarios"
   | "modulos"
   | "personalizacao"
+  | "cadastros"
   | "integracoes"
   | "uso"
   | "pagamento"

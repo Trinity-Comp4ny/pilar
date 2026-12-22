@@ -15,7 +15,22 @@ vi.mock("@/integrations/supabase/client", async () => ({
 vi.mock("@/components/ui/select", async () => await import("../testing/nativeSelect"));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/analytics", () => ({ analytics: { track: vi.fn() } }));
-vi.mock("./CentroCustoManager", () => ({ CentroCustoManager: () => null }));
+vi.mock("@/components/forms/CampoCriavel", async () => await import("../testing/nativeSelect"));
+vi.mock("@/hooks/useCadastroRapido", () => ({ useCadastroRapido: () => vi.fn() }));
+
+let lido: Record<string, unknown> = {};
+vi.mock("./LerComprovante", () => ({
+  LerComprovante: (p: { onLido: (c: unknown) => void; onFornecedorCriado: (id: string) => void }) => (
+    <>
+      <button type="button" onClick={() => p.onLido(lido)}>
+        ler comprovante
+      </button>
+      <button type="button" onClick={() => p.onFornecedorCriado("forn-1")}>
+        fornecedor criado
+      </button>
+    </>
+  ),
+}));
 
 const checkDuplicates = vi.fn();
 vi.mock("@/lib/duplicateCheck", () => ({ checkDuplicates: (...a: unknown[]) => checkDuplicates(...a) }));
@@ -459,6 +474,69 @@ describe("LancamentoFormDialog: rateio entre centros de custo", () => {
     expect(chamadasCriar("despesas")).toHaveLength(0);
     expect(onSaved).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
+  });
+});
+
+describe("LancamentoFormDialog: comprovante lido", () => {
+  const lerCom = (c: Record<string, unknown>) => {
+    lido = { valor: null, data: null, descricao: null, pago: false, ...c };
+    fireEvent.click(screen.getByRole("button", { name: "ler comprovante" }));
+  };
+
+  it("preenche os campos e a pessoa ainda salva", async () => {
+    setup();
+    lerCom({
+      valor: 780,
+      data: "2026-11-05",
+      descricao: "Cimento e areia",
+      categoria_id: "cat-1",
+      fornecedor_id: "forn-1",
+      forma_pagamento: "Boleto",
+      nota_fiscal: "88213",
+    });
+    expect(chamadasCriar()).toHaveLength(0);
+    salvar();
+    await waitFor(() => expect(linhasInseridas()).toHaveLength(1));
+    expect(linhasInseridas()[0]).toMatchObject({
+      descricao: "Cimento e areia",
+      valor: 780,
+      data_vencimento: "2026-11-05",
+      categoria_id: "cat-1",
+      fornecedor_id: "forn-1",
+      forma_pagamento: "Boleto",
+      nota_fiscal: "88213",
+    });
+  });
+
+  it("o que não foi lido não apaga o que a pessoa digitou", () => {
+    setup();
+    descricao("Material da obra");
+    valor("5000");
+    lerCom({});
+    expect(screen.getByDisplayValue("Material da obra")).toBeInTheDocument();
+    expect(valorDoCampo()).toBe("R$ 50,00");
+  });
+
+  it("comprovante pago pede a conta antes de gravar", async () => {
+    setup();
+    lerCom({ valor: 780, descricao: "Cimento", pago: true, forma_pagamento: "PIX" });
+    salvar();
+    expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
+    expect(chamadasCriar()).toHaveLength(0);
+  });
+
+  it("compra no crédito fica em aberto, para pagar pela fatura; fornecedor criado ali é usado", async () => {
+    setup();
+    lerCom({ valor: 90, descricao: "Tinta", pago: true, forma_pagamento: "Cartão de Crédito" });
+    fireEvent.click(screen.getByRole("button", { name: "fornecedor criado" }));
+    salvar();
+    await waitFor(() => expect(linhasInseridas()).toHaveLength(1));
+    expect(linhasInseridas()[0]).toMatchObject({ status: "Pendente", fornecedor_id: "forn-1" });
+  });
+
+  it("receita e edição não oferecem a leitura", () => {
+    setup({ tipo: "receita" });
+    expect(screen.queryByRole("button", { name: "ler comprovante" })).not.toBeInTheDocument();
   });
 });
 

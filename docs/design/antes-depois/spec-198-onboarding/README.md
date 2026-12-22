@@ -1,4 +1,4 @@
-# SPEC 195: fluxos prontos, projeto de exemplo, logo e foto
+# SPEC 198: fluxos prontos, projeto de exemplo, logo e foto
 
 Antes = `origin/staging` em 2026-12-22; depois = branch do PR. Dado seed do `npm run dev:mock`, 1440 px e 390 px.
 

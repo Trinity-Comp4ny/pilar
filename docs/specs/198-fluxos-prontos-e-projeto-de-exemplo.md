@@ -1,4 +1,4 @@
-# SPEC 195: Fluxos prontos, projeto de exemplo, logo e foto no onboarding
+# SPEC 198: Fluxos prontos, projeto de exemplo, logo e foto no onboarding
 
 **Data:** 2026-12-22
 **Status:** Em implementação
@@ -23,7 +23,7 @@ marca do escritório só entrava depois, em Configurações.
    self-serve cria, em vez de criar outro.
 5. "Olhar antes de cadastrar" abre o projeto de exemplo.
 6. O exemplo tem um aviso no topo com "Excluir exemplo". Nada é apagado sozinho.
-7. O exemplo não vira notificação, pendência nem número do resumo da semana (migration `20261269000000`). Vale enquanto
+7. O exemplo não vira notificação, pendência nem número do resumo da semana (migration `20261271000000`). Vale enquanto
    ele se chama "Projeto de exemplo": quem renomeia está usando de verdade.
 8. **Escritório:** logo e e-mail na etapa "Confirme seu escritório". O logo sai no topo dos PDFs; o e-mail recebe a
    resposta do cliente e é exigido para enviar proposta por e-mail.

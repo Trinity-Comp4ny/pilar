@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { useCampoAcessos, type CampoAcesso } from "@/pages/obras/hooks/useCampoAcessos";
-import { CriarAcessoCampoDialog } from "./CriarAcessoCampoDialog";
+import { CriarAcessoCampo } from "./CriarAcessoCampo";
 
 function statusLabel(acesso: CampoAcesso): string {
   if (!acesso.ativo) return "Revogado";
@@ -52,7 +53,7 @@ export function ObraAcessosTab({
   return (
     <div className="space-y-4">
       {/* Com a lista vazia o EmptyState já traz o botão: a linha de cima só aparece com acessos. */}
-      {canEdit && acessos.length > 0 && (
+      {canEdit && acessos.length > 0 && !criarOpen && (
         <div className="flex justify-end">
           <Button variant="brand" size="sm" onClick={() => setCriarOpen(true)}>
             <HardHat className="mr-1.5 h-4 w-4" />
@@ -61,13 +62,19 @@ export function ObraAcessosTab({
         </div>
       )}
 
+      <Recolhivel aberto={criarOpen}>
+        {criarOpen && <CriarAcessoCampo onFechar={() => setCriarOpen(false)} obraId={obraId} empresaId={empresaId} />}
+      </Recolhivel>
+
       {acessos.length === 0 ? (
-        <EmptyState
-          icon={HardHat}
-          title="Ninguém tem acesso de campo ainda"
-          description="Crie um acesso para o pessoal da obra registrar o dia pelo celular."
-          action={canEdit ? { label: "Criar acesso", onClick: () => setCriarOpen(true) } : undefined}
-        />
+        criarOpen ? null : (
+          <EmptyState
+            icon={HardHat}
+            title="Ninguém tem acesso de campo ainda"
+            description="Crie um acesso para o pessoal da obra registrar o dia pelo celular."
+            action={canEdit ? { label: "Criar acesso", onClick: () => setCriarOpen(true) } : undefined}
+          />
+        )
       ) : (
         <div className="space-y-2">
           {acessos.map((acesso) => (
@@ -97,8 +104,6 @@ export function ObraAcessosTab({
           ))}
         </div>
       )}
-
-      <CriarAcessoCampoDialog open={criarOpen} onOpenChange={setCriarOpen} obraId={obraId} empresaId={empresaId} />
 
       <ConfirmDialog
         open={!!confirmRevogar}

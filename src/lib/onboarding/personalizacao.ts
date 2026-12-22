@@ -168,7 +168,7 @@ export function blocosDoInicio(entrada: EntradaDoPainel): string[] {
 }
 
 /**
- * Primeiro fluxo do escritório, já com as tarefas e o prazo de cada disciplina (SPEC 195). Sob medida é
+ * Primeiro fluxo do escritório, já com as tarefas e o prazo de cada disciplina (SPEC 198). Sob medida é
  * sequência; em projeto, a arquitetura vem antes das demais.
  */
 export function montarFluxo(tipo: TipoNegocio | undefined, entregas: string[]): FluxoInsert | null {
@@ -235,7 +235,7 @@ export type Inicio = (typeof INICIOS)[number]["value"];
 
 export function iniciosOferecidos(ocultos: ModuleId[]) {
   return INICIOS.filter((i) => !i.modulo || !ocultos.includes(i.modulo)).map((i) =>
-    // Com Projetos no menu existe um projeto de exemplo para olhar (SPEC 195).
+    // Com Projetos no menu existe um projeto de exemplo para olhar (SPEC 198).
     i.value === "explorar" && !ocultos.includes("projetos")
       ? { ...i, descricao: "Abrir um projeto de exemplo, já em andamento" }
       : i

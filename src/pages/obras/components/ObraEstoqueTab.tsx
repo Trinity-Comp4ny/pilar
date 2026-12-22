@@ -16,10 +16,13 @@ import {
   type MaterialComMovimentos,
   type MovimentoRow,
 } from "@/pages/obras/hooks/useObraEstoque";
+import { RowActions } from "@/components/data/RowActions";
+import { MovimentoEmLinha } from "./MovimentoEmLinha";
 import { MaterialMovDialog } from "./MaterialMovDialog";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 import { ListaViva } from "@/components/motion/ListaViva";
 
-type MovDialogState = { movInicial?: MovimentoRow | null; materialIdInicial?: string | null };
+type MovDialogState = { movInicial?: MovimentoRow | null };
 
 export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: boolean }) {
   const formatCurrency = useMoneyMask();
@@ -29,6 +32,7 @@ export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: b
   const delMov = useDeleteMovimento(obraId);
 
   const [movDialog, setMovDialog] = useState<MovDialogState | null>(null);
+  const [emLinha, setEmLinha] = useState<string | null>(null);
   const [confirmDelMaterial, setConfirmDelMaterial] = useState<MaterialComMovimentos | null>(null);
   const [confirmDelMov, setConfirmDelMov] = useState<MovimentoRow | null>(null);
 
@@ -94,28 +98,36 @@ export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: b
                       </div>
                     </div>
                     {canEdit && (
-                      <div className="flex shrink-0 gap-0.5">
+                      <div className="flex shrink-0 items-center gap-1">
                         <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7"
-                          title="Registrar movimento deste material"
-                          onClick={() => setMovDialog({ materialIdInicial: m.id })}
+                          variant="outline"
+                          size="sm"
+                          aria-expanded={emLinha === m.id}
+                          aria-label={`Movimentar ${m.nome}`}
+                          onClick={() => setEmLinha(emLinha === m.id ? null : m.id)}
                         >
-                          <Plus className="h-3.5 w-3.5" />
+                          Movimentar
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7"
-                          title="Excluir material"
-                          onClick={() => setConfirmDelMaterial(m)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        <RowActions
+                          label={m.nome}
+                          actions={[
+                            {
+                              label: "Excluir material",
+                              icon: Trash2,
+                              onClick: () => setConfirmDelMaterial(m),
+                              destructive: true,
+                            },
+                          ]}
+                        />
                       </div>
                     )}
                   </div>
+
+                  <Recolhivel aberto={emLinha === m.id}>
+                    {emLinha === m.id && (
+                      <MovimentoEmLinha obraId={obraId} material={m} onFechar={() => setEmLinha(null)} />
+                    )}
+                  </Recolhivel>
 
                   {m.movimentos.length > 0 && (
                     <ListaViva as="ul" className="mt-3 divide-y divide-black/5 border-t border-black/5 pt-1">
@@ -141,24 +153,18 @@ export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: b
                               </span>
                             </span>
                             {canEdit && (
-                              <span className="flex shrink-0 gap-0.5">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-6 w-6"
-                                  onClick={() => setMovDialog({ movInicial: mv })}
-                                >
-                                  <Pencil className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-6 w-6"
-                                  onClick={() => setConfirmDelMov(mv)}
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </span>
+                              <RowActions
+                                label={`${isEntrada ? "entrada" : "baixa"} de ${formatDate(mv.data)}`}
+                                actions={[
+                                  { label: "Editar", icon: Pencil, onClick: () => setMovDialog({ movInicial: mv }) },
+                                  {
+                                    label: "Excluir",
+                                    icon: Trash2,
+                                    onClick: () => setConfirmDelMov(mv),
+                                    destructive: true,
+                                  },
+                                ]}
+                              />
                             )}
                           </li>
                         );
@@ -180,7 +186,6 @@ export function ObraEstoqueTab({ obraId, canEdit }: { obraId: string; canEdit: b
           materiais={materiais}
           frentes={frentes}
           movInicial={movDialog.movInicial}
-          materialIdInicial={movDialog.materialIdInicial}
         />
       )}
 

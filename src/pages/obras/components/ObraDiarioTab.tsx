@@ -29,6 +29,8 @@ import { useObraMedicoes } from "@/pages/obras/hooks/useObraMedicoes";
 import { useObraRdoEfetivo } from "@/pages/obras/hooks/useObraRdoEfetivo";
 import { useObraRdoImpedimentos } from "@/pages/obras/hooks/useObraRdoImpedimentos";
 import { useObraRdoVisitas } from "@/pages/obras/hooks/useObraRdoVisitas";
+import { AntesDeFechar } from "./AntesDeFechar";
+import { SemanaNoCanteiro } from "./SemanaNoCanteiro";
 import { RdoFormDialog } from "./RdoFormDialog";
 import { RdoFeedCard } from "./RdoFeedCard";
 import { ObraRegistrosTimeline } from "./ObraRegistrosTimeline";
@@ -174,7 +176,13 @@ export function ObraDiarioTab({
       </div>
 
       {visualizacao === "registros" ? (
-        <ObraRegistrosTimeline obraId={obraId} projetoId={projetoId} canEdit={canEdit} onFecharDia={fecharDia} />
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <aside className="space-y-4 lg:order-last">
+            <AntesDeFechar obraId={obraId} canEdit={canEdit} />
+            <SemanaNoCanteiro registros={registros ?? []} />
+          </aside>
+          <ObraRegistrosTimeline obraId={obraId} projetoId={projetoId} canEdit={canEdit} onFecharDia={fecharDia} />
+        </div>
       ) : rdos.length === 0 ? (
         <EmptyState
           icon={ClipboardList}

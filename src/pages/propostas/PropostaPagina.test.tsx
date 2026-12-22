@@ -411,7 +411,7 @@ describe("Converter em projeto", () => {
   it("chama o RPC e abre o faturamento do projeto novo", async () => {
     await converter();
     expect(mocks.converter.mutate).toHaveBeenCalledWith("p2", expect.anything());
-    expect(toastSuccess).toHaveBeenCalledWith("Projeto criado!", expect.anything());
+    expect(toastSuccess).toHaveBeenCalledWith("Proposta aceita, projeto criado", expect.anything());
     expect(screen.getByText("Faturamento do projeto proj-9")).toBeInTheDocument();
   });
 

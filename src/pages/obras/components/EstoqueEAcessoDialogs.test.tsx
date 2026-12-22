@@ -16,7 +16,7 @@ vi.mock("sonner", () => ({ toast }));
 Element.prototype.scrollIntoView ??= () => {};
 
 import { MaterialMovDialog } from "./MaterialMovDialog";
-import { CriarAcessoCampoDialog } from "./CriarAcessoCampoDialog";
+import { CriarAcessoCampo } from "./CriarAcessoCampo";
 
 function wrapper() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -41,7 +41,7 @@ describe("MaterialMovDialog", () => {
     rpcComEmpresa();
   });
 
-  function montar(props: { movInicial?: MovimentoRow | null; materialIdInicial?: string | null } = {}) {
+  function montar(props: { movInicial?: MovimentoRow | null } = {}) {
     const onOpenChange = vi.fn();
     render(
       <MaterialMovDialog
@@ -67,7 +67,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it.each(["0", "-2", "abc"])("quantidade %s é recusada", async (q) => {
-    montar({ materialIdInicial: "mat-1" });
+    montar();
+    escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", q);
     salvar();
     expect(await screen.findByText("Informe uma quantidade maior que zero")).toBeInTheDocument();
@@ -75,7 +76,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it("valor unitário negativo é recusado antes do servidor", async () => {
-    montar({ materialIdInicial: "mat-1" });
+    montar();
+    escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", "10");
     digitar(/Valor unitário/, "-5");
     salvar();
@@ -84,7 +86,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it("entrada com vírgula decimal grava quantidade e valor como número", async () => {
-    const { onOpenChange } = montar({ materialIdInicial: "mat-1" });
+    const { onOpenChange } = montar();
+    escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", "12,5");
     digitar(/Valor unitário/, "38,90");
     digitar("Observações", "  NF 123 ");
@@ -106,7 +109,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it("baixa não envia valor unitário", async () => {
-    montar({ materialIdInicial: "mat-1" });
+    montar();
+    escolher("Material *", "Cimento (sc)");
     fireEvent.click(screen.getByRole("radio", { name: /Baixa/ }));
     digitar("Quantidade *", "3");
     salvar();
@@ -178,7 +182,8 @@ describe("MaterialMovDialog", () => {
   });
 
   it("data no futuro é barrada pelo campo", async () => {
-    montar({ materialIdInicial: "mat-1" });
+    montar();
+    escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", "1");
     digitar("Data *", "2999-01-01");
     salvar();
@@ -188,16 +193,16 @@ describe("MaterialMovDialog", () => {
   });
 });
 
-describe("CriarAcessoCampoDialog", () => {
+describe("CriarAcessoCampo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fake.reset();
   });
 
   function montar() {
-    const onOpenChange = vi.fn();
-    render(<CriarAcessoCampoDialog open onOpenChange={onOpenChange} obraId="obra-1" />, { wrapper: wrapper() });
-    return { onOpenChange };
+    const onFechar = vi.fn();
+    render(<CriarAcessoCampo onFechar={onFechar} obraId="obra-1" />, { wrapper: wrapper() });
+    return { onFechar };
   }
   const criar = () => fireEvent.click(screen.getByRole("button", { name: "Criar acesso" }));
 
@@ -222,6 +227,13 @@ describe("CriarAcessoCampoDialog", () => {
       body: { obra_id: "obra-1", nome: "João", email: undefined },
     });
     expect(screen.getByText(/a senha só aparece uma vez/)).toBeInTheDocument();
+  });
+
+  it("cancelar fecha sem chamar a função", () => {
+    const { onFechar } = montar();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onFechar).toHaveBeenCalled();
+    expect(fake.invoke).not.toHaveBeenCalled();
   });
 
   it("com email: modo convite, sem senha na tela, e copia o texto", async () => {

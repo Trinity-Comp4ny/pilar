@@ -29,7 +29,8 @@ vi.mock("./panels/UsoPanel", () => ({ UsoPanel: () => <div>painel-uso</div> }));
 vi.mock("./panels/PagamentoPanel", () => ({ PagamentoPanel: () => <div>painel-pagamento</div> }));
 vi.mock("./panels/PrivacidadePanel", () => ({ PrivacidadePanel: () => <div>painel-privacidade</div> }));
 vi.mock("./panels/IntegracoesPanel", () => ({ IntegracoesPanel: () => <div>painel-integracoes</div> }));
-const perm = vi.hoisted(() => ({ isAdmin: true }));
+vi.mock("./panels/CadastrosPanel", () => ({ CadastrosPanel: () => <div>painel-cadastros</div> }));
+const perm = vi.hoisted(() => ({ isAdmin: true, financeiro: true, can: (): boolean => perm.financeiro }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => perm }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
@@ -42,6 +43,7 @@ beforeEach(() => {
   h.isOpen = true;
   h.section = "conta";
   perm.isAdmin = true;
+  perm.financeiro = true;
 });
 
 describe("SettingsDialog", () => {
@@ -76,6 +78,17 @@ describe("SettingsDialog", () => {
     h.section = "modulos";
     render(<SettingsDialog />);
     expect(screen.queryByRole("button", { name: "Módulos" })).not.toBeInTheDocument();
+    expect(screen.getByText("painel-conta")).toBeInTheDocument();
+  });
+
+  it("Cadastros só aparece para quem vê o financeiro", () => {
+    h.section = "cadastros";
+    const { unmount } = render(<SettingsDialog />);
+    expect(screen.getByText("painel-cadastros")).toBeInTheDocument();
+    unmount();
+    perm.financeiro = false;
+    render(<SettingsDialog />);
+    expect(screen.queryByRole("button", { name: "Cadastros" })).not.toBeInTheDocument();
     expect(screen.getByText("painel-conta")).toBeInTheDocument();
   });
 

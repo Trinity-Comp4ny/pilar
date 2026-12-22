@@ -30,7 +30,7 @@ import {
 } from "@/lib/onboarding/personalizacao";
 import { FUNCOES, OBJETIVOS, PORTES } from "@/lib/perfilEscritorio";
 
-/** Perguntas do onboarding (SPEC 194 e 195). O número é o que fica gravado em `etapa_atual`. */
+/** Perguntas do onboarding (SPEC 194 e 198). O número é o que fica gravado em `etapa_atual`. */
 const TELA = { negocio: 1, entregas: 2, obra: 3, funcao: 4, dores: 5, porte: 6, inicio: 7, pronto: 8 } as const;
 
 interface OnboardingWizardProps {

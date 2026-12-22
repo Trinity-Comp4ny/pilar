@@ -9,6 +9,7 @@ import type { ObraResumo } from "@/pages/obras/hooks/useObras";
 // (despesa estorna a taxa via RPC) e falha na exclusão avisada.
 
 vi.mock("@/pages/obras/hooks/useFornecedoresLite", () => ({ useFornecedoresLite: () => ({ data: [] }) }));
+vi.mock("@/hooks/useCadastroRapido", () => ({ useCadastroRapido: () => undefined }));
 vi.mock("@/integrations/supabase/client", async () => ({
   supabase: (await import("@/pages/obras/testing/supabaseFake")).fake.supabase,
 }));

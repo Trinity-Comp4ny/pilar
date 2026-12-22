@@ -341,7 +341,7 @@ describe("ProfileSetup", () => {
     expect(screen.getByText("Etapa 1 de 2")).toBeInTheDocument();
   });
 
-  it("foto é opcional: mostra as iniciais e, ao escolher, sobe na pasta da pessoa (SPEC 195)", async () => {
+  it("foto é opcional: mostra as iniciais e, ao escolher, sobe na pasta da pessoa (SPEC 198)", async () => {
     h.upload.mockResolvedValue({ error: null });
     renderPage();
     const user = userEvent.setup();

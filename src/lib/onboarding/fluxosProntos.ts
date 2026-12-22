@@ -2,7 +2,7 @@ import type { FluxoChecklistItemTemplate } from "@/types/fluxoDisciplinas";
 import type { EstruturaFluxo } from "@/pages/obras/lib/fluxoObra";
 
 /**
- * Conteúdo dos fluxos prontos do onboarding (SPEC 195). São pontos de partida: prazo típico de um
+ * Conteúdo dos fluxos prontos do onboarding (SPEC 198). São pontos de partida: prazo típico de um
  * trabalho pequeno a médio, que o escritório ajusta em Fluxos.
  */
 

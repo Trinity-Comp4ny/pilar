@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { NOME_DO_EXEMPLO } from "@/lib/onboarding/exemplo";
 import { getSafeErrorMessage } from "@/lib/safeError";
 
-/** No topo do projeto que o onboarding criou (SPEC 195). Quem renomeia está usando de verdade: o aviso some. */
+/** No topo do projeto que o onboarding criou (SPEC 198). Quem renomeia está usando de verdade: o aviso some. */
 export function AvisoProjetoDeExemplo({ id, nome, canEdit }: { id: string; nome: string; canEdit: boolean }) {
   return nome === NOME_DO_EXEMPLO ? <Aviso id={id} canEdit={canEdit} /> : null;
 }

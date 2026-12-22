@@ -97,6 +97,7 @@ serve(
         p_audio_path: audioPath,
         p_audio_duracao_s: e.audio?.duracao_s ?? null,
         p_fotos: fotoPaths,
+        p_antes_fechar_id: e.antes_fechar_id ?? null,
       });
       const r = reg as { ok?: boolean; erro?: string; registro_id?: string; existente?: boolean } | null;
       if (regErr || !r?.ok || !r.registro_id) {

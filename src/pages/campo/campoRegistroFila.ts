@@ -28,6 +28,8 @@ export interface FilaRegistroItem {
   fotos: FilaRegistroFoto[];
   /** A pessoa aceitou o aviso do áudio guardado (ADR 0062) neste aparelho. */
   aceiteAudio: boolean;
+  /** Pedido de foto "antes de fechar" que este registro atende (SPEC 195). */
+  antesFecharId?: string;
   tentativas: number;
   ultimoErro?: string;
   /** Erro que repetir não resolve (ex.: áudio acima do limite). Fica até a pessoa descartar. */
@@ -55,7 +57,10 @@ export interface ResumoFilaRegistros {
 
 /** Cria o item da fila já com os contadores zerados. */
 export function novoItemDeRegistro(
-  p: Pick<FilaRegistroItem, "data" | "texto" | "audio" | "fotos" | "aceiteAudio"> & { id?: string; agora?: number }
+  p: Pick<FilaRegistroItem, "data" | "texto" | "audio" | "fotos" | "aceiteAudio" | "antesFecharId"> & {
+    id?: string;
+    agora?: number;
+  }
 ): FilaRegistroItem {
   return {
     id: p.id ?? crypto.randomUUID(),
@@ -65,6 +70,7 @@ export function novoItemDeRegistro(
     audio: p.audio,
     fotos: p.fotos,
     aceiteAudio: p.aceiteAudio,
+    antesFecharId: p.antesFecharId,
     tentativas: 0,
   };
 }

@@ -19,7 +19,7 @@ interface CampoImagemProps {
   onEnviada: (url: string) => void;
 }
 
-/** Logo ou foto no primeiro acesso (SPEC 195). Sobe na hora da escolha; falhar nunca impede de seguir. */
+/** Logo ou foto no primeiro acesso (SPEC 198). Sobe na hora da escolha; falhar nunca impede de seguir. */
 export function CampoImagem({ alvo, url, reserva, rotulo, ajuda, enviar, onEnviada }: CampoImagemProps) {
   const input = useRef<HTMLInputElement>(null);
   const [enviando, setEnviando] = useState(false);

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PROJECT_STATUS, PROJECT_STATUS_CONFIG } from "@/constants";
 import { type Projeto } from "@/types/projetos";
 import { type ProjetoEtapa } from "@/pages/projetos/hooks/useProjetoEtapas";
+import { conquista, noPrazo } from "@/components/motion/conquista";
 
 const statusConfig = PROJECT_STATUS_CONFIG;
 
@@ -82,7 +83,10 @@ export function useProjetoStatusMove(projetos: Projeto[], canEdit: boolean, etap
       return false;
     }
     const label = nomeDe(etapaId) ?? statusConfig[newStatus as keyof typeof statusConfig]?.label ?? newStatus;
-    toast.success(`Movido para ${label}`);
+    const projeto = projetos.find((p) => p.id === projetoId);
+    if (newStatus === PROJECT_STATUS.CONCLUIDO && projeto && projeto.status !== PROJECT_STATUS.CONCLUIDO)
+      conquista("Projeto concluído", [projeto.nome, noPrazo(projeto.data_previsao)]);
+    else toast.success(`Movido para ${label}`);
     queryClient.invalidateQueries({ queryKey: ["projeto-timeline", projetoId] });
     // Confia no update otimista. Só revalida quando o servidor pode ter mexido
     // em data_final: ao concluir (trigger preenche) ou reabrir (limpamos).

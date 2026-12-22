@@ -4,7 +4,7 @@ import { NOME_DO_EXEMPLO, montarExemplo } from "@/lib/onboarding/exemplo";
 import type { FluxoDisciplinaTemplate } from "@/types/fluxoDisciplinas";
 
 /**
- * Preenche o "Projeto de exemplo" (SPEC 195). O cadastro self-serve já cria um vazio; quem veio por convite
+ * Preenche o "Projeto de exemplo" (SPEC 198). O cadastro self-serve já cria um vazio; quem veio por convite
  * ganha um só se ainda não tiver projeto nenhum. Devolve o id do exemplo, ou null se a empresa não terá um.
  */
 export async function criarProjetoDeExemplo(

@@ -17,7 +17,7 @@ Regras de manutenção:
 e entrega fluxos com tarefas e prazos mais um projeto de exemplo em andamento.
 
 Contexto: pedido do dono ao abrir a fase 2. O exemplo não gera aviso e só sai quando alguém exclui. Detalhe na
-[SPEC 195](../specs/195-fluxos-prontos-e-projeto-de-exemplo.md).
+[SPEC 198](../specs/198-fluxos-prontos-e-projeto-de-exemplo.md).
 
 ## 2026-12-22 · O onboarding monta o aplicativo
 

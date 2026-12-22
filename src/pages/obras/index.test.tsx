@@ -29,7 +29,6 @@ vi.mock("@/pages/obras/hooks/useObras", () => ({
 }));
 vi.mock("@/pages/obras/hooks/useResumoCustoObras", () => ({ useResumoCustoObras: () => ({ data: new Map() }) }));
 vi.mock("@/pages/obras/hooks/useSituacaoCampo", () => ({ useSituacaoCampo: () => ({ data: undefined }) }));
-vi.mock("./components/FluxosObraDialog", () => ({ FluxosObraDialog: () => null }));
 vi.mock("./components/ObraFormDialog", () => ({
   ObraFormDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">Formulário da obra</div> : null),
 }));

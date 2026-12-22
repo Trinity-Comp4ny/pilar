@@ -915,6 +915,23 @@ export function tabelas(nLeads) {
         criado_em: "2026-12-18T13:10:00Z",
       },
     ],
+    obra_antes_fechar: [
+      ["af1", "Parede da pia", "Cozinha", 1, 1],
+      ["af2", "Forro", "Banho social", 4, 0],
+      ["af3", "Cabeceira", "Suíte", 6, 4],
+    ].map(([id, o_que, onde, dias, fotos]) => ({
+      id,
+      empresa_id: EMPRESA,
+      obra_id: "ob1",
+      o_que,
+      onde,
+      mostrar: "tubulação de água, ponto elétrico, visão geral",
+      fecha_em: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10),
+      fotos_minimas: 3,
+      fechado_em: null,
+      criado_em: "2026-12-18T12:00:00Z",
+      obra_registro: [{ fotos: Array(fotos).fill("x") }],
+    })),
     obra_frente: ["ob1", "ob2", "ob4"].map((obra_id) => ({
       id: `fr-${obra_id}`,
       obra_id,
@@ -953,6 +970,20 @@ export function tabelas(nLeads) {
       pessoa_id: pessoas[p].id,
       tarefa: { obra_id, projeto_id: null, prazo: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10) },
     })),
+    categorias_financeiras: [
+      ["ct1", "Honorários de projeto", "Receita"],
+      ["ct2", "Consultoria", "Receita"],
+      ["ct3", "Folha e pró-labore", "Despesa"],
+      ["ct4", "Software e licenças", "Despesa"],
+      ["ct5", "Softwares e licença", "Despesa"],
+      ["ct6", "Serviços terceirizados", "Despesa"],
+      ["ct7", "Despesas de escritório", "Despesa"],
+    ].map(([id, nome, tipo]) => ({ id, nome, tipo, deleted_at: null })),
+    centros_custo: [
+      ["cc1", "Projetos", "01", true],
+      ["cc2", "Obras", "02", true],
+      ["cc3", "Filial antiga", null, false],
+    ].map(([id, nome, codigo, ativo]) => ({ id, nome, codigo, ativo, deleted_at: null })),
     fornecedores: [
       ["f1", "Ferro e Cia Materiais", "Material básico", "Rui Prado", "11222333000181"],
       ["f2", "Concreteira Alfa", "Concreto usinado", "Vendas", "11444777000161"],
@@ -978,6 +1009,105 @@ export function tabelas(nLeads) {
       ["ob2", 420000],
       ["ob4", 96000],
     ].map(([obra_id, valor_previsto]) => ({ obra_id, obra_frente_id: `fr-${obra_id}`, valor_previsto })),
+    obra_material: [
+      [
+        "mt1",
+        "Cimento CP-II 50 kg",
+        "sc",
+        [
+          ["entrada", 80, "2026-12-03", 38.9],
+          ["baixa", 46, "2026-12-15", null],
+        ],
+      ],
+      [
+        "mt2",
+        "Vergalhão CA-50 10 mm",
+        "br",
+        [
+          ["entrada", 120, "2026-12-08", 52.4],
+          ["baixa", 90, "2026-12-17", null],
+        ],
+      ],
+    ].map(([id, nome, unidade, movs]) => ({
+      id,
+      obra_id: "ob2",
+      nome,
+      unidade,
+      categoria: null,
+      deleted_at: null,
+      movimentos: movs.map(([tipo, quantidade, data, valor_unitario], i) => ({
+        id: `${id}-mv${i}`,
+        obra_material_id: id,
+        tipo,
+        quantidade,
+        data,
+        valor_unitario,
+        obra_frente_id: null,
+        observacoes: null,
+        deleted_at: null,
+      })),
+    })),
+    fluxos_obra: [
+      [
+        "fo1",
+        "Residencial de alto padrão",
+        [
+          [
+            "Estrutura",
+            "Fundação",
+            [
+              ["Sapatas", 12],
+              ["Vigas baldrame", 8],
+            ],
+          ],
+          [
+            "Fechamento",
+            "Alvenaria",
+            [
+              ["Paredes do térreo", 15],
+              ["Paredes do superior", 15],
+            ],
+          ],
+          ["Acabamento", "Revestimento", [["Piso e azulejo", 20]]],
+        ],
+      ],
+      [
+        "fo2",
+        "Reforma comercial",
+        [
+          ["Demolição", "Retirada", [["Forro e divisórias", 4]]],
+          [
+            "Instalações",
+            "Elétrica",
+            [
+              ["Infraestrutura", 7],
+              ["Cabeamento", 6],
+            ],
+          ],
+        ],
+      ],
+    ].map(([id, nome, fases]) => ({
+      id,
+      nome,
+      descricao: null,
+      deleted_at: null,
+      created_at: "2026-11-10T12:00:00Z",
+      estrutura: fases.map(([fase, etapa, servicos]) => ({
+        nome: fase,
+        etapas: [
+          {
+            nome: etapa,
+            servicos: servicos.map(([servico, dias]) => ({
+              nome: servico,
+              duracao_dias: dias,
+              fornecedor_id: null,
+              paralelo: false,
+              tarefas: [],
+            })),
+          },
+        ],
+      })),
+    })),
     obra_cotacao: [
       cotacao("cot1", "Material elétrico", 100, "m", [
         ["Elétrica Norte", 1180, 100, "m", 3, "28 dias", 100],
@@ -1695,3 +1825,16 @@ export const agentesRpcs = {
     evidencia("d0-0", { projeto_id: "00000000-0000-0000-0000-000000000500", fonte: null, pasta: null }),
   ],
 };
+
+/** Lançamentos por categoria e centro de custo (Configurações > Cadastros). */
+export const usoDosCadastros = Object.entries({
+  ct1: 14,
+  ct2: 3,
+  ct3: 12,
+  ct4: 8,
+  ct5: 1,
+  ct6: 12,
+  ct7: 9,
+  cc1: 21,
+  cc2: 17,
+}).map(([cadastro_id, usos]) => ({ cadastro_id, usos }));

@@ -32,7 +32,7 @@ import {
 import { useCriarFornecedor } from "@/hooks/useFornecedorDetalhe";
 
 import { BusyMark } from "@/components/motion/BusyMark";
-import { DecisaoCotacaoDialog } from "./DecisaoCotacaoDialog";
+import { DecisaoCotacao } from "./DecisaoCotacao";
 import { ImportStepper, useImportSteps } from "./ImportStepper";
 import { CotacaoConvites } from "./CotacaoConvites";
 import { AvisoNaoEquivalente } from "./AvisoNaoEquivalente";
@@ -55,7 +55,7 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
   const formatCurrency = useMoneyMask();
   const [propostaForm, setPropostaForm] = useState<{ proposta?: PropostaComFornecedor | null } | null>(null);
   const [confirmDel, setConfirmDel] = useState<PropostaComFornecedor | null>(null);
-  const [decisao, setDecisao] = useState<PropostaComFornecedor | null>(null);
+  const [decisao, setDecisao] = useState<string | null>(null);
   const [expandida, setExpandida] = useState<string | null>(null);
 
   const del = useDeleteProposta(obraId);
@@ -204,7 +204,12 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
                           <td className="py-2">
                             <div className="flex justify-end gap-0.5">
                               {editavel && (
-                                <Button variant="ghost" size="xs" onClick={() => setDecisao(p)}>
+                                <Button
+                                  variant="ghost"
+                                  size="xs"
+                                  aria-expanded={decisao === p.id}
+                                  onClick={() => setDecisao(decisao === p.id ? null : p.id)}
+                                >
                                   Escolher
                                 </Button>
                               )}
@@ -238,6 +243,19 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
                             </div>
                           </td>
                         </tr>
+                        {decisao === p.id && (
+                          <tr>
+                            <td colSpan={5} className="pb-3">
+                              <DecisaoCotacao
+                                obraId={obraId}
+                                cotacao={cotacao}
+                                proposta={p}
+                                onCancelar={() => setDecisao(null)}
+                                onDone={() => onOpenChange(false)}
+                              />
+                            </td>
+                          </tr>
+                        )}
                         {aberta && (
                           <tr>
                             <td colSpan={5} className="pb-3">
@@ -307,20 +325,6 @@ export function CotacaoDetailDialog({ open, onOpenChange, obraId, cotacao, canEd
           cotacaoId={cotacao.id}
           proposta={propostaForm.proposta}
           modo="cesta"
-        />
-      )}
-
-      {decisao && (
-        <DecisaoCotacaoDialog
-          open
-          onOpenChange={(v) => !v && setDecisao(null)}
-          obraId={obraId}
-          cotacao={cotacao}
-          proposta={decisao}
-          onDone={() => {
-            setDecisao(null);
-            onOpenChange(false);
-          }}
         />
       )}
 

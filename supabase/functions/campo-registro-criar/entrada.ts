@@ -19,6 +19,8 @@ export const entradaSchema = z
     texto: z.string().trim().max(5000, "Texto grande demais").optional(),
     audio: audioSchema.optional(),
     fotos: z.array(fotoSchema).max(MAX_FOTOS, `No máximo ${MAX_FOTOS} fotos por registro`).default([]),
+    // Foto pedida pelo escritório antes de fechar a parede (SPEC 195).
+    antes_fechar_id: uuidObrigatorio("antes_fechar_id inválido").optional(),
     // O aparelho mostrou o aviso do áudio guardado (ADR 0062) e a pessoa aceitou.
     aceite_audio: z.boolean().optional(),
   })

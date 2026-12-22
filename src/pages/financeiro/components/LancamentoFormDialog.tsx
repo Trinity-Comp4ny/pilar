@@ -11,29 +11,30 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DatePicker } from "@/components/ui/date-picker";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, QrCode, Settings2, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, QrCode, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { parseCurrencyString } from "@/lib/currencyUtils";
 import { formatCurrency } from "@/lib/format";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
+import { CampoCriavel } from "@/components/forms/CampoCriavel";
 import { MoneyInput } from "@/components/forms/MoneyInput";
+import { useCadastroRapido } from "@/hooks/useCadastroRapido";
 import { useChecagemDuplicata } from "../hooks/useChecagemDuplicata";
 import { TIPO_CHAVE_PIX_LABEL } from "@/lib/pixUtils";
 import { useFinanceAuxData } from "../hooks/useFinanceAuxData";
 import { defaultValues, rateiosValidos, schema, type FormData, type FormInput } from "../lib/lancamentoFormSchema";
 import { clienteDoProjeto, projetoContinuaValido, projetosDoCliente } from "../lib/vinculoClienteProjeto";
 import type { Lancamento, TipoLancamento } from "../hooks/useLancamentosUnified";
-import { CentroCustoManager } from "./CentroCustoManager";
-import { CategoriaCampo } from "./CategoriaManager";
 import { CampoRecorrencia } from "./CampoRecorrencia";
+import { LerComprovante } from "./LerComprovante";
+import type { ComprovanteLido } from "../hooks/useLerComprovante";
 import { TipoLancamentoChips, type NovoLancamentoEscolha } from "./TipoLancamentoChips";
 import { registrarLancamentoCriado } from "../lib/lancamentoCriado";
 import type { Json } from "@/integrations/supabase/types";
 import { montarLinhasNovas, statusEmAberto } from "../lib/lancamentoLinhas";
 
 // O form guarda Date; o DatePicker fala ISO (yyyy-MM-dd). Meio-dia evita virar o dia no fuso.
-const SEM_VINCULO = "__sem__"; // Radix Select não aceita valor vazio
 const paraIso = (d: Date | undefined) => (d ? format(d, "yyyy-MM-dd") : undefined);
 const deIso = (iso: string) => new Date(`${iso}T12:00:00`);
 
@@ -58,6 +59,10 @@ export function LancamentoFormDialog({
   const isEdit = !!lancamento;
   const isReceita = tipo === "receita";
   const aux = useFinanceAuxData(tipo as "receita" | "despesa");
+  const criarCategoria = useCadastroRapido(isReceita ? "categoria_receita" : "categoria_despesa");
+  const criarCentro = useCadastroRapido("centro_custo");
+  const criarFornecedor = useCadastroRapido("fornecedor");
+  const criarCliente = useCadastroRapido("cliente");
   // Recorrência só existe na tabela despesas. Em edição só é seguro
   // mostrar/gravar quando o `lancamento` já traz o valor real (get_lancamentos_pagina
   // devolve a coluna, mas um `Lancamento` montado à mão por fora do RPC pode não
@@ -73,7 +78,6 @@ export function LancamentoFormDialog({
   // Já estava aberto na última rodada do efeito de reset: distingue "abrir" de "trocar de tipo".
   const jaEstavaAberto = useRef(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [ccManagerOpen, setCcManagerOpen] = useState(false);
   const [rateios, setRateios] = useState<{ centro_custo_id: string; percentual: string }[]>([]);
   const [rateioOn, setRateioOn] = useState(false);
 
@@ -312,6 +316,20 @@ export function LancamentoFormDialog({
     await duplicata.verificarESalvar(data);
   });
 
+  // Só preenche o que foi lido; o resto fica como a pessoa deixou.
+  const aplicarComprovante = (c: ComprovanteLido) => {
+    if (c.valor) form.setValue("valorTotal", formatCurrency(c.valor));
+    if (c.descricao) form.setValue("descricao", c.descricao);
+    if (c.data) form.setValue("dataVencimento", deIso(c.data));
+    if (c.categoria_id) form.setValue("categoriaId", c.categoria_id);
+    if (c.fornecedor_id) form.setValue("fornecedorId", c.fornecedor_id);
+    if (c.forma_pagamento) form.setValue("formaPagamento", c.forma_pagamento);
+    if (c.nota_fiscal) form.setValue("notaFiscal", c.nota_fiscal);
+    // Compra no crédito se paga pela fatura, então continua em aberto.
+    if (c.pago && c.forma_pagamento !== "Cartão de Crédito") form.setValue("status", "Pago");
+    form.clearErrors();
+  };
+
   const clienteId = form.watch("clienteId") ?? "";
   const clienteSelecionado = aux.clientes.find((c) => c.id === clienteId);
   const chavesPixCliente = clienteSelecionado?.chaves_pix ?? [];
@@ -362,6 +380,13 @@ export function LancamentoFormDialog({
       >
         <div className="space-y-4">
           {!isEdit && onTipoChange && <TipoLancamentoChips value={tipo} onChange={onTipoChange} />}
+          {!isEdit && !isReceita && (
+            <LerComprovante
+              onLido={aplicarComprovante}
+              criarFornecedor={criarFornecedor}
+              onFornecedorCriado={(id) => form.setValue("fornecedorId", id)}
+            />
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="valorTotal">Valor total (R$) *</Label>
@@ -471,12 +496,18 @@ export function LancamentoFormDialog({
               </Select>
             </div>
 
-            <CategoriaCampo
-              value={form.watch("categoriaId") ?? ""}
-              onChange={(v) => form.setValue("categoriaId", v)}
-              categorias={aux.categorias}
-              tipo={isReceita ? "Receita" : "Despesa"}
-            />
+            <div className="space-y-1.5">
+              <Label>Categoria</Label>
+              <CampoCriavel
+                ariaLabel="Categoria"
+                comoNovo={isReceita ? "categoria de receita" : "categoria de despesa"}
+                value={form.watch("categoriaId") ?? ""}
+                onChange={(v) => form.setValue("categoriaId", v)}
+                opcoes={aux.categorias}
+                criar={criarCategoria}
+                semVinculo="Sem categoria"
+              />
+            </div>
           </div>
         </div>
 
@@ -496,27 +527,19 @@ export function LancamentoFormDialog({
               {isReceita ? (
                 <div className="space-y-1.5">
                   <Label>Cliente (pagante)</Label>
-                  <Select
-                    value={form.watch("clienteId")}
-                    onValueChange={(valor) => {
-                      const v = valor === SEM_VINCULO ? "" : valor;
+                  <CampoCriavel
+                    ariaLabel="Cliente (pagante)"
+                    comoNovo="cliente"
+                    value={form.watch("clienteId") ?? ""}
+                    onChange={(v) => {
                       form.setValue("clienteId", v);
                       if (!projetoContinuaValido(aux.projetos, form.getValues("projetoId"), v))
                         form.setValue("projetoId", "");
                     }}
-                  >
-                    <SelectTrigger aria-label="Cliente (pagante)" className="h-9">
-                      <SelectValue placeholder="Selecione" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={SEM_VINCULO}>Sem cliente</SelectItem>
-                      {aux.clientes.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.nome}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    opcoes={aux.clientes}
+                    criar={criarCliente}
+                    semVinculo="Sem cliente"
+                  />
                   {chavesPixCliente.length > 0 && (
                     <div className="rounded-md border border-dashed px-3 py-2 space-y-1 bg-muted/30">
                       {chavesPixCliente.map((c, i) => (
@@ -534,22 +557,15 @@ export function LancamentoFormDialog({
               ) : (
                 <div className="space-y-1.5">
                   <Label>Fornecedor</Label>
-                  <Select
-                    value={form.watch("fornecedorId")}
-                    onValueChange={(v) => form.setValue("fornecedorId", v === SEM_VINCULO ? "" : v)}
-                  >
-                    <SelectTrigger aria-label="Fornecedor" className="h-9">
-                      <SelectValue placeholder="Selecione" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={SEM_VINCULO}>Sem fornecedor</SelectItem>
-                      {aux.fornecedores.map((f) => (
-                        <SelectItem key={f.id} value={f.id}>
-                          {f.nome}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <CampoCriavel
+                    ariaLabel="Fornecedor"
+                    comoNovo="fornecedor"
+                    value={form.watch("fornecedorId") ?? ""}
+                    onChange={(v) => form.setValue("fornecedorId", v)}
+                    opcoes={aux.fornecedores}
+                    criar={criarFornecedor}
+                    semVinculo="Sem fornecedor"
+                  />
                 </div>
               )}
 
@@ -600,33 +616,18 @@ export function LancamentoFormDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="flex items-center justify-between">
-                  Centro de custo
-                  <button
-                    type="button"
-                    className="text-xs text-ink hover:underline inline-flex items-center gap-0.5"
-                    onClick={() => setCcManagerOpen(true)}
-                  >
-                    <Settings2 className="h-3 w-3" /> gerenciar
-                  </button>
-                </Label>
-                <Select
-                  value={form.watch("centroCustoId")}
-                  onValueChange={(v) => form.setValue("centroCustoId", v)}
+                <Label>Centro de custo</Label>
+                <CampoCriavel
+                  ariaLabel="Centro de custo"
+                  comoNovo="centro de custo"
+                  value={rateioOn ? "" : (form.watch("centroCustoId") ?? "")}
+                  onChange={(v) => form.setValue("centroCustoId", v)}
+                  opcoes={aux.centrosCusto}
+                  criar={criarCentro}
+                  semVinculo="Sem centro de custo"
+                  placeholder={rateioOn ? "Definido por rateio" : undefined}
                   disabled={rateioOn}
-                >
-                  <SelectTrigger className="h-9">
-                    <SelectValue placeholder={rateioOn ? "Definido por rateio" : "Selecione"} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {aux.centrosCusto.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.codigo ? `${c.codigo} — ` : ""}
-                        {c.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                />
               </div>
 
               <div className="md:col-span-2 space-y-2 rounded-md border p-3 bg-muted/20">
@@ -733,14 +734,6 @@ export function LancamentoFormDialog({
           </CollapsibleContent>
         </Collapsible>
       </FormDialog>
-
-      <CentroCustoManager
-        open={ccManagerOpen}
-        onOpenChange={setCcManagerOpen}
-        onChanged={() => {
-          /* aux refreshes on next open of form */
-        }}
-      />
 
       {duplicata.dialog}
     </>

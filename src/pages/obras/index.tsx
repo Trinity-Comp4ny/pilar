@@ -22,7 +22,6 @@ import { useObras, useUpdateObra, type ObraResumo } from "@/pages/obras/hooks/us
 import { ObraFormDialog } from "./components/ObraFormDialog";
 import { ListaObras } from "./components/ListaObras";
 import { ObrasQuadro } from "./components/ObrasQuadro";
-import { FluxosObraDialog } from "./components/FluxosObraDialog";
 
 type Visao = "quadro" | "lista";
 const VISOES: ViewOption<Visao>[] = [
@@ -53,7 +52,6 @@ export default function ObrasPage() {
     );
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [fluxosOpen, setFluxosOpen] = useState(false);
   const emBranco = () => setDialogOpen(true);
   const comEstimativa = () => navigate("/obras/estimativas/nova");
   const { data: obras = [], isLoading, isError } = useObras();
@@ -121,7 +119,7 @@ export default function ObrasPage() {
         ...(can("mapa", "view")
           ? [{ label: "Mapa", icon: MapPin, onClick: () => navigate("/projetos/mapa?ver=obras") }]
           : []),
-        ...(canCreate ? [{ label: "Fluxos", icon: GitBranch, onClick: () => setFluxosOpen(true) }] : []),
+        ...(canCreate ? [{ label: "Fluxos", icon: GitBranch, onClick: () => navigate("/obras/fluxos") }] : []),
       ]}
       toolbar={
         <FilterBar>
@@ -221,7 +219,6 @@ export default function ObrasPage() {
       )}
 
       <ObraFormDialog open={dialogOpen} onOpenChange={setDialogOpen} />
-      <FluxosObraDialog open={fluxosOpen} onOpenChange={setFluxosOpen} />
     </PilarPage>
   );
 }

@@ -11,7 +11,7 @@ import type { Inicio, TipoNegocio } from "@/lib/onboarding/personalizacao";
 
 /**
  * Muda quando a numeração das telas muda: rascunho de outra versão recomeça. 1 = aprofundamento, projetos e
- * ferramentas; 2 = perguntas que personalizam o app (SPEC 194); 3 = entrou "que obra vocês fazem" (SPEC 195).
+ * ferramentas; 2 = perguntas que personalizam o app (SPEC 194); 3 = entrou "que obra vocês fazem" (SPEC 198).
  */
 export const VERSAO_QUESTIONARIO = 3;
 export const MAX_DORES = 3;

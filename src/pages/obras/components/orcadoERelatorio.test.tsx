@@ -34,7 +34,7 @@ vi.mock("@/pages/obras/hooks/useObraOrcamento", () => ({
 vi.mock("@/pages/obras/hooks/useObraConta", () => ({ useObraConta: () => ({ data: h.conta }) }));
 
 import { ObraOrcadoRealizadoCard } from "./ObraOrcadoRealizado";
-import { PreencherOrcadoDialog } from "./PreencherOrcadoDialog";
+import { PreencherOrcado } from "./PreencherOrcado";
 import { RelatorioClienteDialog } from "./RelatorioClienteDialog";
 
 const no = (id: string, nome: string, nivel: string, parent_id: string | null, ordem = 0) => ({
@@ -99,7 +99,7 @@ describe("ObraOrcadoRealizadoCard", () => {
   });
 });
 
-describe("PreencherOrcadoDialog", () => {
+describe("PreencherOrcado", () => {
   const est = obraDaEstimativa(resultadoDoSobrado());
   const nosIguais = () =>
     est.fases.flatMap((f, fi) => [
@@ -108,7 +108,7 @@ describe("PreencherOrcadoDialog", () => {
     ]);
 
   it("sem estimativa calculada avisa no seletor", () => {
-    render(<PreencherOrcadoDialog open onOpenChange={vi.fn()} obraId="o1" />);
+    render(<PreencherOrcado onFechar={vi.fn()} obraId="o1" />);
     expect(screen.getByText("Nenhuma estimativa calculada")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Preencher o orçado" })).toBeDisabled();
   });
@@ -116,8 +116,8 @@ describe("PreencherOrcadoDialog", () => {
   it("escolhe a estimativa, mostra o que entra e grava em lote", async () => {
     h.estimativas = [{ id: "est1", nome: "Sobrado", clienteNome: "Marcelo", resultado: resultadoDoSobrado() }];
     h.nos = nosIguais();
-    const onOpenChange = vi.fn();
-    render(<PreencherOrcadoDialog open onOpenChange={onOpenChange} obraId="o1" />);
+    const onFechar = vi.fn();
+    render(<PreencherOrcado onFechar={onFechar} obraId="o1" />);
     await userEvent.click(screen.getByRole("combobox"));
     await userEvent.click(await screen.findByRole("option", { name: /Sobrado · Marcelo/ }));
     expect(await screen.findByText(/Total que entra/)).toBeInTheDocument();
@@ -125,14 +125,14 @@ describe("PreencherOrcadoDialog", () => {
     await waitFor(() => expect(h.salvarLote).toHaveBeenCalled());
     expect(h.salvarLote.mock.calls[0][0].length).toBeGreaterThan(0);
     expect(h.toast.success).toHaveBeenCalledWith("Orçado preenchido", expect.anything());
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onFechar).toHaveBeenCalled();
   });
 
   it("valor já preenchido é mantido, e dá para substituir", async () => {
     h.estimativas = [{ id: "est1", nome: "Sobrado", clienteNome: null, resultado: resultadoDoSobrado() }];
     h.nos = nosIguais();
     h.orcamentos = [{ obra_frente_id: "f0e0", valor_previsto: "999" }];
-    render(<PreencherOrcadoDialog open onOpenChange={vi.fn()} obraId="o1" />);
+    render(<PreencherOrcado onFechar={vi.fn()} obraId="o1" />);
     await userEvent.click(screen.getByRole("combobox"));
     await userEvent.click(await screen.findByRole("option", { name: "Sobrado" }));
     expect(await screen.findByText(/mantido · R\$ 999.00/)).toBeInTheDocument();
@@ -143,7 +143,7 @@ describe("PreencherOrcadoDialog", () => {
   it("obra sem nomes iguais avisa que nada casa", async () => {
     h.estimativas = [{ id: "est1", nome: "Sobrado", clienteNome: null, resultado: resultadoDoSobrado() }];
     h.nos = [no("x", "Outro nome", "fase", null)];
-    render(<PreencherOrcadoDialog open onOpenChange={vi.fn()} obraId="o1" />);
+    render(<PreencherOrcado onFechar={vi.fn()} obraId="o1" />);
     await userEvent.click(screen.getByRole("combobox"));
     await userEvent.click(await screen.findByRole("option", { name: "Sobrado" }));
     expect(await screen.findByText(/Nenhuma fase ou etapa da obra tem o mesmo nome/)).toBeInTheDocument();
@@ -153,15 +153,15 @@ describe("PreencherOrcadoDialog", () => {
     h.salvarLote.mockRejectedValue(new Error("RLS negou"));
     h.estimativas = [{ id: "est1", nome: "Sobrado", clienteNome: null, resultado: resultadoDoSobrado() }];
     h.nos = nosIguais();
-    const onOpenChange = vi.fn();
-    render(<PreencherOrcadoDialog open onOpenChange={onOpenChange} obraId="o1" />);
+    const onFechar = vi.fn();
+    render(<PreencherOrcado onFechar={onFechar} obraId="o1" />);
     await userEvent.click(screen.getByRole("combobox"));
     await userEvent.click(await screen.findByRole("option", { name: "Sobrado" }));
     await userEvent.click(await screen.findByRole("button", { name: "Preencher o orçado" }));
     await waitFor(() =>
       expect(h.toast.error).toHaveBeenCalledWith("Não foi possível preencher", { description: "RLS negou" })
     );
-    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(onFechar).not.toHaveBeenCalled();
   });
 });
 

@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Logo da empresa e foto de perfil: conferir, encolher, subir e gravar a URL. Fonte única das
- * Configurações, do Portal e do onboarding (SPEC 195).
+ * Configurações, do Portal e do onboarding (SPEC 198).
  */
 const MAX_BYTES = 2 * 1024 * 1024;
 export const TIPOS_FOTO = ["image/png", "image/jpeg", "image/webp"];

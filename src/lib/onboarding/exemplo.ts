@@ -3,11 +3,11 @@ import { calcularDatasFluxo, duracaoEfetiva } from "@/lib/fluxoCascata";
 import type { FluxoDisciplinaTemplate } from "@/types/fluxoDisciplinas";
 
 /**
- * Projeto de exemplo já em andamento (SPEC 195), montado com o fluxo do próprio escritório.
+ * Projeto de exemplo já em andamento (SPEC 198), montado com o fluxo do próprio escritório.
  * Sem valor nem cliente: exemplo não entra no dinheiro.
  */
 
-/** O banco só cala avisos do exemplo enquanto ele tem este nome (migration 20261269000000). */
+/** O banco só cala avisos do exemplo enquanto ele tem este nome (migration 20261271000000). */
 export const NOME_DO_EXEMPLO = "Projeto de exemplo";
 
 interface DisciplinaDoExemplo {

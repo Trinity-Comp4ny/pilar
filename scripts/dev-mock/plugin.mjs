@@ -1,4 +1,12 @@
-import { agentesRpcs, composicoesSinapi, resumoSemanal, session, tabelas, portalRpcs } from "./seed.mjs";
+import {
+  agentesRpcs,
+  composicoesSinapi,
+  resumoSemanal,
+  session,
+  tabelas,
+  portalRpcs,
+  usoDosCadastros,
+} from "./seed.mjs";
 
 /** Lista e totais de Lançamentos com o filtro de tipo e período, como as RPCs fazem no banco. */
 function lancamentosRpc(rpc, args, todos) {
@@ -93,6 +101,7 @@ export function supabaseMock() {
           });
           return;
         }
+        if (rpc === "cadastros_financeiros_uso") return send(200, usoDosCadastros);
         if (rpc === "buscar_composicoes_sinapi") return send(200, composicoesSinapi);
         // Painel do Início: o mesmo exemplo que o app usa na prévia dos indicadores.
         if (rpc === "get_painel_gestao" || rpc === "get_painel_extra") {

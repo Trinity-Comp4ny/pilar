@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar, Check, DollarSign, FileText, Layers, MapPin } from "lucide-react";
+import { CampoCriavel } from "@/components/forms/CampoCriavel";
+import { useCadastroRapido } from "@/hooks/useCadastroRapido";
 import { DatePicker } from "@/components/ui/date-picker";
 import { cn } from "@/lib/utils";
 import { useMedirFormulario } from "@/hooks/useMedirFormulario";
@@ -109,6 +111,7 @@ export function ProjetoFormDialog({
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [errors, setErrors] = useState<{ nome?: string; cliente_id?: string }>({});
   const nomeRef = useRef<HTMLInputElement>(null);
+  const criarCliente = useCadastroRapido("cliente");
   const clienteTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -300,30 +303,22 @@ export function ProjetoFormDialog({
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="cliente">Cliente</Label>
-                    <Select
+                    <CampoCriavel
+                      id="cliente"
+                      ariaLabel="Cliente"
+                      comoNovo="cliente"
                       value={form.formData.cliente_id}
-                      onValueChange={(value) => {
+                      onChange={(value) => {
                         form.handleInputChange("cliente_id", value);
                         clearError("cliente_id");
                       }}
-                    >
-                      <SelectTrigger
-                        id="cliente"
-                        ref={clienteTriggerRef}
-                        aria-invalid={!!errors.cliente_id}
-                        aria-describedby={errors.cliente_id ? "cliente-error" : undefined}
-                        className={cn(errors.cliente_id && "border-destructive focus-visible:ring-destructive")}
-                      >
-                        <SelectValue placeholder="Selecione" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {clientes.map((cliente) => (
-                          <SelectItem key={cliente.id} value={cliente.id}>
-                            {cliente.nome}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      opcoes={clientes}
+                      criar={criarCliente}
+                      gatilhoRef={clienteTriggerRef}
+                      invalido={!!errors.cliente_id}
+                      descritoPor={errors.cliente_id ? "cliente-error" : undefined}
+                      className="h-10"
+                    />
                     {errors.cliente_id && (
                       <p id="cliente-error" className="text-xs text-destructive">
                         {errors.cliente_id}
