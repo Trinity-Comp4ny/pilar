@@ -1,5 +1,6 @@
+import { ImportarContatosDialog } from "@/components/ImportarContatosDialog";
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { Plus, Pencil, Trash2, Truck, Link2, Download } from "lucide-react";
+import { Plus, Pencil, Trash2, Truck, Link2, Download, FileSpreadsheet } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RowActions } from "@/components/data/RowActions";
@@ -51,6 +52,7 @@ export default function Fornecedores() {
   // pelo SupplierManager embutido no fluxo de despesa (gated por "financeiro").
   const canEdit = can("obras", "edit");
   const [reconciliarOpen, setReconciliarOpen] = useState(false);
+  const [importando, setImportando] = useState(false);
 
   const ano = new Date().getFullYear();
   const { data: compras } = useResumoFornecedores(ano);
@@ -481,6 +483,14 @@ export default function Fornecedores() {
       header={
         <PageHeader
           title="Fornecedores"
+          acoes={
+            canEdit
+              ? [
+                  { label: "Importar planilha", icon: FileSpreadsheet, onClick: () => setImportando(true) },
+                  { label: "Reconciliar", icon: Link2, onClick: () => setReconciliarOpen(true) },
+                ]
+              : undefined
+          }
           search={{ value: searchTerm, onChange: setSearchTerm, placeholder: "Buscar fornecedores" }}
           primaryAction={{
             label: "Novo fornecedor",
@@ -497,12 +507,6 @@ export default function Fornecedores() {
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {filtered.length} de {fornecedores.length}
                 </span>
-              )}
-              {canEdit && (
-                <Button variant="outline" size="sm" onClick={() => setReconciliarOpen(true)}>
-                  <Link2 className="mr-1.5 h-4 w-4" />
-                  Reconciliar
-                </Button>
               )}
               <Dialog
                 open={isDialogOpen}
@@ -695,6 +699,13 @@ export default function Fornecedores() {
         />
       )}
       <ReconciliarDialog open={reconciliarOpen} onOpenChange={setReconciliarOpen} />
+      {importando && (
+        <ImportarContatosDialog
+          tipo="fornecedores"
+          onClose={() => setImportando(false)}
+          onImportado={() => void fetchFornecedores()}
+        />
+      )}
     </PageLayout>
   );
 }
