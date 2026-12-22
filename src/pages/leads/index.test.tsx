@@ -432,15 +432,16 @@ describe("Leads: mover no funil e converter", () => {
     abrir();
 
     await moverPeloMenu(user, "Perdido");
-    const dlg = dialogo(/Motivo da Perda/);
+    const dlg = dialogo(/Por que perdemos/);
+    const marcar = within(dlg).getByRole("button", { name: "Marcar como perdido" });
     expect(mocks.updateStatus.mutate).not.toHaveBeenCalled();
-    expect(within(dlg).getByRole("button", { name: "Confirmar Perda" })).toBeDisabled();
+    expect(marcar).toBeDisabled();
 
-    await user.type(within(dlg).getByRole("textbox"), "  Preço alto  ");
-    await user.click(within(dlg).getByRole("button", { name: "Confirmar Perda" }));
+    await user.click(within(dlg).getByRole("radio", { name: "Preço" }));
+    await user.click(marcar);
 
     expect(mocks.updateStatus.mutate).toHaveBeenCalledWith(
-      { leadId: "l1", etapa: ETAPAS[3], extraFields: { motivo_perda: "Preço alto" } },
+      { leadId: "l1", etapa: ETAPAS[3], extraFields: { motivo_perda: "Preço" } },
       expect.anything()
     );
   });
@@ -488,13 +489,12 @@ describe("Leads: mover no funil e converter", () => {
     );
   });
 
-  it("criar proposta pelo detalhe confirma e cria a partir do lead", async () => {
+  it("criar proposta pelo detalhe cria direto a partir do lead", async () => {
     const user = userEvent.setup();
     abrir();
 
     await user.click(screen.getAllByText("Ana Lima")[0]);
     await user.click(screen.getByRole("button", { name: "Criar proposta" }));
-    await user.click(within(dialogo(/Criar proposta/)).getByRole("button", { name: "Confirmar" }));
 
     expect(mocks.createProposta.mutate).toHaveBeenCalledWith(ANA, expect.anything());
   });

@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LeadAutoConvertDialog, LeadCreatePropostaDialog, LeadMotivoPerdasDialog } from "./LeadActionDialogs";
+import { LeadMotivoPerdasDialog } from "./LeadActionDialogs";
 import { LeadCnpjConvertDialog } from "./LeadCnpjConvertDialog";
 
 const toastError = vi.fn();
@@ -20,100 +19,40 @@ beforeEach(() => {
 });
 
 describe("LeadMotivoPerdasDialog", () => {
-  function Harness({ onConfirm, onCancel = vi.fn() }: { onConfirm: (m: string) => void; onCancel?: () => void }) {
-    const [motivo, setMotivo] = useState("");
-    return (
-      <LeadMotivoPerdasDialog
-        open
-        onOpenChange={vi.fn()}
-        motivoPerda={motivo}
-        onMotivoChange={setMotivo}
-        onConfirm={() => onConfirm(motivo)}
-        onCancel={onCancel}
-      />
-    );
-  }
-
-  it("sem motivo, não deixa confirmar a perda", async () => {
+  const montar = () => {
     const onConfirm = vi.fn();
-    const user = userEvent.setup();
-    render(<Harness onConfirm={onConfirm} />);
+    const onOpenChange = vi.fn();
+    render(<LeadMotivoPerdasDialog open onOpenChange={onOpenChange} isPending={false} onConfirm={onConfirm} />);
+    return { onConfirm, onOpenChange, user: userEvent.setup() };
+  };
+  const marcar = () => screen.getByRole("button", { name: "Marcar como perdido" });
 
-    const confirmar = screen.getByRole("button", { name: "Confirmar Perda" });
-    expect(confirmar).toBeDisabled();
-    await user.type(screen.getByPlaceholderText(/Preço acima/), "   ");
-    expect(confirmar).toBeDisabled();
+  it("um toque no motivo basta; o detalhe entra depois dele", async () => {
+    const { onConfirm, user } = montar();
+    expect(marcar()).toBeDisabled();
+    await user.click(screen.getByRole("radio", { name: "Concorrente" }));
+    await user.click(marcar());
+    expect(onConfirm).toHaveBeenLastCalledWith("Concorrente");
+
+    await user.type(screen.getByLabelText("Detalhe (opcional)"), " fez por menos ");
+    await user.click(marcar());
+    expect(onConfirm).toHaveBeenLastCalledWith("Concorrente: fez por menos");
   });
 
-  it("com motivo, confirma passando o texto", async () => {
-    const onConfirm = vi.fn();
-    const user = userEvent.setup();
-    render(<Harness onConfirm={onConfirm} />);
-
-    await user.type(screen.getByPlaceholderText(/Preço acima/), "Escolheu concorrente");
-    await user.click(screen.getByRole("button", { name: "Confirmar Perda" }));
-
-    expect(onConfirm).toHaveBeenCalledWith("Escolheu concorrente");
+  it("Outro exige dizer qual", async () => {
+    const { onConfirm, user } = montar();
+    await user.click(screen.getByRole("radio", { name: "Outro" }));
+    expect(marcar()).toBeDisabled();
+    await user.type(screen.getByLabelText("Qual foi o motivo"), "Mudou de cidade");
+    await user.click(marcar());
+    expect(onConfirm).toHaveBeenCalledWith("Mudou de cidade");
   });
 
   it("Cancelar não confirma", async () => {
-    const onConfirm = vi.fn();
-    const onCancel = vi.fn();
-    const user = userEvent.setup();
-    render(<Harness onConfirm={onConfirm} onCancel={onCancel} />);
-
+    const { onConfirm, onOpenChange, user } = montar();
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
-
-    expect(onCancel).toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(onConfirm).not.toHaveBeenCalled();
-  });
-});
-
-describe("LeadCreatePropostaDialog", () => {
-  it("mostra o lead e confirma a criação", async () => {
-    const onConfirm = vi.fn();
-    const user = userEvent.setup();
-    render(
-      <LeadCreatePropostaDialog
-        open
-        onOpenChange={vi.fn()}
-        leadNome="Ana Lima"
-        isPending={false}
-        onConfirm={onConfirm}
-      />
-    );
-
-    expect(screen.getByText("Ana Lima")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Confirmar" }));
-    expect(onConfirm).toHaveBeenCalledTimes(1);
-  });
-
-  it("enquanto cria, trava os botões (sem proposta duplicada)", () => {
-    render(<LeadCreatePropostaDialog open onOpenChange={vi.fn()} leadNome="Ana" isPending onConfirm={vi.fn()} />);
-    expect(screen.getByRole("button", { name: /Criando/ })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
-  });
-});
-
-describe("LeadAutoConvertDialog", () => {
-  it("Criar cliente converte; Apenas marcar como Ganho pula", async () => {
-    const onConvert = vi.fn();
-    const onSkip = vi.fn();
-    const user = userEvent.setup();
-    render(
-      <LeadAutoConvertDialog open onOpenChange={vi.fn()} isPending={false} onConvert={onConvert} onSkip={onSkip} />
-    );
-
-    await user.click(screen.getByRole("button", { name: "Criar cliente" }));
-    await user.click(screen.getByRole("button", { name: "Apenas marcar como Ganho" }));
-
-    expect(onConvert).toHaveBeenCalledTimes(1);
-    expect(onSkip).toHaveBeenCalledTimes(1);
-  });
-
-  it("convertendo, trava o botão", () => {
-    render(<LeadAutoConvertDialog open onOpenChange={vi.fn()} isPending onConvert={vi.fn()} onSkip={vi.fn()} />);
-    expect(screen.getByRole("button", { name: /Convertendo/ })).toBeDisabled();
   });
 });
 

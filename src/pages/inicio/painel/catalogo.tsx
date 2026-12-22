@@ -116,7 +116,7 @@ export const CATALOGO: Widget[] = [
     tamanhos: ["terco", "meia"],
     padrao: "meia",
     feature: "leads",
-    fase2: "O motivo é texto livre: os parecidos são somados e o resto fica em Outro",
+    fase2: "Perdas antigas têm motivo em texto livre: os parecidos são somados e o resto fica em Outro",
     render: (d) => {
       const total = d.gestao.motivosPerda.reduce((s, m) => s + m.n, 0);
       if (total === 0) return <Vazio>Nenhum lead marcado como perdido nos últimos 12 meses.</Vazio>;

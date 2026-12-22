@@ -1,150 +1,56 @@
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { FormDialog } from "@/components/FormDialog";
+import { EscolhaChips } from "@/components/forms/EscolhaChips";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { AlertTriangle, FileText, UserPlus } from "lucide-react";
 
-import { BusyMark } from "@/components/motion/BusyMark";
+/** Os mesmos que o painel "Por que perdemos" soma. */
+const MOTIVOS = ["Preço", "Prazo", "Sem resposta", "Escopo", "Concorrente", "Projeto cancelado"];
+const OUTRO = "Outro";
+const OPCOES = [...MOTIVOS, OUTRO].map((m) => ({ value: m, label: m }));
 
-// --- Motivo de Perda ---
-
-type MotivoPerdasProps = {
+type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  motivoPerda: string;
-  onMotivoChange: (v: string) => void;
-  onConfirm: () => void;
-  onCancel: () => void;
+  isPending: boolean;
+  onConfirm: (motivo: string) => void;
 };
 
-export function LeadMotivoPerdasDialog({
-  open,
-  onOpenChange,
-  motivoPerda,
-  onMotivoChange,
-  onConfirm,
-  onCancel,
-}: MotivoPerdasProps) {
+/** Marcar o lead como perdido: um toque no motivo; o detalhe só é obrigatório em "Outro". */
+export function LeadMotivoPerdasDialog({ open, onOpenChange, isPending, onConfirm }: Props) {
+  const [motivo, setMotivo] = useState<string | null>(null);
+  const [detalhe, setDetalhe] = useState("");
+  const texto = detalhe.trim();
+
+  const mudar = (aberto: boolean) => {
+    if (!aberto) {
+      setMotivo(null);
+      setDetalhe("");
+    }
+    onOpenChange(aberto);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-chart-danger" />
-            Motivo da Perda
-          </DialogTitle>
-          <DialogDescription>
-            Por que este lead foi perdido? Isso ajuda a analisar seu funil comercial.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3 mt-2">
-          <Textarea
-            value={motivoPerda}
-            onChange={(e) => onMotivoChange(e.target.value)}
-            placeholder="Ex: Preço acima do orçamento, escolheu concorrente, projeto cancelado..."
-            rows={3}
-          />
+    <FormDialog
+      open={open}
+      onOpenChange={mudar}
+      title="Por que perdemos?"
+      size="sm"
+      onSubmit={() => {
+        if (motivo) onConfirm(motivo === OUTRO ? texto : texto ? `${motivo}: ${texto}` : motivo);
+      }}
+      submitLabel="Marcar como perdido"
+      submitVariant="destructive"
+      submitDisabled={!motivo || (motivo === OUTRO && !texto)}
+      isPending={isPending}
+    >
+      <div className="space-y-4">
+        <EscolhaChips ariaLabel="Motivo da perda" opcoes={OPCOES} value={motivo} onChange={setMotivo} />
+        <div className="space-y-1.5">
+          <Label htmlFor="perda-detalhe">{motivo === OUTRO ? "Qual foi o motivo" : "Detalhe (opcional)"}</Label>
+          <Textarea id="perda-detalhe" value={detalhe} onChange={(e) => setDetalhe(e.target.value)} rows={2} />
         </div>
-        <DialogFooter className="mt-4">
-          <Button variant="outline" onClick={onCancel}>
-            Cancelar
-          </Button>
-          <Button onClick={onConfirm} variant="destructive" disabled={!motivoPerda.trim()}>
-            Confirmar Perda
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// --- Auto Convert (drag para Ganho) ---
-
-type AutoConvertProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  isPending: boolean;
-  onConvert: () => void;
-  onSkip: () => void;
-};
-
-export function LeadAutoConvertDialog({ open, onOpenChange, isPending, onConvert, onSkip }: AutoConvertProps) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="h-5 w-5 text-positive-strong" />
-            Lead Ganho!
-          </DialogTitle>
-          <DialogDescription>
-            Deseja criar um cliente automaticamente a partir deste lead? Os dados de contato serão copiados.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="mt-4 flex gap-2">
-          <Button variant="outline" onClick={onSkip}>
-            Apenas marcar como Ganho
-          </Button>
-          <Button onClick={onConvert} variant="brand" disabled={isPending}>
-            {isPending ? (
-              <>
-                <BusyMark className="mr-2 h-4 w-4" /> Convertendo...
-              </>
-            ) : (
-              "Criar cliente"
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// --- Criar Proposta ---
-
-type CreatePropostaProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  leadNome: string;
-  isPending: boolean;
-  onConfirm: () => void;
-};
-
-export function LeadCreatePropostaDialog({ open, onOpenChange, leadNome, isPending, onConfirm }: CreatePropostaProps) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-foreground" />
-            Criar proposta
-          </DialogTitle>
-          <DialogDescription>
-            Deseja criar uma proposta para <span className="font-medium text-foreground">{leadNome}</span>? Você será
-            redirecionado para o editor de propostas.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="mt-4">
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
-            Cancelar
-          </Button>
-          <Button variant="brand" onClick={onConfirm} disabled={isPending}>
-            {isPending ? (
-              <>
-                <BusyMark className="mr-2 h-4 w-4" /> Criando...
-              </>
-            ) : (
-              "Confirmar"
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </FormDialog>
   );
 }
