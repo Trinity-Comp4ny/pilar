@@ -49,12 +49,15 @@ import { ObraEstoqueTab } from "../components/ObraEstoqueTab";
 import { ObraRelatoriosTab } from "../components/ObraRelatoriosTab";
 import { ObraResumoExecutivo } from "../components/ObraResumoExecutivo";
 
+import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 const BREADCRUMB = [{ label: "Obras", to: "/obras" }];
 
 export default function ObraDetalhePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const nomeDaLista = useNomeDaLista();
+  usePouso(id);
   const { can } = usePermissions();
   const isMobile = useIsMobile();
   const canEdit = can("obras", "edit");
@@ -92,7 +95,7 @@ export default function ObraDetalhePage() {
 
   if (isLoading) {
     return (
-      <PageLayout>
+      <PageLayout header={nomeDaLista && <PageHeader title={nomeDaLista} breadcrumbs={BREADCRUMB} />}>
         <Esqueleto forma="detalhe" label="Carregando a obra" />
       </PageLayout>
     );

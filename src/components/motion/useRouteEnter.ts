@@ -11,6 +11,12 @@ const MOBILE = "(max-width: 767px)";
 export const reduzMovimento = (): boolean =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
+let fadeDispensadoEm = -Infinity;
+/** O card que voa até o cabeçalho já liga as duas telas; o fade por cima apagaria o voo. */
+export const dispensarFade = () => {
+  fadeDispensadoEm = performance.now();
+};
+
 /**
  * Navegação comum (T05, ADR 0049 e 0069): ao trocar de módulo, a tela entra com fade.
  * Trocar de aba dentro do mesmo módulo não anima; no celular (SPEC 134) toda troca de
@@ -31,7 +37,7 @@ export function useRouteEnter(ref: RefObject<HTMLElement>) {
     previous.current = { section, pathname };
     const mobile = window.matchMedia?.(MOBILE).matches === true;
     const mudou = mobile ? anterior.pathname !== pathname : anterior.section !== section;
-    if (!mudou || reduzMovimento()) return;
+    if (!mudou || reduzMovimento() || performance.now() - fadeDispensadoEm < 100) return;
     ref.current?.animate?.(FADE, { duration: mobile ? 220 : 160, easing: "ease-out" });
   }, [section, pathname, ref]);
 }

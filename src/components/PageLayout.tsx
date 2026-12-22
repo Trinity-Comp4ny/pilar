@@ -93,7 +93,7 @@ export function PageLayout({
         style={{ left: standalone ? 0 : sidebarOffset(state, isMobile), top: standalone ? 0 : "var(--faixas-h, 0px)" }}
       >
         {header && (
-          <div className="sticky top-0 z-20 w-full bg-background border-b">
+          <div data-cabecalho className="sticky top-0 z-20 w-full bg-background border-b">
             {header}
             {/* Chip-nav do módulo ativo (spec 097 / ADR 0040): só existe em mobile e
               dentro de um dos 3 pilares; ModuleChipNav se auto-oculta no resto. */}

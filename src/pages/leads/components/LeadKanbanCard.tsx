@@ -121,7 +121,7 @@ export function LeadKanbanCard({
           </>
         ) : undefined
       }
-      title={leadNome(lead)}
+      title={<span data-voa={lead.id}>{leadNome(lead)}</span>}
       subtitle={lead.empresa_lead}
       className={situacao && situacao.tom !== "normal" ? "border-danger-soft-border" : undefined}
       meta={

@@ -28,6 +28,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { usePouso } from "@/components/motion/cardVoador";
 import { BusyMark } from "@/components/motion/BusyMark";
 import { MargemPropostaBadge } from "@/components/MargemPropostaBadge";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
@@ -105,6 +106,7 @@ export function LeadPagina({
   onEstimar,
 }: Props) {
   const formatCurrency = useMoneyMask();
+  usePouso(lead.id);
   const { can } = usePermissions();
   const podeVerMargem = can("financeiro");
   const { adicionar } = useLeadAtividades(lead.id);

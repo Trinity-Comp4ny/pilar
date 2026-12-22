@@ -37,14 +37,14 @@ e não foi feita.
 
 ## 3. Troca de tela
 
-| #   | Regra                                                                      | Como                          | Situação |
-| --- | -------------------------------------------------------------------------- | ----------------------------- | -------- |
-| 16  | O destino acende no clique, com o esqueleto dele                           | `EsqueletoDeTela`             | Pronta   |
-| 17  | Entrar num item desliza da direita; voltar, da esquerda; telas irmãs sobem | `PageLayout`, `direcao.ts`    | Pronta   |
-| 18  | A aba entra pelo lado para onde a pessoa foi                               | `SectionTabs` + `TabsContent` | Pronta   |
-| 19  | Menu e cabeçalho ficam parados; só o conteúdo se move                      | `Layout`                      | Pronta   |
-| 20  | Nunca `transform` no `<main>`: os filhos fixos saltam                      | só opacidade                  | Pronta   |
-| 21  | O card da lista vira o cabeçalho do detalhe (elemento compartilhado)       | View Transitions              | Falta    |
+| #   | Regra                                                                                          | Como                               | Situação |
+| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------- | -------- |
+| 16  | O destino acende no clique, com o esqueleto dele                                               | `EsqueletoDeTela`                  | Pronta   |
+| 17  | Entrar num item desliza da direita; voltar, da esquerda; telas irmãs sobem                     | `PageLayout`, `direcao.ts`         | Pronta   |
+| 18  | A aba entra pelo lado para onde a pessoa foi                                                   | `SectionTabs` + `TabsContent`      | Pronta   |
+| 19  | Menu e cabeçalho ficam parados; só o conteúdo se move                                          | `Layout`                           | Pronta   |
+| 20  | Nunca `transform` no `<main>`: os filhos fixos saltam                                          | só opacidade                       | Pronta   |
+| 21  | O card da lista vira o cabeçalho do detalhe (elemento compartilhado); na volta, ele se acomoda | `cardVoador.ts` (hoje em Projetos) | Parcial  |
 
 ## 4. Espera
 
@@ -73,7 +73,7 @@ e não foi feita.
 | 32  | Tempo: toque 75 a 120 ms, troca pequena 160 a 260 ms, tela e painel 260 a 380 ms. Acima de 400 ms, só a marca.                                                                                                                                           |
 | 33  | Curva: desacelera ao chegar (`ease-out-quint`, `ease-out-expo`). Linear só em progresso.                                                                                                                                                                 |
 | 34  | Mola só no que se aperta (`--ease-toque`) e no destaque da seleção (`--ease-mola`). Tela, modal e texto não passam do ponto.                                                                                                                             |
-| 35  | Distância curta: 4 a 16 px. Nada atravessa a tela.                                                                                                                                                                                                       |
+| 35  | Distância curta: 4 a 16 px. Nada atravessa a tela, salvo o nome do card indo para o cabeçalho (regra 21).                                                                                                                                                |
 | 36  | Um movimento principal por vez. Se tudo se mexe, nada chama atenção.                                                                                                                                                                                     |
 | 37  | Só `transform` e `opacity` em laço. Altura e largura, só uma vez e em bloco pequeno.                                                                                                                                                                     |
 | 38  | No Tailwind 4, `scale-*`, `translate-*` e `rotate-*` são propriedades próprias: `transition-[transform]` não as anima. Liste `scale`, `translate` ou `rotate`. Um teste reprova. Pelo mesmo motivo, modal centralizado não usa `slide-in-from-left-1/2`. |

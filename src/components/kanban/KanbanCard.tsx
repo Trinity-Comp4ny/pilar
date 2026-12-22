@@ -47,6 +47,7 @@ export function KanbanCard({
   return (
     <div
       {...rest}
+      data-card
       onClick={onClick}
       className={cn(
         "flex w-full flex-col gap-2 rounded-lg border border-border bg-surface-card p-3 text-left shadow-sm transition-[box-shadow,scale,rotate] duration-200 ease-toque hover:shadow-md",

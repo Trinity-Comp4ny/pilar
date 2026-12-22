@@ -1,6 +1,7 @@
 import { RowActions } from "@/components/data/RowActions";
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAbrirCard, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
+import { useSearchParams } from "react-router-dom";
 import type { SortingState } from "@tanstack/react-table";
 import { monitoring } from "@/lib/monitoring";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,9 +37,11 @@ import { EmptyState } from "@/components/EmptyState";
 import { CLIENTES_PAGE_SIZE, getTotalPages, clampPage, getPageRange } from "./pagination";
 import { CONTAINER_TELA_DADOS } from "@/lib/shellLayout";
 
+const carregarDetalhe = () => import("@/pages/clientes/[id]");
+
 export default function Clientes() {
   usePageTitle("Clientes");
-  const navigate = useNavigate();
+  const abrirCard = useAbrirCard();
   const [searchParams, setSearchParams] = useSearchParams();
   const { can } = usePermissions();
   const canShowActions = can("clientes", "edit");
@@ -232,8 +235,15 @@ export default function Clientes() {
     setSortDirection(first.desc ? "desc" : "asc");
   };
 
+  useAdiantarDetalhe(carregarDetalhe);
+  useAcomodar(!isLoading);
+
   const handleRowClick = (cliente: Cliente) => {
-    navigate(`/gestao/clientes/${cliente.id}`);
+    abrirCard(
+      `/gestao/clientes/${cliente.id}`,
+      cliente.id,
+      [cliente.nome, cliente.sobrenome].filter(Boolean).join(" ")
+    );
   };
 
   const clearFilters = () => {
@@ -283,8 +293,10 @@ export default function Clientes() {
       cell: (cliente) => (
         <div className="min-w-0">
           <p className="truncate font-medium">
-            {cliente.nome}
-            {cliente.sobrenome ? ` ${cliente.sobrenome}` : ""}
+            <span data-voa={cliente.id}>
+              {cliente.nome}
+              {cliente.sobrenome ? ` ${cliente.sobrenome}` : ""}
+            </span>
           </p>
           <p className="truncate text-xs text-muted-foreground">
             {[

@@ -12,6 +12,7 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
+import { useAbrirCard } from "@/components/motion/cardVoador";
 import { KanbanCard } from "@/components/kanban/KanbanCard";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -60,13 +61,14 @@ export function ObraCard({
   pendencias?: number;
 }) {
   const navigate = useNavigate();
+  const abrirCard = useAbrirCard();
   const mascarar = useMoneyMask();
   const prazo = prazoDaObra(obra);
   const leitura = lerCusto(custo, obra.avanco);
 
   return (
     <KanbanCard
-      onClick={() => navigate(`/obras/${obra.id}`)}
+      onClick={() => abrirCard(`/obras/${obra.id}`, obra.id, obra.nome)}
       isDragging={isDragging}
       eyebrow={
         <>
@@ -112,7 +114,7 @@ export function ObraCard({
           )}
         </>
       }
-      title={obra.nome}
+      title={<span data-voa={obra.id}>{obra.nome}</span>}
       subtitle={obra.projeto?.nome ?? "Sem projeto"}
       meta={
         <div className="flex w-full flex-col gap-1">

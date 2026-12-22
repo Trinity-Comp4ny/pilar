@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { GitBranch, HardHat, MapPin, Plus, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
 import { PilarPage } from "@/components/PilarPage";
 import { KPICard } from "@/components/KPICard";
 import { KpiResumo } from "@/components/KpiResumo";
@@ -19,6 +20,8 @@ import { EscolherInicioObraDialog } from "./components/EscolherInicioObraDialog"
 import { ObraFormDialog } from "./components/ObraFormDialog";
 import { ObrasQuadro } from "./components/ObrasQuadro";
 import { FluxosObraDialog } from "./components/FluxosObraDialog";
+
+const carregarDetalhe = () => import("@/pages/obras/[id]");
 
 export default function ObrasPage() {
   usePageTitle("Obras");
@@ -59,6 +62,8 @@ export default function ObrasPage() {
   }, [obras, search, responsavel]);
 
   const quadro = !isLoading && !isError && filtradas.length > 0;
+  useAdiantarDetalhe(carregarDetalhe);
+  useAcomodar(quadro);
   const ativas = obras.filter((o) => o.status === "em_andamento").length;
   const paralisadas = obras.filter((o) => o.status === "paralisada").length;
 
