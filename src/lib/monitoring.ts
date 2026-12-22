@@ -1,7 +1,6 @@
-import { origemAtual } from "./origem";
-import { scrubString, scrubTelemetry } from "@/lib/scrubTelemetry";
+import { scrubTelemetry } from "@/lib/scrubTelemetry";
 /**
- * Monitoring layer — Sentry-backed com fallback no-op.
+ * Monitoring layer: Sentry com fallback no-op.
  *
  * Ativação:
  *   1. Definir VITE_SENTRY_DSN no .env (obrigatório para envio real)
@@ -12,12 +11,15 @@ import { scrubString, scrubTelemetry } from "@/lib/scrubTelemetry";
  * Application Metrics (dashboard Explore > Metrics, ver ADR 0027): recordMetric()
  * usa a API nativa Sentry.metrics.{count,gauge,distribution} do SDK (>= 10.25.0).
  *
+ * Carregamento (ADR 0070): o SDK vem por import dinâmico logo depois da primeira
+ * pintura, fora do carregamento inicial. Até lá, chamadas e erros não tratados
+ * esperam numa fila, na ordem em que chegaram; um erro antecipa o download.
+ *
  * Sem DSN, roda em no-op (console em dev, silêncio em prod).
  */
 
-import * as Sentry from "@sentry/react";
-import { env, sentryTracesSampleRate } from "./env";
-import { appEnvironmentFromHost } from "./marketingSite";
+import { env } from "./env";
+import type { MonitoringSentry } from "./monitoringSentry";
 
 type Extra = Record<string, unknown>;
 /** Ajustes de agrupamento/severidade para um evento específico. */
@@ -27,7 +29,7 @@ export type CaptureOptions = {
   fingerprint?: string[];
   tags?: Record<string, string>;
 };
-type MetricTags = Record<string, string | number | boolean>;
+export type MetricTags = Record<string, string | number | boolean>;
 export type MetricType = "count" | "gauge" | "distribution";
 
 /** Sem e-mail nem nome de propósito: o Sentry identifica o usuário só pelo id. */
@@ -37,7 +39,7 @@ export interface MonitoringUser {
   role?: string;
 }
 
-interface Monitoring {
+export interface Monitoring {
   init(): void;
   /** Retorna o event id (Sentry) quando disponível, para exibir como código de referência. */
   captureException(error: unknown, extra?: Extra, opts?: CaptureOptions): string | undefined;
@@ -55,24 +57,11 @@ interface Monitoring {
 
 const DEV = import.meta.env.DEV;
 const DSN = env.VITE_SENTRY_DSN;
-// O host manda quando é um dos dois domínios conhecidos: a separação só por
-// build (__SENTRY_ENVIRONMENT__ via VERCEL_ENV, ADR 0036) deixou sessão de
-// staging.app.pilarsoft.com.br chegar como "production" e sujar a triagem.
-// Fora deles (preview, localhost) vale VITE_SENTRY_ENV como override explícito
-// e depois o valor do build.
-const ENV = appEnvironmentFromHost() ?? env.VITE_SENTRY_ENV ?? __SENTRY_ENVIRONMENT__;
-// Já validado como número em 0..1 por env.ts, que também resolve o nome legado
-// VITE_SENTRY_TRACES_RATE. Antes, `Number(undefined ?? ...)` podia render NaN e uma
-// var declarada vazia virava 0 sem ninguém notar.
-const TRACES_RATE = sentryTracesSampleRate;
-
-// Rotas públicas / pouco interessantes — drop transactions para economizar quota.
-const IGNORED_TX_ROUTES = [/^\/privacidade/, /^\/cliente\/login/, /^\/login/, /^\/forgot-password/, /^\/status/];
 
 const SENSITIVE_KEYS =
   /password|senha|token|api_key|secret|authorization|cookie|cpf|cnpj|rg|pix|conta_bancaria|agencia|salario/i;
 
-const scrub = (value: unknown) => scrubTelemetry(value, SENSITIVE_KEYS);
+export const scrub = (value: unknown) => scrubTelemetry(value, SENSITIVE_KEYS);
 
 const noopMonitoring: Monitoring = {
   init() {
@@ -98,130 +87,103 @@ const noopMonitoring: Monitoring = {
   },
 };
 
-/**
- * Replay de sessão com erro: a tela vai sem o conteúdo. Texto, campos e mídia
- * mascarados (padrão do SDK), então o replay mostra layout, cliques e navegação, mas
- * não nome de cliente, valor, salário ou documento. É o que o registro de tratamento
- * declara para o Sentry (docs/ROPA.md, item 14).
- */
-export const OPCOES_REPLAY = { maskAllText: true, maskAllInputs: true, blockAllMedia: true } as const;
+const LIMITE_DA_FILA = 100;
+const TENTATIVAS = 3;
+const ESPERA_ENTRE_TENTATIVAS_MS = 10_000;
 
-const sentryMonitoring: Monitoring = {
+let sdk: MonitoringSentry | undefined;
+let carregando: Promise<void> | undefined;
+let tentativas = 0;
+const fila: ((m: MonitoringSentry) => void)[] = [];
+
+/** Usado pelo staleChunkReload: falha ao baixar o SDK não é motivo para recarregar a página. */
+export const monitoramentoCarregando = () => carregando !== undefined;
+
+function comSdk(acao: (m: MonitoringSentry) => void): void {
+  if (sdk) acao(sdk);
+  // Fila cheia descarta o que chega: os primeiros erros são os que explicam os demais.
+  else if (fila.length < LIMITE_DA_FILA) fila.push(acao);
+}
+
+function carregar(): Promise<void> {
+  carregando ??= import("./monitoringSentry")
+    .then(({ sentryMonitoring }) => {
+      pararDeEscutar();
+      sentryMonitoring.init();
+      sdk = sentryMonitoring;
+      for (const acao of fila.splice(0)) acao(sentryMonitoring);
+    })
+    .catch(() => {
+      // Rede caiu: a fila fica, e o app segue sem monitoramento até a próxima tentativa.
+      if (sdk || ++tentativas >= TENTATIVAS) return;
+      setTimeout(() => void carregar(), ESPERA_ENTRE_TENTATIVAS_MS);
+    })
+    .finally(() => {
+      carregando = undefined;
+    });
+  return carregando;
+}
+
+function guardarErro(error: unknown, mecanismo: string): void {
+  comSdk((m) => m.captureException(error, undefined, undefined, { mecanismo }));
+  if (!sdk) void carregar();
+}
+const aoErro = (e: ErrorEvent) => guardarErro(e.error ?? e.message, "auto.browser.global_handlers.onerror");
+const aoRejeitar = (e: PromiseRejectionEvent) =>
+  guardarErro(e.reason, "auto.browser.global_handlers.onunhandledrejection");
+
+/** O SDK instala os próprios ouvintes no init: os nossos saem para o erro não ir em dobro. */
+function pararDeEscutar(): void {
+  window.removeEventListener("error", aoErro);
+  window.removeEventListener("unhandledrejection", aoRejeitar);
+}
+
+/** Formato do Sentry: 32 dígitos hexadecimais. Sem randomUUID, que falta no Safari antigo. */
+const novoEventId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+const filaMonitoring: Monitoring = {
   init() {
-    if (!DSN) return;
-    Sentry.init({
-      dsn: DSN,
-      environment: ENV,
-      release: __SENTRY_RELEASE__,
-      tracesSampleRate: TRACES_RATE,
-      // Relativa às transactions JÁ amostradas, não ao total: repetir TRACES_RATE aqui
-      // perfilava 10% de 10% (1% das navegações) e a aba Profiles ficava vazia. 1.0 =
-      // toda transaction amostrada leva profile; o custo continua controlado por
-      // TRACES_RATE. Só Chromium perfila, e só com o header Document-Policy: js-profiling
-      // no HTML (vercel.json).
-      profilesSampleRate: 1.0,
-      replaysSessionSampleRate: 0,
-      replaysOnErrorSampleRate: 1.0,
-      sendDefaultPii: false,
-      // Replay entra depois, pela CDN (abaixo): no bundle ele pesava ~260 KB de fonte
-      // na entrada de toda página, para gravar só sessões com erro.
-      integrations: [Sentry.browserTracingIntegration()],
-      beforeSendTransaction(event) {
-        event.tags = { ...event.tags, origin: origemAtual() };
-        const txName = event.transaction ?? "";
-        if (IGNORED_TX_ROUTES.some((re) => re.test(txName))) return null;
-        if (event.transaction) event.transaction = scrubString(event.transaction);
-        if (event.request?.url) event.request.url = scrubString(event.request.url);
-        return event;
-      },
-      beforeSend(event) {
-        event.tags = { ...event.tags, origin: origemAtual() };
-        if (event.request?.url) event.request.url = scrubString(event.request.url);
-        if (event.request?.data) {
-          event.request.data = scrub(event.request.data);
-        }
-        if (event.extra) {
-          event.extra = scrub(event.extra) as Record<string, unknown>;
-        }
-        if (event.contexts?.state) {
-          event.contexts.state = scrub(event.contexts.state) as typeof event.contexts.state;
-        }
-        return event;
-      },
-    });
-    // Profiling via CDN da própria Sentry (script já liberado no CSP, vercel.json),
-    // fora do bundle de entrada: adicionar direto em `integrations` acima estourava
-    // o orçamento de bundle (ver scripts/check-bundle-size.mjs) por ~4kB pra todo
-    // usuário, mesmo quem nunca cai na amostra de profilesSampleRate. Falha de rede
-    // aqui é não-fatal: resto do Sentry (erro, tracing, replay) já está ativo.
-    Sentry.lazyLoadIntegration("browserProfilingIntegration")
-      .then((integrationFn) => Sentry.addIntegration(integrationFn()))
-      .catch(() => undefined);
-    // Replay de sessão com erro (replaysOnErrorSampleRate acima), também pela CDN. Os
-    // primeiros instantes antes do script chegar não entram na gravação; o erro em si e
-    // o tracing já estão ativos desde o init.
-    Sentry.lazyLoadIntegration("replayIntegration")
-      .then((integrationFn) => Sentry.addIntegration(integrationFn(OPCOES_REPLAY)))
-      .catch(() => undefined);
-    // beforeSend só roda pra eventos de erro: sendFeedback() emite um evento
-    // tipo "feedback" à parte, que precisa do próprio scrub aqui.
-    Sentry.getClient()?.on("beforeSendFeedback", (feedback) => {
-      const ctx = feedback.contexts?.feedback;
-      if (!ctx) return;
-      ctx.message = scrubString(ctx.message);
-      if (ctx.name) ctx.name = scrubString(ctx.name);
-    });
+    // Mesmo limite que o SDK usa: sem ele, o erro do boot chega com a pilha cortada em 10.
+    Error.stackTraceLimit = 50;
+    window.addEventListener("error", aoErro);
+    window.addEventListener("unhandledrejection", aoRejeitar);
+    const agendar = () =>
+      window.requestIdleCallback
+        ? window.requestIdleCallback(() => void carregar(), { timeout: 2000 })
+        : setTimeout(() => void carregar(), 200);
+    // Um quadro depois do próximo desenho: a tela primeiro, o SDK em seguida.
+    requestAnimationFrame(() => setTimeout(agendar, 0));
   },
   captureException(error, extra, opts) {
-    const scrubbed = scrub(extra) as Record<string, unknown>;
-    if (!opts) return Sentry.captureException(error, { extra: scrubbed });
-
-    return Sentry.withScope((scope) => {
-      if (opts.level) scope.setLevel(opts.level);
-      if (opts.fingerprint) scope.setFingerprint(opts.fingerprint);
-      if (opts.tags) scope.setTags(opts.tags);
-      return Sentry.captureException(error, { extra: scrubbed });
-    });
+    if (sdk) return sdk.captureException(error, extra, opts);
+    // O código sai na hora (a tela de erro mostra) e o evento usa o mesmo.
+    const eventId = novoEventId();
+    comSdk((m) => m.captureException(error, extra, opts, { eventId }));
+    void carregar();
+    return eventId;
   },
-  captureMessage(message, level = "info", extra) {
-    Sentry.captureMessage(message, { level, extra: scrub(extra) as Record<string, unknown> });
+  captureMessage(message, level, extra) {
+    comSdk((m) => m.captureMessage(message, level, extra));
   },
   setUser(user) {
-    if (!user) {
-      Sentry.setUser(null);
-      return;
-    }
-    Sentry.setUser({ id: user.id });
-    if (user.empresa_id) Sentry.setTag("empresa_id", user.empresa_id);
-    if (user.role) Sentry.setTag("role", user.role);
+    comSdk((m) => m.setUser(user));
   },
   addBreadcrumb(message, data) {
-    Sentry.addBreadcrumb({
-      message,
-      data: scrub(data) as Record<string, unknown>,
-      level: "info",
-    });
+    const quando = Date.now() / 1000;
+    comSdk((m) => m.addBreadcrumb(message, data, quando));
   },
-  async submitBugFeedback(message, opts = {}) {
-    // O relato já vai pro banco (SPEC 112): adblock ou rede lenta no Sentry não
-    // pode segurar o envio, então corta em 3 s e segue sem o id.
-    const timeout = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000));
-    const envio = Sentry.sendFeedback({ message, email: opts.email, name: opts.name }).catch(() => undefined);
-    return Promise.race([envio, timeout]);
+  async submitBugFeedback(message, opts) {
+    // O relato já vai pro banco (SPEC 112): SDK que não chega em 3 s não segura o envio.
+    if (!sdk) await Promise.race([carregar(), new Promise((resolve) => setTimeout(resolve, 3000))]);
+    return sdk?.submitBugFeedback(message, opts);
   },
-  recordMetric(name, value, opts = {}) {
-    const { type = "count", unit, tags } = opts;
-    const options = {
-      ...(unit && { unit }),
-      ...(tags && { attributes: scrub(tags) as MetricTags }),
-    };
-    if (type === "gauge") Sentry.metrics.gauge(name, value, options);
-    else if (type === "distribution") Sentry.metrics.distribution(name, value, options);
-    else Sentry.metrics.count(name, value, options);
+  recordMetric(name, value, opts) {
+    comSdk((m) => m.recordMetric(name, value, opts));
   },
 };
 
-export const monitoring: Monitoring = DSN ? sentryMonitoring : noopMonitoring;
+export const monitoring: Monitoring = DSN ? filaMonitoring : noopMonitoring;
 
 export function initMonitoring() {
   monitoring.init();

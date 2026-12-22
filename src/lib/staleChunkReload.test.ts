@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isStaleChunkError, tentarReloadPorChunkVelho } from "./staleChunkReload";
+import { initStaleChunkReload, isStaleChunkError, tentarReloadPorChunkVelho } from "./staleChunkReload";
+
+const monitoramento = vi.hoisted(() => ({ carregando: false }));
+vi.mock("./monitoring", () => ({ monitoramentoCarregando: () => monitoramento.carregando }));
 
 /**
  * As mensagens abaixo são as REAIS que o Sentry registrou neste projeto, não
@@ -92,5 +95,27 @@ describe("isStaleChunkError: não confunde erro de verdade", () => {
     expect(isStaleChunkError(null)).toBe(false);
     expect(isStaleChunkError(undefined)).toBe(false);
     expect(isStaleChunkError({})).toBe(false);
+  });
+});
+
+describe("initStaleChunkReload: SDK de monitoramento que não baixou", () => {
+  const reload = vi.fn();
+  const falhar = (mensagem: string) => {
+    sessionStorage.clear();
+    reload.mockClear();
+    window.dispatchEvent(Object.assign(new Event("vite:preloadError"), { payload: new Error(mensagem) }));
+    return reload.mock.calls.length;
+  };
+
+  it("não recarrega a página, mas continua recarregando por tela velha", () => {
+    vi.stubGlobal("location", { ...window.location, reload });
+    initStaleChunkReload();
+    monitoramento.carregando = true;
+    expect(falhar("Failed to fetch dynamically imported module: https://x/assets/monitoringSentry-a1.js")).toBe(0);
+    expect(falhar("Importing a module script failed.")).toBe(0);
+    expect(falhar("Failed to fetch dynamically imported module: https://x/assets/Obras-a1.js")).toBe(1);
+    monitoramento.carregando = false;
+    expect(falhar("Importing a module script failed.")).toBe(1);
+    vi.unstubAllGlobals();
   });
 });

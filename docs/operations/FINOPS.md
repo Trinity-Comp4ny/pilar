@@ -53,7 +53,7 @@ cobre.
 - **IA:** motor de tokens com teto por empresa e por usuário (SPEC 074, SPEC 094), custo
   estimado gravado por chamada em `ai_token_ledger.custo_estimado`.
 - **Sentry:** `tracesSampleRate` por ambiente, rotas públicas descartadas
-  (`IGNORED_TX_ROUTES` em `src/lib/monitoring.ts`), replay só em sessão com erro.
+  (`IGNORED_TX_ROUTES` em `src/lib/monitoringSentry.ts`), replay só em sessão com erro.
 - **PostHog:** só com consentimento de cookies.
 - **Banco:** backup noturno fora do Supabase (não depende do plano pago, ver
   [DISASTER_RECOVERY](./DISASTER_RECOVERY.md)).

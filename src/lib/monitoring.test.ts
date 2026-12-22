@@ -95,7 +95,7 @@ describe("monitoring scrubber — keys sensíveis", () => {
 
 describe("monitoring: replay de sessão", () => {
   it("grava a tela sem conteúdo (texto, campos e mídia mascarados)", async () => {
-    const { OPCOES_REPLAY } = await import("./monitoring");
+    const { OPCOES_REPLAY } = await import("./monitoringSentry");
     expect(OPCOES_REPLAY).toEqual({ maskAllText: true, maskAllInputs: true, blockAllMedia: true });
   });
 });
