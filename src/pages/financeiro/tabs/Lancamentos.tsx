@@ -13,7 +13,10 @@ import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { DataFrescor } from "@/components/DataFrescor";
-import { Clock, TrendingDown, TrendingUp, Upload } from "lucide-react";
+import { Clock, Download, TrendingDown, TrendingUp, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { getSafeErrorMessage } from "@/lib/safeError";
+import { exportarLancamentos } from "../lib/exportarLancamentos";
 import { LancamentosTable } from "../components/LancamentosTable";
 import { PosicaoChips } from "../components/PosicaoChips";
 import { baldeAtivo, filtroDoBalde } from "../components/posicaoFiltros";
@@ -99,6 +102,21 @@ export default function Lancamentos() {
   );
 
   const [importar, setImportar] = useState(false);
+  const [exportando, setExportando] = useState(false);
+  const exportar = async () => {
+    setExportando(true);
+    try {
+      const total = await exportarLancamentos(filters, `lancamentos-${format(new Date(), "yyyy-MM-dd")}.xlsx`);
+      if (total === 0) toast.info("Nada para exportar", { description: "Nenhum lançamento nos filtros atuais." });
+      else toast.success(total === 1 ? "1 lançamento exportado" : `${total} lançamentos exportados`);
+    } catch (error) {
+      toast.error("Não foi possível exportar", {
+        description: getSafeErrorMessage(error, "Tente de novo em instantes."),
+      });
+    } finally {
+      setExportando(false);
+    }
+  };
   const [doLink, setDoLink] = useState<Lancamento | null>(null);
   useAbrirLancamentoPelaUrl(setDoLink);
   // Resumo dos indicadores mascarado como os cards ("ocultar valores").
@@ -160,14 +178,26 @@ export default function Lancamentos() {
   // linhas acima dos KPIs, com um segundo seletor A pagar/A receber/Tudo que repetia o da
   // barra de filtros (auditoria de espaço, 2026-11: a 1ª linha da tabela estava em y=520).
   const linhaRecorte = (
-    <div className="flex flex-wrap items-center gap-3">
-      <p className="text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-3 max-sm:gap-x-1.5 max-sm:gap-y-2">
+      <p className="text-xs text-muted-foreground max-sm:w-full">
         Vendo <span className="font-medium text-foreground">{recorteLabel(filters)}</span> · por vencimento
       </p>
       <DataFrescor updatedAt={resumoUpdatedAt} isFetching={fetchingResumo} onRefresh={() => void refetchResumo()} />
       <Button size="xs" variant="outline" className="gap-1" onClick={() => setImportar(true)}>
         <Upload className="h-3.5 w-3.5" />
         Importar
+      </Button>
+      <Button
+        size="xs"
+        variant="outline"
+        className="gap-1 max-sm:px-2"
+        aria-label="Exportar para Excel"
+        loading={exportando}
+        onClick={() => void exportar()}
+      >
+        <Download className="h-3.5 w-3.5" />
+        {/* No celular o ícone basta: com o texto, o botão cairia sozinho em outra linha. */}
+        <span className="max-sm:sr-only">Exportar</span>
       </Button>
     </div>
   );
