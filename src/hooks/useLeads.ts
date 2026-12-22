@@ -6,6 +6,7 @@ import { onlyDigits } from "@/lib/maskUtils";
 import { callUntypedRpc } from "@/lib/supabaseRpc";
 import { analytics } from "@/lib/analytics";
 import { perguntarEsforco } from "@/components/pesquisas/perguntarEsforco";
+import { otimista, semOItem } from "@/lib/otimista";
 
 // Detecta violação do índice único de email por empresa (leads_empresa_email_uidx).
 // Backstop do DB para a corrida que a checagem em JS não cobre.
@@ -366,6 +367,7 @@ export const useUpdateLead = () => {
 
 export const useDeleteLead = () => {
   const queryClient = useQueryClient();
+  const tirar = otimista<string>(queryClient, ["leads"], semOItem);
 
   return useMutation({
     mutationFn: async (id: string) => {
@@ -373,6 +375,7 @@ export const useDeleteLead = () => {
 
       if (error) throw error;
     },
+    onMutate: tirar.onMutate,
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
       toast.success("Lead excluído", {
@@ -390,7 +393,8 @@ export const useDeleteLead = () => {
         },
       });
     },
-    onError: (err: unknown) => {
+    onError: (err: unknown, id, contexto) => {
+      tirar.onError(err, id, contexto);
       toast.error("Erro ao excluir", { description: getSafeErrorMessage(err) });
     },
   });

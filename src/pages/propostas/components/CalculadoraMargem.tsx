@@ -16,6 +16,7 @@ import {
   taxaDoMeio,
   type SemaforoMargem,
 } from "@/lib/margemLiquida";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 /** Snapshot da simulação, gravado em propostas.dados_simulacao (SPEC 168). */
 export interface SimulacaoMargem {
@@ -191,88 +192,86 @@ export function CalculadoraMargem({
         {aberto ? "Ocultar parâmetros e conta" : "Ajustar parâmetros e ver a conta"}
       </button>
 
-      {aberto && (
-        <div className="space-y-3 border-t border-black/5 pt-3">
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div className="space-y-1.5">
-              <Label>Imposto (%)</Label>
-              <NumberInput
-                allowDecimal
-                min={0}
-                max={99}
-                suffix="%"
-                className="h-8 text-xs"
-                disabled={disabled}
-                value={paraTexto(sim.impostoPct)}
-                onChange={(v) => set({ impostoPct: paraNumero(v) })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Meio de recebimento</Label>
-              <Select value={meio?.id ?? ""} disabled={disabled} onValueChange={(v) => set({ meioId: v })}>
-                <SelectTrigger className="h-8 text-xs">
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent>
-                  {config.meiosRecebimento.map((m) => (
-                    <SelectItem key={m.id} value={m.id}>
-                      {m.nome}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Parcelas</Label>
-              <NumberInput
-                min={1}
-                max={24}
-                className="h-8 text-xs"
-                disabled={disabled || !temFaixas}
-                value={String(sim.parcelas)}
-                onChange={(v) => set({ parcelas: Math.max(1, parseInt(v, 10) || 1) })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Margem-alvo (%)</Label>
-              <NumberInput
-                allowDecimal
-                min={0}
-                max={99}
-                suffix="%"
-                className="h-8 text-xs"
-                disabled={disabled}
-                value={paraTexto(sim.margemAlvoPct)}
-                onChange={(v) => set({ margemAlvoPct: paraNumero(v) })}
-              />
-            </div>
+      <Recolhivel aberto={aberto} className="space-y-3 border-t border-black/5 pt-3">
+        <div className="grid gap-3 sm:grid-cols-4">
+          <div className="space-y-1.5">
+            <Label>Imposto (%)</Label>
+            <NumberInput
+              allowDecimal
+              min={0}
+              max={99}
+              suffix="%"
+              className="h-8 text-xs"
+              disabled={disabled}
+              value={paraTexto(sim.impostoPct)}
+              onChange={(v) => set({ impostoPct: paraNumero(v) })}
+            />
           </div>
-
-          <p className="text-xs text-muted-foreground">
-            Conta: {formatCurrency(precoFinal)} − custo {formatCurrency(custo)} − imposto {pct(sim.impostoPct)} − taxa{" "}
-            {pct(taxaPct)} = {formatCurrency(lucro)}. A taxa de cada meio é cadastrada por você, o Pilar não consulta a
-            maquininha.
-          </p>
-
-          {!disabled && onEditarTaxas && (
-            <Button type="button" variant="outline" size="xs" onClick={onEditarTaxas}>
-              Cadastrar taxas dos meios de recebimento
-            </Button>
-          )}
-
-          {!disabled && (
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              loading={salvandoPadrao}
-              onClick={() => onSalvarPadrao(sim)}
-            >
-              Salvar imposto e margem-alvo como padrão da empresa
-            </Button>
-          )}
+          <div className="space-y-1.5">
+            <Label>Meio de recebimento</Label>
+            <Select value={meio?.id ?? ""} disabled={disabled} onValueChange={(v) => set({ meioId: v })}>
+              <SelectTrigger className="h-8 text-xs">
+                <SelectValue placeholder="Selecione" />
+              </SelectTrigger>
+              <SelectContent>
+                {config.meiosRecebimento.map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Parcelas</Label>
+            <NumberInput
+              min={1}
+              max={24}
+              className="h-8 text-xs"
+              disabled={disabled || !temFaixas}
+              value={String(sim.parcelas)}
+              onChange={(v) => set({ parcelas: Math.max(1, parseInt(v, 10) || 1) })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Margem-alvo (%)</Label>
+            <NumberInput
+              allowDecimal
+              min={0}
+              max={99}
+              suffix="%"
+              className="h-8 text-xs"
+              disabled={disabled}
+              value={paraTexto(sim.margemAlvoPct)}
+              onChange={(v) => set({ margemAlvoPct: paraNumero(v) })}
+            />
+          </div>
         </div>
-      )}
+
+        <p className="text-xs text-muted-foreground">
+          Conta: {formatCurrency(precoFinal)} − custo {formatCurrency(custo)} − imposto {pct(sim.impostoPct)} − taxa{" "}
+          {pct(taxaPct)} = {formatCurrency(lucro)}. A taxa de cada meio é cadastrada por você, o Pilar não consulta a
+          maquininha.
+        </p>
+
+        {!disabled && onEditarTaxas && (
+          <Button type="button" variant="outline" size="xs" onClick={onEditarTaxas}>
+            Cadastrar taxas dos meios de recebimento
+          </Button>
+        )}
+
+        {!disabled && (
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            loading={salvandoPadrao}
+            onClick={() => onSalvarPadrao(sim)}
+          >
+            Salvar imposto e margem-alvo como padrão da empresa
+          </Button>
+        )}
+      </Recolhivel>
     </div>
   );
 }

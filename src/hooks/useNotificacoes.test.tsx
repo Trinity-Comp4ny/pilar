@@ -203,11 +203,35 @@ describe("mutações", () => {
     ["useMarcarTodasLidas", () => useMarcarTodasLidas(), undefined],
     ["useArquivar", () => useArquivar(), "n1"],
     ["useArquivarTodas", () => useArquivarTodas(), undefined],
-  ] as const)("%s propaga erro sem invalidar", async (_nome, hook, arg) => {
+  ] as const)("%s propaga erro e a lista fica como estava", async (_nome, hook, arg) => {
     supabaseFake.respond("notificacoes", "update", { error: ERRO });
-    const spy = vi.spyOn(client, "invalidateQueries");
+    const lista = [
+      { id: "n1", lido_em: null },
+      { id: "n2", lido_em: null },
+    ];
+    client.setQueryData(["notificacoes", "inbox"], lista);
     const { result } = renderHook(() => hook() as unknown as MutacaoGenerica, { wrapper });
     await expect(result.current.mutateAsync(arg)).rejects.toEqual(ERRO);
-    expect(spy).not.toHaveBeenCalled();
+    expect(client.getQueryData(["notificacoes", "inbox"])).toEqual(lista);
+  });
+
+  it("marcar como lida e arquivar aparecem antes de o servidor responder", async () => {
+    client.setQueryData(
+      ["notificacoes", "inbox"],
+      [
+        { id: "n1", lido_em: null },
+        { id: "n2", lido_em: null },
+      ]
+    );
+    client.setQueryData(["notificacoes", "archive"], [{ id: "n1", lido_em: null }]);
+    const lida = renderHook(() => useMarcarLida(), { wrapper });
+    const arquivar = renderHook(() => useArquivar(), { wrapper });
+    const a = lida.result.current.mutateAsync("n2");
+    const b = arquivar.result.current.mutateAsync("n1");
+    await vi.waitFor(() =>
+      expect(client.getQueryData(["notificacoes", "inbox"])).toEqual([{ id: "n2", lido_em: expect.any(String) }])
+    );
+    expect(client.getQueryData(["notificacoes", "archive"])).toHaveLength(1);
+    await Promise.all([a, b]);
   });
 });

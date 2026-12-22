@@ -22,6 +22,7 @@ import { useDisciplinasEditor } from "./useDisciplinasEditor";
 import type { Draft, ProjetoCampos } from "./useChat";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 type Props = {
   index: number;
@@ -375,50 +376,48 @@ export function ProjetoConfirmationCard({ index, draft, onConfirmar, onCancelar,
             <ChevronDown className={`h-4 w-4 transition-transform ${mostrarDisc ? "rotate-180" : ""}`} />
           </button>
 
-          {mostrarDisc && (
-            <div className="mt-3">
-              {templatesData.length > 0 && disc.projetosDisciplinas.length === 0 && (
-                <div className="mb-3 space-y-1.5 rounded-lg border border-dashed border-border bg-muted/40 p-3">
-                  <Label className="text-muted-foreground">Criar a partir de template</Label>
-                  <Select onValueChange={disc.applyTemplate}>
-                    <SelectTrigger className="h-9">
-                      <SelectValue placeholder="Selecione um template (opcional)" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {templatesData.map((t) => (
-                        <SelectItem key={t.id} value={t.id}>
-                          {t.nome} ({t.tipo_servico})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
+          <Recolhivel aberto={mostrarDisc} className="mt-3">
+            {templatesData.length > 0 && disc.projetosDisciplinas.length === 0 && (
+              <div className="mb-3 space-y-1.5 rounded-lg border border-dashed border-border bg-muted/40 p-3">
+                <Label className="text-muted-foreground">Criar a partir de template</Label>
+                <Select onValueChange={disc.applyTemplate}>
+                  <SelectTrigger className="h-9">
+                    <SelectValue placeholder="Selecione um template (opcional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {templatesData.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.nome} ({t.tipo_servico})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
-              <DisciplinasSection
-                disciplinas={catalogoDisciplinas}
-                pessoas={pessoas}
-                fluxosData={fluxosData.data ?? []}
-                onApplyFluxo={disc.applyFluxo}
-                projetosDisciplinas={disc.projetosDisciplinas}
-                tempDisciplina={disc.tempDisciplina}
-                onTempDisciplinaChange={disc.setTempDisciplina}
-                onAddDisciplina={disc.addProjetoDisciplina}
-                onRemoveDisciplina={disc.removeProjetoDisciplina}
-                onOpenDetail={disc.handleOpenDisciplinaDetail}
-                addingRespToFormDisc={disc.addingRespToFormDisc}
-                onSetAddingResp={disc.setAddingRespToFormDisc}
-                newFormResp={disc.newFormResp}
-                onNewFormRespChange={disc.setNewFormResp}
-                onAddResponsavel={disc.addResponsavelToDisc}
-                onRemoveResponsavel={disc.removeResponsavelFromDisc}
-                onUpdateRespDatas={disc.updateRespDatasInForm}
-                projetoDataInicio={form.data_inicio || undefined}
-                projetoDataPrevisao={form.data_previsao || undefined}
-                projetoDataFinal={form.data_final || undefined}
-              />
-            </div>
-          )}
+            <DisciplinasSection
+              disciplinas={catalogoDisciplinas}
+              pessoas={pessoas}
+              fluxosData={fluxosData.data ?? []}
+              onApplyFluxo={disc.applyFluxo}
+              projetosDisciplinas={disc.projetosDisciplinas}
+              tempDisciplina={disc.tempDisciplina}
+              onTempDisciplinaChange={disc.setTempDisciplina}
+              onAddDisciplina={disc.addProjetoDisciplina}
+              onRemoveDisciplina={disc.removeProjetoDisciplina}
+              onOpenDetail={disc.handleOpenDisciplinaDetail}
+              addingRespToFormDisc={disc.addingRespToFormDisc}
+              onSetAddingResp={disc.setAddingRespToFormDisc}
+              newFormResp={disc.newFormResp}
+              onNewFormRespChange={disc.setNewFormResp}
+              onAddResponsavel={disc.addResponsavelToDisc}
+              onRemoveResponsavel={disc.removeResponsavelFromDisc}
+              onUpdateRespDatas={disc.updateRespDatasInForm}
+              projetoDataInicio={form.data_inicio || undefined}
+              projetoDataPrevisao={form.data_previsao || undefined}
+              projetoDataFinal={form.data_final || undefined}
+            />
+          </Recolhivel>
         </div>
       </div>
 

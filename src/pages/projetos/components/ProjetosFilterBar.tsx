@@ -7,6 +7,7 @@ import { Building2, Calendar as CalendarIcon, ChevronDown, Clock, Layers, Users 
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { PROJECT_PRIORITY_CONFIG, PRIORITY_OPTIONS, type ProjectPriority } from "@/constants";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 export type DeadlineFilter = "em_atraso" | "atencao" | "no_prazo";
 export type DateField = "previsao" | "inicio" | "final";
@@ -269,7 +270,9 @@ function FilterSection({
         </div>
         <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
-      {open && <div className="px-4 pb-3">{children}</div>}
+      <Recolhivel aberto={open} className="px-4 pb-3">
+        {children}
+      </Recolhivel>
     </div>
   );
 }

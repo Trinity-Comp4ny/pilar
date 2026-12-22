@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { ResultadoEstimativa } from "@/schemas/estimativaObra";
 import { lerNumero } from "./lib";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 const paraTexto = (n: number) => (Number.isFinite(n) ? String(n).replace(".", ",") : "");
 
@@ -234,13 +235,13 @@ export function AvisosEstimativa({
               </div>
             </div>
           </div>
-          {aberto && (
+          <Recolhivel aberto={aberto}>
             <ul id={idDetalhes} className="mt-2 space-y-1.5 border-t pt-2">
               {contexto.map((a, i) => (
                 <li key={`${a.codigo}-${i}`}>{a.mensagem}</li>
               ))}
             </ul>
-          )}
+          </Recolhivel>
         </div>
       )}
     </div>

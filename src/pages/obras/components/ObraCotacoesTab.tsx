@@ -20,6 +20,7 @@ import {
 import { CotacaoFormDialog } from "./CotacaoFormDialog";
 import { CotacaoDetailDialog } from "./CotacaoDetailDialog";
 import { ObraSolicitacoesCompra } from "./ObraSolicitacoesCompra";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: boolean }) {
   const formatCurrency = useMoneyMask();
@@ -64,7 +65,7 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
           action={canEdit ? { label: "Nova cotação", onClick: () => setForm({}) } : undefined}
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <ListaViva className="grid gap-3 sm:grid-cols-2">
           {cotacoes.map((c) => {
             const menor = menorValorProposta(c.propostas);
             const etapa = c.obra_frente_id ? frenteNome.get(c.obra_frente_id) : null;
@@ -110,7 +111,7 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
               </Card>
             );
           })}
-        </div>
+        </ListaViva>
       )}
 
       {form && (

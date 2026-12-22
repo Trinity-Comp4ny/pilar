@@ -38,6 +38,8 @@ import { corDaEtapa, CORES_ETAPA, type Prioridade } from "@/lib/tarefas/status";
 import type { EtapaControls } from "./QuadroTrabalho";
 import { COLUNAS_ORDEM, COLUNA_LABEL, COLUNA_LARGURA, type ColunaLista, type ColunasLista } from "../colunas";
 import { EtiquetasCell, HorasCell, PrazoCell, PrioridadeCell, ProjetoCell, ResponsavelCell } from "./CelulasLista";
+import { ListaViva } from "@/components/motion/ListaViva";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 type Props = {
   itens: ItemTrabalho[];
@@ -459,11 +461,12 @@ export function ListaTrabalho({
                     onClick={() => toggle(grupo.chave)}
                     className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-left hover:bg-muted/50"
                   >
-                    {aberto ? (
-                      <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    )}
+                    <ChevronRight
+                      className={cn(
+                        "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out-quint",
+                        aberto && "rotate-90"
+                      )}
+                    />
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: corDaEtapa(etapa?.cor ?? null, etapa?.bucket ?? null) }}
@@ -517,81 +520,80 @@ export function ListaTrabalho({
                   )}
                 </div>
 
-                {aberto && (
-                  <>
-                    {/* Cabeçalho das colunas desta tabela */}
-                    {grupo.itens.length > 0 && (
-                      <div
-                        style={{ gridTemplateColumns: template }}
-                        className="grid items-center gap-4 border-b bg-muted/10 px-4 py-2 text-xs font-semibold text-muted-foreground"
-                      >
-                        <span>Nome</span>
-                        {ativas.map((c) => (
-                          <span key={c}>{COLUNA_LABEL[c]}</span>
-                        ))}
-                        <span />
-                      </div>
-                    )}
+                <Recolhivel aberto={aberto}>
+                  {/* Cabeçalho das colunas desta tabela */}
+                  {grupo.itens.length > 0 && (
+                    <div
+                      style={{ gridTemplateColumns: template }}
+                      className="grid items-center gap-4 border-b bg-muted/10 px-4 py-2 text-xs font-semibold text-muted-foreground"
+                    >
+                      <span>Nome</span>
+                      {ativas.map((c) => (
+                        <span key={c}>{COLUNA_LABEL[c]}</span>
+                      ))}
+                      <span />
+                    </div>
+                  )}
 
-                    <Droppable droppableId={grupo.chave}>
-                      {(provided, snapshot) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.droppableProps}
-                          className={cn(
-                            "transition-colors",
-                            snapshot.isDraggingOver && "bg-brand/5 ring-2 ring-inset ring-brand/40"
-                          )}
-                        >
-                          {grupo.itens.length === 0 && !snapshot.isDraggingOver ? (
-                            <button
-                              type="button"
-                              onClick={() => onCriarNoGrupo(grupo.chave)}
-                              className="flex w-full items-center gap-1.5 px-4 py-2.5 text-left text-xs text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                            >
-                              <Plus className="h-3.5 w-3.5" /> Nova tarefa
-                            </button>
-                          ) : (
-                            grupo.itens.map((item, index) => (
-                              <Draggable key={item.key} draggableId={item.key} index={index}>
-                                {(dragProvided, dragSnapshot) => (
-                                  <div
-                                    ref={dragProvided.innerRef}
-                                    {...dragProvided.draggableProps}
-                                    {...dragProvided.dragHandleProps}
-                                    // A biblioteca marca o invólucro como botão; com controles
-                                    // dentro, isso é aninhamento proibido. "group" mantém o foco e
-                                    // o arrastar por teclado (que não depende do role).
-                                    role="group"
-                                    aria-roledescription="tarefa arrastável"
-                                    aria-label={item.titulo}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter" && e.target === e.currentTarget) onAbrir(item);
-                                    }}
-                                    className={cn(dragSnapshot.isDragging && "rounded-md bg-card opacity-90 shadow-md")}
-                                  >
-                                    <Linha
-                                      item={item}
-                                      ativas={ativas}
-                                      template={template}
-                                      pessoas={pessoas}
-                                      projetos={projetos}
-                                      podeEditarResponsavel={podeEditarResponsavel}
-                                      handlers={handlers}
-                                      onAbrir={onAbrir}
-                                      onExcluir={onExcluir}
-                                    />
-                                  </div>
-                                )}
-                              </Draggable>
-                            ))
-                          )}
-                          {provided.placeholder}
-                        </div>
-                      )}
-                    </Droppable>
-                  </>
-                )}
+                  <Droppable droppableId={grupo.chave}>
+                    {(provided, snapshot) => (
+                      <ListaViva
+                        refExterno={provided.innerRef}
+                        arrastando={snapshot.isDraggingOver || !!snapshot.draggingFromThisWith}
+                        {...provided.droppableProps}
+                        className={cn(
+                          "transition-colors",
+                          snapshot.isDraggingOver && "bg-brand/5 ring-2 ring-inset ring-brand/40"
+                        )}
+                      >
+                        {grupo.itens.length === 0 && !snapshot.isDraggingOver ? (
+                          <button
+                            type="button"
+                            onClick={() => onCriarNoGrupo(grupo.chave)}
+                            className="flex w-full items-center gap-1.5 px-4 py-2.5 text-left text-xs text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                          >
+                            <Plus className="h-3.5 w-3.5" /> Nova tarefa
+                          </button>
+                        ) : (
+                          grupo.itens.map((item, index) => (
+                            <Draggable key={item.key} draggableId={item.key} index={index}>
+                              {(dragProvided, dragSnapshot) => (
+                                <div
+                                  ref={dragProvided.innerRef}
+                                  {...dragProvided.draggableProps}
+                                  {...dragProvided.dragHandleProps}
+                                  // A biblioteca marca o invólucro como botão; com controles
+                                  // dentro, isso é aninhamento proibido. "group" mantém o foco e
+                                  // o arrastar por teclado (que não depende do role).
+                                  role="group"
+                                  aria-roledescription="tarefa arrastável"
+                                  aria-label={item.titulo}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" && e.target === e.currentTarget) onAbrir(item);
+                                  }}
+                                  className={cn(dragSnapshot.isDragging && "rounded-md bg-card opacity-90 shadow-md")}
+                                >
+                                  <Linha
+                                    item={item}
+                                    ativas={ativas}
+                                    template={template}
+                                    pessoas={pessoas}
+                                    projetos={projetos}
+                                    podeEditarResponsavel={podeEditarResponsavel}
+                                    handlers={handlers}
+                                    onAbrir={onAbrir}
+                                    onExcluir={onExcluir}
+                                  />
+                                </div>
+                              )}
+                            </Draggable>
+                          ))
+                        )}
+                        {provided.placeholder}
+                      </ListaViva>
+                    )}
+                  </Droppable>
+                </Recolhivel>
               </section>
             );
           })}

@@ -30,32 +30,32 @@ e não foi feita.
 | 9   | Botão que começa a carregar abre espaço para o símbolo; o texto não pula | `Button loading`                          | Pronta   |
 | 10  | Número que muda entra no lugar do antigo; algarismos com largura fixa    | `KPICard`, `tabular-nums`                 | Pronta   |
 | 11  | Seta de abrir e fechar gira; não troca de ícone                          | `rotate-90` ou `rotate-180` com transição | Pronta   |
-| 12  | Seção abre e fecha pela altura                                           | `Collapsible`                             | Parcial  |
+| 12  | Seção abre e fecha pela altura                                           | `Collapsible`, `Recolhivel`               | Parcial  |
 | 13  | Erro de campo abre espaço ao aparecer                                    | `FormMessage`                             | Pronta   |
-| 14  | Ordenar, concluir ou excluir faz as outras linhas deslizarem até o lugar | `DataTable`, `useReordenar`               | Parcial  |
+| 14  | Ordenar, concluir ou excluir faz as outras linhas deslizarem até o lugar | `DataTable`, `useReordenar`, `ListaViva`  | Parcial  |
 | 15  | Barra de progresso anda até o valor                                      | `Progress`                                | Pronta   |
 
 ## 3. Troca de tela
 
-| #   | Regra                                                                                          | Como                               | Situação |
-| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------- | -------- |
-| 16  | O destino acende no clique, com o esqueleto dele                                               | `EsqueletoDeTela`                  | Pronta   |
-| 17  | Entrar num item desliza da direita; voltar, da esquerda; telas irmãs sobem                     | `PageLayout`, `direcao.ts`         | Pronta   |
-| 18  | A aba entra pelo lado para onde a pessoa foi                                                   | `SectionTabs` + `TabsContent`      | Pronta   |
-| 19  | Menu e cabeçalho ficam parados; só o conteúdo se move                                          | `Layout`                           | Pronta   |
-| 20  | Nunca `transform` no `<main>`: os filhos fixos saltam                                          | só opacidade                       | Pronta   |
-| 21  | O card da lista vira o cabeçalho do detalhe (elemento compartilhado); na volta, ele se acomoda | `cardVoador.ts` (hoje em Projetos) | Parcial  |
+| #   | Regra                                                                                          | Como                                                 | Situação |
+| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------- | -------- |
+| 16  | O destino acende no clique, com o esqueleto dele                                               | `EsqueletoDeTela`                                    | Pronta   |
+| 17  | Entrar num item desliza da direita; voltar, da esquerda; telas irmãs sobem                     | `PageLayout`, `direcao.ts`                           | Pronta   |
+| 18  | A aba entra pelo lado para onde a pessoa foi                                                   | `SectionTabs` + `TabsContent`                        | Pronta   |
+| 19  | Menu e cabeçalho ficam parados; só o conteúdo se move                                          | `Layout`                                             | Pronta   |
+| 20  | Nunca `transform` no `<main>`: os filhos fixos saltam                                          | só opacidade                                         | Pronta   |
+| 21  | O card da lista vira o cabeçalho do detalhe (elemento compartilhado); na volta, ele se acomoda | `cardVoador.ts` em Projetos, Obras, Clientes e Leads | Pronta   |
 
 ## 4. Espera
 
-| #   | Regra                                                        | Como                   | Situação |
-| --- | ------------------------------------------------------------ | ---------------------- | -------- |
-| 22  | Dado carregando é esqueleto com a forma do que vem           | `Esqueleto`            | Pronta   |
-| 23  | Símbolo animado só em processo sem formato, depois de 300 ms | `PageLoader`           | Pronta   |
-| 24  | Nunca "0", "R$ 0,00" ou "Nenhum item" enquanto carrega       | `loading`, `isLoading` | Parcial  |
-| 25  | Atualização em segundo plano não apaga o que já está na tela | TanStack Query         | Parcial  |
-| 26  | Lista chega em sequência curta (25 ms por item, até 200 ms)  | `.chega-cascata`       | Pronta   |
-| 27  | Ação comum aparece feita na hora e volta atrás se falhar     | atualização otimista   | Parcial  |
+| #   | Regra                                                        | Como                                                             | Situação |
+| --- | ------------------------------------------------------------ | ---------------------------------------------------------------- | -------- |
+| 22  | Dado carregando é esqueleto com a forma do que vem           | `Esqueleto`                                                      | Pronta   |
+| 23  | Símbolo animado só em processo sem formato, depois de 300 ms | `PageLoader`                                                     | Pronta   |
+| 24  | Nunca "0", "R$ 0,00" ou "Nenhum item" enquanto carrega       | `loading`, `isLoading`                                           | Parcial  |
+| 25  | Atualização em segundo plano não apaga o que já está na tela | TanStack Query                                                   | Parcial  |
+| 26  | Lista chega em sequência curta (25 ms por item, até 200 ms)  | `.chega-cascata`                                                 | Pronta   |
+| 27  | Ação comum aparece feita na hora e volta atrás se falhar     | `otimista()` (`src/lib/otimista.ts`); dinheiro espera o servidor | Parcial  |
 
 ## 5. O que flutua
 

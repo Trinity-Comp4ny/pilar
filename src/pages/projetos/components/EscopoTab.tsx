@@ -27,6 +27,7 @@ import {
   type DisciplinaAditivo,
 } from "@/components/AditivoProjetoDialogs";
 import { useResumoAditivos } from "@/hooks/useAditivosProjeto";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 interface EscopoTabProps {
   projetoId: string;
@@ -218,7 +219,7 @@ export function EscopoTab({
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <ListaViva className="space-y-3">
           {aditivos.map((escopo) => (
             <div
               key={escopo.id}
@@ -233,7 +234,7 @@ export function EscopoTab({
               />
             </div>
           ))}
-        </div>
+        </ListaViva>
       )}
 
       {novoAditivo && (

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export interface FotoAssinada {
   id: string;
@@ -107,6 +108,7 @@ export function useDeleteRdoFoto(obraId: string | undefined) {
       const { error } = await supabase.from("obra_rdo_foto").delete().eq("id", id);
       if (error) throw error;
     },
+    ...otimista<{ id: string; path: string }>(qc, ["obra_fotos", obraId], (f, alvo) => semOItem(f, alvo.id)),
     onSuccess: () => {
       if (obraId) qc.invalidateQueries({ queryKey: ["obra_fotos", obraId] });
     },

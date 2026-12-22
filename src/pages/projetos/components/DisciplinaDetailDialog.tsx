@@ -52,6 +52,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { notificarMencao } from "@/lib/notificarMencao";
 import { ComentariosLista } from "@/components/atividades/ComentariosLista";
 import { useComentarioAutoria } from "@/hooks/useComentarioAutoria";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 interface DisciplinaDetailDialogProps {
   painelLateral?: boolean;
@@ -528,7 +529,7 @@ function DisciplinaDetailBody({
                     </span>
                   )}
                 </Label>
-                <div className="max-w-2xl space-y-1">
+                <ListaViva className="max-w-2xl space-y-1">
                   {checklistItens.map((item) => (
                     <div key={item.id} className="flex items-center gap-2 rounded px-1 py-1 hover:bg-muted/40">
                       <Checkbox
@@ -577,7 +578,7 @@ function DisciplinaDetailBody({
                       <Plus className="h-4 w-4" />
                     </Button>
                   </div>
-                </div>
+                </ListaViva>
               </div>
             )}
 

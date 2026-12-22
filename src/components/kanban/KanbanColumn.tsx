@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { KANBAN_COLUMN_WIDTH } from "./kanbanLayout";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 type KanbanColumnActions = {
   primeira: boolean;
@@ -113,8 +114,9 @@ export function KanbanColumn({
 
       <Droppable droppableId={id} isDropDisabled={dropDisabled}>
         {(provided, snapshot) => (
-          <div
-            ref={provided.innerRef}
+          <ListaViva
+            refExterno={provided.innerRef}
+            arrastando={snapshot.isDraggingOver || !!snapshot.draggingFromThisWith}
             {...provided.droppableProps}
             className={cn(
               "flex min-h-12 flex-1 flex-col gap-2 overflow-y-auto rounded-xl bg-muted/40 p-2 transition-colors",
@@ -129,7 +131,7 @@ export function KanbanColumn({
               ))}
             {provided.placeholder}
             {footer}
-          </div>
+          </ListaViva>
         )}
       </Droppable>
     </section>

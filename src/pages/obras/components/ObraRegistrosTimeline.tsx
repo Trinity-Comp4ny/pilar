@@ -23,6 +23,7 @@ import {
   useReprocessarRegistro,
   type ObraRegistro,
 } from "@/pages/obras/hooks/useObraRegistros";
+import { ListaViva } from "@/components/motion/ListaViva";
 
 const TOM_CHIP: Record<TomChip, string> = {
   neutro: "bg-muted text-ink-soft",
@@ -90,7 +91,7 @@ export function ObraRegistrosTimeline({
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       {dias.map((d) => (
-        <section key={d.data} className="space-y-3" aria-label={rotuloDoDia(d.data)}>
+        <ListaViva as="section" key={d.data} className="space-y-3" aria-label={rotuloDoDia(d.data)}>
           <h3 className="text-xs font-semibold text-muted-foreground">
             {rotuloDoDia(d.data)} · {d.registros.length} {d.registros.length === 1 ? "registro" : "registros"}
           </h3>
@@ -104,7 +105,7 @@ export function ObraRegistrosTimeline({
           {d.registros.map((r) => (
             <CartaoDoRegistro key={r.id} registro={r} obraId={obraId} canEdit={canEdit} />
           ))}
-        </section>
+        </ListaViva>
       ))}
     </div>
   );

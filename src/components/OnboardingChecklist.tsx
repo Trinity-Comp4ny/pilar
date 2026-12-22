@@ -15,6 +15,7 @@ import { useTemAvisoNoCanto } from "@/lib/avisosCanto";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useOnboardingState } from "@/hooks/useOnboardingState";
 import type { OnboardingPilar } from "@/lib/onboarding/steps";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 /**
  * Painel flutuante de primeiros passos (canto inferior direito). "Sua conta" e os
@@ -202,13 +203,11 @@ function SectionBlock({
         />
       </button>
 
-      {!collapsed && (
-        <div className="space-y-1 px-2 pb-2">
-          {section.steps.map((step) => (
-            <StepRow key={step.key} step={step} onClick={() => onStep(step.bloqueadoPor[0]?.rota ?? step.rota)} />
-          ))}
-        </div>
-      )}
+      <Recolhivel aberto={!collapsed} className="space-y-1 px-2 pb-2">
+        {section.steps.map((step) => (
+          <StepRow key={step.key} step={step} onClick={() => onStep(step.bloqueadoPor[0]?.rota ?? step.rota)} />
+        ))}
+      </Recolhivel>
     </div>
   );
 }

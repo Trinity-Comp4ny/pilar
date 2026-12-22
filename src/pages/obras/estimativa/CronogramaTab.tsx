@@ -16,6 +16,7 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ResultadoEstimativa } from "@/schemas/estimativaObra";
 import { rotuloPadrao } from "@/lib/estimativaObra";
+import { Recolhivel } from "@/components/motion/Recolhivel";
 
 type Fase = ResultadoEstimativa["fases"][number];
 type Modo = "lista" | "gantt";
@@ -77,33 +78,28 @@ function Lista({ fases }: { fases: Fase[] }) {
                 </span>
               </span>
             </button>
-            {aberto && (
-              <div className="space-y-3 border-t bg-muted/20 px-4 py-3 pl-10">
-                {f.etapas.map((e) => (
-                  <div key={e.nome}>
-                    <p className="flex items-baseline justify-between gap-3 text-sm font-medium text-ink">
-                      <span>{e.nome}</span>
-                      <span className="text-xs font-normal tabular-nums text-ink-soft">
-                        {formatDate(e.inicio)} a {formatDate(e.fim)}
-                      </span>
-                    </p>
-                    <ul className="mt-1 space-y-0.5">
-                      {e.servicos.map((s) => (
-                        <li
-                          key={s.nome}
-                          className="flex items-baseline justify-between gap-3 pl-3 text-sm text-ink-soft"
-                        >
-                          <span>{s.nome}</span>
-                          <span className="text-xs tabular-nums">
-                            {formatDate(s.inicio)} a {formatDate(s.fim)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
+            <Recolhivel aberto={aberto} className="space-y-3 border-t bg-muted/20 px-4 py-3 pl-10">
+              {f.etapas.map((e) => (
+                <div key={e.nome}>
+                  <p className="flex items-baseline justify-between gap-3 text-sm font-medium text-ink">
+                    <span>{e.nome}</span>
+                    <span className="text-xs font-normal tabular-nums text-ink-soft">
+                      {formatDate(e.inicio)} a {formatDate(e.fim)}
+                    </span>
+                  </p>
+                  <ul className="mt-1 space-y-0.5">
+                    {e.servicos.map((s) => (
+                      <li key={s.nome} className="flex items-baseline justify-between gap-3 pl-3 text-sm text-ink-soft">
+                        <span>{s.nome}</span>
+                        <span className="text-xs tabular-nums">
+                          {formatDate(s.inicio)} a {formatDate(s.fim)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </Recolhivel>
           </li>
         );
       })}

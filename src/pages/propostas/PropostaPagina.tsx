@@ -32,7 +32,10 @@ export default function PropostaPagina() {
   const { can } = usePermissions();
   const canEdit = can("propostas", "edit");
   const { data: propostas = [], isLoading, isFetching } = usePropostas();
-  const proposta = propostas.find((p) => p.id === idDaRota) ?? null;
+  // Ao excluir, ela sai da lista na hora; a página fica como está até o servidor confirmar.
+  const [excluindo, setExcluindo] = useState<(typeof propostas)[number] | null>(null);
+  const proposta =
+    propostas.find((p) => p.id === idDaRota) ?? (excluindo && excluindo.id === idDaRota ? excluindo : null);
   const f = usePropostaFormulario(proposta, propostas);
   const excluir = useExcluirProposta();
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
@@ -153,7 +156,11 @@ export default function PropostaPagina() {
         itemName={proposta?.titulo}
         description="A proposta sai da lista. Você poderá restaurá-la logo em seguida pelo aviso de desfazer."
         confirmText="Excluir"
-        onConfirm={() => proposta && excluir(proposta.id, proposta.titulo, () => navigate(LISTA))}
+        onConfirm={() => {
+          if (!proposta) return;
+          setExcluindo(proposta);
+          excluir(proposta.id, proposta.titulo, () => navigate(LISTA));
+        }}
       />
     </PilarPage>
   );

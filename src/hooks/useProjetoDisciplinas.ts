@@ -5,6 +5,7 @@ import type { DisciplinaComentario, ProjetoDisciplinaDB } from "@/types/projetos
 import type { LinkItem } from "@/components/LinksEditor";
 import type { FluxoChecklistItemTemplate } from "@/types/fluxoDisciplinas";
 import type { PlanoAplicacaoFluxo } from "@/lib/fluxoCascata";
+import { otimista, semOItem } from "@/lib/otimista";
 
 /**
  * Sincroniza responsáveis de uma disciplina de forma transacional (insere só os novos,
@@ -256,6 +257,11 @@ export function useDeleteDisciplina() {
       if (error) throw error;
       return projetoId;
     },
+    ...otimista<{ id: string; projetoId: string }>(
+      queryClient,
+      ({ projetoId }) => ["projeto-disciplinas", projetoId],
+      (d, { id }) => semOItem(d, id)
+    ),
     onSuccess: (projetoId) => {
       queryClient.invalidateQueries({
         queryKey: ["projeto-disciplinas", projetoId],

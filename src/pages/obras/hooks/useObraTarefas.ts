@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export type TarefaRow = Tables<"tarefas">;
 
@@ -130,6 +131,7 @@ export function useDeleteObraTarefa(obraId: string) {
       const { error } = await supabase.from("tarefas").delete().eq("id", id);
       if (error) throw error;
     },
+    ...otimista<string>(qc, tarefasKey(obraId), semOItem),
     onSuccess: () => invalidarTarefas(qc, obraId),
   });
 }

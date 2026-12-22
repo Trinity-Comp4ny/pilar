@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export type RdoRow = Tables<"obra_rdo">;
 export type RdoInput = Omit<TablesInsert<"obra_rdo">, "empresa_id" | "created_by">;
@@ -78,6 +79,7 @@ export function useDeleteRdo(obraId: string) {
       const { error } = await supabase.from("obra_rdo").delete().eq("id", id);
       if (error) throw error;
     },
+    ...otimista<string>(qc, rdoKey(obraId), semOItem),
     onSuccess: () => qc.invalidateQueries({ queryKey: rdoKey(obraId) }),
   });
 }

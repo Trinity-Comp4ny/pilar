@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { otimista, semOItem } from "@/lib/otimista";
 
 export type PendenciaSeveridade = "critical" | "high" | "medium" | "low";
 export type PendenciaArea = "financeiro" | "prazos" | "orcamento" | "obra" | "planejamento" | "comercial";
@@ -56,6 +57,7 @@ export function useAdiarPendencia() {
       const { error } = await supabase.rpc("agente_pendencia_adiar", { p_id: id, p_dias: dias });
       if (error) throw error;
     },
+    ...otimista<{ id: string; dias: number }>(qc, pendenciasKey, (p, { id }) => semOItem(p, id)),
     onSuccess: () => qc.invalidateQueries({ queryKey: pendenciasKey }),
   });
 }
@@ -67,6 +69,7 @@ export function useDispensarPendencia() {
       const { error } = await supabase.rpc("agente_pendencia_dispensar", { p_id: id });
       if (error) throw error;
     },
+    ...otimista<string>(qc, pendenciasKey, semOItem),
     onSuccess: () => qc.invalidateQueries({ queryKey: pendenciasKey }),
   });
 }

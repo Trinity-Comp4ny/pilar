@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { blobParaBase64, lerErro, mimeBase } from "@/lib/registroUpload";
 import { temOrganizacaoEmCurso, type ExtraidoRegistro, type StatusRegistro } from "@/lib/registrosObra";
+import { otimista, semOItem } from "@/lib/otimista";
 
 /** Mesmos nomes de bucket da edge `campo-registro-criar` (SPEC 135 e ADR 0062). */
 export const BUCKET_AUDIO_REGISTRO = "obra-registro-audio";
@@ -136,6 +137,9 @@ export function useExcluirRegistro(obraId: string) {
       const { error } = await supabase.from("obra_registro").delete().eq("id", r.id);
       if (error) throw error;
     },
+    ...otimista<Pick<ObraRegistro, "id" | "audio_path" | "fotos">>(qc, ["obra_registros", obraId], (r, alvo) =>
+      semOItem(r, alvo.id)
+    ),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["obra_registros", obraId] }),
   });
 }
