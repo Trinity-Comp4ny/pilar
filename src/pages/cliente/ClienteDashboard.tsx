@@ -15,7 +15,7 @@ import { useClienteObras } from "./useClienteObraData";
 import type { ClienteAccount } from "@/hooks/useClienteAuth";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
-import { decolar, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
+import { useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 
 // Suporte da Pilar encaminha o cliente ao escritório responsável pela conta.
@@ -112,6 +112,7 @@ export default function ClienteDashboard() {
               {obras.map((obra) => (
                 <CartaoAcompanhamento
                   key={obra.id}
+                  id={obra.id}
                   to={`/cliente/obra/${obra.id}`}
                   tipo="obra"
                   nome={obra.nome}
@@ -133,6 +134,7 @@ export default function ClienteDashboard() {
               {projetos.map((projeto) => (
                 <CartaoAcompanhamento
                   key={projeto.projeto_id}
+                  id={projeto.projeto_id}
                   to={`/cliente/projeto/${projeto.projeto_id}`}
                   tipo="projeto"
                   nome={projeto.projeto_nome}

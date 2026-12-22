@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
+import { decolar } from "@/components/motion/cardVoador";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDate } from "@/lib/format";
 
 interface Props {
+  /** Id do projeto ou da obra: o nome voa daqui até o título da página que abre. */
+  id: string;
   to: string;
   tipo: "projeto" | "obra";
   nome: string;
@@ -18,16 +21,21 @@ const ROTULO = {
 };
 
 /** O projeto ou a obra em uma olhada: quanto andou e quando termina. O cartão inteiro é o link. */
-export function CartaoAcompanhamento({ to, tipo, nome, status, avanco, previsao }: Props) {
+export function CartaoAcompanhamento({ id, to, tipo, nome, status, avanco, previsao }: Props) {
   const rotulo = ROTULO[tipo];
   return (
     <Link
       to={to}
+      state={{ nome }}
+      onClick={() => decolar(id)}
+      data-card
       className="block space-y-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-ink/20"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-ink">{nome}</h3>
+          <h3 className="truncate text-sm font-semibold text-ink" data-voa={id}>
+            {nome}
+          </h3>
           <StatusBadge domain={tipo} status={status} className="mt-1 text-xs" />
         </div>
         <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

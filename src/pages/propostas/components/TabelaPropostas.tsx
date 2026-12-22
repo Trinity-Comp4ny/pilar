@@ -14,7 +14,7 @@ interface Props {
   versoes: VersaoVista[];
   hoje: string;
   retornos?: Map<string, RetornoDaProposta>;
-  onAbrir: (id: string) => void;
+  onAbrir: (p: Proposta) => void;
   /** Ausente quando o usuário não pode excluir. */
   onExcluir?: (p: Proposta) => void;
 }

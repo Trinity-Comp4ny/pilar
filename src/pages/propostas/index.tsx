@@ -341,7 +341,7 @@ export default function Propostas() {
                 versoes={versoes}
                 hoje={hoje}
                 retornos={retornos}
-                onAbrir={(id) => navigate(`/gestao/propostas/${id}`)}
+                onAbrir={(p) => abrirCard(`/gestao/propostas/${p.id}`, p.id, p.titulo)}
                 onExcluir={canDelete ? (p) => setConfirmDelete({ id: p.id, titulo: p.titulo }) : undefined}
               />
             </div>

@@ -37,6 +37,8 @@ interface Fornecedor extends LinhaFornecedor {
   id: string;
 }
 
+const carregarDetalhe = () => import("@/pages/fornecedores/[id]");
+
 export default function Fornecedores() {
   usePageTitle("Fornecedores");
   const { can } = usePermissions();
@@ -339,7 +341,7 @@ export default function Fornecedores() {
       getSortValue: (f) => f.nome.toLowerCase(),
       cell: (f) => (
         <>
-          {f.nome}
+          <span data-voa={f.id}>{f.nome}</span>
           {(f.contato || f.telefone) && (
             <span className="block text-xs font-normal text-muted-foreground">
               {[f.contato, f.telefone && formatPhone(f.telefone)].filter(Boolean).join(" · ")}
