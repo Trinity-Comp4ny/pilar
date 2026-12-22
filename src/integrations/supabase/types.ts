@@ -13357,6 +13357,7 @@ export type Database = {
         Args: { p_fonte: string; p_permitir: boolean; p_vinculo: string }
         Returns: boolean
       }
+      projeto_monitoramento_cron_disparar: { Args: never; Returns: undefined }
       projeto_monitoramento_registrar: {
         Args: {
           p_estado: string
