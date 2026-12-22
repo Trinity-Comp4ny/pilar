@@ -37,7 +37,7 @@ globalThis.ResizeObserver ??= class {
 import { KanbanBoard } from "./KanbanBoard";
 import { ListaProjetos } from "./ListaProjetos";
 import { ProjetosMobileList } from "./ProjetosMobileList";
-import { ProjetosKPIs } from "./ProjetosKPIs";
+import { ProjetosKPIs, ProjetosKPIsResumo } from "./ProjetosKPIs";
 import { ProjetosEmptyState } from "./ProjetosEmptyState";
 
 const hoje = new Date(2026, 10, 18, 12);
@@ -437,6 +437,12 @@ describe("ProjetosMobileList", () => {
 });
 
 describe("ProjetosKPIs", () => {
+  it("recolhido, o resumo repete os números numa linha", () => {
+    render(<ProjetosKPIsResumo projetos={[]} />);
+    expect(screen.getByText(/0 ativos/)).toBeInTheDocument();
+    expect(screen.getByText(/0 em atraso/)).toBeInTheDocument();
+  });
+
   it("conta ativos, atrasados e próximos; cards com valor viram filtro", () => {
     const onFilterAtraso = vi.fn();
     const onFilterProximos = vi.fn();
