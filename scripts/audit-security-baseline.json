@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 238,
+    "authenticated_chamavel": 241,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -148,5 +148,8 @@
   },
   "_aumento_causa_revisao": {
     "authenticated_chamavel": "237 -> 238 em staging: rpc_definir_causa_revisao confere empresa e edição de projetos (SPEC 183)"
+  },
+  "_mudou_em_2026_12_22_atualizacao_cliente": {
+    "authenticated_chamavel": "238 -> 241 em staging: projeto_atualizacao_salvar, projeto_atualizacao_retirar (conferem feature do portal, empresa e app externo) e portal_listar_atualizacoes (valida o token do portal no corpo, também anon)."
   }
 }

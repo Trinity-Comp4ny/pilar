@@ -54,7 +54,7 @@ export default function ClienteDashboard() {
         {/* Pendências: o que o escritório pediu ao cliente, de todos os projetos e obras. */}
         <section aria-label="Pendências" className="space-y-3">
           <h2 className="text-sm font-semibold text-ink">Pendências</h2>
-          <PortalAditivos apenasPendentes />
+          <PortalAditivos mostrar="pendentes" />
           <EntregasContent
             apenasPendentes
             mostrarOrigem

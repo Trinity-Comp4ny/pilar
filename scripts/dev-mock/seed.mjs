@@ -216,6 +216,15 @@ export const portalRpcs = {
     empresa_nome: "Escritório Seed",
     portal_entregas_pendentes: 0,
   },
+  portal_listar_atualizacoes: [
+    {
+      id: "at1",
+      texto:
+        "Estrutural: em revisão, previsão 05/02/2027.\nHidráulico: a iniciar em 25/01/2027.\nCompatibilização: a iniciar em 15/02/2027.",
+      publicada_em: "2026-12-18T19:00:00Z",
+    },
+    { id: "at0", texto: "Estrutural: em andamento.", publicada_em: "2026-12-11T19:00:00Z" },
+  ],
   portal_listar_aditivos: aditivos.map((a) => ({
     id: a.id,
     projeto_nome: a.projeto_nome,
@@ -1018,6 +1027,18 @@ export function tabelas(nLeads) {
         projeto_disciplina_responsaveis: [{ pessoa_id: pessoas[0].id, pessoas: pessoas[0] }],
       },
       ...carteira.flatMap((c) => c.discs),
+    ],
+    projeto_atualizacoes: [
+      {
+        id: "at1",
+        projeto_id: PROJ,
+        texto:
+          "Estrutural: em revisão, previsão 05/02/2027.\nHidráulico: a iniciar em 25/01/2027.\nCompatibilização: a iniciar em 15/02/2027.",
+        criada_em: "2026-12-18T19:00:00Z",
+        publicada_em: "2026-12-18T19:00:00Z",
+        publicada_por_nome: "Dev Seed",
+        retirada_em: null,
+      },
     ],
     projeto_disciplina_revisoes: [
       ["r1", "Cota do pilar P12 divergente da arquitetura", "interno", "2026-11-05", "2026-11-07"],

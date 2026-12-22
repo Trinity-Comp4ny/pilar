@@ -42,6 +42,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { CronogramaTab } from "./CronogramaTab";
 import { PrevisaoInformada } from "./PrevisaoInformada";
 import { PagamentosTab } from "./PagamentosTab";
+import { AtualizacaoAoCliente } from "./AtualizacaoAoCliente";
 import { EscopoTab } from "./EscopoTab";
 import { DisciplinasTableView } from "./DisciplinasTableView";
 import { DisciplinaDetailDialog } from "./DisciplinaDetailDialog";
@@ -598,7 +599,12 @@ export function ProjetoDetailTabs({
           </TabsContent>
 
           <TabsContent value="cliente">
-            {activeTab === "cliente" && <SolicitacoesDoCliente projetoId={projeto.id} />}
+            {activeTab === "cliente" && (
+              <div className="space-y-6">
+                <AtualizacaoAoCliente projetoId={projeto.id} disciplinas={dbDisciplinas} />
+                <SolicitacoesDoCliente projetoId={projeto.id} />
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="pagamentos">
