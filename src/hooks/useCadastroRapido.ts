@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePermissions } from "@/hooks/usePermissions";
 
 /** Cadastro de apoio que nasce só com o nome, de dentro do campo que precisa dele (SPEC 197). */
-export type CadastroRapido = "categoria_receita" | "categoria_despesa" | "centro_custo" | "fornecedor" | "cliente";
+export type CadastroRapido =
+  "categoria_receita" | "categoria_despesa" | "centro_custo" | "fornecedor" | "cliente" | "disciplina";
 
 const ALVO: Record<CadastroRapido, { tabela: string; extra?: Record<string, string>; chaves: string[] }> = {
   categoria_receita: {
@@ -20,6 +21,12 @@ const ALVO: Record<CadastroRapido, { tabela: string; extra?: Record<string, stri
   centro_custo: { tabela: "centros_custo", chaves: ["finance-aux-data", "cadastros-financeiros"] },
   fornecedor: { tabela: "fornecedores", chaves: ["finance-aux-data", "fornecedores-lite", "fornecedores"] },
   cliente: { tabela: "clientes", chaves: ["finance-aux-data", "clientes"] },
+  disciplina: { tabela: "disciplinas", chaves: ["disciplinas"] },
+};
+
+const MODULO: Partial<Record<CadastroRapido, "clientes" | "projetos">> = {
+  cliente: "clientes",
+  disciplina: "projetos",
 };
 
 /**
@@ -47,5 +54,5 @@ export function useCadastroRapido(tipo: CadastroRapido): ((nome: string) => Prom
     [queryClient, tipo]
   );
 
-  return can(tipo === "cliente" ? "clientes" : "financeiro", "edit") ? criar : undefined;
+  return can(MODULO[tipo] ?? "financeiro", "edit") ? criar : undefined;
 }

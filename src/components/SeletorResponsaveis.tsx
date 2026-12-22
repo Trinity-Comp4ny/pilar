@@ -83,8 +83,8 @@ export function SeletorResponsaveis({
             <UserPlus className="h-3.5 w-3.5" />
           </span>
         ) : (
-          <span className="flex flex-1 items-center gap-1.5 text-left text-muted-foreground">
-            <UserPlus className="h-4 w-4" /> {emptyLabel}
+          <span className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-muted-foreground">
+            <UserPlus className="h-4 w-4 shrink-0" /> <span className="truncate">{emptyLabel}</span>
           </span>
         )}
       </PopoverTrigger>

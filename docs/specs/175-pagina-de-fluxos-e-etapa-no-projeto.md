@@ -13,7 +13,9 @@ dentro da tela de Projetos.
 ## Fases
 
 1. **Página Fluxos** (`/projetos/fluxos`, sem migration): lista com etapas, prazo previsto e quantos projetos
-   usam; editor em página inteira; duplicar e excluir.
+   usam; editor em página inteira; duplicar e excluir. Desde 2026-12-22 o editor tem uma
+   linha por disciplina: "Depois de", duração e quem faz se editam ali, e a disciplina que falta nasce no
+   próprio campo.
 2. **Etapa no projeto:** campo Etapa na disciplina; o projeto guarda a versão do fluxo recebida e as etapas
    ajustadas à mão; aviso no projeto quando o fluxo muda.
 3. **Previsto x real** e sugestões a partir do histórico.

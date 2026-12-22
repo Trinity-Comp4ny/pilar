@@ -2,23 +2,18 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ResponsiveDetailPanels } from "@/components/ui/responsive-detail-panels";
-import { TarefasEditor } from "@/pages/projetos/components/TarefasEditor";
-import { DisciplinaResponsaveis } from "@/pages/projetos/components/DisciplinaResponsaveis";
 import { FluxoPipelineGraph, type FluxoPipelineStage } from "@/pages/projetos/components/FluxoPipelineGraph";
 import { toast } from "sonner";
-import type {
-  FluxoDisciplinas,
-  FluxoDisciplinaTemplate,
-  FluxoChecklistItemTemplate,
-  FluxoInsert,
-} from "@/types/fluxoDisciplinas";
+import type { FluxoDisciplinas, FluxoDisciplinaTemplate, FluxoInsert } from "@/types/fluxoDisciplinas";
 import { duracaoEfetiva, responsaveisEfetivos } from "@/lib/fluxoCascata";
-import { colunas } from "./colunas";
-import { ArrowUp, ArrowDown, X, GitBranch, ListChecks, Lock } from "lucide-react";
+import { CampoCriavel } from "@/components/forms/CampoCriavel";
+import { useCadastroRapido } from "@/hooks/useCadastroRapido";
+import { normalizar } from "@/lib/ajudaBusca";
+import { cn } from "@/lib/utils";
+import { colocarDepoisDe, colunas, depoisDe, moverEtapa, prazoPrevisto, renumerar } from "./colunas";
+import { GRADE_DO_FLUXO, LinhaDoFluxo } from "./LinhaDoFluxo";
+import { GitBranch } from "lucide-react";
 
 interface FluxoEditorProps {
   /** `null` = fluxo novo. O estado nasce daqui: quem monta usa `key` para trocar de fluxo. */
@@ -31,7 +26,7 @@ interface FluxoEditorProps {
 }
 
 /** Disciplina do form: `_key` é só de UI (estável ao reordenar), nunca persistida. */
-type FluxoDisciplinaForm = FluxoDisciplinaTemplate & { _key: string };
+export type FluxoDisciplinaForm = FluxoDisciplinaTemplate & { _key: string };
 
 interface FluxoFormState {
   nome: string;
@@ -40,12 +35,6 @@ interface FluxoFormState {
 }
 
 const emptyForm: FluxoFormState = { nome: "", descricao: "", disciplinas: [] };
-
-/** Reatribui `ordem` pra ficar contíguo (1..N) a partir das colunas em uso, sem buracos após remoção. */
-function renumerarOrdens(disciplinas: FluxoDisciplinaForm[]): FluxoDisciplinaForm[] {
-  const mapa = new Map(colunas(disciplinas).map((ordem, i) => [ordem, i + 1]));
-  return disciplinas.map((d) => ({ ...d, ordem: mapa.get(d.ordem)! }));
-}
 
 function buildPreviewStages(disciplinas: FluxoDisciplinaForm[]): FluxoPipelineStage[] {
   return colunas(disciplinas).map((ordem) => ({
@@ -83,7 +72,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
         }
       : emptyForm
   );
-  const [expandedColunas, setExpandedColunas] = useState<string[]>(() => colunas(form.disciplinas).map(String));
+  const criarDisciplina = useCadastroRapido("disciplina");
 
   const handleSave = () => {
     if (!form.nome.trim()) {
@@ -101,44 +90,18 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
     });
   };
 
-  const addDisciplina = (ordem: number, nome: string) => {
-    const nova: FluxoDisciplinaForm = { ordem, nome, _key: crypto.randomUUID() };
-    setForm((prev) => ({ ...prev, disciplinas: [...prev.disciplinas, nova] }));
-    setExpandedColunas((prev) => (prev.includes(String(ordem)) ? prev : [...prev, String(ordem)]));
-  };
+  const mudarDisciplinas = (mudar: (atuais: FluxoDisciplinaForm[]) => FluxoDisciplinaForm[]) =>
+    setForm((prev) => ({ ...prev, disciplinas: mudar(prev.disciplinas) }));
 
-  const addNovaColuna = (nome: string) => {
-    const ordens = colunas(form.disciplinas);
-    addDisciplina(ordens.length > 0 ? Math.max(...ordens) + 1 : 1, nome);
-  };
-
-  const removeDisciplina = (key: string) => {
-    setForm((prev) => ({ ...prev, disciplinas: renumerarOrdens(prev.disciplinas.filter((d) => d._key !== key)) }));
-  };
-
-  const moveColuna = (ordem: number, direction: "up" | "down") => {
-    setForm((prev) => {
-      const ordens = colunas(prev.disciplinas);
-      const idx = ordens.indexOf(ordem);
-      const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= ordens.length) return prev;
-      const targetOrdem = ordens[targetIdx];
-      return {
-        ...prev,
-        disciplinas: prev.disciplinas.map((d) => {
-          if (d.ordem === ordem) return { ...d, ordem: targetOrdem };
-          if (d.ordem === targetOrdem) return { ...d, ordem };
-          return d;
-        }),
-      };
-    });
-  };
+  /** Entra no fim, depois de tudo. "Depois de" muda isso na própria linha. */
+  const adicionar = (nome: string) =>
+    mudarDisciplinas((atuais) => [
+      ...atuais,
+      { ordem: (colunas(atuais).at(-1) ?? 0) + 1, nome, _key: crypto.randomUUID() },
+    ]);
 
   const updateDisciplina = (key: string, patch: Partial<FluxoDisciplinaForm>) => {
-    setForm((prev) => ({
-      ...prev,
-      disciplinas: prev.disciplinas.map((d) => (d._key === key ? { ...d, ...patch } : d)),
-    }));
+    mudarDisciplinas((atuais) => atuais.map((d) => (d._key === key ? { ...d, ...patch } : d)));
   };
 
   const updateResponsaveis = (key: string, ids: string[], externa = false) => {
@@ -157,13 +120,13 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
     updateDisciplina(key, { duracao_dias_uteis: clean });
   };
 
-  const updateChecklist = (key: string, checklist: FluxoChecklistItemTemplate[]) => {
-    updateDisciplina(key, { checklist_padrao: checklist });
-  };
-
   const usedNomes = new Set(form.disciplinas.map((d) => d.nome));
   const selecionaveis = disciplinas.filter((d) => !usedNomes.has(d.nome));
   const ordens = colunas(form.disciplinas);
+  const prazo = prazoPrevisto(form.disciplinas);
+  const linhas = form.disciplinas
+    .map((disciplina, indice) => ({ disciplina, indice }))
+    .sort((a, b) => a.disciplina.ordem - b.disciplina.ordem);
   const previewStages = useMemo(() => buildPreviewStages(form.disciplinas), [form.disciplinas]);
 
   return (
@@ -171,8 +134,9 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
       <div className="shrink-0 border-b px-5 py-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label>Nome do Fluxo *</Label>
+            <Label htmlFor="fluxo-nome">Nome do fluxo</Label>
             <Input
+              id="fluxo-nome"
               value={form.nome}
               onChange={(e) => setForm((prev) => ({ ...prev, nome: e.target.value }))}
               placeholder="Ex: Fluxo Residencial"
@@ -180,8 +144,9 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
             />
           </div>
           <div className="space-y-1.5">
-            <Label>Descrição</Label>
+            <Label htmlFor="fluxo-descricao">Descrição</Label>
             <Input
+              id="fluxo-descricao"
               value={form.descricao}
               onChange={(e) => setForm((prev) => ({ ...prev, descricao: e.target.value }))}
               placeholder="Opcional"
@@ -200,154 +165,64 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
         secondaryDefaultSize={38}
         secondaryMinSize={25}
         primary={
-          <div className="h-full overflow-y-auto p-5 space-y-3">
-            <Label className="font-semibold block">
-              {ordens.length} etapa{ordens.length !== 1 ? "s" : ""}, {form.disciplinas.length} disciplina
-              {form.disciplinas.length !== 1 ? "s" : ""}
-            </Label>
-
-            <Accordion type="multiple" value={expandedColunas} onValueChange={setExpandedColunas} className="space-y-3">
-              {ordens.map((ordem, ordemIdx) => {
-                const discsDaColuna = form.disciplinas.filter((d) => d.ordem === ordem);
-
-                return (
-                  <AccordionItem
-                    key={ordem}
-                    value={String(ordem)}
-                    className="rounded-lg border bg-white overflow-hidden"
+          <div className="h-full space-y-3 overflow-y-auto p-4 md:p-5">
+            {form.disciplinas.length > 0 && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  {[
+                    `${form.disciplinas.length} ${form.disciplinas.length === 1 ? "disciplina" : "disciplinas"}`,
+                    prazo ? `${prazo} dias úteis no caminho mais longo` : "Informe a duração para ver o prazo",
+                  ].join(" · ")}
+                </p>
+                <div>
+                  <div
+                    aria-hidden
+                    className={cn("hidden border-b px-1 pb-2 text-xs text-muted-foreground lg:grid", GRADE_DO_FLUXO)}
                   >
-                    <div className="flex items-center gap-2 px-3 py-2 bg-muted/30">
-                      <AccordionTrigger className="p-0 hover:no-underline shrink-0">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-info-soft text-info-strong text-sm font-bold">
-                          {ordem}
-                        </span>
-                      </AccordionTrigger>
-                      <span className="flex-1 text-xs text-muted-foreground">
-                        {discsDaColuna.length > 1 ? "Disciplinas em paralelo" : "Disciplina"}
-                      </span>
-                      <div className="flex gap-0.5 shrink-0">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="xs"
-                          className="w-8 p-0"
-                          disabled={ordemIdx === 0}
-                          onClick={() => moveColuna(ordem, "up")}
-                        >
-                          <ArrowUp size={14} />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="xs"
-                          className="w-8 p-0"
-                          disabled={ordemIdx === ordens.length - 1}
-                          onClick={() => moveColuna(ordem, "down")}
-                        >
-                          <ArrowDown size={14} />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <AccordionContent className="px-3">
-                      <div className="space-y-2 pt-1">
-                        {discsDaColuna.map((disc) => {
-                          const duracaoTravada = (disc.checklist_padrao ?? []).some(
-                            (i) => typeof i.duracao_dias_uteis === "number" && i.duracao_dias_uteis > 0
-                          );
-                          const responsavelTravado = (disc.checklist_padrao ?? []).some(
-                            (i) => (i.responsaveis_ids ?? []).length > 0
-                          );
-                          const efetiva = duracaoEfetiva(disc);
-                          const resp = responsaveisEfetivos(disc);
-
-                          return (
-                            <div key={disc._key} className="rounded-md border bg-muted/30 p-2.5 space-y-2">
-                              <div className="flex items-center gap-2">
-                                <Badge variant="secondary" className="text-sm shrink-0">
-                                  {disc.nome}
-                                </Badge>
-                                <div className="flex items-center gap-1.5 rounded-control border bg-white px-2.5 h-8 shrink-0">
-                                  <Input
-                                    type="number"
-                                    min={0}
-                                    disabled={duracaoTravada}
-                                    value={duracaoTravada ? (efetiva ?? "") : (disc.duracao_dias_uteis ?? "")}
-                                    onChange={(e) => updateDuracao(disc._key, e.target.value)}
-                                    placeholder="—"
-                                    title={duracaoTravada ? "Resolvida pela soma dos dias das tarefas" : undefined}
-                                    className="h-6 w-9 border-none p-0 text-xs text-right shadow-none focus-visible:ring-0 disabled:opacity-100"
-                                  />
-                                  <span className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
-                                    dias úteis
-                                    {duracaoTravada && <Lock className="h-3 w-3" />}
-                                  </span>
-                                </div>
-                                <button
-                                  type="button"
-                                  className="ml-auto text-muted-foreground hover:text-danger-mid shrink-0"
-                                  onClick={() => removeDisciplina(disc._key)}
-                                >
-                                  <X size={14} />
-                                </button>
-                              </div>
-
-                              <DisciplinaResponsaveis
-                                value={responsavelTravado ? resp.ids : (disc.responsaveis_ids ?? [])}
-                                pessoas={pessoas}
-                                terceirizada={disc.tipo_execucao === "terceirizada"}
-                                disabledPeople={responsavelTravado}
-                                onChange={(ids, externa) => updateResponsaveis(disc._key, ids, externa)}
-                              />
-                              <div className="border-t pt-2">
-                                <Label className="text-muted-foreground mb-1 flex items-center gap-1">
-                                  <ListChecks className="h-3 w-3" /> Tarefas (responsável e dias úteis por tarefa)
-                                </Label>
-                                <TarefasEditor
-                                  value={disc.checklist_padrao ?? []}
-                                  onChange={(next) => updateChecklist(disc._key, next)}
-                                  pessoas={pessoas}
-                                />
-                              </div>
-                            </div>
-                          );
-                        })}
-
-                        {selecionaveis.length > 0 && (
-                          <Select onValueChange={(val) => addDisciplina(ordem, val)} value="">
-                            <SelectTrigger className="h-9 text-sm">
-                              <SelectValue placeholder="+ disciplina em paralelo aqui" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {selecionaveis.map((d) => (
-                                <SelectItem key={d.id} value={d.nome} className="text-sm">
-                                  {d.nome}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                );
-              })}
-            </Accordion>
-
-            {selecionaveis.length > 0 && (
-              <Select onValueChange={(val) => addNovaColuna(val)} value="">
-                <SelectTrigger className="h-9 text-sm w-full border-dashed">
-                  <SelectValue placeholder="+ próxima etapa" />
-                </SelectTrigger>
-                <SelectContent>
-                  {selecionaveis.map((d) => (
-                    <SelectItem key={d.id} value={d.nome} className="text-sm">
-                      {d.nome}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                    <span>Disciplina</span>
+                    <span>Depois de</span>
+                    <span>Duração</span>
+                    <span>Quem faz</span>
+                  </div>
+                  <ul className="divide-y">
+                    {linhas.map(({ disciplina: d, indice }) => (
+                      <LinhaDoFluxo
+                        key={d._key}
+                        disciplina={d}
+                        dependencia={depoisDe(form.disciplinas, indice)}
+                        pessoas={pessoas}
+                        primeira={d.ordem === ordens[0]}
+                        ultima={d.ordem === ordens.at(-1)}
+                        onDepoisDe={(valor) => mudarDisciplinas((atuais) => colocarDepoisDe(atuais, indice, valor))}
+                        onDuracao={(texto) => updateDuracao(d._key, texto)}
+                        onResponsaveis={(ids, externa) => updateResponsaveis(d._key, ids, externa)}
+                        onTarefas={(tarefas) => updateDisciplina(d._key, { checklist_padrao: tarefas })}
+                        onMover={(passo) => mudarDisciplinas((atuais) => moverEtapa(atuais, d.ordem, passo))}
+                        onTirar={() => mudarDisciplinas((atuais) => renumerar(atuais.filter((x) => x._key !== d._key)))}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              </>
             )}
+            <CampoCriavel
+              value=""
+              onChange={adicionar}
+              opcoes={selecionaveis.map((d) => ({ id: d.nome, nome: d.nome }))}
+              ariaLabel="Adicionar disciplina ao fluxo"
+              comoNovo="disciplina nova"
+              placeholder="Adicionar disciplina"
+              criar={
+                criarDisciplina &&
+                (async (nome) => {
+                  if ([...usedNomes].some((n) => normalizar(n) === normalizar(nome)))
+                    throw new Error("Esta disciplina já está no fluxo.");
+                  await criarDisciplina(nome);
+                  return nome;
+                })
+              }
+              className="border-dashed"
+            />
           </div>
         }
         secondary={
