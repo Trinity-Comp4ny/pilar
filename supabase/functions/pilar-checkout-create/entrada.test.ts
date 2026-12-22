@@ -170,3 +170,25 @@ Deno.test("checkoutSchema: aceita payload com canal e origem", () => {
   const r = checkoutSchema.safeParse({ ...base, canal: "google", origem: { utm_source: "google" } });
   assertEquals(r.success, true);
 });
+
+Deno.test("telefone: sai só com dígitos e sem o +55 (PILAR-8N)", () => {
+  for (const [entrada, saida] of [
+    ["(11) 98765-4321", "11987654321"],
+    ["+55 11 98765-4321", "11987654321"],
+    ["+55 11 3456-7890", "1134567890"],
+    ["(55) 99999-1234", "55999991234"],
+    ["", undefined],
+    [undefined, undefined],
+  ]) {
+    const r = checkoutSchema.safeParse({ ...base, telefone: entrada });
+    assertEquals(r.success, true, String(entrada));
+    assertEquals(r.success && r.data.telefone, saida, String(entrada));
+  }
+});
+
+Deno.test("telefone que o Asaas recusaria é barrado antes de criar o cadastro (PILAR-8N)", () => {
+  for (const telefone of ["987654321", "55119876543", "01987654321", "11887654321", "119876543210", "abc 12"]) {
+    assertEquals(checkoutSchema.safeParse({ ...base, telefone }).success, false, telefone);
+  }
+  assertEquals(comCartao(cartaoValido, { ...titularValido, phone: "55119876543" }), false);
+});
