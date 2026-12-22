@@ -53,7 +53,7 @@ export function CloseMonthDialog({
           Fechar folha
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent forma="painel" className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Fechar folha de pagamento</DialogTitle>
           <DialogDescription>
@@ -341,7 +341,7 @@ export function HistoryDetailDialog({
   const { executar, pendente } = useAcaoPendente();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl max-h-[90dvh] overflow-y-auto">
+      <DialogContent forma="painel" className="max-w-4xl">
         <DialogHeader>
           <DialogTitle>
             Detalhes da folha {selectedHistory && `${getMonthLabel(selectedHistory.mes)}/${selectedHistory.ano}`}

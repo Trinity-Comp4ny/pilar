@@ -164,7 +164,7 @@ function EditarEmAbertoDialog({ open, grupoId, onClose, onDone }: OpProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent forma="painel" className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Editar parcelas em aberto</DialogTitle>
           <DialogDescription>Altera somente as parcelas pendentes/atrasadas. Pagas ficam intactas.</DialogDescription>
@@ -233,7 +233,7 @@ function RenegociarDialog({ open, grupoId, onClose, onDone }: OpProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent forma="painel" className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Renegociar grupo</DialogTitle>
           <DialogDescription>
@@ -329,7 +329,7 @@ function QuitarAntecipadoDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent forma="painel" className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Quitar antecipado</DialogTitle>
           <DialogDescription>Baixa N parcelas em aberto na data informada.</DialogDescription>

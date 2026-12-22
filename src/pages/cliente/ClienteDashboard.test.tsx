@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -94,6 +94,14 @@ describe("ClienteDashboard", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: /Tentar carregar projetos novamente/ }));
     expect(await screen.findByText("Residência Seed")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("o nome do projeto é o título do cartão que leva ao detalhe", async () => {
+    renderPage();
+    const link = (await screen.findAllByRole("link")).find((l) =>
+      l.getAttribute("href")?.startsWith("/cliente/projeto/")
+    );
+    expect(within(link!).getByRole("heading", { level: 3 })).toHaveTextContent(/\S/);
   });
 
   it("projeto sem disciplinas mostra 0% e datas ausentes como traço", async () => {

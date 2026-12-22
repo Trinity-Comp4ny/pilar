@@ -147,6 +147,9 @@ export function NotificacoesPanel() {
         </CardHeader>
         <CardContent>
           <PreferenciasCategorias />
+          <p className="mt-3 text-xs text-muted-foreground">
+            Por e-mail, alerta urgente sai em minutos se você não viu no app. O resto vai num resumo toda segunda-feira.
+          </p>
         </CardContent>
       </Card>
     </div>
