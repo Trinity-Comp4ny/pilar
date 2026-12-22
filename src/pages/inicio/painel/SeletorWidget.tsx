@@ -70,10 +70,10 @@ export function SeletorWidget({ aberto, onFechar, secaoInicial, jaNoPainel, pode
             </DialogHeader>
 
             <div className="min-h-0 flex-1 overflow-y-auto bg-black/2 p-5">
-              <div className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
+              <div className="rounded-lg border border-black/10 bg-white p-4">
                 <div className="mb-3 flex flex-wrap items-baseline gap-2">
                   <h3 className="text-sm font-medium tracking-tight">{preview.titulo}</h3>
-                  <span className="rounded-tag bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="rounded-tag bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
                     exemplo
                   </span>
                 </div>
@@ -117,9 +117,7 @@ export function SeletorWidget({ aberto, onFechar, secaoInicial, jaNoPainel, pode
               <div className="flex flex-col gap-5">
                 {grupos.map((grupo) => (
                   <div key={grupo.key}>
-                    <h4 className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted">
-                      {grupo.label}
-                    </h4>
+                    <h4 className="mb-2 text-[11px] font-medium text-ink-muted">{grupo.label}</h4>
                     <div className="flex flex-col divide-y divide-border rounded-xl border border-black/10">
                       {grupo.itens.map((w) => {
                         const usado = jaNoPainel.has(w.id);

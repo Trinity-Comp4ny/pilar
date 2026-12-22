@@ -58,7 +58,7 @@ export function BarrasHorizontais({
       {colunas && (
         <div
           className={cn(
-            "grid items-baseline gap-3 text-xs uppercase tracking-wide text-muted-foreground",
+            "grid items-baseline gap-3 text-xs text-muted-foreground",
             temDetalhe ? "grid-cols-[minmax(72px,26%)_1fr_auto_auto]" : "grid-cols-[minmax(72px,26%)_1fr_auto]"
           )}
         >
@@ -129,7 +129,7 @@ export function BarrasDivergentes({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-[minmax(104px,34%)_1fr] gap-3 text-xs uppercase tracking-wide text-muted-foreground">
+      <div className="grid grid-cols-[minmax(104px,34%)_1fr] gap-3 text-xs text-muted-foreground">
         <span />
         <span className="flex justify-between">
           <span>{legenda.esquerda}</span>

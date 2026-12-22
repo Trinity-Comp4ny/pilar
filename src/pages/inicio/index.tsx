@@ -154,7 +154,7 @@ export default function Inicio() {
             <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
               {["inteira", "meia", "meia"].map((tamanho, i) => (
                 <div key={i} className={tamanho === "inteira" ? "lg:col-span-12" : "lg:col-span-6"}>
-                  <Skeleton className="h-[132px] w-full rounded-3xl" />
+                  <Skeleton className="h-[132px] w-full rounded-lg" />
                 </div>
               ))}
             </div>
@@ -162,7 +162,7 @@ export default function Inicio() {
         ) : painel.isError ? (
           <>
             {renderHero(null)}
-            <div className="rounded-3xl border border-danger-soft-border bg-danger-soft px-4 py-3 text-sm text-danger-strong">
+            <div className="rounded-lg border border-danger-soft-border bg-danger-soft px-4 py-3 text-sm text-danger-strong">
               Não foi possível carregar o painel.{" "}
               <button type="button" onClick={() => void painel.refetch()} className="underline">
                 Tentar de novo

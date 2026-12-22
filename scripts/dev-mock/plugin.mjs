@@ -1,4 +1,4 @@
-import { composicoesSinapi, session, tabelas, portalRpcs } from "./seed.mjs";
+import { composicoesSinapi, resumoSemanal, session, tabelas, portalRpcs } from "./seed.mjs";
 
 export const MOCK_PREFIX = "/__mock";
 const CHAVE_SESSAO = "sb-localhost-auth-token";
@@ -54,6 +54,15 @@ export function supabaseMock() {
           return send(200, tabelas(nLeads).agenda_colegas ?? []);
         const rpc = url.pathname.split("/rpc/")[1];
         if (rpc === "buscar_composicoes_sinapi") return send(200, composicoesSinapi);
+        // Painel do Início: o mesmo exemplo que o app usa na prévia dos indicadores.
+        if (rpc === "get_painel_gestao" || rpc === "get_painel_extra") {
+          server.ssrLoadModule("/src/pages/inicio/painel/exemplo.ts").then(
+            ({ DADOS_EXEMPLO: { extra, ...painel } }) => send(200, rpc === "get_painel_extra" ? extra : painel),
+            (e) => send(500, { message: String(e) })
+          );
+          return;
+        }
+        if (rpc === "get_resumo_semanal") return send(200, resumoSemanal);
         if (rpc === "get_finance_stats")
           return send(200, {
             receitas_total: 84000,

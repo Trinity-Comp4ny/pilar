@@ -90,7 +90,7 @@ export const CATALOGO: Widget[] = [
     tamanhos: ["meia", "inteira"],
     padrao: "meia",
     feature: "propostas",
-    fase2: "Com propostas.decidida_em isto passa a ser a linha do tempo das decisões",
+    fase2: "Hoje mostra o mês de entrada; a data da decisão vem depois",
     render: (d) =>
       d.gestao.conversaoMensal.every((m) => m.ganhas + m.perdidas === 0) ? (
         <Vazio>Sem proposta decidida nos últimos 12 meses.</Vazio>
@@ -106,7 +106,7 @@ export const CATALOGO: Widget[] = [
           />
         </>
       ),
-    leitura: () => "Coorte de entrada, não data de decisão: o schema ainda não registra quando a proposta fechou.",
+    leitura: () => "Pelo mês em que a proposta entrou, não pelo mês em que foi decidida.",
   },
   {
     id: "gestao_motivo_perda",
@@ -116,7 +116,7 @@ export const CATALOGO: Widget[] = [
     tamanhos: ["terco", "meia"],
     padrao: "meia",
     feature: "leads",
-    fase2: "leads.motivo_perda é texto livre: o painel normaliza o que dá e agrupa o resto em Outro",
+    fase2: "O motivo é texto livre: os parecidos são somados e o resto fica em Outro",
     render: (d) => {
       const total = d.gestao.motivosPerda.reduce((s, m) => s + m.n, 0);
       if (total === 0) return <Vazio>Nenhum lead marcado como perdido nos últimos 12 meses.</Vazio>;
@@ -253,7 +253,7 @@ export const CATALOGO: Widget[] = [
     tamanhos: ["meia", "inteira"],
     padrao: "meia",
     feature: "projetos",
-    fase2: "Só é honesto com projetos.data_previsao_original congelada",
+    fase2: "Ainda não guarda a previsão original do projeto",
     render: (d) => {
       const comDado = d.projetos.pontualidadeMensal.filter((m) => m.total > 0).length;
       if (comDado === 0) return <Vazio>Nenhum projeto concluído com data de previsão nos últimos 12 meses.</Vazio>;
@@ -261,7 +261,7 @@ export const CATALOGO: Widget[] = [
         return <Vazio>Só {comDado} mês com projeto concluído. A série fica confiável a partir de 3 meses.</Vazio>;
       return <PontualidadeChart dados={d.projetos.pontualidadeMensal} />;
     },
-    leitura: () => "Medido contra data_previsao, que é editável: prazo empurrado conta como cumprido.",
+    leitura: () => "Compara com a previsão atual do projeto: prazo adiado conta como cumprido.",
   },
   {
     id: "projetos_atraso_disciplina",
@@ -451,16 +451,8 @@ export const CATALOGO: Widget[] = [
             { v: f.despesaMes.aPagar, r: "a pagar", ruim: false },
             { v: f.mes.receberVencido, r: "a receber vencido", ruim: f.mes.receberVencido > 0 },
           ].map((x) => (
-            <div
-              key={x.r}
-              className={cn(
-                "flex flex-col gap-0.5 rounded-xl border border-black/5 p-3",
-                x.ruim && "border-l-[3px] border-l-negative"
-              )}
-            >
-              <span className="whitespace-nowrap text-lg font-bold leading-none tabular-nums text-ink">
-                {fmtMoeda(x.v)}
-              </span>
+            <div key={x.r} className={cn("flex flex-col gap-0.5 py-1", x.ruim && "text-danger-strong")}>
+              <span className="whitespace-nowrap text-lg font-medium leading-none tabular-nums">{fmtMoeda(x.v)}</span>
               <span className="text-xs text-muted-foreground">{x.r}</span>
             </div>
           ))}
@@ -544,8 +536,8 @@ export const LAYOUT_PADRAO: ItemLayout[] = [
   // Grade: um bloco acionável por módulo, e nada de financeiro (ADR 0038).
   { w: "projetos_prazos_15", s: "meia" },
   { w: "projetos_pontualidade", s: "meia" },
-  { w: "gestao_motivo_perda", s: "meia" },
   { w: "gestao_aprovacoes", s: "meia" },
+  { w: "gestao_motivo_perda", s: "meia" },
 ];
 
 /** Widgets que podem ir na faixa fixa: só os de contagem curta. */

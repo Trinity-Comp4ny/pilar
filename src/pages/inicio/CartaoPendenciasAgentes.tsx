@@ -15,7 +15,7 @@ export function CartaoPendenciasAgentes() {
   return (
     <Link
       to="/agentes"
-      className="flex items-center justify-between gap-3 rounded-3xl border border-border/60 bg-white px-4 py-3.5 shadow-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/60 md:hidden"
+      className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-white px-4 py-3.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/60 md:hidden"
     >
       <span className="flex flex-col">
         <span className="text-sm font-semibold text-ink">
