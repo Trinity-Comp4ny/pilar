@@ -5,7 +5,7 @@
  * são ancoradas ao meio-dia local para não escorregar de fuso.
  */
 
-export type ZoomLevel = "months" | "weeks";
+export type ZoomLevel = "quarters" | "months" | "weeks";
 
 /** Cor por status de disciplina, usada pelo cronograma do projeto e pelo cronograma agregado. */
 export const DISCIPLINA_STATUS_COLORS: Record<string, { bar: string; text: string; bg: string }> = {
@@ -86,7 +86,7 @@ const SNAP_BOUNDARY_WEEKS = 1;
  * o usuário conseguir "grudar" no início do mês/semana sem mirar pixel a pixel.
  */
 export function snapToBoundary(date: Date, zoom: ZoomLevel): Date {
-  if (zoom === "months") {
+  if (zoom !== "weeks") {
     const som = startOfMonth(date);
     const nextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 1);
     if (Math.abs(diffDays(som, date)) <= SNAP_BOUNDARY_MONTHS) return som;
@@ -108,10 +108,22 @@ export function formatWeekLabel(date: Date): string {
   return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
 }
 
-/** Colunas do cabeçalho da timeline, por mês ou por semana, cobrindo [start, end]. */
+/** Colunas do cabeçalho da timeline, por trimestre, mês ou semana, cobrindo [start, end]. */
 export function generateColumns(timelineStart: Date, timelineEnd: Date, zoom: ZoomLevel): TimelineColumn[] {
   const cols: TimelineColumn[] = [];
-  if (zoom === "months") {
+  if (zoom === "quarters") {
+    let current = new Date(timelineStart.getFullYear(), Math.floor(timelineStart.getMonth() / 3) * 3, 1);
+    while (current <= timelineEnd) {
+      const proximo = new Date(current.getFullYear(), current.getMonth() + 3, 1);
+      const fim = addDays(proximo, -1);
+      cols.push({
+        label: `${Math.floor(current.getMonth() / 3) + 1}º tri ${current.getFullYear()}`,
+        start: new Date(current),
+        end: fim > timelineEnd ? new Date(timelineEnd) : fim,
+      });
+      current = proximo;
+    }
+  } else if (zoom === "months") {
     let current = startOfMonth(timelineStart);
     while (current <= timelineEnd) {
       const monthEnd = endOfMonth(current);

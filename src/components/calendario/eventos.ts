@@ -1,11 +1,11 @@
 import { type Projeto, type DisciplinaResponsavel, getResponsaveisList } from "@/types/projetos";
-import { FolderKanban, Layers, CheckSquare, Video, type LucideIcon } from "lucide-react";
+import { FolderKanban, Layers, CheckSquare, HardHat, Video, type LucideIcon } from "lucide-react";
 
 // Uma "camada" é uma fonte de eventos que o usuário liga/desliga na sidebar,
 // no modelo "Meus calendários" do Google (ADR 0010). O motor é agnóstico à
 // origem: cada tela monta os eventos das camadas que fizerem sentido ali.
 // "reuniao" vem do Google Agenda da pessoa (SPEC 164): compromisso com hora, não prazo.
-export type CamadaId = "projeto" | "disciplina" | "tarefa" | "reuniao";
+export type CamadaId = "projeto" | "disciplina" | "tarefa" | "reuniao" | "obra";
 export type EventoEstado = "atrasado" | "proximo" | "concluido" | "futuro" | "pausado" | "compromisso";
 
 export interface PrazoEvento {
@@ -54,6 +54,11 @@ export const CAMADA_REGISTRY: Record<CamadaId, CamadaMeta> = {
   tarefa: {
     label: "Tarefas",
     icon: CheckSquare,
+    toggleClass: "data-[state=checked]:bg-brand! data-[state=checked]:border-brand! data-[state=checked]:text-ink!",
+  },
+  obra: {
+    label: "Obras",
+    icon: HardHat,
     toggleClass: "data-[state=checked]:bg-brand! data-[state=checked]:border-brand! data-[state=checked]:text-ink!",
   },
   reuniao: {

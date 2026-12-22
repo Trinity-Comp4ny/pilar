@@ -292,6 +292,20 @@ export default function ProjetosKanban() {
     [projetos, filters, disciplinaNomesSelected, resumos, minhaPessoa, isColecao]
   );
 
+  // No cronograma geral, busca, cliente e pessoa valem também para as obras (SPEC 190).
+  const filtroObras = useMemo(
+    () => ({
+      busca: filters.search,
+      clienteIds: filters.clienteIds,
+      pessoaIds: filters.pessoaIds,
+      soProjeto:
+        filters.prioridades.length + filters.disciplinaIds.length + filters.deadlineStatus.length > 0 ||
+        !!filters.dataInicio ||
+        !!filters.dataFim,
+    }),
+    [filters]
+  );
+
   // Na aba Disciplinas o filtro desce até a linha: só as disciplinas que atendem.
   const disciplinasFiltradas = useMemo(
     () => recortarDisciplinas(filteredProjetos, criteriosDisciplina),
@@ -579,6 +593,7 @@ export default function ProjetosKanban() {
             onDatesChange={canEdit ? handleCronogramaProjetoDates : undefined}
             canReorder={canEdit}
             toolbarSlot={slotDaAba}
+            filtroObras={filtroObras}
           />
         </div>
       ) : activeTab === "mapa" ? (

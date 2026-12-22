@@ -131,8 +131,8 @@ describe("CronogramaTab", () => {
     expect(screen.getAllByText("Sem datas")).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Hoje" }));
-    fireEvent.click(screen.getByRole("button", { name: /Semanas/ }));
-    expect(screen.getByRole("button", { name: /Semanas/ })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Semana" }));
+    expect(screen.getByRole("button", { name: "Semana" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("uma disciplina sem datas usa o singular; sem datas do projeto não há marcadores de projeto", () => {

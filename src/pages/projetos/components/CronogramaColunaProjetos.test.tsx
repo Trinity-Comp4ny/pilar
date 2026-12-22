@@ -107,8 +107,8 @@ describe("CronogramaMeusToggle", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("button", { name: "Meus projetos" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Todos os projetos" }));
-    expect(screen.getByRole("button", { name: "Todos os projetos" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Meus" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Todos" }));
+    expect(screen.getByRole("button", { name: "Todos" })).toHaveAttribute("aria-pressed", "true");
   });
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +28,17 @@ import { useGanttDrag } from "@/components/gantt/useGanttDrag";
 import { DisciplinaTimelineRows } from "./CronogramaDisciplinaRows";
 import { CronogramaColunaProjetos } from "./CronogramaColunaProjetos";
 import { useFiltroMeusProjetos } from "./CronogramaMeusToggle";
-import { CronogramaControles } from "./CronogramaControles";
+import { CronogramaControles, type VisaoCronograma } from "./CronogramaControles";
+import { CronogramaCalendario } from "./CronogramaCalendario";
+import { FaixaSecao, ObrasLeftRows, ObrasTimelineRows } from "./CronogramaObras";
+import { useObrasCronograma } from "@/hooks/useObrasCronograma";
+import {
+  SEM_FILTRO_OBRAS,
+  filtrarObras,
+  periodoDaObra,
+  type FiltroObras,
+  type RecorteCronograma,
+} from "@/pages/projetos/lib/obrasNoCronograma";
 import { useMinhaPessoa } from "@/hooks/useMinhaPessoa";
 import { useReordenarProjetos } from "@/pages/projetos/hooks/useReordenarProjetos";
 import {
@@ -46,13 +56,15 @@ interface CronogramaProjetosTabProps {
   canReorder?: boolean;
   /** Onde pôr os controles (barra de filtros da página). Sem isto, ficam numa linha acima do Gantt. */
   toolbarSlot?: HTMLElement | null;
+  /** Filtros da página que também valem para as obras. */
+  filtroObras?: FiltroObras;
 }
 
 const STATUS_BAR_COLORS: Record<string, string> = {
   [PROJECT_STATUS.PLANEJAMENTO]: "bg-status-planning",
   [PROJECT_STATUS.EM_ANDAMENTO]: "bg-status-progress",
   [PROJECT_STATUS.REVISAO]: "bg-status-review",
-  [PROJECT_STATUS.PARALISADO]: "bg-brand",
+  [PROJECT_STATUS.PARALISADO]: "bg-status-paused",
   [PROJECT_STATUS.CONCLUIDO]: "bg-brand",
   [PROJECT_STATUS.CANCELADO]: "bg-status-cancelled",
 };
@@ -68,53 +80,57 @@ export function CronogramaProjetosTab({
   onDatesChange,
   canReorder = false,
   toolbarSlot,
+  filtroObras = SEM_FILTRO_OBRAS,
 }: CronogramaProjetosTabProps) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [zoom, setZoom] = useState<ZoomLevel>("months");
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | "all">("all");
-  const [clienteFilter, setClienteFilter] = useState<string[]>([]);
-  const [responsavelFilter, setResponsavelFilter] = useState<string[]>([]);
+  const [recorte, setRecorte] = useState<RecorteCronograma>("tudo");
+  const [params, setParams] = useSearchParams();
+  const visao: VisaoCronograma = params.get("visao") === "calendario" ? "calendario" : "linha";
+  const setVisao = (v: VisaoCronograma) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (v === "calendario") next.set("visao", v);
+        else next.delete("visao");
+        return next;
+      },
+      { replace: true }
+    );
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [outrasAbertas, setOutrasAbertas] = useState<Set<string>>(new Set());
   const [meus, setMeus] = useFiltroMeusProjetos();
   const { data: minhaPessoa, isPending: carregandoPessoa } = useMinhaPessoa();
+  const { data: obras = [], podeVer: temObras, isError: erroObras } = useObrasCronograma();
   const reordenarMut = useReordenarProjetos();
   const scrollRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
 
-  const { clienteOptions, responsavelOptions } = useMemo(() => {
-    const clientes = new Set<string>();
-    const responsaveis = new Set<string>();
-    for (const p of projetos) {
-      if (p.cliente_nome) clientes.add(p.cliente_nome);
-      for (const d of p.disciplinas || []) {
-        if (d.responsavel_nome) responsaveis.add(d.responsavel_nome);
-      }
-    }
-    return {
-      clienteOptions: Array.from(clientes).sort(),
-      responsavelOptions: Array.from(responsaveis).sort(),
-    };
-  }, [projetos]);
-
   const visibleProjetos = useMemo(() => {
+    if (recorte === "obras") return [];
     return projetos
       .filter((p) => {
         if (statusFilter !== "all" && p.status !== statusFilter) return false;
-        if (clienteFilter.length > 0 && !clienteFilter.includes(p.cliente_nome ?? "")) return false;
-        if (responsavelFilter.length > 0) {
-          const hasResp = (p.disciplinas || []).some((d) => responsavelFilter.includes(d.responsavel_nome ?? ""));
-          if (!hasResp) return false;
-        }
         if (meus && !(minhaPessoa && projetoTemDisciplinaDaPessoa(p, minhaPessoa.id))) return false;
         return parseDate(p.data_inicio) && parseDate(p.data_previsao);
       })
       .sort(compararPorPrioridade);
-  }, [projetos, statusFilter, clienteFilter, responsavelFilter, meus, minhaPessoa]);
+  }, [projetos, recorte, statusFilter, meus, minhaPessoa]);
+
+  // Status aqui é o do projeto: com ele ligado as obras saem. "Meus" vale para quem responde pela obra.
+  const obrasDoRecorte = useMemo(
+    () =>
+      recorte === "projetos" || (statusFilter !== "all" && recorte === "tudo")
+        ? []
+        : filtrarObras(obras, filtroObras).filter((o) => !meus || o.responsavel_id === minhaPessoa?.id),
+    [obras, recorte, statusFilter, filtroObras, meus, minhaPessoa]
+  );
+  const obrasVisiveis = useMemo(() => obrasDoRecorte.filter((o) => periodoDaObra(o)), [obrasDoRecorte]);
 
   // A alça só aparece sem filtro ativo: reordenar uma lista filtrada renumeraria só uma parte dos projetos.
-  const semFiltro = statusFilter === "all" && clienteFilter.length === 0 && responsavelFilter.length === 0 && !meus;
+  const semFiltro = statusFilter === "all" && !meus;
   const podeReordenar = canReorder && !isMobile && semFiltro && !reordenarMut.isPending;
   const reordenar = (de: number, para: number) => {
     const novaOrdem = moverNaLista(visibleProjetos, de, para);
@@ -124,7 +140,7 @@ export function CronogramaProjetosTab({
   const pessoaDoFiltro = meus ? minhaPessoa?.id : undefined;
 
   const { timelineStart, timelineEnd, columns, rows } = useMemo(() => {
-    if (visibleProjetos.length === 0) {
+    if (visibleProjetos.length === 0 && obrasVisiveis.length === 0) {
       return { timelineStart: new Date(), timelineEnd: new Date(), columns: [], rows: [] };
     }
 
@@ -135,6 +151,12 @@ export function CronogramaProjetosTab({
       const end = parseDate(p.data_final) || parseDate(p.data_previsao);
       if (start && (!minDate || start < minDate)) minDate = start;
       if (end && (!maxDate || end > maxDate)) maxDate = end;
+    }
+
+    for (const o of obrasVisiveis) {
+      const { inicio, fim } = periodoDaObra(o)!;
+      if (!minDate || inicio < minDate) minDate = inicio;
+      if (!maxDate || fim > maxDate) maxDate = fim;
     }
 
     const tlStart = startOfMonth(minDate || new Date());
@@ -174,7 +196,7 @@ export function CronogramaProjetosTab({
     });
 
     return { timelineStart: tlStart, timelineEnd: tlEnd, columns: cols, rows: rowData };
-  }, [visibleProjetos, zoom]);
+  }, [visibleProjetos, obrasVisiveis, zoom]);
 
   const todayPct = useMemo(() => {
     const today = new Date();
@@ -254,7 +276,7 @@ export function CronogramaProjetosTab({
     ...Object.values(PROJECT_STATUS).map((s) => ({ value: s, label: PROJECT_STATUS_CONFIG[s].label })),
   ];
 
-  if (projetos.length === 0) {
+  if (projetos.length === 0 && obras.length === 0) {
     return (
       <Card>
         <CardContent className="p-0">
@@ -268,7 +290,13 @@ export function CronogramaProjetosTab({
     );
   }
 
-  const projetosSemDatas = projetos.filter((p) => !parseDate(p.data_inicio) || !parseDate(p.data_previsao));
+  const semDatas = [
+    ...(recorte === "obras" ? [] : projetos.filter((p) => !parseDate(p.data_inicio) || !parseDate(p.data_previsao))),
+    ...obrasDoRecorte.filter((o) => !periodoDaObra(o)),
+  ];
+  const comSecoes = visibleProjetos.length > 0 && obrasVisiveis.length > 0;
+  const abrirObra = (id: string) => navigate(`/obras/${id}?tab=cronograma`);
+  const vazio = visibleProjetos.length === 0 && obrasVisiveis.length === 0;
 
   const controles = (
     <CronogramaControles
@@ -277,17 +305,16 @@ export function CronogramaProjetosTab({
       status={statusFilter}
       onStatus={setStatusFilter}
       statusOptions={statusOptions}
-      clienteOptions={clienteOptions}
-      clientes={clienteFilter}
-      onClientes={setClienteFilter}
-      responsavelOptions={responsavelOptions}
-      responsaveis={responsavelFilter}
-      onResponsaveis={setResponsavelFilter}
+      visao={visao}
+      onVisao={setVisao}
+      recorte={recorte}
+      onRecorte={setRecorte}
+      temObras={temObras}
       zoom={zoom}
       onZoom={setZoom}
       onHoje={scrollToToday}
       hojeDesabilitado={todayPct < 0}
-      total={visibleProjetos.length}
+      total={visibleProjetos.length + obrasVisiveis.length}
       isSaving={isSaving}
       isDragging={isDragging}
       cores={STATUS_BAR_COLORS}
@@ -300,23 +327,31 @@ export function CronogramaProjetosTab({
     <div className="flex flex-col gap-4 md:min-h-0" style={{ userSelect: isDragging ? "none" : undefined }}>
       {toolbarSlot ? createPortal(controles, toolbarSlot) : <div className="shrink-0 overflow-x-auto">{controles}</div>}
 
-      {projetosSemDatas.length > 0 && (
+      {erroObras && (
+        <p role="alert" className="shrink-0 text-xs text-danger-strong">
+          Não foi possível carregar as obras. O cronograma mostra só os projetos.
+        </p>
+      )}
+
+      {visao === "linha" && semDatas.length > 0 && (
         <div className="flex shrink-0 items-center gap-2 px-3 py-2 rounded-lg bg-warning-soft border border-warning-mid-border text-warning-strong text-xs">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           <span>
-            {projetosSemDatas.length} projeto{projetosSemDatas.length > 1 ? "s" : ""} sem data de início ou previsão:{" "}
-            {projetosSemDatas
+            {semDatas.length} sem data de início ou previsão:{" "}
+            {semDatas
               .slice(0, 3)
               .map((p) => p.nome)
               .join(", ")}
-            {projetosSemDatas.length > 3 ? ` e mais ${projetosSemDatas.length - 3}` : ""}
+            {semDatas.length > 3 ? ` e mais ${semDatas.length - 3}` : ""}
           </span>
         </div>
       )}
 
       {meus && carregandoPessoa ? (
         <Esqueleto forma="tabela" linhas={7} label="Carregando seus projetos" />
-      ) : visibleProjetos.length === 0 && meus ? (
+      ) : visao === "calendario" ? (
+        <CronogramaCalendario projetos={visibleProjetos} obras={obrasVisiveis} isMobile={isMobile} />
+      ) : vazio && meus ? (
         <Card>
           <CardContent className="p-0">
             <EmptyState
@@ -327,13 +362,15 @@ export function CronogramaProjetosTab({
             />
           </CardContent>
         </Card>
-      ) : visibleProjetos.length === 0 ? (
+      ) : vazio ? (
         <Card>
           <CardContent className="p-4">
             <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
               <Layers className="h-10 w-10 mb-3 opacity-30" />
-              <p className="text-sm font-medium">Nenhum projeto com datas para exibir</p>
-              <p className="text-xs mt-1">Ajuste o filtro de status ou cadastre datas de início/previsão</p>
+              <p className="text-sm font-medium">
+                {recorte === "obras" ? "Nenhuma obra com datas para exibir" : "Nenhum projeto com datas para exibir"}
+              </p>
+              <p className="text-xs mt-1">Ajuste os filtros ou cadastre datas de início e previsão</p>
             </div>
           </CardContent>
         </Card>
@@ -352,7 +389,18 @@ export function CronogramaProjetosTab({
                 pessoaId={pessoaDoFiltro}
                 outrasAbertas={outrasAbertas}
                 onToggleOutras={toggleOutras}
-              />
+                rotulo={comSecoes ? "Projeto ou obra" : recorte === "obras" ? "Obra" : "Projeto"}
+                faixa={comSecoes && <FaixaSecao>Projetos</FaixaSecao>}
+              >
+                {comSecoes && <FaixaSecao>Obras</FaixaSecao>}
+                <ObrasLeftRows
+                  obras={obrasVisiveis}
+                  isExpanded={(id) => expandedIds.has(id)}
+                  onToggleExpand={toggleExpandDisciplinas}
+                  onOpen={abrirObra}
+                  isMobile={isMobile}
+                />
+              </CronogramaColunaProjetos>
 
               {/* Scrollable timeline */}
               <div
@@ -360,7 +408,7 @@ export function CronogramaProjetosTab({
                 className="flex-1 overflow-x-auto"
                 tabIndex={0}
                 role="region"
-                aria-label="Linha do tempo dos projetos (role com as setas do teclado)"
+                aria-label="Linha do tempo dos projetos e obras (role com as setas do teclado)"
               >
                 <div
                   ref={timelineRef}
@@ -415,6 +463,7 @@ export function CronogramaProjetosTab({
                     )}
 
                     <TooltipProvider delayDuration={200}>
+                      {comSecoes && <FaixaSecao />}
                       {rows.map((row) => {
                         const cfg = PROJECT_STATUS_CONFIG[row.projeto.status];
                         const base = { start: row.start, end: row.end };
@@ -598,6 +647,14 @@ export function CronogramaProjetosTab({
                           </div>
                         );
                       })}
+                      {comSecoes && <FaixaSecao />}
+                      <ObrasTimelineRows
+                        obras={obrasVisiveis}
+                        isExpanded={(id) => expandedIds.has(id)}
+                        onOpen={abrirObra}
+                        timelineStart={timelineStart}
+                        timelineEnd={timelineEnd}
+                      />
                     </TooltipProvider>
                   </div>
                 </div>

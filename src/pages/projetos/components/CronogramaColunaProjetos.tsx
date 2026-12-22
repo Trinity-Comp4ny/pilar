@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { GANTT_LABEL_W } from "@/components/gantt/ganttStyle";
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
 import { AlertTriangle, ChevronRight, GripVertical } from "lucide-react";
@@ -25,6 +26,10 @@ interface CronogramaColunaProjetosProps {
   pessoaId?: string;
   outrasAbertas: Set<string>;
   onToggleOutras: (projetoId: string) => void;
+  /** Linhas de obra, abaixo dos projetos, e o rótulo da coluna quando elas aparecem. */
+  rotulo?: string;
+  faixa?: ReactNode;
+  children?: ReactNode;
 }
 
 /** Coluna fixa à esquerda do cronograma de projetos: selo de prioridade, nome e disciplinas. */
@@ -39,6 +44,9 @@ export function CronogramaColunaProjetos({
   pessoaId,
   outrasAbertas,
   onToggleOutras,
+  rotulo = "Projeto",
+  faixa,
+  children,
 }: CronogramaColunaProjetosProps) {
   // A alça é um div, não um button: o hello-pangea não inicia arraste a partir de elemento interativo.
   const aoSoltar = (r: DropResult) => {
@@ -51,10 +59,9 @@ export function CronogramaColunaProjetos({
     // cliente e a alça de arraste, e fica só o nome truncado.
     <div className={cn("shrink-0 border-r bg-muted/30", GANTT_LABEL_W)}>
       <div className="h-10 border-b px-3 flex items-center">
-        <span className="text-[11px] font-semibold text-muted-foreground">
-          {pessoaId ? "Meus projetos" : "Projeto"}
-        </span>
+        <span className="text-[11px] font-semibold text-muted-foreground">{pessoaId ? "Meus projetos" : rotulo}</span>
       </div>
+      {faixa}
       <DragDropContext onDragEnd={aoSoltar}>
         <Droppable droppableId="cronograma-projetos" isDropDisabled={!podeReordenar}>
           {(drop) => (
@@ -146,6 +153,7 @@ export function CronogramaColunaProjetos({
           )}
         </Droppable>
       </DragDropContext>
+      {children}
     </div>
   );
 }

@@ -267,7 +267,7 @@ describe("CronogramaGantt", () => {
     expect(screen.getByText("Salvando…")).toBeInTheDocument();
     expect(screen.getByText("Esc cancela")).toBeInTheDocument();
     expect(screen.queryByText(/Serviço · /)).not.toBeInTheDocument();
-    const semanas = screen.getByRole("button", { name: /Semanas/ });
+    const semanas = screen.getByRole("button", { name: "Semana" });
     fireEvent.click(semanas);
     expect(semanas).toHaveAttribute("aria-pressed", "true");
   });
