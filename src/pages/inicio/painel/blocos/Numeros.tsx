@@ -6,10 +6,9 @@ import type { PainelGestao } from "@/pages/inicio/hooks/usePainelGestao";
 /**
  * Blocos de número do painel (SPEC 092).
  *
- * Regra de cor desta tela: o número é sempre tinta. Cor entra só onde carrega
- * ESTADO, e sempre como badge (fundo soft + texto strong do registry de status),
- * nunca como cor do número nem como fundo de card. É o que mantém a tela com
- * cara de Pilar em vez de painel de aeroporto.
+ * Regra de cor desta tela: o número é tinta. Vermelho só no número que pede ação
+ * (prazo estourado maior que zero); outro estado vai em badge do registry de status.
+ * Nunca fundo de card, e nunca caixa dentro de caixa: o card já é a caixa.
  */
 
 type NumeroProps = {
@@ -28,14 +27,20 @@ function Numero({ valor, rotulo, chip, destaque, onClick }: NumeroProps) {
       type={onClick ? "button" : undefined}
       onClick={onClick}
       className={cn(
-        "flex flex-col gap-0.5 rounded-2xl border border-black/5 bg-muted/40 p-3.5 text-left",
-        destaque === "atencao" ? "border-negative/40 bg-negative/5" : null,
+        "-mx-2 flex flex-col gap-1 rounded-control px-2 py-1.5 text-left",
         onClick &&
           "transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
       )}
     >
       <span className="flex items-baseline gap-2">
-        <span className="text-xl font-semibold leading-none tabular-nums text-ink">{valor}</span>
+        <span
+          className={cn(
+            "text-2xl font-medium leading-none tabular-nums",
+            destaque === "atencao" ? "text-danger-strong" : "text-ink"
+          )}
+        >
+          {valor}
+        </span>
         {chip && (
           <span
             className={cn(
@@ -57,7 +62,7 @@ function GradeNumeros({ children, colunas }: { children: React.ReactNode; coluna
   return (
     <div
       className={cn(
-        "grid gap-2",
+        "grid gap-x-6 gap-y-3",
         colunas <= 2 ? "grid-cols-2" : colunas === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 lg:grid-cols-4"
       )}
     >

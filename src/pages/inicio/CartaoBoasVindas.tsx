@@ -65,10 +65,7 @@ export function CartaoBoasVindas() {
   };
 
   return (
-    <section
-      aria-label="Boas-vindas"
-      className="relative rounded-3xl border border-border/60 bg-white p-5 shadow-card md:p-6"
-    >
+    <section aria-label="Boas-vindas" className="relative rounded-lg border border-border/60 bg-white p-5">
       <button
         type="button"
         onClick={() => void dispensarBoasVindas()}
@@ -111,7 +108,7 @@ export function CartaoBoasVindas() {
                 type="button"
                 onClick={() => abrir(sec.pilar, proximo?.rota ?? sec.steps[0]?.rota ?? "/inicio")}
                 className={cn(
-                  "flex flex-col gap-2 rounded-2xl border p-4 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/60",
+                  "flex flex-col gap-2 rounded-lg border p-4 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/60",
                   destaque
                     ? "border-brand bg-brand-soft/40 ring-1 ring-brand"
                     : "border-border/60 hover:border-black/20"

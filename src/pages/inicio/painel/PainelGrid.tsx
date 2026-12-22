@@ -1,18 +1,6 @@
 import { useMemo, useState } from "react";
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
-import {
-  Briefcase,
-  FolderKanban,
-  GripVertical,
-  HardHat,
-  Pin,
-  PinOff,
-  Plus,
-  RotateCcw,
-  Trash2,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
+import { GripVertical, Pin, PinOff, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -57,14 +45,6 @@ type Props = {
   hero?: (acoes: React.ReactNode) => React.ReactNode;
 };
 
-/** Ícone e cor de cada módulo no título da seção. A cor vive no chip, não no número. */
-const ICONE_SECAO: Record<Secao, { Icone: LucideIcon; chip: string }> = {
-  gestao: { Icone: Briefcase, chip: "bg-modulo-gestao text-modulo-gestao-strong" },
-  projetos: { Icone: FolderKanban, chip: "bg-modulo-projetos text-modulo-projetos-strong" },
-  obras: { Icone: HardHat, chip: "bg-modulo-obra text-modulo-obra-strong" },
-  financeiro: { Icone: Wallet, chip: "bg-highlight-soft text-highlight-strong" },
-};
-
 function Card({
   titulo,
   fase2,
@@ -85,7 +65,7 @@ function Card({
   return (
     <article
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-3xl border border-border/60 bg-white p-5 shadow-card",
+        "flex min-w-0 flex-col gap-3 rounded-lg border border-border/60 bg-white p-5",
         // Widget sem dado não merece meia tela de altura só para dizer que não
         // tem dado: ele encolhe e para de furar a grade.
         compacto ? "h-auto" : "h-full",
@@ -93,12 +73,9 @@ function Card({
       )}
     >
       <div className="flex flex-wrap items-baseline gap-2">
-        <h3 className="text-sm font-semibold tracking-tight">{titulo}</h3>
+        <h3 className="text-sm font-medium">{titulo}</h3>
         {fase2 && (
-          <span
-            title={fase2}
-            className="rounded-tag bg-muted px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
-          >
+          <span title={fase2} className="rounded-tag bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
             fase 2
           </span>
         )}
@@ -318,7 +295,7 @@ export function PainelGrid({ data, layout, editando, salvando, onEditar, onSalva
       {fixos.length > 0 && (
         <section
           aria-label="Indicadores fixos"
-          className={cn(editando && "rounded-3xl border border-dashed border-brand/60 p-2")}
+          className={cn(editando && "rounded-lg border border-dashed border-brand/60 p-2")}
         >
           <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
             {fixos.map((item) => {
@@ -371,7 +348,7 @@ export function PainelGrid({ data, layout, editando, salvando, onEditar, onSalva
 
       {/* ── Grade, agrupada por módulo ───────────────────────────────────── */}
       {grupos.length === 0 && fixos.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-black/15 bg-white px-4 py-10 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-black/15 bg-white px-4 py-10 text-center">
           <p className="text-sm text-muted-foreground">Nenhum indicador no painel.</p>
           {editando ? (
             <Button variant="outline" size="sm" onClick={() => abrirSeletor(null)}>
@@ -389,21 +366,11 @@ export function PainelGrid({ data, layout, editando, salvando, onEditar, onSalva
             {grupos.map((grupo) => {
               const larguras = fecharLinha(grupo.itens);
               const sobra = sobraDaLinha(grupo.itens);
-              const { Icone, chip } = ICONE_SECAO[grupo.key];
 
               return (
                 <section key={grupo.key} aria-label={grupo.label}>
                   <div className="mb-3 flex items-center gap-2.5">
-                    <span
-                      className={cn("hidden h-8 w-8 place-items-center rounded-full md:grid", chip)}
-                      aria-hidden="true"
-                    >
-                      <Icone size={16} />
-                    </span>
-                    <h2 className="text-base font-semibold tracking-tight text-ink">{grupo.label}</h2>
-                    <span className="text-xs text-muted-foreground">
-                      {grupo.itens.length} indicador{grupo.itens.length === 1 ? "" : "es"}
-                    </span>
+                    <h2 className="text-base font-medium text-ink">{grupo.label}</h2>
                   </div>
 
                   <Droppable droppableId={grupo.key} isDropDisabled={!editando} direction="horizontal">
@@ -431,7 +398,7 @@ export function PainelGrid({ data, layout, editando, salvando, onEditar, onSalva
                                 >
                                   <Card
                                     titulo={w.titulo}
-                                    fase2={w.fase2}
+                                    fase2={editando ? w.fase2 : undefined}
                                     leitura={editando ? undefined : w.leitura?.(data)}
                                     className={editando ? "ring-1 ring-brand/40" : undefined}
                                     cabecalho={editando ? controles(item, w, drag) : undefined}
@@ -451,7 +418,7 @@ export function PainelGrid({ data, layout, editando, salvando, onEditar, onSalva
                             <button
                               type="button"
                               onClick={() => abrirSeletor(grupo.key)}
-                              className="flex h-full min-h-[132px] w-full flex-col items-center justify-center gap-1.5 rounded-3xl border border-dashed border-info-mid/40 bg-info-soft/60 text-sm text-info-strong transition-colors hover:bg-info-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
+                              className="flex h-full min-h-[132px] w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-info-mid/40 bg-info-soft/60 text-sm text-info-strong transition-colors hover:bg-info-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
                             >
                               <Plus size={18} />
                               Adicionar widget

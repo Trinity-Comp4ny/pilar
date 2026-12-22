@@ -691,3 +691,20 @@ export function tabelas(nLeads) {
     pilar_subscriptions: [{ empresa_id: EMPRESA, status: "active", plano: "pro" }],
   };
 }
+
+/** Resumo da semana do Início (`get_resumo_semanal`). */
+export const resumoSemanal = {
+  escopo: "empresa",
+  semana_inicio: new Date().toISOString().slice(0, 10),
+  resumo: {
+    gerado_em: new Date().toISOString(),
+    conteudo: {
+      manchete: "Dois projetos passaram do prazo e três aprovações esperam por você.",
+      destaques: [
+        { tom: "atencao", texto: "Residencial Vila Rica: elétrica venceu há 3 dias" },
+        { tom: "positivo", texto: "7 propostas ganhas em 90 dias" },
+        { tom: "neutro", texto: "4 entregas nos próximos 15 dias" },
+      ],
+    },
+  },
+};

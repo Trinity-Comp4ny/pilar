@@ -37,7 +37,7 @@ const EIXO = { fontSize: 10.5, fill: "hsl(var(--text-muted))" };
 const GRID = "hsl(var(--chart-grid))";
 
 function CaixaTooltip({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-2xl border border-black/10 bg-white px-3 py-2 text-xs shadow-popover">{children}</div>;
+  return <div className="rounded-lg border border-black/10 bg-white px-3 py-2 text-xs shadow-popover">{children}</div>;
 }
 
 const mesCurto = (iso: string) =>
@@ -65,7 +65,7 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
 
   return (
     <div className="flex flex-col">
-      <p className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">propostas decididas no mês</p>
+      <p className="mb-1 text-xs text-muted-foreground">propostas decididas no mês</p>
       <ResponsiveContainer width="100%" height={132}>
         <BarChart data={linhas} margin={{ top: 4, right: 10, left: 0, bottom: 0 }} barCategoryGap="26%">
           <CartesianGrid stroke={GRID} vertical={false} />
@@ -90,7 +90,7 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
         </BarChart>
       </ResponsiveContainer>
 
-      <p className="mb-1 mt-2 text-xs uppercase tracking-wide text-muted-foreground">taxa de conversão</p>
+      <p className="mb-1 mt-2 text-xs text-muted-foreground">taxa de conversão</p>
       <ResponsiveContainer width="100%" height={64}>
         <LineChart data={linhas} margin={{ top: 6, right: 10, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />

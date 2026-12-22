@@ -44,21 +44,6 @@ const PONTO_TOM: Record<Tom, { classe: string; rotulo: string }> = {
   neutro: { classe: "bg-chart-neutral", rotulo: "Informação" },
 };
 
-/** Curvas de fundo: dão forma ao bloco sem competir com o texto. */
-function Formas({ visual }: { visual: VisualTema }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox="0 0 800 200"
-      preserveAspectRatio="none"
-    >
-      <circle cx="740" cy="20" r="110" className={visual.circulo} />
-      <path d="M0,150 C140,100 250,200 410,145 C570,90 670,170 800,105 L800,200 L0,200 Z" className={visual.onda} />
-    </svg>
-  );
-}
-
 function ModoEdicao({
   tema,
   mostrarResumo,
@@ -70,7 +55,7 @@ function ModoEdicao({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border px-4 py-2.5",
+        "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg border px-4 py-2.5",
         visual.chip
       )}
     >
@@ -180,13 +165,8 @@ export function HeroInicio({
   const origem = resumo.resumo?.origem;
 
   return (
-    <section
-      aria-label="Resumo da semana"
-      className={cn("relative overflow-hidden rounded-3xl border px-5 py-4 shadow-card md:px-6 md:py-5", visual.raiz)}
-    >
-      <Formas visual={visual} />
-
-      <div className="relative flex flex-col gap-3">
+    <section aria-label="Resumo da semana" className={cn("rounded-lg border px-5 py-4", visual.raiz)}>
+      <div className="flex flex-col gap-3">
         <h2 data-testid="hero-saudacao" className={cn("flex items-center gap-2 text-sm font-medium", visual.suave)}>
           {saudacao(hoje)}
           {nome ? `, ${nome}` : ""}
