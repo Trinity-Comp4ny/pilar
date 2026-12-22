@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { RowActions } from "@/components/data/RowActions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormDialog } from "@/components/FormDialog";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
@@ -30,7 +30,6 @@ import { ReconciliarDialog } from "./ReconciliarDialog";
 import { CATEGORIAS_SUGERIDAS, chaveCategoria, EMPTY_FORM, SEM_CATEGORIA, type FormState } from "./formulario";
 import { softDelete, restaurar } from "@/lib/softDelete";
 
-import { BusyMark } from "@/components/motion/BusyMark";
 import { useAbrirCard, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
 import { CONTAINER_TELA_DADOS } from "@/lib/shellLayout";
 
@@ -508,156 +507,129 @@ export default function Fornecedores() {
                   {filtered.length} de {fornecedores.length}
                 </span>
               )}
-              <Dialog
+              <FormDialog
                 open={isDialogOpen}
                 onOpenChange={(open) => {
                   setIsDialogOpen(open);
                   if (!open) resetForm();
                 }}
+                title={isEditMode ? "Editar fornecedor" : "Novo fornecedor"}
+                description={isEditMode ? "Atualize os dados do fornecedor" : "Cadastre um novo fornecedor"}
+                onSubmit={() => void handleSave()}
+                isPending={isSaving}
+                submitLabel={isEditMode ? "Atualizar" : "Salvar"}
               >
-                <DialogContent className="sm:max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>{isEditMode ? "Editar fornecedor" : "Novo fornecedor"}</DialogTitle>
-                    <DialogDescription>
-                      {isEditMode ? "Atualize os dados do fornecedor" : "Cadastre um novo fornecedor"}
-                    </DialogDescription>
-                  </DialogHeader>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSave();
-                    }}
-                    className="space-y-3 pt-2"
-                  >
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="nome">Nome / Razão Social *</Label>
+                    <Input
+                      id="nome"
+                      value={form.nome}
+                      onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                      placeholder="Razão social ou nome fantasia"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="cnpj">CNPJ</Label>
+                    <Input
+                      id="cnpj"
+                      value={form.cnpj}
+                      onChange={(e) => handleCnpjChange(e.target.value)}
+                      placeholder="00.000.000/0000-00"
+                      aria-invalid={!!cnpjError}
+                      aria-describedby={cnpjError ? "fornecedor-cnpj-error" : undefined}
+                      className={cnpjError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
+                    />
+                    {cnpjError && (
+                      <p id="fornecedor-cnpj-error" role="alert" className="text-xs text-danger-mid">
+                        {cnpjError}
+                      </p>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="nome">Nome / Razão Social *</Label>
+                      <Label htmlFor="contato">Contato</Label>
                       <Input
-                        id="nome"
-                        value={form.nome}
-                        onChange={(e) => setForm({ ...form, nome: e.target.value })}
-                        placeholder="Razão social ou nome fantasia"
-                        required
+                        id="contato"
+                        value={form.contato}
+                        onChange={(e) => setForm({ ...form, contato: e.target.value })}
+                        placeholder="Nome do contato"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="cnpj">CNPJ</Label>
+                      <Label htmlFor="telefone">Telefone</Label>
                       <Input
-                        id="cnpj"
-                        value={form.cnpj}
-                        onChange={(e) => handleCnpjChange(e.target.value)}
-                        placeholder="00.000.000/0000-00"
-                        aria-invalid={!!cnpjError}
-                        aria-describedby={cnpjError ? "fornecedor-cnpj-error" : undefined}
-                        className={cnpjError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
+                        id="telefone"
+                        value={form.telefone}
+                        onChange={(e) => handleTelefoneChange(e.target.value)}
+                        placeholder="(00) 00000-0000"
                       />
-                      {cnpjError && (
-                        <p id="fornecedor-cnpj-error" role="alert" className="text-xs text-danger-mid">
-                          {cnpjError}
-                        </p>
-                      )}
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="contato">Contato</Label>
-                        <Input
-                          id="contato"
-                          value={form.contato}
-                          onChange={(e) => setForm({ ...form, contato: e.target.value })}
-                          placeholder="Nome do contato"
-                        />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => {
+                        setForm({ ...form, email: e.target.value });
+                        if (emailError) setEmailError("");
+                      }}
+                      placeholder="email@exemplo.com"
+                      aria-invalid={!!emailError}
+                      aria-describedby={emailError ? "fornecedor-email-error" : undefined}
+                      className={emailError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
+                    />
+                    {emailError && (
+                      <p id="fornecedor-email-error" role="alert" className="text-xs text-danger-mid">
+                        {emailError}
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <MultiSelectFilter
+                      label="Categorias"
+                      options={opcoesCategoria}
+                      selected={form.categorias}
+                      onChange={(categorias) => setForm((prev) => ({ ...prev, categorias }))}
+                    />
+                    {!!form.categorias.length && (
+                      <div className="flex flex-wrap gap-1">
+                        {form.categorias.map((categoria) => (
+                          <Badge key={categoria} variant="secondary">
+                            {categoria}
+                          </Badge>
+                        ))}
                       </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="telefone">Telefone</Label>
-                        <Input
-                          id="telefone"
-                          value={form.telefone}
-                          onChange={(e) => handleTelefoneChange(e.target.value)}
-                          placeholder="(00) 00000-0000"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="email">Email</Label>
+                    )}
+                    <Label htmlFor="fornecedor-nova-categoria">Nova categoria</Label>
+                    <div className="flex gap-2">
                       <Input
-                        id="email"
-                        type="email"
-                        value={form.email}
-                        onChange={(e) => {
-                          setForm({ ...form, email: e.target.value });
-                          if (emailError) setEmailError("");
+                        id="fornecedor-nova-categoria"
+                        maxLength={80}
+                        value={novaCategoria}
+                        onChange={(e) => setNovaCategoria(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            adicionarCategoria();
+                          }
                         }}
-                        placeholder="email@exemplo.com"
-                        aria-invalid={!!emailError}
-                        aria-describedby={emailError ? "fornecedor-email-error" : undefined}
-                        className={emailError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
                       />
-                      {emailError && (
-                        <p id="fornecedor-email-error" role="alert" className="text-xs text-danger-mid">
-                          {emailError}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <MultiSelectFilter
-                        label="Categorias"
-                        options={opcoesCategoria}
-                        selected={form.categorias}
-                        onChange={(categorias) => setForm((prev) => ({ ...prev, categorias }))}
-                      />
-                      {!!form.categorias.length && (
-                        <div className="flex flex-wrap gap-1">
-                          {form.categorias.map((categoria) => (
-                            <Badge key={categoria} variant="secondary">
-                              {categoria}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-                      <Label htmlFor="fornecedor-nova-categoria">Nova categoria</Label>
-                      <div className="flex gap-2">
-                        <Input
-                          id="fornecedor-nova-categoria"
-                          maxLength={80}
-                          value={novaCategoria}
-                          onChange={(e) => setNovaCategoria(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              adicionarCategoria();
-                            }
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          disabled={!novaCategoria.trim()}
-                          onClick={adicionarCategoria}
-                        >
-                          Adicionar
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 pt-2">
-                      <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)} disabled={isSaving}>
-                        Cancelar
-                      </Button>
-                      <div className="flex-1" />
-                      <Button type="submit" variant="brand" disabled={isSaving}>
-                        {isSaving ? (
-                          <>
-                            <BusyMark className="mr-2 h-4 w-4" />
-                            Salvando...
-                          </>
-                        ) : isEditMode ? (
-                          "Atualizar"
-                        ) : (
-                          "Salvar"
-                        )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={!novaCategoria.trim()}
+                        onClick={adicionarCategoria}
+                      >
+                        Adicionar
                       </Button>
                     </div>
-                  </form>
-                </DialogContent>
-              </Dialog>
+                  </div>
+                </div>
+              </FormDialog>
             </>
           }
         />
