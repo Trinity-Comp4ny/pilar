@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import CompanySetup from "./CompanySetup";
 import type { ChainQuery, ChainResult } from "@/test/supabaseChain";
 
@@ -14,6 +14,8 @@ const h = vi.hoisted(() => ({
   user: { id: "u1", email: "dono@alfaeng.com.br" } as Record<string, unknown> | null,
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
+  toastWarning: vi.fn(),
+  rpc: vi.fn(),
   track: vi.fn(),
 }));
 
@@ -21,12 +23,12 @@ vi.mock("@/integrations/supabase/client", async () => {
   const { createSupabaseFrom } = await import("@/test/supabaseChain");
   const chain = createSupabaseFrom((q) => h.resolve(q));
   h.calls = chain.calls;
-  return { supabase: { from: chain.from, functions: { invoke: h.invoke } } };
+  return { supabase: { from: chain.from, functions: { invoke: h.invoke }, rpc: h.rpc } };
 });
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ profile: h.profile, user: h.user, refreshProfile: h.refreshProfile }),
 }));
-vi.mock("sonner", () => ({ toast: { error: h.toastError, success: h.toastSuccess } }));
+vi.mock("sonner", () => ({ toast: { error: h.toastError, success: h.toastSuccess, warning: h.toastWarning } }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
 vi.mock("@/lib/analytics", () => ({ analytics: { track: h.track } }));
 
@@ -38,12 +40,17 @@ globalThis.ResizeObserver ??= class {
 
 const CNPJ_VALIDO = "11222333000181";
 
+function Destino() {
+  return <div data-testid="destino">{useLocation().pathname}</div>;
+}
+
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={["/company-setup"]}>
       <Routes>
         <Route path="/company-setup" element={<CompanySetup />} />
         <Route path="/inicio" element={<div data-testid="inicio" />} />
+        <Route path="*" element={<Destino />} />
       </Routes>
     </MemoryRouter>
   );
@@ -51,7 +58,11 @@ function renderPage() {
 
 const cnpj = () => screen.getByPlaceholderText("00.000.000/0000-00");
 const continuar = () => screen.getByRole("button", { name: /Continuar|Salvando/ });
-const entrar = () => screen.getByRole("button", { name: /Entrar na Pilar|Entrando/ });
+const pular = () => botao("Pular");
+const escolher = async (user: Usuario, papel: "radio" | "button", nome: string) =>
+  user.click(await screen.findByRole(papel, { name: nome }));
+const previa = () => screen.getByRole("img", { name: /Prévia da sua Pilar/ });
+const insercoesDeFluxo = () => h.calls.filter((c) => c.table === "fluxos_disciplinas" && c.op === "insert");
 const botao = (nome: RegExp | string) => screen.getByRole("button", { name: nome });
 const rascunhos = () => h.calls.filter((c) => c.table === "onboarding_respostas" && c.op === "upsert");
 const updates = () => h.calls.filter((c) => c.table === "empresas" && c.op === "update");
@@ -61,7 +72,7 @@ type Usuario = ReturnType<typeof userEvent.setup>;
 /** Confirma o escritório e cai na primeira tela do onboarding inteligente. */
 async function irParaWizard(user: Usuario) {
   await user.click(continuar());
-  expect(await screen.findByRole("heading", { name: /Oi, Ana\. Vamos deixar o .* pronto\./ })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Oi, Ana. O que o seu negócio faz?" })).toBeInTheDocument();
 }
 
 vi.setConfig({ testTimeout: 15000 });
@@ -74,6 +85,7 @@ beforeEach(() => {
   h.refreshProfile.mockResolvedValue(undefined);
   h.invoke.mockResolvedValue({ data: { success: true }, error: null });
   h.resolve.mockImplementation(() => ({ error: null }));
+  h.rpc.mockResolvedValue({ error: null });
 });
 
 describe("CompanySetup · Confirme seu escritório (etapa 3)", () => {
@@ -86,7 +98,8 @@ describe("CompanySetup · Confirme seu escritório (etapa 3)", () => {
     expect(screen.getByDisplayValue("Alfa")).toBeInTheDocument();
     expect(cnpj()).toHaveValue("11.222.333/0001-81");
     expect(screen.getByDisplayValue("alfa.com.br")).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "6 a 15" })).toHaveAttribute("aria-checked", "true");
+    // SPEC 194: o tamanho da equipe virou pergunta do onboarding.
+    expect(screen.queryByRole("radio", { name: /6 a 15/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Disciplinas do escritório")).not.toBeInTheDocument();
     expect(screen.getByText("Etapa 3 de 4")).toBeInTheDocument();
   });
@@ -119,14 +132,11 @@ describe("CompanySetup · Confirme seu escritório (etapa 3)", () => {
     const user = userEvent.setup();
     expect(screen.queryByRole("button", { name: /^Usar / })).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText("meusite.com.br")).toHaveValue("");
-    await user.click(screen.getByRole("radio", { name: "1 a 5 pessoas" }));
     await irParaWizard(user);
     expect(updates()[0]?.payload).toEqual({
       nome: "Escritório Seed",
       cnpj: null,
       site: null,
-      porte: "1-5",
-      disciplinas: null,
     });
     expect(updates()[0]?.filters).toContainEqual(["eq", "id", "e1"]);
   });
@@ -231,111 +241,177 @@ describe("CompanySetup · consulta do CNPJ na Receita (SPEC 149)", () => {
   });
 });
 
-describe("CompanySetup · onboarding inteligente (etapa 4, SPEC 165)", () => {
-  it("depois do escritório vem a tela de boas-vindas, com a barra na etapa 4 de 4", async () => {
+describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 194)", () => {
+  it("depois do escritório vem a primeira pergunta, com a barra na etapa 4 de 4", async () => {
     renderPage();
     await irParaWizard(userEvent.setup());
     expect(screen.getByText("Etapa 4 de 4")).toBeInTheDocument();
-    expect(screen.getByText("Pergunta 1 de 7")).toBeInTheDocument();
+    expect(screen.getByText("Pergunta 1 de 6")).toBeInTheDocument();
     expect(h.refreshProfile).not.toHaveBeenCalled();
   });
 
-  it("dor, aprofundamento, operação e ferramentas viram rascunho e o plano é concluído", async () => {
+  it("escritório de projeto: cada resposta muda a prévia e o que ela mostra é o que fica gravado", async () => {
     renderPage();
     const user = userEvent.setup();
     await irParaWizard(user);
-    await user.click(botao(/Começar/));
+    expect(previa()).toHaveAccessibleName(/Menu: Início, Gestão, Projetos, Obras\./);
 
-    await user.click(await screen.findByRole("button", { name: "Estouro de prazo e de cronograma" }));
-    await user.click(screen.getByRole("button", { name: "Não sei quem está fazendo o quê" }));
-    await user.type(screen.getByLabelText(/Conta com suas palavras/), "Perdemos prazo toda semana");
-    await user.click(botao("Continuar"));
+    await escolher(user, "radio", "Escritório de projeto");
+    expect(previa()).toHaveAccessibleName(/Menu: Início, Gestão, Projetos\./);
+    await user.click(continuar());
 
-    // A primeira dor marcada é a principal e define a pergunta de aprofundamento.
-    expect(
-      await screen.findByRole("heading", { name: "Como você acompanha o prazo das entregas hoje?" })
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("radio", { name: "Cobrando no WhatsApp" }));
-    await user.click(botao("Continuar"));
+    await escolher(user, "button", "Arquitetura");
+    await escolher(user, "button", "Estrutural");
+    expect(previa()).toHaveAccessibleName(/Primeiro fluxo: Arquitetura, Estrutural\./);
+    await user.click(continuar());
 
-    expect(await screen.findByRole("heading", { name: /quantos projetos vocês tocam/i })).toBeInTheDocument();
-    await user.click(screen.getByRole("radio", { name: "6 a 15" }));
-    await user.click(botao("Continuar"));
+    await escolher(user, "radio", "Coordenação de projetos");
+    await user.click(continuar());
 
-    // Espelho: a resposta anterior aparece na pergunta seguinte.
-    expect(
-      await screen.findByRole("heading", { name: "Com 6 a 15 projetos ativos, o que sustenta isso hoje?" })
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Planilhas (Excel, Google)" }));
-    await user.click(botao("Continuar"));
-
-    expect(await screen.findByRole("heading", { name: "Prazo de cada entrega sob controle" })).toBeInTheDocument();
-    await user.click(botao(/Ver meu plano/));
-
-    expect(await screen.findByRole("heading", { name: "Seu plano, Ana" })).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining("Cadastre um cliente"),
-        expect.stringContaining("Abra seu primeiro projeto"),
-      ])
+    // Sem Obras no menu, a dor de obra não é oferecida.
+    expect(await screen.findByRole("heading", { name: "O que mais pesa hoje?" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Controle de obra/ })).not.toBeInTheDocument();
+    await escolher(user, "button", "Estouro de prazo e de cronograma");
+    expect(previa()).toHaveAccessibleName(
+      /No Início, em Empresa: Projetos em números, Carga da equipe, Vence nos próximos 15 dias, Entregamos no prazo\?/
     );
-    await user.click(entrar());
+    await user.click(continuar());
 
-    expect(await screen.findByTestId("inicio")).toBeInTheDocument();
-    expect(updates()[1]?.payload).toEqual({ objetivo_inicial: "projetos", onboarding_completed: true });
+    await escolher(user, "radio", "6 a 15");
+    await user.click(continuar());
+
+    await escolher(user, "radio", "Abrir um projeto");
+    await user.click(continuar());
+
+    expect(await screen.findByRole("heading", { name: "Sua Pilar está pronta, Ana" })).toBeInTheDocument();
+    // Projeto precisa de cliente: o único próximo passo é o pré-requisito.
+    await user.click(botao(/Cadastre um cliente/));
+    expect(await screen.findByTestId("destino")).toHaveTextContent("/clientes");
+
+    expect(h.rpc).toHaveBeenCalledWith(
+      "set_modulos_ocultos",
+      expect.objectContaining({ p_alvo: "empresa", p_modulos: ["obras"] })
+    );
+    expect(h.rpc).toHaveBeenCalledWith("set_painel_layout", {
+      p_layout: [
+        { w: "projetos_numeros", s: "meia", z: "topo" },
+        { w: "gestao_carga_equipe", s: "meia" },
+        { w: "projetos_prazos_15", s: "meia" },
+        { w: "projetos_pontualidade", s: "meia" },
+      ],
+    });
+    expect(insercoesDeFluxo()[0]?.payload).toMatchObject({
+      etapas: [
+        { nome: "Arquitetura", ordem: 1 },
+        { nome: "Estrutural", ordem: 2 },
+      ],
+    });
+    expect(h.calls.find((c) => c.table === "profiles" && c.op === "update")?.payload).toEqual({
+      funcao: "coordenador",
+    });
+    expect(updates()[1]?.payload).toEqual({
+      objetivo_inicial: "projetos",
+      onboarding_completed: true,
+      porte: "6-15",
+      disciplinas: ["arquitetura", "estrutural"],
+    });
     const ultimo = rascunhos().at(-1)?.payload as Record<string, unknown>;
     expect(ultimo).toMatchObject({
-      user_id: "u1",
-      empresa_id: "e1",
-      dores: ["prazos", "equipe"],
-      dor_principal: "prazos",
-      texto_livre: "Perdemos prazo toda semana",
-      contexto: {
-        aprofundamento: { dor: "prazos", resposta: "whatsapp" },
-        projetosAtivos: "6-15",
-        ferramentas: ["planilhas"],
-      },
+      versao: 2,
+      dores: ["prazos"],
+      contexto: { tipoNegocio: "projeto", funcao: "coordenador", porte: "6-15", inicio: "projeto" },
     });
     expect(ultimo.concluido_em).toEqual(expect.any(String));
-    expect(h.track).toHaveBeenCalledWith("onboarding_dor_escolhida", {
-      dores: ["prazos", "equipe"],
-      principal: "prazos",
-      tem_texto: true,
-    });
     expect(h.track).toHaveBeenCalledWith(
-      "onboarding_plano_gerado",
-      expect.objectContaining({ passos: expect.any(Array) })
+      "onboarding_personalizado",
+      expect.objectContaining({ tipo_negocio: "projeto", modulos_ocultos: ["obras"], falhas: [] })
     );
-    expect(h.track).toHaveBeenCalledWith("onboarding_objetivo_escolhido", { objetivo: "projetos" });
     expect(h.refreshProfile).toHaveBeenCalled();
   });
 
-  it("pular tudo ainda gera um plano padrão e conclui", async () => {
+  it("gestão de obra não pergunta disciplinas e tira Projetos do menu", async () => {
     renderPage();
     const user = userEvent.setup();
     await irParaWizard(user);
-    await user.click(botao(/Começar/));
-    await user.click(botao("Pular")); // dores: sem dor, a pergunta de aprofundamento some
-    expect(await screen.findByRole("heading", { name: /quantos projetos vocês tocam/i })).toBeInTheDocument();
-    await user.click(botao("Pular"));
-    await user.click(botao("Pular"));
-    await user.click(botao(/Ver meu plano/));
-    await user.click(entrar());
+    await escolher(user, "radio", "Gestão e execução de obra");
+    await user.click(continuar());
+    expect(await screen.findByRole("heading", { name: "Qual é a sua parte?" })).toBeInTheDocument();
+    expect(screen.getByText("Pergunta 2 de 5")).toBeInTheDocument();
+    expect(previa()).toHaveAccessibleName(/Menu: Início, Gestão, Obras\./);
+  });
+
+  it("na última tela dá para religar um módulo, e sobra sempre pelo menos um", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await irParaWizard(user);
+    await escolher(user, "radio", "Escritório de projeto");
+    await user.click(continuar());
+    for (let i = 0; i < 5; i++) await user.click(pular());
+
+    await user.click(await screen.findByRole("switch", { name: "Mostrar Obras no menu" }));
+    await user.click(screen.getByRole("switch", { name: "Mostrar Gestão no menu" }));
+    await user.click(screen.getByRole("switch", { name: "Mostrar Projetos no menu" }));
+    expect(screen.getByRole("switch", { name: "Mostrar Obras no menu" })).toBeDisabled();
+    await user.click(botao(/Entrar na Pilar/));
+    await screen.findByTestId("inicio");
+    expect(h.rpc).toHaveBeenCalledWith(
+      "set_modulos_ocultos",
+      expect.objectContaining({ p_modulos: ["gestao", "projetos"] })
+    );
+  });
+
+  it("pular tudo conclui com o app padrão, sem layout nem fluxo", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await irParaWizard(user);
+    for (let i = 0; i < 6; i++) await user.click(pular());
+    await user.click(botao(/Entrar na Pilar/));
     expect(await screen.findByTestId("inicio")).toBeInTheDocument();
     expect(updates()[1]?.payload).toEqual({ objetivo_inicial: "gestao", onboarding_completed: true });
+    expect(h.rpc).not.toHaveBeenCalledWith("set_painel_layout", expect.anything());
+    expect(insercoesDeFluxo()).toHaveLength(0);
+  });
+
+  it("quem já tem fluxo não ganha outro", async () => {
+    h.resolve.mockImplementation((q) =>
+      q.table === "fluxos_disciplinas" && q.op === "select" ? { data: [{ id: "f1" }] } : { error: null }
+    );
+    h.profile = { empresa_id: "e1", first_name: "Ana", empresas: { nome: "Alfa", disciplinas: ["estrutural"] } };
+    renderPage();
+    const user = userEvent.setup();
+    await irParaWizard(user);
+    await user.click(pular());
+    // O que já se sabia entra marcado.
+    expect(await screen.findByRole("button", { name: "Estrutural" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(continuar());
+    for (let i = 0; i < 4; i++) await user.click(pular());
+    await user.click(botao(/Entrar na Pilar/));
+    await screen.findByTestId("inicio");
+    expect(insercoesDeFluxo()).toHaveLength(0);
+  });
+
+  it("personalização que falha avisa, mas a pessoa entra", async () => {
+    h.rpc.mockResolvedValue({ error: { message: "boom" } });
+    renderPage();
+    const user = userEvent.setup();
+    await irParaWizard(user);
+    for (let i = 0; i < 6; i++) await user.click(pular());
+    await user.click(botao(/Entrar na Pilar/));
+    expect(await screen.findByTestId("inicio")).toBeInTheDocument();
+    expect(h.toastWarning).toHaveBeenCalledWith("Parte da personalização não foi salva", expect.anything());
   });
 
   it("no máximo 3 dores", async () => {
     renderPage();
     const user = userEvent.setup();
     await irParaWizard(user);
-    await user.click(botao(/Começar/));
+    for (let i = 0; i < 3; i++) await user.click(pular());
     for (const nome of [
       "Estouro de prazo e de cronograma",
       "Não sei quem está fazendo o quê",
       "Proposta lenta ou sem padrão",
     ]) {
-      await user.click(await screen.findByRole("button", { name: nome }));
+      await escolher(user, "button", nome);
     }
     expect(screen.getByRole("button", { name: "Controle de obra: diário, medição, fornecedor" })).toBeDisabled();
   });
@@ -347,30 +423,42 @@ describe("CompanySetup · onboarding inteligente (etapa 4, SPEC 165)", () => {
     renderPage();
     const user = userEvent.setup();
     await irParaWizard(user);
-    await user.click(botao(/Começar/));
-    expect(await screen.findByRole("heading", { name: "O que mais pesa no escritório hoje?" })).toBeInTheDocument();
+    await user.click(pular());
+    expect(await screen.findByRole("heading", { name: "O que vocês entregam?" })).toBeInTheDocument();
     await waitFor(() =>
       expect(h.toastError).toHaveBeenCalledWith("Não foi possível guardar suas respostas agora", expect.anything())
     );
   });
 
-  it("quem fechou a aba volta de onde parou, sem refazer o escritório", async () => {
+  const rascunho = (versao: number) => {
     h.resolve.mockImplementation((q) =>
       q.table === "onboarding_respostas" && q.op === "select"
         ? {
             data: {
+              versao,
               dores: ["prazos"],
               dor_principal: "prazos",
               texto_livre: null,
-              contexto: {},
+              contexto: { tipoNegocio: "projeto" },
               etapa_atual: 4,
               concluido_em: null,
             },
           }
         : { error: null }
     );
+  };
+
+  it("quem fechou a aba volta de onde parou, sem refazer o escritório", async () => {
+    rascunho(2);
     renderPage();
-    expect(await screen.findByRole("heading", { name: /quantos projetos vocês tocam/i })).toBeInTheDocument();
-    expect(screen.getByText("Pergunta 4 de 7")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "O que mais pesa hoje?" })).toBeInTheDocument();
+    expect(screen.getByText("Pergunta 4 de 6")).toBeInTheDocument();
+  });
+
+  it("rascunho do questionário antigo recomeça do início", async () => {
+    rascunho(1);
+    renderPage();
+    await irParaWizard(userEvent.setup());
+    expect(screen.getByText("Pergunta 1 de 6")).toBeInTheDocument();
   });
 });

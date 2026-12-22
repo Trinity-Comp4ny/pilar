@@ -18,6 +18,8 @@ import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legalVersions";
 import {
   profileSetupSchema,
   profileSetupOAuthSchema,
+  profileSetupDonoSchema,
+  profileSetupDonoOAuthSchema,
   profileSetupDefaultValues,
   type ProfileSetupFormData,
 } from "@/schemas";
@@ -27,6 +29,7 @@ import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { FUNCOES } from "@/lib/perfilEscritorio";
 import { EtapasProgress } from "@/components/onboarding/EtapasProgress";
 import { ROTULOS_CADASTRO_CONVIDADO, ROTULOS_CADASTRO_DONO } from "@/lib/onboarding/etapasCadastro";
+import { aplicarPainelDoConvidado } from "@/lib/onboarding/aplicar";
 import { ROLE_LABEL } from "@/lib/permissions";
 import { analytics } from "@/lib/analytics";
 import { AvisoMedicaoUso } from "@/components/AvisoMedicaoUso";
@@ -54,9 +57,12 @@ export default function ProfileSetup() {
   // Ref para o resolver ler o valor atual sem recriar o form; state para re-render.
   const [pulaSenha, setPulaSenha] = useState(false);
   const pulaSenhaRef = useRef(false);
+  // Só o convidado responde a função aqui; o dono responde nas perguntas do escritório (SPEC 194).
+  const ehConvidadoRef = useRef(false);
   // null = ainda não sabemos (carregando); evita liberar o botão antes de checar.
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState<boolean | null>(null);
   const [empresaId, setEmpresaId] = useState<string | null>(null);
+  const [modulosDaEmpresa, setModulosDaEmpresa] = useState<unknown>(null);
   const [entrada, setEntrada] = useState<Entrada>({ tipo: "dono" });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -64,7 +70,10 @@ export default function ProfileSetup() {
 
   const resolver = useMemo<Resolver<ProfileSetupFormData>>(() => {
     return (values, context, options) => {
-      const schema = pulaSenhaRef.current ? profileSetupOAuthSchema : profileSetupSchema;
+      const [comSenha, semSenha] = ehConvidadoRef.current
+        ? [profileSetupSchema, profileSetupOAuthSchema]
+        : [profileSetupDonoSchema, profileSetupDonoOAuthSchema];
+      const schema = pulaSenhaRef.current ? semSenha : comSenha;
       const resolverDoSchema = zodResolver(schema) as unknown as Resolver<ProfileSetupFormData>;
       return resolverDoSchema(values, context, options);
     };
@@ -118,7 +127,7 @@ export default function ProfileSetup() {
         const { data: profile } = await supabase
           .from("profiles")
           .select(
-            "first_name, last_name, contato, email, empresa_id, funcao, role, empresas(nome, onboarding_completed)"
+            "first_name, last_name, contato, email, empresa_id, funcao, role, empresas(nome, onboarding_completed, modulos_ocultos)"
           )
           .eq("id", user.id)
           .single();
@@ -133,9 +142,11 @@ export default function ProfileSetup() {
             password: "",
           });
           setEmpresaId(profile.empresa_id ?? null);
+          setModulosDaEmpresa(profile.empresas?.modulos_ocultos ?? null);
           const ehAdmin = profile.role === "admin" || profile.role === "ultra_admin";
           const escritorioPronto = Boolean(profile.empresas?.onboarding_completed);
           if (!ehAdmin || escritorioPronto) {
+            ehConvidadoRef.current = true;
             const convidadoPor = user.user_metadata?.convidado_por;
             setEntrada({
               tipo: "convidado",
@@ -205,12 +216,15 @@ export default function ProfileSetup() {
           first_name: values.firstName.trim(),
           last_name: values.lastName.trim(),
           contato: values.phone,
-          funcao: values.funcao,
+          ...(values.funcao ? { funcao: values.funcao } : {}),
           onboarding_completed: true,
         })
         .eq("id", user.id);
 
       if (error) throw error;
+
+      // O Início do convidado já abre com o que a função dele usa.
+      if (ehConvidado) await aplicarPainelDoConvidado(values.funcao, modulosDaEmpresa);
 
       // 4. Forçar refresh do contexto para garantir que PrivateRoute leia onboarding_completed: true
       await refreshProfile();
@@ -218,7 +232,7 @@ export default function ProfileSetup() {
       analytics.track("onboarding_etapa_concluida", {
         etapa: "perfil",
         entrada: entrada.tipo,
-        funcao: values.funcao,
+        funcao: values.funcao || "sem_resposta",
       });
 
       const { data: updatedProfile } = await supabase
@@ -489,26 +503,28 @@ export default function ProfileSetup() {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="funcao"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-ink-soft font-medium">
-                        Sua função no escritório <span className="text-danger-mid">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <EscolhaChips
-                          ariaLabel="Sua função no escritório"
-                          opcoes={FUNCOES}
-                          value={field.value || null}
-                          onChange={field.onChange}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {ehConvidado && (
+                  <FormField
+                    control={form.control}
+                    name="funcao"
+                    render={({ field }) => (
+                      <FormItem className="space-y-2">
+                        <FormLabel className="text-ink-soft font-medium">
+                          Sua função no escritório <span className="text-danger-mid">*</span>
+                        </FormLabel>
+                        <FormControl>
+                          <EscolhaChips
+                            ariaLabel="Sua função no escritório"
+                            opcoes={FUNCOES}
+                            value={field.value || null}
+                            onChange={field.onChange}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 <Button variant="brand" className={botaoAuth} type="submit" disabled={isLoading}>
                   {isLoading ? (

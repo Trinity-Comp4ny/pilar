@@ -50,6 +50,7 @@ export type EventoProduto =
   | "onboarding_pergunta_respondida"
   | "onboarding_dor_escolhida"
   | "onboarding_plano_gerado"
+  | "onboarding_personalizado"
   // Uso dos módulos (ativação e adoção)
   | "cliente_criado"
   | "lead_criado"

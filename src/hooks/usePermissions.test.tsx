@@ -137,11 +137,17 @@ describe("useFeatureAccess", () => {
       expect(result.current.moduloVisivel("obras")).toBe(true);
     });
 
-    it("admin nunca é restringido", () => {
+    it("admin segue a lista da empresa, mas não a individual (SPEC 194)", () => {
       perfil({ role: "admin", modulos_ocultos: ["obras"], empresas: { features: {}, modulos_ocultos: ["gestao"] } });
       const { result } = renderHook(() => usePermissions());
-      expect(result.current.modulosOcultos).toEqual([]);
+      expect(result.current.modulosOcultos).toEqual(["gestao"]);
       expect(result.current.moduloVisivel("obras")).toBe(true);
+    });
+
+    it("ultra admin nunca é restringido", () => {
+      perfil({ role: "ultra_admin", empresas: { features: {}, modulos_ocultos: ["gestao"] } });
+      const { result } = renderHook(() => usePermissions());
+      expect(result.current.modulosOcultos).toEqual([]);
     });
 
     it("ignora valor desconhecido na lista", () => {

@@ -37,14 +37,17 @@ export function usePermissions() {
   );
 
   // ADR 0066: módulos ocultos = união da lista da empresa com a do usuário.
-  // Gate de experiência, não de dados. Admin nunca é restringido (checado no useMemo).
-  const modulosOcultosBrutos = useMemo(
-    () => [
-      ...parseModulosOcultos(
+  // Gate de experiência, não de dados. A lista da empresa vale também para o admin (SPEC 194); a
+  // individual, só para os demais. Ultra admin nunca é restringido (checado no useMemo).
+  const ocultosDaEmpresa = useMemo(
+    () =>
+      parseModulosOcultos(
         (profile as { empresas?: { modulos_ocultos?: unknown } | null } | null)?.empresas?.modulos_ocultos
       ),
-      ...parseModulosOcultos((profile as { modulos_ocultos?: unknown } | null)?.modulos_ocultos),
-    ],
+    [profile]
+  );
+  const ocultosDoUsuario = useMemo(
+    () => parseModulosOcultos((profile as { modulos_ocultos?: unknown } | null)?.modulos_ocultos),
     [profile]
   );
 
@@ -58,8 +61,10 @@ export function usePermissions() {
   return useMemo(() => {
     const ctx = { role: effectiveRole, companyFeatures, financeiroDelegado, equipeDelegado, metasDelegado };
 
-    const isAdminRole = effectiveRole === "admin" || effectiveRole === ("ultra_admin" as UserRole);
-    const modulosOcultos: ModuleId[] = isAdminRole ? [] : Array.from(new Set(modulosOcultosBrutos));
+    const modulosOcultos: ModuleId[] =
+      effectiveRole === ("ultra_admin" as UserRole)
+        ? []
+        : Array.from(new Set([...ocultosDaEmpresa, ...(effectiveRole === "admin" ? [] : ocultosDoUsuario)]));
     const moduloVisivel = (id: ModuleId) => !modulosOcultos.includes(id);
 
     // ADR 0066: feature de módulo oculto some para quem não vê o módulo (menu, painel, onboarding, rota).
@@ -111,7 +116,8 @@ export function usePermissions() {
     impersonation?.isImpersonating,
     impersonation?.loading,
     companyFeatures,
-    modulosOcultosBrutos,
+    ocultosDaEmpresa,
+    ocultosDoUsuario,
     financeiroDelegado,
     equipeDelegado,
     metasDelegado,

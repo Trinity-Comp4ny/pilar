@@ -169,7 +169,9 @@ export function PrivateRoute() {
     }
 
     if ((isCompanySetup || isProfileSetup) && profileDone && (!isAdmin || companyDone)) {
-      return <Navigate to="/inicio" replace />;
+      // SPEC 194: quem acabou o onboarding segue para o começo que escolheu.
+      const destino = (location.state as { destino?: unknown } | null)?.destino;
+      return <Navigate to={typeof destino === "string" ? destino : "/inicio"} replace />;
     }
 
     // MFA é opcional (ADR 0031): ninguém é empurrado para /mfa/setup antes de

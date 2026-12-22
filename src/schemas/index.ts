@@ -21,6 +21,8 @@ export {
   passwordResetDefaultValues,
   profileSetupSchema,
   profileSetupOAuthSchema,
+  profileSetupDonoSchema,
+  profileSetupDonoOAuthSchema,
   profileSetupDefaultValues,
   companySetupSchema,
   companySetupDefaultValues,

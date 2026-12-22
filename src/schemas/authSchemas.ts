@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { passwordSchema } from "@/lib/passwordPolicy";
-import { DISCIPLINAS, FUNCOES, PORTES, normalizarLinkedin } from "@/lib/perfilEscritorio";
+import { FUNCOES, normalizarLinkedin } from "@/lib/perfilEscritorio";
 
 // SPEC 149: função no escritório (obrigatória) e LinkedIn (opcional) no perfil.
 const funcaoSchema = z
@@ -84,6 +84,10 @@ export const profileSetupSchema = z.object({
 // Contas OAuth (Google) chegam sem senha própria: o onboarding não pede senha.
 export const profileSetupOAuthSchema = profileSetupSchema.omit({ password: true });
 
+// O dono responde a função nas perguntas que montam o app (SPEC 194); aqui ela não trava.
+export const profileSetupDonoSchema = profileSetupSchema.extend({ funcao: z.string() });
+export const profileSetupDonoOAuthSchema = profileSetupDonoSchema.omit({ password: true });
+
 export type ProfileSetupFormData = z.infer<typeof profileSetupSchema>;
 export const profileSetupDefaultValues: ProfileSetupFormData = {
   firstName: "",
@@ -109,19 +113,9 @@ export const companySetupSchema = z
   .object({
     name: z.string().trim().min(1, "Nome é obrigatório"),
     cnpj: z.string().trim().optional().default(""),
-    // SPEC 149: perfil do escritório, tudo opcional (o ultra-admin costuma
-    // pré-preencher pela demonstração; o dono só confirma).
+    // SPEC 149: opcional (o ultra-admin costuma pré-preencher pela demonstração; o
+    // dono só confirma). Porte e disciplinas são perguntas do onboarding (SPEC 194).
     site: z.string().trim().max(200).optional().default(""),
-    porte: z
-      .string()
-      .optional()
-      .default("")
-      .refine((v) => !v || PORTES.some((p) => p.value === v), { message: "Porte inválido" }),
-    disciplinas: z
-      .array(z.string())
-      .optional()
-      .default([])
-      .refine((l) => l.every((d) => DISCIPLINAS.some((o) => o.value === d)), { message: "Disciplina inválida" }),
   })
   .refine(
     (d) => {
@@ -137,8 +131,6 @@ export const companySetupDefaultValues: CompanySetupFormData = {
   name: "",
   cnpj: "",
   site: "",
-  porte: "",
-  disciplinas: [],
 };
 
 export const profileEditSchema = z.object({

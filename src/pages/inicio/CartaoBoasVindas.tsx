@@ -39,6 +39,7 @@ export function CartaoBoasVindas() {
       dorPrincipal: respostas.dorPrincipal,
       projetosAtivos: respostas.contexto.projetosAtivos,
       porte,
+      inicio: respostas.contexto.inicio,
     });
     const todos = sections.flatMap((sec) => sec.steps);
     return {
@@ -48,7 +49,14 @@ export function CartaoBoasVindas() {
         return passo ? [{ ...p, passo }] : [];
       }),
     };
-  }, [respostas.dores, respostas.dorPrincipal, respostas.contexto.projetosAtivos, porte, sections]);
+  }, [
+    respostas.dores,
+    respostas.dorPrincipal,
+    respostas.contexto.projetosAtivos,
+    respostas.contexto.inicio,
+    porte,
+    sections,
+  ]);
   const temPlano = !carregando && Boolean(respostas.concluidoEm) && passosDoPlano.itens.length > 0;
 
   if (!hasEmpresa || loading || state.boas_vindas_dispensada || state.dismissed || state.completed_at) return null;
@@ -58,6 +66,11 @@ export function CartaoBoasVindas() {
   const empresa = profile?.empresas?.nome?.trim();
   const pilares = sections.filter((s): s is typeof s & { pilar: Objetivo } => ehObjetivo(s.pilar));
   if (pilares.length === 0) return null;
+
+  const nomesDosPilares = pilares
+    .map((s) => OBJETIVOS.find((o) => o.value === s.pilar)?.label.toLowerCase())
+    .join(", ")
+    .replace(/, ([^,]+)$/, " e $1");
 
   const abrir = (pilar: Objetivo, rota: string) => {
     analytics.track("onboarding_boas_vindas_acao", { pilar, escolhido: pilar === escolhido });
@@ -82,7 +95,7 @@ export function CartaoBoasVindas() {
         <p className="text-sm text-ink-soft">
           {temPlano
             ? "Montamos seu plano com o que você nos contou. Siga a ordem: cada passo vem depois do que ele precisa para funcionar."
-            : `${empresa ? `O ${empresa} tem` : "Seu escritório tem"} gestão, projetos e obras no mesmo lugar. Escolha um pilar para dar o primeiro passo; o checklist no canto da tela acompanha o resto.`}
+            : `${empresa ? `O ${empresa} tem` : "Seu escritório tem"} ${nomesDosPilares} no mesmo lugar. Escolha um pilar para dar o primeiro passo; o checklist no canto da tela acompanha o resto.`}
         </p>
       </div>
 

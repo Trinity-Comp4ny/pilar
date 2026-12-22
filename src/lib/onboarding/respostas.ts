@@ -13,8 +13,13 @@ import {
   type RespostasOnboarding,
 } from "@/lib/onboarding/dores";
 
+import { FUNCOES, PORTES } from "@/lib/perfilEscritorio";
+import { parseModulosOcultos } from "@/lib/features";
+import { INICIOS, TIPOS_NEGOCIO, entregasDoTipo } from "@/lib/onboarding/personalizacao";
+
 /** Linha de `onboarding_respostas`, só com o que o app lê e escreve. */
 export interface LinhaRespostas {
+  versao: number;
   dores: string[];
   dor_principal: string | null;
   texto_livre: string | null;
@@ -37,6 +42,17 @@ export function lerRespostas(linha: Partial<LinhaRespostas> | null | undefined):
   const ferramentas = Array.isArray(c.ferramentas)
     ? c.ferramentas.filter((f): f is Ferramenta => FERRAMENTAS.some((x) => x.value === f))
     : undefined;
+  const tipoNegocio = TIPOS_NEGOCIO.find((t) => t.value === c.tipoNegocio)?.value;
+  const entregas = Array.isArray(c.entregas)
+    ? entregasDoTipo(tipoNegocio)
+        .map((e) => e.value)
+        .filter((e) => (c.entregas as unknown[]).includes(e))
+    : undefined;
+  const funcao = FUNCOES.find((f) => f.value === c.funcao)?.value;
+  const porte = PORTES.find((p) => p.value === c.porte)?.value;
+  const inicio = INICIOS.find((i) => i.value === c.inicio)?.value;
+  // Rascunho de um questionário antigo: o número da tela não quer dizer a mesma coisa. Recomeça.
+  const telaAntiga = linha.versao !== undefined && linha.versao !== VERSAO_QUESTIONARIO && !linha.concluido_em;
 
   return {
     dores,
@@ -48,9 +64,17 @@ export function lerRespostas(linha: Partial<LinhaRespostas> | null | undefined):
         : {}),
       ...(projetos ? { projetosAtivos: projetos as ProjetosAtivos } : {}),
       ...(ferramentas ? { ferramentas } : {}),
+      ...(tipoNegocio ? { tipoNegocio } : {}),
+      ...(entregas ? { entregas } : {}),
+      ...(funcao ? { funcao } : {}),
+      ...(porte ? { porte } : {}),
+      ...(inicio ? { inicio } : {}),
+      ...(Array.isArray(c.modulosOcultos) ? { modulosOcultos: parseModulosOcultos(c.modulosOcultos) } : {}),
     },
     etapaAtual:
-      Number.isInteger(linha.etapa_atual) && (linha.etapa_atual ?? 0) >= 1 ? (linha.etapa_atual as number) : 1,
+      !telaAntiga && Number.isInteger(linha.etapa_atual) && (linha.etapa_atual ?? 0) >= 1
+        ? (linha.etapa_atual as number)
+        : 1,
     concluidoEm: linha.concluido_em ?? null,
   };
 }
