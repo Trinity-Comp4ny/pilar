@@ -274,7 +274,43 @@ describe("retry em JWT rejeitado (PGRST303)", () => {
     expect(captureException).not.toHaveBeenCalled();
   });
 
-  it("não mexe em 401 sem o code PGRST303", async () => {
+  it("chamada que saiu como anônimo com sessão guardada (401 + 42501) renova e repete", async () => {
+    const f = createInstrumentedFetch(async (_input, init) =>
+      new Headers(init?.headers).get("Authorization") === "Bearer token-novo"
+        ? jsonResponse(200, [{ id: "1" }])
+        : jsonResponse(401, { code: "42501", message: "permission denied for table pilar_subscriptions" })
+    );
+
+    const res = await f(URL_BASE, { headers: { Authorization: "Bearer chave-anonima", apikey: "chave-anonima" } });
+    await flush();
+
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(200);
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
+  it("anônimo de verdade (401 + 42501 sem sessão) continua reportado", async () => {
+    refreshSession.mockResolvedValue({ data: { session: null }, error: { message: "Auth session missing!" } });
+    const f = createInstrumentedFetch(async () => jsonResponse(401, { code: "42501", message: "permission denied" }));
+
+    const res = await f(URL_BASE);
+    await flush();
+
+    expect(res.status).toBe(401);
+    expect(captureException).toHaveBeenCalledTimes(1);
+  });
+
+  it("403 + 42501 (usuário logado sem permissão) não renova", async () => {
+    const f = createInstrumentedFetch(async () => jsonResponse(403, { code: "42501", message: "permission denied" }));
+
+    await f(URL_BASE);
+    await flush();
+
+    expect(refreshSession).not.toHaveBeenCalled();
+    expect(captureException).toHaveBeenCalledTimes(1);
+  });
+
+  it("não mexe em 401 sem código conhecido", async () => {
     const f = createInstrumentedFetch(async () => jsonResponse(401, { message: "JWT expired" }));
 
     await f(URL_BASE);
