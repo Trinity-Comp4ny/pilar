@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { FormDialog } from "./FormDialog";
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
@@ -76,5 +76,29 @@ describe("FormDialog", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(track.mock.calls.map(([evento]) => evento)).toEqual(["formulario_aberto"]);
+  });
+
+  it("conteúdo maior que o modal prende o rodapé; modal que cabe fica como é", () => {
+    let medir = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: () => void) {
+          medir = cb;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    );
+    setup();
+    const modal = screen.getByRole("dialog");
+    const rodape = screen.getByRole("button", { name: "Salvar" }).parentElement!;
+    act(() => medir());
+    expect(rodape).not.toHaveClass("md:sticky");
+    Object.defineProperty(modal, "scrollHeight", { value: 900, configurable: true });
+    act(() => medir());
+    expect(rodape).toHaveClass("md:sticky");
+    vi.unstubAllGlobals();
   });
 });

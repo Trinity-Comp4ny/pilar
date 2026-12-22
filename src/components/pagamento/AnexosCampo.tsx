@@ -68,7 +68,7 @@ export function SeletorTipoAnexo({
 }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as TipoAnexo)} disabled={disabled}>
-      <SelectTrigger aria-label={`Tipo de ${nome}`} className="h-8 w-[132px] shrink-0 text-xs">
+      <SelectTrigger aria-label={`Tipo de ${nome}`} className="h-8 w-[132px] shrink-0 text-xs max-sm:flex-1">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -112,10 +112,13 @@ export function AnexosCampo({
       {value.length > 0 && (
         <ul className="divide-y rounded-lg border">
           {value.map((a) => (
-            <li key={a.id} className="flex items-center gap-2 px-3 py-2">
-              <IconeAnexo mime={a.arquivo.type} />
-              <span className="min-w-0 flex-1 truncate text-sm" title={a.arquivo.name}>
-                {a.arquivo.name}
+            // Celular: o nome ocupa a linha de cima inteira; ao lado do tipo só cabiam umas 8 letras.
+            <li key={a.id} className="flex items-center gap-2 px-3 py-2 max-sm:flex-wrap">
+              <span className="flex min-w-0 flex-1 items-center gap-2 max-sm:basis-full" title={a.arquivo.name}>
+                <IconeAnexo mime={a.arquivo.type} />
+                <span className="line-clamp-2 min-w-0 text-sm [overflow-wrap:anywhere] sm:line-clamp-1">
+                  {a.arquivo.name}
+                </span>
               </span>
               <SeletorTipoAnexo
                 value={a.tipo}

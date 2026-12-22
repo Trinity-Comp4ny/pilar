@@ -27,7 +27,8 @@ type Pagavel = {
   grupo_parcela: string | null;
   fatura_id?: string | null;
 };
-type Alvo = { l: Pagavel; novoStatus: string } | Pagavel[];
+/** `data`: o dia que o cliente informou no comprovante; sem ela, hoje. */
+type Alvo = { l: Pagavel; novoStatus: string; data?: string } | Pagavel[];
 
 /** Confirmou sem querer: o aviso fica na tela tempo de ler e voltar atrás. */
 const TEMPO_PARA_DESFAZER = 8000;
@@ -73,7 +74,7 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
     }
     const novo = Array.isArray(pedido) ? semFatura : pedido;
     setAnexos([]);
-    setData(format(new Date(), "yyyy-MM-dd"));
+    setData((!Array.isArray(novo) && novo.data) || format(new Date(), "yyyy-MM-dd"));
     setConta(Array.isArray(novo) ? "" : (novo.l.conta_id ?? ""));
     setValores(valoresIniciais(Array.isArray(novo) ? 0 : novo.l.valor));
     setAoConcluirLote(() => aoConcluir ?? null);

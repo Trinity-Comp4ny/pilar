@@ -45,6 +45,24 @@ interface FormDialogProps {
   children: React.ReactNode;
 }
 
+/**
+ * Conteúdo maior que o modal (notebook de tela baixa, anexos): o rodapé gruda embaixo, senão o Salvar
+ * só aparece rolando. Modal que cabe na tela fica como sempre foi.
+ */
+function useRolagemNoModal() {
+  const [rola, setRola] = React.useState(false);
+  const observador = React.useRef<ResizeObserver | null>(null);
+  const ref = React.useCallback((form: HTMLFormElement | null) => {
+    observador.current?.disconnect();
+    const modal = form?.parentElement;
+    if (!form || !modal || typeof ResizeObserver === "undefined") return;
+    observador.current = new ResizeObserver(() => setRola(modal.scrollHeight > modal.clientHeight + 1));
+    observador.current.observe(form);
+    observador.current.observe(modal);
+  }, []);
+  return { rola, ref };
+}
+
 export function FormDialog({
   open,
   onOpenChange,
@@ -61,6 +79,7 @@ export function FormDialog({
   forma,
   children,
 }: FormDialogProps) {
+  const rolagem = useRolagemNoModal();
   const medir = useMedirFormulario(open, typeof title === "string" ? title : null);
 
   return (
@@ -72,6 +91,7 @@ export function FormDialog({
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
         <form
+          ref={rolagem.ref}
           onSubmit={(e) => {
             e.preventDefault();
             medir.aoEnviar();
@@ -83,7 +103,13 @@ export function FormDialog({
         >
           {children}
           {/* Celular (SPEC 134): botões presos ao fim do painel, acima do teclado e da safe area. */}
-          <DialogFooter className="max-md:sticky max-md:bottom-[calc(-1*max(1rem,env(safe-area-inset-bottom)))] max-md:z-10 max-md:-mx-4 max-md:-mb-[max(1rem,env(safe-area-inset-bottom))] max-md:border-t max-md:bg-background max-md:px-4 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pt-3">
+          <DialogFooter
+            className={cn(
+              rolagem.rola &&
+                "md:sticky md:-bottom-6 md:z-10 md:-mx-6 md:-mb-6 md:border-t md:bg-background md:px-6 md:pb-6 md:pt-4",
+              "max-md:sticky max-md:bottom-[calc(-1*max(1rem,env(safe-area-inset-bottom)))] max-md:z-10 max-md:-mx-4 max-md:-mb-[max(1rem,env(safe-area-inset-bottom))] max-md:border-t max-md:bg-background max-md:px-4 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:pt-3"
+            )}
+          >
             <DialogClose asChild>
               <Button type="button" variant="ghost" disabled={isPending}>
                 {cancelLabel}
