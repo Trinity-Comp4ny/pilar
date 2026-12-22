@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Copy, GitBranch, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { PilarPage } from "@/components/PilarPage";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { AbasDeFluxo } from "@/components/fluxo/AbasDeFluxo";
 import { EmptyState } from "@/components/EmptyState";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Button } from "@/components/ui/button";
@@ -161,6 +162,7 @@ export default function FluxosPage() {
   return (
     <PilarPage
       title="Fluxos"
+      tabs={<AbasDeFluxo atual="projeto" />}
       primaryAction={{ label: "Novo fluxo", onClick: novo, icon: Plus, feature: "projetos", dataTour: "onb-fluxos" }}
     >
       {corpo()}

@@ -1,21 +1,17 @@
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { FormDialog } from "@/components/FormDialog";
+import { PilarPage } from "@/components/PilarPage";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import {
-  useExcluirFluxoObra,
-  useFluxosObra,
-  useSalvarFluxoObra,
-  type FluxoObra,
-} from "@/pages/obras/hooks/useFluxosObra";
-import { SincronizarObrasDialog } from "./SincronizarObrasDialog";
+import { usePermissions } from "@/hooks/usePermissions";
+import { SincronizarObrasDialog } from "@/pages/obras/components/SincronizarObrasDialog";
+import { useFluxosObra, useSalvarFluxoObra, type FluxoObra } from "@/pages/obras/hooks/useFluxosObra";
 import { useFornecedoresLite } from "@/pages/obras/hooks/useFornecedoresLite";
 import {
   achatarEstrutura,
@@ -27,6 +23,7 @@ import {
   type LinhaFluxo,
 } from "@/pages/obras/lib/fluxoObra";
 
+const LISTA = "/obras/fluxos";
 const SEM_PRESTADOR = "__nenhum__";
 const linhaVazia = (base?: LinhaFluxo): LinhaFluxo => ({
   fase: base?.fase ?? "",
@@ -38,20 +35,16 @@ const linhaVazia = (base?: LinhaFluxo): LinhaFluxo => ({
   tarefas: "",
 });
 
-function contarServicos(f: FluxoObra) {
-  return f.estrutura.reduce((a, fase) => a + fase.etapas.reduce((b, e) => b + e.servicos.length, 0), 0);
-}
-
-/** Editor do fluxo: uma linha por serviço, com o caminho (fase e etapa), duração, prestador e tarefas. */
-function EditorFluxoObra({
+/** Uma linha por serviço, com o caminho (fase e etapa), duração, prestador e tarefas. */
+function Editor({
   fluxo,
-  onFechar,
+  onSair,
   onAtualizado,
 }: {
   /** null = fluxo novo. */
   fluxo: FluxoObra | null;
-  onFechar: () => void;
-  /** Chamado ao salvar a mudança de um fluxo que já existia: é aí que se oferece atualizar as obras. */
+  onSair: () => void;
+  /** Mudança salva num fluxo que já existia: é aí que se oferece atualizar as obras. */
   onAtualizado: (f: { id: string; nome: string; estrutura: EstruturaFluxo }) => void;
 }) {
   const salvar = useSalvarFluxoObra();
@@ -72,24 +65,19 @@ function EditorFluxoObra({
     try {
       await salvar.mutateAsync({ id: fluxo?.id, nome, descricao, estrutura });
       toast.success(fluxo ? "Fluxo atualizado" : "Fluxo criado");
-      onFechar();
       if (fluxo) onAtualizado({ id: fluxo.id, nome: nome.trim(), estrutura });
+      else onSair();
     } catch (e) {
       toast.error("Não foi possível salvar", { description: e instanceof Error ? e.message : "Tente de novo." });
     }
   };
 
   return (
-    <FormDialog
-      open
-      onOpenChange={(v) => !v && onFechar()}
-      title={fluxo ? "Editar fluxo de obra" : "Novo fluxo de obra"}
-      description="Cada linha é um serviço, com a fase e a etapa dele. Serviços seguidos da mesma fase e etapa ficam juntos."
-      size="lg"
-      submitLabel="Salvar fluxo"
-      onSubmit={() => void confirmar()}
-      isPending={salvar.isPending}
-      submitDisabled={!nome.trim() || !!plano.erro}
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void confirmar();
+      }}
     >
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -103,6 +91,9 @@ function EditorFluxoObra({
           </div>
         </div>
 
+        <p className="text-sm text-muted-foreground">
+          Cada linha é um serviço. Serviços seguidos da mesma fase e etapa ficam juntos.
+        </p>
         <ul className="space-y-3">
           {linhas.map((l, i) => (
             <li key={i} className="space-y-2 rounded-xl border border-border bg-muted/20 p-3">
@@ -126,15 +117,17 @@ function EditorFluxoObra({
                   aria-label={`Serviço da linha ${i + 1}`}
                 />
               </div>
-              <div className="grid items-center gap-2 sm:grid-cols-[96px_1fr_auto_auto]">
-                <Input
-                  type="number"
-                  min={1}
-                  value={l.duracao_dias}
-                  onChange={(e) => editar(i, { duracao_dias: Number(e.target.value) })}
-                  aria-label={`Duração em dias da linha ${i + 1}`}
-                  title="Duração em dias"
-                />
+              <div className="grid items-center gap-2 sm:grid-cols-[112px_1fr_auto_auto]">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Input
+                    type="number"
+                    min={1}
+                    value={l.duracao_dias}
+                    onChange={(e) => editar(i, { duracao_dias: Number(e.target.value) })}
+                    aria-label={`Duração em dias da linha ${i + 1}`}
+                  />
+                  dias
+                </div>
                 <Select
                   value={l.fornecedor_id ?? SEM_PRESTADOR}
                   onValueChange={(v) => editar(i, { fornecedor_id: v === SEM_PRESTADOR ? null : v })}
@@ -190,101 +183,50 @@ function EditorFluxoObra({
             {plano.erro ? "Preencha fase, etapa e serviço." : `${duracaoTotalDias(plano)} dias no total.`}
           </p>
         </div>
+
+        <div className="flex justify-end gap-2 border-t border-border pt-4">
+          <Button type="button" variant="outline" onClick={onSair}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="brand" loading={salvar.isPending} disabled={!nome.trim() || !!plano.erro}>
+            Salvar fluxo
+          </Button>
+        </div>
       </div>
-    </FormDialog>
+    </form>
   );
 }
 
-/** Lista dos fluxos de obra da empresa, com criar, editar e excluir. */
-export function FluxosObraDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export default function FluxoObraEditorPage() {
+  const { fluxoId } = useParams();
+  const navigate = useNavigate();
+  const { can } = usePermissions();
   const { data: fluxos = [], isLoading } = useFluxosObra();
-  const excluir = useExcluirFluxoObra();
-  const [editando, setEditando] = useState<FluxoObra | "novo" | null>(null);
-  const [aExcluir, setAExcluir] = useState<FluxoObra | null>(null);
   const [sincronizar, setSincronizar] = useState<{ id: string; nome: string; estrutura: EstruturaFluxo } | null>(null);
+  const novo = fluxoId === "novo";
+  const fluxo = fluxos.find((f) => f.id === fluxoId) ?? null;
+  const sair = () => navigate(LISTA);
+
+  if (!can("obras", "edit") || (!novo && !isLoading && !fluxo)) return <Navigate to={LISTA} replace />;
 
   return (
-    <>
-      <Dialog open={open && editando === null} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Fluxos de obra</DialogTitle>
-            <DialogDescription>
-              Modelos de cronograma com duração e prestador padrão. Aplique ao criar uma obra ou no cronograma dela.
-            </DialogDescription>
-          </DialogHeader>
-          {isLoading ? null : fluxos.length === 0 ? (
-            <p className="rounded-xl bg-muted/60 px-3 py-4 text-sm text-muted-foreground">
-              Nenhum fluxo ainda. Crie um aqui ou, numa obra pronta, use "Salvar como fluxo" no cronograma.
-            </p>
-          ) : (
-            <ul className="divide-y divide-black/5">
-              {fluxos.map((f) => (
-                <li key={f.id} className="flex items-center gap-2 py-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink">{f.nome}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {contarServicos(f)} serviços · {duracaoTotalDias(planoDoFluxo(f.estrutura, "2026-01-01"))} dias
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => setEditando(f)}
-                    aria-label={`Editar ${f.nome}`}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => setAExcluir(f)}
-                    aria-label={`Excluir ${f.nome}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Button variant="brand" onClick={() => setEditando("novo")}>
-            <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-            Novo fluxo
-          </Button>
-        </DialogContent>
-      </Dialog>
-
-      {editando !== null && (
-        <EditorFluxoObra
-          fluxo={editando === "novo" ? null : editando}
-          onFechar={() => setEditando(null)}
-          onAtualizado={setSincronizar}
-        />
+    <PilarPage
+      title={novo ? "Novo fluxo de obra" : (fluxo?.nome ?? "Fluxo")}
+      breadcrumbs={[{ label: "Fluxos", to: LISTA }]}
+    >
+      {!novo && !fluxo ? (
+        <Esqueleto forma="formulario" label="Carregando fluxo" />
+      ) : (
+        <Editor key={fluxo?.id ?? "novo"} fluxo={fluxo} onSair={sair} onAtualizado={setSincronizar} />
       )}
-
-      <SincronizarObrasDialog fluxo={sincronizar} onOpenChange={(v) => !v && setSincronizar(null)} />
-
-      <ConfirmDialog
-        open={!!aExcluir}
-        onOpenChange={(v) => !v && setAExcluir(null)}
-        onConfirm={async () => {
-          if (!aExcluir) return;
-          try {
-            await excluir.mutateAsync(aExcluir.id);
-            setAExcluir(null);
-          } catch {
-            toast.error("Não foi possível excluir", { description: "Tente de novo." });
-          }
+      <SincronizarObrasDialog
+        fluxo={sincronizar}
+        onOpenChange={(v) => {
+          if (v) return;
+          setSincronizar(null);
+          sair();
         }}
-        title="Excluir fluxo?"
-        itemName={aExcluir?.nome}
-        description="As obras que já usaram esse fluxo não mudam."
-        variant="destructive"
-        confirmText="Excluir"
-        loading={excluir.isPending}
       />
-    </>
+    </PilarPage>
   );
 }
