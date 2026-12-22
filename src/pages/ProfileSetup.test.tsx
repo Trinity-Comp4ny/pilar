@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   calls: [] as ChainQuery[],
   auth: { getUser: vi.fn(), updateUser: vi.fn() },
   rpc: vi.fn(),
+  upload: vi.fn(),
   refreshProfile: vi.fn(),
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
@@ -20,7 +21,16 @@ vi.mock("@/integrations/supabase/client", async () => {
   const { createSupabaseFrom } = await import("@/test/supabaseChain");
   const chain = createSupabaseFrom((q) => h.resolve(q));
   h.calls = chain.calls;
-  return { supabase: { from: chain.from, auth: h.auth, rpc: h.rpc } };
+  return {
+    supabase: {
+      from: chain.from,
+      auth: h.auth,
+      rpc: h.rpc,
+      storage: {
+        from: () => ({ upload: h.upload, getPublicUrl: (p: string) => ({ data: { publicUrl: `https://cdn/${p}` } }) }),
+      },
+    },
+  };
 });
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ refreshProfile: h.refreshProfile }) }));
 vi.mock("sonner", () => ({ toast: { error: h.toastError, success: h.toastSuccess } }));
@@ -329,6 +339,21 @@ describe("ProfileSetup", () => {
     expect(screen.getByText("Ana Souza")).toBeInTheDocument();
     expect(screen.getByText("Coordenador")).toBeInTheDocument();
     expect(screen.getByText("Etapa 1 de 2")).toBeInTheDocument();
+  });
+
+  it("foto é opcional: mostra as iniciais e, ao escolher, sobe na pasta da pessoa (SPEC 195)", async () => {
+    h.upload.mockResolvedValue({ error: null });
+    renderPage();
+    const user = userEvent.setup();
+    const campo = await screen.findByLabelText("Colocar sua foto");
+    await user.type(screen.getByPlaceholderText("Ex: Maria"), "Maria");
+    await user.type(screen.getByPlaceholderText("Ex: Souza"), "Souza");
+    expect(screen.getByText("MS")).toBeInTheDocument();
+    await user.upload(campo, new File(["x"], "eu.jpg", { type: "image/jpeg" }));
+    expect(await screen.findByRole("img", { name: "Sua foto" })).toBeInTheDocument();
+    expect(h.upload.mock.calls[0][0]).toBe("u1/avatar");
+    const gravou = h.calls.find((c) => c.table === "profiles" && c.op === "update");
+    expect(gravou?.payload).toEqual({ avatar_url: expect.stringMatching(/^https:\/\/cdn\/u1\/avatar\?v=\d+$/) });
   });
 
   it("dono de escritório novo vê a etapa 1 de 4", async () => {

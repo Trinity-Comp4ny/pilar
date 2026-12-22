@@ -30,6 +30,13 @@ describe("lerRespostas", () => {
     expect(r.contexto).toEqual({ ferramentas: ["planilhas"] });
   });
 
+  it("tipo de obra só vale para quem executa obra", () => {
+    const obras = (tipoNegocio: string) =>
+      lerRespostas({ contexto: { tipoNegocio, obras: ["reforma", "castelo"] } }).contexto.obras;
+    expect(obras("obra")).toEqual(["reforma"]);
+    expect(obras("projeto")).toEqual([]);
+  });
+
   it("etapa inválida volta para 1", () => {
     expect(lerRespostas({ etapa_atual: -3 }).etapaAtual).toBe(1);
   });

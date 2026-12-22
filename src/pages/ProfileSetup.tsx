@@ -25,6 +25,8 @@ import {
 } from "@/schemas";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { CampoImagem } from "@/components/onboarding/CampoImagem";
+import { enviarFoto } from "@/lib/envioDeImagem";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { FUNCOES } from "@/lib/perfilEscritorio";
 import { EtapasProgress } from "@/components/onboarding/EtapasProgress";
@@ -46,10 +48,18 @@ type Entrada =
   | { tipo: "dono" }
   | { tipo: "convidado"; empresaNome: string | null; papel: string | null; convidadoPor: string | null };
 
+/** Duas primeiras iniciais; undefined enquanto não há nome. */
+function iniciaisDe(nome: string): string | undefined {
+  const partes = nome.split(/\s+/).filter(Boolean).slice(0, 2);
+  return partes.length > 0 ? partes.map((p) => p[0].toUpperCase()).join("") : undefined;
+}
+
 export default function ProfileSetup() {
   usePageTitle("Configuração do Perfil");
   const [isLoading, setIsLoading] = useState(false);
   const [passo, setPasso] = useState<1 | 2>(1);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [fotoUrl, setFotoUrl] = useState<string | null>(null);
   const [emailDoConvite, setEmailDoConvite] = useState("");
   // Quem já tem senha (OAuth do Google, ou self-serve que definiu no /cadastro)
   // não redefine senha aqui: escondemos o campo e pulamos o updateUser({ password }).
@@ -108,6 +118,7 @@ export default function ProfileSetup() {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) return;
+        setUserId(user.id);
 
         // OAuth = provider google no app_metadata, ou identidade google sem
         // identidade 'email' (conta que nunca teve senha própria).
@@ -127,12 +138,13 @@ export default function ProfileSetup() {
         const { data: profile } = await supabase
           .from("profiles")
           .select(
-            "first_name, last_name, contato, email, empresa_id, funcao, role, empresas(nome, onboarding_completed, modulos_ocultos)"
+            "first_name, last_name, contato, email, avatar_url, empresa_id, funcao, role, empresas(nome, onboarding_completed, modulos_ocultos)"
           )
           .eq("id", user.id)
           .single();
 
         if (profile) {
+          setFotoUrl(profile.avatar_url ?? null);
           setEmailDoConvite(profile.email ?? user.email ?? "");
           form.reset({
             firstName: profile.first_name ?? "",
@@ -233,6 +245,7 @@ export default function ProfileSetup() {
         etapa: "perfil",
         entrada: entrada.tipo,
         funcao: values.funcao || "sem_resposta",
+        tem_foto: Boolean(fotoUrl),
       });
 
       const { data: updatedProfile } = await supabase
@@ -257,12 +270,7 @@ export default function ProfileSetup() {
 
   const empresaDoConvite = entrada.tipo === "convidado" ? entrada.empresaNome : null;
   const quemConvidou = entrada.tipo === "convidado" ? entrada.convidadoPor : null;
-  const iniciais = quemConvidou
-    ?.split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase())
-    .join("");
+  const iniciais = quemConvidou && iniciaisDe(quemConvidou);
 
   return (
     <AuthShell
@@ -338,6 +346,18 @@ export default function ProfileSetup() {
           >
             {passo === 1 ? (
               <>
+                {userId && (
+                  <CampoImagem
+                    alvo="foto"
+                    url={fotoUrl}
+                    reserva={iniciaisDe(`${form.watch("firstName")} ${form.watch("lastName")}`)}
+                    rotulo="Colocar sua foto"
+                    ajuda="Opcional. A equipe reconhece você nas tarefas."
+                    enviar={(arquivo) => enviarFoto(userId, arquivo)}
+                    onEnviada={setFotoUrl}
+                  />
+                )}
+
                 <div className="grid grid-cols-2 gap-3">
                   <FormField
                     control={form.control}

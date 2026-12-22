@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastWarning: vi.fn(),
   rpc: vi.fn(),
+  upload: vi.fn(),
   track: vi.fn(),
 }));
 
@@ -23,7 +24,16 @@ vi.mock("@/integrations/supabase/client", async () => {
   const { createSupabaseFrom } = await import("@/test/supabaseChain");
   const chain = createSupabaseFrom((q) => h.resolve(q));
   h.calls = chain.calls;
-  return { supabase: { from: chain.from, functions: { invoke: h.invoke }, rpc: h.rpc } };
+  return {
+    supabase: {
+      from: chain.from,
+      functions: { invoke: h.invoke },
+      rpc: h.rpc,
+      storage: {
+        from: () => ({ upload: h.upload, getPublicUrl: (p: string) => ({ data: { publicUrl: `https://cdn/${p}` } }) }),
+      },
+    },
+  };
 });
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ profile: h.profile, user: h.user, refreshProfile: h.refreshProfile }),
@@ -67,6 +77,10 @@ const botao = (nome: RegExp | string) => screen.getByRole("button", { name: nome
 const rascunhos = () => h.calls.filter((c) => c.table === "onboarding_respostas" && c.op === "upsert");
 const updates = () => h.calls.filter((c) => c.table === "empresas" && c.op === "update");
 
+/** Banco vazio: só o projeto criado devolve id. */
+const padrao = (q: ChainQuery): ChainResult =>
+  q.table === "projetos" && q.op === "insert" ? { data: { id: "ex1" } } : { error: null };
+
 type Usuario = ReturnType<typeof userEvent.setup>;
 
 /** Confirma o escritório e cai na primeira tela do onboarding inteligente. */
@@ -84,7 +98,8 @@ beforeEach(() => {
   h.user = { id: "u1", email: "dono@alfaeng.com.br" };
   h.refreshProfile.mockResolvedValue(undefined);
   h.invoke.mockResolvedValue({ data: { success: true }, error: null });
-  h.resolve.mockImplementation(() => ({ error: null }));
+  h.resolve.mockImplementation((q) => padrao(q));
+  h.upload.mockResolvedValue({ error: null });
   h.rpc.mockResolvedValue({ error: null });
 });
 
@@ -137,8 +152,41 @@ describe("CompanySetup · Confirme seu escritório (etapa 3)", () => {
       nome: "Escritório Seed",
       cnpj: null,
       site: null,
+      email: null,
     });
     expect(updates()[0]?.filters).toContainEqual(["eq", "id", "e1"]);
+  });
+
+  it("grava o e-mail do escritório e recusa um inválido", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    const email = screen.getByLabelText("E-mail do escritório");
+    await user.type(email, "contato@");
+    await user.click(continuar());
+    expect(await screen.findByText("E-mail inválido")).toBeInTheDocument();
+    expect(updates()).toHaveLength(0);
+    await user.type(email, "alfa.com.br");
+    await irParaWizard(user);
+    expect(updates()[0]?.payload).toMatchObject({ email: "contato@alfa.com.br" });
+  });
+
+  it("logo sobe na hora, na pasta da empresa, e aparece na tela", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await user.upload(screen.getByLabelText("Enviar logo"), new File(["x"], "marca.png", { type: "image/png" }));
+    expect(await screen.findByRole("img", { name: "Logo do escritório" })).toBeInTheDocument();
+    expect(h.upload.mock.calls[0][0]).toMatch(/^e1\/logo-\d+\.png$/);
+    expect(updates()[0]?.payload).toEqual({ logo_url: expect.stringMatching(/^https:\/\/cdn\/e1\/logo-/) });
+    expect(screen.getByRole("button", { name: "Trocar logo" })).toBeInTheDocument();
+  });
+
+  it("logo que falha avisa e não impede de seguir", async () => {
+    h.upload.mockResolvedValue({ error: new Error("rede") });
+    renderPage();
+    const user = userEvent.setup();
+    await user.upload(screen.getByLabelText("Enviar logo"), new File(["x"], "marca.png", { type: "image/png" }));
+    await waitFor(() => expect(h.toastError).toHaveBeenCalledWith("Não foi possível enviar o logo", expect.anything()));
+    await irParaWizard(user);
   });
 
   it("e-mail pessoal não gera sugestão de site", () => {
@@ -262,7 +310,9 @@ describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 194)", () =>
 
     await escolher(user, "button", "Arquitetura");
     await escolher(user, "button", "Estrutural");
-    expect(previa()).toHaveAccessibleName(/Primeiro fluxo: Arquitetura, Estrutural\./);
+    expect(previa()).toHaveAccessibleName(
+      /Primeiro fluxo: Arquitetura, Estrutural\. Cerca de 68 dias úteis\. Um projeto de exemplo/
+    );
     await user.click(continuar());
 
     await escolher(user, "radio", "Coordenação de projetos");
@@ -317,7 +367,7 @@ describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 194)", () =>
     });
     const ultimo = rascunhos().at(-1)?.payload as Record<string, unknown>;
     expect(ultimo).toMatchObject({
-      versao: 2,
+      versao: 3,
       dores: ["prazos"],
       contexto: { tipoNegocio: "projeto", funcao: "coordenador", porte: "6-15", inicio: "projeto" },
     });
@@ -335,9 +385,48 @@ describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 194)", () =>
     await irParaWizard(user);
     await escolher(user, "radio", "Gestão e execução de obra");
     await user.click(continuar());
-    expect(await screen.findByRole("heading", { name: "Qual é a sua parte?" })).toBeInTheDocument();
-    expect(screen.getByText("Pergunta 2 de 5")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Que obra vocês fazem?" })).toBeInTheDocument();
+    expect(screen.getByText("Pergunta 2 de 6")).toBeInTheDocument();
     expect(previa()).toHaveAccessibleName(/Menu: Início, Gestão, Obras\./);
+
+    // Cada tipo de obra vira um cronograma pronto, e não há projeto de exemplo para quem não usa Projetos.
+    await escolher(user, "button", "Reforma");
+    expect(previa()).toHaveAccessibleName(/Cronogramas de obra: Reforma, cerca de \d+ dias\./);
+    expect(previa()).not.toHaveAccessibleName(/projeto de exemplo/);
+    await user.click(continuar());
+    for (let i = 0; i < 4; i++) await user.click(pular());
+    await user.click(botao(/Entrar na Pilar/));
+    await screen.findByTestId("inicio");
+    const cronogramas = h.calls.filter((c) => c.table === "fluxos_obra" && c.op === "insert");
+    expect(cronogramas[0]?.payload).toMatchObject([{ empresa_id: "e1", nome: "Reforma" }]);
+    expect(h.calls.some((c) => c.table === "projetos" && c.op === "insert")).toBe(false);
+  });
+
+  it("olhar antes de cadastrar abre o projeto de exemplo", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await irParaWizard(user);
+    await escolher(user, "radio", "Escritório de projeto");
+    await user.click(continuar());
+    for (let i = 0; i < 4; i++) await user.click(pular());
+    await escolher(user, "radio", "Olhar antes de cadastrar");
+    await user.click(continuar());
+    await user.click(botao(/Ver o projeto de exemplo/));
+    expect(await screen.findByTestId("destino")).toHaveTextContent("/projetos/ex1");
+  });
+
+  it("exemplo que falha não assusta: a pessoa entra no Início sem aviso", async () => {
+    h.resolve.mockImplementation((q) =>
+      q.table === "projetos" && q.op === "insert" ? { error: { message: "boom" } } : padrao(q)
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await irParaWizard(user);
+    for (let i = 0; i < 6; i++) await user.click(pular());
+    await user.click(botao(/Entrar na Pilar/));
+    expect(await screen.findByTestId("inicio")).toBeInTheDocument();
+    expect(h.toastWarning).not.toHaveBeenCalled();
+    expect(h.track).toHaveBeenCalledWith("onboarding_personalizado", expect.objectContaining({ falhas: ["exemplo"] }));
   });
 
   it("na última tela dá para religar um módulo, e sobra sempre pelo menos um", async () => {
@@ -440,7 +529,7 @@ describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 194)", () =>
               dor_principal: "prazos",
               texto_livre: null,
               contexto: { tipoNegocio: "projeto" },
-              etapa_atual: 4,
+              etapa_atual: 5,
               concluido_em: null,
             },
           }
@@ -449,14 +538,14 @@ describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 194)", () =>
   };
 
   it("quem fechou a aba volta de onde parou, sem refazer o escritório", async () => {
-    rascunho(2);
+    rascunho(3);
     renderPage();
     expect(await screen.findByRole("heading", { name: "O que mais pesa hoje?" })).toBeInTheDocument();
     expect(screen.getByText("Pergunta 4 de 6")).toBeInTheDocument();
   });
 
   it("rascunho do questionário antigo recomeça do início", async () => {
-    rascunho(1);
+    rascunho(2);
     renderPage();
     await irParaWizard(userEvent.setup());
     expect(screen.getByText("Pergunta 1 de 6")).toBeInTheDocument();

@@ -1,5 +1,6 @@
 import type { Objetivo } from "@/lib/perfilEscritorio";
 import type { FeatureModuleId as ModuleId } from "@/lib/features";
+import type { TipoObra } from "@/lib/onboarding/fluxosProntos";
 import type { Inicio, TipoNegocio } from "@/lib/onboarding/personalizacao";
 
 /**
@@ -8,8 +9,11 @@ import type { Inicio, TipoNegocio } from "@/lib/onboarding/personalizacao";
  * `onboarding_respostas` (a migration valida a lista de dores: mudou aqui, mude lá).
  */
 
-/** 2 = perguntas que personalizam o app (SPEC 194). A versão 1 perguntava aprofundamento, projetos e ferramentas. */
-export const VERSAO_QUESTIONARIO = 2;
+/**
+ * Muda quando a numeração das telas muda: rascunho de outra versão recomeça. 1 = aprofundamento, projetos e
+ * ferramentas; 2 = perguntas que personalizam o app (SPEC 194); 3 = entrou "que obra vocês fazem" (SPEC 195).
+ */
+export const VERSAO_QUESTIONARIO = 3;
 export const MAX_DORES = 3;
 
 export const DORES = [
@@ -166,6 +170,7 @@ export interface RespostasOnboarding {
     ferramentas?: Ferramenta[];
     tipoNegocio?: TipoNegocio;
     entregas?: string[];
+    obras?: TipoObra[];
     funcao?: string;
     porte?: string;
     inicio?: Inicio;

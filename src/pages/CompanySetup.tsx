@@ -4,12 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CampoImagem } from "@/components/onboarding/CampoImagem";
+import { enviarLogo } from "@/lib/envioDeImagem";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { analytics } from "@/lib/analytics";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Building2, Globe, Hash } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Globe, Hash, Mail } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -48,13 +50,14 @@ function formatarCnpj(v: string): string {
 
 /**
  * Configuração do escritório pelo dono (SPEC 149), etapas 3 e 4 de 4:
- * "Seu escritório" (nome, CNPJ, site) e as perguntas que montam o app (SPEC 194).
+ * "Seu escritório" (logo, nome, CNPJ, site, e-mail) e as perguntas que montam o app (SPEC 194).
  * Tudo que o ultra-admin anotou na criação já vem preenchido.
  */
 export default function CompanySetup() {
   usePageTitle("Configuração da Empresa");
   const [etapa, setEtapa] = useState<Etapa>("escritorio");
   const [isLoading, setIsLoading] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [concluindo, setConcluindo] = useState(false);
   const navigate = useNavigate();
   const { user, profile, refreshProfile } = useAuth();
@@ -76,7 +79,9 @@ export default function CompanySetup() {
       name: empresa.nome ?? "",
       cnpj: empresa.cnpj ? formatarCnpj(empresa.cnpj) : "",
       site: empresa.site ?? "",
+      email: empresa.email ?? "",
     });
+    setLogoUrl(empresa.logo_url ?? null);
     setHydrated(true);
   }, [profile?.empresas, hydrated, reset]);
 
@@ -109,6 +114,7 @@ export default function CompanySetup() {
           nome: values.name,
           cnpj: values.cnpj || null,
           site: normalizarSite(values.site ?? ""),
+          email: values.email || null,
           ...doEndereco,
         })
         .eq("id", empresaId);
@@ -127,6 +133,8 @@ export default function CompanySetup() {
         etapa: "escritorio",
         tem_site: Boolean(values.site),
         tem_cnpj: Boolean(values.cnpj),
+        tem_email: Boolean(values.email),
+        tem_logo: Boolean(logoUrl),
       });
       setEtapa("wizard");
     } catch (err: unknown) {
@@ -154,7 +162,7 @@ export default function CompanySetup() {
     setConcluindo(true);
     try {
       const { funcao, porte, tipoNegocio, inicio, entregas = [] } = finais.contexto;
-      const { falhas, ocultos } = await aplicarPersonalizacao(finais, empresaId, user.id);
+      const { falhas, ocultos, exemploId } = await aplicarPersonalizacao(finais, empresaId, user.id);
 
       const disciplinas = entregas.filter((e) => DISCIPLINAS.some((d) => d.value === e));
       const { error } = await supabase
@@ -170,7 +178,8 @@ export default function CompanySetup() {
 
       await salvar({ ...finais, concluidoEm: new Date().toISOString() });
       // Atualizar o perfil faz o guarda de rota tirar a pessoa daqui: o destino vai junto para ele respeitar.
-      const destino = primeiroPasso(inicio)?.rota ?? "/inicio";
+      const destino =
+        inicio === "explorar" && exemploId ? `/projetos/${exemploId}` : (primeiroPasso(inicio)?.rota ?? "/inicio");
       navigate("/company-setup", { replace: true, state: { destino } });
       await refreshProfile();
 
@@ -189,11 +198,13 @@ export default function CompanySetup() {
         inicio: inicio ?? "sem_resposta",
         modulos_ocultos: ocultos,
         falhas,
+        tem_exemplo: Boolean(exemploId),
       });
       analytics.track("onboarding_objetivo_escolhido", { objetivo: plano.objetivo });
       analytics.track("empresa_onboarding_concluido", { empresa_id: empresaId });
 
-      if (falhas.length > 0) {
+      // Sem o exemplo a pessoa não perde nada que escolheu: fica só no monitoramento.
+      if (falhas.some((f) => f !== "exemplo")) {
         toast.warning("Parte da personalização não foi salva", {
           description: "Você ajusta o menu em Configurações e os blocos no próprio Início.",
         });
@@ -266,6 +277,18 @@ export default function CompanySetup() {
 
             <Form {...form}>
               <form onSubmit={form.handleSubmit(salvarEscritorio)} className="space-y-5">
+                {empresaId && (
+                  <CampoImagem
+                    alvo="logo"
+                    url={logoUrl}
+                    reserva={<Building2 aria-hidden="true" className="h-5 w-5" />}
+                    rotulo="Enviar logo"
+                    ajuda="Sai no topo das suas propostas em PDF. PNG, JPG ou SVG."
+                    enviar={(arquivo) => enviarLogo(empresaId, arquivo)}
+                    onEnviada={setLogoUrl}
+                  />
+                )}
+
                 <FormField
                   control={form.control}
                   name="name"
@@ -336,6 +359,31 @@ export default function CompanySetup() {
                 </div>
 
                 <ResultadoReceita consulta={receita} />
+
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-ink-soft font-medium">E-mail do escritório</FormLabel>
+                      <div className="relative group">
+                        <Mail className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
+                        <FormControl>
+                          <Input
+                            {...field}
+                            type="email"
+                            placeholder="contato@meusite.com.br"
+                            className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
+                          />
+                        </FormControl>
+                      </div>
+                      <p className="text-xs text-ink-soft">
+                        É para cá que o cliente responde quando recebe uma proposta.
+                      </p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <Button
                   variant="brand"

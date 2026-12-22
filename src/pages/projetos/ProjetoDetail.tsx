@@ -12,6 +12,7 @@ import { useProjetoDetail } from "./hooks/useProjetoDetail";
 import { ProjetoDetailHeader } from "./components/ProjetoDetailHeader";
 import { ProjetoDetailInfo } from "./components/ProjetoDetailInfo";
 import { AvisoFluxoAlterado } from "./components/AvisoFluxoAlterado";
+import { AvisoProjetoDeExemplo } from "./components/AvisoProjetoDeExemplo";
 import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
 import { PainelProjetoCarregando } from "./components/PainelProjeto";
 import { ProjetoDetailTabs } from "./components/ProjetoDetailTabs";
@@ -159,6 +160,7 @@ export default function ProjetoDetail() {
         </div>
       )}
 
+      <AvisoProjetoDeExemplo id={projeto.id} nome={projeto.nome} canEdit={canEdit} />
       <AvisoFluxoAlterado projetoId={projeto.id} canEdit={canEdit} />
 
       <ProjetoDetailTabs

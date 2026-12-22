@@ -9,6 +9,7 @@ import {
   INICIOS,
   TIPOS_NEGOCIO,
   blocosDoInicio,
+  diasDoFluxo,
   doresOferecidas,
   entregasDoTipo,
   iniciosOferecidos,
@@ -110,10 +111,16 @@ describe("primeiro fluxo", () => {
     expect(montarFluxo("projeto", ["estrutural", "instalacoes"])?.disciplinas.map((d) => d.ordem)).toEqual([1, 1]);
   });
   it("sob medida é sequência, na ordem do trabalho e não do clique", () => {
-    expect(montarFluxo("sob_medida", ["instalacao", "medicao"])?.disciplinas).toEqual([
+    expect(montarFluxo("sob_medida", ["instalacao", "medicao"])?.disciplinas).toMatchObject([
       { nome: "Medição", ordem: 1 },
       { nome: "Instalação", ordem: 2 },
     ]);
+  });
+  it("o prazo soma as etapas em sequência e, em cada uma, conta a disciplina mais longa", () => {
+    const so = (e: string) => diasDoFluxo(montarFluxo("projeto", [e])!);
+    expect(diasDoFluxo(montarFluxo("projeto", ["arquitetura", "estrutural", "instalacoes"])!)).toBe(
+      so("arquitetura") + Math.max(so("estrutural"), so("instalacoes"))
+    );
   });
   it("só obra não tem fluxo", () => {
     expect(entregasDoTipo("obra")).toEqual([]);
