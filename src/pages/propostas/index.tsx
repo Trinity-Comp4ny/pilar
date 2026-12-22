@@ -204,7 +204,7 @@ export default function Propostas() {
       ) : (
         <ViewSwitcher options={SEGMENTOS} value={segmento} onChange={setSegmento} ariaLabel="Situação" />
       )}
-      <FilterPopover count={activeAdvancedFilters} onClear={clearFilters}>
+      <FilterPopover resultados={filteredPropostas.length} count={activeAdvancedFilters} onClear={clearFilters}>
         <div className="space-y-4 p-4">
           <div className="space-y-1.5">
             <Label>Cliente</Label>

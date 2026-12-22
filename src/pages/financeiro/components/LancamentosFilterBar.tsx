@@ -201,6 +201,7 @@ export function LancamentosFilterBar({
             fornecedores={fornecedores}
             formaOptions={formaOptions}
             count={filtrosCount}
+            resultados={total}
           />
 
           <FilterClear count={hasActive ? 1 : 0} onClick={onReset} />
@@ -277,6 +278,7 @@ function FiltrosPopover({
   fornecedores,
   formaOptions,
   count,
+  resultados,
 }: {
   filters: LancamentosFilters;
   onChange: (next: Partial<LancamentosFilters>) => void;
@@ -288,6 +290,7 @@ function FiltrosPopover({
   fornecedores: MultiSelectOption[];
   formaOptions: MultiSelectOption[];
   count: number;
+  resultados: number;
 }) {
   const toggleForma = (value: string) => {
     const set = new Set(filters.formasPagamento);
@@ -299,6 +302,7 @@ function FiltrosPopover({
   return (
     <FilterPopover
       count={count}
+      resultados={resultados}
       onClear={() =>
         onChange({
           status: "todos",

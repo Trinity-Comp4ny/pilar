@@ -220,7 +220,8 @@ export default function Leads() {
     );
   };
 
-  const leadsPorEtapa = agruparPorEtapa(leads.filter(matchesFilters), etapas);
+  const filtrados = leads.filter(matchesFilters);
+  const leadsPorEtapa = agruparPorEtapa(filtrados, etapas);
   const getLeadsByEtapa = (etapaId: string) => sortLeads(leadsPorEtapa.get(etapaId) ?? []);
 
   const getAllFilteredLeads = () => sortLeads(leads.filter(matchesFilters));
@@ -510,6 +511,7 @@ export default function Leads() {
       />
       <FiltrosAgrupados
         onLimparTudo={limparGrupo}
+        resultados={filtrados.length}
         filtros={[
           {
             id: "origem",

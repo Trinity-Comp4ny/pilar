@@ -40,6 +40,8 @@ interface FormDialogProps {
   submitDisabled?: boolean;
   /** Dialog aberto de dentro de outro dialog (ex.: SettingsDialog, z-60): "z-70" nos dois. */
   zClassName?: string;
+  /** "painel": abre na lateral no computador, para escrever sem perder a página de vista. */
+  forma?: "modal" | "painel";
   children: React.ReactNode;
 }
 
@@ -56,6 +58,7 @@ export function FormDialog({
   isPending = false,
   submitDisabled = false,
   zClassName,
+  forma,
   children,
 }: FormDialogProps) {
   const medir = useMedirFormulario(open, typeof title === "string" ? title : null);
@@ -63,7 +66,7 @@ export function FormDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => !isPending && medir.aoAlternar(next, onOpenChange)}>
       {/* max-w vem por último no cn: tailwind-merge sobrepõe o default do DialogContent. */}
-      <DialogContent className={cn(SIZE[size], zClassName)} overlayClassName={zClassName}>
+      <DialogContent forma={forma} className={cn(SIZE[size], zClassName)} overlayClassName={zClassName}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

@@ -13,6 +13,7 @@ interface Props {
   valor: FiltrosClientesValor;
   origens: string[];
   onChange: (proximo: FiltrosClientesValor) => void;
+  resultados?: number;
 }
 
 function Secao({
@@ -54,7 +55,7 @@ function Secao({
 const TODOS = { value: "all", label: "Todos" };
 
 /** Um botão "Filtros" no lugar de quatro seletores sempre abertos. */
-export function FiltrosClientes({ valor, origens, onChange }: Props) {
+export function FiltrosClientes({ valor, origens, onChange, resultados }: Props) {
   const ativos =
     (valor.tipo !== "all" ? 1 : 0) +
     (valor.origem !== "all" ? 1 : 0) +
@@ -64,6 +65,7 @@ export function FiltrosClientes({ valor, origens, onChange }: Props) {
   return (
     <FilterPopover
       count={ativos}
+      resultados={resultados}
       onClear={() => onChange({ tipo: "all", origem: "all", projeto: "all", portal: "all" })}
     >
       <Secao

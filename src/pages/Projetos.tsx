@@ -444,6 +444,7 @@ export default function ProjetosKanban() {
         disciplinas={disciplinas}
         filters={filters}
         onChange={setFilters}
+        resultados={filteredProjetos.length}
       />
     </FilterBar>
   );

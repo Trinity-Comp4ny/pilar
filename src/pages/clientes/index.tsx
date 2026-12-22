@@ -398,6 +398,7 @@ export default function Clientes() {
       }
     >
       <FiltrosClientes
+        resultados={isFetching ? undefined : total}
         valor={{ tipo: filterTipo, origem: filterOrigem, projeto: filterProjeto, portal: filterPortal }}
         origens={origens}
         onChange={(v) => {

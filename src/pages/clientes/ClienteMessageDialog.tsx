@@ -51,6 +51,7 @@ export function ClienteMessageDialog({
         </>
       }
       size="md"
+      forma="painel"
       onSubmit={handleSend}
       isPending={isSending}
       submitDisabled={!message.trim() || !subject.trim() || !cliente}
@@ -67,8 +68,8 @@ export function ClienteMessageDialog({
             id="message"
             value={message}
             onChange={(e) => onMessageChange(e.target.value)}
-            placeholder="Digite sua mensagem aqui..."
-            rows={4}
+            placeholder="Escreva aqui"
+            rows={12}
           />
         </div>
       </div>

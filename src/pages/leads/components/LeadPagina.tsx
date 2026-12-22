@@ -1,20 +1,22 @@
 import {
   AlertTriangle,
-  ArrowRight,
   Calculator,
   Calendar,
   CheckCircle2,
   Copy,
   FileText,
   FolderPlus,
+  Mail,
+  MessageCircle,
   MoreHorizontal,
   Pencil,
+  Phone,
   Trash2,
   UserPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PilarPage } from "@/components/PilarPage";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -23,9 +25,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { usePouso } from "@/components/motion/cardVoador";
@@ -34,26 +33,18 @@ import { MargemPropostaBadge } from "@/components/MargemPropostaBadge";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { usePermissions } from "@/hooks/usePermissions";
 import { type Lead, type LeadUpdate } from "@/hooks/useLeads";
-import { PROPOSTA_STATUS_CONFIG, type Proposta } from "@/hooks/usePropostas";
+import { type Proposta } from "@/hooks/usePropostas";
 import { formatDate, formatDateDisplay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { statusExibido } from "@/pages/leads/lib/comercial";
-import { etapaDoLead } from "@/pages/leads/lib/etapas";
+import { linksDeContato } from "@/pages/leads/lib/contatoDoLead";
 import type { LeadEtapa } from "@/pages/leads/hooks/useLeadEtapas";
 import { useLeadAtividades } from "../hooks/useLeadAtividades";
+import { EtapaDoLead } from "./EtapaDoLead";
 import { LeadAtividadesPanel } from "./LeadAtividadesPanel";
 import { LeadPropostasPanel } from "./LeadPropostasPanel";
 import { ProximoPasso } from "./ProximoPasso";
 import { sugestaoDoLead } from "../lib/proximoPasso";
-
-const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  Novo: { label: "Novo", color: "bg-info-soft text-info-strong" },
-  "Em contato": { label: "Em Contato", color: "bg-highlight-soft text-highlight-strong" },
-  Proposta: { label: "Proposta", color: "bg-warning-soft text-warning-strong" },
-  Negociação: { label: "Em Negociação", color: "bg-brand text-ink" },
-  Ganho: { label: "Ganho", color: "bg-positive/10 text-positive-strong" },
-  Perdido: { label: "Perdido", color: "bg-danger-soft text-danger-strong" },
-};
 
 interface LeadMember {
   id: string;
@@ -112,12 +103,15 @@ export function LeadPagina({
   const podeVerMargem = can("financeiro");
   const { adicionar, data: atividades } = useLeadAtividades(lead.id);
 
-  const statusConfig = STATUS_CONFIG[lead.status];
-  const etapa = etapaDoLead(lead, etapas);
+  const links = linksDeContato(lead.contato, lead.email);
+  const contatos = [
+    { nome: "Ligar", href: links.ligar, icone: Phone },
+    { nome: "WhatsApp", href: links.whatsapp, icone: MessageCircle },
+    { nome: "E-mail", href: links.email, icone: Mail },
+  ].filter((c) => c.href);
   const responsavel = members.find((m) => m.id === lead.responsavel_id);
   const nomeCompleto = [lead.nome, lead.sobrenome].filter(Boolean).join(" ");
   const propStatus = proposta ? statusExibido(proposta) : null;
-  const propStatusConfig = propStatus ? PROPOSTA_STATUS_CONFIG[propStatus] : null;
   const podeConverterProjeto = !!proposta && proposta.projeto_id == null;
   const emAberto = lead.status !== "Perdido" && lead.status !== "Ganho";
 
@@ -176,20 +170,6 @@ export function LeadPagina({
           </DropdownMenuItem>
           {canEdit && (
             <>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <ArrowRight className="mr-2 h-3.5 w-3.5" /> Mover para
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  {etapas
-                    .filter((e) => e.id !== etapa?.id)
-                    .map((e) => (
-                      <DropdownMenuItem key={e.id} onClick={() => onMoverEtapa(e)}>
-                        {e.nome}
-                      </DropdownMenuItem>
-                    ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
               <DropdownMenuItem onClick={() => onEdit(lead)}>
                 <Pencil className="mr-2 h-3.5 w-3.5" /> Editar
               </DropdownMenuItem>
@@ -208,10 +188,23 @@ export function LeadPagina({
     <PilarPage title={nomeCompleto} breadcrumbs={[{ label: "Leads", to: "/gestao/leads" }]} actions={acoes}>
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Badge className={statusConfig?.color}>{etapa?.nome ?? statusConfig?.label ?? lead.status}</Badge>
+          <EtapaDoLead lead={lead} etapas={etapas} canEdit={canEdit} onMover={onMoverEtapa} />
           {lead.status === "Perdido" && <AlertTriangle size={14} className="text-danger-strong" aria-hidden="true" />}
           {lead.empresa_lead && <span className="truncate text-sm text-muted-foreground">{lead.empresa_lead}</span>}
         </div>
+
+        {contatos.length > 0 && (
+          <div className="flex gap-2" aria-label="Falar com o lead" role="group">
+            {contatos.map(({ nome, href, icone: Icone }) => (
+              <Button key={nome} asChild size="sm" variant="outline" className="max-md:h-11 max-md:flex-1">
+                <a href={href} {...(nome === "WhatsApp" && { target: "_blank", rel: "noreferrer" })}>
+                  <Icone className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  {nome}
+                </a>
+              </Button>
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0 space-y-4">
@@ -286,7 +279,7 @@ export function LeadPagina({
                 <div className="space-y-2 rounded-xl border border-border bg-card p-4">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold">Proposta</h3>
-                    {propStatusConfig && <Badge className={propStatusConfig.color}>{propStatusConfig.label}</Badge>}
+                    {propStatus && <StatusBadge domain="proposta" status={propStatus} />}
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                     {proposta.valor_proposto != null && (
