@@ -405,6 +405,15 @@
     animation: traco-check-lucide 0.24s var(--ease-out-quint) backwards;
   }
 
+  /* Barra de proporção: quando o valor muda, ela vai até o novo tamanho. */
+  .barra-viva {
+    transition:
+      width 0.32s var(--ease-out-quint),
+      left 0.32s var(--ease-out-quint),
+      right 0.32s var(--ease-out-quint),
+      background-color 0.2s ease-out;
+  }
+
   .recolhivel[data-state="open"] {
     animation: recolhivel-abre 0.26s var(--ease-out-quint);
   }
@@ -413,6 +422,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .barra-viva {
+      transition: none;
+    }
     .pilar-mark--rhythm path,
     .pilar-mark--draw path,
     .pilar-mark--build path,

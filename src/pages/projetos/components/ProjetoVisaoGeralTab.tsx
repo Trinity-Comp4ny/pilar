@@ -11,6 +11,7 @@ import { isDiscAtrasada, type DisciplinaResponsavel } from "@/types/projetos";
 import { usePagamentosProjeto } from "../hooks/usePagamentosProjeto";
 import { useProjetoTimeline } from "../hooks/useProjetoTimeline";
 import { TIPO_LABEL } from "./ProjetoHistoricoTab";
+import { useGrafico } from "@/components/motion/useGrafico";
 
 interface ProjetoVisaoGeralTabProps {
   projetoId: string;
@@ -115,6 +116,8 @@ export function ProjetoVisaoGeralTab({
         { nome: "Atrasado", valor: resumo.totalAtrasado, cor: "hsl(var(--chart-danger))" },
       ]
     : [];
+  const pagamentosMov = useGrafico("projeto-pagamentos", pagamentosChart);
+  const horasMov = useGrafico("projeto-horas", horas);
 
   const totalEntregas = entregas?.total ?? 0;
   const aprovadas = entregas?.aprovadas ?? 0;
@@ -154,6 +157,7 @@ export function ProjetoVisaoGeralTab({
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
+                          {...pagamentosMov.serie}
                           data={porStatus}
                           dataKey="valor"
                           nameKey="nome"
@@ -171,6 +175,7 @@ export function ProjetoVisaoGeralTab({
                           ))}
                         </Pie>
                         <Tooltip
+                          {...pagamentosMov.dica}
                           content={({ active, payload }) =>
                             active && payload?.[0] ? (
                               <CaixaTooltip>
@@ -217,6 +222,7 @@ export function ProjetoVisaoGeralTab({
                     <XAxis type="number" tick={EIXO} axisLine={false} tickLine={false} />
                     <YAxis type="category" dataKey="nome" tick={EIXO} axisLine={false} tickLine={false} width={92} />
                     <Tooltip
+                      {...horasMov.dica}
                       cursor={{ fill: "hsl(var(--chart-grid) / 0.4)" }}
                       content={({ active, payload, label }) =>
                         active && payload?.length ? (
@@ -228,8 +234,20 @@ export function ProjetoVisaoGeralTab({
                         ) : null
                       }
                     />
-                    <Bar dataKey="estimadas" fill="hsl(var(--chart-neutral))" radius={[0, 4, 4, 0]} barSize={9} />
-                    <Bar dataKey="realizadas" fill="hsl(var(--chart-info))" radius={[0, 4, 4, 0]} barSize={9} />
+                    <Bar
+                      {...horasMov.serie}
+                      dataKey="estimadas"
+                      fill="hsl(var(--chart-neutral))"
+                      radius={[0, 4, 4, 0]}
+                      barSize={9}
+                    />
+                    <Bar
+                      {...horasMov.serie}
+                      dataKey="realizadas"
+                      fill="hsl(var(--chart-info))"
+                      radius={[0, 4, 4, 0]}
+                      barSize={9}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               )}

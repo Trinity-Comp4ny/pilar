@@ -25,6 +25,7 @@ import { usePendenciasMensais } from "../hooks/usePendenciasMensais";
 import { useEtapasAReceber } from "../hooks/useEtapasAReceber";
 import { EtapasAReceberCard } from "../components/EtapasAReceberCard";
 import { comPrevistas } from "../lib/etapasAReceber";
+import { useGrafico } from "@/components/motion/useGrafico";
 import { CaixaPrevistoCard } from "../components/CaixaPrevistoCard";
 import { PedeAcaoCard } from "../components/PedeAcaoCard";
 
@@ -71,12 +72,14 @@ function VisaoGeralSkeleton() {
 }
 
 interface DonutProps {
+  id: string;
   data: Array<{ name: string; value: number; color: string }>;
   totalLabel: string;
 }
 
-function DonutChart({ data, totalLabel }: DonutProps) {
+function DonutChart({ id, data, totalLabel }: DonutProps) {
   const formatCurrency = useMoneyMask();
+  const { serie, dica } = useGrafico(id, data);
   const total = data.reduce((acc, item) => acc + item.value, 0);
 
   // O gráfico é desenho: o Recharts marca cada fatia como imagem sem texto alternativo
@@ -92,6 +95,7 @@ function DonutChart({ data, totalLabel }: DonutProps) {
         <ResponsiveContainer width="100%" height="100%">
           <PieChart accessibilityLayer={false}>
             <Pie
+              {...serie}
               data={data}
               cx="50%"
               cy="50%"
@@ -139,7 +143,7 @@ function DonutChart({ data, totalLabel }: DonutProps) {
                 }}
               />
             </Pie>
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip {...dica} content={<CustomTooltip />} />
           </PieChart>
         </ResponsiveContainer>
       </div>
@@ -170,6 +174,7 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
     isFetching,
     dataUpdatedAt,
     isError,
+    isPlaceholderData,
     refetch,
   } = useFinanceData(dateFrom, dateTo);
   const { data: recentes = [], isLoading: recentesLoading } = useLancamentosRecentes();
@@ -230,220 +235,229 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
         <PedeAcaoCard onAbrirLancamento={abrirLancamento} onNavigateTab={onNavigateTab} />
       </div>
 
-      {/* KPIs uniformes: Lucro líquido é o primeiro do grid (métrica da tagline), margem no subtítulo.
+      {/* O que depende do período. Esmaecido = ainda é o número do período anterior. */}
+      <div
+        aria-busy={isPlaceholderData}
+        className={cn(
+          "space-y-8 transition-opacity duration-200 motion-reduce:transition-none",
+          isPlaceholderData && "opacity-50 delay-100"
+        )}
+      >
+        {/* KPIs uniformes: Lucro líquido é o primeiro do grid (métrica da tagline), margem no subtítulo.
           Os 5 numa linha pela largura real (container): em 1440 px o grid de 3 colunas quebrava
           em 2 linhas (~220 px). O "Atualizado" divide a linha do gatilho, e a faixa recolhe com
           resumo (auditoria de espaço, 2026-11). */}
-      <CollapsibleKpiSection
-        storageKey="financeiro-visao"
-        controls={<DataFrescor updatedAt={dataUpdatedAt} isFetching={isFetching} onRefresh={() => void refetch()} />}
-        resumo={
-          <KpiResumo
-            itens={[
-              {
-                texto: `lucro ${formatCurrency(stats.saldo, { compact: true })} (${margem})`,
-                alerta: stats.saldo < 0,
-              },
-              { texto: `receitas ${formatCurrency(stats.receitasTotal, { compact: true })}` },
-              { texto: `despesas ${formatCurrency(stats.despesasTotal, { compact: true })}` },
-              { texto: `a receber ${formatCurrency(stats.aReceber.total, { compact: true })}` },
-              { texto: `a pagar ${formatCurrency(stats.aPagar.total, { compact: true })}` },
-            ]}
-          />
-        }
-      >
-        <div className="@container pb-2">
-          <div className="grid w-full grid-cols-2 gap-2 @3xl:grid-cols-3 @5xl:grid-cols-5">
-            <KPICard
-              density="compact"
-              emphasis="primary"
-              label="Lucro líquido"
-              value={stats.saldo}
-              tone={stats.saldo >= 0 ? "positive" : "danger"}
-              subtitle={`Margem de ${margem}`}
+        <CollapsibleKpiSection
+          storageKey="financeiro-visao"
+          controls={<DataFrescor updatedAt={dataUpdatedAt} isFetching={isFetching} onRefresh={() => void refetch()} />}
+          resumo={
+            <KpiResumo
+              itens={[
+                {
+                  texto: `lucro ${formatCurrency(stats.saldo, { compact: true })} (${margem})`,
+                  alerta: stats.saldo < 0,
+                },
+                { texto: `receitas ${formatCurrency(stats.receitasTotal, { compact: true })}` },
+                { texto: `despesas ${formatCurrency(stats.despesasTotal, { compact: true })}` },
+                { texto: `a receber ${formatCurrency(stats.aReceber.total, { compact: true })}` },
+                { texto: `a pagar ${formatCurrency(stats.aPagar.total, { compact: true })}` },
+              ]}
             />
-            <KPICard
-              density="compact"
-              label="Receitas totais"
-              value={stats.receitasTotal}
-              tone="positive"
-              delta={{ value: Number(stats.receitasMes) }}
-            />
-            <KPICard
-              density="compact"
-              label="Despesas totais"
-              value={stats.despesasTotal}
-              delta={{ value: Number(stats.despesasMes), invert: true }}
-            />
-            <KPICard
-              density="compact"
-              label="A receber"
-              value={stats.aReceber.total}
-              tone="positive"
-              subtitle={`${stats.aReceber.count} lançamento(s) pendente(s)`}
-            />
-            <KPICard
-              density="compact"
-              label="A pagar"
-              value={stats.aPagar.total}
-              subtitle={`${stats.aPagar.count} lançamento(s) pendente(s)`}
-            />
+          }
+        >
+          <div className="@container pb-2">
+            <div className="grid w-full grid-cols-2 gap-2 @3xl:grid-cols-3 @5xl:grid-cols-5">
+              <KPICard
+                density="compact"
+                emphasis="primary"
+                label="Lucro líquido"
+                value={stats.saldo}
+                tone={stats.saldo >= 0 ? "positive" : "danger"}
+                subtitle={`Margem de ${margem}`}
+              />
+              <KPICard
+                density="compact"
+                label="Receitas totais"
+                value={stats.receitasTotal}
+                tone="positive"
+                delta={{ value: Number(stats.receitasMes) }}
+              />
+              <KPICard
+                density="compact"
+                label="Despesas totais"
+                value={stats.despesasTotal}
+                delta={{ value: Number(stats.despesasMes), invert: true }}
+              />
+              <KPICard
+                density="compact"
+                label="A receber"
+                value={stats.aReceber.total}
+                tone="positive"
+                subtitle={`${stats.aReceber.count} lançamento(s) pendente(s)`}
+              />
+              <KPICard
+                density="compact"
+                label="A pagar"
+                value={stats.aPagar.total}
+                subtitle={`${stats.aPagar.count} lançamento(s) pendente(s)`}
+              />
+            </div>
           </div>
+        </CollapsibleKpiSection>
+
+        <FluxoFinanceiroCard
+          chartView={chartView}
+          onChartViewChange={setChartView}
+          visualizacao={visualizacao}
+          chartData={chartData}
+          chartDataDiario={chartDataDiario}
+          pendencias={pendencias}
+          margemMensal={margemMensal}
+        />
+
+        {etapasAReceber.length > 0 && <EtapasAReceberCard etapas={etapasAReceber} />}
+
+        {/* Detalhamento por categoria */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          <Card className="w-full">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+              <div>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <ArrowUpRight className="h-4 w-4 text-positive-strong" />
+                  Detalhamento de Receitas
+                </CardTitle>
+                <CardDescription>Receitas por categoria</CardDescription>
+              </div>
+              {hasReceitasData && (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="shrink-0 gap-1 text-muted-foreground"
+                  onClick={() => setDetalheCategoria("receitas")}
+                >
+                  Ver detalhes
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent>
+              <div className="relative min-h-[320px] w-full">
+                {!hasReceitasData ? (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <p className="text-muted-foreground text-sm">Sem registros no período</p>
+                  </div>
+                ) : (
+                  <DonutChart id="financeiro-receitas" data={categoriaData} totalLabel="Total" />
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="w-full">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+              <div>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <ArrowDownRight className="h-4 w-4 text-negative-strong" />
+                  Detalhamento de Despesas
+                </CardTitle>
+                <CardDescription>Despesas por categoria</CardDescription>
+              </div>
+              {hasDespesasData && (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="shrink-0 gap-1 text-muted-foreground"
+                  onClick={() => setDetalheCategoria("despesas")}
+                >
+                  Ver detalhes
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent>
+              <div className="relative min-h-[320px] w-full">
+                {!hasDespesasData ? (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <p className="text-muted-foreground text-sm">Sem registros no período</p>
+                  </div>
+                ) : (
+                  <DonutChart id="financeiro-despesas" data={despesasCategoriaData} totalLabel="Total" />
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
-      </CollapsibleKpiSection>
 
-      <FluxoFinanceiroCard
-        chartView={chartView}
-        onChartViewChange={setChartView}
-        visualizacao={visualizacao}
-        chartData={chartData}
-        chartDataDiario={chartDataDiario}
-        pendencias={pendencias}
-        margemMensal={margemMensal}
-      />
-
-      {etapasAReceber.length > 0 && <EtapasAReceberCard etapas={etapasAReceber} />}
-
-      {/* Detalhamento por categoria */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-        <Card className="w-full">
-          <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-            <div>
+        {/* Top 5 lançamentos do período */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          <Card className="w-full">
+            <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <ArrowUpRight className="h-4 w-4 text-positive-strong" />
-                Detalhamento de Receitas
+                <Trophy className="h-4 w-4 text-positive-strong" />
+                Top 5 receitas
               </CardTitle>
-              <CardDescription>Receitas por categoria</CardDescription>
-            </div>
-            {hasReceitasData && (
-              <Button
-                variant="ghost"
-                size="xs"
-                className="shrink-0 gap-1 text-muted-foreground"
-                onClick={() => setDetalheCategoria("receitas")}
-              >
-                Ver detalhes
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            )}
-          </CardHeader>
-          <CardContent>
-            <div className="relative min-h-[320px] w-full">
-              {!hasReceitasData ? (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <p className="text-muted-foreground text-sm">Sem registros no período</p>
+              <CardDescription>Maiores entradas do período</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {topReceitas.length === 0 ? (
+                <div className="h-[200px] flex items-center justify-center">
+                  <p className="text-muted-foreground text-sm">Sem receitas no período</p>
                 </div>
               ) : (
-                <DonutChart data={categoriaData} totalLabel="Total" />
+                <ul className="divide-y divide-black/5">
+                  {topReceitas.map((r, i) => (
+                    <li key={r.id} className="flex items-center gap-3 py-2.5">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-positive/10 text-positive-strong text-xs font-bold shrink-0">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium truncate">{r.descricao}</p>
+                        <p className="text-xs text-muted-foreground">{formatDateDisplay(r.data)}</p>
+                      </div>
+                      <span className="text-sm font-semibold text-positive-strong tabular-nums whitespace-nowrap">
+                        {formatCurrency(r.valor)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card className="w-full">
-          <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-            <div>
+          <Card className="w-full">
+            <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <ArrowDownRight className="h-4 w-4 text-negative-strong" />
-                Detalhamento de Despesas
+                <Trophy className="h-4 w-4 text-negative-strong" />
+                Top 5 despesas
               </CardTitle>
-              <CardDescription>Despesas por categoria</CardDescription>
-            </div>
-            {hasDespesasData && (
-              <Button
-                variant="ghost"
-                size="xs"
-                className="shrink-0 gap-1 text-muted-foreground"
-                onClick={() => setDetalheCategoria("despesas")}
-              >
-                Ver detalhes
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            )}
-          </CardHeader>
-          <CardContent>
-            <div className="relative min-h-[320px] w-full">
-              {!hasDespesasData ? (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <p className="text-muted-foreground text-sm">Sem registros no período</p>
+              <CardDescription>Maiores saídas do período</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {topDespesas.length === 0 ? (
+                <div className="h-[200px] flex items-center justify-center">
+                  <p className="text-muted-foreground text-sm">Sem despesas no período</p>
                 </div>
               ) : (
-                <DonutChart data={despesasCategoriaData} totalLabel="Total" />
+                <ul className="divide-y divide-black/5">
+                  {topDespesas.map((d, i) => (
+                    <li key={d.id} className="flex items-center gap-3 py-2.5">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-soft text-negative-strong text-xs font-bold shrink-0">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium truncate">{d.descricao}</p>
+                        <p className="text-xs text-muted-foreground">{formatDateDisplay(d.data)}</p>
+                      </div>
+                      <span className="text-sm font-semibold text-negative-strong tabular-nums whitespace-nowrap">
+                        {formatCurrency(d.valor)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Top 5 lançamentos do período */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Trophy className="h-4 w-4 text-positive-strong" />
-              Top 5 receitas
-            </CardTitle>
-            <CardDescription>Maiores entradas do período</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {topReceitas.length === 0 ? (
-              <div className="h-[200px] flex items-center justify-center">
-                <p className="text-muted-foreground text-sm">Sem receitas no período</p>
-              </div>
-            ) : (
-              <ul className="divide-y divide-black/5">
-                {topReceitas.map((r, i) => (
-                  <li key={r.id} className="flex items-center gap-3 py-2.5">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-positive/10 text-positive-strong text-xs font-bold shrink-0">
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate">{r.descricao}</p>
-                      <p className="text-xs text-muted-foreground">{formatDateDisplay(r.data)}</p>
-                    </div>
-                    <span className="text-sm font-semibold text-positive-strong tabular-nums whitespace-nowrap">
-                      {formatCurrency(r.valor)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Trophy className="h-4 w-4 text-negative-strong" />
-              Top 5 despesas
-            </CardTitle>
-            <CardDescription>Maiores saídas do período</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {topDespesas.length === 0 ? (
-              <div className="h-[200px] flex items-center justify-center">
-                <p className="text-muted-foreground text-sm">Sem despesas no período</p>
-              </div>
-            ) : (
-              <ul className="divide-y divide-black/5">
-                {topDespesas.map((d, i) => (
-                  <li key={d.id} className="flex items-center gap-3 py-2.5">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-soft text-negative-strong text-xs font-bold shrink-0">
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate">{d.descricao}</p>
-                      <p className="text-xs text-muted-foreground">{formatDateDisplay(d.data)}</p>
-                    </div>
-                    <span className="text-sm font-semibold text-negative-strong tabular-nums whitespace-nowrap">
-                      {formatCurrency(d.valor)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       <div className="w-full">

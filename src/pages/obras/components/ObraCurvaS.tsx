@@ -20,6 +20,7 @@ import { useObraRdoTarefas } from "@/pages/obras/hooks/useObraRdoTarefas";
 import { useObraOrcamento } from "@/pages/obras/hooks/useObraOrcamento";
 import { useObraConta } from "@/pages/obras/hooks/useObraConta";
 import { pesosPorTarefa } from "@/pages/obras/lib/pesosCurvaS";
+import { useGrafico } from "@/components/motion/useGrafico";
 
 function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: unknown[]; label?: string }) {
   if (!active || !payload || payload.length === 0) return null;
@@ -63,6 +64,7 @@ export function ObraCurvaS({ obraId }: { obraId: string }) {
     });
   }, [tarefas, rdos, vinculos, orcamento, lancamentos]);
   const temPago = pontos.some((p) => p.pagoPct != null);
+  const { serie, dica } = useGrafico("obra-curva-s", pontos);
 
   if (pontos.length === 0) {
     return (
@@ -101,8 +103,9 @@ export function ObraCurvaS({ obraId }: { obraId: string }) {
             tickLine={false}
             axisLine={false}
           />
-          <Tooltip content={<CustomTooltip />} />
+          <Tooltip {...dica} content={<CustomTooltip />} />
           <Area
+            {...serie}
             type="monotone"
             dataKey="realizadoPct"
             stroke="hsl(var(--chart-success))"
@@ -111,6 +114,7 @@ export function ObraCurvaS({ obraId }: { obraId: string }) {
             strokeWidth={2}
           />
           <Line
+            {...serie}
             type="monotone"
             dataKey="planejadoPct"
             stroke="hsl(var(--chart-info))"
@@ -119,7 +123,14 @@ export function ObraCurvaS({ obraId }: { obraId: string }) {
             dot={false}
           />
           {temPago && (
-            <Line type="monotone" dataKey="pagoPct" stroke="hsl(var(--chart-warning))" strokeWidth={2} dot={false} />
+            <Line
+              {...serie}
+              type="monotone"
+              dataKey="pagoPct"
+              stroke="hsl(var(--chart-warning))"
+              strokeWidth={2}
+              dot={false}
+            />
           )}
           <ReferenceLine
             x={semanaAtual}

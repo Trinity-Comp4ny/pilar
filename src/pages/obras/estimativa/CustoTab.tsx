@@ -11,6 +11,7 @@ import type { ResultadoEstimativa } from "@/schemas/estimativaObra";
 import { toDataSourceResult } from "@/types/dataSource";
 import { ChipOrigem } from "./origem";
 import { OrigemDoPreco } from "./OrigemDoPreco";
+import { useGrafico } from "@/components/motion/useGrafico";
 
 type Etapa = ResultadoEstimativa["etapas"][number];
 type Adicional = ResultadoEstimativa["adicionais"][number];
@@ -89,6 +90,7 @@ function ResumoDoCusto({ r }: { r: ResultadoEstimativa }) {
 
 function DesembolsoMensal({ r }: { r: ResultadoEstimativa }) {
   const pontos = useMemo(() => r.desembolso.map((d) => ({ mes: d.mes, valor: d.valor })), [r.desembolso]);
+  const { serie, dica } = useGrafico("estimativa-desembolso", pontos);
   const pico = pontos.reduce((m, p) => (p.valor > m.valor ? p : m), pontos[0]);
   return (
     <Bloco titulo="Desembolso mensal" nota="Quanto o cliente precisa ter por mês.">
@@ -115,11 +117,12 @@ function DesembolsoMensal({ r }: { r: ResultadoEstimativa }) {
               width={64}
             />
             <Tooltip
+              {...dica}
               cursor={{ fill: "hsl(var(--chart-grid))", opacity: 0.4 }}
               formatter={(v: number) => [reais0(v), "Desembolso"]}
               labelFormatter={(m: string) => rotuloMesBase(`${m}-01`)}
             />
-            <Bar dataKey="valor" fill="hsl(var(--chart-info))" radius={[4, 4, 0, 0]} />
+            <Bar {...serie} dataKey="valor" fill="hsl(var(--chart-info))" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -142,7 +145,11 @@ function NaturezaDoCusto({ r }: { r: ResultadoEstimativa }) {
     >
       <div className="flex h-3 overflow-hidden rounded-full" role="img" aria-label="Divisão do custo por natureza">
         {r.natureza.map((n) => (
-          <span key={n.id} style={{ width: `${(n.valor / total) * 100}%`, background: COR_NATUREZA[n.id] }} />
+          <span
+            key={n.id}
+            className="barra-viva"
+            style={{ width: `${(n.valor / total) * 100}%`, background: COR_NATUREZA[n.id] }}
+          />
         ))}
       </div>
       <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
@@ -269,7 +276,7 @@ export function CustoTab({ resultado: r, onOrigem, onInformar }: CustoTabProps) 
         <span className="flex items-center justify-end gap-2">
           <span className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-muted sm:block" aria-hidden="true">
             <span
-              className="block h-full rounded-full bg-brand"
+              className="barra-viva block h-full rounded-full bg-brand"
               style={{ width: `${(e.valor / maiorEtapa) * 100}%` }}
             />
           </span>

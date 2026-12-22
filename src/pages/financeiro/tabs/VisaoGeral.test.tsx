@@ -14,10 +14,19 @@ const financeState: {
   data: unknown;
   isLoading: boolean;
   isError: boolean;
+  isPlaceholderData: boolean;
   isFetching: boolean;
   dataUpdatedAt: number;
   refetch: ReturnType<typeof vi.fn>;
-} = { data: undefined, isLoading: false, isError: false, isFetching: false, dataUpdatedAt: 0, refetch: vi.fn() };
+} = {
+  data: undefined,
+  isLoading: false,
+  isError: false,
+  isPlaceholderData: false,
+  isFetching: false,
+  dataUpdatedAt: 0,
+  refetch: vi.fn(),
+};
 const useFinanceData = vi.fn((_from?: Date, _to?: Date) => financeState);
 
 vi.mock("@/integrations/supabase/client", async () => ({
@@ -114,6 +123,7 @@ beforeEach(() => {
     data: dadosCheios,
     isLoading: false,
     isError: false,
+    isPlaceholderData: false,
     isFetching: false,
     dataUpdatedAt: Date.now(),
     refetch: vi.fn(),
@@ -152,6 +162,14 @@ describe("VisaoGeral", () => {
     financeState.isLoading = true;
     setup();
     expect(screen.queryByText("Lucro líquido")).not.toBeInTheDocument();
+  });
+
+  it("trocando de período, o número anterior fica esmaecido e marcado como ocupado", () => {
+    financeState.isPlaceholderData = true;
+    setup();
+    const ocupado = document.querySelector('[aria-busy="true"]');
+    expect(ocupado).toHaveClass("opacity-50");
+    expect(ocupado).toHaveTextContent("Lucro líquido");
   });
 
   it("erro mostra o estado de erro e tenta de novo", () => {

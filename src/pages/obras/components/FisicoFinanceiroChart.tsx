@@ -18,6 +18,7 @@ import {
   type PontoPlanejadoRealizado,
 } from "@/pages/obras/lib/fisicoFinanceiro";
 import { formatNumber } from "@/lib/format";
+import { useGrafico } from "@/components/motion/useGrafico";
 
 /** Conteúdo do tooltip: mês, acumulado planejado, acumulado realizado e a diferença em R$ e em %. */
 export function TooltipPlanejadoRealizado({ ponto }: { ponto: PontoPlanejadoRealizado }) {
@@ -53,6 +54,7 @@ interface Props {
  */
 export function FisicoFinanceiroChart({ pontos, mesAtual }: Props) {
   const formatCurrency = useMoneyMask();
+  const { serie, dica } = useGrafico("obra-fisico-financeiro", pontos);
   if (pontos.length === 0) return null;
   const marcaHoje = pontos.some((p) => p.mes === mesAtual);
   const maior = pontos.reduce((m, p) => Math.max(m, p.planejadoAcumulado, p.realizadoAcumulado ?? 0), 0);
@@ -98,6 +100,7 @@ export function FisicoFinanceiroChart({ pontos, mesAtual }: Props) {
               width={64}
             />
             <Tooltip
+              {...dica}
               content={({ active, payload }) =>
                 active && payload && payload.length > 0 ? (
                   <TooltipPlanejadoRealizado ponto={(payload[0] as { payload: PontoPlanejadoRealizado }).payload} />
@@ -105,6 +108,7 @@ export function FisicoFinanceiroChart({ pontos, mesAtual }: Props) {
               }
             />
             <Area
+              {...serie}
               type="monotone"
               dataKey="realizadoAcumulado"
               stroke="hsl(var(--chart-danger))"
@@ -112,15 +116,14 @@ export function FisicoFinanceiroChart({ pontos, mesAtual }: Props) {
               fillOpacity={0.15}
               strokeWidth={2}
               connectNulls={false}
-              isAnimationActive={false}
             />
             <Line
+              {...serie}
               type="monotone"
               dataKey="planejadoAcumulado"
               stroke="hsl(var(--chart-info))"
               strokeWidth={2}
               dot={false}
-              isAnimationActive={false}
             />
             {marcaHoje && (
               <ReferenceLine

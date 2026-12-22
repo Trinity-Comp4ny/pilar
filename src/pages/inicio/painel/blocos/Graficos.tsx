@@ -16,6 +16,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useGrafico } from "@/components/motion/useGrafico";
 
 /**
  * Gráficos temporais do painel (SPEC 092), em recharts (a lib já instalada,
@@ -63,6 +64,7 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
     [dados]
   );
 
+  const { serie, dica } = useGrafico("inicio-conversao", linhas);
   return (
     <div className="flex flex-col">
       <p className="mb-1 text-xs text-muted-foreground">propostas decididas no mês</p>
@@ -72,6 +74,7 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
           <XAxis dataKey="mes" tick={false} axisLine={false} height={0} />
           <YAxis tick={EIXO} axisLine={false} tickLine={false} allowDecimals={false} width={30} />
           <Tooltip
+            {...dica}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               const p = payload[0]?.payload as (typeof linhas)[number];
@@ -85,8 +88,8 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
               );
             }}
           />
-          <Bar dataKey="ganhas" stackId="d" fill="hsl(var(--chart-info))" radius={[0, 0, 5, 5]} />
-          <Bar dataKey="perdidas" stackId="d" fill="hsl(var(--chart-neutral))" radius={[5, 5, 0, 0]} />
+          <Bar {...serie} dataKey="ganhas" stackId="d" fill="hsl(var(--chart-info))" radius={[0, 0, 5, 5]} />
+          <Bar {...serie} dataKey="perdidas" stackId="d" fill="hsl(var(--chart-neutral))" radius={[5, 5, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
 
@@ -105,6 +108,7 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
             width={30}
           />
           <Tooltip
+            {...dica}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               const p = payload[0]?.payload as (typeof linhas)[number];
@@ -118,6 +122,7 @@ export function ConversaoMensalChart({ dados }: { dados: { mes: string; ganhas: 
             }}
           />
           <Line
+            {...serie}
             type="linear"
             dataKey="taxa"
             stroke="hsl(var(--chart-info))"
@@ -144,6 +149,7 @@ export function PontualidadeChart({
 }) {
   const linhas = useMemo(() => dados.map((d) => ({ mes: mesCurto(d.mes), pct: d.pct, total: d.total })), [dados]);
 
+  const { serie, dica } = useGrafico("inicio-pontualidade", linhas);
   return (
     <ResponsiveContainer width="100%" height={168}>
       <AreaChart data={linhas} margin={{ top: 8, right: 46, left: 0, bottom: 0 }}>
@@ -172,6 +178,7 @@ export function PontualidadeChart({
           label={{ value: `meta ${meta}%`, position: "insideTopRight", fontSize: 10.5, fill: "hsl(var(--text-muted))" }}
         />
         <Tooltip
+          {...dica}
           content={({ active, payload, label }) => {
             if (!active || !payload?.length) return null;
             const p = payload[0]?.payload as (typeof linhas)[number];
@@ -193,6 +200,7 @@ export function PontualidadeChart({
           }}
         />
         <Area
+          {...serie}
           // Linear de propósito: com meses sem entrega, `monotone` desenha
           // curva onde não existe medição e sugere movimento inventado.
           type="linear"
@@ -228,6 +236,7 @@ export function ThroughputChart({ dados, media }: { dados: { semana: string; n: 
     [dados, media]
   );
 
+  const { serie, dica } = useGrafico("inicio-entregas", linhas);
   return (
     <ResponsiveContainer width="100%" height={150}>
       <BarChart data={linhas} margin={{ top: 16, right: 52, left: 0, bottom: 0 }} barCategoryGap="24%">
@@ -244,6 +253,7 @@ export function ThroughputChart({ dados, media }: { dados: { semana: string; n: 
           />
         )}
         <Tooltip
+          {...dica}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null;
             const p = payload[0]?.payload as (typeof linhas)[number];
@@ -258,7 +268,7 @@ export function ThroughputChart({ dados, media }: { dados: { semana: string; n: 
             );
           }}
         />
-        <Bar dataKey="n" radius={[7, 7, 0, 0]}>
+        <Bar {...serie} dataKey="n" radius={[7, 7, 0, 0]}>
           <LabelList
             dataKey="n"
             position="top"
@@ -297,6 +307,7 @@ export function FaturamentoChart({ dados }: { dados: { mes: string; previsto: nu
   const emMil = (v: number) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : String(Math.round(v)));
   const emReais = (v: number) => formatCurrency(v, { decimals: 0 });
 
+  const { serie, dica } = useGrafico("inicio-faturamento", linhas);
   return (
     <ResponsiveContainer width="100%" height={168}>
       <LineChart data={linhas} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
@@ -304,6 +315,7 @@ export function FaturamentoChart({ dados }: { dados: { mes: string; previsto: nu
         <XAxis dataKey="mes" tick={EIXO} axisLine={false} tickLine={false} interval={0} />
         <YAxis tickFormatter={emMil} tick={EIXO} axisLine={false} tickLine={false} width={44} />
         <Tooltip
+          {...dica}
           content={({ active, payload, label }) => {
             if (!active || !payload?.length) return null;
             const p = payload[0]?.payload as (typeof linhas)[number];
@@ -319,6 +331,7 @@ export function FaturamentoChart({ dados }: { dados: { mes: string; previsto: nu
         />
         {/* Série acumulada e contínua (sem mês sem medição): aqui a curva suave não inventa dado. */}
         <Line
+          {...serie}
           type="monotone"
           dataKey="previsto"
           stroke="hsl(var(--chart-neutral))"
@@ -328,6 +341,7 @@ export function FaturamentoChart({ dados }: { dados: { mes: string; previsto: nu
           dot={false}
         />
         <Line
+          {...serie}
           type="monotone"
           dataKey="faturado"
           stroke="hsl(var(--chart-info))"
