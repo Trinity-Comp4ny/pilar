@@ -13,6 +13,8 @@ const TOOLS = [
   "buscar_leads",
   "buscar_clientes",
   "resumo_financeiro",
+  "buscar_tarefas_projeto",
+  "buscar_disciplinas_projeto",
   "consultar_capacidades",
 ];
 
