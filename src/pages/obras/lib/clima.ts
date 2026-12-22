@@ -388,6 +388,12 @@ function proximasHoras(hourly?: {
   return horas;
 }
 
+/** Primeira hora de hoje com chuva provável, contando de agora. */
+export function horaDaChuva(horas: ReadonlyArray<HoraPrevisao>, hoje: string): string | null {
+  const h = horas.find((x) => x.hora.startsWith(hoje) && (x.chuvaProb >= 60 || climaPorCodigo(x.code).chuva));
+  return h ? `${Number(h.hora.slice(11, 13))}h` : null;
+}
+
 /** Dias com chuva relevante (prob >= 60% ou código de chuva/tempestade). */
 export function diasComChuva(dias: DiaPrevisao[]): DiaPrevisao[] {
   return dias.filter((d) => d.chuvaProb >= 60 || climaPorCodigo(d.code).chuva);

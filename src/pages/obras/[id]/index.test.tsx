@@ -57,6 +57,7 @@ vi.mock("../components/ObraCronogramaTab", () => ({ ObraCronogramaTab: stub("aba
 vi.mock("../components/ObraTarefasTab", () => ({ ObraTarefasTab: stub("aba-tarefas") }));
 vi.mock("../components/ObraContaTab", () => ({ ObraContaTab: stub("aba-conta") }));
 vi.mock("../components/ObraCotacoesTab", () => ({ ObraCotacoesTab: stub("aba-cotacoes") }));
+vi.mock("../components/ClimaHoje", () => ({ ClimaHoje: () => null }));
 vi.mock("../components/ObraResumoExecutivo", () => ({ ObraResumoExecutivo: () => null }));
 vi.mock("../components/ObraEstoqueTab", () => ({ ObraEstoqueTab: stub("aba-estoque") }));
 vi.mock("../components/ObraRelatoriosTab", () => ({ ObraRelatoriosTab: stub("aba-relatorios") }));
