@@ -23,7 +23,7 @@ function EtapaMarca({ cor, nome }: { cor: string; nome: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: cor }} aria-hidden />
-      <span className="text-sm">{nome}</span>
+      <span className="whitespace-nowrap text-sm">{nome}</span>
     </span>
   );
 }
