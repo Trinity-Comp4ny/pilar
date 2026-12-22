@@ -244,12 +244,12 @@ describe("ChatPage", () => {
   it("aba de pendências mostra a contagem e a fila", async () => {
     h.pendencias = [{}, {}];
     montar();
-    const abas = screen.getAllByRole("button", { name: /Pendências/ });
-    expect(abas[0]).toHaveTextContent("2");
-    await userEvent.click(abas[0]);
+    const aba = screen.getByRole("tab", { name: /Pendências/ });
+    expect(aba).toHaveTextContent("2");
+    await userEvent.click(aba);
     expect(screen.getByText("Fila de pendências")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Nova conversa/ })).not.toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole("button", { name: "Conversar" })[0]);
+    await userEvent.click(screen.getByRole("tab", { name: "Pergunte à Pilar" }));
     expect(screen.getByLabelText("Mensagem para os agentes")).toBeInTheDocument();
   });
 });

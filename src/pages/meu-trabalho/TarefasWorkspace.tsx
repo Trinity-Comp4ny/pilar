@@ -18,6 +18,7 @@ import { ListaTrabalho, SeletorColunas } from "./components/ListaTrabalho";
 import { TarefaDialog } from "@/components/tarefas/TarefaDialog";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
+import { ParaResponder } from "./ParaResponder";
 import { FiltrosAgrupados, type FiltroAgrupado } from "@/components/filters/FiltrosAgrupados";
 import { FiltroPessoa } from "./components/FiltrosTrabalho";
 import {
@@ -578,6 +579,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
       search={{ value: busca, onChange: setBusca, placeholder: obra ? "Buscar nesta obra" : "Buscar no meu trabalho" }}
       primaryAction={{ label: "Nova tarefa", icon: Plus, onClick: () => abrirNova() }}
     >
+      {!obra && <ParaResponder />}
       {isLoading ? (
         <Esqueleto linhas={7} label={obra ? "Carregando as tarefas da obra" : "Carregando seu trabalho"} />
       ) : isError ? (

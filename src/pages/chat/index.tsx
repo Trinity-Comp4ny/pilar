@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useSidebar } from "@/components/ui/sidebar";
 import { sidebarOffset } from "@/lib/shellLayout";
 import { useAuth } from "@/contexts/AuthContext";
@@ -29,6 +29,9 @@ import { Button } from "@/components/ui/button";
 import { useChat } from "./useChat";
 import { MarkdownResposta } from "./MarkdownResposta";
 import { PendenciasTab } from "./PendenciasTab";
+import { ServicosTab } from "./ServicosTab";
+import { HistoricoTab } from "./HistoricoTab";
+import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
 import { useMcpFinanceiroCount } from "@/hooks/useMcpFinanceiroCount";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 
@@ -65,6 +68,9 @@ function saudacao(nome?: string | null): string {
   return nome ? `${periodo}, ${nome}` : periodo;
 }
 
+const ABAS = ["conversar", "servicos", "pendencias", "historico"] as const;
+type Aba = (typeof ABAS)[number];
+
 export default function ChatPage() {
   const { state, isMobile } = useSidebar();
   const left = sidebarOffset(state, isMobile);
@@ -84,7 +90,10 @@ export default function ChatPage() {
     executarAcao,
     cancelarAcao,
   } = useChat();
-  const [aba, setAba] = useState<"conversar" | "pendencias">("conversar");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pedida = searchParams.get("aba") as Aba | null;
+  const aba: Aba = pedida && ABAS.includes(pedida) ? pedida : "conversar";
+  const setAba = (id: Aba) => setSearchParams(id === "conversar" ? {} : { aba: id }, { replace: true });
   const pendencias = usePendenciasAgentes();
   const numPendencias = (pendencias.data?.length ?? 0) + useMcpFinanceiroCount();
   const [input, setInput] = useState("");
@@ -167,24 +176,12 @@ export default function ChatPage() {
   const vazio = messages.length === 0;
   const primeiroNome = profile?.first_name || profile?.nome?.split(" ")[0] || null;
 
-  // Alternador Conversar/Pendências (spec 084): centralizado na mesma linha do
-  // título a partir de sm; em telas menores não cabe centralizado, então cai
-  // numa segunda linha só no mobile (ver uso abaixo).
-  const abas = (
-    <>
-      <AbaAgentesBtn ativo={aba === "conversar"} onClick={() => setAba("conversar")}>
-        Conversar
-      </AbaAgentesBtn>
-      <AbaAgentesBtn ativo={aba === "pendencias"} onClick={() => setAba("pendencias")}>
-        Pendências
-        {numPendencias > 0 && (
-          <span className="ml-1.5 rounded-tag bg-brand px-1.5 py-0.5 text-xs font-semibold text-ink">
-            {numPendencias}
-          </span>
-        )}
-      </AbaAgentesBtn>
-    </>
-  );
+  const abas: SectionTab[] = [
+    { id: "conversar", label: "Pergunte à Pilar" },
+    { id: "servicos", label: "Serviços" },
+    { id: "pendencias", label: "Pendências", ...(numPendencias > 0 ? { badge: numPendencias } : {}) },
+    { id: "historico", label: "Histórico" },
+  ];
 
   const inputPanel = (
     <InputPanel
@@ -208,7 +205,7 @@ export default function ChatPage() {
     >
       {/* Header padrão da casa (spec 002 via PageHeader), sempre visível. */}
       <div className="border-b border-border">
-        <PageHeader title="Agentes" center={<div className="hidden items-center gap-1 sm:flex">{abas}</div>}>
+        <PageHeader title="Agentes">
           {saldo && (
             <span
               className="hidden lg:flex items-center gap-1.5 rounded-control border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground"
@@ -230,16 +227,13 @@ export default function ChatPage() {
             </Button>
           )}
         </PageHeader>
-        {/* Pendências (spec 084): trabalho de agente esperando decisão, cruzando projetos —
-            sem isso, quem só abre /agentes nunca descobre que o guardião de margem preparou algo.
-            Em telas >= sm o alternador já está centralizado no header (acima); esta linha só
-            existe pro mobile, onde não cabe centralizado na mesma linha do título. */}
-        <div className="flex items-center gap-1 px-4 pb-3 sm:hidden">{abas}</div>
+        {/* Endereço próprio por aba (?aba=): aviso, histórico e menu caem direto no lugar certo. */}
+        <SectionTabs tabs={abas} value={aba} onValueChange={(id) => setAba(id as Aba)} ariaLabel="Seções de Agentes" />
       </div>
 
-      {aba === "pendencias" ? (
+      {aba !== "conversar" ? (
         <div className="flex-1 overflow-y-auto">
-          <PendenciasTab />
+          {aba === "servicos" ? <ServicosTab /> : aba === "historico" ? <HistoricoTab /> : <PendenciasTab />}
         </div>
       ) : vazio ? (
         /* ── Estado vazio: herói centralizado (padrão agent-first) ── */
@@ -396,30 +390,6 @@ export default function ChatPage() {
         </>
       )}
     </div>
-  );
-}
-
-/** Alternador Conversar/Pendências (spec 084). */
-function AbaAgentesBtn({
-  ativo,
-  onClick,
-  children,
-}: {
-  ativo: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "flex h-8 items-center rounded-control px-3 text-[13px] font-medium transition-colors",
-        ativo ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/60"
-      )}
-    >
-      {children}
-    </button>
   );
 }
 
