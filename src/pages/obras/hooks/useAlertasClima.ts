@@ -94,23 +94,26 @@ export function useAlertasClimaObras(enabled: boolean) {
   return { alertas, isLoading };
 }
 
+/** Previsão de uma coordenada. Mesma chave de cache do Radar ("clima", lat, long). */
+export function usePrevisao(latitude: number | null | undefined, longitude: number | null | undefined) {
+  return useQuery({
+    queryKey: ["clima", latitude, longitude],
+    enabled: latitude != null && longitude != null,
+    staleTime: 1000 * 60 * 30,
+    queryFn: () => buscarPrevisao(latitude as number, longitude as number),
+  });
+}
+
 /**
  * Alertas de clima de UMA obra: cruza as tarefas sensíveis do cronograma com a
- * previsão (spec 040). Só busca previsão quando a obra tem coordenada. Reusa a
- * mesma chave de cache do Radar ("clima", lat, long).
+ * previsão (spec 040). Só busca previsão quando a obra tem coordenada.
  */
 export function useAlertasClimaCronograma(
   latitude: number | null | undefined,
   longitude: number | null | undefined,
   tarefas: ReadonlyArray<TarefaSensivel>
 ): AlertaClimaTarefa[] {
-  const temCoord = latitude != null && longitude != null;
-  const { data: previsao } = useQuery({
-    queryKey: ["clima", latitude, longitude],
-    enabled: temCoord,
-    staleTime: 1000 * 60 * 30,
-    queryFn: () => buscarPrevisao(latitude as number, longitude as number),
-  });
+  const { data: previsao } = usePrevisao(latitude, longitude);
 
   return useMemo(() => (previsao ? alertasClimaTarefas(tarefas, previsao.dias) : []), [previsao, tarefas]);
 }

@@ -52,6 +52,7 @@ import { ObraContaTab } from "../components/ObraContaTab";
 import { ObraCotacoesTab } from "../components/ObraCotacoesTab";
 import { ObraEstoqueTab } from "../components/ObraEstoqueTab";
 import { ObraRelatoriosTab } from "../components/ObraRelatoriosTab";
+import { ClimaHoje } from "../components/ClimaHoje";
 import { ObraResumoExecutivo } from "../components/ObraResumoExecutivo";
 
 import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
@@ -213,6 +214,7 @@ export default function ObraDetalhePage() {
               {obra.localizacao || obra.cidade}
             </span>
           )}
+          {can("obras_clima", "view") && <ClimaHoje latitude={obra.latitude} longitude={obra.longitude} />}
           {(obra.data_inicio_prevista || obra.data_fim_prevista) && (
             <span className="inline-flex items-center gap-1.5">
               <CalendarClock className="h-3.5 w-3.5" />
