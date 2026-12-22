@@ -17,6 +17,7 @@ import type { LinhaFornecedor } from "./exportarFornecedores";
 import { ExportarFornecedoresDialog } from "./ExportarFornecedoresDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
+import { useFiltrosNaUrl } from "@/hooks/useFiltrosNaUrl";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePermissions } from "@/hooks/usePermissions";
 import { supabase } from "@/integrations/supabase/client";
@@ -57,7 +58,9 @@ export default function Fornecedores() {
   const { data: compras } = useResumoFornecedores(ano);
   const dinheiro = useMoneyMask();
   const [catalogo, setCatalogo] = useState<string[]>([]);
-  const [categoriasFiltro, setCategoriasFiltro] = useState<string[]>([]);
+  const [filtros, mudarFiltros] = useFiltrosNaUrl({ q: "", cat: "" });
+  const searchTerm = filtros.q;
+  const categoriasFiltro = useMemo(() => (filtros.cat ? filtros.cat.split("|") : []), [filtros.cat]);
   const [novaCategoria, setNovaCategoria] = useState("");
   const [exportarOpen, setExportarOpen] = useState(false);
   const [fornecedores, setFornecedores] = useState<Fornecedor[]>([]);
@@ -70,7 +73,6 @@ export default function Fornecedores() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [cnpjError, setCnpjError] = useState("");
   const [emailError, setEmailError] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [toDelete, setToDelete] = useState<{ id: string; nome: string } | null>(null);
 
@@ -450,8 +452,7 @@ export default function Fornecedores() {
         label: "Limpar filtros",
         variant: "outline",
         onClick: () => {
-          setSearchTerm("");
-          setCategoriasFiltro([]);
+          mudarFiltros({ q: "", cat: "" });
         },
       }}
     />
@@ -467,7 +468,7 @@ export default function Fornecedores() {
             label="Categorias"
             options={[{ value: SEM_CATEGORIA, label: "Sem categoria" }, ...opcoesCategoria]}
             selected={categoriasFiltro}
-            onChange={setCategoriasFiltro}
+            onChange={(cats) => mudarFiltros({ cat: cats.join("|") })}
           />
           <Button
             variant="outline"
@@ -490,7 +491,7 @@ export default function Fornecedores() {
                 ]
               : undefined
           }
-          search={{ value: searchTerm, onChange: setSearchTerm, placeholder: "Buscar fornecedores" }}
+          search={{ value: searchTerm, onChange: (q) => mudarFiltros({ q }), placeholder: "Buscar fornecedores" }}
           primaryAction={{
             label: "Novo fornecedor",
             onClick: handleOpenNew,

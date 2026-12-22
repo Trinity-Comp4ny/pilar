@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigationType } from "react-router-dom";
 import { useSidebar } from "@/components/ui/sidebar";
 import { ModuleChipNav } from "@/components/ModuleChipNav";
 import { PageSlotsContext } from "@/components/pageSlotsContext";
+import { lembrarEndereco, lembrarRolagem, rolagemLembrada, vemDeVolta } from "@/lib/voltarAoLugar";
 import { cn } from "@/lib/utils";
 import { sidebarOffset } from "@/lib/shellLayout";
 import { useDentroDoMain } from "@/components/mainLandmark";
@@ -84,6 +86,38 @@ export function PageLayout({
     mainRef.current?.focus({ preventScroll: true });
     if (anuncioRef.current) anuncioRef.current.textContent = document.title;
   }, []);
+
+  const { pathname, search, state: estadoDaRota } = useLocation();
+  const tipoDeNavegacao = useNavigationType();
+  const voltou = tipoDeNavegacao === "POP" || vemDeVolta(estadoDaRota);
+  useEffect(() => lembrarEndereco(pathname, search), [pathname, search]);
+
+  // Rolagem: guarda a de cada tela e repõe ao voltar, assim que a lista tiver altura para isso.
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const alvo = voltou ? rolagemLembrada(pathname) : 0;
+    const limite = performance.now() + 1500;
+    let quadro = 0;
+    const repor = () => {
+      if (el.scrollHeight - el.clientHeight >= alvo) el.scrollTop = alvo;
+      else if (performance.now() < limite) quadro = requestAnimationFrame(repor);
+    };
+    if (alvo > 0) repor();
+    const parar = () => cancelAnimationFrame(quadro);
+    const guardar = () => lembrarRolagem(pathname, el.scrollTop);
+    el.addEventListener("scroll", guardar, { passive: true });
+    // Quem já começou a mexer manda: não puxa a tela debaixo do dedo.
+    const gestos = ["wheel", "touchstart", "keydown"] as const;
+    gestos.forEach((g) => el.addEventListener(g, parar, { passive: true }));
+    return () => {
+      parar();
+      el.removeEventListener("scroll", guardar);
+      gestos.forEach((g) => el.removeEventListener(g, parar));
+    };
+    // Só ao trocar de tela: filtro e aba mudam a URL sem mexer na rolagem.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   return (
     <PageSlotsContext.Provider value={slots}>

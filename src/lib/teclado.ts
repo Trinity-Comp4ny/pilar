@@ -21,8 +21,29 @@ export function isSingleKeyShortcutBlocked(event: KeyboardEvent): boolean {
   if (isShortcutEventBlocked(event) || event.metaKey || event.ctrlKey || event.altKey) return true;
   const target = event.target instanceof Element ? event.target : null;
   const focused = document.activeElement;
-  const inDialog = (el: Element | null) => !!el?.closest('[role="dialog"], [role="alertdialog"], dialog[open]');
+  const inDialog = (el: Element | null) =>
+    !!el?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], dialog[open]');
   return isTypingTarget(target) || isTypingTarget(focused) || inDialog(target) || inDialog(focused);
+}
+
+const CHAVE_LETRAS = "pilar:atalhos-de-letra";
+
+/** Atalhos de uma letra (N, F, E) podem ser desligados: quem dita por voz aciona sem querer. */
+export function atalhosDeLetraLigados(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_LETRAS) !== "nao";
+  } catch {
+    return true;
+  }
+}
+
+export function ligarAtalhosDeLetra(ligar: boolean): void {
+  try {
+    if (ligar) localStorage.removeItem(CHAVE_LETRAS);
+    else localStorage.setItem(CHAVE_LETRAS, "nao");
+  } catch {
+    // Navegador sem armazenamento: fica no padrão.
+  }
 }
 
 /** Mac/iOS usam ⌘ no lugar de Ctrl. */

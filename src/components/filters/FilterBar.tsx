@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAtalhoDeTecla } from "@/hooks/useAtalhoDeTecla";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { filterTriggerClass } from "./filterStyles";
@@ -24,8 +25,17 @@ interface FilterBarProps {
 
 /** Linha única da toolbar. Rola na horizontal quando não cabe, sem quebrar em duas linhas. */
 export function FilterBar({ children, end, className }: FilterBarProps) {
+  const barra = useRef<HTMLDivElement>(null);
+  // F abre o painel "Filtros"; na barra sem painel, o primeiro filtro.
+  useAtalhoDeTecla("f", () => {
+    const alvo =
+      barra.current?.querySelector<HTMLElement>("[data-abre-filtros]") ??
+      barra.current?.querySelector<HTMLElement>('button[aria-haspopup="dialog"]');
+    alvo?.click();
+  });
   return (
     <div
+      ref={barra}
       role="toolbar"
       aria-label="Filtros"
       className={cn(
@@ -214,7 +224,13 @@ export function FilterPopover({
   const celular = useIsMobile();
   const [aberto, setAberto] = useState(false);
   const gatilho = (
-    <Button variant="outline" aria-label={label} className={filterTriggerClass(ativo, className)}>
+    <Button
+      variant="outline"
+      aria-label={label}
+      aria-keyshortcuts="f"
+      data-abre-filtros
+      className={filterTriggerClass(ativo, className)}
+    >
       <SlidersHorizontal className="h-4 w-4" aria-hidden />
       <span className="sr-only sm:not-sr-only">{label}</span>
       {ativo && (
