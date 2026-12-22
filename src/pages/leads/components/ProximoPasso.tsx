@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import type { Lead, LeadUpdate } from "@/hooks/useLeads";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import type { Sugestao } from "../lib/proximoPasso";
 
 type Props = {
   lead: Lead;
@@ -15,10 +16,11 @@ type Props = {
   onConcluir: (passo: string) => void;
   /** Ação ao lado das outras (ex.: marcar como perdido). */
   extra?: ReactNode;
+  sugestao?: Sugestao | null;
 };
 
 /** Cartão do próximo passo no painel do lead: ver, concluir e marcar. */
-export function ProximoPasso({ lead, canEdit, salvando, onSalvar, onConcluir, extra }: Props) {
+export function ProximoPasso({ lead, canEdit, salvando, onSalvar, onConcluir, extra, sugestao }: Props) {
   const [editando, setEditando] = useState(false);
   const [texto, setTexto] = useState("");
   const [dia, setDia] = useState("");
@@ -106,6 +108,37 @@ export function ProximoPasso({ lead, canEdit, salvando, onSalvar, onConcluir, ex
             </div>
           )}
         </>
+      ) : sugestao && canEdit ? (
+        <div className="mt-3">
+          <p className="text-sm">
+            <span className="text-muted-foreground">Sugestão:</span>{" "}
+            <span className="font-medium">
+              {sugestao.passo} em {formatDate(sugestao.em)}
+            </span>
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{sugestao.porque}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="brand"
+              loading={salvando}
+              onClick={() => onSalvar({ proximo_passo: sugestao.passo, proximo_passo_em: sugestao.em })}
+            >
+              Usar sugestão
+            </Button>
+            <Button size="sm" variant="outline" onClick={abrir}>
+              Definir outro
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => onSalvar({ sugestao_dispensada_em: new Date().toISOString() })}
+            >
+              Dispensar
+            </Button>
+            {outras}
+          </div>
+        </div>
       ) : (
         <div className="mt-2 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={abrir}>

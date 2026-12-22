@@ -34,6 +34,7 @@ import { useQuery } from "@tanstack/react-query";
 import { TabelaPropostas } from "./components/TabelaPropostas";
 import { TemplatesManager } from "./components/TemplatesManager";
 import { useExcluirProposta } from "./hooks/useExcluirProposta";
+import { useRetornosDasPropostas } from "./hooks/useRetornos";
 import { useVersoesVistas } from "./hooks/useVersoesVistas";
 import {
   emAberto,
@@ -112,6 +113,7 @@ export default function Propostas() {
   const activeAdvancedFilters =
     (filterCliente !== "all" ? 1 : 0) + (filterTipo !== "all" ? 1 : 0) + (filterDateFrom || filterDateTo ? 1 : 0);
 
+  const { data: retornos } = useRetornosDasPropostas();
   const filteredPropostas = useMemo(() => {
     const term = normalize(searchTerm.trim());
     const list = propostas.filter((p) => {
@@ -135,9 +137,10 @@ export default function Propostas() {
       }
       return true;
     });
-    return ordenarPropostas(list, ordem, hoje);
+    return ordenarPropostas(list, ordem, hoje, retornos);
   }, [
     propostas,
+    retornos,
     searchTerm,
     segmento,
     filterCliente,
@@ -337,7 +340,8 @@ export default function Propostas() {
                 propostas={filteredPropostas}
                 versoes={versoes}
                 hoje={hoje}
-                onAbrir={(p) => abrirCard(`/gestao/propostas/${p.id}`, p.id, p.titulo)}
+                retornos={retornos}
+                onAbrir={(id) => navigate(`/gestao/propostas/${id}`)}
                 onExcluir={canDelete ? (p) => setConfirmDelete({ id: p.id, titulo: p.titulo }) : undefined}
               />
             </div>

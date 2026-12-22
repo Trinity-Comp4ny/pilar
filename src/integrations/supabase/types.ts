@@ -3292,6 +3292,13 @@ export type Database = {
             referencedRelation: "propostas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "estimativas_obra_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
         ]
       }
       extrato_importacoes: {
@@ -4701,6 +4708,7 @@ export type Database = {
           responsavel_id: string | null
           sobrenome: string | null
           status: string | null
+          sugestao_dispensada_em: string | null
           updated_at: string | null
           valor_estimado: number | null
         }
@@ -4727,6 +4735,7 @@ export type Database = {
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
+          sugestao_dispensada_em?: string | null
           updated_at?: string | null
           valor_estimado?: number | null
         }
@@ -4753,6 +4762,7 @@ export type Database = {
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
+          sugestao_dispensada_em?: string | null
           updated_at?: string | null
           valor_estimado?: number | null
         }
@@ -9363,6 +9373,82 @@ export type Database = {
             referencedRelation: "propostas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "proposta_disciplinas_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
+        ]
+      }
+      proposta_retornos: {
+        Row: {
+          autor_id: string | null
+          canal: string
+          created_at: string
+          empresa_id: string
+          id: string
+          proposta_id: string
+          texto: string
+          tipo: string
+        }
+        Insert: {
+          autor_id?: string | null
+          canal: string
+          created_at?: string
+          empresa_id: string
+          id?: string
+          proposta_id: string
+          texto?: string
+          tipo: string
+        }
+        Update: {
+          autor_id?: string | null
+          canal?: string
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          proposta_id?: string
+          texto?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposta_retornos_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_retornos_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "proposta_retornos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_retornos_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_retornos_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
         ]
       }
       proposta_templates: {
@@ -9514,6 +9600,13 @@ export type Database = {
             referencedRelation: "propostas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "proposta_versoes_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
         ]
       }
       propostas: {
@@ -9533,6 +9626,7 @@ export type Database = {
           deleted_at: string | null
           documento_path: string | null
           empresa_id: string
+          enviada_em: string | null
           fluxo_id: string | null
           id: string
           lead_id: string | null
@@ -9568,6 +9662,7 @@ export type Database = {
           deleted_at?: string | null
           documento_path?: string | null
           empresa_id: string
+          enviada_em?: string | null
           fluxo_id?: string | null
           id?: string
           lead_id?: string | null
@@ -9603,6 +9698,7 @@ export type Database = {
           deleted_at?: string | null
           documento_path?: string | null
           empresa_id?: string
+          enviada_em?: string | null
           fluxo_id?: string | null
           id?: string
           lead_id?: string | null
@@ -11491,6 +11587,7 @@ export type Database = {
           responsavel_id: string | null
           sobrenome: string | null
           status: string | null
+          sugestao_dispensada_em: string | null
           updated_at: string | null
           valor_estimado: number | null
         }
@@ -11518,6 +11615,7 @@ export type Database = {
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
+          sugestao_dispensada_em?: string | null
           updated_at?: string | null
           valor_estimado?: never
         }
@@ -11545,6 +11643,7 @@ export type Database = {
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
+          sugestao_dispensada_em?: string | null
           updated_at?: string | null
           valor_estimado?: never
         }
@@ -11816,6 +11915,26 @@ export type Database = {
             columns: ["etapa_id"]
             isOneToOne: false
             referencedRelation: "projeto_etapas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      propostas_retorno: {
+        Row: {
+          contatos: number | null
+          empresa_id: string | null
+          enviada_em: string | null
+          proposta_id: string | null
+          respondida_em: string | null
+          retorno_em: string | null
+          ultimo_contato_em: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "propostas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
         ]
@@ -14472,6 +14591,10 @@ export type Database = {
       show_trgm: { Args: { "": string }; Returns: string[] }
       solicitar_mais_tokens: {
         Args: { p_limite_sugerido?: number; p_mensagem?: string }
+        Returns: string
+      }
+      somar_dias_uteis: {
+        Args: { p_de: string; p_dias: number }
         Returns: string
       }
       start_impersonation: {

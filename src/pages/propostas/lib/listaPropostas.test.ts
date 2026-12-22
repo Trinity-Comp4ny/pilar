@@ -47,6 +47,31 @@ describe("próximo passo", () => {
   });
 });
 
+describe("retorno da proposta enviada", () => {
+  const r = (extra: object = {}) => ({
+    proposta_id: "1",
+    enviada_em: "2026-12-09",
+    contatos: 0,
+    respondida_em: null,
+    retorno_em: "2026-12-14",
+    ...extra,
+  });
+
+  it("no dia vira o próximo passo; resposta encerra; depois da validade não vale", () => {
+    expect(proximoPasso(p(), HOJE, r())).toEqual({ texto: "Retomar contato", quando: HOJE, tom: "alerta" });
+    expect(proximoPasso(p(), HOJE, r({ retorno_em: "2026-12-18" })).tom).toBe("normal");
+    expect(proximoPasso(p(), HOJE, r({ respondida_em: "2026-12-13", retorno_em: null })).texto).toBe(
+      "Cliente respondeu"
+    );
+    expect(proximoPasso(p({ validade: "2026-12-15" }), HOJE, r({ retorno_em: "2026-12-18" })).texto).toBe("Vence");
+  });
+
+  it("retorno de hoje passa na frente de quem só tem validade", () => {
+    const lista = [p({ id: "a" }), p({ id: "1" })];
+    expect(ordenarPropostas(lista, "passo", HOJE, new Map([["1", r()]])).map((x) => x.id)).toEqual(["1", "a"]);
+  });
+});
+
 describe("cliente viu", () => {
   const v = (ultima: string | null, link: string | null = "t") => ({
     proposta_id: "1",
