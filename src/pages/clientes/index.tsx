@@ -1,3 +1,4 @@
+import { ImportarContatosDialog } from "@/components/ImportarContatosDialog";
 import { PontoStatus } from "@/components/StatusBadge";
 import { RowActions } from "@/components/data/RowActions";
 import { useState, useEffect } from "react";
@@ -15,7 +16,17 @@ import { useResumoClientes, resumoOuVazio } from "./hooks/useResumoClientes";
 import { formatCurrency } from "@/lib/format";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Plus, ChevronLeft, ChevronRight, Mail, Trash2, Pencil, UsersRound, AlertCircle } from "lucide-react";
+import {
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Mail,
+  Trash2,
+  Pencil,
+  UsersRound,
+  AlertCircle,
+  FileSpreadsheet,
+} from "lucide-react";
 import { toast } from "sonner";
 import { PilarPage } from "@/components/PilarPage";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -45,6 +56,7 @@ export default function Clientes() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { can } = usePermissions();
   const canShowActions = can("clientes", "edit");
+  const [importando, setImportando] = useState(false);
 
   // Mutations e ações de portal. enableListQueries: false porque a lista agora
   // vem paginada do servidor; este hook aqui é só para deleteCliente e o status
@@ -406,6 +418,11 @@ export default function Clientes() {
       containerClassName={CONTAINER_TELA_DADOS}
       density="compact"
       title="Clientes"
+      acoes={
+        can("clientes", "create")
+          ? [{ label: "Importar planilha", icon: FileSpreadsheet, onClick: () => setImportando(true) }]
+          : undefined
+      }
       search={{ value: searchTerm, onChange: setSearchTerm, placeholder: "Buscar por nome, CPF/CNPJ ou email" }}
       primaryAction={{
         label: "Novo cliente",
@@ -515,6 +532,7 @@ export default function Clientes() {
         confirmText="Excluir"
         cancelText="Cancelar"
       />
+      {importando && <ImportarContatosDialog tipo="clientes" onClose={() => setImportando(false)} />}
     </PilarPage>
   );
 }
