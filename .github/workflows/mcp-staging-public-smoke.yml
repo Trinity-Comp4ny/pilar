@@ -1,0 +1,38 @@
+name: MCP staging public smoke
+
+on:
+  push:
+    branches: [staging]
+    paths:
+      - 'supabase/functions/mcp/**'
+      - 'supabase/functions/_shared/app-externo.ts'
+      - 'supabase/functions/_shared/cors.ts'
+      - 'scripts/mcp-smoke-staging.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-public-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  public-smoke:
+    name: OAuth discovery and unauthorized probes (staging only)
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: scripts/mcp-smoke-staging.mjs
+      - name: Run read-only public smoke against staging
+        run: node scripts/mcp-smoke-staging.mjs
+      - name: Document limitations
+        if: always()
+        run: |
+          echo "### MCP public smoke" >> "$GITHUB_STEP_SUMMARY"
+          echo "Checks only public OAuth discovery and unauthorized responses." >> "$GITHUB_STEP_SUMMARY"
+          echo "Does NOT validate authenticated tools, tenant isolation, human approvals, or writing." >> "$GITHUB_STEP_SUMMARY"
+          echo "Never set real OAuth tokens in this workflow." >> "$GITHUB_STEP_SUMMARY"
