@@ -30,6 +30,20 @@ vi.mock("./hooks/useMcpFinanceiro", () => ({
   }),
   useMcpFinanceiroRevisar: () => ({ mutateAsync: mcp.revisar, isPending: mcp.isPending }),
 }));
+const mcpProjetos = vi.hoisted(() => ({
+  pedidos: [] as Array<{
+    id: string;
+    projeto_id: string;
+    projeto_nome: string;
+    status_anterior: string;
+    status_destino: string;
+  }>,
+  revisar: vi.fn(),
+}));
+vi.mock("./hooks/useMcpProjetos", () => ({
+  useMcpProjetosPendencias: () => ({ data: mcpProjetos.pedidos, isLoading: false, isError: false }),
+  useMcpProjetosRevisar: () => ({ mutateAsync: mcpProjetos.revisar, isPending: false }),
+}));
 vi.mock("sonner", () => ({ toast: toastMock }));
 const usePendencias = vi.fn();
 const useAditivos = vi.fn();
@@ -145,6 +159,29 @@ const montar = () =>
   );
 
 describe("PendenciasTab", () => {
+  it("mostra status anterior e destino e exige confirmação", async () => {
+    usePendencias.mockReturnValue({ isLoading: false, data: [] });
+    mcpProjetos.pedidos = [
+      {
+        id: "run-p1",
+        projeto_id: "p1",
+        projeto_nome: "Edifício Seed",
+        status_anterior: "Em andamento",
+        status_destino: "Revisão",
+      },
+    ];
+    mcpProjetos.revisar.mockResolvedValue({ status: "executed" });
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: /Projetos 1/ }));
+    expect(screen.getByText("Em andamento")).toBeInTheDocument();
+    expect(screen.getByText("Revisão")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Revisar e aprovar" }));
+    expect(mcpProjetos.revisar).not.toHaveBeenCalled();
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Aprovar mudança" })
+    );
+    await waitFor(() => expect(mcpProjetos.revisar).toHaveBeenCalledWith({ id: "run-p1", aprovar: true }));
+  });
   it("permite filtrar orçamento quando só há um aditivo aguardando revisão", async () => {
     usePendencias.mockReturnValue({ isLoading: false, data: [] });
     useAditivos.mockReturnValue({
@@ -171,6 +208,8 @@ describe("PendenciasTab", () => {
     vi.clearAllMocks();
     podeEditarFinanceiro = true;
     mcp.pedidos = [];
+    mcpProjetos.pedidos = [];
+    mcpProjetos.revisar.mockReset();
     mcp.isError = false;
     mcp.isLoading = false;
     mcp.isPending = false;
