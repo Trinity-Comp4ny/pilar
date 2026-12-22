@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Aba Pagamentos do projeto: resumo do contrato, parcelas e o "marcar como recebido"
@@ -43,10 +44,14 @@ function builder(tabela: string) {
   return proxy;
 }
 
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: (t: string) => builder(t) } }));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { from: (t: string) => builder(t), rpc: (...a: unknown[]) => rpc(...a) },
+}));
+vi.mock("@/components/ui/select", async () => await import("../../financeiro/testing/nativeSelect"));
 vi.mock("@/hooks/useMoneyMask", () => ({
   useMoneyMask: () => (v: number) => `R$ ${v.toFixed(2)}`,
 }));
+const rpc = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => ({ data: [], error: null })));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
@@ -80,10 +85,17 @@ const receita = (over: Partial<PagamentoProjeto> & { id: string }) => ({
 function montar(canEdit = true) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    <QueryClientProvider client={qc}>
+      <MemoryRouter>{children}</MemoryRouter>
+    </QueryClientProvider>
   );
   return render(<PagamentosTab projetoId="proj-1" canEdit={canEdit} />, { wrapper: Wrapper });
 }
+
+const escolherConta = async (user: ReturnType<typeof userEvent.setup>) => {
+  await screen.findByRole("option", { name: "Conta Seed" });
+  await user.selectOptions(screen.getByLabelText("Conta"), "conta-1");
+};
 
 describe("PagamentosTab", () => {
   beforeEach(() => {
@@ -91,13 +103,17 @@ describe("PagamentosTab", () => {
     for (const k of Object.keys(tabelas)) delete tabelas[k];
     updates.length = 0;
     erroNoUpdate = null;
-    tabelas["projetos_safe:single"] = { data: { valor_contrato: 4000 }, error: null };
+    tabelas.contas = { data: [{ id: "conta-1", nome: "Conta Seed" }], error: null };
+    tabelas["projetos_safe:single"] = {
+      data: { valor_contrato: 4000, nome: "Casa Seed", cliente_id: "c1" },
+      error: null,
+    };
   });
 
   it("estado vazio quando o projeto não tem pagamentos", async () => {
     tabelas.receitas = { data: [], error: null };
     montar();
-    expect(await screen.findByText("Nenhum pagamento registrado para este projeto.")).toBeInTheDocument();
+    expect(await screen.findByText(/Nenhuma parcela ainda/)).toBeInTheDocument();
   });
 
   it("resumo soma recebido, pendente e atrasado, ignorando cancelados", async () => {
@@ -137,28 +153,33 @@ describe("PagamentosTab", () => {
     expect(screen.queryByRole("button", { name: "Ações do pagamento" })).not.toBeInTheDocument();
   });
 
-  it("parcela recebida não oferece marcar como recebido", async () => {
+  it("parcela recebida só oferece abrir no Financeiro", async () => {
     tabelas.receitas = { data: [receita({ id: "a", status: "Recebido" })], error: null };
     montar();
     expect(await screen.findByText("Parcela a")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Ações do pagamento" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ações do pagamento" }));
+    expect(await screen.findByRole("menuitem", { name: "Abrir no Financeiro" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Registrar recebimento/ })).not.toBeInTheDocument();
   });
 
-  it("marcar como recebido pede confirmação e grava com a data de hoje", async () => {
+  it("registrar recebimento exige a conta e grava com a data de hoje", async () => {
     const user = userEvent.setup();
     tabelas.receitas = { data: [receita({ id: "rec-1" })], error: null };
     montar();
     await user.click(await screen.findByRole("button", { name: "Ações do pagamento" }));
-    await user.click(await screen.findByRole("menuitem", { name: /Marcar como recebido/ }));
+    await user.click(await screen.findByRole("menuitem", { name: /Registrar recebimento/ }));
 
-    expect(screen.getByText("Marcar pagamento como recebido?")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Registrar recebimento" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(toast.error).toHaveBeenCalledWith("Escolha a conta", expect.anything());
     expect(updates).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Marcar como recebido" }));
+    await escolherConta(user);
+    await user.click(screen.getByRole("button", { name: "Confirmar" }));
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Pagamento marcado como recebido"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Recebimento registrado"));
     expect(updates[0]).toEqual({
       tabela: "receitas",
-      payload: { status: "Recebido", data_recebimento: new Date().toISOString().split("T")[0] },
+      payload: { status: "Recebido", data_recebimento: isoDia(0), conta_id: "conta-1" },
       eq: ["id", "rec-1"],
     });
   });
@@ -168,10 +189,10 @@ describe("PagamentosTab", () => {
     tabelas.receitas = { data: [receita({ id: "rec-1" })], error: null };
     montar();
     await user.click(await screen.findByRole("button", { name: "Ações do pagamento" }));
-    await user.click(await screen.findByRole("menuitem", { name: /Marcar como recebido/ }));
+    await user.click(await screen.findByRole("menuitem", { name: /Registrar recebimento/ }));
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(updates).toHaveLength(0);
-    expect(screen.queryByText("Marcar pagamento como recebido?")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Registrar recebimento" })).not.toBeInTheDocument();
   });
 
   it("erro ao gravar mostra toast de erro", async () => {
@@ -180,10 +201,47 @@ describe("PagamentosTab", () => {
     tabelas.receitas = { data: [receita({ id: "rec-1" })], error: null };
     montar();
     await user.click(await screen.findByRole("button", { name: "Ações do pagamento" }));
-    await user.click(await screen.findByRole("menuitem", { name: /Marcar como recebido/ }));
-    await user.click(screen.getByRole("button", { name: "Marcar como recebido" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao atualizar pagamento"));
+    await user.click(await screen.findByRole("menuitem", { name: /Registrar recebimento/ }));
+    await escolherConta(user);
+    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Não foi possível registrar o recebimento", expect.anything())
+    );
     expect(toast.success).not.toHaveBeenCalled();
+  });
+});
+
+describe("Gerar parcelas do contrato", () => {
+  it("lança o que falta do contrato no Financeiro, com cliente e projeto", async () => {
+    const user = userEvent.setup();
+    tabelas["projetos_safe:single"] = {
+      data: { valor_contrato: 4000, nome: "Casa Seed", cliente_id: "c1" },
+      error: null,
+    };
+    tabelas.projeto_marcos_cobranca = { data: [], error: null };
+    tabelas.receitas = { data: [receita({ id: "a", valor: 1000 })], error: null };
+    montar();
+    await user.click(await screen.findByRole("button", { name: "Gerar parcelas" }));
+    await user.click(screen.getAllByRole("button", { name: "Gerar parcelas" }).at(-1)!);
+    await waitFor(() => expect(rpc).toHaveBeenCalled());
+    const [nome, args] = rpc.mock.calls[0] as [string, { p_tipo: string; p_linhas: Record<string, unknown>[] }];
+    expect(nome).toBe("rpc_lancamentos_criar");
+    expect(args.p_linhas).toHaveLength(3);
+    expect(args.p_linhas[0]).toMatchObject({
+      descricao: "Casa Seed - Parcela 1/3",
+      valor: 1000,
+      projeto_id: "proj-1",
+      cliente_id: "c1",
+      parcela_numero: 1,
+    });
+  });
+
+  it("contrato todo lançado ou cobrado por etapa não oferece gerar de novo", async () => {
+    tabelas["projetos_safe:single"] = { data: { valor_contrato: 1000, nome: "Casa Seed" }, error: null };
+    tabelas.receitas = { data: [receita({ id: "a", valor: 1000 })], error: null };
+    montar();
+    expect(await screen.findByText("Parcela a")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Gerar parcelas" })).not.toBeInTheDocument();
   });
 });
 

@@ -72,8 +72,9 @@ describe("useConcluirMarco", () => {
     const { result, invalidar } = montar(() => useConcluirMarco("p1"));
     await act(() => result.current.mutateAsync({ marcoId: "m1", data: "2026-12-02" }));
     expect(mockRpc).toHaveBeenCalledWith("rpc_concluir_marco_cobranca", { p_marco_id: "m1", p_data: "2026-12-02" });
-    expect(invalidar).toHaveBeenCalledTimes(4);
-    expect(invalidar).toHaveBeenCalledWith({ queryKey: ["financeiro-etapas-a-receber"] });
+    for (const chave of ["pagamentos-projeto", "receitas", "lancamentos-pagina", "financeiro-etapas-a-receber"])
+      expect(invalidar).toHaveBeenCalledWith({ queryKey: [chave] });
+    expect(invalidar).toHaveBeenCalledWith({ queryKey: ["marcos-cobranca", "p1"] });
   });
 
   it("erro da RPC rejeita sem invalidar", async () => {
