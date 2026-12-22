@@ -60,7 +60,7 @@ function registroServidor(over: Partial<RegistroDoServidor> = {}): RegistroDoSer
   };
 }
 
-function rpcs(over: { rdos?: unknown; registros?: unknown; rdosErro?: boolean } = {}) {
+function rpcs(over: { rdos?: unknown; registros?: unknown; pedidos?: unknown; rdosErro?: boolean } = {}) {
   fake.rpc.mockImplementation(async (nome: string) => {
     if (nome === "campo_listar_rdos") {
       if (over.rdosErro) return { data: null, error: { message: "boom" } };
@@ -69,6 +69,7 @@ function rpcs(over: { rdos?: unknown; registros?: unknown; rdosErro?: boolean } 
     if (nome === "campo_listar_registros") {
       return { data: { ok: true, registros: over.registros ?? [], aceitou_audio: true }, error: null };
     }
+    if (nome === "campo_listar_antes_fechar") return { data: { ok: true, pedidos: over.pedidos ?? [] }, error: null };
     if (nome === "campo_responder_efetivo") return { data: { ok: true }, error: null };
     return { data: null, error: null };
   });
@@ -329,5 +330,70 @@ describe("CampoHome", () => {
     montar();
     fireEvent.click(await screen.findByRole("button", { name: /Descartar/ }));
     expect(sync.descartarRegistro).toHaveBeenCalledWith("cli-9");
+  });
+
+  describe("fotografe antes de fechar (SPEC 195)", () => {
+    const pedido = {
+      id: "af-1",
+      o_que: "Parede da pia",
+      onde: "Cozinha",
+      mostrar: "tubulação de água",
+      fecha_em: null,
+      fotos_minimas: 2,
+      fotos: 0,
+    };
+    const secao = () => screen.findByRole("region", { name: "Fotografe antes de fechar" });
+
+    it("sem pedido a seção não aparece", async () => {
+      montar();
+      await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith("campo_listar_antes_fechar", { p_token: "tok-1" }));
+      expect(screen.queryByText("Fotografe antes de fechar")).not.toBeInTheDocument();
+    });
+
+    it("a foto tirada pelo pedido entra na fila já com o vínculo", async () => {
+      rpcs({ pedidos: [pedido] });
+      montar();
+      const s = await secao();
+      expect(within(s).getByText("Cozinha")).toBeInTheDocument();
+      expect(within(s).getByText("Mostre: tubulação de água")).toBeInTheDocument();
+      expect(within(s).getByText("0 de 2 fotos")).toBeInTheDocument();
+      fireEvent.click(within(s).getByRole("button", { name: "Tirar foto de Parede da pia" }));
+      fireEvent.change(within(s).getByLabelText("Foto do pedido"), {
+        target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] },
+      });
+      await waitFor(() =>
+        expect(sync.registrar).toHaveBeenCalledWith(
+          expect.objectContaining({ antesFecharId: "af-1", aceiteAudio: false })
+        )
+      );
+    });
+
+    it("foto que ainda está no aparelho já conta", async () => {
+      sync.locais = [
+        {
+          id: "l1",
+          criadoEm: 1,
+          data: "2026-11-05",
+          fotos: [{ blob: new Blob(["x"]), contentType: "image/jpeg" }],
+          aceiteAudio: false,
+          antesFecharId: "af-1",
+          tentativas: 0,
+        },
+      ];
+      rpcs({ pedidos: [{ ...pedido, fotos: 1 }] });
+      montar();
+      expect(within(await secao()).getByText("2 fotos, pode fechar")).toBeInTheDocument();
+    });
+
+    it("foto que não dá para usar avisa", async () => {
+      rpcs({ pedidos: [pedido] });
+      comprimir.fn.mockRejectedValue(new Error("x"));
+      montar();
+      const s = await secao();
+      fireEvent.click(within(s).getByRole("button", { name: "Tirar foto de Parede da pia" }));
+      fireEvent.change(within(s).getByLabelText("Foto do pedido"), { target: { files: [new File(["x"], "a.jpg")] } });
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      expect(sync.registrar).not.toHaveBeenCalled();
+    });
   });
 });

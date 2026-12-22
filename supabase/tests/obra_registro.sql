@@ -229,14 +229,14 @@ RESET ROLE;
 
 -- 10. Funções internas fechadas para anon e authenticated
 SELECT is(
-  (SELECT bool_or(has_function_privilege(r, 'public._campo_criar_registro(text, uuid, date, text, text, integer, text[])', 'EXECUTE'))
+  (SELECT bool_or(has_function_privilege(r, 'public._campo_criar_registro(text, uuid, date, text, text, integer, text[], uuid)', 'EXECUTE'))
      FROM unnest(ARRAY['anon', 'authenticated']) AS r),
   false,
   '_campo_criar_registro não é executável por anon nem authenticated'
 );
 
 SELECT is(
-  has_function_privilege('service_role', 'public._campo_criar_registro(text, uuid, date, text, text, integer, text[])', 'EXECUTE'),
+  has_function_privilege('service_role', 'public._campo_criar_registro(text, uuid, date, text, text, integer, text[], uuid)', 'EXECUTE'),
   true,
   '_campo_criar_registro é executável pela edge (service_role)'
 );

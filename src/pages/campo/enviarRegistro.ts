@@ -24,6 +24,7 @@ export async function enviarRegistroRemoto(token: string, item: FilaRegistroItem
       duracao_s: item.audio.duracaoS,
     };
   }
+  if (item.antesFecharId) body.antes_fechar_id = item.antesFecharId;
   if (item.aceiteAudio) body.aceite_audio = true;
 
   const { data, error } = await supabase.functions.invoke("campo-registro-criar", { body });

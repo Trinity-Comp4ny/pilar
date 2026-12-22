@@ -29,6 +29,7 @@ import { dataLocalIso, rotuloDoDia } from "@/lib/registrosObra";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { novoItemDeRegistro } from "./campoRegistroFila";
 import { comprimirFoto } from "@/lib/comprimirFoto";
+import { PedidosDeFoto } from "./PedidosDeFoto";
 import { RegistroCardCampo } from "./RegistroCardCampo";
 import { agruparPorDia, montarRegistrosView } from "./registrosView";
 import { campoLogout, getCampoToken, type CampoAccount } from "./useCampoAuth";
@@ -213,6 +214,8 @@ export default function CampoHome() {
             </Button>
           </div>
         </div>
+
+        <PedidosDeFoto accountId={account.account_id} locais={locais} registrar={registrar} />
 
         <section className="space-y-4" aria-labelledby="registros-titulo">
           <h2 id="registros-titulo" className="text-xs font-medium text-muted-foreground">

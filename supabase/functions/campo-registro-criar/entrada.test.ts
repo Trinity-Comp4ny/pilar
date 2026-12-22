@@ -43,3 +43,11 @@ Deno.test("mais de 6 fotos é recusado e corpo que não é objeto também", () =
   });
   assertEquals(lerEntrada(null), { ok: false, error: "Corpo da requisição inválido" });
 });
+
+Deno.test("foto pedida antes de fechar leva o pedido; id torto é recusado", () => {
+  const fotos = [{ content_type: "image/jpeg", image_base64: "AAAA" }];
+  const pedido = "11111111-1111-4111-8111-111111111111";
+  const r = lerEntrada({ ...base, fotos, antes_fechar_id: pedido });
+  assertEquals(r.ok && r.data.antes_fechar_id, pedido);
+  assertEquals(lerEntrada({ ...base, fotos, antes_fechar_id: "x" }), { ok: false, error: "antes_fechar_id inválido" });
+});

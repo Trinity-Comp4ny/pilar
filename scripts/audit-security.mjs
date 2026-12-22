@@ -113,6 +113,8 @@ const ANON_ESPERADO = new Set([
   "campo_registrar_efetivo",
   "campo_registrar_impedimento",
   "campo_registrar_visita",
+  // SPEC 195: o que fotografar antes de fechar; valida o token de campo no corpo.
+  "campo_listar_antes_fechar",
   // Spec 099: convite por link. Quem clica ainda não tem sessão nenhuma; o token
   // do convite (hash sha256, expira, uso único) é a credencial.
   "portal_convite_consultar",
