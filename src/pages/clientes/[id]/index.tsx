@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { reportInvokeError } from "@/lib/monitoring";
 
+import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { ClienteVisaoGeral } from "./ClienteVisaoGeral";
 import { ClienteHistorico } from "./ClienteHistorico";
@@ -30,6 +31,8 @@ import { useClienteRelacao } from "@/pages/clientes/hooks/useClienteRelacao";
 
 // ─── Página Principal ─────────────────────────────────────────────────────────
 
+const BREADCRUMB = [{ label: "Clientes", to: "/clientes" }];
+
 export default function ClienteDetalhePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -37,6 +40,8 @@ export default function ClienteDetalhePage() {
   const canEdit = can("clientes", "edit");
   const canEditEntregas = can("portal_cliente", "edit");
   const isMobile = useIsMobile();
+  const nomeDaLista = useNomeDaLista();
+  usePouso(id);
   const [tab, setTab] = useState("visao-geral");
   const [novaEntregaProjetoId, setNovaEntregaProjetoId] = useState<string | null>(null);
   const [entregasRefreshKey, setEntregasRefreshKey] = useState<Record<string, number>>({});
@@ -104,7 +109,7 @@ export default function ClienteDetalhePage() {
 
   if (isLoadingCliente) {
     return (
-      <PageLayout>
+      <PageLayout header={nomeDaLista && <PageHeader title={nomeDaLista} breadcrumbs={BREADCRUMB} />}>
         <Esqueleto forma="detalhe" label="Carregando o cliente" />
       </PageLayout>
     );
@@ -147,7 +152,7 @@ export default function ClienteDetalhePage() {
     <PageLayout
       tabs={<SectionTabs tabs={secoes} value={tab} onValueChange={setTab} ariaLabel="Seções do cliente" />}
       header={
-        <PageHeader title={clienteNomeCompleto} breadcrumbs={[{ label: "Clientes", to: "/clientes" }]}>
+        <PageHeader title={clienteNomeCompleto} breadcrumbs={BREADCRUMB}>
           {/* Ícone-only em mobile: os 3 botões com texto completo estouravam o
               header em 390px, escondidos até um swipe revelar (achado da
               auditoria, mesmo padrão já corrigido no cabeçalho do Gantt). */}

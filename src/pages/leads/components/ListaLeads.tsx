@@ -22,7 +22,12 @@ export function ListaLeads({ leads, leadNome, responsavelNome, primariaDoLead, e
   const { can } = usePermissions();
   const podeVerValor = can("financeiro");
   const columns: ColumnDef<Lead>[] = [
-    { key: "nome", header: "Nome", className: "font-medium", cell: (lead) => leadNome(lead) },
+    {
+      key: "nome",
+      header: "Nome",
+      className: "font-medium",
+      cell: (lead) => <span data-voa={lead.id}>{leadNome(lead)}</span>,
+    },
     {
       key: "empresa",
       header: "Empresa",

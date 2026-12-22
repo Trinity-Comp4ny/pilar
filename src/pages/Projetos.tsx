@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { LayoutGrid, List, Plus, Settings2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +23,7 @@ import { ProjetosKPIs, ProjetosKPIsResumo } from "@/pages/projetos/components/Pr
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { ProjetosEmptyState } from "@/pages/projetos/components/ProjetosEmptyState";
 import { KanbanBoard } from "@/pages/projetos/components/KanbanBoard";
+import { useAbrirCard, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
 import { ListaProjetos } from "@/pages/projetos/components/ListaProjetos";
 import { MapaTab } from "@/pages/projetos/components/MapaTab";
 import { ProjetosMobileList } from "@/pages/projetos/components/ProjetosMobileList";
@@ -67,8 +67,10 @@ const VISAO_OPCOES: ViewOption<"quadro" | "lista">[] = [
   { value: "lista", label: "Lista", icon: List },
 ];
 
+const carregarDetalhe = () => import("@/pages/projetos/ProjetoDetail");
+
 export default function ProjetosKanban() {
-  const navigate = useNavigate();
+  const abrirCard = useAbrirCard();
   usePageTitle("Projetos");
   const { can } = usePermissions();
   const queryClient = useQueryClient();
@@ -130,8 +132,11 @@ export default function ProjetosKanban() {
     onDragEnd,
   } = useProjetoStatusMove(projetos, canEdit, etapas);
 
+  useAdiantarDetalhe(carregarDetalhe);
+  useAcomodar(!loadingProjetos && !loadingEtapas);
+
   const handleCardClick = (projeto: Projeto) => {
-    navigate(`/projetos/${projeto.id}`);
+    abrirCard(`/projetos/${projeto.id}`, projeto.id, projeto.nome);
   };
 
   const handleEditClick = (projeto: Projeto) => {

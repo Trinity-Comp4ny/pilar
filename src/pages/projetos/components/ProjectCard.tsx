@@ -135,7 +135,7 @@ export function ProjectCard({
           </>
         ) : undefined
       }
-      title={projeto.nome}
+      title={<span data-voa={projeto.id}>{projeto.nome}</span>}
       subtitle={projeto.cliente_nome}
       meta={
         <div className="flex w-full items-center gap-2">

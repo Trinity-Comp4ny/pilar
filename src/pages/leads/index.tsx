@@ -16,6 +16,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRegistrarPagina } from "@/hooks/useRecentes";
 import { LeadsKPIs, LeadsKPIsResumo } from "./LeadsKPIs";
 import { LeadPagina } from "./components/LeadPagina";
+import { useAbrirCard, useAcomodar } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { LeadFormDialog, EMPTY_LEAD_FORM, type LeadFormData } from "./components/LeadFormDialog";
 import { LeadsMobile } from "./components/LeadsMobile";
@@ -128,6 +129,8 @@ export default function Leads() {
   const { isAdmin } = useNivelConfianca();
   // /gestao/leads/:id é a página do lead; sem id, é o quadro.
   const { id: paginaId } = useParams();
+  const abrirCard = useAbrirCard();
+  useAcomodar(!paginaId && !isLoading && !etapasLoading);
   const selectedLead = leads.find((l) => l.id === paginaId) ?? null;
   const comentarioDestacado = useLeadAtividadeLink();
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -237,7 +240,7 @@ export default function Leads() {
     (sortAtivo ? 1 : 0);
 
   const handleCardClick = (lead: Lead) => {
-    navigate(`/gestao/leads/${lead.id}`);
+    abrirCard(`/gestao/leads/${lead.id}`, lead.id, leadNome(lead));
   };
 
   const handleSubmit = () => {

@@ -109,7 +109,13 @@ export function ListaProjetos({
   const isMobile = useIsMobile();
 
   const columns: ColumnDef<Projeto>[] = [
-    { key: "nome", header: "Projeto", className: "font-medium", mobile: "title", cell: (p) => p.nome },
+    {
+      key: "nome",
+      header: "Projeto",
+      className: "font-medium",
+      mobile: "title",
+      cell: (p) => <span data-voa={p.id}>{p.nome}</span>,
+    },
     {
       key: "cliente",
       header: "Cliente",

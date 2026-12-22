@@ -21,11 +21,14 @@ import { diasDePausa } from "@/pages/projetos/lib/pausa";
 import { formatDateDisplay } from "@/lib/format";
 import { AcessoPortalDialog } from "@/components/portal/AcessoPortalDialog";
 
+import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 
 export default function ProjetoDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const nomeDaLista = useNomeDaLista();
+  usePouso(id);
   const { can, isAdmin, role } = usePermissions();
   const podeEditarValor = can("financeiro");
   // Acesso ao portal: só admin e coordenador (as edge functions conferem de novo).
@@ -90,7 +93,12 @@ export default function ProjetoDetail() {
 
   if (loading || !projeto) {
     return (
-      <PageLayout>
+      <PageLayout
+        density="compact"
+        header={
+          nomeDaLista && <PageHeader title={nomeDaLista} breadcrumbs={[{ label: "Projetos", to: "/projetos" }]} />
+        }
+      >
         <Esqueleto forma="detalhe" linhas={6} label="Carregando o projeto" />
       </PageLayout>
     );
