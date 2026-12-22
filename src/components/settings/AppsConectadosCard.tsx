@@ -9,12 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
-type AppConectado = { id: string; nome: string; financeiro: boolean | null };
-type Decisao = { app: AppConectado; acao: "habilitar" | "revogar" | "desconectar" };
+type AppConectado = { id: string; nome: string; financeiro: boolean | null; projetos: boolean | null };
+type Decisao = {
+  app: AppConectado;
+  acao: "habilitar" | "revogar" | "desconectar";
+  dominio?: "financeiro" | "projetos";
+};
 
 export function AppsConectadosCard() {
   const { user, profile } = useAuth();
-  const { can, isImpersonating } = usePermissions();
+  const { can, isImpersonating, isAdmin } = usePermissions();
   const [decisao, setDecisao] = useState<Decisao | null>(null);
   const [salvando, setSalvando] = useState(false);
   const apps = useQuery({
@@ -25,11 +29,15 @@ export function AppsConectadosCard() {
       if (error || !Array.isArray(data)) throw new Error("Não foi possível listar os apps");
       return Promise.all(
         data.map(async ({ client }) => {
-          const res = await supabase.rpc("mcp_financeiro_permissao", { p_client_id: client.id });
+          const [res, projeto] = await Promise.all([
+            supabase.rpc("mcp_financeiro_permissao", { p_client_id: client.id }),
+            supabase.rpc("mcp_projetos_permissao", { p_client_id: client.id }),
+          ]);
           return {
             id: client.id,
             nome: client.name?.trim() || "Aplicativo externo",
             financeiro: res.error ? null : res.data === true,
+            projetos: projeto.error ? null : projeto.data === true,
           };
         })
       );
@@ -48,10 +56,16 @@ export function AppsConectadosCard() {
           () => undefined,
           () => undefined
         );
+        await supabase.rpc("mcp_projetos_definir_permissao", { p_client_id: decisao.app.id, p_permitir: false }).then(
+          () => undefined,
+          () => undefined
+        );
         const { error } = await supabase.auth.oauth.revokeGrant({ clientId: decisao.app.id });
         if (error) throw error;
       } else {
-        const { error, data } = await supabase.rpc("mcp_financeiro_definir_permissao", {
+        const rpc =
+          decisao.dominio === "projetos" ? "mcp_projetos_definir_permissao" : "mcp_financeiro_definir_permissao";
+        const { error, data } = await supabase.rpc(rpc, {
           p_client_id: decisao.app.id,
           p_permitir: decisao.acao === "habilitar",
         });
@@ -76,7 +90,7 @@ export function AppsConectadosCard() {
           <div>
             <h3 className="font-semibold text-ink">Aplicativos de IA conectados</h3>
             <p className="text-sm text-muted-foreground">
-              Gerencie os aplicativos externos autorizados a consultar a sua conta da Pilar.
+              Gerencie o acesso de aplicativos externos à sua conta da Pilar.
             </p>
           </div>
         </div>
@@ -101,34 +115,44 @@ export function AppsConectadosCard() {
                     Desconectar
                   </Button>
                 </div>
-                <div className="rounded-lg border border-border-subtle bg-surface-muted p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-ink">Preparar solicitações financeiras</p>
-                      <p className="text-xs text-muted-foreground">
-                        {app.financeiro === null
-                          ? "Permissão indisponível"
-                          : app.financeiro
-                            ? "Autorizado"
-                            : "Somente consulta"}
-                      </p>
-                    </div>
-                    {app.financeiro === true ? (
-                      <Button variant="outline" size="sm" onClick={() => setDecisao({ app, acao: "revogar" })}>
-                        Revogar
-                      </Button>
-                    ) : (
+                {(["projetos", "financeiro"] as const).map((dominio) => (
+                  <div key={dominio} className="rounded-lg border border-border-subtle bg-surface-muted p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-ink">
+                          {dominio === "projetos"
+                            ? "Preparar alterações de projetos"
+                            : "Preparar solicitações financeiras"}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {app[dominio] === null
+                            ? "Permissão indisponível"
+                            : app[dominio]
+                              ? "Autorizado"
+                              : "Somente consulta"}
+                        </p>
+                      </div>
                       <Button
                         variant="outline"
                         size="sm"
-                        disabled={app.financeiro === null || !can("financeiro", "edit") || isImpersonating}
-                        onClick={() => setDecisao({ app, acao: "habilitar" })}
+                        disabled={
+                          app[dominio] === null ||
+                          (!app[dominio] &&
+                            (!can(dominio, "edit") || isImpersonating || (dominio === "projetos" && !isAdmin)))
+                        }
+                        onClick={() => setDecisao({ app, dominio, acao: app[dominio] ? "revogar" : "habilitar" })}
                       >
-                        Autorizar
+                        {dominio === "projetos"
+                          ? app[dominio]
+                            ? "Revogar projetos"
+                            : "Autorizar projetos"
+                          : app[dominio]
+                            ? "Revogar"
+                            : "Autorizar"}
                       </Button>
-                    )}
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
             ))}
           </div>
@@ -136,7 +160,7 @@ export function AppsConectadosCard() {
         <div className="flex items-start gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>
-            Preparar não é executar. Quando a escrita estiver disponível no conector, cada lançamento precisará da sua
+            Preparar não é executar. Quando a escrita estiver disponível no conector, cada solicitação precisará da sua
             aprovação na caixa de pendências.
           </span>
         </div>
@@ -148,17 +172,23 @@ export function AppsConectadosCard() {
         }}
         title={
           decisao?.acao === "habilitar"
-            ? "Autorizar preparação financeira?"
+            ? decisao.dominio === "projetos"
+              ? "Autorizar alterações de projetos?"
+              : "Autorizar preparação financeira?"
             : decisao?.acao === "revogar"
-              ? "Revogar preparação financeira?"
+              ? decisao.dominio === "projetos"
+                ? "Revogar alterações de projetos?"
+                : "Revogar preparação financeira?"
               : "Desconectar aplicativo?"
         }
         description={
           decisao?.acao === "habilitar"
-            ? "O aplicativo poderá propor receitas e despesas, mas não poderá aprovar, pagar ou dar baixa."
+            ? decisao.dominio === "projetos"
+              ? "O aplicativo poderá propor mudanças de status de projetos ativos. Você aprova cada mudança na Pilar."
+              : "O aplicativo poderá propor receitas e despesas, mas não poderá aprovar, pagar ou dar baixa."
             : decisao?.acao === "revogar"
               ? "O aplicativo não poderá preparar novos pedidos. Os pedidos antigos não serão reativados por uma nova autorização."
-              : "O aplicativo perderá o acesso OAuth e a autorização financeira."
+              : "O aplicativo perderá o acesso OAuth e as autorizações de preparação."
         }
         itemName={decisao?.app.nome}
         confirmText={

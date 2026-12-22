@@ -9,6 +9,7 @@ const ctx = vi.hoisted(() => ({
   user: { id: "u1" } as { id: string } | null,
   profile: { empresa_id: "e1" } as { empresa_id: string } | null,
   ready: true,
+  isAdmin: false,
   isImpersonating: false,
   can: vi.fn(),
 }));
@@ -29,11 +30,20 @@ beforeEach(() => {
   ctx.user = { id: "u1" };
   ctx.profile = { empresa_id: "e1" };
   ctx.ready = true;
+  ctx.isAdmin = false;
   ctx.isImpersonating = false;
   ctx.can.mockReset().mockReturnValue(true);
 });
 
 describe("useMcpFinanceiroCount", () => {
+  it("conta solicitações de projetos sem exigir permissão financeira", async () => {
+    ctx.isAdmin = true;
+    ctx.can.mockImplementation((feature) => feature === "projetos");
+    supabaseFake.respond("agent_runs", "select", { count: 2 });
+    const { result } = renderHook(() => useMcpFinanceiroCount(), { wrapper });
+    await waitFor(() => expect(result.current).toBe(2));
+    expect(supabaseFake.calls[0].chain).toEqual(expect.arrayContaining([["eq", ["agent_type", "mcp_projeto_status"]]]));
+  });
   it("consulta só contagem exata, filtrando autor, empresa, ferramenta e status", async () => {
     supabaseFake.respond("agent_runs", "select", { count: 3 });
     const { result } = renderHook(() => useMcpFinanceiroCount(), { wrapper });

@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   rpc: vi.fn(),
   can: vi.fn(),
   isImpersonating: false,
+  isAdmin: true,
   user: { id: "u1" },
   profile: { empresa_id: "e1" },
   toast: { error: vi.fn(), success: vi.fn() },
@@ -23,6 +24,7 @@ vi.mock("sonner", () => ({ toast: h.toast }));
 
 const grant = { client: { id: "app1", name: "Assistente" } };
 let autorizado = false;
+let projetosAutorizado = false;
 let grants: Array<{ client: { id: string; name?: string } }>;
 function abrir() {
   render(
@@ -41,11 +43,17 @@ async function decidir(user: ReturnType<typeof userEvent.setup>, acao: string) {
 beforeEach(() => {
   vi.resetAllMocks();
   autorizado = false;
+  projetosAutorizado = false;
   grants = [grant];
   h.isImpersonating = false;
   h.can.mockReturnValue(true);
   h.list.mockImplementation(async () => ({ data: grants, error: null }));
   h.rpc.mockImplementation(async (nome: string, args: { p_permitir?: boolean }) => {
+    if (nome === "mcp_projetos_permissao") return { data: projetosAutorizado, error: null };
+    if (nome === "mcp_projetos_definir_permissao") {
+      projetosAutorizado = !!args.p_permitir;
+      return { data: projetosAutorizado, error: null };
+    }
     if (nome === "mcp_financeiro_permissao") return { data: autorizado, error: null };
     autorizado = !!args.p_permitir;
     return { data: autorizado, error: null };
@@ -57,9 +65,18 @@ beforeEach(() => {
 });
 
 describe("AppsConectadosCard", () => {
+  it("autoriza projetos sem conceder financeiro", async () => {
+    const user = abrir();
+    await user.click(await screen.findByRole("button", { name: "Autorizar projetos" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Autorizar" }));
+    expect(await screen.findByRole("button", { name: "Revogar projetos" })).toBeInTheDocument();
+    expect(h.rpc).toHaveBeenCalledWith("mcp_projetos_definir_permissao", { p_client_id: "app1", p_permitir: true });
+    expect(h.rpc).not.toHaveBeenCalledWith("mcp_financeiro_definir_permissao", expect.anything());
+  });
   it("lista o aplicativo e exige confirmação para autorizar e revogar", async () => {
     const user = abrir();
-    expect(await screen.findByText("Somente consulta")).toBeInTheDocument();
+    expect((await screen.findAllByText("Somente consulta"))[0]).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Autorizar" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(h.rpc).not.toHaveBeenCalledWith("mcp_financeiro_definir_permissao", expect.anything());
@@ -68,12 +85,13 @@ describe("AppsConectadosCard", () => {
     expect(await screen.findByText("Autorizado")).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith("mcp_financeiro_definir_permissao", { p_client_id: "app1", p_permitir: true });
     await decidir(user, "Revogar");
-    expect(await screen.findByText("Somente consulta")).toBeInTheDocument();
+    expect((await screen.findAllByText("Somente consulta"))[0]).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith("mcp_financeiro_definir_permissao", { p_client_id: "app1", p_permitir: false });
   });
 
   it("desconecta OAuth mesmo se a RPC granular recusar ou falhar", async () => {
     h.rpc.mockImplementation(async (nome: string) => {
+      if (nome === "mcp_projetos_permissao") return { data: false, error: null };
       if (nome === "mcp_financeiro_permissao") return { data: true, error: null };
       throw new Error("RPC indisponível");
     });
@@ -104,7 +122,7 @@ describe("AppsConectadosCard", () => {
     h.rpc.mockResolvedValue({ data: null, error: { message: "negado" } });
     abrir();
     expect(await screen.findByText("Aplicativo externo")).toBeInTheDocument();
-    expect(screen.getByText("Permissão indisponível")).toBeInTheDocument();
+    expect(screen.getAllByText("Permissão indisponível")[0]).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Autorizar" })).toBeDisabled();
   });
 

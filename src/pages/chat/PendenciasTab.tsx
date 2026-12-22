@@ -30,6 +30,8 @@ import { CobrancaDrawer } from "./CobrancaDrawer";
 import { OrcamentoDrawer } from "./OrcamentoDrawer";
 import { PrazoDrawer } from "./PrazoDrawer";
 import { useMcpFinanceiroPendencias } from "./hooks/useMcpFinanceiro";
+import { useMcpProjetosPendencias } from "./hooks/useMcpProjetos";
+import { McpProjetoCard } from "./McpProjetoCard";
 import { McpFinanceiroCard } from "./McpFinanceiroCard";
 import { PendenciaCard } from "./PendenciaCard";
 import { AREAS, agrupar, contarPorArea, plural } from "./lib/pendencias";
@@ -55,9 +57,11 @@ export function PendenciasTab() {
   const { canEdit: podeEditarFinanceiro } = useFeatureAccess("financeiro");
 
   const mcp = useMcpFinanceiroPendencias(podeEditarFinanceiro);
+  const mcpProjetos = useMcpProjetosPendencias(podeEditarProjetos);
+  const pedidosProjetos = podeEditarProjetos ? (mcpProjetos.data ?? []) : [];
   const pedidosMcp = podeEditarFinanceiro ? (mcp.data ?? []) : [];
 
-  const [area, setArea] = useState<PendenciaArea | null>(null);
+  const [area, setArea] = useState<PendenciaArea | "projetos" | null>(null);
   const [expandidos, setExpandidos] = useState<Record<string, boolean>>({});
   const [mostrarPlanejar, setMostrarPlanejar] = useState(false);
   const [emRevisao, setEmRevisao] = useState<Pendencia | null>(null);
@@ -70,8 +74,9 @@ export function PendenciasTab() {
     const contagem = contarPorArea(lista);
     contagem.financeiro += pedidosMcp.length;
     contagem.orcamento += itensAditivo.length;
-    return contagem;
-  }, [lista, pedidosMcp.length, itensAditivo.length]);
+    return { ...contagem, projetos: pedidosProjetos.length };
+  }, [lista, pedidosMcp.length, itensAditivo.length, pedidosProjetos.length]);
+  const mostrarProjetos = !area || area === "projetos";
   const mostrarMcp = !area || area === "financeiro";
   const visiveis = useMemo(() => (area ? lista.filter((p) => p.area === area) : lista), [lista, area]);
   const grupos = useMemo(() => agrupar(visiveis), [visiveis]);
@@ -83,9 +88,12 @@ export function PendenciasTab() {
     !guardiao.isLoading &&
     (!guardiaoDados || Date.now() - new Date(guardiaoDados.last_run_at).getTime() > HEARTBEAT_STALE_HORAS * 3_600_000);
 
-  const total = lista.length + itensAditivo.length + pedidosMcp.length;
+  const total = lista.length + itensAditivo.length + pedidosMcp.length + pedidosProjetos.length;
   const prontos =
-    grupos.prontas.length + (mostrarAditivos ? itensAditivo.length : 0) + (mostrarMcp ? pedidosMcp.length : 0);
+    grupos.prontas.length +
+    (mostrarAditivos ? itensAditivo.length : 0) +
+    (mostrarMcp ? pedidosMcp.length : 0) +
+    (mostrarProjetos ? pedidosProjetos.length : 0);
 
   const handleAdiar = async (p: Pendencia, dias: number) => {
     try {
@@ -125,7 +133,12 @@ export function PendenciasTab() {
     }
   };
 
-  if (pendencias.isLoading || aditivos.isLoading || (podeEditarFinanceiro && mcp.isLoading)) {
+  if (
+    pendencias.isLoading ||
+    aditivos.isLoading ||
+    (podeEditarFinanceiro && mcp.isLoading) ||
+    (podeEditarProjetos && mcpProjetos.isLoading)
+  ) {
     return (
       <div className="mx-auto max-w-3xl space-y-3 px-4 py-6">
         <Skeleton className="h-24 w-full" />
@@ -203,6 +216,15 @@ export function PendenciasTab() {
         </div>
       )}
 
+      {podeEditarProjetos && mcpProjetos.isError && (
+        <div className="rounded-xl border border-danger-mid-border bg-danger-soft p-3 text-sm text-danger-strong">
+          <p>Não foi possível atualizar as solicitações de projetos.</p>
+          <Button variant="outline" size="sm" className="mt-2" onClick={() => mcpProjetos.refetch()}>
+            Tentar de novo
+          </Button>
+        </div>
+      )}
+
       {guardiaoParado && (
         <div className="flex items-start gap-2 rounded-xl border border-warning-mid-border bg-warning-soft p-3 text-sm text-warning-strong">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
@@ -264,22 +286,25 @@ export function PendenciasTab() {
             <Button variant={area === null ? "default" : "outline"} size="sm" onClick={() => setArea(null)}>
               Todas <span className="ml-1 opacity-70">{total}</span>
             </Button>
-            {AREAS.filter((a) => porArea[a.key] > 0).map((a) => (
-              <Button
-                key={a.key}
-                variant={area === a.key ? "default" : "outline"}
-                size="sm"
-                aria-pressed={area === a.key}
-                onClick={() => setArea(area === a.key ? null : a.key)}
-              >
-                {a.label} <span className="ml-1 opacity-70">{porArea[a.key]}</span>
-              </Button>
-            ))}
+            {[...AREAS, { key: "projetos" as const, label: "Projetos" }]
+              .filter((a) => porArea[a.key] > 0)
+              .map((a) => (
+                <Button
+                  key={a.key}
+                  variant={area === a.key ? "default" : "outline"}
+                  size="sm"
+                  aria-pressed={area === a.key}
+                  onClick={() => setArea(area === a.key ? null : a.key)}
+                >
+                  {a.label} <span className="ml-1 opacity-70">{porArea[a.key]}</span>
+                </Button>
+              ))}
           </div>
 
           {(grupos.prontas.length > 0 ||
             (mostrarAditivos && itensAditivo.length > 0) ||
-            (mostrarMcp && pedidosMcp.length > 0)) && (
+            (mostrarMcp && pedidosMcp.length > 0) ||
+            (mostrarProjetos && pedidosProjetos.length > 0)) && (
             <section aria-labelledby="grupo-prontas" className="space-y-2">
               <h2
                 id="grupo-prontas"
@@ -290,6 +315,7 @@ export function PendenciasTab() {
                   o agente já preparou o próximo passo
                 </span>
               </h2>
+              {mostrarProjetos && pedidosProjetos.map((pedido) => <McpProjetoCard key={pedido.id} pedido={pedido} />)}
               {mostrarMcp && pedidosMcp.map((pedido) => <McpFinanceiroCard key={pedido.id} pedido={pedido} />)}
               {mostrarAditivos &&
                 itensAditivo.map((escopo) => (
@@ -369,7 +395,8 @@ export function PendenciasTab() {
 
           {visiveis.length === 0 &&
             (!mostrarAditivos || itensAditivo.length === 0) &&
-            (!mostrarMcp || pedidosMcp.length === 0) && (
+            (!mostrarMcp || pedidosMcp.length === 0) &&
+            (!mostrarProjetos || pedidosProjetos.length === 0) && (
               <p className={cn("rounded-xl border bg-surface-card p-4 text-center text-sm text-muted-foreground")}>
                 Nada em aberto nessa área.
               </p>
