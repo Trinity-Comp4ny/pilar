@@ -126,6 +126,12 @@ describe("Conciliacao", () => {
     expect(h.toast.success).toHaveBeenCalledWith("1 movimentação conciliada");
   });
 
+  it("tocar na linha abre a conferência, como no cartão do celular", async () => {
+    const user = montar();
+    await user.click(await screen.findByText("PIX HORIZONTE"));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
   it("valores iguais só conciliam depois da escolha", async () => {
     const user = montar();
     await user.click(

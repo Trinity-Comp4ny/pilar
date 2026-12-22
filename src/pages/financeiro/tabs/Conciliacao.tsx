@@ -276,6 +276,9 @@ export default function Conciliacao({ onIrParaCarteira }: { onIrParaCarteira: ()
             error: buscaContas.error ?? fila.error,
           }}
           rowKey={(l) => l.id}
+          // No celular o cartão não tem a coluna de ação: o toque nele é a ação.
+          onRowClick={(l) => (l.situacao === "aberta" ? setAberta(l) : setADesfazer(l))}
+          ignoreInteractiveRowClicks
           emptyMessage={VAZIO[recorte]}
           errorTitle="Não foi possível carregar o extrato"
           loadingLabel="Buscando as movimentações do extrato"
