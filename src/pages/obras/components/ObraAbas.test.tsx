@@ -219,26 +219,29 @@ describe("ObraCotacoesTab", () => {
     expect(await screen.findByText(/2 t · Estrutura · até/)).toBeInTheDocument();
   });
 
-  it("clicar no card abre o detalhe", async () => {
+  it("clicar na linha abre a cotação ao lado, sem janela, e clicar de novo fecha", async () => {
     responderComTabelas({ obra_cotacao: cotacoes });
     renderiza(<ObraCotacoesTab obraId="obra-1" canEdit={false} />);
     fireEvent.click(await screen.findByText("Aço CA-50"));
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(within(screen.getByRole("dialog")).getByText("Gerdau")).toBeInTheDocument();
+    const aberta = await screen.findByRole("region", { name: "Cotação Aço CA-50" });
+    expect(within(aberta).getByText("Gerdau")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Aço CA-50/ }));
+    expect(screen.queryByRole("region", { name: "Cotação Aço CA-50" })).not.toBeInTheDocument();
   });
 
   it("excluir cotação pede confirmação; editar abre o formulário", async () => {
     responderComTabelas({ obra_cotacao: cotacoes });
     renderiza(<ObraCotacoesTab obraId="obra-1" canEdit />);
-    const card = (await screen.findByText("Brita")).closest(".rounded-2xl") as HTMLElement;
-    const [editar, excluir] = within(card).getAllByRole("button");
-    fireEvent.click(excluir);
+    await screen.findByText("Brita");
+    await acaoDoMenu(screen.getByRole("button", { name: "Mais ações de Brita" }), "Excluir cotação");
     expect(await screen.findByText(/^Excluir cotação “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() =>
       expect(fake.rpc).toHaveBeenCalledWith("rpc_soft_delete", { p_tabela: "obra_cotacao", p_id: "cot-2" })
     );
-    fireEvent.click(editar);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await acaoDoMenu(screen.getByRole("button", { name: "Mais ações de Brita" }), "Editar cotação");
     expect(await screen.findByDisplayValue("Brita")).toBeInTheDocument();
   });
 });

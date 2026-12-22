@@ -26,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { TrocarSenhaForm } from "./TrocarSenhaForm";
 import { useInstalarApp } from "@/hooks/useInstalarApp";
+import { FaixaPrevia } from "./FaixaPrevia";
 import { FaleComEscritorio } from "./FaleComEscritorio";
 
 interface ClienteShellProps {
@@ -70,6 +71,7 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
 
   return (
     <div className="min-h-dvh bg-background flex flex-col">
+      {account.previa && <FaixaPrevia cliente={account.nome} />}
       {/* Header: subtítulo "Portal do Cliente" e o texto de "Voltar ao
           painel" somem em mobile (achado da auditoria: "Portal do Cliente"
           quebrava em 2 linhas coladas no logo, e o botão de admin espremia o
@@ -84,7 +86,7 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-            {isAdminSession && (
+            {isAdminSession && !account.previa && (
               <Button
                 variant="outline"
                 size="sm"
@@ -96,38 +98,42 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
                 <span className="hidden sm:inline">Voltar ao painel</span>
               </Button>
             )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-muted-foreground hover:text-foreground gap-1.5 h-11 sm:h-9"
-                >
-                  <span className="truncate max-w-32 sm:max-w-56">
-                    <span className="sm:hidden">{account.nome.split(" ")[0]}</span>
-                    <span className="hidden sm:inline">{account.nome}</span>
-                  </span>
-                  <ChevronDown className="h-4 w-4 opacity-60" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem onClick={() => setSenhaDialogOpen(true)}>
-                  <KeyRound className="h-4 w-4 mr-2" />
-                  Trocar senha
-                </DropdownMenuItem>
-                {instalarApp.disponivel && (
-                  <DropdownMenuItem onClick={() => void instalarApp.instalar()}>
-                    <Smartphone className="h-4 w-4 mr-2" />
-                    Instalar app
+            {account.previa ? (
+              <span className="max-w-56 truncate text-sm text-muted-foreground">{account.nome}</span>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted-foreground hover:text-foreground gap-1.5 h-11 sm:h-9"
+                  >
+                    <span className="truncate max-w-32 sm:max-w-56">
+                      <span className="sm:hidden">{account.nome.split(" ")[0]}</span>
+                      <span className="hidden sm:inline">{account.nome}</span>
+                    </span>
+                    <ChevronDown className="h-4 w-4 opacity-60" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem onClick={() => setSenhaDialogOpen(true)}>
+                    <KeyRound className="h-4 w-4 mr-2" />
+                    Trocar senha
                   </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout}>
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Sair
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  {instalarApp.disponivel && (
+                    <DropdownMenuItem onClick={() => void instalarApp.instalar()}>
+                      <Smartphone className="h-4 w-4 mr-2" />
+                      Instalar app
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Sair
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         </div>
       </header>

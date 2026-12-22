@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import type { Lead, LeadUpdate } from "@/hooks/useLeads";
 import { formatDate } from "@/lib/format";
@@ -61,13 +62,7 @@ export function ProximoPasso({ lead, canEdit, salvando, onSalvar, onConcluir, ex
             className="min-w-48 flex-1"
             autoFocus
           />
-          <Input
-            aria-label="Quando"
-            type="date"
-            value={dia}
-            onChange={(e) => setDia(e.target.value)}
-            className="w-40"
-          />
+          <DatePicker aria-label="Quando" value={dia} onChange={(v) => setDia(v)} className="w-40" atalhosDePrazo />
           <Button type="submit" size="sm" variant="brand" disabled={!texto.trim()} loading={salvando}>
             Salvar
           </Button>

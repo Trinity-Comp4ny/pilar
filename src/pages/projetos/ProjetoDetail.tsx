@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { CalendarDays, Globe, Pause, Pencil, Play } from "lucide-react";
+import { CalendarDays, Globe, Pause, Pencil, Play, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
@@ -22,6 +22,7 @@ import { RetomarProjetoDialog } from "./components/RetomarProjetoDialog";
 import { useProjetoPausas } from "./hooks/useProjetoPausas";
 import { diasDePausa } from "@/pages/projetos/lib/pausa";
 import { formatDateDisplay } from "@/lib/format";
+import { useVerComoCliente } from "@/components/portal/useVerComoCliente";
 import { AcessoPortalDialog } from "@/components/portal/AcessoPortalDialog";
 
 import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
@@ -35,6 +36,7 @@ export default function ProjetoDetail() {
   const { can, isAdmin, role } = usePermissions();
   const podeEditarValor = can("financeiro");
   // Acesso ao portal: só admin e coordenador (as edge functions conferem de novo).
+  const verComoCliente = useVerComoCliente();
   const podeDarAcessoPortal = isAdmin || role === "coordenador";
 
   const {
@@ -143,6 +145,15 @@ export default function ProjetoDetail() {
               : []),
             ...(podeDarAcessoPortal && projeto.cliente_id
               ? [{ label: "Portal do cliente", icon: Globe, onClick: () => setPortalOpen(true) }]
+              : []),
+            ...(verComoCliente.pode && projeto.cliente_id
+              ? [
+                  {
+                    label: "Ver como o cliente",
+                    icon: Eye,
+                    onClick: () => void verComoCliente.abrir(projeto.cliente_id!, `/cliente/projeto/${projeto.id}`),
+                  },
+                ]
               : []),
             ...(canEdit ? [{ label: "Editar", icon: Pencil, onClick: () => setIsEditDialogOpen(true) }] : []),
           ]}

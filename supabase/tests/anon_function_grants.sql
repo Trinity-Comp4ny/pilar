@@ -45,11 +45,12 @@ WITH allowed(sig) AS (
     -- Aditivo no portal: o cliente lê e responde; as duas validam o token no corpo.
     ('portal_listar_aditivos(text, uuid)'),
     ('portal_listar_atualizacoes(text, uuid)'),
+    ('portal_listar_relatorios_obra(text, uuid)'),
     ('portal_listar_documentos(text, uuid)'),
     ('portal_responder_aditivo(text, uuid, text, text, timestamp with time zone, text)'),
     -- SPEC 135: o campo (sem usuário Supabase) lê os registros da própria obra e aceita o
     -- aviso do áudio guardado; as duas validam o token de sessão no corpo.
-    ('campo_listar_antes_fechar(text)'), ('campo_listar_registros(text, integer)'), ('campo_aceitar_audio(text)'),
+    ('campo_listar_antes_fechar(text)'), ('portal_sessao_leitura(text)'), ('campo_listar_registros(text, integer)'), ('campo_aceitar_audio(text)'),
     ('campo_responder_efetivo(text, uuid, integer)'),
     ('campo_registrar_efetivo(text, uuid, uuid, text, integer)'),
     ('campo_registrar_impedimento(text, uuid, text, text)'),

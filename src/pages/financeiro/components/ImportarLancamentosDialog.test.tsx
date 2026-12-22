@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import type { AuxData, ItemImport, ResumoImport } from "../hooks/useImportFinanceiro";
 
 // Importação de lançamentos: arquivo (PDF -> texto + IA, Excel com escolha de
@@ -288,7 +289,7 @@ describe("ImportarLancamentosDialog: revisão e gravação", () => {
     await colarEExtrair();
     const [l1] = linhas();
     fireEvent.change(within(l1).getByDisplayValue("Cimento Votoran"), { target: { value: "Cimento CP-II" } });
-    fireEvent.change(within(l1).getByDisplayValue("2026-10-05"), { target: { value: "2026-10-06" } });
+    digitarData(within(l1).getByDisplayValue("05/10/2026"), "2026-10-06");
     fireEvent.change(within(l1).getByDisplayValue(/150,00/), { target: { value: "20000" } });
     const [selConta, selProjeto] = screen.getAllByRole("combobox");
     fireEvent.change(selConta, { target: { value: "conta-1" } });

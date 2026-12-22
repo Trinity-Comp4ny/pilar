@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { PontoStatus } from "@/components/StatusBadge";
 import { AcessoPortalDialog } from "@/components/portal/AcessoPortalDialog";
+import { useVerComoCliente } from "@/components/portal/useVerComoCliente";
 import { SolicitacoesDoCliente } from "@/components/portal/SolicitacoesDoCliente";
 import { useAcessosPortal } from "@/hooks/useAcessoPortal";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -21,7 +22,13 @@ interface Props {
   comPedidos: boolean;
 }
 
-function PortalDoCliente({ clienteId, projetoId }: Pick<Props, "clienteId" | "projetoId">) {
+function PortalDoCliente({
+  obraId,
+  clienteId,
+  projetoId,
+  comPedidos,
+}: Pick<Props, "obraId" | "clienteId" | "projetoId" | "comPedidos">) {
+  const verComoCliente = useVerComoCliente();
   const { data: cliente, isLoading: buscandoCliente, isError } = useClienteDaObra(clienteId, projetoId);
   const { data: acessos = [], isLoading: buscandoAcessos, isError: erroAcessos } = useAcessosPortal(cliente?.id);
   const [aberto, setAberto] = useState(false);
@@ -38,10 +45,26 @@ function PortalDoCliente({ clienteId, projetoId }: Pick<Props, "clienteId" | "pr
           </p>
         </div>
         {cliente && (
-          <Button variant="outline" size="sm" onClick={() => setAberto(true)}>
-            <UserPlus className="mr-1.5 h-4 w-4" />
-            {acessos.length ? "Gerenciar acessos" : "Dar acesso"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {verComoCliente.pode && (
+              <Button
+                variant="ghost"
+                size="sm"
+                loading={verComoCliente.abrindo}
+                // Obra fechada (sem administração) não aparece no portal: abre no início.
+                onClick={() =>
+                  void verComoCliente.abrir(cliente.id, comPedidos ? `/cliente/obra/${obraId}` : undefined)
+                }
+              >
+                <Eye className="mr-1.5 h-4 w-4" />
+                Ver como o cliente
+              </Button>
+            )}
+            <Button variant="outline" size="sm" onClick={() => setAberto(true)}>
+              <UserPlus className="mr-1.5 h-4 w-4" />
+              {acessos.length ? "Gerenciar acessos" : "Dar acesso"}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -93,7 +116,9 @@ export function ObraClienteTab({ obraId, empresaId, clienteId, projetoId, canEdi
 
   return (
     <div className="space-y-8">
-      {podeDarPortal && <PortalDoCliente clienteId={clienteId} projetoId={projetoId} />}
+      {podeDarPortal && (
+        <PortalDoCliente obraId={obraId} clienteId={clienteId} projetoId={projetoId} comPedidos={comPedidos} />
+      )}
       {canEdit && (
         <section className="space-y-3" aria-labelledby="obra-campo">
           <div>

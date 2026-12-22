@@ -6,7 +6,7 @@
  *   baixar  arquivo de dentro dessa árvore; documento do Google sai como PDF
  *
  * Público (verify_jwt = false): o cliente entra com a sessão do portal (session_token),
- * validada por portal_verify_session_readonly, que não rotaciona o token. Só serve
+ * validada por portal_sessao_leitura, que não rotaciona o token. Só serve
  * projeto do cliente da sessão e só o que está sob a pasta marcada com para_cliente.
  * O binário passa por aqui porque o cliente não tem acesso ao Drive do escritório.
  */
@@ -54,7 +54,7 @@ serve(
     const acao = entrada.data;
 
     const anon = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
-    const { data: sessao, error: erroSessao } = await anon.rpc("portal_verify_session_readonly", {
+    const { data: sessao, error: erroSessao } = await anon.rpc("portal_sessao_leitura", {
       p_token: acao.session_token,
     });
     const empresaId = (sessao as { empresa_id?: string } | null)?.empresa_id;

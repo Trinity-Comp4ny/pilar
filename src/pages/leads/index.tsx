@@ -23,7 +23,7 @@ import { LeadFormDialog, EMPTY_LEAD_FORM, type LeadFormData } from "./components
 import { LeadsMobile } from "./components/LeadsMobile";
 import { QuadroLeads } from "./components/QuadroLeads";
 import { ListaLeads } from "./components/ListaLeads";
-import { LeadMotivoPerdasDialog, LeadCreatePropostaDialog } from "./components/LeadActionDialogs";
+import { LeadMotivoPerdasDialog } from "./components/LeadActionDialogs";
 import { LeadCnpjConvertDialog, type ConvertEnrichment } from "./components/LeadCnpjConvertDialog";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useNivelConfianca } from "@/hooks/useNivelConfianca";
@@ -142,9 +142,7 @@ export default function Leads() {
   const [editFormData, setEditFormData] = useState<LeadFormData>(EMPTY_LEAD_FORM);
   const [pendingDrop, setPendingDrop] = useState<{ leadId: string; etapa: LeadEtapa } | null>(null);
   const [isMotivoPerdasOpen, setIsMotivoPerdasOpen] = useState(false);
-  const [motivoPerda, setMotivoPerda] = useState("");
   const [isAutoConvertOpen, setIsAutoConvertOpen] = useState(false);
-  const [isCreatePropostaOpen, setIsCreatePropostaOpen] = useState(false);
   const [isConvertProjetoOpen, setIsConvertProjetoOpen] = useState(false);
   const [leadToDelete, setLeadToDelete] = useState<{ id: string; nome: string } | null>(null);
   // Ganho e Perdido começam minimizadas; o que a pessoa abrir ou fechar vale por cima.
@@ -348,7 +346,6 @@ export default function Leads() {
     const acao = acaoDoDrop(destino, lead);
     if (acao === "motivo-perda") {
       setPendingDrop({ leadId, etapa: destino });
-      setMotivoPerda("");
       setIsMotivoPerdasOpen(true);
       return;
     }
@@ -369,18 +366,14 @@ export default function Leads() {
     moverLead(draggableId, destino);
   };
 
-  const handleConfirmMotivoPerdas = () => {
-    if (!pendingDrop || !motivoPerda.trim()) {
-      toast.error("Motivo obrigatório", { description: "Informe o motivo da perda do lead." });
-      return;
-    }
+  const handleConfirmMotivoPerdas = (motivo: string) => {
+    if (!pendingDrop) return;
     updateStatus.mutate(
-      { leadId: pendingDrop.leadId, etapa: pendingDrop.etapa, extraFields: { motivo_perda: motivoPerda.trim() } },
+      { leadId: pendingDrop.leadId, etapa: pendingDrop.etapa, extraFields: { motivo_perda: motivo } },
       {
         onSuccess: () => {
           setIsMotivoPerdasOpen(false);
           setPendingDrop(null);
-          setMotivoPerda("");
         },
       }
     );
@@ -607,21 +600,15 @@ export default function Leads() {
       />
 
       <LeadMotivoPerdasDialog
+        // Uma instância por movimento: o motivo escolhido antes não vaza para o próximo lead.
+        key={pendingDrop?.leadId ?? "nenhum"}
         open={isMotivoPerdasOpen}
         onOpenChange={(open) => {
-          if (!open) {
-            setPendingDrop(null);
-            setMotivoPerda("");
-          }
+          if (!open) setPendingDrop(null);
           setIsMotivoPerdasOpen(open);
         }}
-        motivoPerda={motivoPerda}
-        onMotivoChange={setMotivoPerda}
+        isPending={updateStatus.isPending}
         onConfirm={handleConfirmMotivoPerdas}
-        onCancel={() => {
-          setIsMotivoPerdasOpen(false);
-          setPendingDrop(null);
-        }}
       />
 
       <LeadCnpjConvertDialog
@@ -636,17 +623,6 @@ export default function Leads() {
         isPending={convertToClient.isPending}
         onConvert={handleAutoConvert}
         onSkip={handleSkipConvert}
-      />
-
-      <LeadCreatePropostaDialog
-        open={isCreatePropostaOpen}
-        onOpenChange={setIsCreatePropostaOpen}
-        leadNome={selectedLead ? leadNome(selectedLead) : ""}
-        isPending={createProposta.isPending}
-        onConfirm={() => {
-          setIsCreatePropostaOpen(false);
-          if (selectedLead) handleCriarProposta(selectedLead);
-        }}
       />
 
       <ConfirmDialog
@@ -710,7 +686,7 @@ export default function Leads() {
               const destino = primeiraEtapaDoBucket(etapas, "Perdido");
               if (destino) moverLead(selectedLead.id, destino);
             }}
-            onCreateProposta={() => setIsCreatePropostaOpen(true)}
+            onCreateProposta={() => handleCriarProposta(selectedLead)}
             onConvert={handleOpenConvert}
             createPropostaPending={createProposta.isPending}
             proposta={primariaDoLead(selectedLead.id)}

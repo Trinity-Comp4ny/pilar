@@ -6,6 +6,7 @@ import { Building2 } from "lucide-react";
 import { ClienteShell } from "./ClienteShell";
 import { useClienteObraData } from "./useClienteObraData";
 import { usePortalObraFotos, usePortalRegistroFotos, usePortalResumoSemana } from "./usePortalObraFotos";
+import { PortalAtualizacoes } from "./PortalAtualizacoes";
 import { SemanaNaObra } from "./SemanaNaObra";
 import { RegistrosPortal } from "./RegistrosPortal";
 import { CronogramaObraContent, ResumoFrentes } from "./PortalCronogramaObra";
@@ -88,6 +89,8 @@ export default function ClienteObraDetail() {
         {aba === "geral" && (
           <div className="space-y-6">
             <EntregasContent obraId={data.obra_id} apenasPendentes />
+
+            <PortalAtualizacoes obraId={data.obra_id} />
 
             <SemanaNaObra
               registros={registros}

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormDialog } from "@/components/FormDialog";
@@ -451,11 +452,11 @@ export function ObraSolicitacoesCompra({
             ))}
           </select>
           <Label htmlFor="compra-previsao">Previsão de entrega</Label>
-          <Input
+          <DatePicker
             id="compra-previsao"
-            type="date"
             value={confirmacao.previsao_entrega}
-            onChange={(e) => setConfirmacao({ ...confirmacao, previsao_entrega: e.target.value })}
+            onChange={(v) => setConfirmacao({ ...confirmacao, previsao_entrega: v })}
+            atalhosDePrazo
           />
           <Label htmlFor="compra-referencia">Referência do fornecedor (opcional)</Label>
           <Input
@@ -525,11 +526,10 @@ export function ObraSolicitacoesCompra({
             onChange={(e) => setRecebimento({ ...recebimento, quantidade: e.target.value })}
           />
           <Label htmlFor="recebimento-data">Data do recebimento</Label>
-          <Input
+          <DatePicker
             id="recebimento-data"
-            type="date"
             value={recebimento.data}
-            onChange={(e) => setRecebimento({ ...recebimento, data: e.target.value })}
+            onChange={(v) => setRecebimento({ ...recebimento, data: v })}
           />
         </FormDialog>
       )}
@@ -577,11 +577,11 @@ export function ObraSolicitacoesCompra({
             onChange={(e) => setForm({ ...form, unidade: e.target.value })}
           />
           <Label htmlFor="compra-data">Data de necessidade</Label>
-          <Input
+          <DatePicker
             id="compra-data"
-            type="date"
             value={form.data}
-            onChange={(e) => setForm({ ...form, data: e.target.value })}
+            onChange={(v) => setForm({ ...form, data: v })}
+            atalhosDePrazo
           />
         </FormDialog>
       )}

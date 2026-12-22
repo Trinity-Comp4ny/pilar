@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import type { EscopoRow, OrcamentoFaseRow } from "@/hooks/useEscopos";
 
 // Aba Escopo (specs 081/083): orçamento por disciplina editável e aditivos com
@@ -145,7 +146,7 @@ describe("EscopoTab", () => {
 
     const confirmar = screen.getByRole("button", { name: "Aprovar e registrar cobrança" });
     expect(confirmar).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Primeiro vencimento"), { target: { value: "2027-01-15" } });
+    digitarData(screen.getByLabelText("Primeiro vencimento"), "2027-01-15");
     fireEvent.click(confirmar);
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith(
@@ -173,7 +174,7 @@ describe("EscopoTab", () => {
     fireEvent.click(screen.getByRole("button", { name: "Aprovar" }));
     const confirmar = screen.getByRole("button", { name: "Aprovar e registrar cobrança" });
     expect(confirmar).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Primeiro vencimento"), { target: { value: "2027-01-15" } });
+    digitarData(screen.getByLabelText("Primeiro vencimento"), "2027-01-15");
     fireEvent.click(confirmar);
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível aprovar. Confira uma nova prévia."));
   });

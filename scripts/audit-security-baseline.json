@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 257,
+    "authenticated_chamavel": 261,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -170,5 +170,11 @@
   },
   "_spec_199_anexos_do_lancamento": {
     "authenticated_chamavel": "256 -> 257 em staging: pode_acessar_lancamento_anexo confere empresa, financeiro e app externo (SPEC 199)"
+  },
+  "_spec_200": {
+    "authenticated_chamavel": "257 -> 259 em staging: portal_iniciar_previa (exige gestor com financeiro) e portal_sessao_leitura (valida token no corpo) (SPEC 200)"
+  },
+  "_spec_201": {
+    "authenticated_chamavel": "259 -> 261 em staging: obra_relatorio_salvar (confere portal_cliente e empresa) e portal_listar_relatorios_obra (valida token no corpo) (SPEC 201)"
   }
 }

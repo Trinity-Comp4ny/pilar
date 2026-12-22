@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ORIGENS_CONTATO } from "./cerebroLib";
@@ -75,7 +76,7 @@ export function NovaReuniaoDialog({ open, onOpenChange, onAnalisada }: Props) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="reuniao-data">Data</Label>
-          <Input id="reuniao-data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
+          <DatePicker id="reuniao-data" value={data} onChange={(v) => setData(v)} atalhosDePrazo />
         </div>
       </div>
       <div className="space-y-1.5">

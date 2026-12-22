@@ -59,7 +59,10 @@ const TABELA_A_MAO: Record<string, string> = {
   "src/pages/financeiro/components/CategoriaDetalheDialog.tsx": "diálogo",
   "src/pages/propostas/components/SmartInvoiceDialog.tsx": "diálogo",
   "src/pages/propostas/components/DisciplinasEditor.tsx": "editor",
-  "src/pages/obras/components/CotacaoDetailDialog.tsx": "diálogo",
+  // Era um arquivo só (CotacaoDetailDialog), separado em três:
+  "src/pages/obras/components/CotacaoDetalhe.tsx": "comparativo com linha que expande itens e a decisão",
+  "src/pages/obras/components/AnalisarOrcamento.tsx": "diálogo",
+  "src/pages/obras/components/ItensEditor.tsx": "editor",
   "src/pages/chat/FolhaCard.tsx": "card do chat",
 };
 
@@ -109,5 +112,18 @@ describe("varredura: abas em pílula cinza (SPEC 124)", () => {
   it("a lista de TabsList permitido não guarda arquivo que já migrou", () => {
     const migrados = Object.keys(TABSLIST_PERMITIDO).filter((f) => !/<TabsList[\s>]/.test(ler(join(ROOT, f))));
     expect(migrados).toEqual([]);
+  });
+});
+
+// O `DatePicker` digita, valida e oferece atalhos igual em toda tela; o nativo muda por navegador.
+const DATA_NATIVA: Record<string, string> = {
+  "src/pages/campo/CampoRegistrarDia.tsx": "Pilar Campo é celular: a roda de data do aparelho é mais fácil no canteiro",
+};
+
+describe("varredura: campo de data é DatePicker", () => {
+  it("nenhum <input type=date> fora da lista", () => {
+    const comNativo = todos.filter((f) => /type="date"/.test(ler(f))).map(rel);
+    expect(comNativo.filter((f) => !(f in DATA_NATIVA))).toEqual([]);
+    expect(Object.keys(DATA_NATIVA).filter((f) => !comNativo.includes(f))).toEqual([]);
   });
 });

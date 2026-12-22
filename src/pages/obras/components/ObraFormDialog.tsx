@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
 import { FormDialog } from "@/components/FormDialog";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -456,11 +457,23 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="inicio">Início previsto</Label>
-            <Input id="inicio" type="date" {...register("data_inicio_prevista")} />
+            <DatePicker
+              id="inicio"
+              value={watch("data_inicio_prevista") ?? ""}
+              onChange={(v) =>
+                setValue("data_inicio_prevista", v, { shouldDirty: true, shouldValidate: formState.isSubmitted })
+              }
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="fim">Fim previsto</Label>
-            <Input id="fim" type="date" {...register("data_fim_prevista")} />
+            <DatePicker
+              id="fim"
+              value={watch("data_fim_prevista") ?? ""}
+              onChange={(v) =>
+                setValue("data_fim_prevista", v, { shouldDirty: true, shouldValidate: formState.isSubmitted })
+              }
+            />
             {formState.errors.data_fim_prevista && (
               <p className="text-xs text-danger-strong">{formState.errors.data_fim_prevista.message}</p>
             )}

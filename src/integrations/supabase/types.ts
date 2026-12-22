@@ -9143,36 +9143,42 @@ export type Database = {
           criada_em: string
           empresa_id: string
           id: string
-          projeto_id: string
+          obra_id: string | null
+          projeto_id: string | null
           publicada_em: string | null
           publicada_por: string | null
           publicada_por_nome: string | null
           retirada_em: string | null
           texto: string
+          vista_em: string | null
         }
         Insert: {
           atualizada_em?: string
           criada_em?: string
           empresa_id: string
           id?: string
-          projeto_id: string
+          obra_id?: string | null
+          projeto_id?: string | null
           publicada_em?: string | null
           publicada_por?: string | null
           publicada_por_nome?: string | null
           retirada_em?: string | null
           texto: string
+          vista_em?: string | null
         }
         Update: {
           atualizada_em?: string
           criada_em?: string
           empresa_id?: string
           id?: string
-          projeto_id?: string
+          obra_id?: string | null
+          projeto_id?: string | null
           publicada_em?: string | null
           publicada_por?: string | null
           publicada_por_nome?: string | null
           retirada_em?: string | null
           texto?: string
+          vista_em?: string | null
         }
         Relationships: [
           {
@@ -9180,6 +9186,13 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
             referencedColumns: ["id"]
           },
           {
@@ -14733,6 +14746,10 @@ export type Database = {
       }
       novidades_publicadas: { Args: never; Returns: Json }
       obra_projeto_bloqueio: { Args: { p_obra_id: string }; Returns: string }
+      obra_relatorio_salvar: {
+        Args: { p_obra: string; p_publicar?: boolean; p_texto: string }
+        Returns: string
+      }
       ops_agente_disparar: { Args: { p_agente_id: string }; Returns: undefined }
       ops_decidir_acao: {
         Args: {
@@ -14891,6 +14908,7 @@ export type Database = {
         Args: { p_projeto_id: string; p_token: string }
         Returns: Json
       }
+      portal_iniciar_previa: { Args: { p_cliente_id: string }; Returns: string }
       portal_listar_aditivos: {
         Args: { p_projeto_id?: string; p_token: string }
         Returns: {
@@ -14967,6 +14985,14 @@ export type Database = {
           texto: string
         }[]
       }
+      portal_listar_relatorios_obra: {
+        Args: { p_obra_id: string; p_token: string }
+        Returns: {
+          id: string
+          publicada_em: string
+          texto: string
+        }[]
+      }
       portal_listar_solicitacoes: {
         Args: { p_obra_id?: string; p_projeto_id?: string; p_token: string }
         Returns: {
@@ -15016,6 +15042,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      portal_sessao_leitura: { Args: { p_token: string }; Returns: Json }
       portal_solicitar_revisao_entrega: {
         Args: { p_entrega_id: string; p_resposta: string; p_token: string }
         Returns: undefined

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Sparkles, AlertTriangle, Undo2, Upload, Trash2, ArrowDownLeft, ArrowUpRight, Info } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -519,10 +520,9 @@ export function ImportarLancamentosDialog({ open, onOpenChange, onImported }: Pr
                               />
                             </TableCell>
                             <TableCell>
-                              <Input
-                                type="date"
+                              <DatePicker
                                 value={it.data}
-                                onChange={(e) => atualizar(it.id, { data: e.target.value })}
+                                onChange={(v) => atualizar(it.id, { data: v })}
                                 className="h-8"
                               />
                             </TableCell>

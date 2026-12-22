@@ -16,7 +16,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(10);
+SELECT plan(11);
 
 -- ── 1. A regra dura: sem dinheiro no corpo da função ────────────────────────
 SELECT is(
@@ -117,6 +117,12 @@ INSERT INTO public.projeto_disciplinas (id, projeto_id, nome, status, horas_esti
 VALUES ('cccccccc-0000-0000-0000-0000000ba002'::uuid, 'bbbbbbbb-0000-0000-0000-0000000ba003'::uuid,
         'Estrutural', 'em_andamento', 200, 250);
 
+-- Motivo escolhido em chips vale mais que a palavra do detalhe; texto antigo segue somado por palavra.
+INSERT INTO public.leads (empresa_id, nome, status, motivo_perda) VALUES
+  ('00000000-0000-0000-0000-0000000ba001', 'L1', 'Perdido', 'Concorrente: preço menor'),
+  ('00000000-0000-0000-0000-0000000ba001', 'L2', 'Perdido', 'Concorrente'),
+  ('00000000-0000-0000-0000-0000000ba001', 'L3', 'Perdido', 'achou caro');
+
 -- ── O retorno, lido como o sócio da empresa (RLS ativo) ────────────────────
 SELECT test_set_auth('dddddddd-0000-0000-0000-0000000ba001'::uuid);
 
@@ -178,6 +184,13 @@ SELECT is(
 
 -- Volta ao superuser antes do rollback, senão o DROP da função de teste falha.
 SELECT set_config('role', 'postgres', true);
+
+SELECT is(
+  (SELECT string_agg(concat(m ->> 'motivo', '=', m ->> 'n'), ',' ORDER BY m ->> 'motivo')
+     FROM painel, jsonb_array_elements(j #> '{gestao,motivosPerda}') m),
+  'Concorrente=2,Preço=1',
+  'o motivo escolhido manda na soma'
+);
 
 SELECT * FROM finish();
 ROLLBACK;

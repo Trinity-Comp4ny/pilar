@@ -306,6 +306,8 @@ export default function ObraDetalhePage() {
               obraNome={obra.nome}
               mostrarFinanceiro={showConta}
               mostrarDiario={showDiario}
+              mostrarSemanal={showDiario && canEdit && can("portal_cliente", "edit")}
+              noPortal={comPedidos && obra.visivel_portal && !!obra.cliente_id}
             />
           </TabsContent>
         )}

@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ObraResumo } from "@/pages/obras/hooks/useObras";
 
@@ -133,8 +134,8 @@ describe("ObraFormDialog: nova obra", () => {
     const { onOpenChange, onSaved } = montar();
     digitar("Nome da obra *", "  Residência Seed  ");
     digitar("Taxa de administração (%)", "12.5");
-    digitar("Início previsto", "2026-11-10");
-    digitar("Fim previsto", "2027-03-10");
+    digitarData(screen.getByLabelText("Início previsto"), "2026-11-10");
+    digitarData(screen.getByLabelText("Fim previsto"), "2027-03-10");
     digitar("Observações", "   ");
     criar();
 
@@ -187,8 +188,8 @@ describe("ObraFormDialog: nova obra", () => {
   it("fim previsto antes do início é recusado", async () => {
     montar();
     digitar("Nome da obra *", "Obra X");
-    digitar("Início previsto", "2026-12-01");
-    digitar("Fim previsto", "2026-11-01");
+    digitarData(screen.getByLabelText("Início previsto"), "2026-12-01");
+    digitarData(screen.getByLabelText("Fim previsto"), "2026-11-01");
     criar();
     expect(await screen.findByText("O fim não pode ser antes do início")).toBeInTheDocument();
     expect(inserts()).toHaveLength(0);

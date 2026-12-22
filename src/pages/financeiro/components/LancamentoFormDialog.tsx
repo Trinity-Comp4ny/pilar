@@ -436,6 +436,7 @@ export function LancamentoFormDialog({
             <div className="space-y-1.5">
               <Label>{noCredito ? "Data da compra" : "Vencimento"} *</Label>
               <DatePicker
+                atalhosDePrazo
                 value={paraIso(form.watch("dataVencimento"))}
                 onChange={(v) => v && mudarData(v)}
                 placeholder="Selecionar"

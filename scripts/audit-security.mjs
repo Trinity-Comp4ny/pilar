@@ -76,10 +76,13 @@ const ANON_ESPERADO = new Set([
   "portal_login",
   "portal_verify_session",
   "portal_verify_session_readonly",
+  // Conta do cliente ou prévia do escritório (SPEC 200): só leitura.
+  "portal_sessao_leitura",
   "portal_change_password",
   "portal_aprovar_entrega",
   "portal_listar_aditivos",
   "portal_listar_atualizacoes",
+  "portal_listar_relatorios_obra",
   "portal_listar_documentos",
   "portal_responder_aditivo",
   "portal_listar_entregas",
@@ -423,10 +426,7 @@ async function main() {
     baseline[ambiente] = {
       verificado_em: new Date().toISOString().slice(0, 10),
       ...Object.fromEntries(
-        Object.entries(resultado).map(([nome, itens]) => [
-          nome,
-          CHECKS[nome].drift ? itens : itens.length,
-        ]),
+        Object.entries(resultado).map(([nome, itens]) => [nome, CHECKS[nome].drift ? itens : itens.length])
       ),
     };
     await writeFile(BASELINE_PATH, `${JSON.stringify(baseline, null, 2)}\n`);
@@ -502,7 +502,7 @@ async function main() {
     console.error(
       "\nInvariante violado é bug, corrija antes de mergear.\n" +
         "Dívida que cresceu precisa de justificativa e baseline nova (--snapshot).\n" +
-        "Drift entre ambientes significa que staging parou de validar produção.\n",
+        "Drift entre ambientes significa que staging parou de validar produção.\n"
     );
     process.exit(1);
   }

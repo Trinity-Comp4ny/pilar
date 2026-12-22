@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { reportInvokeError } from "@/lib/monitoring";
 import { cn } from "@/lib/utils";
+import { emPrevia } from "@/lib/previaPortal";
 import { getPortalToken } from "@/hooks/useClienteAuth";
 import { EmptyState } from "@/components/EmptyState";
 import { formatDateDisplay, formatDateTime } from "@/lib/format";
@@ -86,7 +87,8 @@ export function EntregasContent({
   const fetchEntregas = useCallback(async () => {
     setLoadError(false);
     try {
-      const portalToken = token ?? getPortalToken();
+      // Tela do escritório (readOnly) nunca usa token do portal: pode ter sobrado um de uma prévia.
+      const portalToken = token ?? (readOnly ? null : getPortalToken());
       if (portalToken) {
         // Cliente do portal (auth por token): RLS não alcança, usa RPC por token.
         const { data, error: rpcError } = await callUntypedRpc<Entrega[]>("portal_listar_solicitacoes", {
@@ -122,7 +124,7 @@ export function EntregasContent({
     } finally {
       setLoading(false);
     }
-  }, [projetoId, obraId, token]);
+  }, [projetoId, obraId, token, readOnly]);
 
   useEffect(() => {
     fetchEntregas();
@@ -401,10 +403,22 @@ function EntregaCard({
               </div>
             ) : (
               <div className="flex gap-2 flex-wrap pt-2">
-                <Button size="sm" variant="brand" className="h-11 sm:h-9" onClick={onAprovar} disabled={saving}>
+                <Button
+                  size="sm"
+                  variant="brand"
+                  className="h-11 sm:h-9"
+                  onClick={onAprovar}
+                  disabled={saving || emPrevia()}
+                >
                   <CheckCircle2 className="h-3 w-3 mr-1" /> Aprovar
                 </Button>
-                <Button size="sm" variant="outline" className="h-11 sm:h-9" onClick={onStartRevisao}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-11 sm:h-9"
+                  onClick={onStartRevisao}
+                  disabled={emPrevia()}
+                >
                   <RotateCcw className="h-3 w-3 mr-1" /> Solicitar revisão
                 </Button>
               </div>

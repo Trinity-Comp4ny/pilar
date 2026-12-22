@@ -5,6 +5,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -208,7 +209,12 @@ export function MaterialMovDialog({ open, onOpenChange, obraId, materiais, frent
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="data">Data *</Label>
-          <Input id="data" type="date" max={hoje()} {...register("data")} />
+          <DatePicker
+            id="data"
+            maxDate={hoje()}
+            value={watch("data") ?? ""}
+            onChange={(v) => setValue("data", v, { shouldDirty: true, shouldValidate: formState.isSubmitted })}
+          />
           {formState.errors.data && <p className="text-xs text-danger-strong">{formState.errors.data.message}</p>}
         </div>
         <div className="space-y-1.5">
