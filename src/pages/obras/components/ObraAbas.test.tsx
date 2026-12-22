@@ -327,8 +327,6 @@ describe("ObraTimelineTab", () => {
     const irDiario = vi.fn();
     renderiza(<ObraTimelineTab obra={obra} onIrParaDiario={irDiario} />);
     expect(await screen.findByText(/Nenhuma fase ainda/)).toBeInTheDocument();
-    expect(screen.getByText("40%")).toBeInTheDocument();
-    expect(screen.getByText("0 de 0 tarefas concluídas")).toBeInTheDocument();
     expect(screen.getByText(/não está ligada a um projeto/)).toBeInTheDocument();
     expect(screen.getByText(/Defina prazo nas tarefas/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Registrar dia" }));
@@ -346,7 +344,7 @@ describe("ObraTimelineTab", () => {
         { id: "t-2", created_at: "2026-10-02", titulo: "t-2", status: "pendente", obra_frente_id: "f-1", prazo: null },
         { id: "t-3", created_at: "2026-10-03", titulo: "t-3", status: "pendente", obra_frente_id: "f-1", prazo: null },
       ],
-      obra_rdo: [{ id: "r-1", data: "2026-11-01", clima: "sol" }],
+      obra_rdo: [{ id: "r-1", data: "2026-11-01", clima: "ensolarado", efetivo: 7 }],
       marcos_faturamento: [
         { id: "m-1", nome: "Sinal", valor: 1000, data_prevista: "2026-12-01", status: "previsto" },
         { id: "m-2", nome: "Entrega", valor: 5000, data_prevista: null, status: "previsto" },
@@ -358,7 +356,8 @@ describe("ObraTimelineTab", () => {
     expect(screen.getByText("Obra 40% concluída")).toBeInTheDocument();
     expect(await screen.findByText("Estrutura")).toBeInTheDocument();
     expect(screen.getByText("sem pendências")).toBeInTheDocument();
-    expect(screen.getByText("1 de 3 tarefas concluídas")).toBeInTheDocument();
+    expect(screen.getByText(/33% · 2 pendentes/)).toBeInTheDocument();
+    expect(await screen.findByText("7 pessoas · Ensolarado")).toBeInTheDocument();
   });
 
   it("projeto sem marcos avisa", async () => {
