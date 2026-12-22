@@ -14,6 +14,8 @@ import { MenuDaAcao, type OpcaoDaAcao } from "@/components/MenuDaAcao";
 import { MobileFab } from "@/components/MobileFab";
 import { usePermissions } from "@/hooks/usePermissions";
 import type { Feature } from "@/lib/permissions";
+import { useAtalhoDeTecla } from "@/hooks/useAtalhoDeTecla";
+import { enderecoLembrado, ESTADO_VOLTAR } from "@/lib/voltarAoLugar";
 import { cn } from "@/lib/utils";
 import { AjudaDaTela } from "@/components/ajuda/AjudaDaTela";
 import { isSingleKeyShortcutBlocked } from "@/lib/teclado";
@@ -123,10 +125,23 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
   const PrimaryIcon = primaryAction?.icon;
   const gate = primaryAction?.feature ? getButtonProps(primaryAction.feature, "edit") : undefined;
 
+  // N cria e E edita (painel "?"): os mesmos botões do cabeçalho, com a mesma permissão.
+  const [menuPrimario, setMenuPrimario] = useState(false);
+  useAtalhoDeTecla(
+    "n",
+    primaryAction && !gate?.disabled && !(isMobile && primaryAction.opcoes)
+      ? primaryAction.opcoes
+        ? () => setMenuPrimario(true)
+        : primaryAction.onClick
+      : undefined
+  );
+  useAtalhoDeTecla("e", acoesNormais.find((a) => a.label === "Editar")?.onClick);
+
   const botaoPrimario = (
     <Button
       onClick={primaryAction?.opcoes ? undefined : primaryAction?.onClick}
       variant="brand"
+      aria-keyshortcuts="n"
       className="h-9 px-4 text-[13px] font-medium"
       data-tour={primaryAction?.dataTour}
       {...gate}
@@ -207,7 +222,8 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
                   </button>
                 ) : (
                   <Link
-                    to={bc.to ?? "#"}
+                    to={enderecoLembrado(bc.to ?? "#")}
+                    state={ESTADO_VOLTAR}
                     className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {bc.label}
@@ -310,7 +326,9 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         {primaryAction &&
           !isMobile &&
           (primaryAction.opcoes ? (
-            <MenuDaAcao opcoes={primaryAction.opcoes}>{botaoPrimario}</MenuDaAcao>
+            <MenuDaAcao opcoes={primaryAction.opcoes} aberto={menuPrimario} onAberto={setMenuPrimario}>
+              {botaoPrimario}
+            </MenuDaAcao>
           ) : (
             botaoPrimario
           ))}

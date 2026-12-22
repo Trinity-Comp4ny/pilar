@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { Plus } from "lucide-react";
+import { esquecerLugares, lembrarEndereco } from "@/lib/voltarAoLugar";
 import { PageHeader } from "./PageHeader";
 
 // O header depende de contexto de sidebar e permissões; nos testes, mocka os dois.
@@ -37,6 +38,55 @@ describe("PageHeader", () => {
     // O header exibe o título como heading e nada de módulo em span (spec 006).
     expect(screen.getByRole("heading", { name: "Projetos" })).toBeInTheDocument();
     expect(screen.queryByText("Projetos", { selector: "span" })).not.toBeInTheDocument();
+  });
+
+  it("N cria e E edita; sem permissão, N não faz nada", () => {
+    const criar = vi.fn();
+    const editar = vi.fn();
+    const tela = (
+      <PageHeader
+        title="Clientes"
+        acoes={[{ label: "Editar", icon: Plus, onClick: editar }]}
+        primaryAction={{ label: "Novo cliente", onClick: criar, feature: "clientes" }}
+      />
+    );
+    const { unmount } = renderAt("/clientes", tela);
+    fireEvent.keyDown(document.body, { key: "n" });
+    fireEvent.keyDown(document.body, { key: "e" });
+    expect(criar).toHaveBeenCalledTimes(1);
+    expect(editar).toHaveBeenCalledTimes(1);
+    unmount();
+
+    getButtonPropsMock.mockReturnValue({ disabled: true, title: "Sem acesso", "aria-disabled": true });
+    renderAt("/clientes", tela);
+    fireEvent.keyDown(document.body, { key: "n" });
+    expect(criar).toHaveBeenCalledTimes(1);
+  });
+
+  it("N abre o menu quando há mais de um jeito de criar", async () => {
+    renderAt(
+      "/obras",
+      <PageHeader
+        title="Obras"
+        primaryAction={{
+          label: "Nova obra",
+          onClick: vi.fn(),
+          opcoes: [{ label: "Em branco", icon: Plus, onClick: vi.fn() }],
+        }}
+      />
+    );
+    fireEvent.keyDown(document.body, { key: "n" });
+    expect(await screen.findByRole("menuitem", { name: "Em branco" })).toBeInTheDocument();
+  });
+
+  it("a trilha volta para a lista com os últimos filtros", () => {
+    lembrarEndereco("/gestao/clientes", "?origem=Site");
+    renderAt(
+      "/gestao/clientes/1",
+      <PageHeader title="Fulano" breadcrumbs={[{ label: "Clientes", to: "/gestao/clientes" }]} />
+    );
+    expect(screen.getByRole("link", { name: "Clientes" })).toHaveAttribute("href", "/gestao/clientes?origem=Site");
+    esquecerLugares();
   });
 
   it("ação de perigo fica no menu, longe das outras", async () => {

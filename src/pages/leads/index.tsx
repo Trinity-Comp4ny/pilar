@@ -13,6 +13,7 @@ import { parseCurrencyString, formatCurrency } from "@/lib/currencyUtils";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { PilarPage } from "@/components/PilarPage";
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
+import { useFiltrosNaUrl } from "@/hooks/useFiltrosNaUrl";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRegistrarPagina } from "@/hooks/useRecentes";
 import { LeadsKPIs, LeadsKPIsResumo } from "./LeadsKPIs";
@@ -147,10 +148,14 @@ export default function Leads() {
   const [leadToDelete, setLeadToDelete] = useState<{ id: string; nome: string } | null>(null);
   // Ganho e Perdido começam minimizadas; o que a pessoa abrir ou fechar vale por cima.
   const [alternadas, setAlternadas] = useState<Set<string>>(new Set());
-  const [searchQuery, setSearchQuery] = useState("");
-  const [origemFilter, setOrigemFilter] = useState("");
-  const [responsavelFilter, setResponsavelFilter] = useState("");
-  const [periodo, setPeriodo] = useState<PeriodoFilter>("todos");
+  const [filtros, mudarFiltros] = useFiltrosNaUrl<{ q: string; origem: string; resp: string; fecha: PeriodoFilter }>(
+    { q: "", origem: "", resp: "", fecha: "todos" },
+    { validos: { fecha: PERIODO_OPTIONS.map((o) => o.value) }, ativo: !paginaId }
+  );
+  const { q: searchQuery, origem: origemFilter, resp: responsavelFilter, fecha: periodo } = filtros;
+  const setPeriodo = (fecha: PeriodoFilter) => mudarFiltros({ fecha });
+  const setOrigemFilter = (origem: string) => mudarFiltros({ origem });
+  const setResponsavelFilter = (resp: string) => mudarFiltros({ resp });
   const sortKeys: KanbanSortKey[] = podeVerValor
     ? ["dueDate", "value", "name", "created"]
     : ["dueDate", "name", "created"];
@@ -488,7 +493,7 @@ export default function Leads() {
   };
 
   const handleClearFilters = () => {
-    setSearchQuery("");
+    mudarFiltros({ q: "" });
     limparGrupo();
     setSort(LEADS_SORT_PADRAO);
   };
@@ -706,7 +711,11 @@ export default function Leads() {
   return (
     <PilarPage
       title="Leads"
-      search={{ value: searchQuery, onChange: setSearchQuery, placeholder: "Buscar por nome, empresa ou email" }}
+      search={{
+        value: searchQuery,
+        onChange: (q) => mudarFiltros({ q }),
+        placeholder: "Buscar por nome, empresa ou email",
+      }}
       primaryAction={{ label: "Novo lead", onClick: () => setIsDialogOpen(true), icon: Plus, feature: "leads" }}
       toolbar={toolbar}
       className="md:overflow-y-hidden"
@@ -722,7 +731,7 @@ export default function Leads() {
           loading={isLoading}
           leads={leads}
           propostasByLead={propostasByLead}
-          onFilterProximos={() => setPeriodo((p) => (p === "prox7" ? "todos" : "prox7"))}
+          onFilterProximos={() => setPeriodo(periodo === "prox7" ? "todos" : "prox7")}
           proximosAtivo={periodo === "prox7"}
         />
       </CollapsibleKpiSection>

@@ -30,6 +30,7 @@ import {
 import { usePouso } from "@/components/motion/cardVoador";
 import { BusyMark } from "@/components/motion/BusyMark";
 import { MargemPropostaBadge } from "@/components/MargemPropostaBadge";
+import { useAtalhoDeTecla } from "@/hooks/useAtalhoDeTecla";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { usePermissions } from "@/hooks/usePermissions";
 import { type Lead, type LeadUpdate } from "@/hooks/useLeads";
@@ -99,6 +100,7 @@ export function LeadPagina({
 }: Props) {
   const formatCurrency = useMoneyMask();
   usePouso(lead.id);
+  useAtalhoDeTecla("e", canEdit ? () => onEdit(lead) : undefined);
   const { can } = usePermissions();
   const podeVerMargem = can("financeiro");
   const { adicionar, data: atividades } = useLeadAtividades(lead.id);

@@ -1,3 +1,4 @@
+import { useFiltrosNaUrl } from "@/hooks/useFiltrosNaUrl";
 import { usePendenciasObras } from "@/hooks/usePendenciasObras";
 import { useMemo, useState } from "react";
 import { Calculator, GitBranch, HardHat, LayoutGrid, List, MapPin, Plus, User } from "lucide-react";
@@ -50,7 +51,8 @@ export default function ObrasPage() {
       },
       { replace: true }
     );
-  const [search, setSearch] = useState("");
+  const [filtros, mudarFiltros] = useFiltrosNaUrl({ q: "", resp: "todos" });
+  const { q: search, resp: responsavel } = filtros;
   const [dialogOpen, setDialogOpen] = useState(false);
   const emBranco = () => setDialogOpen(true);
   const comEstimativa = () => navigate("/obras/estimativas/nova");
@@ -65,7 +67,7 @@ export default function ObrasPage() {
       { onError: () => toast.error("Não deu para mudar o status da obra.", { description: "Tente de novo." }) }
     );
 
-  const [responsavel, setResponsavel] = useState("todos");
+  const setResponsavel = (resp: string) => mudarFiltros({ resp });
   const responsaveis = useMemo(() => {
     const m = new Map<string, string>();
     for (const o of obras) if (o.responsavel) m.set(o.responsavel.id, o.responsavel.nome);
@@ -91,7 +93,7 @@ export default function ObrasPage() {
   return (
     <PilarPage
       title="Obras"
-      search={{ value: search, onChange: setSearch, placeholder: "Buscar obra ou projeto" }}
+      search={{ value: search, onChange: (q) => mudarFiltros({ q }), placeholder: "Buscar obra ou projeto" }}
       primaryAction={{
         label: "Nova obra",
         onClick: emBranco,

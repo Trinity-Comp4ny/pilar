@@ -9,6 +9,8 @@ export type GrupoDeAtalhos = { titulo: string; atalhos: Atalho[] };
  * - ⌘B / Ctrl+B: ui/sidebar (SIDEBAR_KEYBOARD_SHORTCUT)
  * - "?": useAtalhosTeclado
  * - "/" e Esc na busca: PageHeader
+ * - N e E: PageHeader (ação principal e "Editar"); E também no lead e na obra
+ * - F: FilterBar
  * - setas, Home e End nas abas: SectionTabs
  * - Enter/Espaço na linha: DataTable (onRowClick)
  * - Esc no arraste do cronograma: gantt/useGanttDrag
@@ -24,6 +26,14 @@ export function gruposDeAtalhos(mod: string): GrupoDeAtalhos[] {
         { teclas: [mod, "B"], descricao: "Recolher ou expandir o menu lateral" },
         { teclas: ["?"], descricao: "Mostrar estes atalhos" },
         { teclas: ["Esc"], descricao: "Fechar janela ou painel aberto" },
+      ],
+    },
+    {
+      titulo: "Na página",
+      atalhos: [
+        { teclas: ["N"], descricao: "Criar um item novo" },
+        { teclas: ["F"], descricao: "Abrir os filtros" },
+        { teclas: ["E"], descricao: "Editar o item aberto" },
       ],
     },
     {

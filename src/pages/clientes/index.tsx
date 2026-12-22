@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PilarPage } from "@/components/PilarPage";
+import { useFiltrosNaUrl } from "@/hooks/useFiltrosNaUrl";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAbrirCriacaoPelaUrl } from "@/hooks/useAbrirCriacaoPelaUrl";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -50,6 +51,32 @@ import { CONTAINER_TELA_DADOS } from "@/lib/shellLayout";
 
 const carregarDetalhe = () => import("@/pages/clientes/[id]");
 
+type Filtros = {
+  q: string;
+  origem: string;
+  tipo: string;
+  projeto: FiltroTriplo;
+  portal: FiltroTriplo;
+  ordem: ClienteSortField | "";
+  sentido: "asc" | "desc";
+  pag: string;
+};
+const FILTROS_PADRAO: Filtros = {
+  q: "",
+  origem: "all",
+  tipo: "all",
+  projeto: "all",
+  portal: "all",
+  ordem: "",
+  sentido: "asc",
+  pag: "1",
+};
+const FILTROS_VALIDOS = {
+  projeto: ["all", "com", "sem"],
+  portal: ["all", "com", "sem"],
+  ordem: ["nome", "cpf_cnpj", "created_at"],
+  sentido: ["asc", "desc"],
+};
 export default function Clientes() {
   usePageTitle("Clientes");
   const abrirCard = useAbrirCard();
@@ -68,17 +95,22 @@ export default function Clientes() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [clienteToDelete, setClienteToDelete] = useState<{ id: string; nome: string } | null>(null);
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [filterOrigem, setFilterOrigem] = useState("all");
-  const [filterPortal, setFilterPortal] = useState<FiltroTriplo>("all");
-  const [filterTipo, setFilterTipo] = useState("all");
-  const [filterProjeto, setFilterProjeto] = useState<FiltroTriplo>("all");
+  const [filtros, mudarFiltros] = useFiltrosNaUrl(FILTROS_PADRAO, { validos: FILTROS_VALIDOS });
+  const {
+    q: searchTerm,
+    origem: filterOrigem,
+    portal: filterPortal,
+    tipo: filterTipo,
+    projeto: filterProjeto,
+  } = filtros;
+  const sortField = (filtros.ordem || null) as ClienteSortField | null;
+  const sortDirection = filtros.sentido;
+  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm.trim());
 
-  const [sortField, setSortField] = useState<ClienteSortField | null>(null);
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
-
-  const [page, setPage] = useState(0);
+  const page = Math.max(0, (Number.parseInt(filtros.pag, 10) || 1) - 1);
+  const setPage = (p: number) => mudarFiltros({ pag: String(p + 1) });
+  // Qualquer mudança de filtro ou ordem volta para a primeira página.
+  const filtrar = (parte: Partial<Filtros>) => mudarFiltros({ ...parte, pag: "1" });
 
   // Message modal
   const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
@@ -91,11 +123,6 @@ export default function Clientes() {
     const t = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 300);
     return () => clearTimeout(t);
   }, [searchTerm]);
-
-  // Qualquer mudança de filtro/ordenação volta para a primeira página.
-  useEffect(() => {
-    setPage(0);
-  }, [debouncedSearch, filterOrigem, filterPortal, filterTipo, filterProjeto, sortField, sortDirection]);
 
   const { clientes, total, isLoading, isFetching, isError, error, refetch } = useClientesPaginados({
     page,
@@ -125,10 +152,10 @@ export default function Clientes() {
   // Corrige a página se ela ficar fora do intervalo (ex.: excluir o último item
   // da última página). Só age quando não há carregamento em voo.
   useEffect(() => {
-    if (isFetching) return;
+    if (isFetching || total === 0) return;
     const clamped = clampPage(page, totalPages);
-    if (clamped !== page) setPage(clamped);
-  }, [page, totalPages, isFetching]);
+    if (clamped !== page) mudarFiltros({ pag: String(clamped + 1) });
+  }, [page, total, totalPages, isFetching, mudarFiltros]);
 
   const handleOpenCreate = () => {
     setEditingCliente(null);
@@ -240,11 +267,10 @@ export default function Clientes() {
   const handleSortingChange = (next: SortingState) => {
     const [first] = next;
     if (!first) {
-      setSortField(null);
+      filtrar({ ordem: "", sentido: "asc" });
       return;
     }
-    setSortField(first.id as ClienteSortField);
-    setSortDirection(first.desc ? "desc" : "asc");
+    filtrar({ ordem: first.id as ClienteSortField, sentido: first.desc ? "desc" : "asc" });
   };
 
   useAdiantarDetalhe(carregarDetalhe);
@@ -258,13 +284,8 @@ export default function Clientes() {
     );
   };
 
-  const clearFilters = () => {
-    setSearchTerm("");
-    setFilterOrigem("all");
-    setFilterPortal("all");
-    setFilterTipo("all");
-    setFilterProjeto("all");
-  };
+  const semFiltro = { origem: "all", portal: "all", tipo: "all", projeto: "all" } as const;
+  const clearFilters = () => filtrar({ q: "", ...semFiltro });
 
   const acoesColumn: ColumnDef<Cliente> = {
     key: "acoes",
@@ -381,12 +402,7 @@ export default function Clientes() {
     (filterOrigem !== "all" ? 1 : 0) +
     (filterProjeto !== "all" ? 1 : 0) +
     (filterPortal !== "all" ? 1 : 0);
-  const limparFiltros = () => {
-    setFilterTipo("all");
-    setFilterOrigem("all");
-    setFilterProjeto("all");
-    setFilterPortal("all");
-  };
+  const limparFiltros = () => filtrar(semFiltro);
 
   // Um botão Filtros; só o que está ativo aparece como "Limpar".
   const toolbar = (
@@ -401,12 +417,7 @@ export default function Clientes() {
         resultados={isFetching ? undefined : total}
         valor={{ tipo: filterTipo, origem: filterOrigem, projeto: filterProjeto, portal: filterPortal }}
         origens={origens}
-        onChange={(v) => {
-          setFilterTipo(v.tipo);
-          setFilterOrigem(v.origem);
-          setFilterProjeto(v.projeto);
-          setFilterPortal(v.portal);
-        }}
+        onChange={filtrar}
       />
       <FilterClear count={filtrosAtivos} onClick={limparFiltros} />
     </FilterBar>
@@ -424,7 +435,7 @@ export default function Clientes() {
           ? [{ label: "Importar planilha", icon: FileSpreadsheet, onClick: () => setImportando(true) }]
           : undefined
       }
-      search={{ value: searchTerm, onChange: setSearchTerm, placeholder: "Buscar por nome, CPF/CNPJ ou email" }}
+      search={{ value: searchTerm, onChange: (q) => filtrar({ q }), placeholder: "Buscar por nome, CPF/CNPJ ou email" }}
       primaryAction={{
         label: "Novo cliente",
         onClick: handleOpenCreate,
@@ -488,7 +499,7 @@ export default function Clientes() {
                   variant="outline"
                   size="sm"
 
-                  onClick={() => setPage((p) => Math.max(p - 1, 0))}
+                  onClick={() => setPage(Math.max(page - 1, 0))}
                   disabled={page === 0 || isFetching}
                 >
                   <ChevronLeft className="mr-1 h-4 w-4" />
@@ -498,7 +509,7 @@ export default function Clientes() {
                   variant="outline"
                   size="sm"
 
-                  onClick={() => setPage((p) => Math.min(p + 1, totalPages - 1))}
+                  onClick={() => setPage(Math.min(page + 1, totalPages - 1))}
                   disabled={page >= totalPages - 1 || isFetching}
                 >
                   Próxima

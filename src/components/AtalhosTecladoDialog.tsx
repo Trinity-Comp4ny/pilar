@@ -1,6 +1,7 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { teclaModificadora } from "@/lib/teclado";
+import { Switch } from "@/components/ui/switch";
+import { atalhosDeLetraLigados, ligarAtalhosDeLetra, teclaModificadora } from "@/lib/teclado";
 import { gruposDeAtalhos } from "@/lib/atalhosTeclado";
 
 function Tecla({ children }: { children: string }) {
@@ -18,6 +19,11 @@ interface AtalhosTecladoDialogProps {
 
 export function AtalhosTecladoDialog({ open, onOpenChange }: AtalhosTecladoDialogProps) {
   const grupos = gruposDeAtalhos(teclaModificadora());
+  const [letras, setLetras] = useState(atalhosDeLetraLigados);
+  const mudarLetras = (ligar: boolean) => {
+    ligarAtalhosDeLetra(ligar);
+    setLetras(ligar);
+  };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
@@ -51,6 +57,15 @@ export function AtalhosTecladoDialog({ open, onOpenChange }: AtalhosTecladoDialo
               </ul>
             </section>
           ))}
+          <label className="flex items-center justify-between gap-4 border-t border-border-subtle pt-4 text-sm text-ink-soft">
+            <span>
+              Usar os atalhos de letra (N, F e E)
+              <span className="block text-xs text-muted-foreground">
+                Desligue se eles atrapalham. Vale neste aparelho.
+              </span>
+            </span>
+            <Switch checked={letras} onCheckedChange={mudarLetras} aria-label="Usar os atalhos de letra" />
+          </label>
         </div>
       </DialogContent>
     </Dialog>

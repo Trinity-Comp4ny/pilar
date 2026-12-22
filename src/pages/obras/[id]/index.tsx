@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
+import { useAtalhoDeTecla } from "@/hooks/useAtalhoDeTecla";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePermissions } from "@/hooks/usePermissions";
 import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
@@ -95,6 +96,7 @@ export default function ObraDetalhePage() {
     setSearchParams(next, { replace: true });
   };
   const [editOpen, setEditOpen] = useState(false);
+  useAtalhoDeTecla("e", canEdit && obra ? () => setEditOpen(true) : undefined);
   const [confirmDel, setConfirmDel] = useState(false);
   const del = useDeleteObra();
 

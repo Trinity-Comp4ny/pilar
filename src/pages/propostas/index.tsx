@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
+import { useFiltrosNaUrl } from "@/hooks/useFiltrosNaUrl";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -60,6 +61,34 @@ const ORDENS: Record<Ordem, string> = {
   titulo: "nome",
 };
 
+type Filtros = {
+  q: string;
+  situacao: Segmento;
+  ordem: Ordem;
+  cliente: string;
+  tipo: "all" | "proposta" | "contrato";
+  data: "created_at" | "validade";
+  de: string;
+  ate: string;
+};
+
+const FILTROS_PADRAO: Filtros = {
+  q: "",
+  situacao: "abertas",
+  ordem: "passo",
+  cliente: "all",
+  tipo: "all",
+  data: "created_at",
+  de: "",
+  ate: "",
+};
+const FILTROS_VALIDOS = {
+  situacao: SEGMENTOS.map((s) => s.value),
+  ordem: Object.keys(ORDENS),
+  tipo: ["all", "proposta", "contrato"],
+  data: ["created_at", "validade"],
+};
+
 const carregarDetalhe = () => import("./PropostaPagina");
 
 export default function Propostas() {
@@ -79,14 +108,10 @@ export default function Propostas() {
   const excluir = useExcluirProposta();
   const [confirmDelete, setConfirmDelete] = useState<{ id: string; titulo: string } | null>(null);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [segmento, setSegmento] = useState<Segmento>("abertas");
-  const [ordem, setOrdem] = useState<Ordem>("passo");
-  const [filterCliente, setFilterCliente] = useState("all");
-  const [filterTipo, setFilterTipo] = useState<"all" | "proposta" | "contrato">("all");
-  const [filterDateField, setFilterDateField] = useState<"created_at" | "validade">("created_at");
-  const [filterDateFrom, setFilterDateFrom] = useState("");
-  const [filterDateTo, setFilterDateTo] = useState("");
+  const [filtros, mudarFiltros] = useFiltrosNaUrl(FILTROS_PADRAO, { validos: FILTROS_VALIDOS });
+  const clearFilters = () => mudarFiltros({ ...FILTROS_PADRAO, situacao: filtros.situacao, ordem: filtros.ordem });
+  const { q: searchTerm, situacao: segmento, ordem, cliente: filterCliente, tipo: filterTipo } = filtros;
+  const { data: filterDateField, de: filterDateFrom, ate: filterDateTo } = filtros;
 
   const { data: clientes = [] } = useQuery({ queryKey: ["clientes-select"], queryFn: fetchClientesLookup });
 
@@ -99,15 +124,6 @@ export default function Propostas() {
   const hoje = new Date().toISOString().slice(0, 10);
 
   const normalize = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-  const clearFilters = () => {
-    setSearchTerm("");
-    setFilterCliente("all");
-    setFilterTipo("all");
-    setFilterDateField("created_at");
-    setFilterDateFrom("");
-    setFilterDateTo("");
-  };
 
   // Filtros do popover (o segmento e a busca têm controle próprio).
   const activeAdvancedFilters =
@@ -158,7 +174,7 @@ export default function Propostas() {
 
   const limparTudo = () => {
     clearFilters();
-    setSegmento("todas");
+    mudarFiltros({ situacao: "todas" });
   };
 
   // Toolbar padrão (SPEC 124). Busca de texto fica no header.
@@ -180,7 +196,7 @@ export default function Propostas() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup value={ordem} onValueChange={(v) => setOrdem(v as Ordem)}>
+              <DropdownMenuRadioGroup value={ordem} onValueChange={(v) => mudarFiltros({ ordem: v as Ordem })}>
                 {Object.entries(ORDENS).map(([valor, rotulo]) => (
                   <DropdownMenuRadioItem key={valor} value={valor}>
                     {rotulo}
@@ -198,17 +214,22 @@ export default function Propostas() {
           label="Situação"
           value={segmento}
           emptyValue="todas"
-          onChange={(v) => setSegmento(v as Segmento)}
+          onChange={(v) => mudarFiltros({ situacao: v as Segmento })}
           options={SEGMENTOS}
         />
       ) : (
-        <ViewSwitcher options={SEGMENTOS} value={segmento} onChange={setSegmento} ariaLabel="Situação" />
+        <ViewSwitcher
+          options={SEGMENTOS}
+          value={segmento}
+          onChange={(situacao) => mudarFiltros({ situacao })}
+          ariaLabel="Situação"
+        />
       )}
       <FilterPopover resultados={filteredPropostas.length} count={activeAdvancedFilters} onClear={clearFilters}>
         <div className="space-y-4 p-4">
           <div className="space-y-1.5">
             <Label>Cliente</Label>
-            <Select value={filterCliente} onValueChange={setFilterCliente}>
+            <Select value={filterCliente} onValueChange={(cliente) => mudarFiltros({ cliente })}>
               <SelectTrigger className="h-9 text-sm">
                 <SelectValue placeholder="Todos os clientes" />
               </SelectTrigger>
@@ -224,7 +245,7 @@ export default function Propostas() {
           </div>
           <div className="space-y-1.5">
             <Label>Tipo</Label>
-            <Select value={filterTipo} onValueChange={(v) => setFilterTipo(v as typeof filterTipo)}>
+            <Select value={filterTipo} onValueChange={(v) => mudarFiltros({ tipo: v as typeof filterTipo })}>
               <SelectTrigger className="h-9 text-sm">
                 <SelectValue />
               </SelectTrigger>
@@ -238,7 +259,10 @@ export default function Propostas() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <Label>Período</Label>
-              <Select value={filterDateField} onValueChange={(v) => setFilterDateField(v as typeof filterDateField)}>
+              <Select
+                value={filterDateField}
+                onValueChange={(v) => mudarFiltros({ data: v as typeof filterDateField })}
+              >
                 <SelectTrigger className="h-7 w-32 text-xs">
                   <SelectValue />
                 </SelectTrigger>
@@ -249,8 +273,8 @@ export default function Propostas() {
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <DatePicker value={filterDateFrom} onChange={setFilterDateFrom} placeholder="De" />
-              <DatePicker value={filterDateTo} onChange={setFilterDateTo} placeholder="Até" />
+              <DatePicker value={filterDateFrom} onChange={(de) => mudarFiltros({ de })} placeholder="De" />
+              <DatePicker value={filterDateTo} onChange={(ate) => mudarFiltros({ ate })} placeholder="Até" />
             </div>
           </div>
         </div>
@@ -261,7 +285,11 @@ export default function Propostas() {
 
   const pagina = {
     title: "Propostas",
-    search: { value: searchTerm, onChange: setSearchTerm, placeholder: "Buscar por título ou cliente" },
+    search: {
+      value: searchTerm,
+      onChange: (q: string) => mudarFiltros({ q }),
+      placeholder: "Buscar por título ou cliente",
+    },
     primaryAction: {
       label: "Nova proposta",
       icon: Plus,

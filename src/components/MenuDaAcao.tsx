@@ -15,9 +15,20 @@ export interface OpcaoDaAcao {
 }
 
 /** Botão de criar com mais de um caminho: a pergunta "como?" mora no menu do botão, nunca num modal. */
-export function MenuDaAcao({ opcoes, children }: { opcoes: OpcaoDaAcao[]; children: ReactElement }) {
+export function MenuDaAcao({
+  opcoes,
+  children,
+  aberto,
+  onAberto,
+}: {
+  opcoes: OpcaoDaAcao[];
+  children: ReactElement;
+  /** Controle de fora (atalho N). Sem ele, o menu abre só pelo botão. */
+  aberto?: boolean;
+  onAberto?: (aberto: boolean) => void;
+}) {
   return (
-    <DropdownMenu>
+    <DropdownMenu open={aberto} onOpenChange={onAberto}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
         {opcoes.map(({ label, descricao, icon: Icon, onClick }) => (
