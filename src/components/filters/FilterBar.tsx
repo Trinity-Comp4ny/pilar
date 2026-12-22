@@ -3,6 +3,8 @@ import { Check, ChevronDown, SlidersHorizontal, X, type LucideIcon } from "lucid
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { filterTriggerClass } from "./filterStyles";
 
@@ -194,7 +196,8 @@ interface FilterPopoverProps {
 
 /**
  * Botão "Filtros (n)" com painel de seções, para os filtros menos usados. O cabeçalho
- * do painel e o "Limpar" são fixos; o conteúdo rola. Abaixo de `sm` o botão vira só o ícone.
+ * do painel e o "Limpar" são fixos; o conteúdo rola. Abaixo de `sm` o botão vira só o ícone, e no
+ * celular o painel é uma folha de baixo.
  */
 export function FilterPopover({
   count,
@@ -205,27 +208,57 @@ export function FilterPopover({
   className,
 }: FilterPopoverProps) {
   const ativo = count > 0;
+  const celular = useIsMobile();
+  const [aberto, setAberto] = useState(false);
+  const gatilho = (
+    <Button variant="outline" aria-label={label} className={filterTriggerClass(ativo, className)}>
+      <SlidersHorizontal className="h-4 w-4" aria-hidden />
+      <span className="sr-only sm:not-sr-only">{label}</span>
+      {ativo && (
+        <span className="min-w-5 rounded-tag bg-brand px-1.5 py-0.5 text-center text-xs leading-none text-ink tabular-nums">
+          {count}
+        </span>
+      )}
+    </Button>
+  );
+  const limpar = ativo && (
+    <Button variant="ghost" onClick={onClear} className="h-7 px-2 text-xs text-muted-foreground">
+      Limpar tudo
+    </Button>
+  );
+
+  // No celular o painel é uma folha de baixo: cabe na mão e o botão de fechar fica no polegar.
+  if (celular) {
+    return (
+      <Sheet open={aberto} onOpenChange={setAberto}>
+        <SheetTrigger asChild>{gatilho}</SheetTrigger>
+        <SheetContent
+          side="bottom"
+          aria-describedby={undefined}
+          className="flex max-h-[85dvh] flex-col gap-0 rounded-t-2xl p-0"
+        >
+          <div className="flex min-h-12 items-center justify-between border-b py-2.5 pl-4 pr-11">
+            <SheetTitle className="text-sm font-medium">{label}</SheetTitle>
+            {limpar}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          <div className="border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <Button variant="brand" size="lg" className="w-full" onClick={() => setAberto(false)}>
+              Ver resultados
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" aria-label={label} className={filterTriggerClass(ativo, className)}>
-          <SlidersHorizontal className="h-4 w-4" aria-hidden />
-          <span className="sr-only sm:not-sr-only">{label}</span>
-          {ativo && (
-            <span className="min-w-5 rounded-tag bg-brand px-1.5 py-0.5 text-center text-xs leading-none text-ink tabular-nums">
-              {count}
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{gatilho}</PopoverTrigger>
       <PopoverContent align={align} className="w-[340px] p-0">
         <div className="flex items-center justify-between border-b px-4 py-2.5">
           <span className="text-sm font-medium">{label}</span>
-          {ativo && (
-            <Button variant="ghost" onClick={onClear} className="h-7 px-2 text-xs text-muted-foreground">
-              Limpar tudo
-            </Button>
-          )}
+          {limpar}
         </div>
         <div className="max-h-[64vh] overflow-y-auto">{children}</div>
       </PopoverContent>

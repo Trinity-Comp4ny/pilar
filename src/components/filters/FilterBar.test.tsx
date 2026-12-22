@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { FilterBar, FilterClear, FilterPopover, FilterSelect } from "./FilterBar";
+
+const celular = vi.hoisted(() => ({ valor: false }));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => celular.valor }));
 
 const OPCOES = [
   { value: "todos", label: "Todos" },
@@ -51,6 +54,23 @@ describe("FilterPopover", () => {
     const gatilho = screen.getByRole("button", { name: "Filtros" });
     expect(gatilho).toHaveClass("bg-brand-soft");
     expect(gatilho).toHaveTextContent("3");
+  });
+
+  it("no celular abre como folha de baixo e fecha em Ver resultados", async () => {
+    celular.valor = true;
+    const onClear = vi.fn();
+    render(
+      <FilterPopover count={2} onClear={onClear}>
+        <p>opções</p>
+      </FilterPopover>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Filtros" }));
+    expect(await screen.findByRole("dialog", { name: "Filtros" })).toHaveTextContent("opções");
+    fireEvent.click(screen.getByRole("button", { name: "Limpar tudo" }));
+    expect(onClear).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Ver resultados" }));
+    await waitFor(() => expect(screen.queryByText("opções")).not.toBeInTheDocument());
+    celular.valor = false;
   });
 });
 
