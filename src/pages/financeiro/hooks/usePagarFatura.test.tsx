@@ -77,6 +77,17 @@ describe("usePagarFatura", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const chaves = invalidate.mock.calls.map(([f]) => (f as { queryKey: string[] }).queryKey[0]);
-    expect(chaves).toEqual(["faturas", "cartoes-resumo", "contas-resumo", "lancamentos-paginados"]);
+    expect(chaves).toEqual([
+      "faturas",
+      "cartoes-resumo",
+      "contas-resumo",
+      "contas-cartoes",
+      "lancamentos-pagina",
+      "lancamentos-resumo",
+      "titulos-posicao",
+      "finance-data",
+      "caixa-previsto",
+      "financeiro-pede-acao",
+    ]);
   });
 });
