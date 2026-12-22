@@ -50,6 +50,7 @@ describe("useCadastroRapido", () => {
     ["centro_custo", "centros_custo"],
     ["fornecedor", "fornecedores"],
     ["cliente", "clientes"],
+    ["disciplina", "disciplinas"],
   ] as const)("%s grava em %s", async (tipo, tabela) => {
     await montar(tipo)!("Nome");
     expect(chamadas[0].table).toBe(tabela);
@@ -66,5 +67,8 @@ describe("useCadastroRapido", () => {
     h.pode = (f) => f === "clientes";
     expect(montar("fornecedor")).toBeUndefined();
     expect(montar("cliente")).toBeTypeOf("function");
+    expect(montar("disciplina")).toBeUndefined();
+    h.pode = (f) => f === "projetos";
+    expect(montar("disciplina")).toBeTypeOf("function");
   });
 });

@@ -80,7 +80,7 @@ export function TarefasEditor({ value, onChange, pessoas }: TarefasEditorProps) 
               onChange={(e) => updateItem(index, { duracao_dias_uteis: parseOptionalNumber(e.target.value) })}
               placeholder="—"
               aria-label={`Dias úteis de ${item.texto}`}
-              className="h-7 w-9 border-none bg-transparent px-1 text-xs text-right shadow-none focus-visible:ring-1"
+              className="h-7 w-12 border-none bg-transparent px-1 text-xs text-right shadow-none focus-visible:ring-1"
             />
             <span className="text-xs text-muted-foreground">dias</span>
           </div>
