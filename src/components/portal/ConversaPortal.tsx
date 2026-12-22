@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { EmptyState } from "@/components/EmptyState";
+import { emPrevia } from "@/lib/previaPortal";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
@@ -68,6 +69,7 @@ export function ConversaPortal({ lado, escopo, vazio, className, ativo = true, a
   const { mensagens, enviar } = useConversaPortal(lado, escopo, ativo);
   const [texto, setTexto] = useState("");
   const [interna, setInterna] = useState(false);
+  const soLeitura = lado === "cliente" && emPrevia();
   const fimRef = useRef<HTMLDivElement>(null);
   const total = mensagens.data?.length ?? 0;
 
@@ -123,52 +125,56 @@ export function ConversaPortal({ lado, escopo, vazio, className, ativo = true, a
         <div ref={fimRef} />
       </div>
 
-      <div className="space-y-2 border-t pt-3">
-        <Textarea
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              enviarMensagem();
-            }
-          }}
-          placeholder={interna ? "Nota interna (o cliente não vê)…" : "Escreva uma mensagem…"}
-          aria-label="Mensagem"
-          rows={2}
-          maxLength={4000}
-          className={cn("text-sm", interna && "border-warning-soft-border bg-warning-soft/40")}
-        />
-        <div className="flex items-center justify-between gap-3">
-          {lado === "equipe" ? (
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id={`interna-${escopo.entregaId ?? escopo.obraId ?? escopo.projetoId}`}
-                checked={interna}
-                onCheckedChange={(v) => setInterna(v === true)}
-              />
-              <Label
-                htmlFor={`interna-${escopo.entregaId ?? escopo.obraId ?? escopo.projetoId}`}
-                className="text-xs font-normal text-muted-foreground"
-              >
-                Nota interna (só a equipe vê)
-              </Label>
-            </div>
-          ) : (
-            <span className="text-xs text-muted-foreground">Enter envia · Shift+Enter quebra a linha</span>
-          )}
-          <Button
-            size="sm"
-            variant="brand"
-            onClick={enviarMensagem}
-            loading={enviar.isPending}
-            disabled={!texto.trim()}
-          >
-            <Send className="mr-1.5 h-4 w-4" />
-            Enviar
-          </Button>
+      {soLeitura ? (
+        <p className="border-t pt-3 text-xs text-muted-foreground">Só leitura: responda pelo painel do escritório.</p>
+      ) : (
+        <div className="space-y-2 border-t pt-3">
+          <Textarea
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                enviarMensagem();
+              }
+            }}
+            placeholder={interna ? "Nota interna (o cliente não vê)…" : "Escreva uma mensagem…"}
+            aria-label="Mensagem"
+            rows={2}
+            maxLength={4000}
+            className={cn("text-sm", interna && "border-warning-soft-border bg-warning-soft/40")}
+          />
+          <div className="flex items-center justify-between gap-3">
+            {lado === "equipe" ? (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id={`interna-${escopo.entregaId ?? escopo.obraId ?? escopo.projetoId}`}
+                  checked={interna}
+                  onCheckedChange={(v) => setInterna(v === true)}
+                />
+                <Label
+                  htmlFor={`interna-${escopo.entregaId ?? escopo.obraId ?? escopo.projetoId}`}
+                  className="text-xs font-normal text-muted-foreground"
+                >
+                  Nota interna (só a equipe vê)
+                </Label>
+              </div>
+            ) : (
+              <span className="text-xs text-muted-foreground">Enter envia · Shift+Enter quebra a linha</span>
+            )}
+            <Button
+              size="sm"
+              variant="brand"
+              onClick={enviarMensagem}
+              loading={enviar.isPending}
+              disabled={!texto.trim()}
+            >
+              <Send className="mr-1.5 h-4 w-4" />
+              Enviar
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

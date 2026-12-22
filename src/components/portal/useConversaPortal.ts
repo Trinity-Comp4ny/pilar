@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { emPrevia } from "@/lib/previaPortal";
 import { getPortalToken } from "@/hooks/useClienteAuth";
 
 /** Quem está olhando a conversa: o cliente (token do portal) ou a equipe do escritório (login). */
@@ -147,8 +148,8 @@ export function useConversaPortal(lado: LadoConversa, escopo: EscopoConversa, at
   const temNaoLida = (mensagens.data ?? []).some((m) => m.nao_lida);
   const marcarLidas = lidas.mutate;
   useEffect(() => {
-    if (ativo && temNaoLida) marcarLidas();
-  }, [ativo, temNaoLida, marcarLidas]);
+    if (ativo && temNaoLida && !(lado === "cliente" && emPrevia())) marcarLidas();
+  }, [ativo, lado, temNaoLida, marcarLidas]);
 
   return { mensagens, enviar, key };
 }

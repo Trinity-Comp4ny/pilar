@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { callUntypedRpc } from "@/lib/supabaseRpc";
+import { CHAVE_PREVIA, voltaDaPrevia } from "@/lib/previaPortal";
 
 const TOKEN_KEY = "pilar_portal_token";
 
@@ -11,6 +12,8 @@ export interface ClienteAccount {
   nome: string;
   email: string;
   must_change_password?: boolean;
+  /** Escritório vendo o portal como este cliente, em somente leitura (SPEC 199). */
+  previa?: boolean;
 }
 
 interface VerifySessionResponse extends ClienteAccount {
@@ -23,11 +26,27 @@ export function getPortalToken(): string | null {
 
 export function setPortalToken(token: string) {
   sessionStorage.setItem(TOKEN_KEY, token);
+  // Entrou de verdade: não é mais prévia do escritório (SPEC 199).
+  sessionStorage.removeItem(CHAVE_PREVIA);
 }
 
 export function clearPortalToken() {
   sessionStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(TOKEN_KEY); // limpa tokens legados em localStorage
+}
+
+/** O escritório abre o portal como o cliente; `voltarPara` é a tela do app de onde saiu. */
+export function iniciarPrevia(token: string, voltarPara: string) {
+  setPortalToken(token);
+  sessionStorage.setItem(CHAVE_PREVIA, voltarPara);
+}
+
+/** Encerra a prévia e devolve o caminho de volta. */
+export function encerrarPrevia(): string {
+  const volta = voltaDaPrevia() ?? "/";
+  clearPortalToken();
+  sessionStorage.removeItem(CHAVE_PREVIA);
+  return volta;
 }
 
 export async function portalLogout() {

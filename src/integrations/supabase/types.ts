@@ -14891,6 +14891,7 @@ export type Database = {
         Args: { p_projeto_id: string; p_token: string }
         Returns: Json
       }
+      portal_iniciar_previa: { Args: { p_cliente_id: string }; Returns: string }
       portal_listar_aditivos: {
         Args: { p_projeto_id?: string; p_token: string }
         Returns: {
@@ -15016,6 +15017,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      portal_sessao_leitura: { Args: { p_token: string }; Returns: Json }
       portal_solicitar_revisao_entrega: {
         Args: { p_entrega_id: string; p_resposta: string; p_token: string }
         Returns: undefined

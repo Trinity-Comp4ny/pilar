@@ -57,7 +57,7 @@ serve(
       const { session_token, obra_id } = entrada.data;
 
       const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "");
-      const { data: session, error: sessionError } = await anon.rpc("portal_verify_session_readonly", {
+      const { data: session, error: sessionError } = await anon.rpc("portal_sessao_leitura", {
         p_token: session_token,
       });
       if (sessionError || !session) return safeErrorResponse(401, "Sessão inválida", req);
