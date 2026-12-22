@@ -31,7 +31,7 @@ import { useFiltroMeusProjetos } from "./CronogramaMeusToggle";
 import { CronogramaControles, type VisaoCronograma } from "./CronogramaControles";
 import { CronogramaCalendario } from "./CronogramaCalendario";
 import { FaixaSecao, ObrasLeftRows, ObrasTimelineRows } from "./CronogramaObras";
-import { useObrasCronograma } from "@/hooks/useObrasCronograma";
+import { useObrasCronograma } from "@/pages/projetos/hooks/useObrasCronograma";
 import {
   SEM_FILTRO_OBRAS,
   filtrarObras,

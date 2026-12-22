@@ -44,7 +44,7 @@ vi.mock("@/hooks/useProjetoDisciplinas", () => ({
 }));
 
 const obrasQ = vi.hoisted(() => ({ data: [] as unknown[], podeVer: true, isError: false }));
-vi.mock("@/hooks/useObrasCronograma", () => ({ useObrasCronograma: () => obrasQ }));
+vi.mock("@/pages/projetos/hooks/useObrasCronograma", () => ({ useObrasCronograma: () => obrasQ }));
 
 Element.prototype.scrollIntoView ??= () => {};
 Element.prototype.scrollTo ??= () => {};
