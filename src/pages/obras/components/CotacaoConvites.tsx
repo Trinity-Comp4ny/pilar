@@ -5,7 +5,6 @@ import { Copy, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { FormDialog } from "@/components/FormDialog";
 import { StatusBadge } from "@/components/StatusBadge";
+import { CampoCriavel } from "@/components/forms/CampoCriavel";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { diaDoTimestamp, estadoDoConvite, linkDaCotacao, podeRevogarConvite } from "@/lib/cotacaoConvite";
@@ -168,32 +168,21 @@ function GerarLinkDialog({
       <div className="space-y-3">
         <div className="space-y-1.5">
           <Label htmlFor="convite-fornecedor">Fornecedor</Label>
-          <Select value={fornecedor} onValueChange={setFornecedor}>
-            <SelectTrigger id="convite-fornecedor">
-              <SelectValue placeholder="Escolha um fornecedor" />
-            </SelectTrigger>
-            <SelectContent>
-              {fornecedores.map((f) => (
-                <SelectItem key={f.id} value={f.id}>
-                  {f.nome}
-                </SelectItem>
-              ))}
-              <SelectItem value={NOVO}>Novo fornecedor</SelectItem>
-            </SelectContent>
-          </Select>
+          <CampoCriavel
+            id="convite-fornecedor"
+            ariaLabel="Fornecedor"
+            comoNovo="fornecedor"
+            placeholder="Escolha ou digite um novo"
+            value={fornecedor}
+            onChange={setFornecedor}
+            opcoes={fornecedores}
+            // Quem cadastra é o banco, na hora de gerar o link: sem link, não sobra fornecedor solto.
+            criar={async (nome) => {
+              setNomeNovo(nome);
+              return NOVO;
+            }}
+          />
         </div>
-        {novo && (
-          <div className="space-y-1.5">
-            <Label htmlFor="convite-nome">Nome do fornecedor</Label>
-            <Input
-              id="convite-nome"
-              value={nomeNovo}
-              onChange={(e) => setNomeNovo(e.target.value)}
-              maxLength={200}
-              placeholder="Ex.: Depósito Santa Luzia"
-            />
-          </div>
-        )}
         <div className="space-y-1.5">
           <Label>Por quanto tempo o link vale?</Label>
           <EscolhaChips

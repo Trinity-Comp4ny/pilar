@@ -7,6 +7,8 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { CampoCriavel } from "@/components/forms/CampoCriavel";
+import { useCadastroRapido } from "@/hooks/useCadastroRapido";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { useObraFrentes } from "@/pages/obras/hooks/useObraFrentes";
 import { achatarOrcado, montarOrcadoRealizado } from "@/lib/orcadoRealizado";
@@ -16,7 +18,6 @@ import { useSaveAporte, useSaveDespesa, type ObraLancamentoRow } from "@/pages/o
 import { PAGO_POR_OPCOES, type PagoPor } from "@/lib/obras";
 
 const SEM_FRENTE = "__none__";
-const SEM_FORNECEDOR = "__none__";
 const hoje = () => new Date().toISOString().slice(0, 10);
 
 interface Props {
@@ -35,6 +36,7 @@ export function LancamentoContaDialog({ open, onOpenChange, obraId, tipo, lancam
   // A despesa pode ir para qualquer nível do cronograma (fase, etapa ou serviço), citado pelo caminho inteiro.
   const frentes = useMemo(() => achatarOrcado(montarOrcadoRealizado(nos, new Map(), {}).raizes), [nos]);
   const { data: fornecedores = [] } = useFornecedoresLite();
+  const criarFornecedor = useCadastroRapido("fornecedor");
   const saveAporte = useSaveAporte(obraId);
   const saveDespesa = useSaveDespesa(obraId);
 
@@ -44,7 +46,7 @@ export function LancamentoContaDialog({ open, onOpenChange, obraId, tipo, lancam
   const [descricao, setDescricao] = useState(lancamento?.descricao ?? "");
   const [valor, setValor] = useState(lancamento ? String(lancamento.valor) : "");
   const [frenteId, setFrenteId] = useState(lancamento?.obra_frente_id ?? SEM_FRENTE);
-  const [fornecedorId, setFornecedorId] = useState(lancamento?.fornecedor_id ?? SEM_FORNECEDOR);
+  const [fornecedorId, setFornecedorId] = useState(lancamento?.fornecedor_id ?? "");
   const [quantidade, setQuantidade] = useState(lancamento?.quantidade != null ? String(lancamento.quantidade) : "");
   const [unidade, setUnidade] = useState(lancamento?.unidade ?? "");
   const [pagoPor, setPagoPor] = useState<PagoPor>((lancamento?.pago_por as PagoPor) ?? "cliente");
@@ -81,7 +83,7 @@ export function LancamentoContaDialog({ open, onOpenChange, obraId, tipo, lancam
           descricao: descricao.trim(),
           valor: v,
           obra_frente_id: frenteId === SEM_FRENTE ? null : frenteId,
-          fornecedor_id: fornecedorId === SEM_FORNECEDOR ? null : fornecedorId,
+          fornecedor_id: fornecedorId || null,
           pago_por: pagoPor,
           comprovante_url: comprovante,
           confirmada_portal: !seguraPortal,
@@ -188,19 +190,15 @@ export function LancamentoContaDialog({ open, onOpenChange, obraId, tipo, lancam
               </div>
               <div className="space-y-1.5">
                 <Label>Fornecedor</Label>
-                <Select value={fornecedorId} onValueChange={setFornecedorId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sem fornecedor" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={SEM_FORNECEDOR}>Sem fornecedor</SelectItem>
-                    {fornecedores.map((f) => (
-                      <SelectItem key={f.id} value={f.id}>
-                        {f.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <CampoCriavel
+                  ariaLabel="Fornecedor"
+                  comoNovo="fornecedor"
+                  value={fornecedorId}
+                  onChange={setFornecedorId}
+                  opcoes={fornecedores}
+                  criar={criarFornecedor}
+                  semVinculo="Sem fornecedor"
+                />
               </div>
             </div>
 

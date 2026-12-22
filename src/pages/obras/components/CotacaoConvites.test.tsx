@@ -144,7 +144,8 @@ describe("CotacaoConvites", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Gerar link" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Gerar link" })).toBeDisabled();
-    fireEvent.keyDown(within(dialog).getByRole("combobox", { name: "Fornecedor" }), { key: "Enter" });
+    await waitFor(() => expect(fake.chamadas.some((c) => c.tabela === "fornecedores")).toBe(true));
+    fireEvent.click(within(dialog).getByRole("combobox", { name: "Fornecedor" }));
     fireEvent.click(await screen.findByRole("option", { name: "Depósito Norte" }));
     fireEvent.click(within(dialog).getByRole("radio", { name: "15 dias" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Gerar link" }));
@@ -173,12 +174,16 @@ describe("CotacaoConvites", () => {
     montar();
     fireEvent.click(await screen.findByRole("button", { name: "Gerar link" }));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.keyDown(within(dialog).getByRole("combobox", { name: "Fornecedor" }), { key: "Enter" });
-    fireEvent.click(await screen.findByRole("option", { name: "Novo fornecedor" }));
-    const nome = within(dialog).getByLabelText("Nome do fornecedor");
-    fireEvent.change(nome, { target: { value: "A" } });
+    const digitarNovo = async (nome: string) => {
+      fireEvent.click(within(dialog).getByRole("combobox", { name: /^Fornecedor/ }));
+      fireEvent.change(await screen.findByPlaceholderText("Buscar ou digitar um novo"), { target: { value: nome } });
+      fireEvent.click(await screen.findByRole("option", { name: /^Adicionar/ }));
+    };
+    await digitarNovo("A");
+    await within(dialog).findByRole("combobox", { name: "Fornecedor: A" });
     expect(within(dialog).getByRole("button", { name: "Gerar link" })).toBeDisabled();
-    fireEvent.change(nome, { target: { value: " Ferragens Sul " } });
+    await digitarNovo(" Ferragens Sul ");
+    await within(dialog).findByRole("combobox", { name: "Fornecedor: Ferragens Sul" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Gerar link" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível gerar o link. Tente de novo."));
     expect(fake.rpc).toHaveBeenCalledWith(

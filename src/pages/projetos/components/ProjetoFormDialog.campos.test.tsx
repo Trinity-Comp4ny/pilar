@@ -15,6 +15,16 @@ const f = vi.hoisted(() => ({
   podeFinanceiro: true,
 }));
 
+// O cmdk mede a lista e rola até o item ativo; o jsdom não tem nenhum dos dois.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+);
+Element.prototype.scrollIntoView ??= () => {};
 vi.mock("./useProjetoForm", () => ({
   ESTADOS_BR: ["PR", "SP"],
   useProjetoForm: () => f.form,
@@ -162,7 +172,8 @@ describe("ProjetoFormDialog: passo 1", () => {
     const [template, cliente, uf] = screen.getAllByRole("combobox");
     escolher(template, "Casa (Residencial)");
     expect(applyTemplate).toHaveBeenCalledWith("tp1");
-    escolher(cliente, "Construtora Seed");
+    fireEvent.click(cliente);
+    fireEvent.click(screen.getByRole("option", { name: "Construtora Seed" }));
     expect(handleInputChange).toHaveBeenCalledWith("cliente_id", "c1");
     // Prioridade (S3/R14): chips em vez de dropdown.
     fireEvent.click(screen.getByRole("radio", { name: /Alta/ }));

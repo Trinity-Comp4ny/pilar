@@ -953,6 +953,20 @@ export function tabelas(nLeads) {
       pessoa_id: pessoas[p].id,
       tarefa: { obra_id, projeto_id: null, prazo: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10) },
     })),
+    categorias_financeiras: [
+      ["ct1", "Honorários de projeto", "Receita"],
+      ["ct2", "Consultoria", "Receita"],
+      ["ct3", "Folha e pró-labore", "Despesa"],
+      ["ct4", "Software e licenças", "Despesa"],
+      ["ct5", "Softwares e licença", "Despesa"],
+      ["ct6", "Serviços terceirizados", "Despesa"],
+      ["ct7", "Despesas de escritório", "Despesa"],
+    ].map(([id, nome, tipo]) => ({ id, nome, tipo, deleted_at: null })),
+    centros_custo: [
+      ["cc1", "Projetos", "01", true],
+      ["cc2", "Obras", "02", true],
+      ["cc3", "Filial antiga", null, false],
+    ].map(([id, nome, codigo, ativo]) => ({ id, nome, codigo, ativo, deleted_at: null })),
     fornecedores: [
       ["f1", "Ferro e Cia Materiais", "Material básico", "Rui Prado", "11222333000181"],
       ["f2", "Concreteira Alfa", "Concreto usinado", "Vendas", "11444777000161"],
@@ -1695,3 +1709,16 @@ export const agentesRpcs = {
     evidencia("d0-0", { projeto_id: "00000000-0000-0000-0000-000000000500", fonte: null, pasta: null }),
   ],
 };
+
+/** Lançamentos por categoria e centro de custo (Configurações > Cadastros). */
+export const usoDosCadastros = Object.entries({
+  ct1: 14,
+  ct2: 3,
+  ct3: 12,
+  ct4: 8,
+  ct5: 1,
+  ct6: 12,
+  ct7: 9,
+  cc1: 21,
+  cc2: 17,
+}).map(([cadastro_id, usos]) => ({ cadastro_id, usos }));
