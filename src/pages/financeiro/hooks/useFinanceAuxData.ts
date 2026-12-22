@@ -6,7 +6,13 @@ interface AuxData {
   categorias: { id: string; nome: string }[];
   projetos: ProjetoOpcao[];
   contas: { id: string; nome: string }[];
-  cartoes: { id: string; nome: string; tipo: string }[];
+  cartoes: {
+    id: string;
+    nome: string;
+    tipo: string;
+    dia_fechamento: number | null;
+    dia_vencimento: number | null;
+  }[];
   clientes: { id: string; nome: string; chaves_pix?: Array<{ chave: string; tipo: string }> }[];
   fornecedores: { id: string; nome: string }[];
   centrosCusto: { id: string; nome: string; codigo: string | null }[];
@@ -46,7 +52,11 @@ async function fetchFinanceAuxData(tipo: "receita" | "despesa"): Promise<Omit<Au
   const [[catsRes, projsRes, cntsRes, ccsRes], fornsRes, crtsRes] = await Promise.all([
     baseQueries,
     supabase.from("fornecedores").select("id, nome").order("nome"),
-    supabase.from("cartoes").select("id, nome, tipo").is("deleted_at", null).order("nome"),
+    supabase
+      .from("cartoes")
+      .select("id, nome, tipo, dia_fechamento, dia_vencimento")
+      .is("deleted_at", null)
+      .order("nome"),
   ]);
 
   return {
@@ -56,7 +66,7 @@ async function fetchFinanceAuxData(tipo: "receita" | "despesa"): Promise<Omit<Au
     centrosCusto: (ccsRes.data ?? []).map((c) => ({ id: c.id, nome: c.nome, codigo: c.codigo })),
     clientes: [],
     fornecedores: (fornsRes.data ?? []).map((f) => ({ id: f.id, nome: f.nome })),
-    cartoes: (crtsRes.data ?? []).map((c) => ({ id: c.id, nome: c.nome, tipo: c.tipo })),
+    cartoes: crtsRes.data ?? [],
   };
 }
 
