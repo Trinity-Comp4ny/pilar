@@ -324,6 +324,16 @@ const detalharProjeto = definir({
  * Não expor comentários, arquivos, links, custos ou dados de pessoas.
  */
 async function projetoConsultavel(db: SupabaseClient, projetoId: string): Promise<Linha> {
+  // A RLS da tabela de tarefas é por empresa; só isso não aplica a permissão
+  // de visualizar o módulo de projetos. Use a mesma RPC de acesso do app.
+  const permissao = await db.rpc(
+    "user_has_feature",
+    { p_feature: "projetos", p_min_level: "viewer" },
+    { get: true }
+  );
+  if (permissao.error || permissao.data !== true) {
+    throw new ErroDeLeitura("Você não tem permissão para consultar projetos.");
+  }
   const projeto = exigirLinha(
     await db
       .from("projetos_safe")
