@@ -24,7 +24,7 @@ function bancoFalso(tabelas: Record<string, unknown[]>, rpc: Record<string, unkn
       consultas.push(registro);
       const linhas = tabelas[tabela] ?? [];
       const builder: Record<string, unknown> = {};
-      for (const metodo of ["select", "is", "eq", "neq", "in", "or", "gte", "lte", "order", "limit"]) {
+      for (const metodo of ["select", "is", "eq", "neq", "in", "or", "ilike", "gte", "lte", "order", "limit"]) {
         builder[metodo] = (...args: unknown[]) => {
           registro.chamadas.push([metodo, ...args]);
           return builder;
@@ -47,7 +47,7 @@ function dados(resultado: Awaited<ReturnType<typeof executarFerramenta>>) {
   return resultado?.structuredContent as Record<string, unknown>;
 }
 
-Deno.test("as seis ferramentas são de leitura e têm schema de objeto", () => {
+Deno.test("as oito ferramentas são de leitura e têm schema de objeto", () => {
   assertEquals(NOMES_DAS_FERRAMENTAS, [
     "buscar_projetos",
     "detalhar_projeto",
@@ -55,11 +55,85 @@ Deno.test("as seis ferramentas são de leitura e têm schema de objeto", () => {
     "buscar_leads",
     "buscar_clientes",
     "resumo_financeiro",
+    "buscar_tarefas_projeto",
+    "buscar_disciplinas_projeto",
   ]);
   for (const d of DESCRICOES) {
     assertEquals(d.annotations.readOnlyHint, true);
     assertEquals(d.annotations.destructiveHint, false);
     assertEquals(d.inputSchema.type, "object");
+  }
+});
+
+const PROJECT_ID = "6f1c2d3e-0000-4000-8000-000000000001";
+
+Deno.test("novas consultas de projeto são de leitura, com schema estrito e projeto obrigatório", async () => {
+  for (const nome of ["buscar_tarefas_projeto", "buscar_disciplinas_projeto"]) {
+    const desc = DESCRICOES.find((d) => d.name === nome);
+    assertEquals(desc?.annotations?.readOnlyHint, true);
+    assertEquals(desc?.annotations?.destructiveHint, false);
+    assertEquals(desc?.inputSchema?.required, ["projeto_id"]);
+    const { db, consultas } = bancoFalso({});
+    const faltando = await executarFerramenta(db, nome, {});
+    assertEquals(faltando?.isError, true);
+    const extra = await executarFerramenta(db, nome, { projeto_id: PROJECT_ID, outra_coisa: true });
+    assertEquals(extra?.isError, true);
+    assertEquals(consultas.length, 0);
+  }
+});
+
+Deno.test("tarefas: valida projeto seguro antes da consulta, limita linhas e não seleciona dados privados", async () => {
+  const { db, consultas } = bancoFalso({
+    projetos_safe: [{ id: PROJECT_ID, nome: "Casa Demo", codigo_projeto: "PRJ-001" }],
+    tarefas: [{
+      id: "t1", titulo: "Rever hidráulica", status: "fazendo", prazo: "2026-12-30",
+      prioridade: "alta", projeto_disciplina_id: "d1", updated_at: "2026-12-21T10:00:00Z",
+    }],
+  });
+  const res = dados(await executarFerramenta(db, "buscar_tarefas_projeto", {
+    projeto_id: PROJECT_ID, busca: "Rever (hidráulica)", status: "fazendo", limite: 2
+  }));
+  assertEquals(res.projeto, { id: PROJECT_ID, nome: "Casa Demo", codigo: "PRJ-001" });
+  assertEquals(res.quantidade, 1);
+  assertEquals((res.tarefas as Record<string, unknown>[])[0].titulo, "Rever hidráulica");
+  assertEquals(consultas.map((x) => x.tabela), ["projetos_safe", "tarefas"]);
+  const tarefas = consultas[1].chamadas;
+  assertEquals(tarefas.find((x) => x[0] === "eq" && x[1] === "projeto_id"), ["eq", "projeto_id", PROJECT_ID]);
+  assertEquals(tarefas.find((x) => x[0] === "limit"), ["limit", 2]);
+  assertEquals(tarefas.find((x) => x[0] === "ilike"), ["ilike", "titulo", "%Rever hidráulica%"]);
+  const select = String(tarefas.find((x) => x[0] === "select")?.[1]);
+  for (const privado of ["comentarios", "links", "responsavel_id", "horas_estimadas", "horas_reais"]) {
+    assertEquals(select.includes(privado), false);
+  }
+});
+
+Deno.test("tarefas: projeto inacessível impede até a primeira leitura de tarefas", async () => {
+  const { db, consultas } = bancoFalso({
+    projetos_safe: [],
+    tarefas: [{ id: "outro-escritorio", titulo: "Segredo" }],
+  });
+  const res = await executarFerramenta(db, "buscar_tarefas_projeto", { projeto_id: PROJECT_ID });
+  assertEquals(res?.isError, true);
+  assertEquals(consultas.map((x) => x.tabela), ["projetos_safe"]);
+});
+
+Deno.test("disciplinas: escopo do projeto, sem custo nem horas e até 50 linhas", async () => {
+  const { db, consultas } = bancoFalso({
+    projetos_safe: [{ id: PROJECT_ID, nome: "Casa Demo", codigo_projeto: "PRJ-001" }],
+    projeto_disciplinas: [{
+      id: "d1", nome: "Estrutural", codigo: "EST", status: "Em andamento",
+      data_inicio: "2026-12-01", data_fim: "2026-12-29", data_fim_real: null, prioridade: "Alta",
+    }],
+  });
+  const res = dados(await executarFerramenta(db, "buscar_disciplinas_projeto", { projeto_id: PROJECT_ID }));
+  assertEquals(res.quantidade, 1);
+  assertEquals((res.disciplinas as Record<string, unknown>[])[0].nome, "Estrutural");
+  const lista = consultas[1].chamadas;
+  assertEquals(lista.find((x) => x[0] === "eq"), ["eq", "projeto_id", PROJECT_ID]);
+  assertEquals(lista.find((x) => x[0] === "limit"), ["limit", 20]);
+  const select = String(lista.find((x) => x[0] === "select")?.[1]);
+  for (const privado of ["custo_hora", "comentarios", "links", "horas_estimadas", "horas_realizadas"]) {
+    assertEquals(select.includes(privado), false);
   }
 });
 
