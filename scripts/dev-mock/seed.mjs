@@ -915,6 +915,23 @@ export function tabelas(nLeads) {
         criado_em: "2026-12-18T13:10:00Z",
       },
     ],
+    obra_antes_fechar: [
+      ["af1", "Parede da pia", "Cozinha", 1, 1],
+      ["af2", "Forro", "Banho social", 4, 0],
+      ["af3", "Cabeceira", "Suíte", 6, 4],
+    ].map(([id, o_que, onde, dias, fotos]) => ({
+      id,
+      empresa_id: EMPRESA,
+      obra_id: "ob1",
+      o_que,
+      onde,
+      mostrar: "tubulação de água, ponto elétrico, visão geral",
+      fecha_em: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10),
+      fotos_minimas: 3,
+      fechado_em: null,
+      criado_em: "2026-12-18T12:00:00Z",
+      obra_registro: [{ fotos: Array(fotos).fill("x") }],
+    })),
     obra_frente: ["ob1", "ob2", "ob4"].map((obra_id) => ({
       id: `fr-${obra_id}`,
       obra_id,

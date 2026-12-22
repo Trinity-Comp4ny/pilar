@@ -93,7 +93,7 @@ export function ObraRegistrosTimeline({
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="w-full max-w-3xl space-y-6">
       {dias.map((d) => (
         <ListaViva as="section" key={d.data} className="space-y-3" aria-label={rotuloDoDia(d.data)}>
           <h3 className="text-xs font-semibold text-muted-foreground">
@@ -225,6 +225,12 @@ function CartaoDoRegistro({
           {r.visivel_cliente ? "Cliente vê" : "Interno"}
         </span>
       </header>
+
+      {r.antes_fechar && (
+        <p className="text-sm text-ink-soft">
+          Antes de fechar: <span className="font-medium text-ink">{r.antes_fechar.o_que}</span>
+        </p>
+      )}
 
       {textoAtual ? (
         <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{textoAtual}</p>

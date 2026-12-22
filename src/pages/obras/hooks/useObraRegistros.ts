@@ -28,10 +28,12 @@ export interface ObraRegistro {
   erro: string | null;
   visivel_cliente: boolean;
   criado_em: string;
+  /** Pedido de foto que este registro atendeu (SPEC 195). */
+  antes_fechar?: { o_que: string } | null;
 }
 
 const COLUNAS =
-  "id, obra_id, rdo_id, autor_nome, data_registro, tipo, texto_bruto, texto_organizado, extraido, audio_path, audio_duracao_s, fotos, status, erro, visivel_cliente, criado_em";
+  "id, obra_id, rdo_id, autor_nome, data_registro, tipo, texto_bruto, texto_organizado, extraido, audio_path, audio_duracao_s, fotos, status, erro, visivel_cliente, criado_em, antes_fechar:obra_antes_fechar(o_que)";
 
 /**
  * Registros da obra (SPEC 135), do mais novo para o mais antigo. A RLS de `obra_registro` já

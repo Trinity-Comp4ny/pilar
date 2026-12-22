@@ -5631,6 +5631,77 @@ export type Database = {
           },
         ]
       }
+      obra_antes_fechar: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          empresa_id: string
+          fecha_em: string | null
+          fechado_em: string | null
+          fotos_minimas: number
+          id: string
+          mostrar: string | null
+          o_que: string
+          obra_id: string
+          onde: string | null
+        }
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          empresa_id: string
+          fecha_em?: string | null
+          fechado_em?: string | null
+          fotos_minimas?: number
+          id?: string
+          mostrar?: string | null
+          o_que: string
+          obra_id: string
+          onde?: string | null
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          empresa_id?: string
+          fecha_em?: string | null
+          fechado_em?: string | null
+          fotos_minimas?: number
+          id?: string
+          mostrar?: string | null
+          o_que?: string
+          obra_id?: string
+          onde?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_antes_fechar_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_antes_fechar_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "obra_antes_fechar_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_antes_fechar_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_conta_lancamento: {
         Row: {
           comprovante_url: string | null
@@ -7083,6 +7154,7 @@ export type Database = {
       }
       obra_registro: {
         Row: {
+          antes_fechar_id: string | null
           atualizado_em: string
           audio_apagado_em: string | null
           audio_duracao_s: number | null
@@ -7107,6 +7179,7 @@ export type Database = {
           visivel_cliente: boolean
         }
         Insert: {
+          antes_fechar_id?: string | null
           atualizado_em?: string
           audio_apagado_em?: string | null
           audio_duracao_s?: number | null
@@ -7131,6 +7204,7 @@ export type Database = {
           visivel_cliente?: boolean
         }
         Update: {
+          antes_fechar_id?: string | null
           atualizado_em?: string
           audio_apagado_em?: string | null
           audio_duracao_s?: number | null
@@ -7155,6 +7229,13 @@ export type Database = {
           visivel_cliente?: boolean
         }
         Relationships: [
+          {
+            foreignKeyName: "obra_registro_antes_fechar_fk"
+            columns: ["antes_fechar_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obra_antes_fechar"
+            referencedColumns: ["id", "obra_id"]
+          },
           {
             foreignKeyName: "obra_registro_autor_campo_account_id_fkey"
             columns: ["autor_campo_account_id"]
@@ -13138,6 +13219,7 @@ export type Database = {
       }
       _campo_criar_registro: {
         Args: {
+          p_antes_fechar_id?: string
           p_audio_duracao_s: number
           p_audio_path: string
           p_client_id: string
@@ -13331,6 +13413,7 @@ export type Database = {
       _registro_iniciar_organizacao: {
         Args: { p_id: string }
         Returns: {
+          antes_fechar_id: string | null
           atualizado_em: string
           audio_apagado_em: string | null
           audio_duracao_s: number | null
@@ -13596,6 +13679,7 @@ export type Database = {
         Args: { p_titulo: string; p_token: string }
         Returns: Json
       }
+      campo_listar_antes_fechar: { Args: { p_token: string }; Returns: Json }
       campo_listar_contas_obra: { Args: { p_obra_id: string }; Returns: Json[] }
       campo_listar_fornecedores: { Args: { p_token: string }; Returns: Json }
       campo_listar_rdos: {
