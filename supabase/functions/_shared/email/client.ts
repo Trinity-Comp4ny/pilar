@@ -1,7 +1,7 @@
 /**
  * Saída única de e-mail da Pilar (ADR 0039). Resend via fetch, retry com backoff,
  * text/plain automático, Idempotency-Key, remetente por classe, registro em
- * `email_envios` e recusa de endereço suprimido.
+ * `email_envios` e recusa de endereço suprimido ou de domínio reservado.
  *
  * Classes:
  * - "plataforma": Pilar → usuário da Pilar (auth, trial, LGPD, notificação).
@@ -91,6 +91,19 @@ export function ehConflitoDeIdempotencia(status: number, corpo: string): boolean
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Domínios que não existem por definição (RFC 2606 e 6761). Seed e E2E usam esses
+ * endereços no staging: mandar de verdade só gera bounce na reputação da conta e
+ * gasta a cota do Resend.
+ */
+export function ehDominioReservado(email: string): boolean {
+  const dominio = email
+    .slice(email.lastIndexOf("@") + 1)
+    .toLowerCase()
+    .replace(/[>.]+$/, "");
+  return /(^|\.)(test|example|invalid|localhost|example\.(com|net|org))$/.test(dominio);
 }
 
 /** Extrai o endereço de "Nome <endereco>" (ou devolve a string se já for só endereço). */
@@ -214,8 +227,9 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   const todos = (Array.isArray(input.to) ? input.to : [input.to]).map((e) => e.trim()).filter(Boolean);
   if (todos.length === 0) throw new Error("[email] nenhum destinatário");
 
-  const bloqueados = await suprimidos(todos);
-  const to = todos.filter((e) => !bloqueados.has(e.toLowerCase()));
+  const reais = todos.filter((e) => !ehDominioReservado(e));
+  const bloqueados = reais.length ? await suprimidos(reais) : new Set<string>();
+  const to = reais.filter((e) => !bloqueados.has(e.toLowerCase()));
 
   const base: Omit<LogRow, "status"> = {
     empresa_id: input.empresa?.id ?? null,
@@ -229,8 +243,9 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   };
 
   if (to.length === 0) {
-    const envioId = await logInsert({ ...base, status: "suprimido", erro: "destinatário em email_supressoes" });
-    console.warn(`[email] ${input.tipo}: todos os destinatários estão suprimidos, envio pulado`);
+    const erro = reais.length ? "destinatário em email_supressoes" : "domínio reservado para testes";
+    const envioId = await logInsert({ ...base, status: "suprimido", erro });
+    console.warn(`[email] ${input.tipo}: envio pulado, ${erro}`);
     return { ok: false, skipped: "suprimido", envioId };
   }
 

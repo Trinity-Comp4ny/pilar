@@ -17,8 +17,15 @@ Deno.env.set("RESEND_FROM", "Pilar <no-reply@test.dev>");
 Deno.env.delete("RESEND_REPLY_TO");
 
 const { escapeHtml, html, htmlToText, multiline, raw } = await import("./html.ts");
-const { chaveIdempotencia, ehConflitoDeIdempotencia, fromAddress, resolveFrom, resolveReplyTo, sendEmail } =
-  await import("./client.ts");
+const {
+  chaveIdempotencia,
+  ehConflitoDeIdempotencia,
+  ehDominioReservado,
+  fromAddress,
+  resolveFrom,
+  resolveReplyTo,
+  sendEmail,
+} = await import("./client.ts");
 const { BRAND } = await import("./brand.ts");
 const T = await import("./index.ts");
 const N = await import("./templates/notificacoes.ts");
@@ -406,6 +413,20 @@ Deno.test("resolveReplyTo: explícito > e-mail da empresa > padrão da plataform
     "outro@x.dev"
   );
   assertEquals(resolveReplyTo({ classe: "plataforma" }), undefined);
+});
+
+Deno.test("domínio reservado é reconhecido sem pegar domínio real", () => {
+  for (const e of ["a@pilar.test", "a@email.example", "a@example.com", "a@sub.example.org", "A@X.INVALID"]) {
+    assert(ehDominioReservado(e), e);
+  }
+  for (const e of ["a@pilarsoft.com.br", "a@test.dev", "a@myexample.com", "test@gmail.com", "a@contest.com"]) {
+    assert(!ehDominioReservado(e), e);
+  }
+});
+
+Deno.test("sendEmail pula destinatário de domínio reservado", async () => {
+  const r = await sendEmail({ classe: "plataforma", tipo: "t", to: "a@pilar.test", subject: "s", html: "<p>x</p>" });
+  assertEquals(r, { ok: false, skipped: "suprimido", envioId: null });
 });
 
 Deno.test("sendEmail em dry-run não envia e devolve skipped", async () => {
