@@ -42,10 +42,12 @@ cliques em botões-chave), de forma agregada.
 | Google Analytics (`_ga*`), via Tag Manager, só no app | Métricas de uso do app                        | Até 2 anos ou revogação |
 
 **Nenhum cookie desta categoria é gravado antes de você aceitar** no banner de
-consentimento. PostHog roda com `autocapture` desligado e gravação de sessão
-desligada: só eventos explícitos que o produto dispara (`$pageview`,
-`landing_cta_clicked` etc.), sempre com dados sensíveis mascarados antes de sair
-do seu navegador (CPF, CNPJ, senha, token nunca são enviados).
+consentimento. No site, o PostHog registra páginas visitadas, cliques (com o
+texto do botão ou link, que é público) e desempenho da página, sem gravação de
+tela. No app, registra telas, cliques (só o nome do botão quando é texto fixo da
+interface) e gravação de tela com todo texto e campo escondidos. O que você
+digita nunca é enviado, e dados sensíveis (CPF, CNPJ, senha, token) são
+mascarados antes de sair do seu navegador.
 
 ### Marketing/publicidade
 

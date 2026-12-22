@@ -23,6 +23,7 @@ import {
 } from "@/lib/maskUtils";
 import { Badge } from "@/components/ui/badge";
 import { OrigemField } from "@/components/forms/OrigemField";
+import { useMedirFormulario } from "@/hooks/useMedirFormulario";
 import { useClientes, type Cliente, type ContaBancaria, type ChavePix } from "@/hooks/useClientes";
 import { detectTipoChavePix, normalizarChavePix, TIPO_CHAVE_PIX_LABEL } from "@/lib/pixUtils";
 import { lookupCEP } from "@/lib/brasilApi";
@@ -60,6 +61,11 @@ interface ClienteFormDialogProps {
 export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: ClienteFormDialogProps) {
   const { upsertCliente, isSaving } = useClientes();
   const isEditMode = !!cliente;
+  const medir = useMedirFormulario(open, isEditMode ? "Editar cliente" : "Novo cliente");
+  const cancelar = () => {
+    medir.aoFechar();
+    onOpenChange(false);
+  };
 
   const [tipoPessoa, setTipoPessoa] = useState<TipoPessoa>("PF");
   const [nome, setNome] = useState("");
@@ -226,6 +232,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
   };
 
   const handleSave = async () => {
+    medir.aoEnviar();
     if (!validateFields()) return;
     try {
       await upsertCliente({
@@ -253,7 +260,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
   const isPJ = tipoPessoa === "PJ";
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : cancelar())}>
       <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto p-0">
         <div className="px-6 pt-6 pb-4 border-b">
           <DialogHeader>
@@ -264,7 +271,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
           </DialogHeader>
         </div>
 
-        <form onSubmit={(e) => e.preventDefault()} className="divide-y">
+        <form onSubmit={(e) => e.preventDefault()} onChange={medir.aoMexer} className="divide-y">
           {/* Identificação */}
           <div className="px-6 py-4 space-y-3">
             <Label className="text-xs uppercase text-muted-foreground tracking-wider">Identificação</Label>
@@ -617,7 +624,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
 
           {/* Footer */}
           <div className="flex items-center gap-2 px-6 py-4 bg-muted/30">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={isSaving}>
+            <Button type="button" variant="ghost" onClick={cancelar} disabled={isSaving}>
               Cancelar
             </Button>
             <div className="flex-1" />

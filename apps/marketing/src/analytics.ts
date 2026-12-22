@@ -3,8 +3,10 @@
  * o funil completo visita → clique em CTA → cadastro num lugar só. Sem key
  * configurada, roda em no-op (a LP não trava nem loga erro).
  *
- * Diferente de src/lib/analytics.ts (app): sem identify/scrub de PII, a LP não
- * tem formulário nem usuário autenticado, só pageview e clique em CTA.
+ * Mede visita a cada página, clique (com o texto do botão), clique de raiva, clique morto, mapa
+ * de calor, rolagem e Web Vitals, tudo gerado pelo SDK. Diferente do app (src/lib/posthogApp.ts),
+ * o texto do botão sai como está: a LP só tem texto público e ninguém autenticado. O que a pessoa
+ * digita nas ferramentas nunca é capturado (só clique), e não há gravação de tela.
  *
  * Consentimento (ADR 0022 + ADR 0032): nada aqui chama posthog.init() sem
  * consentimento salvo via saveCookieConsent(true). applyCookieConsent() é
@@ -35,12 +37,19 @@ function obterPosthog(): Promise<PostHog> {
     carregando = import("posthog-js").then(({ default: posthog }) => {
       posthog.init(KEY as string, {
         api_host: HOST,
-        capture_pageview: true,
+        // "history_change": a LP troca de página sem recarregar; com `true` só a primeira contava.
+        capture_pageview: "history_change",
         capture_pageleave: true,
-        autocapture: false,
+        autocapture: { dom_event_allowlist: ["click"] },
+        rageclick: true,
+        capture_dead_clicks: true,
+        capture_heatmaps: true,
+        capture_performance: { web_vitals: true },
         person_profiles: "identified_only",
         disable_session_recording: true,
       });
+      // Canal da primeira visita em todo evento: qual canal traz quem usa, não só quem clica.
+      posthog.register_once({ canal_origem: classificarCanal(lerOrigem()) });
       return posthog;
     });
     // Falha de rede no download: libera para tentar de novo no próximo clique.

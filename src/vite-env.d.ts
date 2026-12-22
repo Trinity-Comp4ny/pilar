@@ -13,3 +13,9 @@ declare const __BUILD_TIME__: string;
  * ambiente na Vercel (ver ADR 0036).
  */
 declare const __SENTRY_ENVIRONMENT__: string;
+
+/** Textos fixos da interface, lidos do código no build (vite/rotulosUi.ts). */
+declare module "virtual:rotulos-ui" {
+  const rotulos: string[];
+  export default rotulos;
+}

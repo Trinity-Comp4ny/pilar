@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rotaSemIds } from "./usePageTracking";
+import { rotaSemIds } from "./rotaSemIds";
 
 describe("rotaSemIds", () => {
   it("troca uuid por :id e preserva o resto", () => {

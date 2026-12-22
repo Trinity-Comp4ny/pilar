@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar, Check, DollarSign, FileText, Layers, MapPin } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { cn } from "@/lib/utils";
+import { useMedirFormulario } from "@/hooks/useMedirFormulario";
 import { usePermissions } from "@/hooks/usePermissions";
 import { type Projeto, type ProjetoDisciplinaDB } from "@/types/projetos";
 import { type TemplateProjeto } from "@/hooks/useTemplates";
@@ -145,7 +146,10 @@ export function ProjetoFormDialog({
     onOpenChange(false);
   };
 
+  const medir = useMedirFormulario(open, form.isEditMode ? "Editar projeto" : "Novo projeto");
+
   const handleFinalSubmit = () => {
+    medir.aoEnviar();
     // Se algum obrigatório do passo 1 ficou vazio, volta e sinaliza inline
     // em vez de só disparar o toast genérico no submit.
     if (!validateStep1()) {
@@ -246,6 +250,7 @@ export function ProjetoFormDialog({
               e.preventDefault();
               if (step === 3) handleFinalSubmit();
             }}
+            onChange={medir.aoMexer}
             className="space-y-4 mt-4"
           >
             {/* STEP 1 — Identificação */}
@@ -604,6 +609,7 @@ export function ProjetoFormDialog({
         onOpenChange={setShowDiscardConfirm}
         onConfirm={() => {
           setShowDiscardConfirm(false);
+          medir.aoFechar();
           onOpenChange(false);
         }}
         title="Descartar alterações?"

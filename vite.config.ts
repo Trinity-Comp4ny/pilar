@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import path from "path";
+import { rotulosUi } from "./vite/rotulosUi";
 
 // Commit real do deploy (setado pela Vercel). Sem isso, todo erro em prod chega
 // com "release: undefined" no Sentry e não dá pra saber qual deploy introduziu o bug.
@@ -106,6 +107,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     emitVersionJson(),
+    rotulosUi(path.resolve(__dirname, "src")),
     // Sourcemap upload só roda com token presente (build local/dev nunca tem).
     // Sem authToken o plugin não falha o build, só pula o upload — mas manter o
     // guard explícito evita rodar em `vite dev`/testes onde não faz sentido.

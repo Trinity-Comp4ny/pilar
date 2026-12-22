@@ -122,7 +122,7 @@ describe("useFeedbackNovosCount", () => {
 });
 
 describe("usePageTracking", () => {
-  it("registra breadcrumb e pageview com o módulo a cada rota", () => {
+  it("registra breadcrumb a cada rota (a visita no PostHog é do SDK)", () => {
     const routerWrapper = ({ children }: { children: ReactNode }) => (
       <MemoryRouter initialEntries={["/projetos/1"]}>{children}</MemoryRouter>
     );
@@ -134,9 +134,9 @@ describe("usePageTracking", () => {
       { wrapper: routerWrapper }
     );
     expect(h.breadcrumb).toHaveBeenCalledWith("navigation", { path: "/projetos/1" });
-    expect(h.track).toHaveBeenCalledWith("$pageview", { path: "/projetos/1", modulo: "projetos" });
     act(() => result.current("/inicio"));
-    expect(h.track).toHaveBeenLastCalledWith("$pageview", { path: "/inicio", modulo: null });
+    expect(h.breadcrumb).toHaveBeenLastCalledWith("navigation", { path: "/inicio" });
+    expect(h.track).not.toHaveBeenCalled();
   });
 });
 

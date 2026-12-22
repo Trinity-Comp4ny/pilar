@@ -9,6 +9,7 @@ import { limparCookies } from "./test/ambiente";
 
 const posthog = vi.hoisted(() => ({
   init: vi.fn(),
+  register_once: vi.fn(),
   capture: vi.fn(),
   opt_out_capturing: vi.fn(),
   reset: vi.fn(),
@@ -64,7 +65,7 @@ describe("analytics da landing", () => {
     expect(posthog.opt_out_capturing).not.toHaveBeenCalled();
   });
 
-  it("consentimento aceito: inicia uma vez, sem autocapture nem gravação, e captura o CTA", async () => {
+  it("consentimento aceito: inicia uma vez, mede cliques e páginas sem gravar a tela, e captura o CTA", async () => {
     const a = await carregar("phc_teste");
 
     a.applyCookieConsent(true);
@@ -77,11 +78,17 @@ describe("analytics da landing", () => {
       "phc_teste",
       expect.objectContaining({
         api_host: "https://us.i.posthog.com",
-        autocapture: false,
+        // A LP troca de página sem recarregar: `true` só contaria a primeira.
+        capture_pageview: "history_change",
+        // Só clique: o que a pessoa digita nas ferramentas não sai do navegador.
+        autocapture: { dom_event_allowlist: ["click"] },
+        rageclick: true,
+        capture_dead_clicks: true,
         disable_session_recording: true,
         person_profiles: "identified_only",
       })
     );
+    expect(posthog.register_once).toHaveBeenCalledWith({ canal_origem: "direto" });
     expect(posthog.capture).toHaveBeenCalledWith(
       "landing_cta_clicked",
       expect.objectContaining({ cta: "agende_demo", location: "planos_pro", canal: "direto", pagina: "/" })

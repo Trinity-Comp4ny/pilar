@@ -9,21 +9,37 @@
  * Sessão: login_realizado (1x por sessão do navegador, com role) responde "quem entrou e quando";
  * erro_exibido (contexto "entidade:ação", nunca a mensagem) mostra em que módulo as pessoas travam.
  *
+ * Fricção (SPEC 125): formulario_aberto → formulario_enviado ou formulario_abandonado (fechou com
+ * campo mexido); aviso_erro_exibido (todo toast de erro); estado_vazio_visto; busca_global (Ctrl+K,
+ * com `achou`). Clique, clique de raiva ($rageclick), clique morto ($dead_click) e visita saem do
+ * próprio SDK, com `botao`, `regiao`, `path` e `modulo` (src/lib/posthogApp.ts).
+ *
  * Funil de ativação: signup_completed → empresa_onboarding_concluido → cliente_criado →
  * projeto_criado → lancamento_criado. Adoção por módulo: obra_criada, rdo_registrado,
  * lead_criado, convite_enviado, ia_mensagem_enviada, relatorio_exportado, cronograma_item_criado,
  * cronograma_tarefa_concluida, importacao_financeira_concluida, proposta_enviada.
  *
+ * A propriedade `rotulo` pode receber o texto da tela: só sai se estiver escrito no código, senão
+ * vira "(fora do catálogo)".
+ *
  * Propriedade de evento é contagem, enum ou booleano: nunca nome, e-mail ou texto livre
  * (docs/ROPA.md, item 11). `eventosProduto.test.ts` barra evento do catálogo sem uso.
  */
 export type EventoProduto =
-  // Navegação
-  | "$pageview"
-  // Sessão e fricção
+  // Sessão
   | "login_realizado"
+  // Fricção: onde a pessoa trava
   | "erro_exibido"
+  | "aviso_erro_exibido"
+  | "formulario_aberto"
+  | "formulario_enviado"
+  | "formulario_abandonado"
+  | "estado_vazio_visto"
+  | "busca_global"
   // Cadastro e onboarding
+  | "cadastro_iniciado"
+  | "cadastro_passo_concluido"
+  | "cadastro_erro"
   | "signup_completed"
   | "signup_email_ja_cadastrado"
   | "demo_agendar_clicado"

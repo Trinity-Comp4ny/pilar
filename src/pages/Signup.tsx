@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -85,6 +85,7 @@ export default function Signup() {
     });
 
     if (error) {
+      analytics.track("cadastro_erro", { campo: "envio" });
       toast.error("Erro ao criar conta", { description: translateAuthError(error) });
       setIsLoading(false);
       return;
@@ -118,8 +119,21 @@ export default function Signup() {
   };
 
   const avancar = async () => {
-    const ok = await form.trigger(["nome", "email", "telefone", "password", "confirmPassword", "termsAccepted"]);
-    if (ok) setPasso(2);
+    const campos = ["nome", "email", "telefone", "password", "confirmPassword", "termsAccepted"] as const;
+    const ok = await form.trigger(campos);
+    if (!ok) {
+      for (const campo of campos) if (form.getFieldState(campo).error) analytics.track("cadastro_erro", { campo });
+      return;
+    }
+    analytics.track("cadastro_passo_concluido", { passo: 1 });
+    setPasso(2);
+  };
+
+  const iniciou = useRef(false);
+  const aoPreencher = () => {
+    if (iniciou.current) return;
+    iniciou.current = true;
+    analytics.track("cadastro_iniciado");
   };
 
   const handleGoogle = async () => {
@@ -226,6 +240,7 @@ export default function Signup() {
                 }
                 form.handleSubmit(handleSignup)(e);
               }}
+              onChange={aoPreencher}
               className="space-y-4"
             >
               {passo === 1 ? (

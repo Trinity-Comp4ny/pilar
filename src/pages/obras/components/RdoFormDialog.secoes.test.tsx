@@ -346,7 +346,11 @@ describe("RdoFormDialog: editar dia existente", () => {
     expect(m.salvarTarefas).toHaveBeenCalledWith(
       expect.objectContaining({ entradas: [{ tarefa_id: "t1", resultado: "parou", observacao: "" }] })
     );
-    expect(m.track).not.toHaveBeenCalled();
+    // Editar não conta como registro novo na adoção; só a medição do formulário sai.
+    expect(m.track.mock.calls).toEqual([
+      ["formulario_aberto", { rotulo: "Editar dia" }],
+      ["formulario_enviado", { rotulo: "Editar dia" }],
+    ]);
     expect(toast.success).toHaveBeenCalledWith("Registro atualizado");
   });
 
