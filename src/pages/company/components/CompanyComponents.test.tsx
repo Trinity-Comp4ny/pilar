@@ -115,11 +115,10 @@ describe("CompanySummaryCard", () => {
     return { onLogoPreview };
   };
 
-  it("mostra dados com traço no vazio, total da equipe e link para a equipe", () => {
+  it("mostra nome, situação, total da equipe e link para a equipe", () => {
     renderCard({ companyData: { ...EMPRESA, status: "cancelled" } });
     expect(screen.getByText("Seed Engenharia")).toBeInTheDocument();
     expect(screen.getByText("Cancelada")).toBeInTheDocument();
-    expect(screen.getByText("-")).toBeInTheDocument(); // contato vazio
     expect(screen.getByText("7")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Ver equipe/ })).toHaveAttribute("href", "/gestao/equipe");
   });
@@ -189,7 +188,7 @@ describe("CompanyUsersTab", () => {
     expect(p.onInviteFirstNameChange).toHaveBeenCalledWith("Eva");
     expect(p.onInviteLastNameChange).toHaveBeenCalledWith("Lima");
     expect(p.onInviteEmailChange).toHaveBeenCalledWith("eva@seed.test");
-    fireEvent.click(screen.getByRole("radio", { name: "admin" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Admin" }));
     expect(p.onInviteRoleChange).toHaveBeenCalledWith("admin");
   });
 
@@ -289,7 +288,7 @@ describe("CompanyDialogs", () => {
     expect(p.onFirstNameChange).toHaveBeenCalledWith("Bia");
     expect(p.onLastNameChange).toHaveBeenCalledWith("Souza");
     expect(p.onContactChange).toHaveBeenCalledWith("11");
-    fireEvent.click(screen.getByRole("radio", { name: "admin" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Admin" }));
     expect(p.onRoleChange).toHaveBeenCalledWith("admin");
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Salvar" }));

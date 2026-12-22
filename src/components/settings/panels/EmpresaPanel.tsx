@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { SectionTabs } from "@/components/SectionTabs";
 import { toast } from "sonner";
 import { edgeFunctionErrorMessage } from "@/lib/edgeFunctionError";
 import { reportInvokeError } from "@/lib/monitoring";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import { Building2, Users as UsersIcon, Palette, LayoutGrid } from "lucide-react";
 import { formatCNPJ, formatPhone, onlyDigits } from "@/lib/maskUtils";
 import type { CompanyData, CompanyUser } from "@/pages/company/types";
 import { ROLES } from "@/pages/company/types";
@@ -22,12 +19,13 @@ import { analytics } from "@/lib/analytics";
 import { isValidEmail } from "@/lib/emailValidator";
 import { normalizarSite } from "@/lib/perfilEscritorio";
 
-// Conteúdo da aba Empresa do modal de configurações. É o antigo /company sem a casca
-// de página (PageLayout/PageHeader): todo o estado e handlers seguem centralizados
-// aqui, as tabs continuam presentacionais. Mutações sensíveis passam por requireAal2.
-export function EmpresaPanel() {
+export type SecaoEmpresa = "dados" | "usuarios" | "visual" | "modulos";
+
+// Seções do grupo Empresa em Configurações: dados, usuários, personalização e módulos. O
+// estado e os handlers ficam centralizados aqui e valem para as quatro, então trocar de
+// seção não recarrega nem perde edição. Mutações sensíveis passam por requireAal2.
+export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
   const requireAal2 = useRequireAal2();
-  const [tab, setTab] = useState("dados");
   const [editingCompany, setEditingCompany] = useState(false);
   const [editingVisual, setEditingVisual] = useState(false);
   const [isInviting, setIsInviting] = useState(false);
@@ -401,91 +399,67 @@ export function EmpresaPanel() {
 
   return (
     <>
-      <div className="space-y-5">
-        <CompanySummaryCard
+      {secao === "dados" && (
+        <div className="space-y-5">
+          <CompanySummaryCard
+            companyData={companyData}
+            usersCount={users.length}
+            editingCompany={editingCompany}
+            pendingLogoFile={pendingLogoFile}
+            onLogoPreview={() => setIsLogoPreviewOpen(true)}
+          />
+
+          <CompanyDataTab
+            companyData={companyData}
+            editing={editingCompany}
+            isAdmin={isAdmin}
+            isLoading={isLoading}
+            onEdit={() => setEditingCompany(true)}
+            onCancel={() => setEditingCompany(false)}
+            onSave={handleSaveCompany}
+            onChange={handleCompanyFieldChange}
+            onStatusChange={(v) => setCompanyData((prev) => ({ ...prev, status: v }))}
+            onDisciplinasChange={(v) => setCompanyData((prev) => ({ ...prev, disciplinas: v }))}
+          />
+        </div>
+      )}
+      {secao === "usuarios" && (
+        <CompanyUsersTab
+          users={users}
+          isAdmin={isAdmin}
+          currentUserId={currentUserId}
+          inviteFirstName={inviteFirstName}
+          inviteLastName={inviteLastName}
+          inviteEmail={inviteEmail}
+          inviteRole={inviteRole}
+          isInviting={isInviting}
+          onInviteFirstNameChange={setInviteFirstName}
+          onInviteLastNameChange={setInviteLastName}
+          onInviteEmailChange={setInviteEmail}
+          onInviteRoleChange={setInviteRole}
+          onAddUser={addUser}
+          onEditUser={openEditUser}
+          onDeleteUser={(id) => {
+            setDeleteUserId(id);
+            setIsDeleteUserOpen(true);
+          }}
+        />
+      )}
+      {secao === "modulos" && isAdmin && <CompanyModulosTab empresaId={companyId} />}
+      {secao === "visual" && (
+        <CompanyVisualTab
           companyData={companyData}
-          usersCount={users.length}
-          editingCompany={editingCompany}
+          editing={editingVisual}
+          isAdmin={isAdmin}
+          isLoading={isLoading}
           pendingLogoFile={pendingLogoFile}
+          onEdit={() => setEditingVisual(true)}
+          onCancel={() => setEditingVisual(false)}
+          onSave={handleSaveVisual}
+          onLogoFileChange={handleLogoFileChange}
           onLogoPreview={() => setIsLogoPreviewOpen(true)}
         />
-
-        <div>
-          <Tabs value={tab} onValueChange={setTab} className="w-full">
-            <SectionTabs
-              ariaLabel="Seções da empresa"
-              className="border-b border-border px-0 md:px-0"
-              value={tab}
-              onValueChange={setTab}
-              tabs={[
-                { id: "dados", label: "Dados", icon: Building2 },
-                { id: "usuarios", label: "Usuários", icon: UsersIcon, badge: users.length },
-                { id: "visual", label: "Personalização", icon: Palette },
-                ...(isAdmin ? [{ id: "modulos", label: "Módulos", icon: LayoutGrid }] : []),
-              ]}
-            />
-
-            <TabsContent value="dados" className="mt-5">
-              <CompanyDataTab
-                companyData={companyData}
-                editing={editingCompany}
-                isAdmin={isAdmin}
-                isLoading={isLoading}
-                onEdit={() => setEditingCompany(true)}
-                onCancel={() => setEditingCompany(false)}
-                onSave={handleSaveCompany}
-                onChange={handleCompanyFieldChange}
-                onStatusChange={(v) => setCompanyData((prev) => ({ ...prev, status: v }))}
-                onDisciplinasChange={(v) => setCompanyData((prev) => ({ ...prev, disciplinas: v }))}
-              />
-            </TabsContent>
-
-            <TabsContent value="usuarios" className="mt-5">
-              <CompanyUsersTab
-                users={users}
-                isAdmin={isAdmin}
-                currentUserId={currentUserId}
-                inviteFirstName={inviteFirstName}
-                inviteLastName={inviteLastName}
-                inviteEmail={inviteEmail}
-                inviteRole={inviteRole}
-                isInviting={isInviting}
-                onInviteFirstNameChange={setInviteFirstName}
-                onInviteLastNameChange={setInviteLastName}
-                onInviteEmailChange={setInviteEmail}
-                onInviteRoleChange={setInviteRole}
-                onAddUser={addUser}
-                onEditUser={openEditUser}
-                onDeleteUser={(id) => {
-                  setDeleteUserId(id);
-                  setIsDeleteUserOpen(true);
-                }}
-              />
-            </TabsContent>
-
-            {isAdmin && (
-              <TabsContent value="modulos" className="mt-5">
-                <CompanyModulosTab empresaId={companyId} />
-              </TabsContent>
-            )}
-
-            <TabsContent value="visual" className="mt-5">
-              <CompanyVisualTab
-                companyData={companyData}
-                editing={editingVisual}
-                isAdmin={isAdmin}
-                isLoading={isLoading}
-                pendingLogoFile={pendingLogoFile}
-                onEdit={() => setEditingVisual(true)}
-                onCancel={() => setEditingVisual(false)}
-                onSave={handleSaveVisual}
-                onLogoFileChange={handleLogoFileChange}
-                onLogoPreview={() => setIsLogoPreviewOpen(true)}
-              />
-            </TabsContent>
-          </Tabs>
-        </div>
-      </div>
+      )}
 
       <LogoPreviewDialog
         open={isLogoPreviewOpen}

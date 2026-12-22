@@ -1,3 +1,4 @@
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useState } from "react";
 import { Bot, ShieldCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -95,7 +96,7 @@ export function AppsConectadosCard() {
           </div>
         </div>
         {apps.isLoading ? (
-          <p className="text-sm text-muted-foreground">Carregando conexões…</p>
+          <Esqueleto forma="texto" linhas={2} label="Carregando as conexões" />
         ) : apps.isError ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">Não foi possível consultar as conexões.</p>

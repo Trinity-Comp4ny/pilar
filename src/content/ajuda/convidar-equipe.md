@@ -17,4 +17,4 @@ Abra a pessoa na Equipe e use **Convidar para a Pilar**. Se o convite se perdeu,
 ## Bom saber
 
 - Só administradores dão acesso à Pilar.
-- Dá para convidar também em **Configurações → Empresa → Usuários**, com **Adicionar usuário**. Se você usa verificação em duas etapas, a Pilar pede o código antes.
+- Dá para convidar também em **Configurações → Usuários e acessos**, com **Adicionar usuário**. Se você usa verificação em duas etapas, a Pilar pede o código antes.
