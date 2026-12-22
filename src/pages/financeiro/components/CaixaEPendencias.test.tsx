@@ -55,6 +55,20 @@ describe("CaixaPrevistoCard", () => {
     expect(screen.getByText(/Semana de 14\/12\/2026: entra/)).toBeInTheDocument();
   });
 
+  it("no celular ficam os números, sem o gráfico", async () => {
+    const largura = window.innerWidth;
+    window.innerWidth = 390;
+    try {
+      sb.rpcResultado("caixa_previsto", { data: caixa() });
+      montar(<CaixaPrevistoCard />);
+      expect(await screen.findByText("A receber vencido")).toBeInTheDocument();
+      expect(screen.getByText("1 lançamento, fora da previsão")).toBeInTheDocument();
+      expect(screen.queryByText("Saldo no fim da semana")).not.toBeInTheDocument();
+    } finally {
+      window.innerWidth = largura;
+    }
+  });
+
   it("sem conta cadastrada, não inventa saldo zero", async () => {
     sb.rpcResultado("caixa_previsto", { data: caixa({ contas: 0, receber_vencido: { qtd: 0, valor: 0 } }) });
     const ir = vi.fn();

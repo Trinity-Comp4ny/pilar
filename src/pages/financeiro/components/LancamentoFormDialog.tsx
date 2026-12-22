@@ -27,6 +27,8 @@ import { defaultValues, rateiosValidos, schema, type FormData, type FormInput } 
 import { clienteDoProjeto, projetoContinuaValido, projetosDoCliente } from "../lib/vinculoClienteProjeto";
 import type { Lancamento, TipoLancamento } from "../hooks/useLancamentosUnified";
 import { CampoRecorrencia } from "./CampoRecorrencia";
+import { LerComprovante } from "./LerComprovante";
+import type { ComprovanteLido } from "../hooks/useLerComprovante";
 import { TipoLancamentoChips, type NovoLancamentoEscolha } from "./TipoLancamentoChips";
 import { registrarLancamentoCriado } from "../lib/lancamentoCriado";
 import type { Json } from "@/integrations/supabase/types";
@@ -310,6 +312,20 @@ export function LancamentoFormDialog({
     await duplicata.verificarESalvar(data);
   });
 
+  // Só preenche o que foi lido; o resto fica como a pessoa deixou.
+  const aplicarComprovante = (c: ComprovanteLido) => {
+    if (c.valor) form.setValue("valorTotal", formatCurrency(c.valor));
+    if (c.descricao) form.setValue("descricao", c.descricao);
+    if (c.data) form.setValue("dataVencimento", deIso(c.data));
+    if (c.categoria_id) form.setValue("categoriaId", c.categoria_id);
+    if (c.fornecedor_id) form.setValue("fornecedorId", c.fornecedor_id);
+    if (c.forma_pagamento) form.setValue("formaPagamento", c.forma_pagamento);
+    if (c.nota_fiscal) form.setValue("notaFiscal", c.nota_fiscal);
+    // Compra no crédito se paga pela fatura, então continua em aberto.
+    if (c.pago && c.forma_pagamento !== "Cartão de Crédito") form.setValue("status", "Pago");
+    form.clearErrors();
+  };
+
   const clienteId = form.watch("clienteId") ?? "";
   const clienteSelecionado = aux.clientes.find((c) => c.id === clienteId);
   const chavesPixCliente = clienteSelecionado?.chaves_pix ?? [];
@@ -360,6 +376,13 @@ export function LancamentoFormDialog({
       >
         <div className="space-y-4">
           {!isEdit && onTipoChange && <TipoLancamentoChips value={tipo} onChange={onTipoChange} />}
+          {!isEdit && !isReceita && (
+            <LerComprovante
+              onLido={aplicarComprovante}
+              criarFornecedor={criarFornecedor}
+              onFornecedorCriado={(id) => form.setValue("fornecedorId", id)}
+            />
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="valorTotal">Valor total (R$) *</Label>
