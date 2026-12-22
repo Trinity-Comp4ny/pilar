@@ -1009,6 +1009,105 @@ export function tabelas(nLeads) {
       ["ob2", 420000],
       ["ob4", 96000],
     ].map(([obra_id, valor_previsto]) => ({ obra_id, obra_frente_id: `fr-${obra_id}`, valor_previsto })),
+    obra_material: [
+      [
+        "mt1",
+        "Cimento CP-II 50 kg",
+        "sc",
+        [
+          ["entrada", 80, "2026-12-03", 38.9],
+          ["baixa", 46, "2026-12-15", null],
+        ],
+      ],
+      [
+        "mt2",
+        "Vergalhão CA-50 10 mm",
+        "br",
+        [
+          ["entrada", 120, "2026-12-08", 52.4],
+          ["baixa", 90, "2026-12-17", null],
+        ],
+      ],
+    ].map(([id, nome, unidade, movs]) => ({
+      id,
+      obra_id: "ob2",
+      nome,
+      unidade,
+      categoria: null,
+      deleted_at: null,
+      movimentos: movs.map(([tipo, quantidade, data, valor_unitario], i) => ({
+        id: `${id}-mv${i}`,
+        obra_material_id: id,
+        tipo,
+        quantidade,
+        data,
+        valor_unitario,
+        obra_frente_id: null,
+        observacoes: null,
+        deleted_at: null,
+      })),
+    })),
+    fluxos_obra: [
+      [
+        "fo1",
+        "Residencial de alto padrão",
+        [
+          [
+            "Estrutura",
+            "Fundação",
+            [
+              ["Sapatas", 12],
+              ["Vigas baldrame", 8],
+            ],
+          ],
+          [
+            "Fechamento",
+            "Alvenaria",
+            [
+              ["Paredes do térreo", 15],
+              ["Paredes do superior", 15],
+            ],
+          ],
+          ["Acabamento", "Revestimento", [["Piso e azulejo", 20]]],
+        ],
+      ],
+      [
+        "fo2",
+        "Reforma comercial",
+        [
+          ["Demolição", "Retirada", [["Forro e divisórias", 4]]],
+          [
+            "Instalações",
+            "Elétrica",
+            [
+              ["Infraestrutura", 7],
+              ["Cabeamento", 6],
+            ],
+          ],
+        ],
+      ],
+    ].map(([id, nome, fases]) => ({
+      id,
+      nome,
+      descricao: null,
+      deleted_at: null,
+      created_at: "2026-11-10T12:00:00Z",
+      estrutura: fases.map(([fase, etapa, servicos]) => ({
+        nome: fase,
+        etapas: [
+          {
+            nome: etapa,
+            servicos: servicos.map(([servico, dias]) => ({
+              nome: servico,
+              duracao_dias: dias,
+              fornecedor_id: null,
+              paralelo: false,
+              tarefas: [],
+            })),
+          },
+        ],
+      })),
+    })),
     obra_cotacao: [
       cotacao("cot1", "Material elétrico", 100, "m", [
         ["Elétrica Norte", 1180, 100, "m", 3, "28 dias", 100],

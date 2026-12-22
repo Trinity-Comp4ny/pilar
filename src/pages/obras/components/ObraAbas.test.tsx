@@ -63,6 +63,11 @@ beforeEach(() => {
   rpcComEmpresa();
 });
 
+async function acaoDoMenu(botao: HTMLElement, acao: string) {
+  fireEvent.keyDown(botao, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: acao }));
+}
+
 describe("ObraEstoqueTab", () => {
   const materiais = [
     {
@@ -126,14 +131,14 @@ describe("ObraEstoqueTab", () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit={false} />);
     expect(await screen.findByText("Cimento")).toBeInTheDocument();
-    expect(screen.queryByTitle("Excluir material")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Registrar movimento/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Mais ações/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Registrar movimento|Movimentar/ })).not.toBeInTheDocument();
   });
 
   it("excluir material pede confirmação e usa o soft delete", async () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
-    fireEvent.click((await screen.findAllByTitle("Excluir material"))[0]);
+    await acaoDoMenu(await screen.findByRole("button", { name: "Mais ações de Cimento" }), "Excluir material");
     expect(await screen.findByText(/^Excluir material “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() =>
@@ -145,8 +150,7 @@ describe("ObraEstoqueTab", () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
     const linha = (await screen.findByText("Baixa 4,000 sc")).closest("li") as HTMLElement;
-    const [, excluir] = within(linha).getAllByRole("button");
-    fireEvent.click(excluir);
+    await acaoDoMenu(within(linha).getByRole("button"), "Excluir");
     expect(await screen.findByText("Excluir movimento?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() =>
@@ -154,16 +158,23 @@ describe("ObraEstoqueTab", () => {
     );
   });
 
-  it("editar movimento e lançar no material abrem o diálogo", async () => {
+  it("editar abre o diálogo; movimentar abre os campos na própria linha", async () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
     const linha = (await screen.findByText("Entrada 10,000 sc")).closest("li") as HTMLElement;
-    fireEvent.click(within(linha).getAllByRole("button")[0]);
+    await acaoDoMenu(within(linha).getByRole("button"), "Editar");
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    fireEvent.click(screen.getAllByTitle("Registrar movimento deste material")[1]);
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    const movimentar = screen.getByRole("button", { name: "Movimentar Areia" });
+    fireEvent.click(movimentar);
+    expect(screen.getByRole("form", { name: "Movimento de Areia" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(movimentar);
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    fireEvent.click(movimentar);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 });
 
