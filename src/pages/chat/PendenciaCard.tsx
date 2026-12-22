@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Pendencia, PendenciaArea, PendenciaSeveridade } from "./hooks/useAgentePendencias";
-import { AREAS, diasDesde, ehPronta, num, plural, txt } from "./lib/pendencias";
+import type { Pendencia, PendenciaArea, PendenciaSeveridade } from "@/hooks/useAgentePendencias";
+import { AREAS, diasDesde, ehPronta, num, plural, txt } from "@/lib/pendencias";
 
 const DOT: Record<PendenciaSeveridade, string> = {
   critical: "bg-danger-strong",

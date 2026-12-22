@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Pendencia } from "../hooks/useAgentePendencias";
+import type { Pendencia } from "@/hooks/useAgentePendencias";
 import { agrupar, contarPorArea, diasDesde, ehPronta, ordenar, plural, somarDias } from "./pendencias";
 
 const base: Pendencia = {

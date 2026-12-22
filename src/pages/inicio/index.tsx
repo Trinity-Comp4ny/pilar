@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowRight, SlidersHorizontal, Sparkles } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, LayoutDashboard, SlidersHorizontal, Sparkles, Sun } from "lucide-react";
 import { analytics } from "@/lib/analytics";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePainelGestao } from "@/pages/inicio/hooks/usePainelGestao";
@@ -10,16 +10,23 @@ import { useTemaInicio } from "@/pages/inicio/hooks/useTemaInicio";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { PageLayout } from "@/components/PageLayout";
+import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
 import { PageHeader } from "@/components/PageHeader";
 import { DataFrescor } from "@/components/DataFrescor";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CartaoPendenciasAgentes } from "./CartaoPendenciasAgentes";
 import { CartaoBoasVindas } from "./CartaoBoasVindas";
 import { ConviteInstalarApp } from "@/components/instalar/ConviteInstalarApp";
 import { PainelGrid } from "./painel/PainelGrid";
 import { HeroInicio } from "./hero/HeroInicio";
 import { LAYOUT_PADRAO } from "./painel/catalogo";
+import { FaixaIndicadores } from "./hoje/FaixaIndicadores";
+import { Hoje } from "./hoje/Hoje";
+
+const ABAS: SectionTab[] = [
+  { id: "hoje", label: "Hoje", icon: Sun },
+  { id: "empresa", label: "Empresa", icon: LayoutDashboard },
+];
 
 /**
  * /inicio: painel do escritório, montado pelo usuário (SPEC 092, ADR 0037 e 0038).
@@ -31,6 +38,8 @@ import { LAYOUT_PADRAO } from "./painel/catalogo";
  *
  * Widget financeiro existe no catálogo, mas nunca no padrão: dinheiro no
  * /inicio é opt-in de quem já pode ver dinheiro em qualquer outra tela.
+ *
+ * Duas abas (SPEC 179): Hoje abre com o que pede a pessoa; Empresa é o painel personalizável.
  *
  * O cabeçalho (SPEC 121) abre a tela com a saudação e o resumo da semana escrito por IA:
  * da empresa inteira para quem vê dinheiro, só do que é seu para os demais.
@@ -46,7 +55,10 @@ export default function Inicio() {
   const resumo = useResumoSemanal(true);
   const cabecalho = useTemaInicio();
   const { layout, salvar, restaurarPadrao, salvando } = usePainelLayout(LAYOUT_PADRAO);
-  const [editando, setEditando] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const aba = params.get("aba") === "empresa" ? "empresa" : "hoje";
+  const [editandoPainel, setEditando] = useState(false);
+  const editando = editandoPainel && aba === "empresa";
   const [pergunta, setPergunta] = useState("");
 
   const podeAgentes = can("ai_chat");
@@ -126,7 +138,7 @@ export default function Inicio() {
             compactOnMobile
           />
           {/* Gatilho discreto: texto e ícone, sem caixa. Em edição, os botões vão no cabeçalho da tela. */}
-          {!editando && (
+          {aba === "empresa" && !editando && (
             <Button
               variant="ghost"
               size="xs"
@@ -139,6 +151,14 @@ export default function Inicio() {
             </Button>
           )}
         </PageHeader>
+      }
+      tabs={
+        <SectionTabs
+          tabs={ABAS}
+          value={aba}
+          onValueChange={(v) => setParams(v === "empresa" ? { aba: v } : {}, { replace: true })}
+          ariaLabel="Seções do início"
+        />
       }
     >
       <div className="flex flex-col gap-5">
@@ -169,6 +189,12 @@ export default function Inicio() {
               </button>
             </div>
           </>
+        ) : painel.data && aba === "hoje" ? (
+          <>
+            {renderHero(null)}
+            <FaixaIndicadores data={painel.data} />
+            <Hoje data={painel.data} />
+          </>
         ) : painel.data ? (
           <PainelGrid
             key={editando ? "edicao" : "leitura"}
@@ -182,8 +208,6 @@ export default function Inicio() {
             hero={renderHero}
           />
         ) : null}
-
-        {podeAgentes && !editando && <CartaoPendenciasAgentes />}
       </div>
     </PageLayout>
   );

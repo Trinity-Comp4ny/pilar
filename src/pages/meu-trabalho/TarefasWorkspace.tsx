@@ -19,7 +19,7 @@ import { TarefaDialog } from "@/components/tarefas/TarefaDialog";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
 import { AgruparTarefas, useAgrupamento } from "./components/AgruparTarefas";
-import { ParaResponder } from "./ParaResponder";
+import { ParaResponder } from "@/components/confirmacao/ParaResponder";
 import { FiltrosAgrupados, type FiltroAgrupado } from "@/components/filters/FiltrosAgrupados";
 import { FiltroPessoa } from "./components/FiltrosTrabalho";
 import {

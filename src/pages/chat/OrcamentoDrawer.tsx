@@ -9,7 +9,7 @@ import { MoneyInput } from "@/components/forms/MoneyInput";
 import { parseCurrencyString } from "@/lib/currencyUtils";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { type Pendencia, useOrcamentoGuiado, useSalvarOrcamentoGuiado } from "./hooks/useAgentePendencias";
+import { type Pendencia, useOrcamentoGuiado, useSalvarOrcamentoGuiado } from "@/hooks/useAgentePendencias";
 import { calcularOrcamento, lerHoras } from "./lib/plano";
 
 interface OrcamentoDrawerProps {

@@ -11,7 +11,7 @@ const h = vi.hoisted(() => ({
   historico: vi.fn((_: unknown) => {}),
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: h.admin, isImpersonating: false }) }));
-vi.mock("./hooks/useAgentesServicos", () => ({
+vi.mock("@/hooks/useAgentesServicos", () => ({
   useAgentesServicos: () => ({
     data: [
       { servico: "cobranca", ativo: true, preparados: 2, com_falha: true, ultima_execucao: "2026-12-21T10:00:00Z" },
@@ -28,7 +28,7 @@ vi.mock("./hooks/useAgentesServicos", () => ({
   },
 }));
 
-import { SERVICOS } from "./lib/servicos";
+import { SERVICOS } from "@/lib/servicosAgentes";
 import { ServicosTab } from "./ServicosTab";
 import { HistoricoTab } from "./HistoricoTab";
 
