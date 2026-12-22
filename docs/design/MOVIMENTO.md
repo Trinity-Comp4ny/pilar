@@ -37,14 +37,14 @@ e não foi feita.
 
 ## 3. Troca de tela
 
-| #   | Regra                                                                                          | Como                                                 | Situação |
-| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------- | -------- |
-| 16  | O destino acende no clique, com o esqueleto dele                                               | `EsqueletoDeTela`                                    | Pronta   |
-| 17  | Entrar num item desliza da direita; voltar, da esquerda; telas irmãs sobem                     | `PageLayout`, `direcao.ts`                           | Pronta   |
-| 18  | A aba entra pelo lado para onde a pessoa foi                                                   | `SectionTabs` + `TabsContent`                        | Pronta   |
-| 19  | Menu e cabeçalho ficam parados; só o conteúdo se move                                          | `Layout`                                             | Pronta   |
-| 20  | Nunca `transform` no `<main>`: os filhos fixos saltam                                          | só opacidade                                         | Pronta   |
-| 21  | O card da lista vira o cabeçalho do detalhe (elemento compartilhado); na volta, ele se acomoda | `cardVoador.ts` em Projetos, Obras, Clientes e Leads | Pronta   |
+| #   | Regra                                                                                          | Como                                                     | Situação |
+| --- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------- |
+| 16  | O destino acende no clique, com o esqueleto dele                                               | `EsqueletoDeTela`                                        | Pronta   |
+| 17  | Entrar num item desliza da direita; voltar, da esquerda; telas irmãs sobem                     | `PageLayout`, `direcao.ts`                               | Pronta   |
+| 18  | A aba entra pelo lado para onde a pessoa foi                                                   | `SectionTabs` + `TabsContent`                            | Pronta   |
+| 19  | Menu e cabeçalho ficam parados; só o conteúdo se move                                          | `Layout`                                                 | Pronta   |
+| 20  | Nunca `transform` no `<main>`: os filhos fixos saltam                                          | só opacidade                                             | Pronta   |
+| 21  | O card da lista vira o cabeçalho do detalhe (elemento compartilhado); na volta, ele se acomoda | `cardVoador.ts` nas listas do app e no portal do cliente | Pronta   |
 
 ## 4. Espera
 

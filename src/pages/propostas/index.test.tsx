@@ -184,7 +184,7 @@ describe("Propostas: lista, filtros e permissão", () => {
     const user = userEvent.setup();
     abrir();
     await user.click(screen.getAllByText("Residência Almeida")[0]);
-    expect(navigate).toHaveBeenCalledWith("/gestao/propostas/p1");
+    expect(navigate).toHaveBeenCalledWith("/gestao/propostas/p1", { state: { nome: expect.any(String) } });
     await user.click(novaProposta());
     expect(navigate).toHaveBeenCalledWith("/gestao/propostas/nova");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

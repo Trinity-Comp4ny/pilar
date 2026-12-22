@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, Truck, Link2, Download } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +27,7 @@ import { ReconciliarDialog } from "./ReconciliarDialog";
 import { softDelete, restaurar } from "@/lib/softDelete";
 
 import { BusyMark } from "@/components/motion/BusyMark";
+import { useAbrirCard, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
 import { CONTAINER_TELA_DADOS } from "@/lib/shellLayout";
 
 interface Fornecedor extends LinhaFornecedor {
@@ -49,11 +49,14 @@ type FormState = {
 
 const EMPTY_FORM: FormState = { nome: "", cnpj: "", contato: "", email: "", telefone: "", categorias: [] };
 
+const carregarDetalhe = () => import("@/pages/fornecedores/[id]");
+
 export default function Fornecedores() {
   usePageTitle("Fornecedores");
   const { can } = usePermissions();
   const podeExcluir = can("obras", "delete");
-  const navigate = useNavigate();
+  const abrirCard = useAbrirCard();
+  useAdiantarDetalhe(carregarDetalhe);
   // Decisão de produto: fornecedor é cadastro global da empresa, mas a porta de
   // gerência vive no módulo Obra (é onde ele mais se usa: cotação e conta da obra).
   // Por isso o gate é "obras". O escritório continua gerenciando o mesmo cadastro
@@ -66,6 +69,7 @@ export default function Fornecedores() {
   const [novaCategoria, setNovaCategoria] = useState("");
   const [exportarOpen, setExportarOpen] = useState(false);
   const [fornecedores, setFornecedores] = useState<Fornecedor[]>([]);
+  const [carregou, setCarregou] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -91,6 +95,7 @@ export default function Fornecedores() {
         .range(offset, offset + pagina - 1);
       if (error) {
         setLoadError(true);
+        setCarregou(true);
         toast.error("Não foi possível carregar os fornecedores", {
           description: getSafeErrorMessage(error, "Atualize a página em instantes."),
         });
@@ -112,6 +117,7 @@ export default function Fornecedores() {
     }
     setLoadError(false);
     setFornecedores(fornecedoresCarregados);
+    setCarregou(true);
   }, []);
 
   useEffect(() => {
@@ -126,6 +132,8 @@ export default function Fornecedores() {
   useEffect(() => {
     void buscarCatalogo();
   }, [buscarCatalogo]);
+
+  useAcomodar(carregou);
 
   const resetForm = () => {
     setForm(EMPTY_FORM);
@@ -340,7 +348,7 @@ export default function Fornecedores() {
       header: "Nome",
       className: "font-medium",
       getSortValue: (f) => f.nome.toLowerCase(),
-      cell: (f) => f.nome,
+      cell: (f) => <span data-voa={f.id}>{f.nome}</span>,
     },
     {
       key: "categorias",
@@ -641,9 +649,9 @@ export default function Fornecedores() {
           <div className="overflow-x-auto overflow-y-auto w-full flex-1 min-h-0">
             <DataTable
               columns={columns}
-              data={{ rows: filtered }}
+              data={{ rows: filtered, isPending: !carregou, error: null }}
               rowKey={(f) => f.id}
-              onRowClick={(f) => navigate(`/gestao/fornecedores/${f.id}`)}
+              onRowClick={(f) => abrirCard(`/gestao/fornecedores/${f.id}`, f.id, f.nome)}
               emptyState={emptyState}
             />
           </div>

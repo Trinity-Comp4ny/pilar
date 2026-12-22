@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ClienteDashboard from "./ClienteDashboard";
 
@@ -37,6 +37,8 @@ const PROJETO = {
   empresa_nome: "Escritório Seed",
 };
 
+const ProjetoAberto = () => <div data-testid="projeto">{(useLocation().state as { nome?: string } | null)?.nome}</div>;
+
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -47,7 +49,7 @@ function renderPage() {
             <Route path="dashboard" element={<ClienteDashboard />} />
           </Route>
           <Route path="/cliente/login" element={<div data-testid="login" />} />
-          <Route path="/cliente/projeto/:id" element={<div data-testid="projeto" />} />
+          <Route path="/cliente/projeto/:id" element={<ProjetoAberto />} />
           <Route path="/gestao/clientes" element={<div data-testid="painel" />} />
         </Routes>
       </MemoryRouter>
@@ -69,6 +71,12 @@ beforeEach(() => {
 });
 
 describe("ClienteDashboard", () => {
+  it("abrir um projeto leva o nome junto, para o título aparecer antes do dado", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByText("Residência Seed"));
+    expect(screen.getByTestId("projeto")).toHaveTextContent("Residência Seed");
+  });
+
   it("saúda pelo primeiro nome e lista projetos com progresso por etapas", async () => {
     renderPage();
     expect(screen.getByText("Olá, Marina")).toBeInTheDocument();

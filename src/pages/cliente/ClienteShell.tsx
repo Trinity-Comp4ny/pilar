@@ -1,5 +1,5 @@
 import { useNavigate, NavLink } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   LogOut,
@@ -50,6 +50,12 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
   const [isAdminSession, setIsAdminSession] = useState(false);
   const [senhaDialogOpen, setSenhaDialogOpen] = useState(false);
   const instalarApp = useInstalarApp("portal", "menu");
+
+  // No portal quem rola é a página toda: sem isto, o detalhe abriria na altura em que a lista estava.
+  const ehDetalhe = !!projetoId || !!obraNome;
+  useLayoutEffect(() => {
+    if (ehDetalhe) window.scrollTo(0, 0);
+  }, [ehDetalhe]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -128,8 +134,8 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
 
       {/* Sub-header do projeto (quando dentro de um projeto) */}
       {projetoId && (
-        <>
-          <div className="bg-white border-b px-4 sm:px-6 py-3">
+        <div data-cabecalho className="relative z-10 bg-white">
+          <div className="border-b px-4 sm:px-6 py-3">
             <div className="max-w-7xl mx-auto flex items-center gap-3">
               <Button
                 variant="ghost"
@@ -142,13 +148,17 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
               </Button>
               <div className="h-4 w-px bg-border shrink-0" />
               <div className="min-w-0 flex items-baseline gap-2">
-                <span className="text-sm font-medium truncate">{projetoNome}</span>
+                {projetoNome && (
+                  <h1 className="text-sm font-medium truncate" aria-current="page">
+                    {projetoNome}
+                  </h1>
+                )}
               </div>
             </div>
           </div>
 
           {/* Nav do projeto */}
-          <nav className="bg-white border-b">
+          <nav className="border-b">
             <div className="max-w-7xl mx-auto flex gap-1 px-4 sm:px-6 overflow-x-auto">
               {projetoNavItems.map((item) => (
                 <NavLink
@@ -169,12 +179,12 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
               ))}
             </div>
           </nav>
-        </>
+        </div>
       )}
 
       {/* Sub-header da obra (página dedicada, sem abas) */}
       {obraNome && !projetoId && (
-        <div className="bg-white border-b px-4 sm:px-6 py-3">
+        <div data-cabecalho className="relative z-10 bg-white border-b px-4 sm:px-6 py-3">
           <div className="max-w-7xl mx-auto flex items-center gap-3">
             <Button
               variant="ghost"
@@ -188,7 +198,9 @@ export function ClienteShell({ account, children, projetoId, projetoNome, obraNo
             <div className="h-4 w-px bg-border shrink-0" />
             <div className="min-w-0 flex items-center gap-2">
               <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
-              <span className="text-sm font-medium truncate">{obraNome}</span>
+              <h1 className="text-sm font-medium truncate" aria-current="page">
+                {obraNome}
+              </h1>
             </div>
           </div>
         </div>

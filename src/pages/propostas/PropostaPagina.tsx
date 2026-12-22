@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PilarPage } from "@/components/PilarPage";
+import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,9 @@ export default function PropostaPagina() {
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
-  const titulo = idDaRota ? (proposta?.titulo ?? "Proposta") : "Nova proposta";
+  const nomeDaLista = useNomeDaLista();
+  usePouso(idDaRota);
+  const titulo = idDaRota ? (proposta?.titulo ?? nomeDaLista ?? "Proposta") : "Nova proposta";
   usePageTitle(titulo);
   const { data: clientes = [] } = useQuery({ queryKey: ["clientes-select"], queryFn: fetchClientesLookup });
   const { data: leads = [] } = useQuery({ queryKey: ["leads-select"], queryFn: fetchLeadsLookup });
