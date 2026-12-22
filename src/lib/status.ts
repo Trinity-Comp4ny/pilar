@@ -132,6 +132,7 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     Atrasado: { label: "Atrasado", tone: "danger" },
     // O cliente informou o pagamento pelo portal e o escritório ainda não conferiu.
     "Em conferência": { label: "Em conferência", tone: "info" },
+    Parcial: { label: "Parcial", tone: "warning" },
     Vencido: { label: "Vencido", tone: "danger" },
     Cancelado: { label: "Cancelado", tone: "neutral" },
   },

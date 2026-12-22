@@ -155,6 +155,33 @@ describe("LancamentoDetailSheet", () => {
     expect(screen.getByText("Pago")).toBeInTheDocument();
   });
 
+  it("parte já paga: mostra quanto resta, de quanto, e cada pagamento", async () => {
+    const parcial = lanc({
+      id: "b-1",
+      status: "Pago",
+      valor: 610,
+      juros: 10,
+      baixa_de_id: "d-1",
+      data_efetivacao: "2099-12-01",
+    });
+    sb.resultado("lancamentos.select", { data: [parcial], error: null });
+    const props = setup(lanc({ valor: 400, valor_original: 1000 }));
+    expect(screen.getByText("Parcial")).toBeInTheDocument();
+    expect(screen.getByText(/Falta pagar/)).toHaveTextContent(/1\.000,00.*600,00/);
+    fireEvent.click(await screen.findByRole("button", { name: /610,00/ }));
+    expect(props.onSelect).toHaveBeenCalledWith(parcial);
+  });
+
+  it("aberto pelo pagamento parcial: não edita, exclui e leva ao lançamento de origem", async () => {
+    const origem = lanc({ valor: 400, valor_original: 1000 });
+    sb.resultado("lancamentos.select", { data: [origem], error: null });
+    const props = setup(lanc({ id: "b-1", status: "Pago", valor: 600, baixa_de_id: "d-1" }));
+    expect(screen.queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Excluir" })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Ver o lançamento de origem" }));
+    expect(props.onSelect).toHaveBeenCalledWith(origem);
+  });
+
   it("sem permissão de edição não mostra ações", () => {
     acesso.canEdit = false;
     setup(lanc());

@@ -98,7 +98,9 @@ WITH permitido(sig, motivo) AS (
   VALUES
     -- Conciliação (SPEC 178): o porteiro é seguranca.extrato_empresa(), que exige can_view_financeiro().
     -- O pgTAP conciliacao_bancaria.sql cobre o colaborador sem financeiro.
+    ('extrato_buscar_lancamentos(uuid, text)', 'gate em seguranca.extrato_empresa()'),
     ('extrato_conciliar(jsonb)', 'gate em seguranca.extrato_empresa()'),
+    ('extrato_conciliar_varios(uuid, jsonb)', 'gate em seguranca.extrato_empresa()'),
     ('extrato_desfazer(uuid)', 'gate em seguranca.extrato_empresa()'),
     ('extrato_lancar(uuid, text, uuid, uuid)', 'gate em seguranca.extrato_empresa()'),
     ('fases_do_projeto(uuid)', 'devolve só id e disciplina'),

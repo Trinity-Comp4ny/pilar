@@ -2389,6 +2389,7 @@ export type Database = {
       }
       despesas: {
         Row: {
+          baixa_de_id: string | null
           cartao_id: string | null
           categoria_id: string | null
           centro_custo_id: string | null
@@ -2399,6 +2400,7 @@ export type Database = {
           data_pagamento: string | null
           data_vencimento: string | null
           deleted_at: string | null
+          desconto: number
           descricao: string
           despesa_pai_id: string | null
           empresa_id: string
@@ -2410,6 +2412,8 @@ export type Database = {
           import_batch_id: string | null
           import_line_hash: string | null
           is_fatura_payment: boolean
+          juros: number
+          multa: number
           nota_fiscal: string | null
           observacao: string | null
           parcela_numero: number | null
@@ -2425,6 +2429,7 @@ export type Database = {
           valor_original: number | null
         }
         Insert: {
+          baixa_de_id?: string | null
           cartao_id?: string | null
           categoria_id?: string | null
           centro_custo_id?: string | null
@@ -2435,6 +2440,7 @@ export type Database = {
           data_pagamento?: string | null
           data_vencimento?: string | null
           deleted_at?: string | null
+          desconto?: number
           descricao: string
           despesa_pai_id?: string | null
           empresa_id: string
@@ -2446,6 +2452,8 @@ export type Database = {
           import_batch_id?: string | null
           import_line_hash?: string | null
           is_fatura_payment?: boolean
+          juros?: number
+          multa?: number
           nota_fiscal?: string | null
           observacao?: string | null
           parcela_numero?: number | null
@@ -2461,6 +2469,7 @@ export type Database = {
           valor_original?: number | null
         }
         Update: {
+          baixa_de_id?: string | null
           cartao_id?: string | null
           categoria_id?: string | null
           centro_custo_id?: string | null
@@ -2471,6 +2480,7 @@ export type Database = {
           data_pagamento?: string | null
           data_vencimento?: string | null
           deleted_at?: string | null
+          desconto?: number
           descricao?: string
           despesa_pai_id?: string | null
           empresa_id?: string
@@ -2482,6 +2492,8 @@ export type Database = {
           import_batch_id?: string | null
           import_line_hash?: string | null
           is_fatura_payment?: boolean
+          juros?: number
+          multa?: number
           nota_fiscal?: string | null
           observacao?: string | null
           parcela_numero?: number | null
@@ -2497,6 +2509,13 @@ export type Database = {
           valor_original?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "despesas_baixa_de_id_fkey"
+            columns: ["baixa_de_id"]
+            isOneToOne: false
+            referencedRelation: "despesas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "despesas_cartao_id_fkey"
             columns: ["cartao_id"]
@@ -3799,6 +3818,48 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extrato_movimento_alvos: {
+        Row: {
+          alvo_id: string
+          empresa_id: string
+          estado_anterior: Json
+          movimento_id: string
+          parcial: boolean
+          tipo: string
+        }
+        Insert: {
+          alvo_id: string
+          empresa_id: string
+          estado_anterior: Json
+          movimento_id: string
+          parcial?: boolean
+          tipo: string
+        }
+        Update: {
+          alvo_id?: string
+          empresa_id?: string
+          estado_anterior?: Json
+          movimento_id?: string
+          parcial?: boolean
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_movimento_alvos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_movimento_alvos_movimento_id_fkey"
+            columns: ["movimento_id"]
+            isOneToOne: false
+            referencedRelation: "extrato_movimentos"
             referencedColumns: ["id"]
           },
         ]
@@ -7855,6 +7916,7 @@ export type Database = {
       }
       pagamentos_informados: {
         Row: {
+          baixa_id: string | null
           cliente_id: string
           comprovante_nome: string
           comprovante_path: string
@@ -7871,6 +7933,7 @@ export type Database = {
           status: string
         }
         Insert: {
+          baixa_id?: string | null
           cliente_id: string
           comprovante_nome: string
           comprovante_path: string
@@ -7887,6 +7950,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          baixa_id?: string | null
           cliente_id?: string
           comprovante_nome?: string
           comprovante_path?: string
@@ -11117,6 +11181,7 @@ export type Database = {
       }
       receitas: {
         Row: {
+          baixa_de_id: string | null
           categoria_id: string | null
           centro_custo_id: string | null
           cliente_id: string | null
@@ -11127,6 +11192,7 @@ export type Database = {
           data_recebimento: string | null
           data_vencimento: string | null
           deleted_at: string | null
+          desconto: number
           descricao: string
           empresa_id: string
           forma_pagamento: string | null
@@ -11134,6 +11200,8 @@ export type Database = {
           id: string
           import_batch_id: string | null
           import_line_hash: string | null
+          juros: number
+          multa: number
           nota_fiscal: string | null
           obra_lancamento_origem_id: string | null
           observacao: string | null
@@ -11151,6 +11219,7 @@ export type Database = {
           valor_original: number | null
         }
         Insert: {
+          baixa_de_id?: string | null
           categoria_id?: string | null
           centro_custo_id?: string | null
           cliente_id?: string | null
@@ -11161,6 +11230,7 @@ export type Database = {
           data_recebimento?: string | null
           data_vencimento?: string | null
           deleted_at?: string | null
+          desconto?: number
           descricao: string
           empresa_id: string
           forma_pagamento?: string | null
@@ -11168,6 +11238,8 @@ export type Database = {
           id?: string
           import_batch_id?: string | null
           import_line_hash?: string | null
+          juros?: number
+          multa?: number
           nota_fiscal?: string | null
           obra_lancamento_origem_id?: string | null
           observacao?: string | null
@@ -11185,6 +11257,7 @@ export type Database = {
           valor_original?: number | null
         }
         Update: {
+          baixa_de_id?: string | null
           categoria_id?: string | null
           centro_custo_id?: string | null
           cliente_id?: string | null
@@ -11195,6 +11268,7 @@ export type Database = {
           data_recebimento?: string | null
           data_vencimento?: string | null
           deleted_at?: string | null
+          desconto?: number
           descricao?: string
           empresa_id?: string
           forma_pagamento?: string | null
@@ -11202,6 +11276,8 @@ export type Database = {
           id?: string
           import_batch_id?: string | null
           import_line_hash?: string | null
+          juros?: number
+          multa?: number
           nota_fiscal?: string | null
           obra_lancamento_origem_id?: string | null
           observacao?: string | null
@@ -11219,6 +11295,13 @@ export type Database = {
           valor_original?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "receitas_baixa_de_id_fkey"
+            columns: ["baixa_de_id"]
+            isOneToOne: false
+            referencedRelation: "receitas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "receitas_categoria_id_fkey"
             columns: ["categoria_id"]
@@ -12540,6 +12623,7 @@ export type Database = {
       }
       lancamentos: {
         Row: {
+          baixa_de_id: string | null
           cartao_id: string | null
           categoria_id: string | null
           categoria_nome: string | null
@@ -12555,6 +12639,7 @@ export type Database = {
           data_efetivacao: string | null
           data_vencimento: string | null
           deleted_at: string | null
+          desconto: number | null
           descricao: string | null
           empresa_id: string | null
           fatura_id: string | null
@@ -12565,6 +12650,8 @@ export type Database = {
           grupo_total_original: number | null
           id: string | null
           is_fatura_payment: boolean | null
+          juros: number | null
+          multa: number | null
           nota_fiscal: string | null
           observacao: string | null
           parcela_numero: number | null
@@ -14265,7 +14352,24 @@ export type Database = {
         Returns: undefined
       }
       executar_acao_agente: { Args: { p_run_id: string }; Returns: Json }
+      extrato_buscar_lancamentos: {
+        Args: { p_busca?: string; p_movimento: string }
+        Returns: {
+          contraparte: string
+          data: string
+          descricao: string
+          em_aberto: boolean
+          id: string
+          projeto: string
+          tipo: string
+          valor: number
+        }[]
+      }
       extrato_conciliar: { Args: { p_pares: Json }; Returns: number }
+      extrato_conciliar_varios: {
+        Args: { p_itens: Json; p_movimento: string }
+        Returns: undefined
+      }
       extrato_desfazer: { Args: { p_movimento: string }; Returns: undefined }
       extrato_fila: {
         Args: { p_conta: string }
@@ -14486,6 +14590,7 @@ export type Database = {
           p_valor_min?: number
         }
         Returns: {
+          baixa_de_id: string | null
           cartao_id: string | null
           categoria_id: string | null
           categoria_nome: string | null
@@ -14501,6 +14606,7 @@ export type Database = {
           data_efetivacao: string | null
           data_vencimento: string | null
           deleted_at: string | null
+          desconto: number | null
           descricao: string | null
           empresa_id: string | null
           fatura_id: string | null
@@ -14511,6 +14617,8 @@ export type Database = {
           grupo_total_original: number | null
           id: string | null
           is_fatura_payment: boolean | null
+          juros: number | null
+          multa: number | null
           nota_fiscal: string | null
           observacao: string | null
           parcela_numero: number | null
@@ -15686,6 +15794,20 @@ export type Database = {
           p_responsavel?: string
           p_resultado: string
           p_resumo: string
+          p_tipo: string
+        }
+        Returns: string
+      }
+      rpc_registrar_pagamento: {
+        Args: {
+          p_conta: string
+          p_data: string
+          p_desconto?: number
+          p_id: string
+          p_juros?: number
+          p_multa?: number
+          p_principal: number
+          p_saldo?: number
           p_tipo: string
         }
         Returns: string

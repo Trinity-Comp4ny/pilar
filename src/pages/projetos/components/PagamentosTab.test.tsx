@@ -51,7 +51,7 @@ vi.mock("@/components/ui/select", async () => await import("../../financeiro/tes
 vi.mock("@/hooks/useMoneyMask", () => ({
   useMoneyMask: () => (v: number) => `R$ ${v.toFixed(2)}`,
 }));
-const rpc = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => ({ data: [], error: null })));
+const rpc = vi.hoisted(() => vi.fn(async (..._a: unknown[]): Promise<Resultado> => ({ data: [], error: null })));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
@@ -162,8 +162,12 @@ describe("PagamentosTab", () => {
     expect(screen.queryByRole("menuitem", { name: /Registrar recebimento/ })).not.toBeInTheDocument();
   });
 
+  const responderPagamento = (r: Resultado) =>
+    rpc.mockImplementation(async (nome) => (nome === "rpc_registrar_pagamento" ? r : { data: [], error: null }));
+
   it("registrar recebimento exige a conta e grava com a data de hoje", async () => {
     const user = userEvent.setup();
+    responderPagamento({ data: "rec-1", error: null });
     tabelas.receitas = { data: [receita({ id: "rec-1" })], error: null };
     montar();
     await user.click(await screen.findByRole("button", { name: "Ações do pagamento" }));
@@ -176,12 +180,17 @@ describe("PagamentosTab", () => {
     await escolherConta(user);
     await user.click(screen.getByRole("button", { name: "Confirmar" }));
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Recebimento registrado"));
-    expect(updates[0]).toEqual({
-      tabela: "receitas",
-      payload: { status: "Recebido", data_recebimento: isoDia(0), conta_id: "conta-1" },
-      eq: ["id", "rec-1"],
-    });
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Recebimento registrado", expect.anything()));
+    expect(rpc).toHaveBeenCalledWith(
+      "rpc_registrar_pagamento",
+      expect.objectContaining({
+        p_tipo: "receita",
+        p_id: "rec-1",
+        p_data: isoDia(0),
+        p_principal: 1000,
+        p_conta: "conta-1",
+      })
+    );
   });
 
   it("parcela com comprovante do cliente leva à conferência em vez de registrar direto", async () => {
@@ -207,7 +216,7 @@ describe("PagamentosTab", () => {
 
   it("erro ao gravar mostra toast de erro", async () => {
     const user = userEvent.setup();
-    erroNoUpdate = { message: "rls" };
+    responderPagamento({ data: null, error: { message: "rls" } });
     tabelas.receitas = { data: [receita({ id: "rec-1" })], error: null };
     montar();
     await user.click(await screen.findByRole("button", { name: "Ações do pagamento" }));

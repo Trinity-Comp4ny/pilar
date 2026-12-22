@@ -8,13 +8,7 @@ vi.mock("@/integrations/supabase/client", async () => ({
 }));
 
 import { fake } from "@/pages/obras/testing/supabaseFake";
-import {
-  getDiasStatus,
-  useMarcarAtrasado,
-  useMarcarRecebido,
-  usePagamentosProjeto,
-  type PagamentoProjeto,
-} from "./usePagamentosProjeto";
+import { getDiasStatus, useMarcarAtrasado, usePagamentosProjeto, type PagamentoProjeto } from "./usePagamentosProjeto";
 
 // Pagamentos do projeto (receitas): resumo de contrato/recebido/pendente/atrasado,
 // nome do cliente vindo como objeto ou array, falha do banco, e as mutações de
@@ -133,24 +127,6 @@ describe("getDiasStatus", () => {
 });
 
 describe("mutações", () => {
-  it("marcar recebido grava status e data (hoje por padrão) e recarrega", async () => {
-    const { result } = renderHook(() => useMarcarRecebido(), { wrapper: wrapper() });
-    await act(() => result.current.mutateAsync({ receitaId: "r1", dataRecebimento: "2026-03-01" }));
-    await act(() => result.current.mutateAsync({ receitaId: "r2" }));
-    const [primeira, segunda] = fake.escritas("receitas");
-    expect(primeira.payload).toEqual({ status: "Recebido", data_recebimento: "2026-03-01" });
-    expect(segunda.payload).toEqual({ status: "Recebido", data_recebimento: new Date().toISOString().split("T")[0] });
-    expect(segunda.filtros).toContainEqual(["eq", "id", "r2"]);
-    expect(qc.invalidateQueries).toHaveBeenCalledWith({ queryKey: ["pagamentos-projeto"] });
-    expect(qc.invalidateQueries).toHaveBeenCalledWith({ queryKey: ["receitas"] });
-  });
-
-  it("marcar recebido com erro do banco rejeita", async () => {
-    fake.responder((c) => (c.op === "update" ? { data: null, error: { message: "rls" } } : undefined));
-    const { result } = renderHook(() => useMarcarRecebido(), { wrapper: wrapper() });
-    await expect(act(() => result.current.mutateAsync({ receitaId: "r1" }))).rejects.toEqual({ message: "rls" });
-  });
-
   it("marcar atrasado grava o status; erro rejeita", async () => {
     const { result } = renderHook(() => useMarcarAtrasado(), { wrapper: wrapper() });
     await act(() => result.current.mutateAsync("r1"));

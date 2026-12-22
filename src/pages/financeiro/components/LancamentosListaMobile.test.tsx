@@ -1,7 +1,8 @@
+import { isPaidStatus } from "@/lib/pagamento";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
-import { isOverdue, isPaidStatus } from "./lancamentosRows";
+import { isOverdue } from "./lancamentosRows";
 import { LancamentosListaMobile } from "./LancamentosListaMobile";
 
 // Lista de lançamentos do celular: agrupamento por dia com rótulo relativo,

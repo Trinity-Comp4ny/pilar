@@ -9,6 +9,7 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { getDisplayDate } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
+import { parteJaPaga } from "./lancamentosRows";
 
 /** Largura da ação revelada ao deslizar a linha. */
 const ACAO_LARGURA = 112;
@@ -107,6 +108,7 @@ function Linha({
   };
 
   const rotuloAcao = isReceita ? "Marcar recebido" : "Marcar pago";
+  const jaPaga = parteJaPaga(l);
   const apoio = [isTransf ? l.conta_nome : l.projeto_nome || l.categoria_nome, l.contraparte_nome]
     .filter(Boolean)
     .join(" · ");
@@ -202,11 +204,12 @@ function Linha({
             )}
             {!atrasada && !paga && (
               <span className="shrink-0 rounded-tag bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-mid">
-                {isReceita ? "A receber" : "A pagar"}
+                {jaPaga ? "Parcial" : isReceita ? "A receber" : "A pagar"}
               </span>
             )}
             {comAnexo && <Paperclip className="h-3.5 w-3.5 shrink-0" aria-label="Tem anexo" />}
             <span className="truncate">
+              {jaPaga ? `Resta de ${formatCurrency(jaPaga.total)} · ` : l.baixa_de_id ? "Pagamento parcial · " : ""}
               {apoio}
               {apoio && paga ? " · " : ""}
               {paga ? l.status : ""}
