@@ -82,7 +82,10 @@ function montarPorDisciplina(props: Parameters<typeof montar>[0] = {}) {
 }
 
 function escolher(rotulo: string, opcao: string) {
-  fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${rotulo}(:|$)`) }));
+  // "Projeto" existe no filtro e no agrupamento: o filtro é o que fica fora do grupo de visão.
+  const visao = screen.getByRole("group", { name: "Agrupar disciplinas por" });
+  const filtro = screen.getAllByRole("button", { name: new RegExp(`^${rotulo}(:|$)`) }).find((b) => !visao.contains(b));
+  fireEvent.click(filtro!);
   fireEvent.click(within(screen.getByRole("listbox", { name: rotulo })).getByRole("option", { name: opcao }));
 }
 

@@ -261,6 +261,79 @@ export function tabelas(nLeads) {
     peso: 1,
     deleted_at: null,
   });
+  // Carteira de projetos: um de cada situação, para ver lista, quadro e disciplinas com dado.
+  const pessoas = ["Juliana Costa", "Rafael Mendes", "Thiago Alves", "Beatriz Rocha"].map((nome, i) => ({
+    id: `pe${i + 1}`,
+    empresa_id: EMPRESA,
+    nome,
+    deleted_at: null,
+  }));
+  const dia = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const projeto_etapas = [
+    ["Planejamento", "#94a3b8"],
+    ["Em andamento", "#3b82f6"],
+    ["Aguardando cliente", "#f59e0b"],
+    ["Revisão", "#8b5cf6"],
+    ["Paralisado", "#64748b"],
+    ["Concluído", "#22c55e"],
+  ].map(([nome, cor], i) => ({ id: `pe-${i + 1}`, empresa_id: EMPRESA, nome, cor, ordem: i + 1, bucket: nome }));
+  projeto.etapa_id = "pe-2";
+  const carteira = [
+    ["Residencial Vale Verde", "Planejamento", 1, "Alta", 210000, 60, "c2", [["Levantamento", "Não Iniciado", 20, 0]]],
+    [
+      "Escola Municipal Norte",
+      "Em andamento",
+      2,
+      "Média",
+      98000,
+      -3,
+      "c3",
+      [
+        ["Arquitetônico", "Concluído", -30, 1],
+        ["Elétrico", "Em Andamento", -4, 1],
+      ],
+    ],
+    [
+      "Clínica Bem Estar",
+      "Aguardando cliente",
+      3,
+      "Baixa",
+      64000,
+      5,
+      "c1",
+      [
+        ["Arquitetônico", "Em Andamento", 5, 0],
+        ["Hidrossanitário", "Concluído", -12, 2],
+      ],
+    ],
+    ["Retrofit Edifício Aurora", "Paralisado", 5, "Baixa", 40000, 30, "c2", [["Climatização", "Pausada", 30, 3]]],
+  ].map(([nome, status, etapa, prioridade, valor_contrato, prazo, cliente_id, discs], i) => ({
+    linha: {
+      ...projeto,
+      id: `00000000-0000-0000-0000-00000000050${i}`,
+      codigo_projeto: `PRJ-00${i + 2}`,
+      nome,
+      status,
+      etapa_id: `pe-${etapa}`,
+      prioridade,
+      valor_contrato,
+      data_previsao: dia(prazo),
+      cliente_id,
+    },
+    discs: discs.map(([d, st, fim, pessoa], j) => ({
+      ...disc(j + 1, d, st),
+      id: `d${i}-${j}`,
+      projeto_id: `00000000-0000-0000-0000-00000000050${i}`,
+      data_inicio: dia(-40),
+      data_fim: dia(fim),
+      data_fim_real: st === "Concluído" ? dia(fim) : null,
+      projeto_disciplina_responsaveis: [{ pessoa_id: pessoas[pessoa].id, pessoas: pessoas[pessoa] }],
+    })),
+  }));
   // Reuniões da semana corrente (segunda = 0), para ver a agenda com dado.
   const seg = new Date();
   seg.setHours(0, 0, 0, 0);
@@ -677,8 +750,10 @@ export function tabelas(nLeads) {
         visivel: true,
       },
     ],
-    projetos_safe: [projeto],
-    projetos: [projeto],
+    projetos_safe: [projeto, ...carteira.map((c) => c.linha)],
+    projetos: [projeto, ...carteira.map((c) => c.linha)],
+    projeto_etapas,
+    pessoas,
     projeto_marcos_cobranca: [
       {
         id: "mc1",
@@ -731,7 +806,11 @@ export function tabelas(nLeads) {
         projetos: { nome: "Edifício Seed", deleted_at: null },
       },
     ],
-    projeto_disciplinas: [disc(1, "Estrutural", "Em andamento"), disc(2, "Hidráulico", "A iniciar")],
+    projeto_disciplinas: [
+      disc(1, "Estrutural", "Em Andamento"),
+      disc(2, "Hidráulico", "Não Iniciado"),
+      ...carteira.flatMap((c) => c.discs),
+    ],
     leads_safe: leads,
     lead_atividades: [
       ["Ligação: pediu visita antes do orçamento. O quadro geral tem 30 anos.", "2026-11-21T17:10:00Z"],
@@ -861,6 +940,22 @@ export const agentesRpcs = {
       confirmacao_id: "c1",
       previsao: "2027-02-10",
     }),
-    evidencia("d2", { fonte: null, pasta: null, sem_confirmacao: true }),
+    evidencia("d1-1", {
+      projeto_id: "00000000-0000-0000-0000-000000000501",
+      arquivo_em: atras(4),
+      arquivos_alterados: 1,
+      arquivo_sem_resposta: true,
+      confirmado_em: atras(6),
+      confirmado_por: "Rafael Mendes",
+      resposta: "em_andamento",
+    }),
+    evidencia("d2-0", {
+      projeto_id: "00000000-0000-0000-0000-000000000502",
+      sem_confirmacao: true,
+      confirmado_em: atras(18),
+      confirmado_por: "Juliana Costa",
+      resposta: "em_revisao",
+    }),
+    evidencia("d2", { fonte: null, pasta: null }),
   ],
 };

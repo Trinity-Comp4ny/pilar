@@ -22,6 +22,9 @@ vi.mock("@/hooks/usePermissions", () => ({
   usePermissions: () => ({ can: (f: string) => (f === "financeiro" ? perms.financeiro : true) }),
 }));
 
+const evidencias = vi.hoisted(() => ({ mapa: new Map<string, unknown>() }));
+vi.mock("@/hooks/useConfirmacoes", () => ({ useEvidencias: () => ({ data: evidencias.mapa }) }));
+
 Element.prototype.scrollIntoView ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.releasePointerCapture ??= () => {};
@@ -306,19 +309,24 @@ describe("ListaProjetos", () => {
     return handlers;
   }
 
-  it("mostra status, prioridade, data prevista, progresso e responsáveis na ordem da lista", () => {
+  it("mostra cliente, etapa, andamento, situação, prazo, responsáveis, contrato e margem", () => {
     const { onCardClick } = montarLista({
       projetos: [{ ...projetos[0], data_previsao: "2020-04-12" }, projetos[1]],
+      margens: { "p-1": 31 },
     });
     const tabela = screen.getByRole("table");
     expect(
       within(tabela)
         .getAllByRole("columnheader")
         .map((celula) => celula.textContent)
-    ).toEqual(["Projeto", "Cliente", "Status", "Prioridade", "Prazo", "Progresso", "Responsáveis", "Ações"]);
+    ).toEqual(["Projeto", "Etapa", "Andamento", "Situação", "Prazo", "Resp.", "Contrato", "Ações"]);
     expect(within(tabela).getByText("Execução")).toBeInTheDocument();
     expect(within(tabela).getByText("Alta")).toBeInTheDocument();
-    expect(within(tabela).getByText("12 de abril de 2020")).toHaveAttribute("datetime", "2020-04-12");
+    expect(within(tabela).queryByText("Baixa")).not.toBeInTheDocument();
+    expect(within(tabela).getByText(/dias de atraso$/)).toBeInTheDocument();
+    expect(within(tabela).getByText("Elétrica")).toBeInTheDocument();
+    expect(within(tabela).getByText(/^Margem 31/)).toBeInTheDocument();
+    expect(within(tabela).getByText("12/04/20")).toHaveAttribute("datetime", "2020-04-12");
     expect(within(tabela).getByRole("progressbar", { name: "Progresso de Residência Silva" })).toHaveAttribute(
       "aria-valuenow",
       "100"
@@ -326,6 +334,32 @@ describe("ListaProjetos", () => {
     expect(within(tabela).getByTitle("Bia")).toHaveTextContent("BI");
     fireEvent.click(within(tabela).getByText("Galpão Norte"));
     expect(onCardClick).toHaveBeenCalledWith(projetos[1]);
+  });
+
+  it("sem acesso ao financeiro não há contrato nem margem", () => {
+    perms.financeiro = false;
+    try {
+      montarLista({ margens: { "p-1": 31 } });
+      expect(screen.queryByRole("columnheader", { name: "Contrato" })).not.toBeInTheDocument();
+      expect(screen.queryByText(/^Margem/)).not.toBeInTheDocument();
+    } finally {
+      perms.financeiro = true;
+    }
+  });
+
+  it("projeto no prazo com disciplina sem notícia aparece como sem confirmação; atraso continua atraso", () => {
+    const e = (id: string, projeto_id: string) => [
+      id,
+      { disciplina_id: id, projeto_id, fonte: null, sem_confirmacao: true, arquivo_em: null },
+    ];
+    evidencias.mapa = new Map([e("d1", "p-1"), e("d2", "p-2")] as [string, unknown][]);
+    try {
+      montarLista();
+      expect(screen.getAllByText("Sem confirmação")).toHaveLength(1);
+      expect(screen.getByText("3 dias de atraso")).toBeInTheDocument();
+    } finally {
+      evidencias.mapa = new Map();
+    }
   });
 
   it("oferece abrir, editar e excluir sem acionar o clique da linha", () => {
@@ -365,7 +399,7 @@ describe("ListaProjetos", () => {
       window.innerWidth = 390;
       montarLista({ projetos: [{ ...projetos[0], data_previsao: "2020-04-12" }] });
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
-      expect(screen.getByText("12 de abril de 2020")).toBeInTheDocument();
+      expect(screen.getByText("12/04/20")).toBeInTheDocument();
       expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
       expect(screen.getByTitle("Bia")).toBeInTheDocument();
       abrirMenu(screen.getByRole("button", { name: "Ações de Residência Silva" }));

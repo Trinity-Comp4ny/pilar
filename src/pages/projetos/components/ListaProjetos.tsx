@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { parseISO } from "date-fns";
 import { ExternalLink, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -12,25 +13,40 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
-import { PROJECT_PRIORITY_CONFIG } from "@/constants";
+import { PROJECT_PRIORITY, PROJECT_PRIORITY_CONFIG } from "@/constants";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useEvidencias } from "@/hooks/useConfirmacoes";
+import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { usePermissions } from "@/hooks/usePermissions";
+import { PontoStatus } from "@/components/StatusBadge";
+import { haQuanto, resumoArquivos } from "@/lib/confirmacao";
+import { formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { EtapaSelect } from "@/pages/projetos/components/EtapaSelect";
 import { type ProjetoEtapa } from "@/pages/projetos/hooks/useProjetoEtapas";
+import {
+  disciplinaAtual,
+  resumirEvidencias,
+  situacaoDoProjeto,
+  type ResumoEvidencia,
+} from "@/pages/projetos/lib/situacaoProjeto";
 import { getDeadlineStatus, getProjectProgress, getResponsaveisList, type Projeto } from "@/types/projetos";
 
 interface ListaProjetosProps {
   projetos: Projeto[];
   etapas: ProjetoEtapa[];
   canEdit: boolean;
+  /** Margem bruta por projeto (%). Vazio para quem não vê o financeiro. */
+  margens?: Record<string, number>;
   onCardClick: (projeto: Projeto) => void;
   onEditClick: (projeto: Projeto) => void;
   onDelete: (id: string) => void;
   onMoverEtapa: (projetoId: string, etapaId: string) => void;
 }
 
-const prazoCurto = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
-const prazoComAno = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+const prazoCurto = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit" });
+const prazoOutroAno = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+const prazoPorExtenso = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
 
 function PrazoProjeto({ projeto }: { projeto: Projeto }) {
   const previsao = projeto.data_previsao;
@@ -40,11 +56,11 @@ function PrazoProjeto({ projeto }: { projeto: Projeto }) {
   if (Number.isNaN(data.getTime())) return <span className="text-muted-foreground">—</span>;
 
   const prazo = getDeadlineStatus(projeto);
-  const formato = data.getFullYear() === new Date().getFullYear() ? prazoCurto : prazoComAno;
+  const formato = data.getFullYear() === new Date().getFullYear() ? prazoCurto : prazoOutroAno;
   return (
     <time
       dateTime={previsao}
-      title={[prazoComAno.format(data), prazo?.label].filter(Boolean).join(" · ")}
+      title={[prazoPorExtenso.format(data), prazo?.label].filter(Boolean).join(" · ")}
       className={cn(
         "whitespace-nowrap",
         prazo?.status_data === "em_atraso" && "font-medium text-destructive",
@@ -56,26 +72,53 @@ function PrazoProjeto({ projeto }: { projeto: Projeto }) {
   );
 }
 
-function PrioridadeProjeto({ projeto }: { projeto: Projeto }) {
+/** Cliente e, só quando pede atenção, a prioridade: média e baixa não disputam a linha. */
+function LinhaDeApoio({ projeto }: { projeto: Projeto }) {
   const prioridade = projeto.prioridade && PROJECT_PRIORITY_CONFIG[projeto.prioridade];
-  return prioridade ? (
-    <span className="inline-flex items-center gap-1.5">
-      <span aria-hidden className={cn("h-2 w-2 rounded-full", prioridade.dotColor)} />
-      {prioridade.label}
+  const destaca = projeto.prioridade === PROJECT_PRIORITY.ALTA;
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-xs font-normal text-muted-foreground">
+      <span className="truncate">{projeto.cliente_nome || "Sem cliente"}</span>
+      {prioridade && destaca && (
+        <span className="inline-flex shrink-0 items-center gap-1 text-ink-soft">
+          <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", prioridade.dotColor)} />
+          {prioridade.label}
+        </span>
+      )}
     </span>
-  ) : (
-    <span className="text-muted-foreground">—</span>
   );
 }
 
-function ProgressoProjeto({ projeto }: { projeto: Projeto }) {
+/** A disciplina que puxa o projeto agora e quanto das disciplinas já foi concluído. */
+function AndamentoProjeto({ projeto }: { projeto: Projeto }) {
   const progresso = getProjectProgress(projeto.disciplinas);
+  const atual = disciplinaAtual(projeto.disciplinas);
   return (
-    <div className="flex w-28 items-center gap-2">
-      <Progress aria-label={`Progresso de ${projeto.nome}`} value={progresso} className="h-1.5 flex-1" />
-      <span className="w-8 text-right text-xs tabular-nums" aria-hidden>
-        {progresso}%
-      </span>
+    <div className="w-32 max-w-full">
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="truncate text-ink-soft">
+          {atual?.disciplina ?? (projeto.disciplinas?.length ? "Tudo concluído" : "Sem disciplinas")}
+        </span>
+        <span className="tabular-nums text-muted-foreground" aria-hidden>
+          {progresso}%
+        </span>
+      </div>
+      <Progress aria-label={`Progresso de ${projeto.nome}`} value={progresso} className="mt-1.5 h-1" />
+    </div>
+  );
+}
+
+function SituacaoProjeto({ projeto, resumo }: { projeto: Projeto; resumo: ResumoEvidencia | undefined }) {
+  const { tom, texto } = situacaoDoProjeto(projeto, resumo);
+  return (
+    <div className="min-w-0">
+      <PontoStatus tom={tom}>{texto}</PontoStatus>
+      {resumo?.arquivo && (
+        <p className="max-w-44 truncate pl-4 text-xs text-muted-foreground">
+          {resumoArquivos(resumo.arquivo.arquivos_novos, resumo.arquivo.arquivos_alterados)},{" "}
+          {haQuanto(resumo.arquivo.arquivo_em)}
+        </p>
+      )}
     </div>
   );
 }
@@ -101,6 +144,7 @@ export function ListaProjetos({
   projetos,
   etapas,
   canEdit,
+  margens = {},
   onCardClick,
   onEditClick,
   onDelete,
@@ -108,34 +152,28 @@ export function ListaProjetos({
 }: ListaProjetosProps) {
   const isMobile = useIsMobile();
 
+  const { can } = usePermissions();
+  const podeVerValor = can("financeiro");
+  const dinheiro = useMoneyMask();
+  const { data: evidencias } = useEvidencias();
+  const resumos = useMemo(() => resumirEvidencias(evidencias), [evidencias]);
+
   const columns: ColumnDef<Projeto>[] = [
     {
       key: "nome",
       header: "Projeto",
       className: "font-medium",
       mobile: "title",
-      cell: (p) => <span data-voa={p.id}>{p.nome}</span>,
-    },
-    {
-      key: "cliente",
-      header: "Cliente",
-      className: "text-muted-foreground",
-      mobile: "subtitle",
       cell: (p) => (
-        <>
-          {p.cliente_nome || "—"}
-          {isMobile && (p.prioridade || p.data_previsao) && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-              {p.prioridade && <PrioridadeProjeto projeto={p} />}
-              {p.data_previsao && <PrazoProjeto projeto={p} />}
-            </div>
-          )}
-        </>
+        <div className="min-w-0">
+          <span data-voa={p.id}>{p.nome}</span>
+          <LinhaDeApoio projeto={p} />
+        </div>
       ),
     },
     {
-      key: "status",
-      header: "Status",
+      key: "etapa",
+      header: "Etapa",
       mobile: "badge",
       cell: (p) => (
         <>
@@ -148,18 +186,46 @@ export function ListaProjetos({
             onSelect={(etapaId) => onMoverEtapa(p.id, etapaId)}
           />
           {isMobile && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <ProgressoProjeto projeto={p} />
-              <ResponsaveisProjeto projeto={p} />
+            <div className="mt-2 space-y-2">
+              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-[13px]">
+                <SituacaoProjeto projeto={p} resumo={resumos.get(p.id)} />
+                {p.data_previsao && <PrazoProjeto projeto={p} />}
+              </div>
+              <div className="flex items-end justify-between gap-4">
+                <AndamentoProjeto projeto={p} />
+                <ResponsaveisProjeto projeto={p} />
+              </div>
             </div>
           )}
         </>
       ),
     },
-    { key: "prioridade", header: "Prioridade", cell: (p) => <PrioridadeProjeto projeto={p} /> },
+    { key: "andamento", header: "Andamento", cell: (p) => <AndamentoProjeto projeto={p} /> },
+    {
+      key: "situacao",
+      header: "Situação",
+      cell: (p) => <SituacaoProjeto projeto={p} resumo={resumos.get(p.id)} />,
+    },
     { key: "prazo", header: "Prazo", cell: (p) => <PrazoProjeto projeto={p} /> },
-    { key: "progresso", header: "Progresso", cell: (p) => <ProgressoProjeto projeto={p} /> },
-    { key: "responsaveis", header: "Responsáveis", cell: (p) => <ResponsaveisProjeto projeto={p} /> },
+    { key: "responsaveis", header: "Resp.", cell: (p) => <ResponsaveisProjeto projeto={p} /> },
+    ...(podeVerValor
+      ? [
+          {
+            key: "contrato",
+            header: "Contrato",
+            align: "end" as const,
+            className: "tabular-nums whitespace-nowrap",
+            cell: (p: Projeto) => (
+              <>
+                {p.valor_contrato ? dinheiro(p.valor_contrato, { decimals: 0 }) : "—"}
+                {margens[p.id] !== undefined && (
+                  <p className="text-xs text-muted-foreground">Margem {formatPercent(margens[p.id])}</p>
+                )}
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       key: "acoes",
       header: <span className="sr-only">Ações</span>,

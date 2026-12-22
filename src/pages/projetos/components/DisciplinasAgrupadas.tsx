@@ -174,6 +174,7 @@ export function DisciplinasAgrupadas({ grupos, por, evidencias, canEdit }: Props
             data={{ rows: g.linhas, isPending: false, error: null }}
             rowKey={(l) => `${g.id}-${l.projeto.id}-${l.disciplina.id ?? l.disciplina.disciplina}`}
             minWidth="960px"
+            larguraFixa
           />
         </section>
       ))}

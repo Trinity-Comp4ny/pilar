@@ -484,6 +484,7 @@ export default function ProjetosKanban() {
               projetos={filteredProjetos}
               etapas={etapas}
               canEdit={canEdit}
+              margens={rentabilidadeMap}
               onCardClick={handleCardClick}
               onEditClick={handleEditClick}
               onDelete={handleDelete}
