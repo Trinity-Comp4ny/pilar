@@ -1,39 +1,20 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { IconHome } from "@tabler/icons-react";
-import {
-  ChevronsUpDown,
-  ShieldCheck,
-  Zap,
-  LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings,
-  Inbox,
-  MessageSquare,
-  Megaphone,
-  HelpCircle,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import { ChevronsUpDown, Zap, PanelLeftClose, PanelLeftOpen, Megaphone } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Logo } from "@/components/Logo";
 import { AvatarStack } from "@/components/AvatarStack";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { IndicadorDeslizante } from "@/components/motion/IndicadorDeslizante";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { iconePainel, itemPainel, TITULO_GRUPO } from "@/components/menu/estilos";
+import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
 import { ContadorAviso, ItemTrilho, PontoAviso } from "@/components/menu/ItemTrilho";
 import { cn } from "@/lib/utils";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSettingsModal } from "@/contexts/SettingsModalContext";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useValoresOcultos } from "@/contexts/ValoresOcultosContext";
 import { NotificationInbox } from "@/components/NotificationInbox";
 import { CommandPaletteHint } from "@/components/CommandPaletteHint";
 import { useMcpFinanceiroCount } from "@/hooks/useMcpFinanceiroCount";
@@ -61,19 +42,10 @@ type MenuItem = ModuleMenuItem;
 // Formulário e anotador de print pesados só são usados ao abrir Feedback.
 const FeedbackDialog = lazy(() => import("@/components/FeedbackDialog").then((m) => ({ default: m.FeedbackDialog })));
 
-// Só admin vê "Ver como...": baixa quando o ponteiro ou o foco chega na conta, antes de o menu abrir.
-const carregarVerComo = () => import("@/components/ImpersonationPicker");
-const ImpersonationPicker = lazy(() => carregarVerComo().then((m) => ({ default: m.ImpersonationPicker })));
+// Menu da conta: baixa quando o ponteiro ou o foco chega no botão, antes de o menu abrir.
+const carregarMenuConta = () => import("@/components/menu/MenuConta");
+const MenuConta = lazy(() => carregarMenuConta().then((m) => ({ default: m.MenuConta })));
 
-/** Linha do painel (item de módulo ou seção do portal ultra). */
-const itemPainel = (ativo: boolean) =>
-  cn(
-    "group flex min-h-9 items-center gap-2.5 rounded-control px-2.5 text-sm transition-[background-color,color,scale] duration-200 active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-    ativo ? "bg-brand-soft font-medium text-ink" : "text-ink-soft hover:bg-black/5 hover:text-ink"
-  );
-const iconePainel = (ativo: boolean) =>
-  cn("h-[18px] w-[18px] shrink-0", ativo ? "text-ink" : "text-muted-foreground group-hover:text-ink");
-const TITULO_GRUPO = "px-2.5 pb-1 pt-2 text-[13px] text-muted-foreground";
 const BOTAO_PAINEL =
   "grid h-8 w-8 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors hover:bg-black/5 hover:text-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -82,14 +54,12 @@ const CartaoMenu = lazy(() => import("@/components/menu/CartaoMenu").then((m) =>
 
 export function AppSidebar() {
   const { state, isMobile, toggleSidebar, setOpen } = useSidebar();
-  const navigate = useNavigate();
-  const { user, profile, signOut } = useAuth();
-  const { openSettings, isOpen: isSettingsOpen } = useSettingsModal();
+  const { user, profile } = useAuth();
+  const { isOpen: isSettingsOpen } = useSettingsModal();
   // Contador de pendências de agente no item "Agentes" (spec 084) — sem isso, o trabalho
   // dos agentes proativos (ex. guardião de margem) fica invisível pra quem não abre /agentes.
   const { data: pendenciasAgentes } = usePendenciasAgentes();
   const numPendenciasAgentes = (pendenciasAgentes?.length ?? 0) + useMcpFinanceiroCount();
-  const { ocultos: valoresOcultos, toggle: toggleValoresOcultos } = useValoresOcultos();
   const {
     currentPath,
     currentView,
@@ -101,6 +71,12 @@ export function AppSidebar() {
     selectModule,
   } = useModuleNav();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  // Fica montado depois da 1ª abertura, para o menu também sair com a animação dele.
+  const [contaMontada, setContaMontada] = useState(false);
+  const abrirConta = (aberto: boolean) => {
+    setIsUserMenuOpen(aberto);
+    if (aberto) setContaMontada(true);
+  };
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const isUserRouteActive = currentPath.startsWith("/admin") || isSettingsOpen;
@@ -111,7 +87,7 @@ export function AppSidebar() {
 
   const userEmail = user?.email ?? null;
   const collapsed = state === "collapsed";
-  const { isAdmin, isUltraAdmin } = usePermissions();
+  const { isUltraAdmin } = usePermissions();
   // Portal ultra admin (SPEC 117): item próprio no trilho e, dentro dele, o
   // painel troca os itens do módulo pelas seções do portal.
   const onUltra = isUltraAdmin && isUltraAdminPath(currentPath);
@@ -129,6 +105,8 @@ export function AppSidebar() {
   // a 1ª tela dele, então fechar "ao mudar de rota" sumiria com o painel na hora. Em tela larga,
   // abrir o painel segue fixando (empurra o conteúdo).
   const [flutuante, setFlutuante] = useState(false);
+  // Página com menu próprio (ex.: projeto aberto) ocupa o lugar dos itens do módulo.
+  const { ocupado: ocupadoPelaPagina, setEl: setPainelDaPagina } = useContext(PainelDaPaginaContext);
   const raizRef = useRef<HTMLDivElement>(null);
   const painelVisivel = !collapsed || flutuante;
 
@@ -159,19 +137,6 @@ export function AppSidebar() {
   const fixarPainel = () => {
     setFlutuante(false);
     setOpen(true);
-  };
-
-  const handleLogout = async () => {
-    await signOut();
-    navigate("/login");
-  };
-
-  const handleProfile = () => {
-    openSettings("conta");
-  };
-
-  const handleAdmin = () => {
-    navigate("/admin");
   };
 
   // Rota filha (ex.: /gestao/clientes/:id) mantém o item do pai marcado. O item mais
@@ -234,14 +199,14 @@ export function AppSidebar() {
   };
 
   const conta = (
-    <DropdownMenu open={isUserMenuOpen} onOpenChange={setIsUserMenuOpen}>
+    <DropdownMenu open={isUserMenuOpen} onOpenChange={abrirConta}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label={novidades.temDestaque ? "Menu do usuário, há novidades na Pilar" : "Menu do usuário"}
           title={userName}
-          onPointerEnter={() => void carregarVerComo()}
-          onFocus={() => void carregarVerComo()}
+          onPointerEnter={() => void carregarMenuConta()}
+          onFocus={() => void carregarMenuConta()}
           className={cn(
             "relative flex shrink-0 items-center rounded-control transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
             painelVisivel ? "w-full gap-2.5 px-2 py-1.5 text-left" : "h-10 w-10 justify-center",
@@ -259,69 +224,17 @@ export function AppSidebar() {
           {!painelVisivel && novidades.temDestaque && <PontoAviso />}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align={painelVisivel ? "start" : "end"}
-        side={painelVisivel ? "top" : "right"}
-        sideOffset={painelVisivel ? 6 : 12}
-        className="min-w-[240px]"
-      >
-        {/* Cabeçalho clicável: nome + email abrem as configurações; engrenagem à direita reforça a ação. */}
-        <DropdownMenuItem onClick={handleProfile} className="cursor-pointer gap-3 py-2.5">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold leading-tight text-ink">{userName}</p>
-            {userEmail && <p className="truncate text-xs leading-tight text-muted-foreground">{userEmail}</p>}
-          </div>
-          <Settings size={16} className="shrink-0 text-muted-foreground" />
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate("/ajuda")} className="justify-between">
-          Central de ajuda
-          <HelpCircle size={16} className="text-muted-foreground" />
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => navigate("/novidades")} className="justify-between">
-          Novidades
-          <span className="flex items-center gap-2">
-            {novidades.temDestaque && <span aria-label="Há novidades" className="h-2 w-2 rounded-full bg-brand" />}
-            <Megaphone size={16} className="text-muted-foreground" />
-          </span>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild className="justify-between">
-          <Link to="/meus-chamados">
-            Meus chamados
-            <Inbox size={16} className="text-muted-foreground" />
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setFeedbackOpen(true)} className="justify-between">
-          Feedback
-          <MessageSquare size={16} className="text-muted-foreground" />
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={toggleValoresOcultos}
-          onSelect={(e) => e.preventDefault()}
-          className="justify-between"
-        >
-          {valoresOcultos ? "Mostrar valores financeiros" : "Ocultar valores financeiros"}
-          {valoresOcultos ? (
-            <EyeOff size={16} className="text-muted-foreground" />
-          ) : (
-            <Eye size={16} className="text-muted-foreground" />
-          )}
-        </DropdownMenuItem>
-        {isAdmin && !isUltraAdmin && (
-          <DropdownMenuItem onClick={handleAdmin} className="justify-between">
-            Portal Admin
-            <ShieldCheck size={16} className="text-muted-foreground" />
-          </DropdownMenuItem>
+      <Suspense fallback={null}>
+        {contaMontada && (
+          <MenuConta
+            userName={userName}
+            userEmail={userEmail}
+            temNovidade={novidades.temDestaque}
+            noPainel={painelVisivel}
+            onFeedback={() => setFeedbackOpen(true)}
+          />
         )}
-        <Suspense fallback={null}>
-          <ImpersonationPicker />
-        </Suspense>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleLogout} className="justify-between text-destructive focus:text-destructive">
-          Log out
-          <LogOut size={16} />
-        </DropdownMenuItem>
-      </DropdownMenuContent>
+      </Suspense>
     </DropdownMenu>
   );
 
@@ -466,6 +379,8 @@ export function AppSidebar() {
             );
           })}
         </nav>
+      ) : ocupadoPelaPagina ? (
+        <div ref={setPainelDaPagina} className="-mx-1 flex-1 overflow-y-auto px-1 scrollbar-none" />
       ) : (
         /* Itens do módulo ativo, agrupados por seção (Empresa/Comercial) */
         <nav
