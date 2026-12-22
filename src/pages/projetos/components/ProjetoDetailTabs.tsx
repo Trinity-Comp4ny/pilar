@@ -14,26 +14,12 @@ import { lazy, Suspense, useContext, useState, useEffect, useMemo, type ReactNod
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import {
-  Layers,
-  ListTodo,
-  LayoutDashboard,
-  DollarSign,
-  ScrollText,
-  Table as TableIcon,
-  GanttChart,
-  GitBranch,
-  History,
-  MessageSquare,
-  MessageSquareWarning,
-  FolderOpen,
-  Send,
-} from "lucide-react";
+import { GitBranch } from "lucide-react";
 import { PageTabs } from "@/components/PageSlots";
 import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
 import { PainelProjeto } from "./PainelProjeto";
-import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
-import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
+import { SectionTabs } from "@/components/SectionTabs";
+import { ViewSwitcher } from "@/components/ViewSwitcher";
 import {
   type Projeto,
   type DisciplinaResponsavel,
@@ -59,8 +45,15 @@ import { AplicarFluxoDialog } from "./AplicarFluxoDialog";
 import { ProjetoAtividadesPanel } from "./ProjetoAtividadesPanel";
 import { ProjetoArquivosTab } from "./ProjetoArquivosTab";
 import { SolicitacoesDoCliente } from "@/components/portal/SolicitacoesDoCliente";
+import {
+  abasDoProjeto,
+  DISCIPLINA_VISOES,
+  resolveFromHash,
+  type DisciplinaView,
+} from "@/pages/projetos/lib/abasDoProjeto";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 
+const DocumentosTab = lazy(() => import("./documentos/DocumentosTab").then((m) => ({ default: m.DocumentosTab })));
 const CoordenacaoTab = lazy(() => import("./coordenacao/CoordenacaoTab").then((m) => ({ default: m.CoordenacaoTab })));
 
 // Os gráficos (recharts, ~430 KB) só descem quando a aba Visão geral abre.
@@ -94,29 +87,6 @@ interface ProjetoDetailTabsProps {
   handleRemoveResponsavel: (discIdx: number, respIdx: number) => Promise<void>;
 }
 
-// Hash "cronograma" mantido como alias retrocompat → abre Disciplinas com view Gantt
-const TAB_ARQUIVOS: SectionTab = { id: "arquivos", label: "Arquivos", icon: FolderOpen };
-
-const PROJETO_TABS: SectionTab[] = [
-  { id: "visao-geral", label: "Visão geral", icon: LayoutDashboard },
-  { id: "disciplinas", label: "Disciplinas", icon: Layers },
-  { id: "coordenacao", label: "Coordenação", icon: MessageSquareWarning },
-  { id: "tarefas", label: "Tarefas", icon: ListTodo },
-  { id: "atividades", label: "Atividades", icon: MessageSquare },
-  { id: "cliente", label: "Cliente", icon: Send },
-  { id: "pagamentos", label: "Pagamentos", icon: DollarSign },
-  { id: "escopo", label: "Escopo e aditivos", icon: ScrollText },
-  { id: "historico", label: "Histórico", icon: History },
-];
-
-type DisciplinaView = "tabela" | "gantt" | "fluxo";
-
-const DISCIPLINA_VISOES: ViewOption<DisciplinaView>[] = [
-  { value: "tabela", label: "Tabela", icon: TableIcon },
-  { value: "gantt", label: "Gantt", icon: GanttChart },
-  { value: "fluxo", label: "Fluxo", icon: GitBranch },
-];
-
 export function ProjetoDetailTabs({
   projeto,
   progresso,
@@ -140,10 +110,7 @@ export function ProjetoDetailTabs({
   const { can } = usePermissions();
   // Aba Arquivos (Google Drive) é opt-in por empresa: ver feature `projeto_arquivos`.
   const arquivosLiberado = can("projeto_arquivos", "view");
-  const abas = useMemo(
-    () => (arquivosLiberado ? [...PROJETO_TABS.slice(0, 5), TAB_ARQUIVOS, ...PROJETO_TABS.slice(5)] : PROJETO_TABS),
-    [arquivosLiberado]
-  );
+  const abas = useMemo(() => abasDoProjeto(arquivosLiberado), [arquivosLiberado]);
   const tarefasProjeto = useTarefas(null, projeto.id);
   const [aditivoDestacado, setAditivoDestacado] = useState<string>();
   const [novaTarefa, setNovaTarefa] = useState<NovaTarefaProjeto | null>(null);
@@ -173,19 +140,7 @@ export function ProjetoDetailTabs({
   const location = useLocation();
   const navigate = useNavigate();
 
-  const resolveFromHash = (hash: string): { tab: string; view: DisciplinaView | null } => {
-    const h = hash.replace("#", "");
-    if (h === "cronograma") return { tab: "disciplinas", view: "gantt" };
-    if (h === "disciplinas") return { tab: "disciplinas", view: null };
-    if (["coordenacao", "tarefas", "pagamentos", "escopo", "historico", "atividades"].includes(h)) {
-      return { tab: h, view: null };
-    }
-    if (h === "arquivos" && arquivosLiberado) return { tab: "arquivos", view: null };
-    if (h === "cliente" || h === "solicitacoes") return { tab: "cliente", view: null };
-    return { tab: "visao-geral", view: null };
-  };
-
-  const initial = resolveFromHash(location.hash);
+  const initial = resolveFromHash(location.hash, arquivosLiberado);
   const [activeTab, setActiveTab] = useState(initial.tab);
   const [disciplinaView, setDisciplinaView] = useState<DisciplinaView>(
     initial.view ?? (localStorage.getItem("pilar-disc-view") as DisciplinaView) ?? "tabela"
@@ -330,7 +285,7 @@ export function ProjetoDetailTabs({
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" ").trim() || profile?.email || "Usuário";
 
   useEffect(() => {
-    const { tab, view } = resolveFromHash(location.hash);
+    const { tab, view } = resolveFromHash(location.hash, arquivosLiberado);
     if (tab !== activeTab) setActiveTab(tab);
     if (view) setDisciplinaView(view);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -572,6 +527,14 @@ export function ProjetoDetailTabs({
                   canEdit={canEdit}
                   onAbrirEscopo={() => abrirAditivos()}
                 />
+              </Suspense>
+            )}
+          </TabsContent>
+
+          <TabsContent value="documentos">
+            {activeTab === "documentos" && (
+              <Suspense fallback={<Esqueleto forma="tabela" />}>
+                <DocumentosTab projetoId={projeto.id} disciplinas={dbDisciplinas} canEdit={canEdit} />
               </Suspense>
             )}
           </TabsContent>

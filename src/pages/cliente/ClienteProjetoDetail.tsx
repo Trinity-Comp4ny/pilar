@@ -13,6 +13,7 @@ import { TimelineContent, type TimelineDisciplina } from "@/pages/portal/PortalT
 import { EntregasContent } from "@/components/portal/PortalEntregas";
 import { PortalAditivos } from "./PortalAditivos";
 import { PortalAtualizacoes } from "./PortalAtualizacoes";
+import { PortalDocumentos } from "./PortalDocumentos";
 import { aguardaResposta, usePortalAditivos } from "./usePortalAditivos";
 import { PendenciasCard } from "@/pages/portal/PendenciasCard";
 import { ArquivosDoProjeto } from "./ArquivosDoProjeto";
@@ -184,6 +185,7 @@ function ProjetoOverview({ projeto, refresh }: { projeto: ClienteProjetoData; re
       <EntregasContent projetoId={projeto.projeto_id} apenasPendentes />
       <PortalAditivos projetoId={projeto.projeto_id} mostrar="pendentes" />
       <PortalAtualizacoes projetoId={projeto.projeto_id} />
+      <PortalDocumentos projetoId={projeto.projeto_id} />
       <PortalAditivos projetoId={projeto.projeto_id} mostrar="respondidos" />
 
       {mostrarAprovar ? (

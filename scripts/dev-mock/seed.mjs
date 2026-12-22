@@ -206,9 +206,46 @@ const apontamento = (numero, titulo, prioridade, situacao, discs, responsavel_id
   evidencia: null,
   responsavel_id,
   prazo,
+  documento_versao_id: null,
   apontamento_disciplinas: discs.map(([disciplina_id, respondida_em = null]) => ({ disciplina_id, respondida_em })),
   ...extra,
 });
+const documento = (n, codigo, titulo, disciplina_id, para_cliente, versoes) => ({
+  id: `doc${n}`,
+  projeto_id: PROJ,
+  codigo,
+  titulo,
+  disciplina_id,
+  para_cliente,
+  documento_versoes: versoes.map(([revisao, situacao, dia, descricao = null, motivo = null]) => ({
+    id: `dv${n}${revisao}`,
+    revisao,
+    situacao,
+    url: `https://drive.google.com/file/d/${codigo}-${revisao}`,
+    descricao,
+    motivo,
+    enviada_por_nome: "Rafael Mendes",
+    criada_em: `2026-12-${dia}T13:00:00Z`,
+    decidida_por_nome: situacao === "rascunho" || situacao === "em_revisao" ? null : "Juliana Prado",
+    decidida_em: situacao === "rascunho" || situacao === "em_revisao" ? null : `2026-12-${dia}T18:00:00Z`,
+  })),
+});
+const documentos = [
+  documento(1, "ARQ-01", "Implantação e térreo", "d3", true, [
+    ["R02", "liberada", "14"],
+    ["R01", "substituida", "04"],
+  ]),
+  documento(2, "EST-05", "Pilares do térreo", "d1", true, [
+    ["R04", "em_revisao", "20", "Pilar P7 com detalhe de ancoragem. Viga V12 rebaixada 10 cm."],
+    ["R03", "liberada", "11", "Ajuste de armadura nos pilares P3 e P4."],
+    ["R02", "substituida", "03"],
+  ]),
+  documento(3, "HID-02", "Prumadas de esgoto", "d2", false, [
+    ["R01", "reprovada", "18", null, "O tubo de queda cruza a viga V12. Rever o traçado."],
+    ["R00", "liberada", "08"],
+  ]),
+  documento(4, "MEM-01", "Memorial descritivo", null, false, [["R00", "rascunho", "21"]]),
+];
 const apontamentos = [
   apontamento(6, "Cliente pediu novo vão na sala comercial", "media", "em_analise", [["d1"]], "pe1", "2027-01-20", {
     categoria: "pedido_cliente",
@@ -225,7 +262,8 @@ const apontamentos = [
     "2026-12-18",
     {
       local: "2º pavimento, Banheiro 2",
-      evidencia: "Prancha EST-05, revisão 03, corte BB",
+      evidencia: "Corte BB",
+      documento_versao_id: "dv2R03",
       descricao: "O tubo de queda de 100 mm atravessa a viga fora da faixa permitida.",
     }
   ),
@@ -329,6 +367,21 @@ export const portalRpcs = {
     portal_entregas_pendentes: 0,
   },
   fechamento_previa: fechamentoNovembro,
+  portal_listar_documentos: documentos
+    .filter((d) => d.para_cliente)
+    .map((d) => {
+      const v = d.documento_versoes.find((x) => x.situacao === "liberada");
+      const disciplina = d.disciplina_id === "d1" ? "Estrutural" : "Compatibilização";
+      return {
+        id: d.id,
+        codigo: d.codigo,
+        titulo: d.titulo,
+        disciplina,
+        revisao: v.revisao,
+        url: v.url,
+        liberada_em: v.decidida_em,
+      };
+    }),
   portal_listar_atualizacoes: [
     {
       id: "at1",
@@ -1142,6 +1195,7 @@ export function tabelas(nLeads) {
       ...carteira.flatMap((c) => c.discs),
     ],
     apontamentos,
+    documentos,
     projeto_atas: [
       {
         id: "ata8",

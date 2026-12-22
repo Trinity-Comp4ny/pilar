@@ -17,6 +17,7 @@ export interface Apontamento {
   evidencia: string | null;
   responsavel_id: string | null;
   prazo: string | null;
+  documento_versao_id: string | null;
   apontamento_disciplinas: { disciplina_id: string; respondida_em: string | null }[];
 }
 

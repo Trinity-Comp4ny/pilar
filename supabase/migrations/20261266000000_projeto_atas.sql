@@ -54,13 +54,6 @@ REVOKE ALL ON public.projeto_atas, public.projeto_ata_itens FROM PUBLIC, anon, a
 GRANT SELECT ON public.projeto_atas, public.projeto_ata_itens TO authenticated;
 GRANT ALL ON public.projeto_atas, public.projeto_ata_itens TO service_role;
 
-CREATE FUNCTION public._coordena_projetos()
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-  SELECT NOT seguranca.eh_app_externo() AND public.user_has_feature('projetos', 'editor') AND EXISTS (
-    SELECT 1 FROM public.profiles pr
-    WHERE pr.id = auth.uid() AND pr.role IN ('admin', 'ultra_admin', 'owner', 'coordenador'));
-$$;
-
 CREATE FUNCTION public.ata_salvar(p_projeto uuid, p_titulo text, p_data date, p_texto text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -156,7 +149,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public._coordena_projetos(), public.ata_salvar(uuid, text, date, text),
+REVOKE ALL ON FUNCTION public.ata_salvar(uuid, text, date, text),
   public.ata_itens_gravar(uuid, jsonb), public.ata_item_decidir(uuid, text, jsonb, uuid), public.ata_excluir(uuid)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ata_salvar(uuid, text, date, text),

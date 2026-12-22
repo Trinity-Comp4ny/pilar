@@ -11,7 +11,7 @@ export function useApontamentos(projetoId: string) {
       const { data, error } = await supabase
         .from("apontamentos")
         .select(
-          "id, numero, titulo, descricao, categoria, prioridade, situacao, local, evidencia, responsavel_id, prazo, apontamento_disciplinas(disciplina_id, respondida_em)"
+          "id, numero, titulo, descricao, categoria, prioridade, situacao, local, evidencia, responsavel_id, prazo, documento_versao_id, apontamento_disciplinas(disciplina_id, respondida_em)"
         )
         .eq("projeto_id", projetoId)
         .order("numero", { ascending: false });
@@ -54,6 +54,7 @@ export interface DadosApontamento {
   evidencia: string;
   responsavel_id: string;
   prazo: string;
+  documento_versao_id: string;
   disciplinas: string[];
 }
 
