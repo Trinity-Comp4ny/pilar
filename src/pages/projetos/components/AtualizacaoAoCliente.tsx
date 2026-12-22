@@ -88,6 +88,8 @@ export function AtualizacaoAoCliente({
               <p className="text-xs text-muted-foreground">
                 {`Publicada em ${formatDateTime(a.publicada_em)}`}
                 {a.publicada_por_nome && ` por ${a.publicada_por_nome}`}
+                {!a.retirada_em &&
+                  (a.vista_em ? ` · aberta pelo cliente em ${formatDateTime(a.vista_em)}` : " · ainda não aberta")}
                 {a.retirada_em && ` · retirada em ${formatDateTime(a.retirada_em)}`}
               </p>
               <p className={`whitespace-pre-line text-sm ${a.retirada_em ? "text-muted-foreground" : ""}`}>{a.texto}</p>

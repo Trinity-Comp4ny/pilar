@@ -7,6 +7,7 @@ export type AtualizacaoCliente = {
   publicada_em: string | null;
   publicada_por_nome: string | null;
   retirada_em: string | null;
+  vista_em: string | null;
 };
 
 const CHAVE = "projeto-atualizacoes";
@@ -18,7 +19,7 @@ export function useAtualizacoesCliente(projetoId: string) {
     queryFn: async (): Promise<{ rascunho: AtualizacaoCliente | null; publicadas: AtualizacaoCliente[] }> => {
       const { data, error } = await supabase
         .from("projeto_atualizacoes")
-        .select("id, texto, publicada_em, publicada_por_nome, retirada_em")
+        .select("id, texto, publicada_em, publicada_por_nome, retirada_em, vista_em")
         .eq("projeto_id", projetoId)
         .order("criada_em", { ascending: false })
         .limit(20);
