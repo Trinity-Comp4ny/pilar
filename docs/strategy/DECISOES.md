@@ -11,6 +11,14 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-22 · O escritório já entra com a cara dele e com trabalho pronto
+
+**Decisão:** o onboarding também pede o logo e o e-mail do escritório (dono) e a foto de perfil (todos), sempre opcionais,
+e entrega fluxos com tarefas e prazos mais um projeto de exemplo em andamento.
+
+Contexto: pedido do dono ao abrir a fase 2. O exemplo não gera aviso e só sai quando alguém exclui. Detalhe na
+[SPEC 198](../specs/198-fluxos-prontos-e-projeto-de-exemplo.md).
+
 ## 2026-12-22 · O onboarding monta o aplicativo
 
 **Decisão:** depois de criar a conta, a pessoa responde perguntas curtas e a Pilar se ajusta na hora: menu, Início,

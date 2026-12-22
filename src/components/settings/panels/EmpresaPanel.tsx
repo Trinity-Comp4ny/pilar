@@ -17,6 +17,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useRequireAal2 } from "@/hooks/useRequireAal2";
 import { analytics } from "@/lib/analytics";
 import { isValidEmail } from "@/lib/emailValidator";
+import { enviarLogo, problemaDaImagem } from "@/lib/envioDeImagem";
 import { normalizarSite } from "@/lib/perfilEscritorio";
 
 export type SecaoEmpresa = "dados" | "usuarios" | "visual" | "modulos";
@@ -342,20 +343,13 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
     }
   };
 
-  const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
-  const MAX_LOGO_SIZE = 2 * 1024 * 1024; // 2MB
-
   const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      toast.error("Formato inválido", { description: "Use PNG, JPG, WebP ou SVG." });
-      e.target.value = "";
-      return;
-    }
-    if (file.size > MAX_LOGO_SIZE) {
-      toast.error("Arquivo muito grande", { description: "O logo deve ter no máximo 2MB." });
+    const problema = problemaDaImagem(file, "logo");
+    if (problema) {
+      toast.error(problema.titulo, { description: problema.descricao });
       e.target.value = "";
       return;
     }
@@ -365,22 +359,8 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
   const uploadCompanyLogo = async () => {
     if (!pendingLogoFile) return;
     if (!companyId) throw new Error("Empresa não encontrada");
-    const ext = pendingLogoFile.name.split(".").pop()?.toLowerCase() || "png";
-    const filePath = `${companyId}/logo-${Date.now()}.${ext}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from("company-logos")
-      .upload(filePath, pendingLogoFile, { upsert: true });
-    if (uploadError) throw uploadError;
-
-    const { data } = supabase.storage.from("company-logos").getPublicUrl(filePath);
-    const { error: updateError } = await supabase
-      .from("empresas")
-      .update({ logo_url: data.publicUrl })
-      .eq("id", companyId);
-    if (updateError) throw updateError;
-
-    setCompanyData((prev) => ({ ...prev, logoUrl: data.publicUrl }));
+    const logoUrl = await enviarLogo(companyId, pendingLogoFile);
+    setCompanyData((prev) => ({ ...prev, logoUrl }));
     setPendingLogoFile(null);
   };
 

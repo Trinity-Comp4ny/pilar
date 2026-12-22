@@ -15,7 +15,7 @@ import {
 
 import { FUNCOES, PORTES } from "@/lib/perfilEscritorio";
 import { parseModulosOcultos } from "@/lib/features";
-import { INICIOS, TIPOS_NEGOCIO, entregasDoTipo } from "@/lib/onboarding/personalizacao";
+import { INICIOS, TIPOS_NEGOCIO, entregasDoTipo, obrasDoTipo } from "@/lib/onboarding/personalizacao";
 
 /** Linha de `onboarding_respostas`, só com o que o app lê e escreve. */
 export interface LinhaRespostas {
@@ -48,6 +48,11 @@ export function lerRespostas(linha: Partial<LinhaRespostas> | null | undefined):
         .map((e) => e.value)
         .filter((e) => (c.entregas as unknown[]).includes(e))
     : undefined;
+  const obras = Array.isArray(c.obras)
+    ? obrasDoTipo(tipoNegocio)
+        .map((o) => o.value)
+        .filter((o) => (c.obras as unknown[]).includes(o))
+    : undefined;
   const funcao = FUNCOES.find((f) => f.value === c.funcao)?.value;
   const porte = PORTES.find((p) => p.value === c.porte)?.value;
   const inicio = INICIOS.find((i) => i.value === c.inicio)?.value;
@@ -66,6 +71,7 @@ export function lerRespostas(linha: Partial<LinhaRespostas> | null | undefined):
       ...(ferramentas ? { ferramentas } : {}),
       ...(tipoNegocio ? { tipoNegocio } : {}),
       ...(entregas ? { entregas } : {}),
+      ...(obras ? { obras } : {}),
       ...(funcao ? { funcao } : {}),
       ...(porte ? { porte } : {}),
       ...(inicio ? { inicio } : {}),

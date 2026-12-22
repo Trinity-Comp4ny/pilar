@@ -2,7 +2,10 @@ import { DISCIPLINAS, type Objetivo } from "@/lib/perfilEscritorio";
 import type { FeatureModuleId as ModuleId } from "@/lib/features";
 import type { ItemLayout } from "@/pages/inicio/hooks/usePainelLayout";
 import type { FluxoInsert } from "@/types/fluxoDisciplinas";
+import { duracaoEfetiva } from "@/lib/fluxoCascata";
 import { DORES, type Dor } from "@/lib/onboarding/dores";
+import { TAREFAS_DA_ENTREGA, TIPOS_OBRA, type TipoObra } from "@/lib/onboarding/fluxosProntos";
+import { duracaoTotalDias, planoDoFluxo, type EstruturaFluxo } from "@/pages/obras/lib/fluxoObra";
 import {
   ONBOARDING_STEPS,
   ordemTopologica,
@@ -53,6 +56,11 @@ export function entregasDoTipo(tipo: TipoNegocio | undefined): readonly { value:
   if (tipo === "obra") return [];
   if (tipo === "sob_medida") return ETAPAS_SOB_MEDIDA;
   return DISCIPLINAS.filter((d) => d.value !== "outra");
+}
+
+/** "Que obra vocês fazem" só aparece para quem executa obra: no sob medida, a obra é do cliente. */
+export function obrasDoTipo(tipo: TipoNegocio | undefined): readonly (typeof TIPOS_OBRA)[number][] {
+  return tipo === "obra" || tipo === "projeto_obra" ? TIPOS_OBRA : [];
 }
 
 export function ocultosSugeridos(tipo: TipoNegocio | undefined): ModuleId[] {
@@ -159,7 +167,10 @@ export function blocosDoInicio(entrada: EntradaDoPainel): string[] {
   return montarPainel(entrada).map((i) => i.w);
 }
 
-/** Primeiro fluxo do escritório. Sob medida é sequência; em projeto, a arquitetura vem antes das demais. */
+/**
+ * Primeiro fluxo do escritório, já com as tarefas e o prazo de cada disciplina (SPEC 198). Sob medida é
+ * sequência; em projeto, a arquitetura vem antes das demais.
+ */
 export function montarFluxo(tipo: TipoNegocio | undefined, entregas: string[]): FluxoInsert | null {
   const escolhidas = entregasDoTipo(tipo).filter((e) => entregas.includes(e.value));
   if (escolhidas.length === 0) return null;
@@ -170,8 +181,46 @@ export function montarFluxo(tipo: TipoNegocio | undefined, entregas: string[]): 
     disciplinas: escolhidas.map((e, i) => ({
       nome: e.label,
       ordem: tipo === "sob_medida" ? i + 1 : temArquitetura && e.value !== "arquitetura" ? 2 : 1,
+      checklist_padrao: TAREFAS_DA_ENTREGA[e.value],
     })),
   };
+}
+
+/** Prazo do fluxo em dias úteis: as etapas em sequência, cada uma do tamanho da disciplina mais longa. */
+export function diasDoFluxo(fluxo: FluxoInsert): number {
+  const porEtapa = new Map<number, number>();
+  for (const d of fluxo.disciplinas) {
+    porEtapa.set(d.ordem, Math.max(porEtapa.get(d.ordem) ?? 0, duracaoEfetiva(d) ?? 0));
+  }
+  return [...porEtapa.values()].reduce((soma, dias) => soma + dias, 0);
+}
+
+const ENTREGAS_DO_EXEMPLO = ["arquitetura", "estrutural", "instalacoes"];
+
+/** O fluxo que preenche o projeto de exemplo: o do escritório ou, sem resposta, um conjunto comum. */
+export function fluxoDoExemplo(tipo: TipoNegocio | undefined, entregas: string[]): FluxoInsert | null {
+  const padrao = tipo === "sob_medida" ? ETAPAS_SOB_MEDIDA.map((e) => e.value) : ENTREGAS_DO_EXEMPLO;
+  return montarFluxo(tipo, entregas) ?? montarFluxo(tipo, padrao);
+}
+
+export interface FluxoDeObraPronto {
+  nome: string;
+  descricao: string;
+  estrutura: EstruturaFluxo;
+  /** Dias corridos, como no cronograma da obra. */
+  dias: number;
+}
+
+/** Um fluxo de cronograma por tipo de obra escolhido. */
+export function montarFluxosDeObra(tipo: TipoNegocio | undefined, obras: TipoObra[]): FluxoDeObraPronto[] {
+  return obrasDoTipo(tipo)
+    .filter((o) => obras.includes(o.value))
+    .map((o) => ({
+      nome: o.label,
+      descricao: "Criado no primeiro acesso. Ajuste como quiser.",
+      estrutura: o.estrutura,
+      dias: duracaoTotalDias(planoDoFluxo(o.estrutura, "2026-01-01")),
+    }));
 }
 
 /** Jeitos de começar. Só entra o que o app já faz hoje; cada um aponta para um passo do checklist. */
@@ -185,7 +234,12 @@ export const INICIOS = [
 export type Inicio = (typeof INICIOS)[number]["value"];
 
 export function iniciosOferecidos(ocultos: ModuleId[]) {
-  return INICIOS.filter((i) => !i.modulo || !ocultos.includes(i.modulo));
+  return INICIOS.filter((i) => !i.modulo || !ocultos.includes(i.modulo)).map((i) =>
+    // Com Projetos no menu existe um projeto de exemplo para olhar (SPEC 198).
+    i.value === "explorar" && !ocultos.includes("projetos")
+      ? { ...i, descricao: "Abrir um projeto de exemplo, já em andamento" }
+      : i
+  );
 }
 
 /** Para onde a pessoa vai ao terminar: o passo escolhido ou o primeiro pré-requisito dele. */

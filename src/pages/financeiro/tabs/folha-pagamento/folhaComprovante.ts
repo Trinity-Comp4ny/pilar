@@ -9,6 +9,7 @@
 import type { jsPDF as JsPDFType } from "jspdf";
 import { formatCurrency } from "@/lib/utils";
 import { getMonthLabel } from "./types";
+import { desenharLogo } from "@/lib/pdfMarca";
 import type { FolhaItem } from "./types";
 import { subtotalProjeto, totalAdicionais } from "./folhaCalc";
 import { formatPercent, formatNumber } from "@/lib/format";
@@ -72,15 +73,7 @@ async function desenharComprovante(
   const marginX = 14;
 
   // Cabeçalho claro: logo/nome da empresa à esquerda.
-  let textoX = marginX;
-  if (ctx.empresaLogo) {
-    try {
-      doc.addImage(ctx.empresaLogo, marginX, 12, 18, 18);
-      textoX = marginX + 23;
-    } catch {
-      // Logo ilegível (formato não suportado): segue só com o nome.
-    }
-  }
+  const textoX = desenharLogo(doc, ctx.empresaLogo);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(INK[0], INK[1], INK[2]);

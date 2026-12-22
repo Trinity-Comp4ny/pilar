@@ -9,8 +9,12 @@ interface PreviaDoAppProps {
   modulos: ModuleId[];
   /** Ids dos blocos do Início, na ordem em que vão aparecer. */
   blocos: string[];
-  /** Nomes das disciplinas ou etapas do primeiro fluxo. */
-  fluxo: string[];
+  /** Disciplinas ou etapas do primeiro fluxo e o prazo dele, em dias úteis. */
+  fluxo: { nomes: string[]; dias: number } | null;
+  /** Cronogramas de obra prontos, com o prazo em dias corridos. */
+  fluxosDeObra: { nome: string; dias: number }[];
+  /** A pessoa vai encontrar um projeto de exemplo. */
+  exemplo: boolean;
   primeiroPasso: string | null;
   className?: string;
 }
@@ -20,16 +24,31 @@ const ENTRA = "animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-
 
 /**
  * Miniatura do app que se monta a cada resposta do onboarding (SPEC 194). Mostra estrutura
- * (menu, blocos, fluxo, primeiro passo), nunca número: a conta ainda não tem dado.
+ * (menu, blocos, fluxos, primeiro passo). O único número é o prazo dos fluxos prontos: a conta ainda não tem dado.
  */
-export function PreviaDoApp({ nome, modulos, blocos, fluxo, primeiroPasso, className }: PreviaDoAppProps) {
+export function PreviaDoApp({
+  nome,
+  modulos,
+  blocos,
+  fluxo,
+  fluxosDeObra,
+  exemplo,
+  primeiroPasso,
+  className,
+}: PreviaDoAppProps) {
+  // Contorno só enquanto não há nada montado: no celular ele empurrava os fluxos para fora da prévia.
+  const vazia = blocos.length === 0 && !fluxo && fluxosDeObra.length === 0;
   return (
     <div
       role="img"
       aria-label={[
         `Prévia da sua Pilar. Menu: ${["Início", ...modulos.map((m) => MODULES[m].label)].join(", ")}.`,
         blocos.length > 0 ? `No Início, em Empresa: ${blocos.map((b) => BLOCOS[b].titulo).join(", ")}.` : "",
-        fluxo.length > 0 ? `Primeiro fluxo: ${fluxo.join(", ")}.` : "",
+        fluxo ? `Primeiro fluxo: ${fluxo.nomes.join(", ")}. Cerca de ${fluxo.dias} dias úteis.` : "",
+        fluxosDeObra.length > 0
+          ? `Cronogramas de obra: ${fluxosDeObra.map((f) => `${f.nome}, cerca de ${f.dias} dias`).join("; ")}.`
+          : "",
+        exemplo ? "Um projeto de exemplo para olhar." : "",
         primeiroPasso ? `Primeiro passo: ${primeiroPasso}.` : "",
       ]
         .filter(Boolean)
@@ -75,23 +94,23 @@ export function PreviaDoApp({ nome, modulos, blocos, fluxo, primeiroPasso, class
               <Linhas />
             </div>
           ))}
-          {blocos.length === 0 &&
+          {vazia &&
             [0, 1].map((i) => (
               <div key={i} className="rounded-control border border-border p-2.5">
                 <Linhas />
               </div>
             ))}
         </div>
-        {fluxo.length > 0 && (
-          <div className={cn("rounded-control border border-border p-2.5", ENTRA)}>
-            <p className="mb-1.5 text-ink-soft">Seu primeiro fluxo</p>
-            <div className="flex flex-wrap gap-1">
-              {fluxo.map((f) => (
-                <span key={f} className={cn("rounded-tag bg-surface-muted px-2 py-0.5", ENTRA)}>
-                  {f}
-                </span>
-              ))}
-            </div>
+        {fluxo && <Fluxo titulo="Seu primeiro fluxo" prazo={`cerca de ${fluxo.dias} dias úteis`} itens={fluxo.nomes} />}
+        {fluxosDeObra.length > 0 && (
+          <Fluxo titulo="Cronogramas de obra prontos" itens={fluxosDeObra.map((f) => `${f.nome} · ${f.dias} dias`)} />
+        )}
+        {exemplo && (
+          <div
+            className={cn("flex items-center justify-between gap-2 rounded-control border border-border p-2.5", ENTRA)}
+          >
+            <p>Projeto de exemplo</p>
+            <span className="rounded-tag bg-surface-muted px-2 py-0.5 text-ink-soft">Em andamento</span>
           </div>
         )}
       </div>
@@ -105,5 +124,23 @@ function Linhas() {
       <span className="mt-2 block h-1.5 rounded-full bg-surface-muted" />
       <span className="mt-1.5 block h-1.5 w-3/5 rounded-full bg-surface-muted" />
     </>
+  );
+}
+
+function Fluxo({ titulo, prazo, itens }: { titulo: string; prazo?: string; itens: string[] }) {
+  return (
+    <div className={cn("rounded-control border border-border p-2.5", ENTRA)}>
+      <div className="mb-1.5 flex flex-wrap justify-between gap-x-2 text-ink-soft">
+        <p>{titulo}</p>
+        {prazo && <p>{prazo}</p>}
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {itens.map((f) => (
+          <span key={f} className={cn("rounded-tag bg-surface-muted px-2 py-0.5", ENTRA)}>
+            {f}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

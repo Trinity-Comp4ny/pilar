@@ -59,5 +59,6 @@ Evento `onboarding_personalizado` (tipo, função, porte, começo, módulos ocul
 
 ## Próximas fases
 
-- **Fase 2:** fluxos prontos por tipo de negócio e projeto de exemplo.
+- **Fase 2:** fluxos prontos por tipo de negócio, projeto de exemplo, logo e foto. Ver [SPEC 198](./198-fluxos-prontos-e-projeto-de-exemplo.md),
+  que acrescenta uma pergunta e passa o questionário para `versao = 3`.
 - **Fase 3:** começar por uma proposta em PDF ou por uma planilha de projetos.

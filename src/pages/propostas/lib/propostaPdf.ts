@@ -4,7 +4,7 @@
 // símbolo da Pilar discreto no canto; cores e tipografia são as da Pilar.
 // Gera no cliente com jsPDF + autotable, carregados sob demanda.
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
-import { BRAND, BRAND_SOFT, decorarPaginas, INK, MARGIN, PAGE_H, PAGE_W } from "@/lib/pdfMarca";
+import { BRAND, BRAND_SOFT, decorarPaginas, desenharLogo, INK, MARGIN, PAGE_H, PAGE_W } from "@/lib/pdfMarca";
 
 export interface PropostaPdfDados {
   titulo: string;
@@ -34,15 +34,7 @@ export async function gerarPropostaPdf(dados: PropostaPdfDados): Promise<Blob> {
   // Cabeçalho: filete verde, logo (ou só o nome) e título do documento.
   doc.setFillColor(BRAND[0], BRAND[1], BRAND[2]);
   doc.rect(0, 0, PAGE_W, 3, "F");
-  let textoX = MARGIN;
-  if (dados.empresaLogo) {
-    try {
-      doc.addImage(dados.empresaLogo, MARGIN, 12, 18, 18);
-      textoX = MARGIN + 23;
-    } catch {
-      // Logo ilegível: segue só com o nome.
-    }
-  }
+  const textoX = desenharLogo(doc, dados.empresaLogo);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(INK[0], INK[1], INK[2]);

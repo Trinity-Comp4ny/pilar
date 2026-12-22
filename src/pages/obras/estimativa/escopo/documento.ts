@@ -1,7 +1,7 @@
 // Documento da estimativa por escopo para o cliente (SPEC 176, requisito 19). O conteúdo é montado por função
 // pura, usada pela prévia na tela e pelo PDF, para os dois dizerem a mesma coisa. Preço unitário e BDI não saem.
 import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
-import { BRAND, BRAND_SOFT, decorarPaginas, INK, MARGIN, PAGE_H, PAGE_W } from "@/lib/pdfMarca";
+import { BRAND, BRAND_SOFT, decorarPaginas, desenharLogo, INK, MARGIN, PAGE_H, PAGE_W } from "@/lib/pdfMarca";
 import type { FichaEscopo } from "@/schemas/estimativaEscopo";
 import { calcularEscopo } from "./motor";
 import { ROTULO_DO_MOTIVO } from "./rotulos";
@@ -68,15 +68,7 @@ export async function gerarDocumentoPdf(c: ConteudoDoDocumento, marca: MarcaDoEs
 
   doc.setFillColor(BRAND[0], BRAND[1], BRAND[2]);
   doc.rect(0, 0, PAGE_W, 3, "F");
-  let textoX = MARGIN;
-  if (marca.logo) {
-    try {
-      doc.addImage(marca.logo, MARGIN, 12, 18, 18);
-      textoX = MARGIN + 23;
-    } catch {
-      // Logo ilegível: segue só com o nome.
-    }
-  }
+  const textoX = desenharLogo(doc, marca.logo);
   doc.setTextColor(INK[0], INK[1], INK[2]);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);

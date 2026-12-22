@@ -155,20 +155,24 @@ describe("Configurações › Conta", () => {
     const enviar = (file: File) =>
       fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });
 
-    it("formato não permitido é recusado sem upload", () => {
+    it("formato não permitido é recusado sem upload", async () => {
       renderPanel();
       enviar(new File(["x"], "foto.gif", { type: "image/gif" }));
-      expect(h.toastError).toHaveBeenCalledWith("Formato inválido", { description: "Use PNG, JPG ou WebP." });
+      await waitFor(() =>
+        expect(h.toastError).toHaveBeenCalledWith("Formato inválido", { description: "Use PNG, JPG ou WebP." })
+      );
       expect(h.upload).not.toHaveBeenCalled();
     });
 
-    it("arquivo acima de 2MB é recusado sem upload", () => {
+    it("arquivo acima de 2MB é recusado sem upload", async () => {
       renderPanel();
       const grande = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "foto.png", { type: "image/png" });
       enviar(grande);
-      expect(h.toastError).toHaveBeenCalledWith("Arquivo muito grande", {
-        description: "A foto deve ter no máximo 2MB.",
-      });
+      await waitFor(() =>
+        expect(h.toastError).toHaveBeenCalledWith("Arquivo muito grande", {
+          description: "A foto deve ter no máximo 2MB.",
+        })
+      );
       expect(h.upload).not.toHaveBeenCalled();
     });
 

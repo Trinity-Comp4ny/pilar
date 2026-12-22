@@ -116,6 +116,11 @@ export const companySetupSchema = z
     // SPEC 149: opcional (o ultra-admin costuma pré-preencher pela demonstração; o
     // dono só confirma). Porte e disciplinas são perguntas do onboarding (SPEC 194).
     site: z.string().trim().max(200).optional().default(""),
+    // SPEC 198: é para onde o cliente responde. Opcional.
+    email: z
+      .union([z.literal(""), z.string().trim().email("E-mail inválido")])
+      .optional()
+      .default(""),
   })
   .refine(
     (d) => {
@@ -131,6 +136,7 @@ export const companySetupDefaultValues: CompanySetupFormData = {
   name: "",
   cnpj: "",
   site: "",
+  email: "",
 };
 
 export const profileEditSchema = z.object({

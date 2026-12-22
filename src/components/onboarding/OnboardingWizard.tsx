@@ -8,17 +8,21 @@ import { PreviaDoApp } from "@/components/onboarding/PreviaDoApp";
 import { cn } from "@/lib/utils";
 import { MODULES, MODULE_ORDER } from "@/lib/modules";
 import type { FeatureModuleId as ModuleId } from "@/lib/features";
+import type { TipoObra } from "@/lib/onboarding/fluxosProntos";
 import { MAX_DORES, dorPrincipalDe, type Dor, type RespostasOnboarding } from "@/lib/onboarding/dores";
 import { ROTULOS_CADASTRO_DONO } from "@/lib/onboarding/etapasCadastro";
 import { montarPlano, type PlanoOnboarding } from "@/lib/onboarding/plano";
 import {
   TIPOS_NEGOCIO,
   blocosDoInicio,
+  diasDoFluxo,
   doresOferecidas,
   entregasDoTipo,
   iniciosOferecidos,
   modulosVisiveis,
   montarFluxo,
+  montarFluxosDeObra,
+  obrasDoTipo,
   ocultosSugeridos,
   primeiroPasso,
   type Inicio,
@@ -26,8 +30,8 @@ import {
 } from "@/lib/onboarding/personalizacao";
 import { FUNCOES, OBJETIVOS, PORTES } from "@/lib/perfilEscritorio";
 
-/** Perguntas do onboarding (SPEC 194). O número é o que fica gravado em `etapa_atual`. */
-const TELA = { negocio: 1, entregas: 2, funcao: 3, dores: 4, porte: 5, inicio: 6, pronto: 7 } as const;
+/** Perguntas do onboarding (SPEC 194 e 198). O número é o que fica gravado em `etapa_atual`. */
+const TELA = { negocio: 1, entregas: 2, obra: 3, funcao: 4, dores: 5, porte: 6, inicio: 7, pronto: 8 } as const;
 
 interface OnboardingWizardProps {
   nome: string;
@@ -59,19 +63,25 @@ export function OnboardingWizard({
 
   const { tipoNegocio, funcao, porte, inicio, modulosOcultos } = respostas.contexto;
   const entregas = respostas.contexto.entregas ?? [];
+  const obras = respostas.contexto.obras ?? [];
   const dorPrincipal = dorPrincipalDe(respostas.dores, respostas.dorPrincipal);
   const ocultos = modulosOcultos ?? ocultosSugeridos(tipoNegocio);
   const visiveis = modulosVisiveis(ocultos);
   const blocos = blocosDoInicio({ dores: respostas.dores, funcao, porte, ocultos });
-  const fluxo = ocultos.includes("projetos")
-    ? []
-    : (montarFluxo(tipoNegocio, entregas)?.disciplinas.map((d) => d.nome) ?? []);
+  const temProjetos = !ocultos.includes("projetos");
+  const fluxo = temProjetos ? montarFluxo(tipoNegocio, entregas) : null;
+  const fluxosDeObra = ocultos.includes("obras") ? [] : montarFluxosDeObra(tipoNegocio, obras);
   const passo = primeiroPasso(inicio);
 
   const plano = montarPlano({ dores: respostas.dores, dorPrincipal, porte, inicio, ocultos });
 
-  // Quem só gerencia obra não tem fluxo de disciplinas: a pergunta não mudaria nada, então some.
-  const telas = [1, 2, 3, 4, 5, 6].filter((t) => t !== TELA.entregas || entregasDoTipo(tipoNegocio).length > 0);
+  // Quem só gerencia obra não tem fluxo de disciplinas, e quem só projeta não tem fluxo de obra: a pergunta
+  // não mudaria nada, então some.
+  const telas = [1, 2, 3, 4, 5, 6, 7].filter(
+    (t) =>
+      (t !== TELA.entregas || entregasDoTipo(tipoNegocio).length > 0) &&
+      (t !== TELA.obra || obrasDoTipo(tipoNegocio).length > 0)
+  );
 
   const contexto = (parcial: Partial<RespostasOnboarding["contexto"]>) =>
     setRespostas((r) => ({ ...r, contexto: { ...r.contexto, ...parcial } }));
@@ -80,12 +90,18 @@ export function OnboardingWizard({
     if (tipo === tipoNegocio) return;
     const oferecidas = entregasDoTipo(tipo).map((e) => e.value);
     const dores = respostas.dores.filter((d) => doresOferecidas(ocultosSugeridos(tipo)).some((o) => o.value === d));
-    const { modulosOcultos: _ajuste, inicio: _inicio, ...resto } = respostas.contexto;
+    const { modulosOcultos: _ajuste, inicio: _inicio, obras: _obras, ...resto } = respostas.contexto;
+    const seguemObras = obras.length > 0 && obrasDoTipo(tipo).length > 0;
     setRespostas({
       ...respostas,
       dores,
       dorPrincipal: dorPrincipalDe(dores, respostas.dorPrincipal),
-      contexto: { ...resto, tipoNegocio: tipo, entregas: entregas.filter((e) => oferecidas.includes(e)) },
+      contexto: {
+        ...resto,
+        tipoNegocio: tipo,
+        entregas: entregas.filter((e) => oferecidas.includes(e)),
+        ...(seguemObras ? { obras } : {}),
+      },
     });
   };
 
@@ -155,7 +171,9 @@ export function OnboardingWizard({
           nome={nome}
           modulos={visiveis}
           blocos={blocos}
-          fluxo={fluxo}
+          fluxo={fluxo && { nomes: fluxo.disciplinas.map((d) => d.nome), dias: diasDoFluxo(fluxo) }}
+          fluxosDeObra={fluxosDeObra}
+          exemplo={temProjetos && Boolean(tipoNegocio)}
           primeiroPasso={passo?.titulo ?? null}
           className="h-44 lg:order-2 lg:h-auto lg:min-h-[420px]"
         />
@@ -184,7 +202,7 @@ export function OnboardingWizard({
               <Titulo>
                 {tipoNegocio === "sob_medida" ? "Por quais etapas o trabalho passa?" : "O que vocês entregam?"}
               </Titulo>
-              <Apoio>Marque todas. Elas viram o seu primeiro fluxo, e nenhum projeto começa em branco.</Apoio>
+              <Apoio>Marque todas. Elas viram o seu primeiro fluxo, já com tarefas e prazos para você ajustar.</Apoio>
               <Opcoes
                 multiplo
                 rotulo="Entregas do escritório"
@@ -195,6 +213,24 @@ export function OnboardingWizard({
                 }
               />
               {acoes("entregas", entregas.length > 0)}
+            </>
+          )}
+
+          {tela === TELA.obra && (
+            <>
+              <Titulo>Que obra vocês fazem?</Titulo>
+              <Apoio>Cada uma vira um cronograma pronto, com fases, serviços e prazos para você ajustar.</Apoio>
+              <Opcoes
+                multiplo
+                rotulo="Tipos de obra"
+                opcoes={obrasDoTipo(tipoNegocio)}
+                marcada={(v) => obras.includes(v as TipoObra)}
+                onEscolher={(v) => {
+                  const obra = v as TipoObra;
+                  contexto({ obras: obras.includes(obra) ? obras.filter((o) => o !== obra) : [...obras, obra] });
+                }}
+              />
+              {acoes("obra", obras.length > 0)}
             </>
           )}
 
@@ -290,7 +326,12 @@ export function OnboardingWizard({
                   loading={concluindo}
                   onClick={() => void onConcluir({ ...respostas, dorPrincipal, etapaAtual: TELA.pronto }, plano)}
                 >
-                  {passo ? passo.titulo : "Entrar na Pilar"} <ArrowRight className="ml-2 h-4 w-4" />
+                  {passo
+                    ? passo.titulo
+                    : inicio === "explorar" && temProjetos
+                      ? "Ver o projeto de exemplo"
+                      : "Entrar na Pilar"}{" "}
+                  <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Acoes>
             </>
