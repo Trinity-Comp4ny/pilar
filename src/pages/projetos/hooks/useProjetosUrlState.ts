@@ -5,6 +5,7 @@ import {
   type ProjetosFilters,
   type DeadlineFilter,
   type DateField,
+  type RecorteProjetos,
 } from "@/pages/projetos/components/ProjetosFilterBar";
 import { formatKanbanSort, parseKanbanSort, type KanbanSort } from "@/lib/kanbanSort";
 
@@ -32,6 +33,7 @@ export function filtersToParams(
 ) {
   const params = new URLSearchParams();
   if (viewMode === "lista") params.set("v", "lista");
+  if (filters.recorte !== "todos") params.set("r", filters.recorte);
   if (filters.search) params.set("q", filters.search);
   if (filters.prioridades.length) params.set("prio", filters.prioridades.join(","));
   if (filters.pessoaIds.length) params.set("p", filters.pessoaIds.join(","));
@@ -55,6 +57,7 @@ export function parseFiltersFromParams(params: URLSearchParams): {
 } {
   return {
     filters: {
+      recorte: (["atencao", "meus"] as RecorteProjetos[]).find((r) => r === params.get("r")) ?? "todos",
       search: params.get("q") || "",
       prioridades: (params.get("prio")?.split(",").filter(Boolean) as ProjectPriority[]) || [],
       pessoaIds: params.get("p")?.split(",").filter(Boolean) || [],

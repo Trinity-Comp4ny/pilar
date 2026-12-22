@@ -1,5 +1,6 @@
 import { ProjetoIndicadoresOperacionais, type IndicadoresProjetoProps } from "./ProjetoIndicadoresOperacionais";
 import { Button } from "@/components/ui/button";
+import { useEvidencias } from "@/hooks/useConfirmacoes";
 import { useTarefas } from "@/hooks/tarefas/useTarefas";
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatDateLocal } from "@/lib/businessDays";
@@ -39,6 +40,7 @@ import {
 import { type LinkItem } from "@/components/LinksEditor";
 import { useAuth } from "@/contexts/AuthContext";
 import { CronogramaTab } from "./CronogramaTab";
+import { PrevisaoInformada } from "./PrevisaoInformada";
 import { PagamentosTab } from "./PagamentosTab";
 import { EscopoTab } from "./EscopoTab";
 import { DisciplinasTableView } from "./DisciplinasTableView";
@@ -350,6 +352,26 @@ export function ProjetoDetailTabs({
     handleTabChange("escopo");
   };
 
+  const { data: evidencias } = useEvidencias(projeto.id, activeTab === "disciplinas" && disciplinaView !== "tabela");
+  const previsoesPendentes = useMemo(
+    () =>
+      new Map(
+        [...(evidencias?.values() ?? [])].flatMap((e) =>
+          e.previsao && !e.previsao_aplicada ? [[e.disciplina_id, e.previsao] as const] : []
+        )
+      ),
+    [evidencias]
+  );
+  const previsaoInformada = (
+    <PrevisaoInformada
+      disciplinas={disciplinasLegacy}
+      evidencias={evidencias}
+      contrato={projeto.data_previsao}
+      canEdit={canEdit}
+      onAbrirEscopo={() => abrirAditivos()}
+    />
+  );
+
   const hoje = formatDateLocal(new Date());
   const tarefas = tarefasProjeto.data;
   const atrasadas = tarefas?.filter((tarefa) => tarefaAtrasada(tarefa, hoje)).length;
@@ -490,20 +512,27 @@ export function ProjetoDetailTabs({
                   </CardContent>
                 </Card>
               ) : disciplinaView === "gantt" ? (
-                <CronogramaTab
-                  disciplinas={disciplinasLegacy}
-                  projetoDataInicio={projeto.data_inicio}
-                  projetoDataPrevisao={projeto.data_previsao}
-                  onDatesChange={canEdit ? handleCronogramaDatesChange : undefined}
-                  onDisciplinaClick={handleDiscClick}
-                />
+                <div className="space-y-4">
+                  {previsaoInformada}
+                  <CronogramaTab
+                    previsoes={previsoesPendentes}
+                    disciplinas={disciplinasLegacy}
+                    projetoDataInicio={projeto.data_inicio}
+                    projetoDataPrevisao={projeto.data_previsao}
+                    onDatesChange={canEdit ? handleCronogramaDatesChange : undefined}
+                    onDisciplinaClick={handleDiscClick}
+                  />
+                </div>
               ) : segueFluxo ? (
-                <FluxoPipeline
-                  disciplinas={disciplinasLegacy}
-                  onOpenDisciplina={handleDiscClick}
-                  checklistCounts={checklistCounts}
-                  projetoDataPrevisao={projeto.data_previsao}
-                />
+                <div className="space-y-4">
+                  {previsaoInformada}
+                  <FluxoPipeline
+                    disciplinas={disciplinasLegacy}
+                    onOpenDisciplina={handleDiscClick}
+                    checklistCounts={checklistCounts}
+                    projetoDataPrevisao={projeto.data_previsao}
+                  />
+                </div>
               ) : (
                 <Card>
                   <EmptyState

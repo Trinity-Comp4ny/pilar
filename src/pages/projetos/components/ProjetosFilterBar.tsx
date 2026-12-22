@@ -18,7 +18,11 @@ export const DATE_FIELD_OPTIONS: { id: DateField; label: string }[] = [
   { id: "final", label: "Conclusão" },
 ];
 
+/** Recorte rápido do topo: tudo, o que pede atenção ou só o que é da pessoa. */
+export type RecorteProjetos = "todos" | "atencao" | "meus";
+
 export interface ProjetosFilters {
+  recorte: RecorteProjetos;
   search: string;
   pessoaIds: string[];
   prioridades: ProjectPriority[];
@@ -31,6 +35,7 @@ export interface ProjetosFilters {
 }
 
 export const EMPTY_FILTERS: ProjetosFilters = {
+  recorte: "todos",
   search: "",
   pessoaIds: [],
   prioridades: [],
@@ -73,7 +78,10 @@ export function ProjetosFilterBar({ pessoas, clientes, disciplinas, filters, onC
   // Peças da toolbar padrão (SPEC 124): vão dentro de <FilterBar> na página.
   return (
     <>
-      <FilterPopover count={filtroCount} onClear={() => onChange({ ...EMPTY_FILTERS, search: filters.search })}>
+      <FilterPopover
+        count={filtroCount}
+        onClear={() => onChange({ ...EMPTY_FILTERS, search: filters.search, recorte: filters.recorte })}
+      >
         <FiltersPanel
           pessoas={pessoas}
           clientes={clientes}
@@ -82,7 +90,7 @@ export function ProjetosFilterBar({ pessoas, clientes, disciplinas, filters, onC
           onChange={onChange}
         />
       </FilterPopover>
-      <FilterClear count={totalActive} onClick={() => onChange(EMPTY_FILTERS)} />
+      <FilterClear count={totalActive} onClick={() => onChange({ ...EMPTY_FILTERS, recorte: filters.recorte })} />
     </>
   );
 }

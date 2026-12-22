@@ -10,6 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAbrirCriacaoPelaUrl } from "@/hooks/useAbrirCriacaoPelaUrl";
+import { useEvidencias } from "@/hooks/useConfirmacoes";
+import { useMinhaPessoa } from "@/hooks/useMinhaPessoa";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PROJECT_PRIORITY_CONFIG, type ProjectPriority } from "@/constants";
 import { type Projeto, getDeadlineStatus } from "@/types/projetos";
@@ -18,7 +20,12 @@ import { ProjetoFormDialog } from "@/pages/projetos/components/ProjetoFormDialog
 import { ManageDisciplinasDialog } from "@/pages/projetos/components/ManageDisciplinasDialog";
 import { DisciplinasTab } from "@/pages/projetos/components/DisciplinasTab";
 import { CronogramaProjetosTab } from "@/pages/projetos/components/CronogramaProjetosTab";
-import { ProjetosFilterBar, EMPTY_FILTERS, type DeadlineFilter } from "@/pages/projetos/components/ProjetosFilterBar";
+import {
+  ProjetosFilterBar,
+  EMPTY_FILTERS,
+  type DeadlineFilter,
+  type RecorteProjetos,
+} from "@/pages/projetos/components/ProjetosFilterBar";
 import { ProjetosKPIs, ProjetosKPIsResumo } from "@/pages/projetos/components/ProjetosKPIs";
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { ProjetosEmptyState } from "@/pages/projetos/components/ProjetosEmptyState";
@@ -38,6 +45,8 @@ import {
   recortarDisciplinas,
   type CriteriosDisciplina,
 } from "@/pages/projetos/lib/filtroDisciplina";
+import { projetoTemDisciplinaDaPessoa } from "@/pages/projetos/lib/ordemPrioridade";
+import { pedeAtencao, resumirEvidencias } from "@/pages/projetos/lib/situacaoProjeto";
 import { useProjetosUrlState } from "@/pages/projetos/hooks/useProjetosUrlState";
 import { useProjetoStatusMove } from "@/pages/projetos/hooks/useProjetoStatusMove";
 import { PausarProjetoDialog } from "@/pages/projetos/components/PausarProjetoDialog";
@@ -65,6 +74,12 @@ const PROJETOS_SORT_ACESSORES: KanbanSortAccessors<Projeto> = {
 const VISAO_OPCOES: ViewOption<"quadro" | "lista">[] = [
   { value: "quadro", label: "Quadro", icon: LayoutGrid },
   { value: "lista", label: "Lista", icon: List },
+];
+
+const RECORTE_OPCOES: ViewOption<RecorteProjetos>[] = [
+  { value: "todos", label: "Todos" },
+  { value: "atencao", label: "Pedem atenção" },
+  { value: "meus", label: "Meus" },
 ];
 
 const carregarDetalhe = () => import("@/pages/projetos/ProjetoDetail");
@@ -226,7 +241,16 @@ export default function ProjetosKanban() {
     [filters.prioridades, filters.pessoaIds, disciplinaNomesSelected]
   );
 
+  const { data: minhaPessoa } = useMinhaPessoa();
+  const { data: evidencias } = useEvidencias();
+  const resumos = useMemo(() => resumirEvidencias(evidencias), [evidencias]);
+
   const matchesFilters = (projeto: Projeto): boolean => {
+    // O recorte só existe no quadro e na lista; Gantt, mapa e disciplinas têm os seus.
+    if (isColecao && filters.recorte === "atencao" && !pedeAtencao(projeto, resumos.get(projeto.id))) return false;
+    if (isColecao && filters.recorte === "meus") {
+      if (!minhaPessoa || !projetoTemDisciplinaDaPessoa(projeto, minhaPessoa.id)) return false;
+    }
     if (filters.search) {
       const q = filters.search.trim().toLowerCase();
       const haystack = `${projeto.nome} ${projeto.cliente_nome || ""}`.toLowerCase();
@@ -265,7 +289,7 @@ export default function ProjetosKanban() {
   const filteredProjetos = useMemo(
     () => projetos.filter(matchesFilters),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [projetos, filters, disciplinaNomesSelected]
+    [projetos, filters, disciplinaNomesSelected, resumos, minhaPessoa, isColecao]
   );
 
   // Na aba Disciplinas o filtro desce até a linha: só as disciplinas que atendem.
@@ -385,6 +409,15 @@ export default function ProjetosKanban() {
       }
     >
       {isColecao && <ViewSwitcher options={VISAO_OPCOES} value={viewMode} onChange={setViewMode} iconOnlyOnMobile />}
+      {isColecao && (
+        <ViewSwitcher
+          options={RECORTE_OPCOES}
+          value={filters.recorte}
+          onChange={(recorte) => setFilters((f) => ({ ...f, recorte }))}
+          ariaLabel="Quais projetos mostrar"
+          className="max-md:order-last"
+        />
+      )}
       <ProjetosFilterBar
         pessoas={pessoas}
         clientes={clientes}

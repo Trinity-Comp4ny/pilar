@@ -1,4 +1,5 @@
 import { addBusinessDays, formatDateLocal, isBusinessDay, nextBusinessDay, parseDateLocal } from "@/lib/businessDays";
+import type { DisciplinaResponsavel } from "@/types/projetos";
 
 /**
  * Projeção de datas e caminho crítico do fluxo de disciplinas (SPEC 162).
@@ -10,6 +11,18 @@ import { addBusinessDays, formatDateLocal, isBusinessDay, nextBusinessDay, parse
  */
 
 export type StatusNoFluxo = "concluido" | "em_andamento" | "atrasado" | "nao_iniciado" | "pausado";
+
+/** Mesma régua de `isDiscAtrasada`, mas contra o `hoje` recebido (testável). */
+export function statusNoFluxo(
+  disc: Pick<DisciplinaResponsavel, "status" | "data_final" | "data_previsao">,
+  hoje: string
+): StatusNoFluxo {
+  if (disc.status === "Concluído" || disc.data_final) return "concluido";
+  if (disc.status === "Pausada") return "pausado";
+  if (disc.data_previsao && disc.data_previsao < hoje) return "atrasado";
+  if (disc.status === "Em Andamento") return "em_andamento";
+  return "nao_iniciado";
+}
 
 export interface NoFluxo {
   key: string;

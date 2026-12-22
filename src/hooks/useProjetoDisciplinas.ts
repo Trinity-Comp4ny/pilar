@@ -31,6 +31,7 @@ interface RawDisciplinaRow {
   data_inicio: string | null;
   data_fim: string | null;
   data_fim_real: string | null;
+  data_fim_base?: string | null;
   observacoes: string | null;
   prioridade: string | null;
   justificativa_atraso: string | null;
@@ -62,6 +63,7 @@ function mapRowToDb(row: RawDisciplinaRow): ProjetoDisciplinaDB {
     data_inicio: row.data_inicio,
     data_fim: row.data_fim,
     data_fim_real: row.data_fim_real,
+    data_fim_base: row.data_fim_base,
     observacoes: row.observacoes,
     prioridade: row.prioridade,
     justificativa_atraso: row.justificativa_atraso,

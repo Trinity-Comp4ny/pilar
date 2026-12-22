@@ -87,7 +87,7 @@ describe("ações de confirmação", () => {
     render(<Tela evidencia={e({ pedido_id: "c0", confirmacao_id: "c1", previsao: "2027-01-10" })} />);
     expect(screen.getByRole("button", { name: "Pedido já enviado" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: /^Usar previsão de 10\/01/ }));
-    expect(h.aplicar).toHaveBeenCalledWith("c1");
+    expect(h.aplicar).toHaveBeenCalledWith({ confirmacaoId: "c1" });
     expect(h.erro).toHaveBeenCalledWith("Prazo não atualizado", expect.anything());
     expect(h.ok).not.toHaveBeenCalled();
   });

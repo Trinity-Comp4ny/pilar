@@ -115,16 +115,19 @@ describe("gravações", () => {
     const aplicar = renderHook(() => useAplicarPrevisao(), { wrapper });
     const confirmar = renderHook(() => useConfirmarDisciplina(), { wrapper });
     await act(() => pedir.result.current.mutateAsync("d1"));
-    await act(() => aplicar.result.current.mutateAsync("c1"));
+    await act(() => aplicar.result.current.mutateAsync({ confirmacaoId: "c1" }));
     expect(chamadas("disciplina_confirmacao_pedir")).toEqual([{ p_disciplina: "d1" }]);
     expect(chamadas("disciplina_previsao_aplicar")).toEqual([{ p_confirmacao: "c1" }]);
+    const sucessoras = [{ id: "d2", inicio: "2027-02-15", fim: "2027-02-26" }];
+    await act(() => aplicar.result.current.mutateAsync({ confirmacaoId: "c2", sucessoras }));
+    expect(chamadas("disciplina_previsao_aplicar")[1]).toEqual({ p_confirmacao: "c2", p_sucessoras: sucessoras });
 
     const erro = { message: "sem permissão" };
     for (const fn of ["disciplina_confirmacao_pedir", "disciplina_previsao_aplicar", "disciplina_confirmar"])
       supabaseFake.respondRpc(fn, { error: erro });
     await act(async () => {
       await expect(pedir.result.current.mutateAsync("d1")).rejects.toEqual(erro);
-      await expect(aplicar.result.current.mutateAsync("c1")).rejects.toEqual(erro);
+      await expect(aplicar.result.current.mutateAsync({ confirmacaoId: "c1" })).rejects.toEqual(erro);
       await expect(confirmar.result.current.mutateAsync({ disciplinaId: "d1", resposta: "nao_sei" })).rejects.toEqual(
         erro
       );

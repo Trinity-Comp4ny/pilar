@@ -30,6 +30,7 @@ import {
   getResponsaveisList,
 } from "@/types/projetos";
 import { formatDateShort } from "@/lib/format";
+import { CronogramaLegenda, type MarkerDef } from "./CronogramaLegenda";
 
 interface CronogramaTabProps {
   disciplinas: DisciplinaResponsavel[];
@@ -37,18 +38,11 @@ interface CronogramaTabProps {
   projetoDataPrevisao?: string;
   onDatesChange?: (discIdx: number, updates: { data_inicio?: string; data_previsao?: string }) => Promise<void>;
   onDisciplinaClick?: (disc: DisciplinaResponsavel) => void;
+  /** Previsão informada e ainda não aplicada, por id da disciplina (SPEC 182). */
+  previsoes?: Map<string, string>;
 }
 
 const CHIP_COLLISION_PCT = 6;
-
-interface MarkerDef {
-  id: string;
-  pct: number;
-  label: string;
-  lineClass: string;
-  chipClass: string;
-  chipRow: 0 | 1;
-}
 
 function formatDateBR(d: string | undefined | Date): string {
   if (!d) return "—";
@@ -62,6 +56,7 @@ export function CronogramaTab({
   projetoDataPrevisao,
   onDatesChange,
   onDisciplinaClick,
+  previsoes,
 }: CronogramaTabProps) {
   const isMobile = useIsMobile();
   const [zoom, setZoom] = useState<ZoomLevel>("months");
@@ -84,6 +79,8 @@ export function CronogramaTab({
         parseDate(disc.data_inicio),
         parseDate(disc.data_previsao),
         parseDate(disc.data_final),
+        parseDate(disc.data_base),
+        parseDate(previsoes?.get(disc.id ?? "")),
         ...resps.flatMap((r) => [parseDate(r.data_inicio), parseDate(r.data_previsao), parseDate(r.data_final)]),
       ].filter(Boolean) as Date[];
 
@@ -145,11 +142,34 @@ export function CronogramaTab({
         if (leftPct + widthPct > 100) widthPct = 100 - leftPct;
       }
 
-      return { disc, start, end, resps, atrasada, deadlineStatus, status, colors, leftPct, widthPct, beyondProjectEnd };
+      // Linha de base só aparece quando a data combinada mudou.
+      const baseEnd = parseDate(disc.data_base);
+      const base =
+        start && baseEnd && baseEnd > start && disc.data_base !== toIso(end ?? start)
+          ? barPosition(start, baseEnd, tlStart, tlEnd)
+          : null;
+      const prev = parseDate(previsoes?.get(disc.id ?? ""));
+      const previsaoPct = prev && totalDays > 0 ? (diffDays(tlStart, prev) / totalDays) * 100 : null;
+
+      return {
+        disc,
+        start,
+        end,
+        resps,
+        atrasada,
+        deadlineStatus,
+        status,
+        colors,
+        leftPct,
+        widthPct,
+        beyondProjectEnd,
+        base,
+        previsaoPct,
+      };
     });
 
     return { timelineStart: tlStart, timelineEnd: tlEnd, columns: cols, rows: rowData };
-  }, [disciplinas, projetoDataInicio, projetoDataPrevisao, zoom]);
+  }, [disciplinas, projetoDataInicio, projetoDataPrevisao, zoom, previsoes]);
 
   const todayPct = useMemo(() => {
     const today = new Date();
@@ -272,7 +292,7 @@ export function CronogramaTab({
     projetoPrevisaoPct >= 0 && {
       id: "previsao",
       pct: projetoPrevisaoPct,
-      label: `PREV. · ${parseDate(projetoDataPrevisao) ? formatDateShort(parseDate(projetoDataPrevisao)!) : ""}`,
+      label: `◆ ENTREGA · ${parseDate(projetoDataPrevisao) ? formatDateShort(parseDate(projetoDataPrevisao)!) : ""}`,
       lineClass: "bg-status-review",
       chipClass: "bg-status-review",
     },
@@ -624,6 +644,10 @@ export function CronogramaTab({
                                   <div className="text-xs text-muted-foreground space-y-0.5">
                                     <p>Início: {formatDateBR(geo.start)}</p>
                                     <p>Previsão: {formatDateBR(geo.end)}</p>
+                                    {row.base && <p>Combinado: {formatDateBR(row.disc.data_base!)}</p>}
+                                    {row.previsaoPct !== null && (
+                                      <p>Nova previsão informada: {formatDateBR(previsoes!.get(row.disc.id!)!)}</p>
+                                    )}
                                     {row.disc.data_final && <p>Conclusão: {formatDateBR(row.disc.data_final)}</p>}
                                     <p className="text-muted-foreground/60">
                                       Duração: {diffDays(geo.start, geo.end)} dias
@@ -642,6 +666,21 @@ export function CronogramaTab({
                                 </div>
                               </TooltipContent>
                             </Tooltip>
+                          )}
+
+                          {row.base && !isThisDragging && (
+                            <div
+                              data-testid="linha-de-base"
+                              className="absolute bottom-1 h-1 rounded-full bg-muted-foreground/40 pointer-events-none"
+                              style={{ left: `${row.base.leftPct}%`, width: `${row.base.widthPct}%` }}
+                            />
+                          )}
+                          {row.previsaoPct !== null && !isThisDragging && (
+                            <div
+                              data-testid="previsao-informada"
+                              className="absolute top-3 z-20 h-8 border-l-2 border-dashed border-foreground pointer-events-none"
+                              style={{ left: `${row.previsaoPct}%` }}
+                            />
                           )}
 
                           {/* Floating drag label — follows cursor, shows what's changing */}
@@ -675,31 +714,7 @@ export function CronogramaTab({
         </CardContent>
       </Card>
 
-      {/* Legend */}
-      <div className="flex items-center justify-center flex-wrap gap-4 text-xs text-muted-foreground">
-        {Object.entries(DISCIPLINA_STATUS_COLORS).map(([status, colors]) => (
-          <div key={status} className="flex items-center gap-1.5">
-            <div className={cn("h-2.5 w-6 rounded-sm", colors.bar)} />
-            <span>{rotuloStatusDisciplina(status)}</span>
-          </div>
-        ))}
-        {timelineMarkers.map((marker) => (
-          <div key={marker.id} className="flex items-center gap-1.5">
-            <div className={cn("h-2.5 w-0.5", marker.lineClass)} />
-            <span>
-              {marker.id === "inicio" && "Início do projeto"}
-              {marker.id === "hoje" && "Hoje"}
-              {marker.id === "previsao" && "Previsão do projeto"}
-            </span>
-          </div>
-        ))}
-        {onDatesChange && (
-          <div className="flex items-center gap-1.5 text-muted-foreground/50">
-            <span>↔</span>
-            <span>Arraste as bordas para ajustar datas</span>
-          </div>
-        )}
-      </div>
+      <CronogramaLegenda marcadores={timelineMarkers} podeArrastar={!!onDatesChange} temPrevisao={!!previsoes?.size} />
     </div>
   );
 }
