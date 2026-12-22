@@ -106,6 +106,8 @@ interface DataTableProps<T> {
   loadingLabel?: string;
   /** Largura mínima da tabela (rolagem horizontal abaixo disso). */
   minWidth?: string;
+  /** Larguras vêm só dos cabeçalhos: tabelas empilhadas com as mesmas colunas ficam alinhadas. */
+  larguraFixa?: boolean;
   /** Altura máxima com rolagem vertical. */
   maxHeight?: string;
   /**
@@ -177,6 +179,7 @@ export function DataTable<T>({
   loadingRows = 6,
   loadingLabel,
   minWidth,
+  larguraFixa,
   maxHeight,
   enableRowSelection = false,
   onSelectionChange,
@@ -551,7 +554,10 @@ export function DataTable<T>({
   return (
     <div className={cn("w-full", maxHeight && "overflow-y-auto")} style={maxHeight ? { maxHeight } : undefined}>
       {/* max(): o minWidth inline substituía o min-w-full da tabela e ela encolhia no conteúdo. */}
-      <Table style={minWidth ? { minWidth: `max(100%, ${minWidth})` } : undefined}>
+      <Table
+        className={larguraFixa ? "w-full table-fixed" : undefined}
+        style={minWidth ? { minWidth: `max(100%, ${minWidth})` } : undefined}
+      >
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {selectionHead}

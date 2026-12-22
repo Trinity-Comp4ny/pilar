@@ -3,21 +3,18 @@ import { useMemo, useState } from "react";
 import type { DisciplinaResponsavel } from "@/types/projetos";
 import { formatDate, formatDateShort } from "@/lib/format";
 import { formatDateLocal } from "@/lib/businessDays";
-import { diasUteisEntre, projetarFluxo, type NoFluxo, type StatusNoFluxo } from "@/pages/projetos/lib/fluxoGrafo";
+import {
+  diasUteisEntre,
+  projetarFluxo,
+  statusNoFluxo,
+  type NoFluxo,
+  type StatusNoFluxo,
+} from "@/pages/projetos/lib/fluxoGrafo";
 import type { ChecklistCounts } from "@/pages/projetos/hooks/useProjetoDisciplinaChecklist";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
 import { cn } from "@/lib/utils";
 import { FluxoPipelineGraph, type FluxoNodeStatus, type FluxoPipelineStage } from "./FluxoPipelineGraph";
-
-/** Mesma régua de `isDiscAtrasada`, mas contra o `hoje` recebido (testável). */
-function getDiscStatusFluxo(disc: DisciplinaResponsavel, hoje: string): StatusNoFluxo {
-  if (disc.status === "Concluído" || disc.data_final) return "concluido";
-  if (disc.status === "Pausada") return "pausado";
-  if (disc.data_previsao && disc.data_previsao < hoje) return "atrasado";
-  if (disc.status === "Em Andamento") return "em_andamento";
-  return "nao_iniciado";
-}
 
 /** O grafo só desenha 4 estados; pausada aparece como aguardando (prazo congelado). */
 function statusVisual(status: StatusNoFluxo): FluxoNodeStatus {
@@ -72,7 +69,7 @@ export function FluxoPipeline({
     etapas.forEach((etapa, idx) => {
       etapa.disciplinas.forEach((disc, i) => {
         const key = nodeKeyFor(disc, etapa.etapa, i);
-        const status = getDiscStatusFluxo(disc, hoje);
+        const status = statusNoFluxo(disc, hoje);
         discPorKey.set(key, disc);
         statusPorKey.set(key, status);
         etapaDaKey.set(key, idx);

@@ -4,34 +4,21 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PageToolbar } from "@/components/PageSlots";
 import { FilterBar, FilterSelect } from "@/components/filters/FilterBar";
-import { Badge } from "@/components/ui/badge";
-import { Search, User, Briefcase, GraduationCap, Crown, Trash2, Pencil, Users } from "lucide-react";
+import { AvatarStack } from "@/components/AvatarStack";
+import { StatusBadge } from "@/components/StatusBadge";
+import { Search, Trash2, Pencil, Users } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
-import {
-  CONTRACT_TYPES,
-  CONTRACT_TYPE_LABELS,
-  CONTRACT_TYPE_COLORS,
-  PESSOA_STATUS_LABELS,
-  PESSOA_STATUS_COLORS,
-  type ContractType,
-  type PessoaStatus,
-} from "@/constants";
-import { cn } from "@/lib/utils";
+import { CONTRACT_TYPE_LABELS, PESSOA_STATUS, type ContractType } from "@/constants";
+import { ondeTrabalha, textoAtrasadas, textoSemana, type Carga } from "../lib/cargaDaEquipe";
 import type { Pessoa } from "../types";
-
-const TIPO_ICON: Record<string, typeof User> = {
-  [CONTRACT_TYPES.CLT]: User,
-  [CONTRACT_TYPES.PJ]: Briefcase,
-  [CONTRACT_TYPES.ESTAGIARIO]: GraduationCap,
-  [CONTRACT_TYPES.SOCIO]: Crown,
-  [CONTRACT_TYPES.TERCEIRIZADO]: Briefcase,
-};
 
 interface PessoaTableProps {
   pessoas: Pessoa[];
   isLoading: boolean;
   isAdmin: boolean;
+  /** Trabalho aberto por pessoa; ausente enquanto carrega ou se a leitura falhou. */
+  cargas?: Map<string, Carga>;
   onRowClick: (pessoa: Pessoa) => void;
   onEditClick: (pessoa: Pessoa, e?: React.MouseEvent) => void;
   onDeleteClick: (id: string) => void;
@@ -56,7 +43,15 @@ const fuzzyMatch = (text: string, query: string) => {
   return true;
 };
 
-export function PessoaTable({ pessoas, isLoading, isAdmin, onRowClick, onEditClick, onDeleteClick }: PessoaTableProps) {
+export function PessoaTable({
+  pessoas,
+  isLoading,
+  isAdmin,
+  cargas,
+  onRowClick,
+  onEditClick,
+  onDeleteClick,
+}: PessoaTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCargo, setFilterCargo] = useState("todos");
 
@@ -95,65 +90,70 @@ export function PessoaTable({ pessoas, isLoading, isAdmin, onRowClick, onEditCli
     });
   }, [pessoas, searchTerm, filterCargo]);
 
+  const semana = (p: Pessoa) => {
+    const c = cargas?.get(p.id);
+    if (!cargas) return null;
+    return (
+      <span className="whitespace-nowrap text-[13px] tabular-nums">
+        <span className={c?.semana ? "text-foreground" : "text-muted-foreground"}>{textoSemana(c?.semana ?? 0)}</span>
+        {!!c?.atrasadas && <span className="font-medium text-danger-strong"> · {textoAtrasadas(c.atrasadas)}</span>}
+      </span>
+    );
+  };
+
   const columns: ColumnDef<Pessoa>[] = [
     {
       key: "nome",
       mobile: "title",
-      header: "Nome",
+      header: "Pessoa",
       className: "font-medium",
       getSortValue: (p) => p.nome,
       cell: (p) => (
-        <div className="flex items-center gap-2">
-          <div className="bg-muted p-1.5 rounded-full">
-            {(() => {
-              const Icon = TIPO_ICON[p.tipo_contrato] || User;
-              return <Icon size={14} />;
-            })()}
+        <div className="flex items-center gap-3">
+          <AvatarStack pessoas={[p.nome]} max={1} />
+          <div className="min-w-0">
+            <span className="flex items-center gap-2">
+              {p.nome}
+              {p.status && p.status !== PESSOA_STATUS.ATIVO && <StatusBadge domain="pessoa" status={p.status} />}
+            </span>
+            {p.cargo && (
+              <span className="block truncate text-xs font-normal text-muted-foreground">{p.cargo.trim()}</span>
+            )}
           </div>
-          {p.nome}
         </div>
       ),
     },
     {
       key: "tipo",
-      mobile: "badge",
-      header: "Tipo",
+      mobile: "subtitle",
+      header: "Vínculo",
+      className: "text-[13px] text-ink-soft",
       getSortValue: (p) => p.tipo_contrato,
       cell: (p) => (
-        <Badge
-          variant="outline"
-          className={cn(
-            "border",
-            CONTRACT_TYPE_COLORS[p.tipo_contrato as ContractType] || "bg-muted text-ink-soft border-border"
-          )}
-        >
+        <>
           {CONTRACT_TYPE_LABELS[p.tipo_contrato as ContractType] || p.tipo_contrato}
-        </Badge>
+          <span className="block md:hidden">{semana(p)}</span>
+        </>
       ),
     },
     {
-      key: "status",
-      mobile: "trailing",
-      header: "Status",
-      getSortValue: (p) => p.status || "ativo",
-      cell: (p) => (
-        <Badge variant="outline" className={cn("border", PESSOA_STATUS_COLORS[(p.status || "ativo") as PessoaStatus])}>
-          {PESSOA_STATUS_LABELS[(p.status || "ativo") as PessoaStatus]}
-        </Badge>
-      ),
+      key: "onde",
+      header: "Trabalhando em",
+      className: "text-[13px] text-ink-soft",
+      getSortValue: (p) => (cargas?.get(p.id)?.projetos ?? 0) + (cargas?.get(p.id)?.obras ?? 0),
+      cell: (p) => ondeTrabalha(cargas?.get(p.id)) ?? <span className="text-muted-foreground">—</span>,
     },
     {
-      key: "cargo",
-      mobile: "subtitle",
-      header: "Cargo",
-      getSortValue: (p) => p.cargo ?? "",
-      cell: (p) => p.cargo,
+      key: "semana",
+      header: "Até domingo",
+      getSortValue: (p) => (cargas?.get(p.id)?.semana ?? 0) + (cargas?.get(p.id)?.atrasadas ?? 0),
+      cell: semana,
     },
     {
       key: "telefone",
       header: "Telefone",
-      className: "hidden md:table-cell",
-      cell: (p) => p.telefone || "-",
+      className: "hidden md:table-cell text-[13px] text-ink-soft",
+      cell: (p) => p.telefone || <span className="text-muted-foreground">—</span>,
     },
     ...(isAdmin
       ? [

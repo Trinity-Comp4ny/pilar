@@ -12,7 +12,7 @@ describe("FilterSelect", () => {
     render(<FilterSelect label="Status" value="todos" emptyValue="todos" onChange={() => {}} options={OPCOES} />);
     const gatilho = screen.getByRole("button", { name: "Status" });
     expect(gatilho).toHaveTextContent("Status");
-    expect(gatilho).not.toHaveClass("bg-brand");
+    expect(gatilho).not.toHaveClass("bg-brand-soft");
   });
 
   it("ativo mostra Rótulo: opção, fica verde e limpa pelo x", () => {
@@ -21,7 +21,7 @@ describe("FilterSelect", () => {
     // O nome acessível acompanha o texto visível (WCAG 2.5.3, regra label-content-name-mismatch do Axe).
     const gatilho = screen.getByRole("button", { name: "Status: Pago" });
     expect(gatilho).toHaveTextContent("Status: Pago");
-    expect(gatilho).toHaveClass("bg-brand", "text-ink");
+    expect(gatilho).toHaveClass("bg-brand-soft", "text-ink");
     fireEvent.click(screen.getByRole("button", { name: "Limpar filtro Status" }));
     expect(onChange).toHaveBeenCalledWith("todos");
   });
@@ -49,7 +49,7 @@ describe("FilterPopover", () => {
       </FilterPopover>
     );
     const gatilho = screen.getByRole("button", { name: "Filtros" });
-    expect(gatilho).toHaveClass("bg-brand");
+    expect(gatilho).toHaveClass("bg-brand-soft");
     expect(gatilho).toHaveTextContent("3");
   });
 });

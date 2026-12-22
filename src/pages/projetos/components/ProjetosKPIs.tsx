@@ -55,7 +55,7 @@ export function ProjetosKPIsResumo({ projetos }: { projetos: Projeto[] }) {
       itens={[
         { texto: `${stats.total} ativos` },
         { texto: `${stats.atrasados} em atraso`, alerta: stats.atrasados > 0 },
-        { texto: `${stats.proximos} entregas em 7 dias` },
+        { texto: `${stats.proximos} ${stats.proximos === 1 ? "entrega" : "entregas"} em 7 dias` },
         ...(can("financeiro")
           ? [{ texto: `${formatCurrency(stats.valorPipeline, { compact: true })} em pipeline` }]
           : []),

@@ -23,7 +23,7 @@ import {
   useAdiarPendencia,
   useAgentePendencias,
   useDispensarPendencia,
-} from "@/pages/chat/hooks/useAgentePendencias";
+} from "@/hooks/useAgentePendencias";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CobrancaDrawer } from "./CobrancaDrawer";
@@ -34,7 +34,7 @@ import { useMcpProjetosPendencias } from "./hooks/useMcpProjetos";
 import { McpProjetoCard } from "./McpProjetoCard";
 import { McpFinanceiroCard } from "./McpFinanceiroCard";
 import { PendenciaCard } from "./PendenciaCard";
-import { AREAS, agrupar, contarPorArea, plural } from "./lib/pendencias";
+import { AREAS, agrupar, contarPorArea, plural } from "@/lib/pendencias";
 import { ListaViva } from "@/components/motion/ListaViva";
 
 const HEARTBEAT_STALE_HORAS = 30; // roda diariamente às 06:15 UTC; folga sobre 24h pra não alarmar à toa

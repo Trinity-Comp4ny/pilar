@@ -112,6 +112,7 @@ export default function PropostaPagina() {
               onEnviar={setEnviando}
               onEditar={() => ir(1)}
               onExcluir={() => setConfirmarExclusao(true)}
+              abrirRetorno={params.get("retorno") === "1"}
             />
           ) : (
             <fieldset disabled={!editavel} className="min-w-0">

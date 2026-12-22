@@ -43,6 +43,9 @@ vi.mock("@/hooks/useProjetoDisciplinas", () => ({
   }),
 }));
 
+const obrasQ = vi.hoisted(() => ({ data: [] as unknown[], podeVer: true, isError: false }));
+vi.mock("@/pages/projetos/hooks/useObrasCronograma", () => ({ useObrasCronograma: () => obrasQ }));
+
 Element.prototype.scrollIntoView ??= () => {};
 Element.prototype.scrollTo ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
@@ -139,6 +142,7 @@ describe("CronogramaProjetosTab", () => {
     pessoa.data = null;
     pessoa.isPending = false;
     reord.isPending = false;
+    Object.assign(obrasQ, { data: [], podeVer: true, isError: false });
   });
 
   it("sem projetos mostra o vazio", () => {
@@ -167,30 +171,9 @@ describe("CronogramaProjetosTab", () => {
     expect(screen.getByText("Nenhum projeto com datas para exibir")).toBeInTheDocument();
   });
 
-  it("filtro por cliente, seleção múltipla e limpar seleção", async () => {
-    montar();
-    fireEvent.click(screen.getByRole("button", { name: /^Cliente/ }));
-    fireEvent.click(await screen.findByRole("option", { name: /Ana Cliente/ }));
-    await waitFor(() => expect(barra("Galpão Norte")).toBeUndefined());
-    expect(barra("Residência Silva")).toBeTruthy();
-    fireEvent.click(screen.getByRole("option", { name: /Bruno Cliente/ }));
-    expect(await screen.findByText("2 selecionados")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("option", { name: /Ana Cliente/ }));
-    fireEvent.click(screen.getByRole("option", { name: "Limpar seleção" }));
-    await waitFor(() => expect(barra("Galpão Norte")).toBeTruthy());
-  });
-
-  it("filtro por responsável", async () => {
-    montar();
-    fireEvent.click(screen.getByRole("button", { name: /^Responsável/ }));
-    fireEvent.click(await screen.findByRole("option", { name: /Bia/ }));
-    await waitFor(() => expect(barra("Residência Silva")).toBeUndefined());
-    expect(barra("Galpão Norte")).toBeTruthy();
-  });
-
   it("Meus projetos sem pessoa vinculada orienta e volta para todos", async () => {
     montar();
-    fireEvent.click(screen.getByRole("button", { name: "Meus projetos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Meus" }));
     expect(await screen.findByText("Nenhum projeto com disciplina sua")).toBeInTheDocument();
     expect(rota.atual).toContain("meus=1");
     fireEvent.click(screen.getByRole("button", { name: "Ver todos os projetos" }));
@@ -235,7 +218,7 @@ describe("CronogramaProjetosTab", () => {
 
   it("zoom em semanas e botão hoje", () => {
     montar();
-    fireEvent.click(screen.getByRole("button", { name: /Semanas/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Semana" }));
     fireEvent.click(screen.getByRole("button", { name: /Hoje/ }));
     expect(barra("Residência Silva")).toBeTruthy();
   });
@@ -250,5 +233,96 @@ describe("CronogramaProjetosTab", () => {
   it("quem pode reordenar vê a alça sem filtros", () => {
     montar({ canReorder: true });
     expect(screen.getAllByLabelText(/Arrastar para reordenar/).length).toBe(2);
+  });
+
+  describe("com obras", () => {
+    const obra = {
+      id: "o-1",
+      nome: "Obra Horizonte",
+      status: "em_andamento",
+      cliente_id: "c-1",
+      responsavel_id: "pes-1",
+      data_inicio_prevista: "2026-02-01",
+      data_fim_prevista: "2027-05-30",
+      data_inicio_real: null,
+      data_fim_real: null,
+      responsavel: { id: "pes-1", nome: "Ana" },
+      obra_frente: [
+        { id: "f-1", nome: "Fundação", nivel: "fase", ordem: 1, data_inicio: "2026-02-01", data_fim: "2026-05-01" },
+        { id: "f-2", nome: "Cobertura", nivel: "fase", ordem: 2, data_inicio: null, data_fim: null },
+      ],
+    };
+    const recortar = (nome: string) => {
+      fireEvent.keyDown(screen.getByRole("combobox", { name: "Projetos ou obras" }), { key: "Enter" });
+      fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: nome }));
+    };
+    const barraObra = () => screen.queryByRole("button", { name: "Abrir o cronograma da obra Obra Horizonte" });
+
+    beforeEach(() => {
+      obrasQ.data = [obra];
+    });
+
+    it("mostra as obras abaixo dos projetos, com as fases, e abre a obra no clique", () => {
+      montar();
+      expect(screen.getByText("Projeto ou obra")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Expandir fases de Obra Horizonte" }));
+      expect(screen.getAllByText("Fundação")).toHaveLength(2);
+      expect(screen.getByText("sem datas")).toBeInTheDocument();
+      fireEvent.click(barraObra()!);
+      expect(rota.atual).toBe("/obras/o-1?tab=cronograma");
+    });
+
+    it("recorta só projetos ou só obras", () => {
+      montar();
+      recortar("Só projetos");
+      expect(barraObra()).toBeNull();
+      expect(barra("Residência Silva")).toBeTruthy();
+      recortar("Só obras");
+      expect(barraObra()).toBeInTheDocument();
+      expect(barra("Residência Silva")).toBeUndefined();
+    });
+
+    it("obra sem fase, atrasada ou sem data é dita na tela", () => {
+      obrasQ.data = [
+        { ...obra, data_fim_prevista: "2026-03-01", obra_frente: [] },
+        { ...obra, id: "o-2", nome: "Casa sem data", data_inicio_prevista: null, obra_frente: [] },
+      ];
+      montar();
+      expect(screen.getByLabelText("Em atraso")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Expandir fases de Obra Horizonte" }));
+      expect(screen.getByText("Nenhuma fase cadastrada")).toBeInTheDocument();
+      expect(screen.getByText(/2 sem data de início ou previsão: Sem datas, Casa sem data/)).toBeInTheDocument();
+    });
+
+    it("sem permissão não há recorte; com erro avisa que só há projetos", () => {
+      Object.assign(obrasQ, { data: [], podeVer: false, isError: true });
+      montar();
+      expect(screen.queryByRole("combobox", { name: "Projetos ou obras" })).not.toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar as obras");
+    });
+
+    it("calendário fica na URL, navega pelos meses e abre a obra", () => {
+      const agora = new Date();
+      const fim = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-28`;
+      obrasQ.data = [{ ...obra, data_fim_prevista: fim }];
+      mobile.value = true;
+      montar();
+      fireEvent.click(screen.getByRole("button", { name: "Calendário" }));
+      expect(rota.atual).toContain("visao=calendario");
+      fireEvent.click(screen.getByRole("button", { name: "Próximo mês" }));
+      expect(screen.queryByText("Fim da obra")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Hoje" }));
+      fireEvent.click(screen.getByText("Fim da obra"));
+      expect(rota.atual).toBe("/obras/o-1?tab=cronograma");
+    });
+
+    it("volta do calendário para a linha do tempo", () => {
+      montar({}, "/projetos/cronograma?visao=calendario");
+      expect(screen.getByText("Seg")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Mês anterior" }));
+      fireEvent.click(screen.getByRole("button", { name: "Linha do tempo" }));
+      expect(rota.atual).not.toContain("visao");
+      expect(barraObra()).toBeInTheDocument();
+    });
   });
 });

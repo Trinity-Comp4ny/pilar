@@ -1,14 +1,8 @@
-import { Check, ChevronDown, ChevronRight, ArrowDownCircle, ArrowUpCircle, MoreHorizontal, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Check, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { PontoStatus } from "@/components/StatusBadge";
+import { RowActions } from "@/components/data/RowActions";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import type { StatusTone } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDateDisplay } from "@/lib/dateUtils";
@@ -40,6 +34,12 @@ const STATUS_LABEL: Record<GrupoParcelaResumo["status"], string> = {
   aberto: "Em aberto",
   parcial: "Parcial",
   quitado: "Quitado",
+};
+
+const TOM: Record<GrupoParcelaResumo["status"], StatusTone> = {
+  aberto: "info",
+  parcial: "warning",
+  quitado: "positive",
 };
 
 export function LancamentosGroupRow({
@@ -96,32 +96,21 @@ export function LancamentosGroupRow({
           />
         </td>
       )}
-      <td className={cellPad}>
-        <span
-          className={cn(
-            "inline-flex items-center justify-center h-7 w-7 rounded-full",
-            isReceita ? "bg-positive/10 text-positive-strong" : "bg-negative/10 text-negative-strong"
-          )}
-        >
-          {isReceita ? <ArrowUpCircle className="h-4 w-4" /> : <ArrowDownCircle className="h-4 w-4" />}
-        </span>
-      </td>
       <td className={cn(cellPad, cellTextSize, "text-muted-foreground whitespace-nowrap")}>{proximaLabel}</td>
-      <td className={cn(cellPad, "font-semibold max-w-[200px] 2xl:max-w-[280px]", cellTextSize)}>
-        <span className="inline-flex w-full items-center gap-1.5">
+      <td className={cn(cellPad, "max-w-[260px] 2xl:max-w-[380px]", cellTextSize)}>
+        <span className="flex items-center gap-1.5">
           {isExpanded ? (
-            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           )}
-          <span className="truncate">{groupDesc}</span>
+          <span className="min-w-0">
+            <span className="block truncate font-medium">{groupDesc}</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {[first.contraparte_nome, parcelaLabel].filter(Boolean).join(" · ")}
+            </span>
+          </span>
         </span>
-      </td>
-      <td
-        className={cn(cellPad, "max-w-[140px] truncate 2xl:max-w-[200px]", cellTextSize)}
-        title={first.contraparte_nome ?? undefined}
-      >
-        {first.contraparte_nome || "-"}
       </td>
       <td
         className={cn(cellPad, "max-w-[130px] truncate 2xl:max-w-[200px]", cellTextSize)}
@@ -135,7 +124,6 @@ export function LancamentosGroupRow({
       >
         {first.projeto_nome || "-"}
       </td>
-      <td className={cn(cellPad, "text-xs text-muted-foreground whitespace-nowrap")}>{parcelaLabel}</td>
       <td className={cn(cellPad, "whitespace-nowrap text-right tabular-nums", cellTextSize)}>
         <div className={cn("font-semibold", isReceita ? "text-positive-strong" : "text-negative-strong")}>
           {isReceita ? "+" : "−"} {formatCurrency(totalPlano)}
@@ -145,41 +133,17 @@ export function LancamentosGroupRow({
         )}
       </td>
       <td className={cellPad}>
-        <Badge
-          variant="secondary"
-          className={cn(
-            "text-xs",
-            status === "quitado" && isReceita && "bg-brand text-ink",
-            status === "quitado" && !isReceita && "bg-negative text-white",
-            status === "parcial" && "bg-warning-soft text-warning-strong"
-          )}
-        >
-          {STATUS_LABEL[status]}
-        </Badge>
+        <PontoStatus tom={TOM[status]}>{STATUS_LABEL[status]}</PontoStatus>
       </td>
       <td className={cellPad} onClick={(e) => e.stopPropagation()}>
         {canEdit && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" aria-label="Mais opções">
-                <MoreHorizontal className="h-3.5 w-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="text-xs">
-              <DropdownMenuItem className="text-xs gap-2" onSelect={() => onMarkPaid(items)}>
-                <Check className="h-3.5 w-3.5 text-positive-strong" />
-                Marcar todas como pagas
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-xs gap-2 text-danger-mid focus:text-danger-mid"
-                onSelect={() => onDeleteGroup(items)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Excluir grupo inteiro
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <RowActions
+            label={groupDesc}
+            actions={[
+              { label: "Marcar todas como pagas", icon: Check, onClick: () => onMarkPaid(items) },
+              { label: "Excluir grupo inteiro", icon: Trash2, destructive: true, onClick: () => onDeleteGroup(items) },
+            ]}
+          />
         )}
       </td>
     </tr>

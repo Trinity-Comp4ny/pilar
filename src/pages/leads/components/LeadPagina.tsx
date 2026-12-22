@@ -44,6 +44,7 @@ import { useLeadAtividades } from "../hooks/useLeadAtividades";
 import { LeadAtividadesPanel } from "./LeadAtividadesPanel";
 import { LeadPropostasPanel } from "./LeadPropostasPanel";
 import { ProximoPasso } from "./ProximoPasso";
+import { sugestaoDoLead } from "../lib/proximoPasso";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   Novo: { label: "Novo", color: "bg-info-soft text-info-strong" },
@@ -109,7 +110,7 @@ export function LeadPagina({
   usePouso(lead.id);
   const { can } = usePermissions();
   const podeVerMargem = can("financeiro");
-  const { adicionar } = useLeadAtividades(lead.id);
+  const { adicionar, data: atividades } = useLeadAtividades(lead.id);
 
   const statusConfig = STATUS_CONFIG[lead.status];
   const etapa = etapaDoLead(lead, etapas);
@@ -220,6 +221,8 @@ export function LeadPagina({
                 lead={lead}
                 canEdit={canEdit}
                 salvando={salvandoPasso}
+                // Só sugere depois de ler o histórico: sem ele, todo lead antigo pareceria parado.
+                sugestao={atividades ? sugestaoDoLead(lead, atividades.at(-1)) : null}
                 onSalvar={onSalvarPasso}
                 onConcluir={(passo) => adicionar.mutate({ texto: `Concluído: ${passo}` })}
                 extra={

@@ -1,4 +1,29 @@
-import { composicoesSinapi, resumoSemanal, session, tabelas, portalRpcs } from "./seed.mjs";
+import { agentesRpcs, composicoesSinapi, resumoSemanal, session, tabelas, portalRpcs } from "./seed.mjs";
+
+/** Lista e totais de Lançamentos com o filtro de tipo e período, como as RPCs fazem no banco. */
+function lancamentosRpc(rpc, args, todos) {
+  const pago = (l) => l.status === "Recebido" || l.status === "Pago";
+  const itens = todos.filter(
+    (l) =>
+      l.descricao &&
+      (!args.p_tipo || args.p_tipo === "todos" || l.tipo === args.p_tipo) &&
+      (!args.p_from || l.data_vencimento >= args.p_from) &&
+      (!args.p_to || l.data_vencimento <= args.p_to)
+  );
+  if (rpc === "get_lancamentos_pagina") {
+    const sinal = args.p_sort_dir === "asc" ? 1 : -1;
+    return args.p_offset ? [] : itens.sort((a, b) => sinal * a.data_vencimento.localeCompare(b.data_vencimento));
+  }
+  const soma = (tipo, quitado) =>
+    itens.filter((l) => l.tipo === tipo && pago(l) === quitado).reduce((t, l) => t + l.valor, 0);
+  return {
+    total_count: itens.length,
+    recebido: soma("receita", true),
+    a_receber: soma("receita", false),
+    pago: soma("despesa", true),
+    a_pagar: soma("despesa", false),
+  };
+}
 
 export const MOCK_PREFIX = "/__mock";
 const CHAVE_SESSAO = "sb-localhost-auth-token";
@@ -53,6 +78,21 @@ export function supabaseMock() {
         if (url.pathname.endsWith("/rpc/eventos_agenda_colegas"))
           return send(200, tabelas(nLeads).agenda_colegas ?? []);
         const rpc = url.pathname.split("/rpc/")[1];
+        if (rpc === "projeto_monitoramento_status") {
+          // Uma fonte em dia (dp1) e uma com falha (dp2), para a tela mostrar os dois estados.
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => {
+            const falhou = corpo.includes('"dp2"');
+            send(200, {
+              ativo: true,
+              baseline_pronto: true,
+              ultima_ok: new Date(Date.now() - (falhou ? 26 : 0.3) * 3600e3).toISOString(),
+              ultimo_estado: falhou ? "erro" : "ok",
+            });
+          });
+          return;
+        }
         if (rpc === "buscar_composicoes_sinapi") return send(200, composicoesSinapi);
         // Painel do Início: o mesmo exemplo que o app usa na prévia dos indicadores.
         if (rpc === "get_painel_gestao" || rpc === "get_painel_extra") {
@@ -60,6 +100,12 @@ export function supabaseMock() {
             ({ DADOS_EXEMPLO: { extra, ...painel } }) => send(200, rpc === "get_painel_extra" ? extra : painel),
             (e) => send(500, { message: String(e) })
           );
+          return;
+        }
+        if (rpc === "get_lancamentos_pagina" || rpc === "get_lancamentos_resumo") {
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => send(200, lancamentosRpc(rpc, JSON.parse(corpo || "{}"), tabelas(nLeads).lancamentos)));
           return;
         }
         if (rpc === "get_resumo_semanal") return send(200, resumoSemanal);
@@ -111,6 +157,32 @@ export function supabaseMock() {
         }
         if (rpc === "listar_origens_clientes")
           return send(200, [{ origem: "indicação" }, { origem: "site" }, { origem: "Instagram" }]);
+        if (url.pathname.endsWith("/functions/v1/projeto-perguntar")) {
+          return send(200, {
+            resposta:
+              "O traçado do tubo de queda ainda está em correção. Beatriz ficou de rever, porque ele cruza a viga V12 no 2º pavimento.",
+            citacoes: [
+              {
+                tipo: "ata",
+                id: "ata8",
+                titulo: "Compatibilização, semana 50",
+                data: "2026-12-15",
+                obsoleta: false,
+                trecho: "O tubo de queda do Banheiro 2 cruza a viga V12. Beatriz vai rever o traçado.",
+              },
+              {
+                tipo: "apontamento",
+                id: "ap5",
+                titulo: "AP-005",
+                data: "2026-12-10",
+                obsoleta: false,
+                trecho: "Shaft hidráulico cruza a viga V12. Situação: em correção.",
+              },
+            ],
+            consultadas: 18,
+            total: 18,
+          });
+        }
         if (url.pathname.endsWith("/functions/v1/proposta-link")) {
           // Página pública da proposta (link compartilhado): dado fixo para os prints.
           let corpo = "";
@@ -145,6 +217,7 @@ export function supabaseMock() {
           return;
         }
         // Portal do cliente: sessão, projeto e aditivos (token qualquer no sessionStorage).
+        if (rpc in agentesRpcs) return send(200, agentesRpcs[rpc]);
         if (rpc in portalRpcs) return send(200, portalRpcs[rpc]);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
@@ -152,7 +225,8 @@ export function supabaseMock() {
         let dados = tabelas(nLeads)[tabela] ?? [];
         // Filtros simples do PostgREST (col=eq.valor, col=in.(a,b)) para a tela achar a linha certa.
         for (const [col, cond] of url.searchParams) {
-          if (cond.startsWith("eq.")) dados = dados.filter((l) => String(l[col]) === cond.slice(3));
+          if (!col.includes(".") && cond.startsWith("eq."))
+            dados = dados.filter((l) => String(l[col]) === cond.slice(3));
           else if (cond.startsWith("in.(")) {
             const vals = cond
               .slice(4, -1)

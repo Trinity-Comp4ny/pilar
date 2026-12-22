@@ -434,7 +434,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
 
   return (
     <Dialog open={open} onOpenChange={(next) => !saving && medir.aoAlternar(next, onOpenChange)}>
-      <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col overflow-hidden p-0">
+      <DialogContent forma="painel" className="flex max-h-[90dvh] max-w-2xl flex-col gap-0 overflow-hidden p-0">
         <div className="border-b border-black/5 px-6 pb-4 pt-6">
           <DialogHeader>
             <DialogTitle>{editandoId ? "Editar dia" : "Registrar dia"}</DialogTitle>

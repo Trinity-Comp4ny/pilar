@@ -19,7 +19,15 @@ function situacao(a: AditivoPortal): string {
   return a.status === "rejeitado" ? "Cancelado pelo escritório" : "Encerrado pelo escritório";
 }
 
-function AditivoCard({ aditivo, mostrarOrigem }: { aditivo: AditivoPortal; mostrarOrigem?: boolean }) {
+interface AditivoCardProps {
+  aditivo: AditivoPortal;
+  mostrarOrigem?: boolean;
+  /** Começa fechado: nome, valor e prazo. Motivo e resposta aparecem em "Ver e responder". */
+  resumido?: boolean;
+}
+
+function AditivoCard({ aditivo, mostrarOrigem, resumido }: AditivoCardProps) {
+  const [aberto, setAberto] = useState(!resumido);
   const formatCurrency = useMoneyMask();
   const responder = useResponderAditivo();
   const [nome, setNome] = useState("");
@@ -37,6 +45,31 @@ function AditivoCard({ aditivo, mostrarOrigem }: { aditivo: AditivoPortal; mostr
       toast.error(getRpcErrorMessage(error, "Não foi possível enviar a resposta."));
     }
     setConfirmar(null);
+  }
+
+  if (!aberto) {
+    return (
+      <Card className="border-brand/40">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="min-w-0 flex-1 basis-56">
+            <p className="text-sm font-semibold">{aditivo.descricao}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {[
+                mostrarOrigem && aditivo.projeto_nome,
+                formatCurrency(aditivo.valor),
+                aditivo.impacto_prazo_dias > 0 && prazo(aditivo.impacto_prazo_dias),
+                `responder até ${formatDate(aditivo.responder_ate)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          <Button variant="brand" size="sm" onClick={() => setAberto(true)}>
+            Ver e responder
+          </Button>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
@@ -130,14 +163,22 @@ function AditivoCard({ aditivo, mostrarOrigem }: { aditivo: AditivoPortal; mostr
 }
 
 /** Aditivos enviados pelo escritório: os que aguardam resposta primeiro. */
-export function PortalAditivos({ projetoId, apenasPendentes }: { projetoId?: string; apenasPendentes?: boolean }) {
+export function PortalAditivos({
+  projetoId,
+  mostrar,
+  resumido,
+}: {
+  projetoId?: string;
+  mostrar?: "pendentes" | "respondidos";
+  resumido?: boolean;
+}) {
   const { data = [] } = usePortalAditivos(projetoId);
-  const lista = apenasPendentes ? data.filter(aguardaResposta) : data;
+  const lista = mostrar ? data.filter((a) => aguardaResposta(a) === (mostrar === "pendentes")) : data;
   if (!lista.length) return null;
   return (
     <div className="space-y-3">
       {[...lista.filter(aguardaResposta), ...lista.filter((a) => !aguardaResposta(a))].map((a) => (
-        <AditivoCard key={a.id} aditivo={a} mostrarOrigem={!projetoId} />
+        <AditivoCard key={a.id} aditivo={a} mostrarOrigem={!projetoId} resumido={resumido && aguardaResposta(a)} />
       ))}
     </div>
   );

@@ -6,7 +6,6 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EntregasContent } from "@/components/portal/PortalEntregas";
-import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { PROPOSTA_STATUS_CONFIG } from "@/hooks/usePropostas";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDate, formatDateDisplay } from "@/lib/format";
@@ -31,8 +30,7 @@ const Carregando = () => (
 );
 
 function StatusProjeto({ status }: { status: string }) {
-  const config = PROJECT_STATUS_CONFIG[status as keyof typeof PROJECT_STATUS_CONFIG];
-  return config ? <Badge className={cn("shrink-0 text-xs", config.color)}>{config.label}</Badge> : null;
+  return <StatusBadge domain="projeto" status={status} className="shrink-0" />;
 }
 
 /** Aba Projetos: uma lista limpa, no mesmo desenho da visão geral. */

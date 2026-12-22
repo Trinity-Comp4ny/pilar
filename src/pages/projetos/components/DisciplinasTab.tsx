@@ -1,35 +1,51 @@
 import { rotuloStatusDisciplina } from "@/lib/disciplinaStatus";
 import { createPortal } from "react-dom";
-import { filterTriggerClass } from "@/components/filters/filterStyles";
+import { FilterSelect } from "@/components/filters/FilterBar";
 import { useState, useMemo } from "react";
+import { useEvidencias } from "@/hooks/useConfirmacoes";
+import { DisciplinasAgrupadas } from "./DisciplinasAgrupadas";
+import {
+  agruparDisciplinas,
+  noRecorte,
+  type AgrupamentoDisciplina,
+  type RecorteDisciplina,
+} from "@/pages/projetos/lib/agruparDisciplinas";
 import { DisciplinasKPIs } from "./DisciplinasKPIs";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Search, Layers, CheckCircle2, Clock, AlertTriangle, ChevronDown, LayoutGrid, List } from "lucide-react";
-import { EmptyState } from "@/components/EmptyState";
-import { DataTable, type ColumnDef } from "@/components/data/DataTable";
-import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import {
-  type DisciplinaResponsavel,
-  type Projeto,
-  formatDate,
-  getResponsaveisList,
-  getDiscDeadlineStatus,
-} from "@/types/projetos";
-import { PROJECT_STATUS_CONFIG } from "@/constants";
+  Search,
+  Layers,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  CalendarDays,
+  ChevronDown,
+  FolderKanban,
+  User,
+} from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
+import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
+import { type DisciplinaResponsavel, type Projeto, getDiscDeadlineStatus } from "@/types/projetos";
 import { cn } from "@/lib/utils";
 
 import { Esqueleto } from "@/components/motion/Esqueleto";
-import { DisciplinaStatusBadge } from "@/pages/projetos/components/DisciplinaStatusBadge";
 import { DisciplinaProjetoLinha } from "@/pages/projetos/components/DisciplinaProjetoLinha";
 import { DisciplinaGrupoAcoes } from "@/pages/projetos/components/DisciplinaGrupoAcoes";
 import type { CatalogoLinha } from "@/pages/projetos/lib/disciplinaEmLote";
 import { Recolhivel } from "@/components/motion/Recolhivel";
+
+const STATUS_OPCOES = [
+  { value: "todos", label: "Todos os status" },
+  { value: "Não Iniciado", label: "Aguardando" },
+  { value: "Em Andamento", label: "Em andamento" },
+  { value: "Concluído", label: "Concluída" },
+  { value: "Pendente", label: "Pendente" },
+];
 
 interface DisciplinaAgrupada {
   nome: string;
@@ -93,9 +109,19 @@ interface DisciplinasTabProps {
   toolbarSlot?: HTMLElement | null;
 }
 
-const VISAO_OPCOES: ViewOption<"cards" | "table">[] = [
-  { value: "cards", label: "Cards", icon: LayoutGrid },
-  { value: "table", label: "Tabela", icon: List },
+type Visao = AgrupamentoDisciplina | "disciplina";
+const VISAO_OPCOES: ViewOption<Visao>[] = [
+  { value: "responsavel", label: "Responsável", icon: User },
+  { value: "projeto", label: "Projeto", icon: FolderKanban },
+  { value: "prazo", label: "Prazo", icon: CalendarDays },
+  { value: "disciplina", label: "Disciplina", icon: Layers },
+];
+
+const RECORTES: { value: RecorteDisciplina; label: string }[] = [
+  { value: "todas", label: "Todas" },
+  { value: "atrasadas", label: "Atrasadas" },
+  { value: "arquivo_novo", label: "Com arquivo novo" },
+  { value: "sem_confirmacao", label: "Sem confirmação" },
 ];
 
 export function DisciplinasTab({
@@ -110,7 +136,9 @@ export function DisciplinasTab({
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [projetoFilter, setProjetoFilter] = useState<string>("todos");
-  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [viewMode, setViewMode] = useState<Visao>("responsavel");
+  const [recorte, setRecorte] = useState<RecorteDisciplina>("todas");
+  const evidencias = useEvidencias();
   const [expandedDisciplinas, setExpandedDisciplinas] = useState<Set<string>>(new Set());
 
   const disciplinasAgrupadas = useMemo((): DisciplinaAgrupada[] => {
@@ -162,6 +190,10 @@ export function DisciplinasTab({
           projetosFiltrados = projetosFiltrados.filter((p) => (p.disciplina.status || "Não Iniciado") === statusFilter);
         }
 
+        projetosFiltrados = projetosFiltrados.filter(({ disciplina: d }) =>
+          noRecorte(d, recorte, d.id ? evidencias.data?.get(d.id) : undefined)
+        );
+
         if (projetosFiltrados.length === 0) return null;
 
         const totalConcluido = projetosFiltrados.filter((p) => p.disciplina.status === "Concluído").length;
@@ -187,7 +219,7 @@ export function DisciplinasTab({
         if (!searchTerm) return true;
         return g.nome.toLowerCase().includes(searchTerm.toLowerCase());
       });
-  }, [disciplinasAgrupadas, searchTerm, statusFilter, projetoFilter]);
+  }, [disciplinasAgrupadas, searchTerm, statusFilter, projetoFilter, recorte, evidencias.data]);
 
   const metrics = useMemo(() => {
     const allDiscs = projetos.flatMap((p) => p.disciplinas);
@@ -232,122 +264,12 @@ export function DisciplinasTab({
     return <Esqueleto forma="detalhe" linhas={6} label="Carregando as disciplinas" />;
   }
 
-  // Tabela no DataTable padrão (SPEC 127): linhas planas; só a 1ª linha de cada disciplina mostra o nome.
-  type LinhaTabela = {
-    grupo: (typeof filtered)[number];
-    projeto: Projeto;
-    disciplina: DisciplinaResponsavel;
-    primeira: boolean;
-  };
-  const linhasTabela: LinhaTabela[] = filtered.flatMap((grupo) =>
-    grupo.projetos.map(({ projeto, disciplina }, idx) => ({ grupo, projeto, disciplina, primeira: idx === 0 }))
-  );
-  const linhasColumns: ColumnDef<LinhaTabela>[] = [
-    {
-      key: "disciplina",
-      header: "Disciplina",
-      cell: ({ grupo, primeira }) =>
-        primeira ? (
-          <div className="flex items-center gap-2">
-            <span className="font-semibold">{grupo.nome}</span>
-            <Badge variant="secondary" className="text-xs font-normal">
-              {grupo.projetos.length}
-            </Badge>
-            {canEdit && onChanged && (
-              <DisciplinaGrupoAcoes
-                nome={grupo.nome}
-                projetos={projetosTodos}
-                catalogo={catalogo}
-                onChanged={onChanged}
-              />
-            )}
-          </div>
-        ) : (
-          <span className="text-muted-foreground/30 pl-2">↳</span>
-        ),
-    },
-    {
-      key: "projeto",
-      header: "Projeto",
-      cell: ({ projeto }) => <div className="font-medium text-sm">{projeto.nome}</div>,
-    },
-    {
-      key: "responsavel",
-      header: "Responsável",
-      className: "text-sm",
-      cell: ({ disciplina }) => {
-        const resps = getResponsaveisList(disciplina);
-        return resps.length > 0 ? resps.map((r) => r.responsavel_nome).join(", ") : "—";
-      },
-    },
-    {
-      key: "status",
-      header: "Status da disciplina",
-      cell: ({ disciplina }) => {
-        const dlStatus = getDiscDeadlineStatus(disciplina);
-        const atrasada = dlStatus?.status_data === "em_atraso";
-        const atencao = dlStatus?.status_data === "atencao";
-        return (
-          <div className="flex items-center gap-1">
-            <DisciplinaStatusBadge status={disciplina.status} />
-            {atrasada && dlStatus && (
-              <Badge variant="destructive" className="text-xs gap-0.5">
-                <AlertTriangle className="h-3 w-3" />
-                {dlStatus.days}d
-              </Badge>
-            )}
-            {atencao && dlStatus && (
-              <Badge className="text-xs gap-0.5 bg-fill-warning hover:bg-fill-warning text-fill-warning-foreground">
-                <Clock className="h-3 w-3" />
-                {dlStatus.days}d
-              </Badge>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      key: "inicio",
-      header: "Início",
-      className: "text-sm text-muted-foreground",
-      cell: ({ disciplina }) => formatDate(disciplina.data_inicio),
-    },
-    {
-      key: "previsao",
-      header: "Previsão",
-      className: "text-sm",
-      cell: ({ disciplina }) => {
-        const st = getDiscDeadlineStatus(disciplina)?.status_data;
-        return (
-          <span
-            className={cn(
-              st === "em_atraso"
-                ? "text-danger-mid font-medium"
-                : st === "atencao"
-                  ? "text-warning-mid font-medium"
-                  : "text-muted-foreground"
-            )}
-          >
-            {formatDate(disciplina.data_previsao)}
-          </span>
-        );
-      },
-    },
-    {
-      key: "projeto-status",
-      header: "Status do projeto",
-      cell: ({ projeto }) =>
-        PROJECT_STATUS_CONFIG[projeto.status] ? (
-          <Badge variant="outline" className={cn("text-xs", PROJECT_STATUS_CONFIG[projeto.status].color)}>
-            {PROJECT_STATUS_CONFIG[projeto.status].label}
-          </Badge>
-        ) : null,
-    },
-  ];
+  const linhasVisiveis = filtered.flatMap((g) => g.projetos);
+  const filtrando = !!searchTerm || statusFilter !== "todos" || projetoFilter !== "todos" || recorte !== "todas";
 
   const filtros = (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative w-[220px] shrink-0">
+      <div className="relative w-[180px] shrink-0">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Buscar disciplina..."
@@ -357,53 +279,48 @@ export function DisciplinasTab({
         />
       </div>
 
-      <Select value={statusFilter} onValueChange={setStatusFilter}>
-        <SelectTrigger
-          className={filterTriggerClass(statusFilter !== "todos", "w-auto")}
-          aria-label="Filtrar por status"
-        >
-          <SelectValue placeholder="Status" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="todos">Todos os status</SelectItem>
-          <SelectItem value="Não Iniciado">Aguardando</SelectItem>
-          <SelectItem value="Em Andamento">Em andamento</SelectItem>
-          <SelectItem value="Concluído">Concluída</SelectItem>
-          <SelectItem value="Pendente">Pendente</SelectItem>
-        </SelectContent>
-      </Select>
+      <FilterSelect
+        label="Status"
+        value={statusFilter}
+        emptyValue="todos"
+        onChange={setStatusFilter}
+        options={STATUS_OPCOES}
+      />
+      <FilterSelect
+        label="Projeto"
+        value={projetoFilter}
+        emptyValue="todos"
+        onChange={setProjetoFilter}
+        options={[
+          { value: "todos", label: "Todos os projetos" },
+          ...projetosUnicos.map((p) => ({ value: p.id, label: p.nome })),
+        ]}
+      />
 
-      <Select value={projetoFilter} onValueChange={setProjetoFilter}>
-        <SelectTrigger
-          className={filterTriggerClass(projetoFilter !== "todos", "w-auto")}
-          aria-label="Filtrar por projeto"
-        >
-          <SelectValue placeholder="Projeto" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="todos">Todos os projetos</SelectItem>
-          {projetosUnicos.map((p) => (
-            <SelectItem key={p.id} value={p.id}>
-              {p.nome}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <FilterSelect
+        label="Atenção"
+        value={recorte}
+        emptyValue="todas"
+        onChange={(v) => setRecorte(v as RecorteDisciplina)}
+        options={RECORTES}
+      />
 
       <div className="flex items-center gap-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-xs"
-          onClick={expandedDisciplinas.size > 0 ? collapseAll : expandAll}
-        >
-          {expandedDisciplinas.size > 0 ? "Recolher" : "Expandir"} tudo
-        </Button>
+        {viewMode === "disciplina" && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-xs"
+            onClick={expandedDisciplinas.size > 0 ? collapseAll : expandAll}
+          >
+            {expandedDisciplinas.size > 0 ? "Recolher" : "Expandir"} tudo
+          </Button>
+        )}
         <ViewSwitcher
           options={VISAO_OPCOES}
           value={viewMode}
           onChange={setViewMode}
-          ariaLabel="Visualização das disciplinas"
+          ariaLabel="Agrupar disciplinas por"
         />
       </div>
     </div>
@@ -422,12 +339,12 @@ export function DisciplinasTab({
           icon={Layers}
           title="Nenhuma disciplina encontrada"
           description={
-            searchTerm || statusFilter !== "todos" || projetoFilter !== "todos"
+            filtrando
               ? "Ajuste ou limpe os filtros para ver as disciplinas."
               : "As disciplinas dos projetos aparecem aqui conforme forem definidas."
           }
           action={
-            searchTerm || statusFilter !== "todos" || projetoFilter !== "todos"
+            filtrando
               ? {
                   label: "Limpar filtros",
                   variant: "outline",
@@ -435,12 +352,13 @@ export function DisciplinasTab({
                     setSearchTerm("");
                     setStatusFilter("todos");
                     setProjetoFilter("todos");
+                    setRecorte("todas");
                   },
                 }
               : undefined
           }
         />
-      ) : viewMode === "cards" ? (
+      ) : viewMode === "disciplina" ? (
         <div className="space-y-3">
           {filtered.map((grupo) => {
             const isExpanded = expandedDisciplinas.has(grupo.nome);
@@ -563,25 +481,12 @@ export function DisciplinasTab({
           })}
         </div>
       ) : (
-        /* Table view */
-        <Card>
-          <CardContent className="p-0 overflow-x-auto">
-            <DataTable
-              columns={linhasColumns}
-              data={{ rows: linhasTabela, isPending: false, error: null }}
-              rowKey={(l) => `${l.grupo.nome}-${l.projeto.id}`}
-              rowClassName={(l) => {
-                const st = getDiscDeadlineStatus(l.disciplina)?.status_data;
-                return st === "em_atraso"
-                  ? "bg-danger-soft/30 hover:bg-danger-soft/50"
-                  : st === "atencao"
-                    ? "bg-warning-soft/30 hover:bg-warning-soft/50"
-                    : undefined;
-              }}
-              emptyMessage="Nenhuma disciplina encontrada."
-            />
-          </CardContent>
-        </Card>
+        <DisciplinasAgrupadas
+          grupos={agruparDisciplinas(linhasVisiveis, viewMode)}
+          por={viewMode}
+          evidencias={evidencias.data}
+          canEdit={canEdit}
+        />
       )}
     </div>
   );

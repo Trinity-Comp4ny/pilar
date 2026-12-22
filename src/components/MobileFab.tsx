@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { Plus, type LucideIcon } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import { MenuDaAcao, type OpcaoDaAcao } from "@/components/MenuDaAcao";
 import { useBarraVisivel } from "@/hooks/useBarraVisivel";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,8 @@ interface MobileFabProps extends Pick<ButtonProps, "disabled" | "title"> {
   onClick: () => void;
   /** Âncora do coach mark de onboarding (vira [data-tour=...] no botão). */
   dataTour?: string;
+  /** Com opções, o toque abre um menu em vez de chamar `onClick`. */
+  opcoes?: OpcaoDaAcao[];
 }
 
 /**
@@ -18,14 +21,14 @@ interface MobileFabProps extends Pick<ButtonProps, "disabled" | "title"> {
  * rolar. Só existe abaixo de `md`; no desktop a ação continua no cabeçalho (`PageHeader`).
  * Vai para o `body` por portal: o cabeçalho tem contexto de empilhamento próprio.
  */
-export function MobileFab({ label, icon: Icon = Plus, onClick, dataTour, disabled, title }: MobileFabProps) {
+export function MobileFab({ label, icon: Icon = Plus, onClick, dataTour, disabled, title, opcoes }: MobileFabProps) {
   const barraVisivel = useBarraVisivel();
   if (typeof document === "undefined") return null;
-  return createPortal(
+  const botao = (
     <Button
       type="button"
       variant="brand"
-      onClick={onClick}
+      onClick={opcoes ? undefined : onClick}
       disabled={disabled}
       title={title}
       data-tour={dataTour}
@@ -38,7 +41,7 @@ export function MobileFab({ label, icon: Icon = Plus, onClick, dataTour, disable
     >
       <Icon size={18} strokeWidth={2.4} aria-hidden="true" />
       {label}
-    </Button>,
-    document.body
+    </Button>
   );
+  return createPortal(opcoes ? <MenuDaAcao opcoes={opcoes}>{botao}</MenuDaAcao> : botao, document.body);
 }

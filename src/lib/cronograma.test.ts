@@ -104,3 +104,11 @@ describe("Gantt no celular", () => {
     expect(passoDosRotulos(0)).toBe(1);
   });
 });
+
+describe("generateColumns por trimestre", () => {
+  it("começa no trimestre da primeira data e corta a última coluna no fim", () => {
+    const cols = generateColumns(new Date(2026, 10, 1), new Date(2027, 4, 15), "quarters");
+    expect(cols.map((c) => c.label)).toEqual(["4º tri 2026", "1º tri 2027", "2º tri 2027"]);
+    expect(cols.at(-1)!.end.getDate()).toBe(15);
+  });
+});

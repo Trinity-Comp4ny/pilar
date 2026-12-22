@@ -17,7 +17,7 @@ async function tentar(parte: Parte, falhas: Parte[], fn: () => Promise<{ error: 
   }
 }
 
-/** Início do convidado pela função dele (SPEC 177). Se falhar, vale o painel padrão: não trava a entrada. */
+/** Início do convidado pela função dele (SPEC 194). Se falhar, vale o painel padrão: não trava a entrada. */
 export async function aplicarPainelDoConvidado(funcao: string, modulosOcultos: unknown): Promise<void> {
   const painel = montarPainel({ dores: [], funcao, ocultos: parseModulosOcultos(modulosOcultos) });
   if (painel.length === 0) return;
@@ -29,7 +29,7 @@ export async function aplicarPainelDoConvidado(funcao: string, modulosOcultos: u
 }
 
 /**
- * Grava o que as respostas mudam no app (SPEC 177): menu da empresa, Início do dono, primeiro
+ * Grava o que as respostas mudam no app (SPEC 194): menu da empresa, Início do dono, primeiro
  * fluxo e função. Cada parte é independente: uma que falhe não impede a pessoa de entrar.
  */
 export async function aplicarPersonalizacao(

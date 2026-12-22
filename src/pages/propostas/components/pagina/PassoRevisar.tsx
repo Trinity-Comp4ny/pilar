@@ -23,6 +23,7 @@ import { CriarProjetoDialog } from "../CriarProjetoDialog";
 import { EnviarPropostaDialog } from "../EnviarPropostaDialog";
 import { GerarPropostaDialog } from "../GerarPropostaDialog";
 import { PropostaSituacao } from "../PropostaSituacao";
+import { RetornoDoCliente } from "../RetornoDoCliente";
 import { SmartInvoiceDialog } from "../SmartInvoiceDialog";
 
 interface Props {
@@ -32,10 +33,12 @@ interface Props {
   onEnviar: (aberto: boolean) => void;
   onEditar: () => void;
   onExcluir: () => void;
+  /** Veio da fila de pendências: já abre a mensagem de retorno. */
+  abrirRetorno?: boolean;
 }
 
 /** O que o cliente vai receber e o que já aconteceu com a proposta. */
-export function PassoRevisar({ proposta, hoje, enviando, onEnviar, onEditar, onExcluir }: Props) {
+export function PassoRevisar({ proposta, hoje, enviando, onEnviar, onEditar, onExcluir, abrirRetorno }: Props) {
   const formatCurrency = useMoneyMask();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -152,6 +155,9 @@ export function PassoRevisar({ proposta, hoje, enviando, onEnviar, onEditar, onE
         </dl>
       </Card>
 
+      {proposta.status === "enviada" && (
+        <RetornoDoCliente proposta={proposta} hoje={hoje} canEdit={canEdit} abrirContato={abrirRetorno} />
+      )}
       <PropostaSituacao
         proposta={proposta}
         canEdit={canEdit}

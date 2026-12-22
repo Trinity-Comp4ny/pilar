@@ -110,9 +110,20 @@ describe("PortalAditivos", () => {
 
   it("no início do portal esconde os já respondidos", async () => {
     lista = [{ ...pendente, status: "aprovado" }];
-    const { container } = montar(<PortalAditivos apenasPendentes />);
+    const { container } = montar(<PortalAditivos mostrar="pendentes" />);
     await waitFor(() => expect(rpc).toHaveBeenCalled());
     expect(container.textContent).toBe("");
+  });
+});
+
+describe("PortalAditivos no início do portal", () => {
+  it("abre resumido e mostra a resposta ao tocar em Ver e responder", async () => {
+    lista = [pendente];
+    montar(<PortalAditivos mostrar="pendentes" resumido />);
+    const abrir = await screen.findByRole("button", { name: "Ver e responder" });
+    expect(screen.queryByLabelText("Seu nome completo")).not.toBeInTheDocument();
+    fireEvent.click(abrir);
+    expect(screen.getByLabelText("Seu nome completo")).toBeInTheDocument();
   });
 });
 

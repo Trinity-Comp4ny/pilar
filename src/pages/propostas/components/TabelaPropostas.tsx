@@ -1,17 +1,19 @@
 import { Trash2 } from "lucide-react";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { RowActions } from "@/components/data/RowActions";
-import { Badge } from "@/components/ui/badge";
-import { PROPOSTA_STATUS_CONFIG, type Proposta } from "@/hooks/usePropostas";
+import { StatusBadge } from "@/components/StatusBadge";
+import type { Proposta } from "@/hooks/usePropostas";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { clienteViu, proximoPasso, statusDaProposta, type VersaoVista } from "../lib/listaPropostas";
+import type { RetornoDaProposta } from "../lib/retorno";
 
 interface Props {
   propostas: Proposta[];
   versoes: VersaoVista[];
   hoje: string;
+  retornos?: Map<string, RetornoDaProposta>;
   onAbrir: (p: Proposta) => void;
   /** Ausente quando o usuário não pode excluir. */
   onExcluir?: (p: Proposta) => void;
@@ -20,11 +22,11 @@ interface Props {
 /** "Vence · 06/12": o ano só polui a coluna do próximo passo. */
 const curta = (iso: string) => formatDate(iso).slice(0, 5);
 
-export function TabelaPropostas({ propostas, versoes, hoje, onAbrir, onExcluir }: Props) {
+export function TabelaPropostas({ propostas, versoes, hoje, retornos, onAbrir, onExcluir }: Props) {
   const formatCurrency = useMoneyMask();
 
   const passoDe = (p: Proposta) => {
-    const passo = proximoPasso(p, hoje);
+    const passo = proximoPasso(p, hoje, retornos?.get(p.id));
     return (
       <span className={cn("text-xs", passo.tom === "alerta" && "font-medium text-danger-strong")}>
         {passo.texto}
@@ -70,16 +72,12 @@ export function TabelaPropostas({ propostas, versoes, hoje, onAbrir, onExcluir }
     {
       key: "status",
       mobile: "badge",
-      header: "Status",
-      cell: (p) => {
-        const status = statusDaProposta(p, hoje);
-        const config = PROPOSTA_STATUS_CONFIG[status];
-        return <Badge className={cn("text-xs", config?.color)}>{config?.label ?? status}</Badge>;
-      },
+      header: "Situação",
+      cell: (p) => <StatusBadge domain="proposta" status={statusDaProposta(p, hoje)} />,
     },
     {
       key: "viu",
-      header: "Cliente viu",
+      header: "Leitura do cliente",
       cell: (p) => (
         <span className="text-xs text-muted-foreground">
           {clienteViu(

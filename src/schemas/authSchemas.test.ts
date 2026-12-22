@@ -110,7 +110,7 @@ describe("profileSetupSchema", () => {
     if (!r.success) expect(r.error.issues.find((i) => i.path.includes("funcao"))?.message).toContain("função");
   });
 
-  it("para o dono a função é pergunta do onboarding e não trava (SPEC 177)", () => {
+  it("para o dono a função é pergunta do onboarding e não trava (SPEC 194)", () => {
     expect(profileSetupDonoSchema.safeParse({ ...validBase, funcao: "" }).success).toBe(true);
   });
 });

@@ -19,6 +19,10 @@
     "dominio": "ia",
     "descricao": "Extrai lançamentos do texto de um extrato ou fatura (spec 017)."
   },
+  "ata-analisar": {
+    "dominio": "ia",
+    "descricao": "Lê a ata de uma reunião de projeto e guarda pendências, decisões e perguntas com o trecho que as sustenta; não cria apontamento (Gemini, SPEC 187)."
+  },
   "ativar-plano": {
     "dominio": "billing",
     "descricao": "Tokeniza o cartão no trial sem cobrar e grava o consentimento datado (SPEC 098)."
@@ -281,6 +285,10 @@
   "send-manual-client-email": {
     "dominio": "comunicacao",
     "descricao": "E-mail manual da empresa para um cliente dela (nunca endereço livre)."
+  },
+  "projeto-perguntar": {
+    "dominio": "ia",
+    "descricao": "Responde sobre um projeto só com atas, documentos, apontamentos, escopo e disciplinas que a pessoa já vê, sempre com o trecho da fonte (Gemini, SPEC 189)."
   },
   "proposta-link": {
     "dominio": "comunicacao",

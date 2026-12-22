@@ -58,7 +58,7 @@ function Prop({
 }) {
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <span className="flex w-32 shrink-0 items-center gap-2 text-sm text-muted-foreground">
+      <span className="flex w-28 shrink-0 items-center gap-2 text-sm text-muted-foreground">
         <Icon className="h-4 w-4" />
         {label}
       </span>
@@ -313,7 +313,7 @@ function TarefaFormBody({
         primary={
           <div className="h-full space-y-7 overflow-y-auto px-4 py-4 md:px-8 md:py-6">
             {/* Propriedades em grade 2 colunas */}
-            <div className="grid max-w-3xl grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
+            <div className="grid max-w-3xl grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
               <Prop icon={Circle} label="Status">
                 <Select
                   value={etapaId ?? undefined}
@@ -508,7 +508,10 @@ function TarefaFormBody({
 export function TarefaDialog({ open, onOpenChange, tarefa, ...rest }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[92dvh] w-[96vw] max-w-none flex-col gap-0 overflow-hidden p-0">
+      <DialogContent
+        forma="painel"
+        className="flex h-[92dvh] max-w-[min(92vw,68rem)] flex-col gap-0 overflow-hidden p-0"
+      >
         {open && (
           <TarefaFormBody
             key={tarefa?.id ?? `nova-${rest.defaultEtapaId ?? "padrao"}-${rest.defaultPrazo ?? ""}`}

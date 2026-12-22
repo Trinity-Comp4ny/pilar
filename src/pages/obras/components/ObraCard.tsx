@@ -27,7 +27,7 @@ export const STATUS_OBRA = [
 ] as const;
 
 /** Dias até o fim previsto (negativo = atrasada). Obra concluída não cobra prazo. */
-function prazoDaObra(obra: ObraResumo): { dias: number; atrasada: boolean } | null {
+export function prazoDaObra(obra: ObraResumo): { dias: number; atrasada: boolean } | null {
   if (!obra.data_fim_prevista || obra.status === "concluida") return null;
   const fim = new Date(`${obra.data_fim_prevista}T00:00:00`);
   const hoje = new Date();

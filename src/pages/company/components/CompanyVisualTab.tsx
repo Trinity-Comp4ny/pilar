@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Palette, Upload, Maximize2 } from "lucide-react";
+import { Upload, Maximize2 } from "lucide-react";
 import type { CompanyData } from "../types";
 import { useObjectUrl } from "@/pages/company/hooks/useObjectUrl";
 
@@ -40,11 +40,8 @@ export function CompanyVisualTab({
     <Card className={"border border-border " + (editing ? "ring-1 ring-brand/25" : "")}>
       <CardHeader className={"flex flex-row items-center justify-between " + (editing ? "bg-brand/5" : "")}>
         <div>
-          <CardTitle className="flex items-center gap-2">
-            <Palette size={20} />
-            Personalização Visual
-          </CardTitle>
-          <CardDescription className="mt-1">Envie a logo da sua empresa</CardDescription>
+          <CardTitle className="text-base">Logo da empresa</CardTitle>
+          <CardDescription className="mt-1">Aparece nas propostas e nos documentos gerados</CardDescription>
         </div>
         {!editing ? (
           <Button onClick={onEdit} variant="brand" disabled={!isAdmin || isLoading}>

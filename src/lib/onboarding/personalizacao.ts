@@ -11,7 +11,7 @@ import {
 } from "@/lib/onboarding/steps";
 
 /**
- * O que cada resposta do onboarding muda no app (SPEC 177): menu, Início, primeiro fluxo e
+ * O que cada resposta do onboarding muda no app (SPEC 194): menu, Início, primeiro fluxo e
  * primeiro passo. Regra pura e determinística: a prévia ao vivo e a gravação usam as mesmas
  * funções, então o que a pessoa vê montando é o que ela encontra ao entrar.
  */

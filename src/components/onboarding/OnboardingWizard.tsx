@@ -26,7 +26,7 @@ import {
 } from "@/lib/onboarding/personalizacao";
 import { FUNCOES, OBJETIVOS, PORTES } from "@/lib/perfilEscritorio";
 
-/** Perguntas do onboarding (SPEC 177). O número é o que fica gravado em `etapa_atual`. */
+/** Perguntas do onboarding (SPEC 194). O número é o que fica gravado em `etapa_atual`. */
 const TELA = { negocio: 1, entregas: 2, funcao: 3, dores: 4, porte: 5, inicio: 6, pronto: 7 } as const;
 
 interface OnboardingWizardProps {
@@ -201,7 +201,7 @@ export function OnboardingWizard({
           {tela === TELA.funcao && (
             <>
               <Titulo>Qual é a sua parte?</Titulo>
-              <Apoio>O seu Início começa por ela. Cada colega vai ter o próprio.</Apoio>
+              <Apoio>Ela define o seu painel, na aba Empresa do Início. Cada colega tem o próprio.</Apoio>
               <Opcoes
                 rotulo="Sua função no escritório"
                 opcoes={FUNCOES}
@@ -215,7 +215,7 @@ export function OnboardingWizard({
           {tela === TELA.dores && (
             <>
               <Titulo>O que mais pesa hoje?</Titulo>
-              <Apoio>Escolha até {MAX_DORES}. O que você marcar aparece no seu Início.</Apoio>
+              <Apoio>Escolha até {MAX_DORES}. O que você marcar entra no seu painel do Início.</Apoio>
               <Opcoes
                 multiplo
                 rotulo="O que mais pesa no escritório"
@@ -231,7 +231,7 @@ export function OnboardingWizard({
           {tela === TELA.porte && (
             <>
               <Titulo>Quantas pessoas trabalham aí?</Titulo>
-              <Apoio>Com equipe maior, a carga de trabalho aparece no seu Início.</Apoio>
+              <Apoio>Com equipe maior, a carga de trabalho entra no seu painel.</Apoio>
               <Opcoes
                 rotulo="Quantas pessoas trabalham no escritório"
                 opcoes={PORTES}

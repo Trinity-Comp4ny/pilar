@@ -19,7 +19,7 @@ interface PreviaDoAppProps {
 const ENTRA = "animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none";
 
 /**
- * Miniatura do app que se monta a cada resposta do onboarding (SPEC 177). Mostra estrutura
+ * Miniatura do app que se monta a cada resposta do onboarding (SPEC 194). Mostra estrutura
  * (menu, blocos, fluxo, primeiro passo), nunca número: a conta ainda não tem dado.
  */
 export function PreviaDoApp({ nome, modulos, blocos, fluxo, primeiroPasso, className }: PreviaDoAppProps) {
@@ -28,7 +28,7 @@ export function PreviaDoApp({ nome, modulos, blocos, fluxo, primeiroPasso, class
       role="img"
       aria-label={[
         `Prévia da sua Pilar. Menu: ${["Início", ...modulos.map((m) => MODULES[m].label)].join(", ")}.`,
-        blocos.length > 0 ? `No Início: ${blocos.map((b) => BLOCOS[b].titulo).join(", ")}.` : "",
+        blocos.length > 0 ? `No Início, em Empresa: ${blocos.map((b) => BLOCOS[b].titulo).join(", ")}.` : "",
         fluxo.length > 0 ? `Primeiro fluxo: ${fluxo.join(", ")}.` : "",
         primeiroPasso ? `Primeiro passo: ${primeiroPasso}.` : "",
       ]
@@ -48,7 +48,14 @@ export function PreviaDoApp({ nome, modulos, blocos, fluxo, primeiroPasso, class
         ))}
       </div>
       <div className="space-y-2.5 p-3 lg:p-4">
-        <p className="text-sm font-medium lg:text-base">Olá, {nome}</p>
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="truncate text-sm font-medium lg:text-base">Olá, {nome}</p>
+          {/* As abas do Início (SPEC 179): Hoje abre primeiro, e os blocos ficam em Empresa. */}
+          <p className="flex shrink-0 gap-2 text-ink-soft">
+            <span>Hoje</span>
+            <span className="border-b-2 border-brand font-medium text-ink">Empresa</span>
+          </p>
+        </div>
         {primeiroPasso && (
           <p
             key={primeiroPasso}

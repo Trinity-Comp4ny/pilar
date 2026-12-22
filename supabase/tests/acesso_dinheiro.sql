@@ -96,6 +96,11 @@ SELECT is(
 -- A2. Funções SECURITY DEFINER que tocam tabela de dinheiro sem checar papel.
 WITH permitido(sig, motivo) AS (
   VALUES
+    -- Conciliação (SPEC 178): o porteiro é seguranca.extrato_empresa(), que exige can_view_financeiro().
+    -- O pgTAP conciliacao_bancaria.sql cobre o colaborador sem financeiro.
+    ('extrato_conciliar(jsonb)', 'gate em seguranca.extrato_empresa()'),
+    ('extrato_desfazer(uuid)', 'gate em seguranca.extrato_empresa()'),
+    ('extrato_lancar(uuid, text, uuid, uuid)', 'gate em seguranca.extrato_empresa()'),
     ('fases_do_projeto(uuid)', 'devolve só id e disciplina'),
     ('get_cliente_obra_detail(text, uuid)', 'portal do cliente, sessão por token'),
     ('get_cliente_obra_orcamento(text, uuid)', 'portal do cliente, sessão por token, mesmo gate do detalhe da obra'),

@@ -39,6 +39,7 @@ vi.mock("@/hooks/useAditivosProjeto", () => ({
     refetch: vi.fn(),
   }),
 }));
+vi.mock("./ContratoXExecucao", () => ({ ContratoXExecucao: () => null }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 

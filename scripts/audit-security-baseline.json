@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 224,
+    "authenticated_chamavel": 255,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -139,5 +139,32 @@
   "_mudou_em_2026_12_21": {
     "motivo": "PR #1305: mcp_projetos_preparar_chat(uuid,text,uuid) SECURITY DEFINER executável apenas por authenticated, porque prepara pedido de status a partir do chatbot interno. Valida auth.uid, sessão humana ativa, bloqueia OAuth externo, perfil administrador, tenant, plano, estado e idempotência; escrita efetiva segue exclusiva da revisão humana com verificações transacionais. A função está na allowlist pgTAP.",
     "authenticated_chamavel": "223 -> 224 em staging (+1), a partir da migration 20261252000000. Produção não recebe esta mudança até release explícito. O baseline de produção continua 206."
+  },
+  "_mudou_em_2026_12_22_agentes": {
+    "authenticated_chamavel": "224 -> 231 em staging: central dos agentes e confirmação técnica (SPEC 177): agente_servico_definir (só administrador), agentes_servicos, agentes_historico, disciplinas_evidencias, disciplina_confirmacao_pedir, disciplina_confirmar e disciplina_previsao_aplicar. Todas conferem empresa, feature e recusam app externo; cron e geração são só do service_role."
+  },
+  "_aumento_conciliacao_bancaria": {
+    "authenticated_chamavel": "231 -> 237 em staging: extrato_importar, fila, conciliar, lancar, ignorar e desfazer conferem empresa e acesso ao financeiro (SPEC 178)"
+  },
+  "_aumento_causa_revisao": {
+    "authenticated_chamavel": "237 -> 238 em staging: rpc_definir_causa_revisao confere empresa e edição de projetos (SPEC 183)"
+  },
+  "_mudou_em_2026_12_22_atualizacao_cliente": {
+    "authenticated_chamavel": "238 -> 241 em staging: projeto_atualizacao_salvar, projeto_atualizacao_retirar (conferem feature do portal, empresa e app externo) e portal_listar_atualizacoes (valida o token do portal no corpo, também anon)."
+  },
+  "apontamentos_projeto": {
+    "authenticated_chamavel": "241 -> 244 em staging: SPEC 186: criar/editar, mover e cobrar apontamento"
+  },
+  "projeto_atas": {
+    "authenticated_chamavel": "244 -> 247 em staging: SPEC 187: salvar ata, decidir sugestão e apagar ata"
+  },
+  "documentos_versoes": {
+    "authenticated_chamavel": "247 -> 253 em staging: SPEC 188: documento_salvar, versao_adicionar, versao_mover, mostrar_cliente e excluir (conferem empresa, app externo e papel) e portal_listar_documentos (valida o token do portal, também anon)"
+  },
+  "pedir_acesso_2026_12_22": {
+    "authenticated_chamavel": "253 -> 254 em staging: pedir_acesso avisa os administradores da propria empresa, sem conceder nada (SPEC 191)"
+  },
+  "apontamento_de_origem_2026_12_22": {
+    "authenticated_chamavel": "254 -> 255 em staging: apontamento_de_origem liga pedido do portal ou registro da obra ao apontamento, com as permissoes de projeto e portal (SPEC 192)"
   }
 }

@@ -389,6 +389,52 @@ export type Database = {
           },
         ]
       }
+      agente_servicos: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          ativo: boolean
+          empresa_id: string
+          servico: string
+        }
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          ativo: boolean
+          empresa_id: string
+          servico: string
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          ativo?: boolean
+          empresa_id?: string
+          servico?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agente_servicos_alterado_por_fkey"
+            columns: ["alterado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agente_servicos_alterado_por_fkey"
+            columns: ["alterado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "agente_servicos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_model_precos: {
         Row: {
           created_at: string
@@ -772,6 +818,271 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "empresas"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      apontamento_disciplinas: {
+        Row: {
+          apontamento_id: string
+          disciplina_id: string
+          empresa_id: string
+          respondida_em: string | null
+        }
+        Insert: {
+          apontamento_id: string
+          disciplina_id: string
+          empresa_id: string
+          respondida_em?: string | null
+        }
+        Update: {
+          apontamento_id?: string
+          disciplina_id?: string
+          empresa_id?: string
+          respondida_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apontamento_disciplinas_apontamento_id_fkey"
+            columns: ["apontamento_id"]
+            isOneToOne: false
+            referencedRelation: "apontamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamento_disciplinas_disciplina_id_fkey"
+            columns: ["disciplina_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_disciplinas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamento_disciplinas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      apontamento_eventos: {
+        Row: {
+          acao: string
+          apontamento_id: string
+          autor_id: string | null
+          autor_nome: string | null
+          comentario: string | null
+          criado_em: string
+          detalhe: string | null
+          empresa_id: string
+          id: string
+        }
+        Insert: {
+          acao: string
+          apontamento_id: string
+          autor_id?: string | null
+          autor_nome?: string | null
+          comentario?: string | null
+          criado_em?: string
+          detalhe?: string | null
+          empresa_id: string
+          id?: string
+        }
+        Update: {
+          acao?: string
+          apontamento_id?: string
+          autor_id?: string | null
+          autor_nome?: string | null
+          comentario?: string | null
+          criado_em?: string
+          detalhe?: string | null
+          empresa_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apontamento_eventos_apontamento_id_fkey"
+            columns: ["apontamento_id"]
+            isOneToOne: false
+            referencedRelation: "apontamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamento_eventos_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamento_eventos_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "apontamento_eventos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      apontamentos: {
+        Row: {
+          ata_id: string | null
+          atualizado_em: string
+          categoria: string
+          criado_em: string
+          criado_por: string | null
+          descricao: string | null
+          documento_versao_id: string | null
+          empresa_id: string
+          evidencia: string | null
+          id: string
+          local: string | null
+          mensagem_id: string | null
+          numero: number
+          prazo: string | null
+          prioridade: string
+          projeto_id: string
+          registro_id: string | null
+          resolvido_em: string | null
+          responsavel_id: string | null
+          situacao: string
+          titulo: string
+        }
+        Insert: {
+          ata_id?: string | null
+          atualizado_em?: string
+          categoria?: string
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string | null
+          documento_versao_id?: string | null
+          empresa_id: string
+          evidencia?: string | null
+          id?: string
+          local?: string | null
+          mensagem_id?: string | null
+          numero: number
+          prazo?: string | null
+          prioridade?: string
+          projeto_id: string
+          registro_id?: string | null
+          resolvido_em?: string | null
+          responsavel_id?: string | null
+          situacao?: string
+          titulo: string
+        }
+        Update: {
+          ata_id?: string | null
+          atualizado_em?: string
+          categoria?: string
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string | null
+          documento_versao_id?: string | null
+          empresa_id?: string
+          evidencia?: string | null
+          id?: string
+          local?: string | null
+          mensagem_id?: string | null
+          numero?: number
+          prazo?: string | null
+          prioridade?: string
+          projeto_id?: string
+          registro_id?: string | null
+          resolvido_em?: string | null
+          responsavel_id?: string | null
+          situacao?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apontamentos_ata_id_fkey"
+            columns: ["ata_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_atas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "apontamentos_documento_versao_id_fkey"
+            columns: ["documento_versao_id"]
+            isOneToOne: false
+            referencedRelation: "documento_versoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_mensagem_id_fkey"
+            columns: ["mensagem_id"]
+            isOneToOne: false
+            referencedRelation: "portal_mensagens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_registro_id_fkey"
+            columns: ["registro_id"]
+            isOneToOne: false
+            referencedRelation: "obra_registro"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apontamentos_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "view_folha_pagamento"
+            referencedColumns: ["pessoa_id"]
           },
         ]
       }
@@ -2262,6 +2573,143 @@ export type Database = {
           },
         ]
       }
+      disciplina_confirmacoes: {
+        Row: {
+          disciplina_id: string
+          empresa_id: string
+          encerrado_em: string | null
+          evidencia: Json
+          id: string
+          motivo: string | null
+          observacao: string | null
+          origem: string
+          pedido_a: string | null
+          pedido_em: string
+          pedido_por: string | null
+          previsao: string | null
+          previsao_anterior: string | null
+          previsao_aplicada_em: string | null
+          projeto_id: string
+          respondido_em: string | null
+          respondido_por: string | null
+          resposta: string | null
+          status_anterior: string | null
+        }
+        Insert: {
+          disciplina_id: string
+          empresa_id: string
+          encerrado_em?: string | null
+          evidencia?: Json
+          id?: string
+          motivo?: string | null
+          observacao?: string | null
+          origem: string
+          pedido_a?: string | null
+          pedido_em?: string
+          pedido_por?: string | null
+          previsao?: string | null
+          previsao_anterior?: string | null
+          previsao_aplicada_em?: string | null
+          projeto_id: string
+          respondido_em?: string | null
+          respondido_por?: string | null
+          resposta?: string | null
+          status_anterior?: string | null
+        }
+        Update: {
+          disciplina_id?: string
+          empresa_id?: string
+          encerrado_em?: string | null
+          evidencia?: Json
+          id?: string
+          motivo?: string | null
+          observacao?: string | null
+          origem?: string
+          pedido_a?: string | null
+          pedido_em?: string
+          pedido_por?: string | null
+          previsao?: string | null
+          previsao_anterior?: string | null
+          previsao_aplicada_em?: string | null
+          projeto_id?: string
+          respondido_em?: string | null
+          respondido_por?: string | null
+          resposta?: string | null
+          status_anterior?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disciplina_confirmacoes_disciplina_id_fkey"
+            columns: ["disciplina_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_disciplinas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_pedido_a_fkey"
+            columns: ["pedido_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_pedido_a_fkey"
+            columns: ["pedido_a"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_pedido_por_fkey"
+            columns: ["pedido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_pedido_por_fkey"
+            columns: ["pedido_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_respondido_por_fkey"
+            columns: ["respondido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplina_confirmacoes_respondido_por_fkey"
+            columns: ["respondido_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       disciplinas: {
         Row: {
           created_at: string
@@ -2287,6 +2735,162 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documento_versoes: {
+        Row: {
+          criada_em: string
+          decidida_em: string | null
+          decidida_por: string | null
+          decidida_por_nome: string | null
+          descricao: string | null
+          documento_id: string
+          empresa_id: string
+          enviada_por: string | null
+          enviada_por_nome: string | null
+          id: string
+          motivo: string | null
+          revisao: string
+          situacao: string
+          url: string
+        }
+        Insert: {
+          criada_em?: string
+          decidida_em?: string | null
+          decidida_por?: string | null
+          decidida_por_nome?: string | null
+          descricao?: string | null
+          documento_id: string
+          empresa_id: string
+          enviada_por?: string | null
+          enviada_por_nome?: string | null
+          id?: string
+          motivo?: string | null
+          revisao: string
+          situacao?: string
+          url: string
+        }
+        Update: {
+          criada_em?: string
+          decidida_em?: string | null
+          decidida_por?: string | null
+          decidida_por_nome?: string | null
+          descricao?: string | null
+          documento_id?: string
+          empresa_id?: string
+          enviada_por?: string | null
+          enviada_por_nome?: string | null
+          id?: string
+          motivo?: string | null
+          revisao?: string
+          situacao?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documento_versoes_decidida_por_fkey"
+            columns: ["decidida_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_decidida_por_fkey"
+            columns: ["decidida_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_documento_id_fkey"
+            columns: ["documento_id"]
+            isOneToOne: false
+            referencedRelation: "documentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_enviada_por_fkey"
+            columns: ["enviada_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documento_versoes_enviada_por_fkey"
+            columns: ["enviada_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      documentos: {
+        Row: {
+          codigo: string
+          criado_em: string
+          disciplina_id: string | null
+          empresa_id: string
+          id: string
+          para_cliente: boolean
+          projeto_id: string
+          titulo: string
+        }
+        Insert: {
+          codigo: string
+          criado_em?: string
+          disciplina_id?: string | null
+          empresa_id: string
+          id?: string
+          para_cliente?: boolean
+          projeto_id: string
+          titulo: string
+        }
+        Update: {
+          codigo?: string
+          criado_em?: string
+          disciplina_id?: string | null
+          empresa_id?: string
+          id?: string
+          para_cliente?: boolean
+          projeto_id?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documentos_disciplina_id_fkey"
+            columns: ["disciplina_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_disciplinas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documentos_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
             referencedColumns: ["id"]
           },
         ]
@@ -3109,6 +3713,191 @@ export type Database = {
             referencedRelation: "propostas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "estimativas_obra_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
+        ]
+      }
+      extrato_importacoes: {
+        Row: {
+          arquivo_hash: string
+          arquivo_nome: string
+          ate: string
+          conta_id: string
+          criado_em: string
+          criado_por: string | null
+          de: string
+          empresa_id: string
+          id: string
+          novas: number
+          repetidas: number
+        }
+        Insert: {
+          arquivo_hash: string
+          arquivo_nome: string
+          ate: string
+          conta_id: string
+          criado_em?: string
+          criado_por?: string | null
+          de: string
+          empresa_id: string
+          id?: string
+          novas?: number
+          repetidas?: number
+        }
+        Update: {
+          arquivo_hash?: string
+          arquivo_nome?: string
+          ate?: string
+          conta_id?: string
+          criado_em?: string
+          criado_por?: string | null
+          de?: string
+          empresa_id?: string
+          id?: string
+          novas?: number
+          repetidas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_importacoes_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "contas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "view_financas_resumo"
+            referencedColumns: ["conta_id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extrato_movimentos: {
+        Row: {
+          alvo_id: string | null
+          alvo_tipo: string | null
+          chave: string
+          conta_id: string
+          criou_alvo: boolean
+          data: string
+          decidido_em: string | null
+          decidido_por: string | null
+          descricao: string
+          empresa_id: string
+          estado_anterior: Json | null
+          id: string
+          importacao_id: string
+          motivo: string | null
+          situacao: string
+          valor: number
+        }
+        Insert: {
+          alvo_id?: string | null
+          alvo_tipo?: string | null
+          chave: string
+          conta_id: string
+          criou_alvo?: boolean
+          data: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          descricao: string
+          empresa_id: string
+          estado_anterior?: Json | null
+          id?: string
+          importacao_id: string
+          motivo?: string | null
+          situacao?: string
+          valor: number
+        }
+        Update: {
+          alvo_id?: string | null
+          alvo_tipo?: string | null
+          chave?: string
+          conta_id?: string
+          criou_alvo?: boolean
+          data?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          descricao?: string
+          empresa_id?: string
+          estado_anterior?: Json | null
+          id?: string
+          importacao_id?: string
+          motivo?: string | null
+          situacao?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_movimentos_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "contas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "view_financas_resumo"
+            referencedColumns: ["conta_id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_decidido_por_fkey"
+            columns: ["decidido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_decidido_por_fkey"
+            columns: ["decidido_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_movimentos_importacao_id_fkey"
+            columns: ["importacao_id"]
+            isOneToOne: false
+            referencedRelation: "extrato_importacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       faturas: {
@@ -3419,6 +4208,64 @@ export type Database = {
           {
             foreignKeyName: "feature_suggestions_responsavel_id_fkey"
             columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      fechamentos: {
+        Row: {
+          comentario: string | null
+          dados: Json
+          empresa_id: string
+          gerado_em: string
+          gerado_por: string | null
+          gerado_por_nome: string | null
+          id: string
+          mes: string
+          versao: number
+        }
+        Insert: {
+          comentario?: string | null
+          dados: Json
+          empresa_id: string
+          gerado_em?: string
+          gerado_por?: string | null
+          gerado_por_nome?: string | null
+          id?: string
+          mes: string
+          versao: number
+        }
+        Update: {
+          comentario?: string | null
+          dados?: Json
+          empresa_id?: string
+          gerado_em?: string
+          gerado_por?: string | null
+          gerado_por_nome?: string | null
+          id?: string
+          mes?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fechamentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fechamentos_gerado_por_fkey"
+            columns: ["gerado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fechamentos_gerado_por_fkey"
+            columns: ["gerado_por"]
             isOneToOne: false
             referencedRelation: "v_uso_tokens_usuario_ciclo"
             referencedColumns: ["user_id"]
@@ -4340,6 +5187,7 @@ export type Database = {
           responsavel_id: string | null
           sobrenome: string | null
           status: string | null
+          sugestao_dispensada_em: string | null
           updated_at: string | null
           valor_estimado: number | null
         }
@@ -4366,6 +5214,7 @@ export type Database = {
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
+          sugestao_dispensada_em?: string | null
           updated_at?: string | null
           valor_estimado?: number | null
         }
@@ -4392,6 +5241,7 @@ export type Database = {
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
+          sugestao_dispensada_em?: string | null
           updated_at?: string | null
           valor_estimado?: number | null
         }
@@ -7933,6 +8783,277 @@ export type Database = {
           },
         ]
       }
+      projeto_ata_itens: {
+        Row: {
+          apontamento_id: string | null
+          ata_id: string
+          categoria: string | null
+          decidido_em: string | null
+          decidido_por: string | null
+          disciplinas: string[]
+          empresa_id: string
+          id: string
+          ordem: number
+          parecido_id: string | null
+          prazo: string | null
+          prioridade: string | null
+          responsavel_id: string | null
+          situacao: string
+          tipo: string
+          titulo: string
+          trecho: string
+        }
+        Insert: {
+          apontamento_id?: string | null
+          ata_id: string
+          categoria?: string | null
+          decidido_em?: string | null
+          decidido_por?: string | null
+          disciplinas?: string[]
+          empresa_id: string
+          id?: string
+          ordem: number
+          parecido_id?: string | null
+          prazo?: string | null
+          prioridade?: string | null
+          responsavel_id?: string | null
+          situacao?: string
+          tipo: string
+          titulo: string
+          trecho: string
+        }
+        Update: {
+          apontamento_id?: string | null
+          ata_id?: string
+          categoria?: string | null
+          decidido_em?: string | null
+          decidido_por?: string | null
+          disciplinas?: string[]
+          empresa_id?: string
+          id?: string
+          ordem?: number
+          parecido_id?: string | null
+          prazo?: string | null
+          prioridade?: string | null
+          responsavel_id?: string | null
+          situacao?: string
+          tipo?: string
+          titulo?: string
+          trecho?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projeto_ata_itens_apontamento_id_fkey"
+            columns: ["apontamento_id"]
+            isOneToOne: false
+            referencedRelation: "apontamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_ata_id_fkey"
+            columns: ["ata_id"]
+            isOneToOne: false
+            referencedRelation: "projeto_atas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_decidido_por_fkey"
+            columns: ["decidido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_decidido_por_fkey"
+            columns: ["decidido_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_parecido_id_fkey"
+            columns: ["parecido_id"]
+            isOneToOne: false
+            referencedRelation: "apontamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_ata_itens_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "view_folha_pagamento"
+            referencedColumns: ["pessoa_id"]
+          },
+        ]
+      }
+      projeto_atas: {
+        Row: {
+          analisada_em: string | null
+          criada_em: string
+          criada_por: string | null
+          data: string
+          empresa_id: string
+          id: string
+          projeto_id: string
+          texto: string
+          titulo: string
+        }
+        Insert: {
+          analisada_em?: string | null
+          criada_em?: string
+          criada_por?: string | null
+          data: string
+          empresa_id: string
+          id?: string
+          projeto_id: string
+          texto: string
+          titulo: string
+        }
+        Update: {
+          analisada_em?: string | null
+          criada_em?: string
+          criada_por?: string | null
+          data?: string
+          empresa_id?: string
+          id?: string
+          projeto_id?: string
+          texto?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projeto_atas_criada_por_fkey"
+            columns: ["criada_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atas_criada_por_fkey"
+            columns: ["criada_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "projeto_atas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atas_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atas_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projeto_atualizacoes: {
+        Row: {
+          atualizada_em: string
+          criada_em: string
+          empresa_id: string
+          id: string
+          projeto_id: string
+          publicada_em: string | null
+          publicada_por: string | null
+          publicada_por_nome: string | null
+          retirada_em: string | null
+          texto: string
+        }
+        Insert: {
+          atualizada_em?: string
+          criada_em?: string
+          empresa_id: string
+          id?: string
+          projeto_id: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          publicada_por_nome?: string | null
+          retirada_em?: string | null
+          texto: string
+        }
+        Update: {
+          atualizada_em?: string
+          criada_em?: string
+          empresa_id?: string
+          id?: string
+          projeto_id?: string
+          publicada_em?: string | null
+          publicada_por?: string | null
+          publicada_por_nome?: string | null
+          retirada_em?: string | null
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projeto_atualizacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_projeto_id_fkey"
+            columns: ["projeto_id"]
+            isOneToOne: false
+            referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_publicada_por_fkey"
+            columns: ["publicada_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projeto_atualizacoes_publicada_por_fkey"
+            columns: ["publicada_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       projeto_disciplina_checklist: {
         Row: {
           concluido: boolean
@@ -8196,6 +9317,7 @@ export type Database = {
       }
       projeto_disciplina_revisoes: {
         Row: {
+          causa: string | null
           concluida_em: string | null
           concluida_por: string | null
           created_at: string
@@ -8206,6 +9328,7 @@ export type Database = {
           solicitada_em: string
         }
         Insert: {
+          causa?: string | null
           concluida_em?: string | null
           concluida_por?: string | null
           created_at?: string
@@ -8216,6 +9339,7 @@ export type Database = {
           solicitada_em?: string
         }
         Update: {
+          causa?: string | null
           concluida_em?: string | null
           concluida_por?: string | null
           created_at?: string
@@ -8284,6 +9408,7 @@ export type Database = {
           created_at: string | null
           custo_hora: number | null
           data_fim: string | null
+          data_fim_base: string | null
           data_fim_real: string | null
           data_inicio: string | null
           descricao: string | null
@@ -8300,6 +9425,7 @@ export type Database = {
           prestador_nome: string | null
           prioridade: string | null
           projeto_id: string
+          revisoes_incluidas: number | null
           status: string | null
           tipo_execucao: string
           updated_at: string | null
@@ -8310,6 +9436,7 @@ export type Database = {
           created_at?: string | null
           custo_hora?: number | null
           data_fim?: string | null
+          data_fim_base?: string | null
           data_fim_real?: string | null
           data_inicio?: string | null
           descricao?: string | null
@@ -8326,6 +9453,7 @@ export type Database = {
           prestador_nome?: string | null
           prioridade?: string | null
           projeto_id: string
+          revisoes_incluidas?: number | null
           status?: string | null
           tipo_execucao?: string
           updated_at?: string | null
@@ -8336,6 +9464,7 @@ export type Database = {
           created_at?: string | null
           custo_hora?: number | null
           data_fim?: string | null
+          data_fim_base?: string | null
           data_fim_real?: string | null
           data_inicio?: string | null
           descricao?: string | null
@@ -8352,6 +9481,7 @@ export type Database = {
           prestador_nome?: string | null
           prioridade?: string | null
           projeto_id?: string
+          revisoes_incluidas?: number | null
           status?: string | null
           tipo_execucao?: string
           updated_at?: string | null
@@ -9002,6 +10132,82 @@ export type Database = {
             referencedRelation: "propostas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "proposta_disciplinas_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
+        ]
+      }
+      proposta_retornos: {
+        Row: {
+          autor_id: string | null
+          canal: string
+          created_at: string
+          empresa_id: string
+          id: string
+          proposta_id: string
+          texto: string
+          tipo: string
+        }
+        Insert: {
+          autor_id?: string | null
+          canal: string
+          created_at?: string
+          empresa_id: string
+          id?: string
+          proposta_id: string
+          texto?: string
+          tipo: string
+        }
+        Update: {
+          autor_id?: string | null
+          canal?: string
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          proposta_id?: string
+          texto?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposta_retornos_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_retornos_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "proposta_retornos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_retornos_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_retornos_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
         ]
       }
       proposta_templates: {
@@ -9153,6 +10359,13 @@ export type Database = {
             referencedRelation: "propostas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "proposta_versoes_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
         ]
       }
       propostas: {
@@ -9172,6 +10385,7 @@ export type Database = {
           deleted_at: string | null
           documento_path: string | null
           empresa_id: string
+          enviada_em: string | null
           fluxo_id: string | null
           id: string
           lead_id: string | null
@@ -9207,6 +10421,7 @@ export type Database = {
           deleted_at?: string | null
           documento_path?: string | null
           empresa_id: string
+          enviada_em?: string | null
           fluxo_id?: string | null
           id?: string
           lead_id?: string | null
@@ -9242,6 +10457,7 @@ export type Database = {
           deleted_at?: string | null
           documento_path?: string | null
           empresa_id?: string
+          enviada_em?: string | null
           fluxo_id?: string | null
           id?: string
           lead_id?: string | null
@@ -11130,6 +12346,7 @@ export type Database = {
           responsavel_id: string | null
           sobrenome: string | null
           status: string | null
+          sugestao_dispensada_em: string | null
           updated_at: string | null
           valor_estimado: number | null
         }
@@ -11157,6 +12374,7 @@ export type Database = {
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
+          sugestao_dispensada_em?: string | null
           updated_at?: string | null
           valor_estimado?: never
         }
@@ -11184,6 +12402,7 @@ export type Database = {
           responsavel_id?: string | null
           sobrenome?: string | null
           status?: string | null
+          sugestao_dispensada_em?: string | null
           updated_at?: string | null
           valor_estimado?: never
         }
@@ -11455,6 +12674,26 @@ export type Database = {
             columns: ["etapa_id"]
             isOneToOne: false
             referencedRelation: "projeto_etapas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      propostas_retorno: {
+        Row: {
+          contatos: number | null
+          empresa_id: string | null
+          enviada_em: string | null
+          proposta_id: string | null
+          respondida_em: string | null
+          retorno_em: string | null
+          ultimo_contato_em: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "propostas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
         ]
@@ -11861,6 +13100,20 @@ export type Database = {
       }
     }
     Functions: {
+      _apontamento_avisar: {
+        Args: { p_id: string; p_motivo: string; p_titulo: string }
+        Returns: undefined
+      }
+      _apontamento_registrar: {
+        Args: {
+          p_acao: string
+          p_comentario: string
+          p_detalhe: string
+          p_empresa: string
+          p_id: string
+        }
+        Returns: undefined
+      }
       _campo_create_account: {
         Args: {
           p_created_by: string
@@ -11928,6 +13181,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      _coordena_projetos: { Args: never; Returns: boolean }
       _cron_secret: { Args: { p_name: string }; Returns: string }
       _disciplina_liberada: { Args: { p_disciplina: string }; Returns: boolean }
       _feature_catalog: { Args: never; Returns: string[] }
@@ -12180,7 +13434,93 @@ export type Database = {
       }
       agente_pendencias_varrer: { Args: { p_empresa?: string }; Returns: Json }
       agente_pendencias_varrer_cron: { Args: never; Returns: undefined }
+      agente_servico_ativo: {
+        Args: { p_empresa: string; p_servico: string }
+        Returns: boolean
+      }
+      agente_servico_definir: {
+        Args: { p_ativo: boolean; p_servico: string }
+        Returns: undefined
+      }
+      agentes_historico: {
+        Args: {
+          p_antes?: string
+          p_limite?: number
+          p_servico?: string
+          p_so_falhas?: boolean
+        }
+        Returns: {
+          autor: string
+          evento: string
+          evidencia: Json
+          falha: boolean
+          id: string
+          link: string
+          quando: string
+          servico: string
+          titulo: string
+        }[]
+      }
+      agentes_servicos: {
+        Args: never
+        Returns: {
+          alterado_em: string
+          alterado_por: string
+          ativo: boolean
+          com_falha: boolean
+          fontes: number
+          preparados: number
+          servico: string
+          ultima_execucao: string
+        }[]
+      }
+      apontamento_de_origem: {
+        Args: {
+          p_dados: Json
+          p_mensagem?: string
+          p_projeto: string
+          p_registro?: string
+        }
+        Returns: string
+      }
+      apontamento_mover: {
+        Args: {
+          p_acao: string
+          p_comentario?: string
+          p_disciplina?: string
+          p_id: string
+        }
+        Returns: string
+      }
+      apontamento_salvar: {
+        Args: { p_dados: Json; p_id?: string; p_projeto: string }
+        Returns: string
+      }
+      apontamentos_cobrar: { Args: { p_projeto: string }; Returns: number }
       aprovar_orcamento_agente: { Args: { p_run_id: string }; Returns: Json }
+      ata_excluir: { Args: { p_id: string }; Returns: undefined }
+      ata_item_decidir: {
+        Args: {
+          p_apontamento?: string
+          p_dados?: Json
+          p_decisao: string
+          p_id: string
+        }
+        Returns: string
+      }
+      ata_itens_gravar: {
+        Args: { p_ata: string; p_itens: Json }
+        Returns: number
+      }
+      ata_salvar: {
+        Args: {
+          p_data: string
+          p_projeto: string
+          p_texto: string
+          p_titulo: string
+        }
+        Returns: string
+      }
       audit_log_cleanup: { Args: never; Returns: number }
       audit_log_cleanup_monitored: { Args: never; Returns: undefined }
       audit_logs_archive_old: { Args: never; Returns: number }
@@ -12239,6 +13579,7 @@ export type Database = {
         Args: { p_login: string }
         Returns: boolean
       }
+      caixa_previsto: { Args: { p_semanas?: number }; Returns: Json }
       campo_aceitar_audio: { Args: { p_token: string }; Returns: Json }
       campo_convite_definir_senha: {
         Args: { p_senha: string; p_token: string }
@@ -12427,6 +13768,11 @@ export type Database = {
           titulo: string
         }[]
       }
+      confirmacao_tecnica_cron: { Args: never; Returns: undefined }
+      confirmacao_tecnica_gerar: {
+        Args: { p_empresa?: string }
+        Returns: number
+      }
       cotacao_link_consultar: { Args: { p_token_hash: string }; Returns: Json }
       cotacao_link_responder: {
         Args: {
@@ -12568,8 +13914,79 @@ export type Database = {
           saldo_plano: number
         }[]
       }
+      disciplina_confirmacao_pedir: {
+        Args: { p_disciplina: string }
+        Returns: string
+      }
+      disciplina_confirmar: {
+        Args: {
+          p_disciplina: string
+          p_observacao?: string
+          p_previsao?: string
+          p_resposta: string
+        }
+        Returns: string
+      }
+      disciplina_previsao_aplicar: {
+        Args: { p_confirmacao: string; p_sucessoras?: Json }
+        Returns: undefined
+      }
+      disciplinas_evidencias: {
+        Args: { p_projeto?: string }
+        Returns: {
+          arquivo_em: string
+          arquivo_sem_resposta: boolean
+          arquivos_alterados: number
+          arquivos_novos: number
+          confirmacao_id: string
+          confirmado_em: string
+          confirmado_por: string
+          disciplina_id: string
+          fonte: string
+          leitura_em: string
+          leitura_ok: boolean
+          observacao: string
+          pasta: string
+          pedido_a: string
+          pedido_em: string
+          pedido_id: string
+          previsao: string
+          previsao_aplicada: boolean
+          projeto_id: string
+          resposta: string
+          sem_confirmacao: boolean
+        }[]
+      }
       dispensar_comunicado: {
         Args: { p_comunicado_id: string }
+        Returns: undefined
+      }
+      documento_excluir: { Args: { p_id: string }; Returns: undefined }
+      documento_mostrar_cliente: {
+        Args: { p_id: string; p_mostrar: boolean }
+        Returns: undefined
+      }
+      documento_salvar: {
+        Args: {
+          p_codigo: string
+          p_disciplina?: string
+          p_id?: string
+          p_projeto: string
+          p_titulo: string
+        }
+        Returns: string
+      }
+      documento_versao_adicionar: {
+        Args: {
+          p_descricao?: string
+          p_documento: string
+          p_revisao: string
+          p_url: string
+        }
+        Returns: string
+      }
+      documento_versao_mover: {
+        Args: { p_acao: string; p_id: string; p_motivo?: string }
         Returns: undefined
       }
       empresa_assinatura_suspensa: {
@@ -12593,6 +14010,51 @@ export type Database = {
         Returns: undefined
       }
       executar_acao_agente: { Args: { p_run_id: string }; Returns: Json }
+      extrato_conciliar: { Args: { p_pares: Json }; Returns: number }
+      extrato_desfazer: { Args: { p_movimento: string }; Returns: undefined }
+      extrato_fila: {
+        Args: { p_conta: string }
+        Returns: {
+          alvo: Json
+          candidatos: Json
+          criou_alvo: boolean
+          data: string
+          decidido_em: string
+          decidido_por: string
+          descricao: string
+          id: string
+          motivo: string
+          situacao: string
+          valor: number
+        }[]
+      }
+      extrato_ignorar: {
+        Args: { p_motivo: string; p_movimento: string }
+        Returns: undefined
+      }
+      extrato_importar: {
+        Args: {
+          p_arquivo: string
+          p_conta: string
+          p_hash: string
+          p_linhas: Json
+        }
+        Returns: {
+          importacao_id: string
+          ja_importado_em: string
+          novas: number
+          repetidas: number
+        }[]
+      }
+      extrato_lancar: {
+        Args: {
+          p_categoria?: string
+          p_descricao: string
+          p_movimento: string
+          p_projeto?: string
+        }
+        Returns: string
+      }
       fases_do_projeto: {
         Args: { p_projeto_id: string }
         Returns: {
@@ -12600,6 +14062,7 @@ export type Database = {
           id: string
         }[]
       }
+      fechamento_previa: { Args: { p_mes: string }; Returns: Json }
       fechar_folha_agente: { Args: { p_run_id: string }; Returns: Json }
       find_or_create_fatura: {
         Args: { p_cartao_id: string; p_data_compra: string }
@@ -13169,6 +14632,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      pedir_acesso: { Args: { p_recurso: string }; Returns: number }
       pedir_ajuste_link_proposta: {
         Args: { p_mensagem: string; p_token: string }
         Returns: Json
@@ -13251,6 +14715,26 @@ export type Database = {
           resposta: string
           status: string
           valor: number
+        }[]
+      }
+      portal_listar_atualizacoes: {
+        Args: { p_projeto_id: string; p_token: string }
+        Returns: {
+          id: string
+          publicada_em: string
+          texto: string
+        }[]
+      }
+      portal_listar_documentos: {
+        Args: { p_projeto_id: string; p_token: string }
+        Returns: {
+          codigo: string
+          disciplina: string
+          id: string
+          liberada_em: string
+          revisao: string
+          titulo: string
+          url: string
         }[]
       }
       portal_listar_entregas: {
@@ -13351,6 +14835,14 @@ export type Database = {
       }
       projeto_aditivo_prazo_criar: {
         Args: { p_dias: number; p_justificativa?: string; p_projeto: string }
+        Returns: string
+      }
+      projeto_atualizacao_retirar: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      projeto_atualizacao_salvar: {
+        Args: { p_projeto: string; p_publicar?: boolean; p_texto: string }
         Returns: string
       }
       projeto_monitoramento_configurar: {
@@ -13640,6 +15132,10 @@ export type Database = {
       rpc_custo_real_projeto: { Args: { p_projeto_id: string }; Returns: Json }
       rpc_daily_maintenance: { Args: never; Returns: Json }
       rpc_dashboard_rentabilidade: { Args: never; Returns: Json }
+      rpc_definir_causa_revisao: {
+        Args: { p_causa: string; p_revisao_id: string }
+        Returns: undefined
+      }
       rpc_editar_transferencia: {
         Args: {
           p_conta_destino_id: string
@@ -13882,6 +15378,7 @@ export type Database = {
       }
       rpc_registrar_revisao: {
         Args: {
+          p_causa?: string
           p_disciplina_id: string
           p_motivo: string
           p_solicitada_em?: string
@@ -13978,6 +15475,10 @@ export type Database = {
       show_trgm: { Args: { "": string }; Returns: string[] }
       solicitar_mais_tokens: {
         Args: { p_limite_sugerido?: number; p_mensagem?: string }
+        Returns: string
+      }
+      somar_dias_uteis: {
+        Args: { p_de: string; p_dias: number }
         Returns: string
       }
       start_impersonation: {

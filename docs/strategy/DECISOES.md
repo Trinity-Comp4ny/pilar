@@ -19,7 +19,7 @@ some também para o dono, com "mostrar" sempre à mão em Configurações → M�
 
 Contexto: o dono recusou a ideia centrada em subir uma proposta em PDF e aprovou o protótipo de perguntas que
 personalizam. PDF, planilha e projeto de exemplo ficam para as próximas fases. Detalhe na
-[SPEC 177](../specs/177-onboarding-que-monta-o-aplicativo.md) e no
+[SPEC 194](../specs/194-onboarding-que-monta-o-aplicativo.md) e no
 [ADR 0071](../architecture/adr/0071-modulo-oculto-da-empresa-vale-para-o-admin.md).
 
 **Supera:** as perguntas de aprofundamento, projetos ativos e ferramentas da SPEC 165, e "admin nunca é restringido" do

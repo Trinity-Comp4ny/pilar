@@ -43,6 +43,7 @@ import { HorasMinutosField } from "@/components/HorasMinutosField";
 import { AtividadeComposer } from "@/components/atividades/AtividadeComposerComMencoes";
 import { useDisciplinaChecklist } from "@/pages/projetos/hooks/useProjetoDisciplinaChecklist";
 import { useDisciplinaPausas, totalDiasParados } from "@/pages/projetos/hooks/useDisciplinaPausas";
+import { CAUSAS } from "@/pages/projetos/lib/contratoDisciplinas";
 import { useDisciplinaRevisoes, revisaoAberta } from "@/pages/projetos/hooks/useDisciplinaRevisoes";
 import { FormDialog } from "@/components/FormDialog";
 import { toast } from "sonner";
@@ -99,7 +100,7 @@ export function DisciplinaDetailDialog(props: DisciplinaDetailDialogProps) {
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-none w-[96vw] h-[92dvh] p-0 gap-0 overflow-hidden flex flex-col">
+      <DialogContent forma="painel" className="flex w-[92vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
         {corpo}
       </DialogContent>
     </Dialog>
@@ -178,10 +179,12 @@ function DisciplinaDetailBody({
   const revisaoEmAberto = revisaoAberta(historicoRevisoes);
   const [revisarOpen, setRevisarOpen] = useState(false);
   const [motivoRevisao, setMotivoRevisao] = useState("");
+  const [causaRevisao, setCausaRevisao] = useState<string | null>(null);
   const [dataRevisao, setDataRevisao] = useState<string | undefined>(undefined);
 
   const abrirRevisar = () => {
     setMotivoRevisao("");
+    setCausaRevisao(null);
     setDataRevisao(undefined);
     setRevisarOpen(true);
   };
@@ -189,7 +192,7 @@ function DisciplinaDetailBody({
   const confirmarRevisar = () => {
     if (!motivoRevisao.trim()) return;
     revisoes.registrar.mutate(
-      { motivo: motivoRevisao.trim(), solicitadaEm: dataRevisao },
+      { motivo: motivoRevisao.trim(), solicitadaEm: dataRevisao, causa: causaRevisao },
       { onSuccess: () => setRevisarOpen(false) }
     );
   };
@@ -693,6 +696,15 @@ function DisciplinaDetailBody({
               placeholder="Ex.: cliente pediu mudar a posição do pilar P12"
               rows={3}
               autoFocus
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Causa (opcional)</Label>
+            <EscolhaChips
+              ariaLabel="Causa da revisão"
+              opcoes={CAUSAS}
+              value={causaRevisao}
+              onChange={setCausaRevisao}
             />
           </div>
           <div className="space-y-1.5">

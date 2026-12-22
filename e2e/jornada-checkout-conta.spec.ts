@@ -87,7 +87,7 @@ test("pagamento confirmado vira conta com empresa e o dono entra pelo convite", 
   await expect(page.getByRole("heading", { name: "Seu acesso" })).toBeVisible({ timeout: 15_000 });
 
   // SPEC 165: duas etapas. Acesso (nome, senha sem confirmação, termos) e contato (celular).
-  // SPEC 177: a função do dono é pergunta do onboarding, depois do escritório.
+  // SPEC 194: a função do dono é pergunta do onboarding, depois do escritório.
   await page.getByPlaceholder("Ex: Maria").fill("Ana");
   await page.getByPlaceholder("Ex: Souza").fill("Jornada");
   const senha = page.getByPlaceholder("••••••••");

@@ -50,7 +50,7 @@ export function VariaveisGuideDialog({ open, onOpenChange }: VariaveisGuideDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[85dvh] overflow-y-auto">
+      <DialogContent forma="painel" className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-foreground" />

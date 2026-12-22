@@ -84,7 +84,7 @@ export const profileSetupSchema = z.object({
 // Contas OAuth (Google) chegam sem senha própria: o onboarding não pede senha.
 export const profileSetupOAuthSchema = profileSetupSchema.omit({ password: true });
 
-// O dono responde a função nas perguntas que montam o app (SPEC 177); aqui ela não trava.
+// O dono responde a função nas perguntas que montam o app (SPEC 194); aqui ela não trava.
 export const profileSetupDonoSchema = profileSetupSchema.extend({ funcao: z.string() });
 export const profileSetupDonoOAuthSchema = profileSetupDonoSchema.omit({ password: true });
 
@@ -114,7 +114,7 @@ export const companySetupSchema = z
     name: z.string().trim().min(1, "Nome é obrigatório"),
     cnpj: z.string().trim().optional().default(""),
     // SPEC 149: opcional (o ultra-admin costuma pré-preencher pela demonstração; o
-    // dono só confirma). Porte e disciplinas são perguntas do onboarding (SPEC 177).
+    // dono só confirma). Porte e disciplinas são perguntas do onboarding (SPEC 194).
     site: z.string().trim().max(200).optional().default(""),
   })
   .refine(

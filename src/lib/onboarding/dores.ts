@@ -8,7 +8,7 @@ import type { Inicio, TipoNegocio } from "@/lib/onboarding/personalizacao";
  * `onboarding_respostas` (a migration valida a lista de dores: mudou aqui, mude lá).
  */
 
-/** 2 = perguntas que personalizam o app (SPEC 177). A versão 1 perguntava aprofundamento, projetos e ferramentas. */
+/** 2 = perguntas que personalizam o app (SPEC 194). A versão 1 perguntava aprofundamento, projetos e ferramentas. */
 export const VERSAO_QUESTIONARIO = 2;
 export const MAX_DORES = 3;
 

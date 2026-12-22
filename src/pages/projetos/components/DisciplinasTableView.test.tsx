@@ -3,6 +3,13 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { DisciplinasTableView } from "./DisciplinasTableView";
 import type { DisciplinaResponsavel, ProjetoDisciplinaDB } from "@/types/projetos";
 
+vi.mock("@/hooks/useConfirmacoes", () => ({
+  useEvidencias: () => ({ data: undefined }),
+  usePedirConfirmacao: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useAplicarPrevisao: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useConfirmarDisciplina: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
 // Badge de revisão por disciplina (spec 093). O contador vem de fora, agregado no
 // nível da aba, e é casado por índice com dbDisciplinas: é exatamente esse casamento
 // que o teste protege, porque um badge no lugar errado é pior que badge nenhum.

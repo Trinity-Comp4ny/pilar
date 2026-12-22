@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { ViraApontamento } from "@/components/apontamentos/ViraApontamento";
 import { ConversaPortal } from "@/components/portal/ConversaPortal";
 import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -11,7 +12,17 @@ import { EntregaFormDialog } from "@/components/portal/EntregaFormDialog";
  * Aba do escritório: pede algo ao cliente (aprovação, documento, informação) e acompanha a resposta.
  * O cliente vê o pedido em Pendências no portal. Vale para projeto ou obra.
  */
-export function SolicitacoesDoCliente({ projetoId, obraId }: { projetoId?: string; obraId?: string }) {
+export function SolicitacoesDoCliente({
+  projetoId,
+  obraId,
+  projetoDaObra,
+}: {
+  projetoId?: string;
+  obraId?: string;
+  /** Projeto ligado à obra: é nele que o pedido vira apontamento. */
+  projetoDaObra?: string | null;
+}) {
+  const projetoDoPedido = projetoId ?? projetoDaObra;
   const { can } = usePermissions();
   const podeCriar = can("portal_cliente", "edit");
   const [aberto, setAberto] = useState(false);
@@ -29,7 +40,16 @@ export function SolicitacoesDoCliente({ projetoId, obraId }: { projetoId?: strin
         </div>
         <Card>
           <CardContent className="p-4">
-            <ConversaPortal lado="equipe" escopo={{ projetoId, obraId }} className="max-h-[32rem]" />
+            <ConversaPortal
+              lado="equipe"
+              escopo={{ projetoId, obraId }}
+              className="max-h-[32rem]"
+              acaoDaMensagem={(m) =>
+                projetoDoPedido && (
+                  <ViraApontamento projetoId={projetoDoPedido} origem={{ mensagem: m.id }} texto={m.texto} />
+                )
+              }
+            />
           </CardContent>
         </Card>
       </section>

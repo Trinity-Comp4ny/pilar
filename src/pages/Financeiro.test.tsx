@@ -261,7 +261,8 @@ describe("Financeiro", () => {
       "grupos-parcela-resumo",
       "finance-data",
       "lancamentos-recentes",
-      "dashboard-v2",
+      "caixa-previsto",
+      "financeiro-pede-acao",
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: "novo-da-visao" }));
@@ -281,7 +282,7 @@ describe("Financeiro", () => {
       fireEvent.click(screen.getByRole("button", { name: "transf-salvar" }));
     });
     expect(screen.queryByRole("button", { name: "transf-salvar" })).not.toBeInTheDocument();
-    expect(invalidate).toHaveBeenCalledTimes(6);
+    expect(invalidate).toHaveBeenCalledTimes(7);
   });
 
   it("trocar para despesa dentro da transferência volta ao formulário de despesa", async () => {

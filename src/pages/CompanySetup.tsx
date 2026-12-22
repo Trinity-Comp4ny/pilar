@@ -48,7 +48,7 @@ function formatarCnpj(v: string): string {
 
 /**
  * Configuração do escritório pelo dono (SPEC 149), etapas 3 e 4 de 4:
- * "Seu escritório" (nome, CNPJ, site) e as perguntas que montam o app (SPEC 177).
+ * "Seu escritório" (nome, CNPJ, site) e as perguntas que montam o app (SPEC 194).
  * Tudo que o ultra-admin anotou na criação já vem preenchido.
  */
 export default function CompanySetup() {

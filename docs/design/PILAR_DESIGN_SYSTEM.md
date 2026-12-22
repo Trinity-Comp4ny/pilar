@@ -107,10 +107,11 @@ Ordem vertical fixa de toda página: **header** (título, busca, ação primári
 
 - **`SectionTabs`** (`src/components/SectionTabs.tsx`): seção da página (Financeiro: Visão geral, Lançamentos...; Admin). Barra horizontal com sublinhado `ink`, ícone e badge opcionais, setas/Home/End no teclado. Vai no slot `tabs`. **Não existe mais sidebar de página**: `SecondSidebar` foi removido. Aba filha que precisa montar a própria barra usa `PageTabs` (slot `tabs`) ou `PageToolbar` (slot `toolbar`) de `src/components/PageSlots.tsx`, que renderizam por portal no bloco sticky da página.
 - **`ViewSwitcher`** (`src/components/ViewSwitcher.tsx`): troca a visão da mesma coleção (Lista/Quadro/Agenda, Tabela/Gantt/Fluxo, Diário/Mensal). Primeiro item da toolbar. Não monte segmented à mão.
-- **`FilterBar`** (`src/components/filters/FilterBar.tsx`): linha única da toolbar, rola na horizontal. `end` leva ordenar/colunas à direita. Peças: `FilterSelect` (escolha única, ganha busca acima de 8 opções), `MultiSelectFilter`, `FiltroPeriodo`, `FilterPopover` ("Filtros (n)" para os menos usados) e `FilterClear`. Tudo `h-9 rounded-control`; filtro ativo é `bg-brand text-ink` (`filterTriggerClass`).
+- **`FilterBar`** (`src/components/filters/FilterBar.tsx`): linha única da toolbar, rola na horizontal. `end` leva ordenar/colunas à direita. Peças: `FilterSelect` (escolha única, ganha busca acima de 8 opções), `MultiSelectFilter`, `FiltroPeriodo`, `FilterPopover` ("Filtros (n)") e `FilterClear`. Tudo `h-9 rounded-control`; filtro ativo é `bg-brand-soft text-ink` (`filterTriggerClass`). **Três filtros ou mais: `FiltrosAgrupados`** (`src/components/filters/FiltrosAgrupados.tsx`), um botão "Filtros" só; na barra aparecem apenas os que estão em uso, cada um com o próprio "x".
+- **Um verde cheio por tela**: `bg-brand` é da ação principal. Estado ativo (visão, filtro, item do menu) usa `bg-brand-soft`.
 - **Regra**: busca e ação primária ficam no `PageHeader`; filtros e seletor de visão na `toolbar`. Não coloque filtro em `CardHeader`, em `children` do header nem em card próprio.
 - Seção de **entidade** (detalhe de Obra, Cliente, Fornecedor, Projeto) também é `SectionTabs`: no slot `tabs`, com `Tabs`/`TabsContent` só para o conteúdo (ver "Página de detalhe com abas").
-- **Menu lateral da entidade** (`PainelDaPagina`, `src/components/menu/`): a página pode ocupar o painel do menu com as próprias seções; hoje só o Projeto (`PainelProjeto`). Com o menu fixo (`fixo` em `PainelDaPaginaContext`) a linha de `SectionTabs` sai da página; recolhido ou no celular ela continua.
+- **Menu lateral da entidade** (`PainelDaPagina`, `src/components/menu/`): a página pode ocupar o painel do menu com as próprias seções; hoje o Projeto (`PainelProjeto`) e a Obra (`PainelObra`), os dois sobre `PainelDeSecoes`. Com o menu fixo (`fixo` em `PainelDaPaginaContext`) a linha de `SectionTabs` sai da página; recolhido ou no celular ela continua.
 - Busca local de aba (Lançamentos, Folha, Equipe) fica na toolbar; busca da página inteira fica no header.
 - **Antes e depois**: PR que muda aparência leva prints antes/depois no corpo (ver `CLAUDE.md`).
 
@@ -127,7 +128,9 @@ O celular tem casca própria, não é o desktop encolhido. O desktop não muda.
 
 ### Modais
 
-- **`ConfirmDialog`** (`src/components/ConfirmDialog.tsx`): confirmação destrutiva. Props: `open`, `onOpenChange`, `onConfirm`, `title`, `description`, `itemName?`, `confirmText?`, `variant?: "default" | "destructive"`, `loading?`. **Toda exclusão passa por aqui.** Não monte `AlertDialogContent` cru.
+- **Qual forma usar:** página quando tem endereço, histórico ou abas; painel lateral para consulta ou ajuste rápido sem perder a lista; modal para criar com poucos campos ou confirmar; em linha para cadastro de apoio. Um modal nunca abre outro modal e nunca só pergunta "qual tipo criar?": isso é menu do botão (`primaryAction.opcoes`).
+- **Painel lateral:** `<DialogContent forma="painel">` (`src/components/ui/dialog.tsx`), com a largura no `max-w-*`. No celular é o mesmo painel de baixo do modal.
+- **`ConfirmDialog`** (`src/components/ConfirmDialog.tsx`): confirmação destrutiva. Props: `open`, `onOpenChange`, `onConfirm`, `title`, `description`, `itemName?`, `confirmText?`, `variant?: "default" | "destructive"`, `loading?`. **Toda exclusão passa por aqui.** Não monte `AlertDialogContent` cru. Em "Excluir", "Remover" e "Apagar" o `itemName` entra no título e o botão repete o verbo.
 - **`FormDialog`** (`src/components/FormDialog.tsx`): modal de formulário padrão (largura, footer Cancelar/Salvar, `max-h-[90vh] overflow-y-auto`, estado de envio). Props em seção 5. **Modal de formulário novo usa este, só `sm`/`md`/`lg`.**
 - **No celular todo `DialogContent` é um painel de baixo** (SPEC 134): ancorado embaixo, cantos superiores arredondados, alça (toque ou arraste para fechar), `max-h` de 92 dvh e safe area. De `md` para cima continua modal central. No `FormDialog` os botões ficam fixos no fim do painel. `ConfirmDialog` (`AlertDialog`) continua central. Não use `max-w-*` para "consertar" o celular: o painel já ocupa a largura toda.
 - **Campo de formulário: rótulo e distância são um só.** `Label` já traz 13px, peso 500: não passar `text-xs`, `text-sm` nem caixa alta. Rótulo e campo ficam em `<div className="space-y-1.5">`. Grupo de campos ganha **`TituloSecao`** (`src/components/TituloSecao.tsx`, 14px, caixa normal), nunca um `Label` fingindo de título. Botões sempre à direita, Cancelar antes de Salvar.
@@ -148,7 +151,7 @@ O celular tem casca própria, não é o desktop encolhido. O desktop não muda.
 
 ### Status
 
-- **`StatusBadge`** (`src/components/StatusBadge.tsx`): badge de status de domínio. Props: `domain`, `status`, `className?`. A cor vem do registry, nunca por fora.
+- **`StatusBadge`** (`src/components/StatusBadge.tsx`): status de domínio em ponto colorido e texto, sem fundo. Props: `domain`, `status`, `className?`. A cor vem do registry (`TONE_PONTO`), nunca por fora. Situação que não está no registry (ex.: portal do cliente): `PontoStatus`, do mesmo arquivo.
 - **Registry** (`src/lib/status.ts`): fonte única. Domínios: `projeto | proposta | lead | financeiro | tipo | obra | cotacao`. Tons: `neutral | info | warning | attention | positive | danger | brand | done | highlight`. Helpers: `TONE_BADGE`, `TONE_VALUE` (cor de KPI), `TONE_COLUMN` (coluna kanban). "Pago" tem a mesma cor em Financeiro, Relatórios, Portal e detalhe de projeto.
 
 ### Quadros Kanban (SPEC 122)
@@ -161,7 +164,7 @@ O celular tem casca própria, não é o desktop encolhido. O desktop não muda.
 ### Números e KPIs
 
 - **`KPICard`** (`src/components/KPICard.tsx`): card de número grande do dashboard. Prop `density?: "default" | "compact"` (padrão `"default"`) reduz o padding para uso em faixas colapsáveis; não muda tamanho de fonte nem remove conteúdo.
-- **`CollapsibleKpiSection`** (`src/components/CollapsibleKpiSection.tsx`, spec 061): envolve um bloco de `KPICard`s numa faixa que o usuário pode recolher para dar mais altura ao board/lista abaixo (padrão validado em HubSpot "Show/Hide Metrics"). Prop `storageKey` namespaced por tela (ex.: `"leads"`, `"projetos"`); o estado aberto/fechado persiste por navegador via `usePersistedOpen` (`src/hooks/usePersistedOpen.ts`). Use em toda tela com KPIs acima de um Kanban/lista.
+- **`CollapsibleKpiSection`** (`src/components/CollapsibleKpiSection.tsx`, spec 061): envolve um bloco de `KPICard`s numa faixa que o usuário pode recolher para dar mais altura ao board/lista abaixo (padrão validado em HubSpot "Show/Hide Metrics"). Prop `storageKey` namespaced por tela (ex.: `"leads"`, `"projetos"`); o estado aberto/fechado persiste por navegador via `usePersistedOpen` (`src/hooks/usePersistedOpen.ts`). Use em toda tela com KPIs acima de um Kanban/lista. Em listagem, passe `resumo` e `comecaRecolhida`: a tela abre só com a linha de resumo. Exceção: cartões que são filtro (Lançamentos) ficam abertos.
 - **`MoneyInput`** / **`NumberInput`** / **`PercentInput`** (`src/components/forms/`): inputs com máscara. Use em todo campo de dinheiro/número/percentual, nunca `<Input>` cru com parse à mão.
 
 ### Botão e badge (variants, não className)

@@ -7,6 +7,7 @@ const TERMS_VERSION =
     readFileSync(new URL("../../src/lib/legalVersions.ts", import.meta.url), "utf8")
   )?.[1] ?? "";
 export const UID = "00000000-0000-0000-0000-000000000001";
+const PROJ = "00000000-0000-0000-0000-000000000401";
 export const EMPRESA = "00000000-0000-0000-0000-0000000000e1";
 
 const ETAPAS = [
@@ -57,7 +58,7 @@ export const profile = {
     id: EMPRESA,
     nome: "Escritório Seed",
     onboarding_completed: true,
-    features: { obras: true, estimativa_obra: true },
+    features: { obras: true, estimativa_obra: true, projeto_arquivos: true },
   },
 };
 
@@ -192,6 +193,156 @@ export const aditivos = [
 ];
 
 /** Respostas das RPCs do portal, usadas pelo mock e pela regressão visual. */
+const apontamento = (numero, titulo, prioridade, situacao, discs, responsavel_id, prazo, extra = {}) => ({
+  id: `ap${numero}`,
+  projeto_id: PROJ,
+  numero,
+  titulo,
+  descricao: null,
+  categoria: "interferencia",
+  prioridade,
+  situacao,
+  local: null,
+  evidencia: null,
+  responsavel_id,
+  prazo,
+  documento_versao_id: null,
+  apontamento_disciplinas: discs.map(([disciplina_id, respondida_em = null]) => ({ disciplina_id, respondida_em })),
+  ...extra,
+});
+const documento = (n, codigo, titulo, disciplina_id, para_cliente, versoes) => ({
+  id: `doc${n}`,
+  projeto_id: PROJ,
+  codigo,
+  titulo,
+  disciplina_id,
+  para_cliente,
+  documento_versoes: versoes.map(([revisao, situacao, dia, descricao = null, motivo = null]) => ({
+    id: `dv${n}${revisao}`,
+    revisao,
+    situacao,
+    url: `https://drive.google.com/file/d/${codigo}-${revisao}`,
+    descricao,
+    motivo,
+    enviada_por_nome: "Rafael Mendes",
+    criada_em: `2026-12-${dia}T13:00:00Z`,
+    decidida_por_nome: situacao === "rascunho" || situacao === "em_revisao" ? null : "Juliana Prado",
+    decidida_em: situacao === "rascunho" || situacao === "em_revisao" ? null : `2026-12-${dia}T18:00:00Z`,
+  })),
+});
+const documentos = [
+  documento(1, "ARQ-01", "Implantação e térreo", "d3", true, [
+    ["R02", "liberada", "14"],
+    ["R01", "substituida", "04"],
+  ]),
+  documento(2, "EST-05", "Pilares do térreo", "d1", true, [
+    ["R04", "em_revisao", "20", "Pilar P7 com detalhe de ancoragem. Viga V12 rebaixada 10 cm."],
+    ["R03", "liberada", "11", "Ajuste de armadura nos pilares P3 e P4."],
+    ["R02", "substituida", "03"],
+  ]),
+  documento(3, "HID-02", "Prumadas de esgoto", "d2", false, [
+    ["R01", "reprovada", "18", null, "O tubo de queda cruza a viga V12. Rever o traçado."],
+    ["R00", "liberada", "08"],
+  ]),
+  documento(4, "MEM-01", "Memorial descritivo", null, false, [["R00", "rascunho", "21"]]),
+];
+const apontamentos = [
+  apontamento(6, "Cliente pediu novo vão na sala comercial", "media", "em_analise", [["d1"]], "pe1", "2027-01-20", {
+    categoria: "pedido_cliente",
+    local: "Térreo, Sala 01",
+    evidencia: "E-mail do cliente de 18/11",
+  }),
+  apontamento(
+    5,
+    "Shaft hidráulico cruza a viga V12",
+    "alta",
+    "em_correcao",
+    [["d2", "2026-12-20T14:00:00Z"], ["d1"]],
+    "pe4",
+    "2026-12-18",
+    {
+      local: "2º pavimento, Banheiro 2",
+      evidencia: "Corte BB",
+      documento_versao_id: "dv2R03",
+      descricao: "O tubo de queda de 100 mm atravessa a viga fora da faixa permitida.",
+    }
+  ),
+  apontamento(
+    4,
+    "Quadro QD-1 abre contra a porta do depósito",
+    "critica",
+    "aberto",
+    [["d3"], ["d1"]],
+    "pe2",
+    "2026-12-21",
+    {
+      local: "Térreo, Depósito",
+    }
+  ),
+  apontamento(
+    3,
+    "Falta detalhe de ancoragem do pilar P7",
+    "alta",
+    "aguardando_validacao",
+    [["d1", "2026-12-21T17:00:00Z"]],
+    "pe2",
+    "2027-01-08",
+    {
+      categoria: "falta_informacao",
+      local: "Térreo, P7",
+    }
+  ),
+  apontamento(2, "Definir impermeabilização da cobertura", "media", "aberto", [["d3"], ["d2"]], null, null, {
+    categoria: "definicao",
+    local: "Cobertura",
+  }),
+  apontamento(
+    1,
+    "Shaft sem abertura prevista no forro",
+    "baixa",
+    "resolvido",
+    [["d2", "2026-12-01T12:00:00Z"]],
+    "pe4",
+    "2026-12-04",
+    {
+      categoria: "divergencia",
+      local: "1º pavimento, Banheiro 1",
+    }
+  ),
+];
+const apontamentoEventos = [
+  ["responder", "Hidráulico", "Tubo desviado para o eixo C", "Beatriz Rocha", "2026-12-20T14:00:00Z"],
+  ["iniciar", null, null, "Beatriz Rocha", "2026-12-16T12:30:00Z"],
+  ["criou", null, null, "Dev Seed", "2026-12-15T18:10:00Z"],
+].map(([acao, detalhe, comentario, autor_nome, criado_em], i) => ({
+  id: `ev${i}`,
+  apontamento_id: "ap5",
+  acao,
+  detalhe,
+  comentario,
+  autor_nome,
+  criado_em,
+}));
+
+const fechamentoNovembro = {
+  mes: "2026-11-01",
+  ate: "2026-11-30",
+  em_andamento: false,
+  contas: [
+    { nome: "Banco Seed", situacao: "parcial", falta_de: "2026-11-24", falta_ate: "2026-11-30", a_conferir: 2 },
+    { nome: "Conta reserva", situacao: "ausente", falta_de: "2026-11-01", falta_ate: "2026-11-30", a_conferir: 0 },
+  ],
+  receitas: 212400,
+  despesas: 129910,
+  receitas_anterior: 186000,
+  despesas_anterior: 122900,
+  entrou: 186400,
+  saiu: 141700,
+  sem_categoria: 0,
+  sem_conta: 1,
+  receber_vencido: { qtd: 1, valor: 26000 },
+  pagar_vencido: { qtd: 0, valor: 0 },
+};
 export const portalRpcs = {
   portal_verify_session: {
     id: "pa1",
@@ -215,6 +366,97 @@ export const portalRpcs = {
     empresa_nome: "Escritório Seed",
     portal_entregas_pendentes: 0,
   },
+  get_cliente_projetos: [
+    {
+      projeto_id: "00000000-0000-0000-0000-000000000401",
+      projeto_nome: "Edifício Seed",
+      projeto_codigo: "PRJ-001",
+      projeto_status: "Em andamento",
+      data_inicio: "2026-10-01",
+      data_previsao: "2027-02-28",
+      valor_contrato: null,
+      disciplinas: [{ status: "Concluído" }, { status: "Em Andamento" }, { status: "A Fazer" }],
+      empresa_nome: "Escritório Seed",
+    },
+  ],
+  get_cliente_obras: [
+    {
+      id: "ob1",
+      nome: "Reforma Parque das Águas",
+      status: "em_andamento",
+      data_inicio_prevista: "2026-10-01",
+      data_fim_prevista: "2027-03-18",
+      avanco_pct: 62,
+    },
+  ],
+  get_cliente_obra_detail: {
+    obra_id: "ob1",
+    nome: "Reforma Parque das Águas",
+    status: "em_andamento",
+    data_inicio_prevista: "2026-10-01",
+    data_fim_prevista: "2027-03-18",
+    taxa_administracao_pct: 12,
+    frentes: [
+      {
+        id: "f1",
+        nome: "Demolição",
+        ordem: 1,
+        data_inicio: "2026-10-01",
+        data_fim: "2026-10-20",
+        tarefas: [{ status: "concluida", data_inicio: "2026-10-01", prazo: "2026-10-20" }],
+      },
+      {
+        id: "f2",
+        nome: "Impermeabilização",
+        ordem: 2,
+        data_inicio: "2026-12-10",
+        data_fim: "2027-01-15",
+        tarefas: [{ status: "pendente", data_inicio: "2026-12-10", prazo: "2027-01-15" }],
+      },
+    ],
+    conta: {
+      total_aportado: 320000,
+      total_gasto: 284000,
+      saldo: 36000,
+      taxa_administracao_valor: 34080,
+      aportes: [],
+      despesas: [],
+    },
+    diario: [],
+    registros: [
+      {
+        id: "rg1",
+        data: new Date().toISOString().slice(0, 10),
+        texto: "Banho 2 impermeabilizado; bancada da cozinha chega quinta.",
+        num_fotos: 0,
+      },
+    ],
+  },
+  fechamento_previa: fechamentoNovembro,
+  portal_listar_documentos: documentos
+    .filter((d) => d.para_cliente)
+    .map((d) => {
+      const v = d.documento_versoes.find((x) => x.situacao === "liberada");
+      const disciplina = d.disciplina_id === "d1" ? "Estrutural" : "Compatibilização";
+      return {
+        id: d.id,
+        codigo: d.codigo,
+        titulo: d.titulo,
+        disciplina,
+        revisao: v.revisao,
+        url: v.url,
+        liberada_em: v.decidida_em,
+      };
+    }),
+  portal_listar_atualizacoes: [
+    {
+      id: "at1",
+      texto:
+        "Estrutural: em revisão, previsão 05/02/2027.\nHidráulico: a iniciar em 25/01/2027.\nCompatibilização: a iniciar em 15/02/2027.",
+      publicada_em: "2026-12-18T19:00:00Z",
+    },
+    { id: "at0", texto: "Estrutural: em andamento.", publicada_em: "2026-12-11T19:00:00Z" },
+  ],
   portal_listar_aditivos: aditivos.map((a) => ({
     id: a.id,
     projeto_nome: a.projeto_nome,
@@ -235,7 +477,6 @@ export const portalRpcs = {
 /** Tabelas com dado; qualquer outra responde vazio (200, []). */
 export function tabelas(nLeads) {
   const leads = gerarLeads(nLeads);
-  const PROJ = "00000000-0000-0000-0000-000000000401";
   const projeto = {
     id: PROJ,
     empresa_id: EMPRESA,
@@ -261,6 +502,79 @@ export function tabelas(nLeads) {
     peso: 1,
     deleted_at: null,
   });
+  // Carteira de projetos: um de cada situação, para ver lista, quadro e disciplinas com dado.
+  const pessoas = ["Juliana Costa", "Rafael Mendes", "Thiago Alves", "Beatriz Rocha"].map((nome, i) => ({
+    id: `pe${i + 1}`,
+    empresa_id: EMPRESA,
+    nome,
+    deleted_at: null,
+  }));
+  const dia = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const projeto_etapas = [
+    ["Planejamento", "#94a3b8"],
+    ["Em andamento", "#3b82f6"],
+    ["Aguardando cliente", "#f59e0b"],
+    ["Revisão", "#8b5cf6"],
+    ["Paralisado", "#64748b"],
+    ["Concluído", "#22c55e"],
+  ].map(([nome, cor], i) => ({ id: `pe-${i + 1}`, empresa_id: EMPRESA, nome, cor, ordem: i + 1, bucket: nome }));
+  projeto.etapa_id = "pe-2";
+  const carteira = [
+    ["Residencial Vale Verde", "Planejamento", 1, "Alta", 210000, 60, "c2", [["Levantamento", "Não Iniciado", 20, 0]]],
+    [
+      "Escola Municipal Norte",
+      "Em andamento",
+      2,
+      "Média",
+      98000,
+      -3,
+      "c3",
+      [
+        ["Arquitetônico", "Concluído", -30, 1],
+        ["Elétrico", "Em Andamento", -4, 1],
+      ],
+    ],
+    [
+      "Clínica Bem Estar",
+      "Aguardando cliente",
+      3,
+      "Baixa",
+      64000,
+      5,
+      "c1",
+      [
+        ["Arquitetônico", "Em Andamento", 5, 0],
+        ["Hidrossanitário", "Concluído", -12, 2],
+      ],
+    ],
+    ["Retrofit Edifício Aurora", "Paralisado", 5, "Baixa", 40000, 30, "c2", [["Climatização", "Pausada", 30, 3]]],
+  ].map(([nome, status, etapa, prioridade, valor_contrato, prazo, cliente_id, discs], i) => ({
+    linha: {
+      ...projeto,
+      id: `00000000-0000-0000-0000-00000000050${i}`,
+      codigo_projeto: `PRJ-00${i + 2}`,
+      nome,
+      status,
+      etapa_id: `pe-${etapa}`,
+      prioridade,
+      valor_contrato,
+      data_previsao: dia(prazo),
+      cliente_id,
+    },
+    discs: discs.map(([d, st, fim, pessoa], j) => ({
+      ...disc(j + 1, d, st),
+      id: `d${i}-${j}`,
+      projeto_id: `00000000-0000-0000-0000-00000000050${i}`,
+      data_inicio: dia(-40),
+      data_fim: dia(fim),
+      data_fim_real: st === "Concluído" ? dia(fim) : null,
+      projeto_disciplina_responsaveis: [{ pessoa_id: pessoas[pessoa].id, pessoas: pessoas[pessoa] }],
+    })),
+  }));
   // Reuniões da semana corrente (segunda = 0), para ver a agenda com dado.
   const seg = new Date();
   seg.setHours(0, 0, 0, 0);
@@ -402,6 +716,55 @@ export function tabelas(nLeads) {
     resolvido_em: null,
   });
   return {
+    contas: [
+      { id: "cb1", empresa_id: EMPRESA, nome: "Bradesco", banco: "Bradesco", saldo_inicial: 0, deleted_at: null },
+      { id: "cb2", empresa_id: EMPRESA, nome: "Reserva", banco: "Itaú", saldo_inicial: 0, deleted_at: null },
+    ],
+    agente_pendencias: [
+      [
+        "ap1",
+        "financeiro",
+        "high",
+        "Cobrança de Construtora Horizonte pronta",
+        "Parcela 3 de 6 venceu há 7 dias",
+        "cobranca_pronta",
+        "enviar_cobranca",
+        53333,
+      ],
+      [
+        "ap2",
+        "obra",
+        "critical",
+        "Medição pedida acima do executado",
+        "Reforma Parque das Águas, diferença de R$ 3.600",
+        "medicao_divergente",
+        null,
+        null,
+      ],
+      [
+        "ap3",
+        "comercial",
+        "high",
+        "Proposta de Clínica Vitta sem resposta há 9 dias",
+        "O cliente abriu a proposta e não respondeu",
+        "proposta_parada",
+        null,
+        56000,
+      ],
+    ].map(([id, area, severidade, titulo, detalhe, tipo, acao_sugerida, valor]) => ({
+      id,
+      empresa_id: EMPRESA,
+      area,
+      severidade,
+      titulo,
+      detalhe,
+      tipo,
+      acao_sugerida,
+      dados: valor ? { valor } : {},
+      link: area === "obra" ? "/obras" : "/propostas",
+      status: "aberta",
+      primeira_deteccao: "2026-12-18T09:00:00Z",
+    })),
     feature_suggestions: [
       chamado(CH, "CH-2026-000003", "bug", "Relatório sem a coluna de saldo", "aguardando_pilar"),
       chamado("00000000-0000-0000-0000-0000000000c2", "CH-2026-000002", "duvida", "Como convidar o cliente", "novo"),
@@ -480,7 +843,209 @@ export function tabelas(nLeads) {
         ultimo_acesso: null,
       },
     ],
-    obras: [{ id: "ob1", nome: "Obra Edifício Horizonte", status: "Em andamento", cliente_id: "c1", deleted_at: null }],
+    obras: [
+      ["ob1", "Reforma Parque das Águas", "em_andamento", "Marília", "Acabamento", ["criado_em", 0.1, 6]],
+      ["ob2", "Obra Edifício Horizonte", "em_andamento", "Marília", "Estrutura", ["created_at", 1.2]],
+      ["ob3", "Casa Jardins", "planejada", "Bauru", null, null],
+      ["ob4", "Clínica Bem Estar", "paralisada", "Garça", "Instalações", ["created_at", 9]],
+    ].map(([id, nome, status, cidade, fase, registro]) => ({
+      id,
+      nome,
+      status,
+      cidade,
+      empresa_id: EMPRESA,
+      cliente_id: "c1",
+      projeto_id: projeto.id,
+      projeto: { id: projeto.id, nome: projeto.nome },
+      responsavel: { id: "ps1", nome: "Thiago Alves" },
+      modelo_cobranca: "administracao",
+      data_inicio_prevista: "2026-09-01",
+      data_fim_prevista: "2027-03-18",
+      deleted_at: null,
+      obra_frente: fase
+        ? [{ nome: fase, nivel: "fase", ordem: 1, data_inicio: "2026-11-01", data_fim: "2027-01-30" }]
+        : [],
+      obra_rdo:
+        registro?.[0] === "created_at"
+          ? [{ created_at: new Date(Date.now() - registro[1] * 864e5).toISOString() }]
+          : [],
+      obra_registro:
+        registro?.[0] === "criado_em"
+          ? [
+              {
+                criado_em: new Date(Date.now() - registro[1] * 864e5).toISOString(),
+                tipo: "foto",
+                fotos: Array(registro[2]).fill("x"),
+              },
+            ]
+          : [],
+    })),
+    portal_mensagens: [
+      { id: "pm1", autor_nome: "Marcelo Andrade", texto: "Dá para mudar a pia da copa para a parede do fundo?" },
+      { id: "pm2", autor_nome: "Dev Seed", texto: "Vamos conferir com o hidráulico e voltamos com a resposta." },
+    ].map((m, i) => ({
+      ...m,
+      projeto_id: projeto.id,
+      obra_id: null,
+      entrega_id: null,
+      autor_tipo: i ? "escritorio" : "cliente",
+      autor_profile_id: i ? UID : null,
+      interna: false,
+      created_at: `2026-12-18T1${4 + i}:20:00Z`,
+      lida_pela_equipe_em: "2026-12-18T15:00:00Z",
+    })),
+    obra_registro: [
+      {
+        id: "or1",
+        empresa_id: EMPRESA,
+        obra_id: "ob1",
+        rdo_id: null,
+        autor_nome: "Carlos Mota",
+        data_registro: "2026-12-18",
+        tipo: "texto",
+        texto_bruto: null,
+        texto_organizado: "O tubo de esgoto do banho 2 cruza a viga. Paramos o furo até o projeto responder.",
+        extraido: {},
+        audio_path: null,
+        audio_duracao_s: null,
+        fotos: [],
+        status: "pronto",
+        erro: null,
+        visivel_cliente: false,
+        criado_em: "2026-12-18T13:10:00Z",
+      },
+    ],
+    obra_frente: ["ob1", "ob2", "ob4"].map((obra_id) => ({
+      id: `fr-${obra_id}`,
+      obra_id,
+      parent_id: null,
+      nivel: "fase",
+      nome: "Execução",
+      ordem: 1,
+      created_at: "2026-09-01T12:00:00Z",
+    })),
+    pessoas_safe: pessoas.map((p, i) => ({
+      ...p,
+      cargo: ["Engenheira estrutural", "Engenheiro MEP", "Coordenador de obras", "Estagiária"][i],
+      tipo_contrato: ["clt", "pj", "clt", "estagiario"][i],
+      telefone: `(14) 99800-10${i}0`,
+      status: "ativo",
+    })),
+    projeto_disciplina_responsaveis: [
+      [0, "pj1", -3],
+      [0, "pj2", 0],
+      [0, "pj3", 0],
+      [1, "pj1", 0],
+      [1, "pj4", 9],
+      [3, "pj2", 12],
+    ].map(([p, projeto_id, dias]) => ({
+      pessoa_id: pessoas[p].id,
+      disciplina: {
+        projeto_id,
+        status: "Em Andamento",
+        data_fim: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10),
+      },
+    })),
+    tarefa_responsaveis: [
+      [2, "ob1", 0],
+      [2, "ob2", 6],
+    ].map(([p, obra_id, dias]) => ({
+      pessoa_id: pessoas[p].id,
+      tarefa: { obra_id, projeto_id: null, prazo: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10) },
+    })),
+    fornecedores: [
+      ["f1", "Ferro e Cia Materiais", "Material básico", "Rui Prado", "11222333000181"],
+      ["f2", "Concreteira Alfa", "Concreto usinado", "Vendas", "11444777000161"],
+      ["f3", "Elétrica Norte", "Mão de obra elétrica", "Sérgio Lima", null],
+      ["f4", "Topografia Precisa", "Serviço técnico", null, null],
+    ].map(([id, nome, categoria, contato, cnpj], i) => ({
+      id,
+      nome,
+      cnpj,
+      contato,
+      telefone: `1499800200${i}`,
+      email: null,
+      categorias: [categoria],
+      deleted_at: null,
+    })),
+    fornecedor_avaliacao: [
+      ["f1", 4.2],
+      ["f2", 4.8],
+      ["f3", 4.6],
+    ].map(([fornecedor_id, nota_geral]) => ({ id: `av-${fornecedor_id}`, fornecedor_id, nota_geral })),
+    obra_orcamento_etapa: [
+      ["ob1", 180000],
+      ["ob2", 420000],
+      ["ob4", 96000],
+    ].map(([obra_id, valor_previsto]) => ({ obra_id, obra_frente_id: `fr-${obra_id}`, valor_previsto })),
+    obra_cotacao: [
+      cotacao("cot1", "Material elétrico", 100, "m", [
+        ["Elétrica Norte", 1180, 100, "m", 3, "28 dias", 100],
+        ["Ferro e Cia Materiais", 640, 50, "m", 2, "À vista", 50],
+        ["Casa do Eletricista", 1240, 100, "m", 5, "30/60 dias", 100],
+      ]),
+      cotacao("cot2", "Cimento CP-II 50 kg", 40, "sc", [
+        ["Ferro e Cia Materiais", 1680, 40, "sc", 2, "À vista", 40],
+        ["Depósito Central", 1740, 40, "sc", 1, "14 dias", 40],
+      ]),
+    ],
+    drive_pastas: [
+      { id: "dp1", projeto_id: PROJ, empresa_id: EMPRESA, nome: "Horizonte · Projetos" },
+      { id: "dp2", projeto_id: PROJ, empresa_id: EMPRESA, nome: "Horizonte · Recebidos" },
+    ],
+    obra_conta_lancamento: [
+      ["ob1", 88000],
+      ["ob2", 252000],
+      ["ob4", 9600],
+    ].map(([obra_id, valor], i) => ({
+      id: `ocl${i}`,
+      obra_id,
+      tipo: "despesa",
+      valor,
+      obra_frente_id: `fr-${obra_id}`,
+      fornecedor_id: `f${i + 1}`,
+      data: "2026-12-10",
+      descricao: "Material e mão de obra",
+      empresa_id: EMPRESA,
+      deleted_at: null,
+    })),
+    // Tarefas soltas e de obra, em situações diferentes de prazo (telas Tarefas e Obra).
+    tarefas: [
+      ["t1", "Revisar prancha estrutural", "em_andamento", "alta", 2, null],
+      ["t2", "Enviar memorial ao cliente", "pendente", "media", -3, null],
+      ["t3", "Medir o terreno", "pendente", "baixa", 9, null],
+      ["t4", "Conferir impermeabilização", "concluida", "alta", -8, "ob1"],
+      ["t5", "Assentar piso da sala", "em_andamento", "media", 4, "ob1"],
+      ["t6", "Concretar laje do 2º pavimento", "concluida", "alta", -5, "ob2"],
+      ["t7", "Montar formas do 3º pavimento", "em_andamento", "alta", 0, "ob2"],
+      ["t8", "Conferir armação", "pendente", "media", 6, "ob2"],
+    ].map(([id, titulo, status, prioridade, dias, obra_id], i) => ({
+      id,
+      numero: i + 1,
+      titulo,
+      status,
+      prioridade,
+      obra_id,
+      empresa_id: EMPRESA,
+      prazo: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10),
+      created_at: "2026-12-01T12:00:00Z",
+      updated_at: "2026-12-10T12:00:00Z",
+      concluida_em: status === "concluida" ? "2026-12-10T12:00:00Z" : null,
+      etapa_id: `et-${status}`,
+      comentarios: [],
+      labels: [],
+      links: [],
+      responsaveis: [],
+      obra: obra_id && {
+        id: obra_id,
+        nome: obra_id === "ob1" ? "Reforma Parque das Águas" : "Obra Edifício Horizonte",
+      },
+    })),
+    tarefa_etapas: [
+      { id: "et-pendente", nome: "A fazer", ordem: 1, cor: null, bucket: "a_fazer" },
+      { id: "et-em_andamento", nome: "Em andamento", ordem: 2, cor: null, bucket: "fazendo" },
+      { id: "et-concluida", nome: "Concluída", ordem: 3, cor: null, bucket: "concluida" },
+    ],
     propostas: [
       ["pr2", "PRP-09", "Edifício Comercial Horizonte", "aceita", 320000, null, "Incorporadora Vale Verde"],
       [
@@ -493,7 +1058,7 @@ export function tabelas(nLeads) {
         "Construtora Seed",
         { proximo_passo: "Retomar", proximo_passo_em: "2026-12-11" },
       ],
-      ["pr3", "PRP-13", "Reforma de cobertura", "enviada", 33000, "2026-12-18", "Cond. Primavera"],
+      ["pr3", "PRP-13", "Reforma de cobertura", "enviada", 33000, "2027-01-18", "Cond. Primavera"],
       ["pr4", "PRP-14", "Sistema fotovoltaico", "enviada", 71200, "2026-12-08", "Cond. Alvorada"],
       ["pr5", "PRP-15", "Retrofit galpão logístico", "rascunho", null, null, "Log Sul"],
       ["pr6", "PRP-11", "Gases medicinais", "recusada", 56000, "2026-11-30", "Clínica Vitta"],
@@ -515,6 +1080,20 @@ export function tabelas(nLeads) {
       updated_at: "2026-11-19T10:00:00Z",
       deleted_at: null,
     })),
+    propostas_retorno: [
+      { proposta_id: "pr1", enviada_em: atras(9), contatos: 1, respondida_em: null, retorno_em: atras(0).slice(0, 10) },
+      { proposta_id: "pr3", enviada_em: atras(4), contatos: 0, respondida_em: null, retorno_em: atras(1).slice(0, 10) },
+    ],
+    proposta_retornos: [
+      {
+        id: "rt1",
+        proposta_id: "pr1",
+        tipo: "contato",
+        canal: "whatsapp",
+        texto: "Olá. Enviei a proposta do retrofit. Ficou alguma dúvida sobre o escopo ou o prazo?",
+        created_at: atras(4),
+      },
+    ],
     fluxos_disciplinas: [
       {
         id: "fl1",
@@ -573,7 +1152,30 @@ export function tabelas(nLeads) {
     ],
     estimativas_obra: [estimativaDeEscopo],
     projeto_marcos_cobranca,
+    extrato_movimentos: [
+      { id: "em1", empresa_id: EMPRESA, situacao: "aberta" },
+      { id: "em2", empresa_id: EMPRESA, situacao: "aberta" },
+    ],
     lancamentos: [
+      ...[
+        ["lc7", "receita", "Parcela 2 de 4", "Construtora Horizonte", "Edifício Seed", 80000, atras(5), "Atrasado"],
+        ["lc8", "despesa", "Medição nº 4", "João Silva", "Reforma Parque das Águas", 6200, atras(0), "Pendente"],
+        ["lc10", "despesa", "Ferro e Cia · NF 4471", "Ferro e Cia", "Reforma Parque das Águas", 780, atras(8), "Pago"],
+        ["lc11", "receita", "Aditivo 1", "Construtora Horizonte", "Edifício Seed", 20000, atras(9), "Recebido"],
+        ["lc9", "despesa", "Aluguel do escritório", "Imobiliária Centro", null, 4800, atras(-3), "Pendente"],
+      ].map(([id, tipo, descricao, contraparte_nome, projeto_nome, valor, quando, status]) => ({
+        id,
+        tipo,
+        descricao,
+        contraparte_nome,
+        projeto_nome,
+        projeto_id: null,
+        valor,
+        data_vencimento: quando.slice(0, 10),
+        data_efetivacao: status === "Pago" || status === "Recebido" ? quando.slice(0, 10) : null,
+        categoria_nome: tipo === "receita" ? "Honorários" : "Material e serviço",
+        status,
+      })),
       {
         id: "lc4",
         parcela_numero: 3,
@@ -627,8 +1229,10 @@ export function tabelas(nLeads) {
         visivel: true,
       },
     ],
-    projetos_safe: [projeto],
-    projetos: [projeto],
+    projetos_safe: [projeto, ...carteira.map((c) => c.linha)],
+    projetos: [projeto, ...carteira.map((c) => c.linha)],
+    projeto_etapas,
+    pessoas,
     projeto_marcos_cobranca: [
       {
         id: "mc1",
@@ -667,7 +1271,149 @@ export function tabelas(nLeads) {
         receita_id: null,
       },
     ],
-    projeto_disciplinas: [disc(1, "Estrutural", "Em andamento"), disc(2, "Hidráulico", "A iniciar")],
+    disciplina_confirmacoes: [
+      {
+        id: "pc1",
+        empresa_id: EMPRESA,
+        disciplina_id: "d1",
+        projeto_id: PROJ,
+        pedido_a: UID,
+        motivo: "arquivo_novo",
+        evidencia: { fonte: "drive", pasta: "Executivo", novos: 2, alterados: 1 },
+        pedido_em: atras(0),
+        projeto_disciplinas: { nome: "Estrutural" },
+        projetos: { nome: "Edifício Seed", deleted_at: null },
+      },
+    ],
+    projeto_disciplinas: [
+      {
+        ...disc(1, "Estrutural", "Em Andamento"),
+        data_fim: "2027-01-22",
+        data_fim_base: "2027-01-15",
+        revisoes_incluidas: 1,
+        ordem_etapa: 1,
+        projeto_disciplina_responsaveis: [{ pessoa_id: pessoas[1].id, pessoas: pessoas[1] }],
+      },
+      {
+        ...disc(2, "Hidráulico", "Não Iniciado"),
+        data_inicio: "2027-01-25",
+        data_fim: "2027-02-12",
+        data_fim_base: "2027-02-12",
+        revisoes_incluidas: 2,
+        ordem_etapa: 2,
+        projeto_disciplina_responsaveis: [{ pessoa_id: pessoas[3].id, pessoas: pessoas[3] }],
+      },
+      {
+        ...disc(3, "Compatibilização", "Não Iniciado"),
+        data_inicio: "2027-02-15",
+        data_fim: "2027-02-19",
+        data_fim_base: "2027-02-19",
+        ordem_etapa: 3,
+        projeto_disciplina_responsaveis: [{ pessoa_id: pessoas[0].id, pessoas: pessoas[0] }],
+      },
+      ...carteira.flatMap((c) => c.discs),
+    ],
+    apontamentos,
+    documentos,
+    projeto_atas: [
+      {
+        id: "ata8",
+        projeto_id: PROJ,
+        titulo: "Compatibilização, semana 50",
+        data: "2026-12-15",
+        texto:
+          "Presentes: Juliana, Rafael e Beatriz.\n\n1. O tubo de queda do Banheiro 2 cruza a viga V12. Beatriz vai rever o traçado.\n2. A porta do depósito bate no quadro QD-1, trava a liberação do térreo. Rafael define até 21/12.\n3. O cliente pediu uma bancada maior na copa.\n4. Ficou aprovado o forro de gesso no 1º pavimento.\n5. Quem confirma a carga do reservatório superior?",
+        analisada_em: "2026-12-15T18:20:00Z",
+        projeto_ata_itens: [
+          {
+            tipo: "pendencia",
+            titulo: "Rever traçado do tubo de queda que cruza a viga V12",
+            trecho: "O tubo de queda do Banheiro 2 cruza a viga V12. Beatriz vai rever o traçado.",
+            categoria: "interferencia",
+            prioridade: "media",
+            disciplinas: ["d2", "d1"],
+            responsavel_id: "pe4",
+            parecido_id: "ap5",
+          },
+          {
+            tipo: "pendencia",
+            titulo: "Porta do depósito bate no quadro QD-1",
+            trecho: "A porta do depósito bate no quadro QD-1, trava a liberação do térreo. Rafael define até 21/12.",
+            categoria: "interferencia",
+            prioridade: "critica",
+            disciplinas: ["d3", "d1"],
+            responsavel_id: "pe2",
+            prazo: "2026-12-21",
+            situacao: "criada",
+            apontamento_id: "ap4",
+          },
+          {
+            tipo: "pendencia",
+            titulo: "Bancada maior na copa",
+            trecho: "O cliente pediu uma bancada maior na copa.",
+            categoria: "pedido_cliente",
+            prioridade: "media",
+            disciplinas: [],
+          },
+          {
+            tipo: "decisao",
+            titulo: "Forro de gesso aprovado no 1º pavimento",
+            trecho: "Ficou aprovado o forro de gesso no 1º pavimento.",
+          },
+          {
+            tipo: "pergunta",
+            titulo: "Quem confirma a carga do reservatório superior",
+            trecho: "Quem confirma a carga do reservatório superior?",
+          },
+        ].map((i, n) => ({
+          id: `ai${n}`,
+          ordem: n + 1,
+          disciplinas: [],
+          responsavel_id: null,
+          prazo: null,
+          parecido_id: null,
+          situacao: "pendente",
+          apontamento_id: null,
+          ...i,
+        })),
+      },
+    ],
+    apontamento_eventos: apontamentoEventos,
+    fechamentos: [
+      {
+        id: "f1",
+        mes: "2026-11-01",
+        versao: 1,
+        dados: fechamentoNovembro,
+        comentario: "Resultado acima de outubro. Acompanhar a parcela vencida.",
+        gerado_em: "2026-12-01T12:05:00Z",
+        gerado_por_nome: "Dev Seed",
+      },
+    ],
+    projeto_atualizacoes: [
+      {
+        id: "at1",
+        projeto_id: PROJ,
+        texto:
+          "Estrutural: em revisão, previsão 05/02/2027.\nHidráulico: a iniciar em 25/01/2027.\nCompatibilização: a iniciar em 15/02/2027.",
+        criada_em: "2026-12-18T19:00:00Z",
+        publicada_em: "2026-12-18T19:00:00Z",
+        publicada_por_nome: "Dev Seed",
+        retirada_em: null,
+      },
+    ],
+    projeto_disciplina_revisoes: [
+      ["r1", "Cota do pilar P12 divergente da arquitetura", "interno", "2026-11-05", "2026-11-07"],
+      ["r2", "Cliente pediu abrir um vão novo na sala", "cliente", "2026-12-01", null],
+    ].map(([id, motivo, causa, solicitada_em, concluida_em]) => ({
+      id,
+      projeto_disciplina_id: "d1",
+      motivo,
+      causa,
+      solicitada_em,
+      concluida_em,
+      projeto_disciplinas: { projeto_id: PROJ },
+    })),
     leads_safe: leads,
     lead_atividades: [
       ["Ligação: pediu visita antes do orçamento. O quadro geral tem 30 anos.", "2026-11-21T17:10:00Z"],
@@ -707,4 +1453,245 @@ export const resumoSemanal = {
       ],
     },
   },
+};
+
+/** RPCs dos agentes (SPEC 177): serviços, histórico e evidência das disciplinas. */
+const atras = (dias, hora = 9) => {
+  const d = new Date();
+  d.setDate(d.getDate() - dias);
+  d.setHours(hora, 12, 0, 0);
+  return d.toISOString();
+};
+const servico = (nome, ativo, preparados, extra = {}) => ({
+  servico: nome,
+  ativo,
+  alterado_em: null,
+  alterado_por: null,
+  ultima_execucao: ativo ? atras(0, 8) : null,
+  com_falha: false,
+  preparados,
+  fontes: nome === "monitorar_arquivos" ? 3 : 0,
+  ...extra,
+});
+const cotacao = (id, descricao, quantidade, unidade, propostas) => ({
+  empresa_id: EMPRESA,
+  deleted_at: null,
+  id,
+  obra_id: "ob1",
+  descricao,
+  quantidade,
+  unidade,
+  tipo: "material",
+  status: "aberta",
+  obra_frente_id: null,
+  prazo_necessidade: null,
+  observacoes: null,
+  proposta_vencedora_id: null,
+  propostas: propostas.map(([nome, valor, qtd, un, prazo, pagamento, itemQtd], i) => ({
+    empresa_id: EMPRESA,
+    deleted_at: null,
+    id: `${id}-p${i}`,
+    cotacao_id: id,
+    fornecedor: null,
+    fornecedor_id: null,
+    fornecedor_nome: nome,
+    valor,
+    quantidade: qtd,
+    unidade: un,
+    prazo_entrega_dias: prazo,
+    condicao_pagamento: pagamento,
+    itens: [
+      {
+        id: `${id}-i${i}`,
+        ordem: 0,
+        descricao,
+        quantidade: itemQtd,
+        unidade: un,
+        preco_unitario: valor / itemQtd,
+        valor_total: valor,
+      },
+    ],
+  })),
+});
+const evidencia = (id, extra) => ({
+  disciplina_id: id,
+  projeto_id: PROJ,
+  fonte: "drive",
+  pasta: "Executivo",
+  leitura_em: atras(0, 8),
+  leitura_ok: true,
+  arquivo_em: null,
+  arquivos_novos: 0,
+  arquivos_alterados: 0,
+  arquivo_sem_resposta: false,
+  confirmado_em: null,
+  confirmado_por: null,
+  resposta: null,
+  observacao: null,
+  confirmacao_id: null,
+  previsao: null,
+  previsao_aplicada: false,
+  pedido_id: null,
+  pedido_em: null,
+  pedido_a: null,
+  sem_confirmacao: false,
+  ...extra,
+});
+const registro = (id, dias, nome, evento, titulo, extra = {}) => ({
+  id,
+  quando: atras(dias, 10),
+  servico: nome,
+  evento,
+  titulo,
+  evidencia: {},
+  autor: null,
+  falha: false,
+  link: null,
+  ...extra,
+});
+const noExtrato = (id, data, descricao, valor, extra = {}) => ({
+  id,
+  data: `2026-11-${data}`,
+  descricao,
+  valor,
+  situacao: "aberta",
+  motivo: null,
+  criou_alvo: false,
+  decidido_em: null,
+  decidido_por: null,
+  alvo: null,
+  candidatos: [],
+  ...extra,
+});
+const candidato = (id, tipo, descricao, data, distancia, extra = {}) => ({
+  id,
+  tipo,
+  descricao,
+  data,
+  distancia,
+  em_aberto: true,
+  projeto: null,
+  contraparte: null,
+  ...extra,
+});
+const conciliada = (tipo, descricao, projeto = null) => ({
+  situacao: "conciliada",
+  decidido_em: "2026-11-19T14:00:00Z",
+  decidido_por: "Dev Local",
+  alvo: { tipo, id: "x", descricao, projeto, excluido: false },
+});
+const semanasDeCaixa = () => {
+  let saldo = 180400;
+  return [
+    [0, 11000],
+    [32000, 9400],
+    [0, 45800],
+    [16000, 4800],
+    [53000, 12000],
+    [0, 9800],
+    [53000, 44200],
+    [21000, 5200],
+  ].map(([entra, sai], i) => {
+    saldo += entra - sai;
+    return { inicio: atras(-7 * i).slice(0, 10), fim: atras(-7 * i - 6).slice(0, 10), entra, sai, saldo };
+  });
+};
+export const agentesRpcs = {
+  caixa_previsto: {
+    saldo_hoje: 180400,
+    contas: 2,
+    semanas: semanasDeCaixa(),
+    menor: { dia: atras(-19).slice(0, 10), saldo: 146200 },
+    receber_vencido: { qtd: 1, valor: 80000 },
+    pagar_vencido: { qtd: 0, valor: 0 },
+  },
+  extrato_fila: [
+    noExtrato("e1", "25", "PIX CONSTRUTORA HORIZONTE", 53333, {
+      candidatos: [
+        candidato("r3", "receita", "Parcela 3 de 6", "2026-11-05", 20, {
+          projeto: "Edifício Horizonte",
+          contraparte: "Construtora Horizonte",
+        }),
+        candidato("r4", "receita", "Parcela 4 de 6", "2026-12-05", 10, {
+          projeto: "Edifício Horizonte",
+          contraparte: "Construtora Horizonte",
+        }),
+      ],
+    }),
+    noExtrato("e2", "22", "FERRO E CIA MATERIAIS", -780, {
+      candidatos: [
+        candidato("d1", "despesa", "Cimento e areia", "2026-11-22", 0, {
+          em_aberto: false,
+          projeto: "Parque das Águas",
+          contraparte: "Ferro e Cia",
+        }),
+      ],
+    }),
+    noExtrato("e3", "21", "ALUGUEL ESCRITORIO", -5200, {
+      candidatos: [candidato("d2", "despesa", "Aluguel de novembro", "2026-11-20", 1)],
+    }),
+    noExtrato("e4", "20", "TRANSF ENTRE CONTAS", -2000, {
+      candidatos: [
+        candidato("t1", "transferencia", "Transferência entre contas", "2026-11-20", 0, {
+          em_aberto: false,
+          contraparte: "Bradesco para Reserva",
+        }),
+      ],
+    }),
+    noExtrato("e5", "18", "TARIFA BANCARIA CESTA", -89),
+    noExtrato("e6", "17", "PIX LUMINA PROJETOS", 8400, conciliada("receita", "Parcela 1 de 3", "Clínica Lumina")),
+    noExtrato("e7", "14", "POSTO AVENIDA", -260, conciliada("despesa", "Combustível")),
+  ],
+  agentes_servicos: [
+    servico("acompanhamento", true, 4),
+    servico("cobranca", true, 2),
+    servico("guardiao_margem", true, 1),
+    servico("monitorar_arquivos", true, 3),
+    servico("confirmacao_tecnica", false, 0),
+  ],
+  agentes_historico: [
+    registro("h1", 0, "monitorar_arquivos", "arquivos", "Reforma Escritório Lima", {
+      evidencia: { fonte: "drive", novos: 2, alterados: 1 },
+      link: `/projetos/${PROJ}#arquivos`,
+    }),
+    registro("h2", 1, "confirmacao_tecnica", "resposta", "Estrutural", {
+      evidencia: { resposta: "em_revisao" },
+      autor: "Ana Ribeiro",
+      link: `/projetos/${PROJ}#disciplinas`,
+    }),
+    registro("h3", 2, "confirmacao_tecnica", "pedido", "Hidráulico", {
+      evidencia: { motivo: "sem_noticia" },
+      link: `/projetos/${PROJ}#disciplinas`,
+    }),
+  ],
+  disciplinas_evidencias: [
+    evidencia("d1", {
+      arquivo_em: atras(1),
+      arquivos_novos: 2,
+      arquivos_alterados: 1,
+      confirmado_em: atras(1, 11),
+      confirmado_por: "Ana Ribeiro",
+      resposta: "em_revisao",
+      confirmacao_id: "c1",
+      previsao: "2027-02-05",
+    }),
+    evidencia("d1-1", {
+      projeto_id: "00000000-0000-0000-0000-000000000501",
+      arquivo_em: atras(4),
+      arquivos_alterados: 1,
+      arquivo_sem_resposta: true,
+      confirmado_em: atras(6),
+      confirmado_por: "Rafael Mendes",
+      resposta: "em_andamento",
+    }),
+    evidencia("d2-0", {
+      projeto_id: "00000000-0000-0000-0000-000000000502",
+      sem_confirmacao: true,
+      confirmado_em: atras(18),
+      confirmado_por: "Juliana Costa",
+      resposta: "em_revisao",
+    }),
+    evidencia("d2", { fonte: null, pasta: null }),
+    evidencia("d0-0", { projeto_id: "00000000-0000-0000-0000-000000000500", fonte: null, pasta: null }),
+  ],
 };

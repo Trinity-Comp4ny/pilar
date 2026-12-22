@@ -268,7 +268,7 @@ describe("ProfileSetup", () => {
     await user.click(await screen.findByRole("checkbox", { name: /Li e concordo/ }));
     await preencherAcesso(user);
     await user.type(await screen.findByPlaceholderText("(00) 00000-0000"), "11999998888");
-    // SPEC 177: o dono responde a função nas perguntas do escritório, não aqui.
+    // SPEC 194: o dono responde a função nas perguntas do escritório, não aqui.
     expect(screen.queryByRole("radio", { name: "Sócio ou diretor" })).not.toBeInTheDocument();
     await user.click(salvar());
     expect(await screen.findByTestId("company-setup")).toBeInTheDocument();
@@ -277,7 +277,7 @@ describe("ProfileSetup", () => {
     expect(h.rpc).not.toHaveBeenCalled();
   });
 
-  it("convidado entra com o Início da função dele, sem módulo que a empresa ocultou (SPEC 177)", async () => {
+  it("convidado entra com o Início da função dele, sem módulo que a empresa ocultou (SPEC 194)", async () => {
     usuario({ provider: "google", identities: ["google"] });
     cenario({
       profile: {

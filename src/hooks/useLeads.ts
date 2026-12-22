@@ -46,6 +46,7 @@ export interface Lead {
   notas?: string;
   proximo_passo?: string | null;
   proximo_passo_em?: string | null;
+  sugestao_dispensada_em?: string | null;
   created_at?: string;
 }
 
@@ -66,6 +67,7 @@ export interface LeadInsert {
   notas?: string;
   proximo_passo?: string;
   proximo_passo_em?: string;
+  sugestao_dispensada_em?: string;
 }
 
 // ---------------------------------------------------------------------------

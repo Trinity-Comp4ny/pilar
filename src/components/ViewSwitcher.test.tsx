@@ -16,7 +16,7 @@ describe("ViewSwitcher", () => {
 
   it("ativo usa fundo verde com texto ink", () => {
     render(<ViewSwitcher options={[...OPCOES]} value="lista" onChange={() => {}} />);
-    expect(screen.getByRole("button", { name: "Lista" })).toHaveClass("bg-brand", "text-ink");
+    expect(screen.getByRole("button", { name: "Lista" })).toHaveClass("bg-brand-soft", "text-ink");
   });
 
   it("clique devolve o valor da visão", () => {

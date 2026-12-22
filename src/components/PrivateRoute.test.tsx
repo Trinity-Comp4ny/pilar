@@ -216,7 +216,7 @@ describe("PrivateRoute", () => {
     });
   });
 
-  it("quem conclui o onboarding segue para o começo que escolheu (SPEC 177)", async () => {
+  it("quem conclui o onboarding segue para o começo que escolheu (SPEC 194)", async () => {
     mockUseAuth.mockReturnValue({
       ...baseAuth,
       isAuthenticated: true,

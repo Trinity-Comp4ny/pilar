@@ -13,6 +13,8 @@ export interface ExtratoTokenEvento {
 const AGENT_LABEL: Record<string, string> = {
   ai_chat: "Chat de Agentes",
   resumo_semanal: "Resumo semanal do Início",
+  "projeto-perguntar": "Pergunta sobre o projeto",
+  "ata-analisar": "Leitura de ata de projeto",
   "cotacao-import": "Leitura de cotação",
   "import-financeiro": "Importação financeira",
 };

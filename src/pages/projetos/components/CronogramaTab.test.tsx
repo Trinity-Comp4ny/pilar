@@ -120,7 +120,7 @@ describe("CronogramaTab", () => {
     expect(screen.getAllByText("—").length).toBeGreaterThan(0);
     expect(screen.getByText("INÍCIO")).toBeInTheDocument();
     expect(screen.getByText("HOJE")).toBeInTheDocument();
-    expect(screen.getByText(/^PREV\. · /)).toBeInTheDocument();
+    expect(screen.getByText(/^◆ ENTREGA · /)).toBeInTheDocument();
     expect(scrollTo).toHaveBeenCalled();
 
     const aviso = screen.getByRole("button", { name: /2 disciplinas sem datas definidas/ });
@@ -131,8 +131,8 @@ describe("CronogramaTab", () => {
     expect(screen.getAllByText("Sem datas")).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Hoje" }));
-    fireEvent.click(screen.getByRole("button", { name: /Semanas/ }));
-    expect(screen.getByRole("button", { name: /Semanas/ })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Semana" }));
+    expect(screen.getByRole("button", { name: "Semana" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("uma disciplina sem datas usa o singular; sem datas do projeto não há marcadores de projeto", () => {
@@ -260,5 +260,20 @@ describe("CronogramaTab: regras do arraste", () => {
     g.mobile = true;
     render(<CronogramaTab {...props()} />);
     expect(screen.queryByText("Bia, Caio")).not.toBeInTheDocument();
+  });
+
+  it("mostra a data combinada só de quem mudou e a previsão informada", () => {
+    render(
+      <CronogramaTab
+        disciplinas={[
+          disc({ id: "a", disciplina: "Mudou", data_inicio: iso(0), data_previsao: iso(20), data_base: iso(10) }),
+          disc({ id: "b", disciplina: "Igual", data_inicio: iso(0), data_previsao: iso(20), data_base: iso(20) }),
+        ]}
+        previsoes={new Map([["b", iso(30)]])}
+      />
+    );
+    expect(screen.getAllByTestId("linha-de-base")).toHaveLength(1);
+    expect(screen.getAllByTestId("previsao-informada")).toHaveLength(1);
+    expect(screen.getByText("Previsão informada, a decidir")).toBeInTheDocument();
   });
 });

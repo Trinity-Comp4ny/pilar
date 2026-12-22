@@ -284,7 +284,7 @@ describe("CronogramaLista: nós", () => {
 
     fireEvent.click(within(f1).getByRole("menuitem", { name: "Excluir fase" }));
     const dialogo = screen.getByRole("alertdialog");
-    expect(within(dialogo).getByText("Excluir fase?")).toBeInTheDocument();
+    expect(within(dialogo).getByText(/^Excluir fase “.+”\?$/)).toBeInTheDocument();
     expect(
       within(dialogo).getByText(
         'Também exclui 1 etapa e 1 serviço abaixo. 2 tarefas continuam na obra, em "Sem serviço".'
@@ -450,7 +450,7 @@ describe("CronogramaLista: tarefas", () => {
 
     fireEvent.click(within(linha).getByRole("menuitem", { name: "Excluir tarefa" }));
     const dialogo = screen.getByRole("alertdialog");
-    expect(within(dialogo).getByText("Excluir tarefa?")).toBeInTheDocument();
+    expect(within(dialogo).getByText(/^Excluir tarefa “.+”\?$/)).toBeInTheDocument();
     expect(within(dialogo).getByText("A tarefa sai da obra e da gestão de tarefas.")).toBeInTheDocument();
     await act(async () => fireEvent.click(within(dialogo).getByRole("button", { name: "Excluir" })));
     expect(acoes.excluirTarefa).toHaveBeenCalledWith("t1");

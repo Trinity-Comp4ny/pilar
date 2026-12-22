@@ -134,7 +134,7 @@ describe("ObraEstoqueTab", () => {
     responderComTabelas({ obra_material: materiais });
     renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
     fireEvent.click((await screen.findAllByTitle("Excluir material"))[0]);
-    expect(await screen.findByText("Excluir material?")).toBeInTheDocument();
+    expect(await screen.findByText(/^Excluir material “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() =>
       expect(fake.rpc).toHaveBeenCalledWith("rpc_soft_delete", { p_tabela: "obra_material", p_id: "mat-1" })
@@ -222,7 +222,7 @@ describe("ObraCotacoesTab", () => {
     const card = (await screen.findByText("Brita")).closest(".rounded-2xl") as HTMLElement;
     const [editar, excluir] = within(card).getAllByRole("button");
     fireEvent.click(excluir);
-    expect(await screen.findByText("Excluir cotação?")).toBeInTheDocument();
+    expect(await screen.findByText(/^Excluir cotação “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() =>
       expect(fake.rpc).toHaveBeenCalledWith("rpc_soft_delete", { p_tabela: "obra_cotacao", p_id: "cot-2" })

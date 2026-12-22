@@ -132,7 +132,7 @@ describe("Equipe (página)", () => {
     await screen.findAllByText("Rita Alves");
     await user.click(screen.getAllByRole("button", { name: /^Mais ações/ })[0]);
     await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
-    expect(await screen.findByText("Excluir pessoa")).toBeInTheDocument();
+    expect(await screen.findByText(/^Excluir pessoa “.+”\?$/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Pessoa excluída"));
     const up = h.calls.find((c) => c.op === "update");

@@ -20,6 +20,8 @@ interface CollapsibleKpiSectionProps {
    * (ex.: "9 ativos · 8 em atraso"). Recolher passa a custar só essa linha.
    */
   resumo?: React.ReactNode;
+  /** Listas: começa só com a linha de resumo; a pessoa abre os cartões se quiser. */
+  comecaRecolhida?: boolean;
 }
 
 /**
@@ -32,8 +34,13 @@ export function CollapsibleKpiSection({
   controls,
   label = "Indicadores",
   resumo,
+  comecaRecolhida = false,
 }: CollapsibleKpiSectionProps) {
-  const [open, setOpen] = usePersistedOpen(`kpis-${storageKey}`);
+  const [open, setOpen] = usePersistedOpen(
+    // Chave própria: a antiga já gravou "aberta" em todo navegador, sem ninguém ter escolhido.
+    comecaRecolhida ? `resumo-${storageKey}` : `kpis-${storageKey}`,
+    !comecaRecolhida
+  );
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="shrink-0 mb-2">

@@ -20,13 +20,17 @@ export function DisciplinasKPIs({ metrics }: { metrics: DisciplinasMetricas }) {
   return (
     <CollapsibleKpiSection
       storageKey="disciplinas"
+      comecaRecolhida
       resumo={
         <KpiResumo
           itens={[
             { texto: `${metrics.concluidas} concluídas (${metrics.progressoPct}%)` },
             { texto: `${metrics.emAndamento} em andamento` },
             { texto: `${metrics.emAtencao} em atenção` },
-            { texto: `${metrics.atrasadas} atrasadas`, alerta: metrics.atrasadas > 0 },
+            {
+              texto: `${metrics.atrasadas} ${metrics.atrasadas === 1 ? "atrasada" : "atrasadas"}`,
+              alerta: metrics.atrasadas > 0,
+            },
           ]}
         />
       }

@@ -37,6 +37,7 @@ import {
   isPaidStatus,
   montarLinhasAgrupadas,
   rowKey,
+  separarPorSemana,
   stripParcelaSuffix,
   type FlatRow,
 } from "./lancamentosRows";
@@ -51,7 +52,7 @@ interface Props {
   detalheInicial?: Lancamento | null;
 }
 
-type SortKey = "data" | "descricao" | "valor" | "categoria" | "projeto" | "contraparte" | "status";
+type SortKey = "data" | "descricao" | "valor" | "categoria" | "projeto" | "status";
 interface SortState {
   key: SortKey;
   dir: "asc" | "desc";
@@ -138,13 +139,12 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
   // Grupo expandido mostra o plano inteiro, não só as parcelas do período (BEZ-442).
   const parcelasDoPlano = useParcelasDosGrupos([...expandedGroups]);
 
-  const flatRows = useMemo(
-    (): FlatRow[] =>
-      grouped
-        ? montarLinhasAgrupadas(items, expandedGroups, parcelasDoPlano)
-        : items.map((l) => ({ kind: "item" as const, data: l, isChild: false })),
-    [items, grouped, expandedGroups, parcelasDoPlano]
-  );
+  const flatRows = useMemo((): FlatRow[] => {
+    const linhas = grouped
+      ? montarLinhasAgrupadas(items, expandedGroups, parcelasDoPlano)
+      : items.map((l) => ({ kind: "item" as const, data: l, isChild: false }));
+    return sort.key === "data" ? separarPorSemana(linhas) : linhas;
+  }, [items, grouped, expandedGroups, parcelasDoPlano, sort.key]);
 
   const allGroupIds = useMemo(
     () => flatRows.filter((r): r is Extract<FlatRow, { kind: "group" }> => r.kind === "group").map((r) => r.groupId),
@@ -327,7 +327,7 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
 
   const cellTextSize = "text-sm";
   const cellPad = TABLE_CELL_DENSE_CLASS;
-  const colCount = canEdit ? 11 : 10;
+  const colCount = canEdit ? 8 : 7;
 
   return (
     <div className="space-y-3">
@@ -388,7 +388,6 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
                       />
                     </th>
                   )}
-                  <th className={cn(TABLE_HEAD_CLASS, "h-11 w-[52px] px-2 whitespace-nowrap")}>Tipo</th>
                   <SortableTH
                     label="Data"
                     k="data"
@@ -404,16 +403,6 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
                     onSort={headerSort}
                     icon={<SortIcon k="descricao" />}
                     className="min-w-[200px]"
-                  />
-                  {/* Quebra depois da barra (espaço de largura zero): numa linha só, o título era
-                      mais largo que a coluna e empurrava Status para fora em 1320 px. */}
-                  <SortableTH
-                    label={"Cliente/\u200BFornecedor"}
-                    k="contraparte"
-                    sort={sort}
-                    onSort={headerSort}
-                    icon={<SortIcon k="contraparte" />}
-                    className="min-w-[140px] whitespace-normal leading-tight"
                   />
                   <SortableTH
                     label="Categoria"
@@ -431,7 +420,6 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
                     icon={<SortIcon k="projeto" />}
                     className="min-w-[120px]"
                   />
-                  <th className={cn(TABLE_HEAD_CLASS, "h-11 min-w-[80px] px-3 whitespace-nowrap")}>Parcela</th>
                   <SortableTH
                     label="Valor"
                     k="valor"
@@ -441,7 +429,7 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
                     className="min-w-[110px] text-right"
                   />
                   <SortableTH
-                    label="Status"
+                    label="Situação"
                     k="status"
                     sort={sort}
                     onSort={headerSort}
@@ -506,6 +494,19 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
                     )}
                     {virtualItems.map((vi) => {
                       const row = flatRows[vi.index];
+                      if (row.kind === "semana") {
+                        return (
+                          <tr key={row.id} data-index={vi.index} ref={virtualizer.measureElement}>
+                            <th
+                              scope="rowgroup"
+                              colSpan={colCount}
+                              className="border-b border-black/5 bg-muted/40 px-3 py-2 text-left text-xs font-medium text-muted-foreground"
+                            >
+                              {row.rotulo}
+                            </th>
+                          </tr>
+                        );
+                      }
                       if (row.kind === "group") {
                         return (
                           <LancamentosGroupRow
@@ -541,7 +542,6 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
                           cellTextSize={cellTextSize}
                           measureRef={virtualizer.measureElement}
                           dataIndex={vi.index}
-                          isPaidStatus={isPaidStatus}
                           isOverdue={isOverdue}
                           getDisplayDate={getDisplayDate}
                           rowKey={rowKey}

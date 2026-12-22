@@ -200,7 +200,7 @@ describe("TemplatesManager: exclusão", () => {
     render(<TemplatesManager />);
     fireEvent.click(screen.getByRole("button", { name: "Excluir template" }));
     expect(screen.getByText("Tem certeza que deseja excluir este template?")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     expect(deleteMutate).toHaveBeenCalledWith("t1", expect.any(Object));
     expect(toast.success).toHaveBeenCalledWith("Template removido");
   });
@@ -210,7 +210,7 @@ describe("TemplatesManager: exclusão", () => {
     estado.remover.erro = new Error("permission denied for table proposta_templates");
     render(<TemplatesManager />);
     fireEvent.click(screen.getByRole("button", { name: "Excluir template" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     expect(toast.error).toHaveBeenCalledWith("Não foi possível remover o template", {
       description: "Você não tem permissão para realizar esta ação.",
     });

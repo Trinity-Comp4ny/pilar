@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/StatusBadge";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,8 +13,6 @@ import {
   CONTRACT_TYPES,
   CONTRACT_TYPE_LABELS,
   CONTRACT_TYPE_COLORS,
-  PESSOA_STATUS_LABELS,
-  PESSOA_STATUS_COLORS,
   type ContractType,
   type PessoaStatus,
 } from "@/constants";
@@ -103,16 +102,14 @@ export function PessoaDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto">
+      <DialogContent forma="painel" className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-center gap-2">
             {pessoa.nome}
             <Badge variant="outline" className={cn("border", CONTRACT_TYPE_COLORS[tipo])}>
               {CONTRACT_TYPE_LABELS[tipo] || tipo}
             </Badge>
-            <Badge variant="outline" className={cn("border", PESSOA_STATUS_COLORS[status])}>
-              {PESSOA_STATUS_LABELS[status]}
-            </Badge>
+            <StatusBadge domain="pessoa" status={status} />
           </DialogTitle>
           <DialogDescription>Detalhes do cadastro</DialogDescription>
         </DialogHeader>

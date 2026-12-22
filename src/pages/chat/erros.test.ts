@@ -19,7 +19,7 @@ describe("msgErroChat", () => {
   it("402 com motivo limite_usuario: mensagem de teto pessoal, aponta pedir mais ao admin", () => {
     const err = { context: { status: 402 } };
     expect(msgErroChat(err, false, "limite_usuario")).toBe(
-      "Você atingiu seu limite de créditos de IA deste mês. Peça mais créditos ao administrador da sua empresa em Configurações > Uso."
+      "Você atingiu seu limite de créditos de IA deste mês. Peça mais créditos ao administrador da sua empresa em Configurações > Uso e créditos de IA."
     );
   });
 

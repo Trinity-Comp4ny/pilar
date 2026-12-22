@@ -8,9 +8,9 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatDateShort } from "@/lib/format";
-import { type Pendencia, type ResultadoAcao, useAplicarPlanoPrazo, usePlanoPrazo } from "./hooks/useAgentePendencias";
+import { type Pendencia, type ResultadoAcao, useAplicarPlanoPrazo, usePlanoPrazo } from "@/hooks/useAgentePendencias";
 import { disciplinaAberta, textoComunicado } from "./lib/plano";
-import { num, plural } from "./lib/pendencias";
+import { num, plural } from "@/lib/pendencias";
 
 interface PrazoDrawerProps {
   pendencia: Pendencia | null;

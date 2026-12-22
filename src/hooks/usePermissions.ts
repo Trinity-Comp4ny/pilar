@@ -37,7 +37,7 @@ export function usePermissions() {
   );
 
   // ADR 0066: módulos ocultos = união da lista da empresa com a do usuário.
-  // Gate de experiência, não de dados. A lista da empresa vale também para o admin (SPEC 177); a
+  // Gate de experiência, não de dados. A lista da empresa vale também para o admin (SPEC 194); a
   // individual, só para os demais. Ultra admin nunca é restringido (checado no useMemo).
   const ocultosDaEmpresa = useMemo(
     () =>

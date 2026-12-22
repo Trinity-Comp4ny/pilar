@@ -2,14 +2,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { PontoStatus } from "@/components/StatusBadge";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Building2, QrCode, Users } from "lucide-react";
+import { QrCode, Users } from "lucide-react";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { DISCIPLINAS, PORTES } from "@/lib/perfilEscritorio";
 import type { CompanyData } from "../types";
-import { STATUS_OPTIONS, getStatusBadge } from "../types";
+import { STATUS_OPTIONS, situacaoDaEmpresa } from "../types";
 
 interface CompanyDataTabProps {
   companyData: CompanyData;
@@ -43,11 +43,8 @@ export function CompanyDataTab({
     <Card className={"border border-border " + (editing ? "ring-1 ring-brand/25" : "")}>
       <CardHeader className={"flex flex-row items-center justify-between " + (editing ? "bg-brand/5" : "")}>
         <div>
-          <CardTitle className="flex items-center gap-2">
-            <Building2 size={20} />
-            Dados da Empresa
-          </CardTitle>
-          <CardDescription className="mt-1">Informações gerais sobre a empresa</CardDescription>
+          <CardTitle className="text-base">Cadastro</CardTitle>
+          <CardDescription className="mt-1">Contato, CNPJ, endereço e Pix para receber</CardDescription>
         </div>
         {!editing ? (
           <Button onClick={onEdit} variant="brand" disabled={!isAdmin || isLoading}>
@@ -129,9 +126,9 @@ export function CompanyDataTab({
                   />
                 ) : (
                   <div className={"h-10 rounded-md px-3 flex items-center " + readonlyClass}>
-                    <Badge className={"" + getStatusBadge(companyData.status).className}>
-                      {getStatusBadge(companyData.status).label}
-                    </Badge>
+                    <PontoStatus tom={situacaoDaEmpresa(companyData.status).tom}>
+                      {situacaoDaEmpresa(companyData.status).label}
+                    </PontoStatus>
                   </div>
                 )}
               </div>

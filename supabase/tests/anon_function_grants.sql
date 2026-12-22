@@ -44,6 +44,8 @@ WITH allowed(sig) AS (
     ('campo_listar_fornecedores(text)'),
     -- Aditivo no portal: o cliente lê e responde; as duas validam o token no corpo.
     ('portal_listar_aditivos(text, uuid)'),
+    ('portal_listar_atualizacoes(text, uuid)'),
+    ('portal_listar_documentos(text, uuid)'),
     ('portal_responder_aditivo(text, uuid, text, text, timestamp with time zone, text)'),
     -- SPEC 135: o campo (sem usuário Supabase) lê os registros da própria obra e aceita o
     -- aviso do áudio guardado; as duas validam o token de sessão no corpo.

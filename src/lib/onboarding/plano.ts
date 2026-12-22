@@ -72,7 +72,7 @@ export interface EntradaDoPlano {
   projetosAtivos?: ProjetosAtivos;
   /** Faixa de pessoas do escritório (`empresas.porte`). Equipe grande puxa Equipe para antes de tudo. */
   porte?: string | null;
-  /** Por onde a pessoa quis começar (SPEC 177): o passo entra no plano mesmo que a dor não o peça. */
+  /** Por onde a pessoa quis começar (SPEC 194): o passo entra no plano mesmo que a dor não o peça. */
   inicio?: string;
   /** Módulos fora do menu: os passos deles não entram. */
   ocultos?: ModuleId[];

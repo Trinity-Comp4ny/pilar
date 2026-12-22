@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -82,7 +82,7 @@ describe("ClienteDashboard", () => {
     expect(screen.getByText("Olá, Marina")).toBeInTheDocument();
     expect(await screen.findByText("Residência Seed")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Etapas concluídas" })).toHaveAttribute("aria-valuenow", "50");
-    expect(screen.getByText("Início: 10/01/2026")).toBeInTheDocument();
+    expect(screen.getByText("30/06/2026")).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith("get_cliente_projetos", { p_token: "tok" });
   });
 
@@ -96,6 +96,14 @@ describe("ClienteDashboard", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("o nome do projeto é o título do cartão que leva ao detalhe", async () => {
+    renderPage();
+    const link = (await screen.findAllByRole("link")).find((l) =>
+      l.getAttribute("href")?.startsWith("/cliente/projeto/")
+    );
+    expect(within(link!).getByRole("heading", { level: 3 })).toHaveTextContent(/\S/);
+  });
+
   it("projeto sem disciplinas mostra 0% e datas ausentes como traço", async () => {
     h.rpcs.get_cliente_projetos = {
       data: [{ ...PROJETO, disciplinas: [], data_inicio: null, data_previsao: null }],
@@ -103,8 +111,7 @@ describe("ClienteDashboard", () => {
     };
     renderPage();
     expect(await screen.findByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-    // formatDate compartilhado (lib/format) usa "-" para data ausente, não "—".
-    expect(screen.getByText("Início: -")).toBeInTheDocument();
+    expect(screen.getByText("A definir")).toBeInTheDocument();
   });
 
   it("Pendências do início juntam as solicitações de projetos e obras, com a origem", async () => {
@@ -201,7 +208,7 @@ describe("ClienteDashboard", () => {
     };
     renderPage();
     expect(await screen.findByText("Obra Seed")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Avanço da obra" })).toHaveAttribute("aria-valuenow", "35");
+    expect(screen.getByRole("progressbar", { name: "Tarefas concluídas" })).toHaveAttribute("aria-valuenow", "35");
     expect(screen.queryByText("Você ainda não tem projetos liberados")).not.toBeInTheDocument();
   });
 

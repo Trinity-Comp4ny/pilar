@@ -7,8 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCurrency, formatDate, formatDateShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { type Pendencia, useCobranca, useDecidirCobranca, useEnviarCobranca } from "./hooks/useAgentePendencias";
-import { ETAPAS_COBRANCA, num, plural, somarDias, txt } from "./lib/pendencias";
+import { type Pendencia, useCobranca, useDecidirCobranca, useEnviarCobranca } from "@/hooks/useAgentePendencias";
+import { ETAPAS_COBRANCA, num, plural, somarDias, txt } from "@/lib/pendencias";
 
 interface CobrancaDrawerProps {
   pendencia: Pendencia | null;

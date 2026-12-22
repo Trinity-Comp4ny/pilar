@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { formatDate } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { menorValorProposta } from "@/lib/obras";
+import { diferencasDoComparativo } from "@/pages/obras/lib/comparativoCotacao";
 import { useObraEtapas } from "@/pages/obras/hooks/useObraFrentes";
 import {
   useObraCotacoes,
@@ -67,7 +68,8 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
       ) : (
         <ListaViva className="grid gap-3 sm:grid-cols-2">
           {cotacoes.map((c) => {
-            const menor = menorValorProposta(c.propostas);
+            const equivalentes = diferencasDoComparativo(c).length === 0;
+            const menor = equivalentes ? menorValorProposta(c.propostas) : null;
             const etapa = c.obra_frente_id ? frenteNome.get(c.obra_frente_id) : null;
             const qtd = c.quantidade != null ? `${c.quantidade}${c.unidade ? ` ${c.unidade}` : ""}` : null;
             return (
@@ -95,6 +97,7 @@ export function ObraCotacoesTab({ obraId, canEdit }: { obraId: string; canEdit: 
                         ? "Sem propostas"
                         : `${c.propostas.length} ${c.propostas.length === 1 ? "proposta" : "propostas"}`}
                       {menor != null && <span className="ml-1.5 text-ink">· menor {formatCurrency(menor)}</span>}
+                      {!equivalentes && <span className="ml-1.5 text-ink">· itens não equivalentes</span>}
                     </div>
                     {canEdit && (
                       <div className="flex shrink-0 gap-0.5" onClick={(e) => e.stopPropagation()}>

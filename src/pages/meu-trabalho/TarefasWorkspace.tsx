@@ -18,6 +18,9 @@ import { ListaTrabalho, SeletorColunas } from "./components/ListaTrabalho";
 import { TarefaDialog } from "@/components/tarefas/TarefaDialog";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { FilterBar, FilterClear, FilterSelect } from "@/components/filters/FilterBar";
+import { AgruparTarefas, useAgrupamento } from "./components/AgruparTarefas";
+import { ParaResponder } from "@/components/confirmacao/ParaResponder";
+import { FiltrosAgrupados, type FiltroAgrupado } from "@/components/filters/FiltrosAgrupados";
 import { FiltroPessoa } from "./components/FiltrosTrabalho";
 import {
   disciplinasQueryKey,
@@ -95,6 +98,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
   const { data: etapas } = useEtapas();
   const etapaMut = useEtapaMutations();
   const colunas = useColunasLista();
+  const [agrupar, setAgrupar] = useAgrupamento(!!obra);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const chaveVisao = obra ? LS_VISAO_OBRA : LS_VISAO;
@@ -475,11 +479,11 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
     filtrosItens.ativos +
     (filtroProjeto !== TODOS ? 1 : 0) +
     (filtroObra !== TODOS ? 1 : 0);
-  const limparFiltros = () => {
+  const limparDaUrl = (chaves: string[]) => {
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        for (const chave of ["pessoas", "projeto", "obra"]) next.delete(chave);
+        for (const chave of chaves) next.delete(chave);
         return next;
       },
       { replace: true }
@@ -487,6 +491,61 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
     setTipo(tipoPadrao);
     filtrosItens.limpar();
   };
+  const limparFiltros = () => limparDaUrl(["pessoas", "projeto", "obra"]);
+  // O botão "Filtros" não mexe na pessoa, que fica à vista na barra.
+  const limparGrupo = () => limparDaUrl(["projeto", "obra"]);
+
+  const filtroDeLigacao = (
+    id: "projeto" | "obra",
+    label: string,
+    icon: LucideIcon,
+    valor: string,
+    options: { value: string; label: string }[]
+  ): FiltroAgrupado => ({
+    id,
+    ativo: valor !== TODOS ? `${label}: ${options.find((o) => o.value === valor)?.label ?? "outro"}` : null,
+    onLimpar: () => setFiltroUrl(id, TODOS),
+    controle: (
+      <FilterSelect
+        label={label}
+        icon={icon}
+        value={valor}
+        emptyValue={TODOS}
+        onChange={(v) => setFiltroUrl(id, v)}
+        options={options}
+        searchable
+      />
+    ),
+  });
+
+  const filtrosDaBarra: FiltroAgrupado[] = [
+    ...filtrosItens.filtros,
+    ...(filtraTipo
+      ? [
+          {
+            id: "tipo",
+            ativo: tipo !== "tudo" ? `Tipo: ${TIPO_LABEL[tipo]}` : null,
+            onLimpar: () => setTipo("tudo"),
+            controle: (
+              <FilterSelect
+                label="Tipo"
+                icon={ListFilter}
+                value={tipo}
+                emptyValue="tudo"
+                onChange={(v) => setTipo(v as FiltroTipo)}
+                options={(Object.keys(TIPO_LABEL) as FiltroTipo[]).map((t) => ({ value: t, label: TIPO_LABEL[t] }))}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(obra
+      ? []
+      : [
+          filtroDeLigacao("projeto", "Projeto", FolderKanban, filtroProjeto, opcoesProjeto),
+          filtroDeLigacao("obra", "Obra", HardHat, filtroObra, opcoesObra),
+        ]),
+  ];
 
   // Toolbar (SPEC 124): visão primeiro, depois os filtros; ordenação (quadro) ou colunas (lista) à direita.
   const toolbar = (
@@ -496,6 +555,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
           <KanbanSortControl sort={ordem} onChange={setOrdem} keys={TAREFAS_SORT_KEYS} />
         ) : visao === "lista" ? (
           <>
+            <AgruparTarefas value={agrupar} onChange={setAgrupar} />
             <KanbanSortControl sort={ordem} onChange={setOrdem} keys={TAREFAS_SORT_KEYS} />
             <SeletorColunas colunas={colunas} />
           </>
@@ -510,39 +570,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
           minhaPessoaId={minhaPessoaId}
           onChange={setFiltroPessoas}
         />
-        {filtraTipo && (
-          <FilterSelect
-            label="Tipo"
-            icon={ListFilter}
-            value={tipo}
-            emptyValue="tudo"
-            onChange={(v) => setTipo(v as FiltroTipo)}
-            options={(Object.keys(TIPO_LABEL) as FiltroTipo[]).map((t) => ({ value: t, label: TIPO_LABEL[t] }))}
-          />
-        )}
-        {!obra && (
-          <>
-            <FilterSelect
-              label="Projeto"
-              icon={FolderKanban}
-              value={filtroProjeto}
-              emptyValue={TODOS}
-              onChange={(v) => setFiltroUrl("projeto", v)}
-              options={opcoesProjeto}
-              searchable
-            />
-            <FilterSelect
-              label="Obra"
-              icon={HardHat}
-              value={filtroObra}
-              emptyValue={TODOS}
-              onChange={(v) => setFiltroUrl("obra", v)}
-              options={opcoesObra}
-              searchable
-            />
-          </>
-        )}
-        {filtrosItens.controles}
+        <FiltrosAgrupados filtros={filtrosDaBarra} onLimparTudo={limparGrupo} />
         <FilterClear count={filtrosAtivos} onClick={limparFiltros} />
       </>
     </FilterBar>
@@ -554,6 +582,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
       search={{ value: busca, onChange: setBusca, placeholder: obra ? "Buscar nesta obra" : "Buscar no meu trabalho" }}
       primaryAction={{ label: "Nova tarefa", icon: Plus, onClick: () => abrirNova() }}
     >
+      {!obra && <ParaResponder />}
       {isLoading ? (
         <Esqueleto linhas={7} label={obra ? "Carregando as tarefas da obra" : "Carregando seu trabalho"} />
       ) : isError ? (
@@ -594,6 +623,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
           onCriarNoGrupo={abrirNova}
           etapaControls={etapaControls}
           recolherConcluidas={!!obra}
+          agrupar={agrupar}
         />
       ) : (
         <QuadroTrabalho

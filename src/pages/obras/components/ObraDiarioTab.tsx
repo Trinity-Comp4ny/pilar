@@ -67,7 +67,15 @@ const DIARIO_VISOES: ViewOption<VisaoDiario>[] = [
   { value: "feed", label: "Feed", icon: LayoutGrid },
 ];
 
-export function ObraDiarioTab({ obraId, canEdit }: { obraId: string; canEdit: boolean }) {
+export function ObraDiarioTab({
+  obraId,
+  projetoId,
+  canEdit,
+}: {
+  obraId: string;
+  projetoId?: string | null;
+  canEdit: boolean;
+}) {
   const isMobile = useIsMobile();
   const { data: rdos = [], isLoading } = useObraRdos(obraId);
   const { data: vinculos = [] } = useObraRdoTarefas(obraId);
@@ -166,7 +174,7 @@ export function ObraDiarioTab({ obraId, canEdit }: { obraId: string; canEdit: bo
       </div>
 
       {visualizacao === "registros" ? (
-        <ObraRegistrosTimeline obraId={obraId} canEdit={canEdit} onFecharDia={fecharDia} />
+        <ObraRegistrosTimeline obraId={obraId} projetoId={projetoId} canEdit={canEdit} onFecharDia={fecharDia} />
       ) : rdos.length === 0 ? (
         <EmptyState
           icon={ClipboardList}

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PendenciasTab } from "./PendenciasTab";
-import type { Pendencia } from "./hooks/useAgentePendencias";
+import type { Pendencia } from "@/hooks/useAgentePendencias";
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 const mcp = vi.hoisted(() => ({
@@ -90,7 +90,7 @@ vi.mock("@/hooks/useFeatureAccess", () => ({
   }),
 }));
 vi.mock("@/pages/chat/hooks/useAgentHeartbeat", () => ({ useAgentHeartbeat: (tipo: string) => useHeartbeat(tipo) }));
-vi.mock("@/pages/chat/hooks/useAgentePendencias", () => ({
+vi.mock("@/hooks/useAgentePendencias", () => ({
   useAgentePendencias: () => usePendencias(),
   useAdiarPendencia: () => ({ mutateAsync: adiarMutate }),
   useDispensarPendencia: () => ({ mutateAsync: dispensarMutate }),

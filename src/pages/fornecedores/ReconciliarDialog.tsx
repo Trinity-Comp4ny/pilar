@@ -62,7 +62,7 @@ export function ReconciliarDialog({ open, onOpenChange }: ReconciliarDialogProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent forma="painel" className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Reconciliar cotações</DialogTitle>
           <DialogDescription>

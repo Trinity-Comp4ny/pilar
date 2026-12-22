@@ -98,7 +98,7 @@ describe("CompanySetup · Confirme seu escritório (etapa 3)", () => {
     expect(screen.getByDisplayValue("Alfa")).toBeInTheDocument();
     expect(cnpj()).toHaveValue("11.222.333/0001-81");
     expect(screen.getByDisplayValue("alfa.com.br")).toBeInTheDocument();
-    // SPEC 177: o tamanho da equipe virou pergunta do onboarding.
+    // SPEC 194: o tamanho da equipe virou pergunta do onboarding.
     expect(screen.queryByRole("radio", { name: /6 a 15/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Disciplinas do escritório")).not.toBeInTheDocument();
     expect(screen.getByText("Etapa 3 de 4")).toBeInTheDocument();
@@ -241,7 +241,7 @@ describe("CompanySetup · consulta do CNPJ na Receita (SPEC 149)", () => {
   });
 });
 
-describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 177)", () => {
+describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 194)", () => {
   it("depois do escritório vem a primeira pergunta, com a barra na etapa 4 de 4", async () => {
     renderPage();
     await irParaWizard(userEvent.setup());
@@ -273,7 +273,7 @@ describe("CompanySetup · perguntas que montam o app (etapa 4, SPEC 177)", () =>
     expect(screen.queryByRole("button", { name: /Controle de obra/ })).not.toBeInTheDocument();
     await escolher(user, "button", "Estouro de prazo e de cronograma");
     expect(previa()).toHaveAccessibleName(
-      /No Início: Projetos em números, Carga da equipe, Vence nos próximos 15 dias, Entregamos no prazo\?/
+      /No Início, em Empresa: Projetos em números, Carga da equipe, Vence nos próximos 15 dias, Entregamos no prazo\?/
     );
     await user.click(continuar());
 

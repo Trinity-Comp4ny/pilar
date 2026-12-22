@@ -169,7 +169,7 @@ export function PrivateRoute() {
     }
 
     if ((isCompanySetup || isProfileSetup) && profileDone && (!isAdmin || companyDone)) {
-      // SPEC 177: quem acabou o onboarding segue para o começo que escolheu.
+      // SPEC 194: quem acabou o onboarding segue para o começo que escolheu.
       const destino = (location.state as { destino?: unknown } | null)?.destino;
       return <Navigate to={typeof destino === "string" ? destino : "/inicio"} replace />;
     }

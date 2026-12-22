@@ -15,7 +15,7 @@ import {
   MoreVertical,
   Pencil,
   Plus,
-  SlidersHorizontal,
+  Columns3,
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +31,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { agruparPorEtapa, type ItemTrabalho } from "../useItensTrabalho";
+import { agruparPorPrazo } from "../agruparPorPrazo";
+import type { Agrupamento } from "./AgruparTarefas";
+import { agruparPorEtapa, colunaDaEtapa, type ItemTrabalho } from "../useItensTrabalho";
 import type { Etapa } from "@/hooks/tarefas/useEtapas";
 import type { PessoaOpcao } from "@/hooks/tarefas/useTarefas";
 import { corDaEtapa, CORES_ETAPA, type Prioridade } from "@/lib/tarefas/status";
@@ -66,6 +68,8 @@ type Props = {
   etapaControls: EtapaControls;
   /** O grupo Concluído começa recolhido (aba Tarefas da obra, SPEC 140). */
   recolherConcluidas?: boolean;
+  /** Por prazo a lista é só leitura de urgência: sem arrastar nem mexer nas etapas. */
+  agrupar?: Agrupamento;
 };
 
 function estaAtrasado(prazo: string | null, concluida: boolean): boolean {
@@ -88,8 +92,9 @@ export function SeletorColunas({ colunas }: { colunas: ColunasLista }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="xs" className="gap-1.5">
-          <SlidersHorizontal className="h-3.5 w-3.5" /> Colunas
+        <Button variant="outline" size="xs" className="gap-1.5" aria-label="Colunas">
+          <Columns3 className="h-3.5 w-3.5" />
+          <span className="max-md:hidden">Colunas</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
@@ -186,6 +191,8 @@ function NovaListaInline({ onCriar, criando }: Pick<EtapaControls, "onCriar" | "
 
 type LinhaProps = {
   item: ItemTrabalho;
+  /** Só quando os grupos não são as etapas. */
+  etapa?: Etapa;
   ativas: ColunaLista[];
   template: string;
   pessoas: PessoaOpcao[];
@@ -294,6 +301,7 @@ function CelulaColuna({
 
 function Linha({
   item,
+  etapa,
   ativas,
   template,
   pessoas,
@@ -324,9 +332,19 @@ function Linha({
             </span>
           )}
         </span>
-        <Badge variant="outline" className="shrink-0 text-xs font-normal text-muted-foreground">
-          {ehTarefa ? "Tarefa" : "Disciplina"}
-        </Badge>
+        {!etapa ? (
+          <Badge variant="outline" className="shrink-0 text-xs font-normal text-muted-foreground">
+            {ehTarefa ? "Tarefa" : "Disciplina"}
+          </Badge>
+        ) : (
+          <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink-soft">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: corDaEtapa(etapa.cor ?? null, etapa.bucket ?? null) }}
+            />
+            {etapa.nome}
+          </span>
+        )}
         {(item.comentarios > 0 || item.links > 0) && (
           <span className="ml-0.5 hidden shrink-0 items-center gap-2 text-xs text-muted-foreground sm:inline-flex">
             {item.comentarios > 0 && (
@@ -408,8 +426,10 @@ export function ListaTrabalho({
   onCriarNoGrupo,
   etapaControls,
   recolherConcluidas = false,
+  agrupar = "etapa",
 }: Props) {
-  const grupos = agruparPorEtapa(itens, etapas);
+  const porPrazo = agrupar === "prazo";
+  const grupos = porPrazo ? agruparPorPrazo(itens) : agruparPorEtapa(itens, etapas);
   // Grupos que o usuário inverteu em relação ao padrão (aberto, ou recolhido no grupo Concluído
   // quando `recolherConcluidas`). Guardar a inversão, e não o estado, evita esperar as etapas carregarem.
   const [invertidos, setInvertidos] = useState<Set<string>>(new Set());
@@ -448,7 +468,9 @@ export function ListaTrabalho({
         <DragDropContext onDragEnd={onDragEnd}>
           {grupos.map((grupo, idx) => {
             const etapa = etapas.find((e) => e.id === grupo.chave);
-            const padraoAberto = !(recolherConcluidas && etapa?.bucket === "concluida");
+            const padraoAberto = porPrazo
+              ? grupo.chave !== "Concluídas"
+              : !(recolherConcluidas && etapa?.bucket === "concluida");
             const aberto = padraoAberto !== invertidos.has(grupo.chave);
             const podeExcluir = etapa != null && etapa.bucket == null; // âncora de status não sai
             // Uma tabela por status: cada grupo é um card próprio, com seu
@@ -467,23 +489,34 @@ export function ListaTrabalho({
                         aberto && "rotate-90"
                       )}
                     />
+                    {!porPrazo && (
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: corDaEtapa(etapa?.cor ?? null, etapa?.bucket ?? null) }}
+                      />
+                    )}
                     <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: corDaEtapa(etapa?.cor ?? null, etapa?.bucket ?? null) }}
-                    />
-                    <span className="truncate text-sm font-medium text-foreground">{grupo.titulo}</span>
+                      className={cn(
+                        "truncate text-sm font-medium",
+                        porPrazo && grupo.chave === "Atrasadas" ? "text-danger-strong" : "text-foreground"
+                      )}
+                    >
+                      {grupo.titulo}
+                    </span>
                     <span className="rounded-tag bg-muted px-1.5 text-xs text-muted-foreground">
                       {grupo.itens.length}
                     </span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onCriarNoGrupo(grupo.chave)}
-                    className="flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/cab:opacity-100"
-                    aria-label={`Nova tarefa em ${grupo.titulo}`}
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Tarefa
-                  </button>
+                  {!porPrazo && (
+                    <button
+                      type="button"
+                      onClick={() => onCriarNoGrupo(grupo.chave)}
+                      className="flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/cab:opacity-100"
+                      aria-label={`Nova tarefa em ${grupo.titulo}`}
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Tarefa
+                    </button>
+                  )}
                   {etapa && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -535,7 +568,7 @@ export function ListaTrabalho({
                     </div>
                   )}
 
-                  <Droppable droppableId={grupo.chave}>
+                  <Droppable droppableId={grupo.chave} isDropDisabled={porPrazo}>
                     {(provided, snapshot) => (
                       <ListaViva
                         refExterno={provided.innerRef}
@@ -556,7 +589,7 @@ export function ListaTrabalho({
                           </button>
                         ) : (
                           grupo.itens.map((item, index) => (
-                            <Draggable key={item.key} draggableId={item.key} index={index}>
+                            <Draggable key={item.key} draggableId={item.key} index={index} isDragDisabled={porPrazo}>
                               {(dragProvided, dragSnapshot) => (
                                 <div
                                   ref={dragProvided.innerRef}
@@ -566,7 +599,8 @@ export function ListaTrabalho({
                                   // dentro, isso é aninhamento proibido. "group" mantém o foco e
                                   // o arrastar por teclado (que não depende do role).
                                   role="group"
-                                  aria-roledescription="tarefa arrastável"
+                                  aria-roledescription={porPrazo ? undefined : "tarefa arrastável"}
+                                  tabIndex={0}
                                   aria-label={item.titulo}
                                   onKeyDown={(e) => {
                                     if (e.key === "Enter" && e.target === e.currentTarget) onAbrir(item);
@@ -575,6 +609,9 @@ export function ListaTrabalho({
                                 >
                                   <Linha
                                     item={item}
+                                    etapa={
+                                      porPrazo ? etapas.find((e) => e.id === colunaDaEtapa(item, etapas)) : undefined
+                                    }
                                     ativas={ativas}
                                     template={template}
                                     pessoas={pessoas}
@@ -599,7 +636,7 @@ export function ListaTrabalho({
           })}
         </DragDropContext>
 
-        <NovaListaInline onCriar={etapaControls.onCriar} criando={etapaControls.criando} />
+        {!porPrazo && <NovaListaInline onCriar={etapaControls.onCriar} criando={etapaControls.criando} />}
       </div>
     </div>
   );

@@ -4,8 +4,10 @@ import { startOfDay } from "date-fns";
 import { CalendarClock } from "lucide-react";
 import { FilterSelect } from "@/components/filters/FilterBar";
 import { FiltroPeriodo } from "@/components/filters/FiltroPeriodo";
+import type { FiltroAgrupado } from "@/components/filters/FiltrosAgrupados";
+import { resumoDaSelecao } from "@/components/filters/filterStyles";
 import { MultiSelectFilter } from "@/components/filters/MultiSelectFilter";
-import type { PeriodoPreset } from "@/lib/periodo";
+import { detectPreset, labelForPreset, type PeriodoPreset } from "@/lib/periodo";
 import { PRIORIDADE_LABEL, PRIORIDADE_ORDER } from "@/lib/tarefas/status";
 import type { ItemTrabalho } from "./useItensTrabalho";
 
@@ -92,16 +94,67 @@ export function useFiltrosItens(itens: ItemTrabalho[]) {
     setEtiquetas([]);
   };
 
-  const controles = (
-    <>
-      <MultiSelectFilter
-        label="Prioridade"
-        options={PRIORIDADE_ORDER.map((p) => ({ value: p, label: PRIORIDADE_LABEL[p] }))}
-        selected={prioridades}
-        onChange={setPrioridades}
-        placeholder="Buscar prioridade…"
-      />
-      {opcoesEtiqueta.length > 0 && (
+  const filtros: FiltroAgrupado[] = [
+    {
+      id: "situacao",
+      ativo: situacao !== "todas" ? `Situação: ${SITUACAO_LABEL[situacao]}` : null,
+      onLimpar: () => setSituacao("todas"),
+      controle: (
+        <FilterSelect
+          label="Situação"
+          icon={CalendarClock}
+          value={situacao}
+          emptyValue="todas"
+          onChange={(v) => setSituacao(v as SituacaoPrazo)}
+          options={(Object.keys(SITUACAO_LABEL) as SituacaoPrazo[]).map((d) => ({
+            value: d,
+            label: SITUACAO_LABEL[d],
+          }))}
+        />
+      ),
+    },
+    {
+      id: "periodo",
+      ativo: de || ate ? `Prazo: ${labelForPreset(detectPreset(de, ate))}` : null,
+      onLimpar: () => {
+        setDe(undefined);
+        setAte(undefined);
+      },
+      controle: (
+        <FiltroPeriodo
+          from={de}
+          to={ate}
+          onChange={(f, t) => {
+            setDe(f);
+            setAte(t);
+          }}
+          align="start"
+          active={!!de || !!ate}
+          presets={PRESETS_PRAZO}
+        />
+      ),
+    },
+    {
+      id: "prioridade",
+      ativo: resumoDaSelecao("Prioridade", prioridades, (p) => PRIORIDADE_LABEL[p as keyof typeof PRIORIDADE_LABEL]),
+      onLimpar: () => setPrioridades([]),
+      controle: (
+        <MultiSelectFilter
+          label="Prioridade"
+          options={PRIORIDADE_ORDER.map((p) => ({ value: p, label: PRIORIDADE_LABEL[p] }))}
+          selected={prioridades}
+          onChange={setPrioridades}
+          placeholder="Buscar prioridade…"
+        />
+      ),
+    },
+  ];
+  if (opcoesEtiqueta.length > 0) {
+    filtros.push({
+      id: "etiqueta",
+      ativo: resumoDaSelecao("Etiqueta", etiquetas, (l) => l),
+      onLimpar: () => setEtiquetas([]),
+      controle: (
         <MultiSelectFilter
           label="Etiqueta"
           options={opcoesEtiqueta}
@@ -109,28 +162,9 @@ export function useFiltrosItens(itens: ItemTrabalho[]) {
           onChange={setEtiquetas}
           placeholder="Buscar etiqueta…"
         />
-      )}
-      <FiltroPeriodo
-        from={de}
-        to={ate}
-        onChange={(f, t) => {
-          setDe(f);
-          setAte(t);
-        }}
-        align="start"
-        active={!!de || !!ate}
-        presets={PRESETS_PRAZO}
-      />
-      <FilterSelect
-        label="Situação"
-        icon={CalendarClock}
-        value={situacao}
-        emptyValue="todas"
-        onChange={(v) => setSituacao(v as SituacaoPrazo)}
-        options={(Object.keys(SITUACAO_LABEL) as SituacaoPrazo[]).map((d) => ({ value: d, label: SITUACAO_LABEL[d] }))}
-      />
-    </>
-  );
+      ),
+    });
+  }
 
-  return { passa, ativos, limpar, controles };
+  return { passa, ativos, limpar, filtros };
 }

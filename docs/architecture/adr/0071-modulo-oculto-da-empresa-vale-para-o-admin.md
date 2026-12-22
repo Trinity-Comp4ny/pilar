@@ -6,7 +6,7 @@
 ## Contexto
 
 O [ADR 0066](./0066-modulos-ocultos-por-usuario-lista-de-exclusao.md) dizia que o admin nunca é restringido. Com o
-onboarding da [SPEC 177](../../specs/177-onboarding-que-monta-o-aplicativo.md), o dono diz o que o negócio faz e o menu
+onboarding da [SPEC 194](../../specs/194-onboarding-que-monta-o-aplicativo.md), o dono diz o que o negócio faz e o menu
 se ajusta. Como o dono é admin, a escolha não mudaria nada justamente para ele.
 
 ## Decisão

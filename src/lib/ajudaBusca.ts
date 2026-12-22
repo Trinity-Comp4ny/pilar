@@ -5,7 +5,7 @@
  */
 import { ARTIGOS, type ArtigoAjuda } from "@/content/ajuda/indice";
 
-function normalizar(texto: string): string {
+export function normalizar(texto: string): string {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 

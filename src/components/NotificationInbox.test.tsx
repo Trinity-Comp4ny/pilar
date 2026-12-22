@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   realtime: vi.fn(),
   favicon: vi.fn(),
   isUltraAdmin: false,
+  openSettings: vi.fn(),
 }));
 
 vi.mock("react-router-dom", async (orig) => ({
@@ -45,9 +46,7 @@ vi.mock("@/hooks/useNotificacoes", () => ({
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isUltraAdmin: h.isUltraAdmin }) }));
 vi.mock("@/lib/favicon", () => ({ setFaviconBadge: h.favicon }));
-vi.mock("@/pages/notificacoes/PreferenciasDialog", () => ({
-  PreferenciasDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="prefs" /> : null),
-}));
+vi.mock("@/contexts/SettingsModalContext", () => ({ useSettingsModal: () => ({ openSettings: h.openSettings }) }));
 
 function Local() {
   const loc = useLocation();
@@ -187,12 +186,12 @@ describe("NotificationInbox", () => {
     const user = renderInbox();
     await abrirSino(user);
     await user.click(await screen.findByRole("button", { name: "Preferências de notificação" }));
-    expect(screen.getByTestId("prefs")).toBeInTheDocument();
+    expect(h.openSettings).toHaveBeenCalledWith("notificacoes");
   });
 
   it("?abrir=preferencias-notificacao abre as preferências e limpa o parâmetro", () => {
     renderInbox("/inicio?abrir=preferencias-notificacao&x=1");
-    expect(screen.getByTestId("prefs")).toBeInTheDocument();
+    expect(h.openSettings).toHaveBeenCalledWith("notificacoes");
     expect(screen.getByTestId("local")).toHaveTextContent("?x=1");
   });
 

@@ -57,7 +57,7 @@ export default function ProfileSetup() {
   // Ref para o resolver ler o valor atual sem recriar o form; state para re-render.
   const [pulaSenha, setPulaSenha] = useState(false);
   const pulaSenhaRef = useRef(false);
-  // Só o convidado responde a função aqui; o dono responde nas perguntas do escritório (SPEC 177).
+  // Só o convidado responde a função aqui; o dono responde nas perguntas do escritório (SPEC 194).
   const ehConvidadoRef = useRef(false);
   // null = ainda não sabemos (carregando); evita liberar o botão antes de checar.
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState<boolean | null>(null);

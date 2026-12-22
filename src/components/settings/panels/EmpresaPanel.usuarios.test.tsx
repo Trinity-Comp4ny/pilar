@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import type { ChainQuery, ChainResult } from "@/test/supabaseChain";
-import { EmpresaPanel } from "./EmpresaPanel";
+import { EmpresaPanel, type SecaoEmpresa } from "./EmpresaPanel";
 
 // Complementa EmpresaPanel.test.tsx: edição/remoção de usuário, logo, máscaras e
 // os caminhos de erro e de 2FA negado de cada mutação.
@@ -81,19 +81,21 @@ function cenario() {
   });
 }
 
+const painel = (secao: SecaoEmpresa) => (
+  <MemoryRouter>
+    <EmpresaPanel secao={secao} />
+  </MemoryRouter>
+);
+let abrirSecao: (secao: SecaoEmpresa) => void;
+
 async function renderPanel() {
-  render(
-    <MemoryRouter>
-      <EmpresaPanel />
-    </MemoryRouter>
-  );
+  const { rerender } = render(painel("dados"));
+  abrirSecao = (secao) => rerender(painel(secao));
   await waitFor(() => expect(screen.getByLabelText("Nome da Empresa")).toHaveValue("Escritório Seed"));
   return userEvent.setup();
 }
 
-async function abaUsuarios(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("tab", { name: /Usuários/ }));
-}
+const abaUsuarios = () => abrirSecao("usuarios");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -111,7 +113,7 @@ beforeEach(() => {
 describe("Configurações › Empresa › usuários", () => {
   it("ultra admin é protegido contra edição", async () => {
     const user = await renderPanel();
-    await abaUsuarios(user);
+    abaUsuarios();
     await clicarAcaoDe(user, "ultra@seed.test", "Editar");
     expect(h.toastError).toHaveBeenCalledWith("Usuário protegido", expect.any(Object));
     expect(screen.queryByText("Editar usuário")).not.toBeInTheDocument();
@@ -119,7 +121,7 @@ describe("Configurações › Empresa › usuários", () => {
 
   it("edita nome composto e contato", async () => {
     const user = await renderPanel();
-    await abaUsuarios(user);
+    abaUsuarios();
     await clicarAcaoDe(user, "Bia Souza Lima", "Editar");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByPlaceholderText("Sobrenome")).toHaveValue("Souza Lima");
@@ -134,7 +136,7 @@ describe("Configurações › Empresa › usuários", () => {
 
   it("papel desconhecido cai para user e sobrenome é obrigatório", async () => {
     const user = await renderPanel();
-    await abaUsuarios(user);
+    abaUsuarios();
     await clicarAcaoDe(user, "Caio", "Editar");
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Salvar" }));
@@ -145,7 +147,7 @@ describe("Configurações › Empresa › usuários", () => {
   it("2FA negado não edita", async () => {
     h.requireAal2.mockResolvedValue(false);
     const user = await renderPanel();
-    await abaUsuarios(user);
+    abaUsuarios();
     await clicarAcaoDe(user, "Bia Souza Lima", "Editar");
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(h.requireAal2).toHaveBeenCalled());
@@ -155,7 +157,7 @@ describe("Configurações › Empresa › usuários", () => {
   it("erro ao editar avisa e mantém o diálogo", async () => {
     falhas["profiles:update"] = { error: { message: "boom" } };
     const user = await renderPanel();
-    await abaUsuarios(user);
+    abaUsuarios();
     await clicarAcaoDe(user, "Bia Souza Lima", "Editar");
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Salvar" }));
     await waitFor(() =>
@@ -166,7 +168,7 @@ describe("Configurações › Empresa › usuários", () => {
 
   it("remove usuário pela edge function", async () => {
     const user = await renderPanel();
-    await abaUsuarios(user);
+    abaUsuarios();
     await clicarAcaoDe(user, "Bia Souza Lima", "Remover");
     await user.click(await screen.findByRole("button", { name: "Remover usuário" }));
     await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Usuário removido"));
@@ -177,7 +179,7 @@ describe("Configurações › Empresa › usuários", () => {
   it("remoção com 2FA negado ou erro não remove", async () => {
     h.requireAal2.mockResolvedValueOnce(false);
     const user = await renderPanel();
-    await abaUsuarios(user);
+    abaUsuarios();
     await clicarAcaoDe(user, "Bia Souza Lima", "Remover");
     await user.click(await screen.findByRole("button", { name: "Remover usuário" }));
     await waitFor(() => expect(h.requireAal2).toHaveBeenCalled());
@@ -195,7 +197,7 @@ describe("Configurações › Empresa › usuários", () => {
   it("convite para conta existente e papel admin", async () => {
     h.invoke.mockResolvedValue({ data: { conta_existente: true }, error: null });
     const user = await renderPanel();
-    await abaUsuarios(user);
+    abaUsuarios();
     await user.type(screen.getByPlaceholderText("Nome"), "Duda");
     await user.type(screen.getByPlaceholderText("email@empresa.com"), "duda@seed.test");
     await user.click(screen.getByRole("button", { name: "Adicionar usuário" }));
@@ -246,18 +248,14 @@ describe("Configurações › Empresa › dados e logo", () => {
 
   it("sessão ausente: carga e salvamento não fazem nada", async () => {
     h.getUser.mockResolvedValue({ data: { user: null } });
-    render(
-      <MemoryRouter>
-        <EmpresaPanel />
-      </MemoryRouter>
-    );
+    render(painel("dados"));
     await waitFor(() => expect(h.getUser).toHaveBeenCalled());
     expect(h.resolve).not.toHaveBeenCalled();
   });
 
   async function abaVisual(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(screen.getByRole("tab", { name: /Personalização/ }));
-    const visual = screen.getByRole("tabpanel");
+    abrirSecao("visual");
+    const visual = document.body;
     await user.click(within(visual).getByRole("button", { name: "Editar" }));
     return visual;
   }

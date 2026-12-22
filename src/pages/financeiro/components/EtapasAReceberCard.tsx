@@ -1,8 +1,7 @@
+import { PontoStatus } from "@/components/StatusBadge";
 import { CalendarRange } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { TONE_BADGE, type StatusTone } from "@/lib/status";
-import { cn } from "@/lib/utils";
+import { type StatusTone } from "@/lib/status";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDateDisplay } from "@/lib/dateUtils";
 import type { EtapaAReceber } from "../lib/etapasAReceber";
@@ -41,9 +40,7 @@ export function EtapasAReceberCard({ etapas }: { etapas: EtapaAReceber[] }) {
                   {e.data ? ` · até ${formatDateDisplay(e.data)}` : ""}
                 </p>
               </div>
-              <Badge variant="outline" className={cn("border-transparent", TONE_BADGE[SITUACAO[e.situacao].tone])}>
-                {SITUACAO[e.situacao].label}
-              </Badge>
+              <PontoStatus tom={SITUACAO[e.situacao].tone}>{SITUACAO[e.situacao].label}</PontoStatus>
               <p className="text-sm font-semibold text-ink-soft text-right shrink-0 w-24">{formatCurrency(e.valor)}</p>
             </div>
           ))}

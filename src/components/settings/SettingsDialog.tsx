@@ -1,5 +1,17 @@
-import { useEffect } from "react";
-import { Bell, Building2, CreditCard, Gauge, Lock, Plug, ShieldCheck, User } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import {
+  Bell,
+  Building2,
+  CreditCard,
+  Gauge,
+  LayoutGrid,
+  Lock,
+  Palette,
+  Plug,
+  ShieldCheck,
+  User,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -7,33 +19,57 @@ import { cn } from "@/lib/utils";
 import { useSettingsModal, type SettingsSection } from "@/contexts/SettingsModalContext";
 import { ContaPanel } from "./panels/ContaPanel";
 import { SegurancaPanel } from "./panels/SegurancaPanel";
-import { EmpresaPanel } from "./panels/EmpresaPanel";
+import { EmpresaPanel, type SecaoEmpresa } from "./panels/EmpresaPanel";
 import { UsoPanel } from "./panels/UsoPanel";
 import { PagamentoPanel } from "./panels/PagamentoPanel";
 import { PrivacidadePanel } from "./panels/PrivacidadePanel";
 import { NotificacoesPanel } from "./panels/NotificacoesPanel";
 import { IntegracoesPanel } from "./panels/IntegracoesPanel";
 import { lerRetornoDoDrive } from "@/lib/googleDrive";
+import { usePermissions } from "@/hooks/usePermissions";
 
 type SectionDef = {
   id: SettingsSection;
   label: string;
   icon: typeof User;
-  Panel: React.ComponentType;
+  painel: ReactNode;
+  soAdmin?: boolean;
 };
 
-const SECTIONS: SectionDef[] = [
-  { id: "conta", label: "Conta", icon: User, Panel: ContaPanel },
-  { id: "seguranca", label: "Segurança", icon: ShieldCheck, Panel: SegurancaPanel },
-  { id: "notificacoes", label: "Notificações", icon: Bell, Panel: NotificacoesPanel },
-  { id: "empresa", label: "Empresa", icon: Building2, Panel: EmpresaPanel },
-  { id: "integracoes", label: "Integrações", icon: Plug, Panel: IntegracoesPanel },
-  { id: "uso", label: "Uso", icon: Gauge, Panel: UsoPanel },
-  { id: "pagamento", label: "Pagamento", icon: CreditCard, Panel: PagamentoPanel },
-  { id: "privacidade", label: "Privacidade", icon: Lock, Panel: PrivacidadePanel },
+const empresa = (secao: SecaoEmpresa) => <EmpresaPanel secao={secao} />;
+
+const GRUPOS: { titulo: string; secoes: SectionDef[] }[] = [
+  {
+    titulo: "Conta",
+    secoes: [
+      { id: "conta", label: "Meu perfil", icon: User, painel: <ContaPanel /> },
+      { id: "seguranca", label: "Segurança", icon: ShieldCheck, painel: <SegurancaPanel /> },
+      { id: "notificacoes", label: "Notificações", icon: Bell, painel: <NotificacoesPanel /> },
+    ],
+  },
+  {
+    titulo: "Empresa",
+    secoes: [
+      { id: "empresa", label: "Dados da empresa", icon: Building2, painel: empresa("dados") },
+      { id: "usuarios", label: "Usuários e acessos", icon: Users, painel: empresa("usuarios") },
+      { id: "modulos", label: "Módulos", icon: LayoutGrid, painel: empresa("modulos"), soAdmin: true },
+      { id: "personalizacao", label: "Personalização", icon: Palette, painel: empresa("visual") },
+    ],
+  },
+  {
+    titulo: "Plataforma",
+    secoes: [
+      { id: "integracoes", label: "Integrações", icon: Plug, painel: <IntegracoesPanel /> },
+      { id: "uso", label: "Uso e créditos de IA", icon: Gauge, painel: <UsoPanel /> },
+      { id: "pagamento", label: "Plano e pagamento", icon: CreditCard, painel: <PagamentoPanel /> },
+      { id: "privacidade", label: "Privacidade e dados", icon: Lock, painel: <PrivacidadePanel /> },
+    ],
+  },
 ];
 
-// Modal de configurações da conta: rail de seções à esquerda, painel ativo à direita.
+// Configurações numa página só: menu em três grupos à esquerda, seção aberta à direita. É um
+// diálogo em tela cheia, não uma rota, porque também abre nas telas de bloqueio (teste vencido,
+// assinatura suspensa), que ficam fora do Layout.
 // Montado uma vez perto da raiz autenticada; qualquer ponto abre a aba certa via
 // useSettingsModal().openSettings(secao).
 export function SettingsDialog() {
@@ -78,13 +114,24 @@ export function SettingsDialog() {
     else toast.error("A conexão com a Autodesk não foi concluída");
   }, [queryClient]);
 
-  const active = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0];
-  const Panel = active.Panel;
+  const { isAdmin } = usePermissions();
+  const grupos = GRUPOS.map((g) => ({ ...g, secoes: g.secoes.filter((s) => !s.soAdmin || isAdmin) }));
+  const active = grupos.flatMap((g) => g.secoes).find((s) => s.id === section) ?? GRUPOS[0].secoes[0];
+
+  // Celular: o menu é uma faixa que rola; a seção aberta por um atalho precisa aparecer nela.
+  const ativoRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const quadro = requestAnimationFrame(() =>
+      ativoRef.current?.scrollIntoView?.({ block: "nearest", inline: "center" })
+    );
+    return () => cancelAnimationFrame(quadro);
+  }, [isOpen, active.id]);
 
   return (
     <Dialog open={isOpen} onOpenChange={(next) => !next && closeSettings()}>
       <DialogContent
-        className="z-60 flex max-w-[min(100vw-2rem,980px)] h-[min(88dvh,700px)] max-md:h-[92dvh] gap-0 p-0 overflow-hidden"
+        className="z-60 flex gap-0 overflow-hidden bg-background p-0 max-md:h-[92dvh] md:h-dvh md:max-h-none md:w-screen md:max-w-none md:rounded-none md:border-0"
         // Abre com o foco no próprio diálogo: focar o 1º item do menu ("Conta") deixava um anel
         // nele mesmo com outra seção aberta, parecendo dois itens selecionados.
         onOpenAutoFocus={(e) => {
@@ -92,44 +139,52 @@ export function SettingsDialog() {
           (e.currentTarget as HTMLElement | null)?.focus();
         }}
       >
-        <div className="flex min-h-0 w-full flex-col sm:flex-row">
+        <div className="flex min-h-0 w-full flex-col md:flex-row">
           {/* Rail de seções */}
           <nav
             aria-label="Seções de configurações"
-            className="shrink-0 border-b sm:border-b-0 sm:border-r border-black/5 bg-black/1.5 sm:w-56 p-3"
+            className="shrink-0 border-b border-border bg-sidebar p-3 md:w-64 md:overflow-y-auto md:border-b-0 md:border-r md:px-3 md:py-5"
           >
-            <DialogTitle className="px-2 pt-1 pb-2 text-sm font-semibold text-ink">Configurações</DialogTitle>
-            <div className="flex sm:flex-col gap-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
-              {SECTIONS.map(({ id, label, icon: Icon }) => {
-                const isActive = id === active.id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => openSettings(id)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-control px-3 py-2 text-sm whitespace-nowrap transition-colors shrink-0",
-                      isActive ? "bg-brand text-black/80 font-medium" : "text-black/60 hover:bg-black/4"
-                    )}
-                  >
-                    <Icon size={16} strokeWidth={1.7} className="shrink-0" />
-                    {label}
-                  </button>
-                );
-              })}
+            <DialogTitle className="px-3 pb-2 text-base font-semibold text-ink md:pb-4">Configurações</DialogTitle>
+            <div className="flex gap-1 overflow-x-auto scrollbar-none md:flex-col md:gap-5 [&::-webkit-scrollbar]:hidden">
+              {grupos.map((g) => (
+                <div key={g.titulo} role="group" aria-label={g.titulo} className="flex shrink-0 gap-1 md:flex-col">
+                  <p aria-hidden className="px-3 pb-1 text-xs text-muted-foreground max-md:hidden">
+                    {g.titulo}
+                  </p>
+                  {g.secoes.map(({ id, label, icon: Icon }) => {
+                    const isActive = id === active.id;
+                    return (
+                      <button
+                        key={id}
+                        ref={isActive ? ativoRef : undefined}
+                        type="button"
+                        onClick={() => openSettings(id)}
+                        aria-current={isActive ? "page" : undefined}
+                        className={cn(
+                          "flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-control px-3 py-2 text-sm transition-colors",
+                          isActive ? "bg-brand-soft font-medium text-ink" : "text-ink-soft hover:bg-muted"
+                        )}
+                      >
+                        <Icon size={16} strokeWidth={1.7} className="shrink-0" aria-hidden />
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </nav>
 
           {/* Painel ativo */}
           <div className="flex min-h-0 flex-1 flex-col">
-            <header className="shrink-0 border-b border-black/5 px-4 py-3 pr-12 sm:px-6 sm:py-4">
+            <header className="shrink-0 border-b border-black/5 px-4 py-3 pr-12 sm:px-6 sm:py-4 md:px-10">
               <h2 className="text-lg font-semibold text-ink">{active.label}</h2>
             </header>
             {/* Celular: os cards dos painéis (p-6 do shadcn) perdem metade da margem lateral, senão o
                 formulário fica espremido dentro de card dentro de painel (feedback do dono, 12/11). */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 max-sm:[&_.p-6]:px-4 sm:px-6 sm:py-5">
-              {isOpen && <Panel />}
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 max-sm:[&_.p-6]:px-4 sm:px-6 sm:py-5 md:px-10 md:py-8">
+              {isOpen && <div className="max-w-4xl">{active.painel}</div>}
             </div>
           </div>
         </div>

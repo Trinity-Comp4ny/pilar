@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { MemoryRouter } from "react-router-dom";
 import type { Projeto } from "@/types/projetos";
 
 // Visão "Disciplinas" da página Projetos: agrupa as atribuições por disciplina, KPIs,
@@ -9,6 +11,19 @@ import type { Projeto } from "@/types/projetos";
 
 vi.mock("@/pages/projetos/components/DisciplinaGrupoAcoes", () => ({
   DisciplinaGrupoAcoes: ({ nome }: { nome: string }) => <span>acoes:{nome}</span>,
+}));
+
+const conf = vi.hoisted(() => ({
+  evidencias: new Map<string, unknown>(),
+  pedir: vi.fn(async () => {}),
+  aplicar: vi.fn(async () => {}),
+  confirmar: vi.fn(async () => {}),
+}));
+vi.mock("@/hooks/useConfirmacoes", () => ({
+  useEvidencias: () => ({ data: conf.evidencias }),
+  usePedirConfirmacao: () => ({ mutateAsync: conf.pedir, isPending: false }),
+  useAplicarPrevisao: () => ({ mutateAsync: conf.aplicar, isPending: false }),
+  useConfirmarDisciplina: () => ({ mutateAsync: conf.confirmar, isPending: false }),
 }));
 
 Element.prototype.scrollIntoView ??= () => {};
@@ -22,6 +37,7 @@ globalThis.ResizeObserver ??= class {
 import { DisciplinasTab } from "./DisciplinasTab";
 
 const d = (disciplina: string, status: string, resp: string, previsao?: string, final?: string) => ({
+  id: `d-${disciplina}-${resp}`,
   disciplina,
   status,
   responsavel_id: resp ? `id-${resp}` : "",
@@ -51,19 +67,33 @@ const projetos = [
 
 function montar(props: Partial<Parameters<typeof DisciplinasTab>[0]> = {}) {
   return render(
-    <TooltipProvider>
-      <DisciplinasTab projetos={projetos} {...props} />
-    </TooltipProvider>
+    <MemoryRouter>
+      <TooltipProvider>
+        <DisciplinasTab projetos={projetos} {...props} />
+      </TooltipProvider>
+    </MemoryRouter>
   );
 }
 
+function montarPorDisciplina(props: Parameters<typeof montar>[0] = {}) {
+  const r = montar(props);
+  fireEvent.click(screen.getByRole("button", { name: "Disciplina" }));
+  return r;
+}
+
 function escolher(rotulo: string, opcao: string) {
-  fireEvent.keyDown(screen.getByRole("combobox", { name: rotulo }), { key: "Enter" });
-  fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: opcao }));
+  // "Projeto" existe no filtro e no agrupamento: o filtro é o que fica fora do grupo de visão.
+  const visao = screen.getByRole("group", { name: "Agrupar disciplinas por" });
+  const filtro = screen.getAllByRole("button", { name: new RegExp(`^${rotulo}(:|$)`) }).find((b) => !visao.contains(b));
+  fireEvent.click(filtro!);
+  fireEvent.click(within(screen.getByRole("listbox", { name: rotulo })).getByRole("option", { name: opcao }));
 }
 
 describe("DisciplinasTab", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    conf.evidencias = new Map();
+  });
 
   it("carregando mostra o indicador", () => {
     montar({ isLoading: true });
@@ -71,16 +101,17 @@ describe("DisciplinasTab", () => {
   });
 
   it("agrupa por disciplina com KPIs", () => {
-    montar();
+    montarPorDisciplina();
     expect(screen.getByText("Estrutural")).toBeInTheDocument();
     expect(screen.getByText("Elétrica")).toBeInTheDocument();
     expect(screen.getByText("Hidráulica")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Indicadores" }));
     expect(screen.getByText("Concluídas")).toBeInTheDocument();
     expect(screen.getByText("atribuições")).toBeInTheDocument();
   });
 
   it("busca sem resultado mostra o vazio e limpar filtros volta", () => {
-    montar();
+    montarPorDisciplina();
     fireEvent.change(screen.getByPlaceholderText("Buscar disciplina..."), { target: { value: "paisagismo" } });
     expect(screen.getByText("Nenhuma disciplina encontrada")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
@@ -88,25 +119,25 @@ describe("DisciplinasTab", () => {
   });
 
   it("busca por nome de projeto ou responsável também encontra", () => {
-    montar();
+    montarPorDisciplina();
     fireEvent.change(screen.getByPlaceholderText("Buscar disciplina..."), { target: { value: "elé" } });
     expect(screen.getByText("Elétrica")).toBeInTheDocument();
     expect(screen.queryByText("Hidráulica")).not.toBeInTheDocument();
   });
 
   it("filtro por status e por projeto", () => {
-    montar();
-    escolher("Filtrar por status", "Pendente");
+    montarPorDisciplina();
+    escolher("Status", "Pendente");
     expect(screen.getByText("Estrutural")).toBeInTheDocument();
     expect(screen.queryByText("Elétrica")).not.toBeInTheDocument();
-    escolher("Filtrar por status", "Todos os status");
-    escolher("Filtrar por projeto", "Galpão Norte");
+    escolher("Status", "Todos os status");
+    escolher("Projeto", "Galpão Norte");
     expect(screen.getByText("Hidráulica")).toBeInTheDocument();
     expect(screen.queryByText("Elétrica")).not.toBeInTheDocument();
   });
 
   it("expandir tudo mostra os projetos de cada disciplina; recolher esconde", () => {
-    montar();
+    montarPorDisciplina();
     fireEvent.click(screen.getByRole("button", { name: /Expandir tudo/ }));
     expect(screen.getAllByText("Residência Silva").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Galpão Norte").length).toBeGreaterThan(0);
@@ -116,39 +147,80 @@ describe("DisciplinasTab", () => {
   });
 
   it("separa o status da disciplina do status do projeto", () => {
-    montar();
+    montarPorDisciplina();
     fireEvent.click(screen.getByRole("button", { name: /Expandir tudo/ }));
     expect(screen.getAllByText("Status da disciplina").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Projeto:").length).toBeGreaterThan(0);
   });
 
   it("expandir um grupo só pelo cabeçalho", () => {
-    montar();
+    montarPorDisciplina();
     fireEvent.click(screen.getByText("Hidráulica"));
     expect(screen.getAllByText("Galpão Norte").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByText("Hidráulica"));
   });
 
-  it("tabela mostra uma linha por atribuição", () => {
+  it("abre por responsável, com uma tabela por pessoa e quem não tem dono no fim", () => {
     montar();
-    fireEvent.click(screen.getByRole("button", { name: "Tabela" }));
-    const tabela = screen.getByRole("table");
-    expect(within(tabela).getAllByRole("row").length).toBeGreaterThanOrEqual(5);
-    expect(within(tabela).getByText("Caio")).toBeInTheDocument();
+    expect(screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"))).toEqual([
+      "Ana",
+      "Bia",
+      "Caio",
+      "Sem responsável",
+    ]);
+    expect(within(screen.getByRole("region", { name: "Caio" })).getByText("Galpão Norte")).toBeInTheDocument();
+  });
+
+  it("por prazo põe as atrasadas primeiro e as concluídas por último", () => {
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: "Prazo" }));
+    const grupos = screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"));
+    expect(grupos[0]).toBe("Atrasadas");
+    expect(grupos.at(-1)).toBe("Concluídas");
+  });
+
+  it("mostra a evidência e quem confirmou; o filtro separa quem está sem confirmação", () => {
+    conf.evidencias = new Map([
+      [
+        "d-Elétrica-Bia",
+        {
+          fonte: "google_drive",
+          leitura_ok: true,
+          arquivo_em: new Date().toISOString(),
+          arquivos_novos: 2,
+          arquivos_alterados: 0,
+          arquivo_sem_resposta: true,
+          sem_confirmacao: true,
+        },
+      ],
+    ]);
+    montar();
+    expect(screen.getByText("2 arquivos novos")).toBeInTheDocument();
+    escolher("Atenção", "Sem confirmação");
+    expect(screen.getByText("Elétrica")).toBeInTheDocument();
+    expect(screen.queryByText("Hidráulica")).not.toBeInTheDocument();
   });
 
   it("ações de grupo aparecem só para quem edita", () => {
-    const { unmount } = montar({ canEdit: true, onChanged: vi.fn() });
+    const { unmount } = montarPorDisciplina({ canEdit: true, onChanged: vi.fn() });
     expect(screen.getByText("acoes:Estrutural")).toBeInTheDocument();
     unmount();
-    montar({ canEdit: false });
+    montarPorDisciplina({ canEdit: false });
     expect(screen.queryByText(/acoes:/)).not.toBeInTheDocument();
   });
 
-  it("tabela com edição também tem ações", () => {
-    montar({ canEdit: true, onChanged: vi.fn() });
-    fireEvent.click(screen.getByRole("button", { name: "Tabela" }));
-    expect(screen.getAllByText(/acoes:/).length).toBeGreaterThan(0);
+  it("pedir confirmação só existe para quem edita e para disciplina aberta", async () => {
+    const user = userEvent.setup();
+    const { unmount } = montar({ canEdit: true, onChanged: vi.fn() });
+    await user.click(screen.getByRole("button", { name: "Mais ações de Elétrica, Residência Silva" }));
+    await user.click(screen.getByRole("menuitem", { name: "Pedir confirmação" }));
+    expect(conf.pedir).toHaveBeenCalledWith("d-Elétrica-Bia");
+    await user.click(screen.getByRole("button", { name: "Mais ações de Estrutural, Residência Silva" }));
+    expect(screen.queryByRole("menuitem", { name: "Pedir confirmação" })).not.toBeInTheDocument();
+    unmount();
+    montar();
+    await user.click(screen.getByRole("button", { name: "Mais ações de Elétrica, Residência Silva" }));
+    expect(screen.queryByRole("menuitem", { name: "Registrar situação" })).not.toBeInTheDocument();
   });
 
   it("sem projetos mostra o vazio", () => {
