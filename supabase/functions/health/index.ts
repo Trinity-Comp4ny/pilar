@@ -41,6 +41,7 @@ const ENABLE_RESEND_CHECK = (Deno.env.get("HEALTH_CHECK_RESEND") ?? "true") !== 
 
 // Falhas na janela a partir das quais o componente fica degradado mesmo com sucesso
 // depois. Pagamento e cron: uma basta (cliente pagou e não ativou; job diário não rodou).
+// Em crons, falha é tarefa cuja última execução falhou: a que já rodou de novo não conta.
 const LIMITE = { pagamentos: 1, crons: 1, emails: 3, ia: 3 } as const;
 
 serve(
