@@ -508,7 +508,10 @@ function TarefaFormBody({
 export function TarefaDialog({ open, onOpenChange, tarefa, ...rest }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent forma="painel" className="flex h-[92dvh] max-w-[min(92vw,68rem)] flex-col gap-0 overflow-hidden p-0">
+      <DialogContent
+        forma="painel"
+        className="flex h-[92dvh] max-w-[min(92vw,68rem)] flex-col gap-0 overflow-hidden p-0"
+      >
         {open && (
           <TarefaFormBody
             key={tarefa?.id ?? `nova-${rest.defaultEtapaId ?? "padrao"}-${rest.defaultPrazo ?? ""}`}
