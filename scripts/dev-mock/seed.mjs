@@ -193,6 +193,99 @@ export const aditivos = [
 ];
 
 /** Respostas das RPCs do portal, usadas pelo mock e pela regressão visual. */
+const apontamento = (numero, titulo, prioridade, situacao, discs, responsavel_id, prazo, extra = {}) => ({
+  id: `ap${numero}`,
+  projeto_id: PROJ,
+  numero,
+  titulo,
+  descricao: null,
+  categoria: "interferencia",
+  prioridade,
+  situacao,
+  local: null,
+  evidencia: null,
+  responsavel_id,
+  prazo,
+  apontamento_disciplinas: discs.map(([disciplina_id, respondida_em = null]) => ({ disciplina_id, respondida_em })),
+  ...extra,
+});
+const apontamentos = [
+  apontamento(6, "Cliente pediu novo vão na sala comercial", "media", "em_analise", [["d1"]], "pe1", "2027-01-20", {
+    categoria: "pedido_cliente",
+    local: "Térreo, Sala 01",
+    evidencia: "E-mail do cliente de 18/11",
+  }),
+  apontamento(
+    5,
+    "Shaft hidráulico cruza a viga V12",
+    "alta",
+    "em_correcao",
+    [["d2", "2026-12-20T14:00:00Z"], ["d1"]],
+    "pe4",
+    "2026-12-18",
+    {
+      local: "2º pavimento, Banheiro 2",
+      evidencia: "Prancha EST-05, revisão 03, corte BB",
+      descricao: "O tubo de queda de 100 mm atravessa a viga fora da faixa permitida.",
+    }
+  ),
+  apontamento(
+    4,
+    "Quadro QD-1 abre contra a porta do depósito",
+    "critica",
+    "aberto",
+    [["d3"], ["d1"]],
+    "pe2",
+    "2026-12-21",
+    {
+      local: "Térreo, Depósito",
+    }
+  ),
+  apontamento(
+    3,
+    "Falta detalhe de ancoragem do pilar P7",
+    "alta",
+    "aguardando_validacao",
+    [["d1", "2026-12-21T17:00:00Z"]],
+    "pe2",
+    "2027-01-08",
+    {
+      categoria: "falta_informacao",
+      local: "Térreo, P7",
+    }
+  ),
+  apontamento(2, "Definir impermeabilização da cobertura", "media", "aberto", [["d3"], ["d2"]], null, null, {
+    categoria: "definicao",
+    local: "Cobertura",
+  }),
+  apontamento(
+    1,
+    "Shaft sem abertura prevista no forro",
+    "baixa",
+    "resolvido",
+    [["d2", "2026-12-01T12:00:00Z"]],
+    "pe4",
+    "2026-12-04",
+    {
+      categoria: "divergencia",
+      local: "1º pavimento, Banheiro 1",
+    }
+  ),
+];
+const apontamentoEventos = [
+  ["responder", "Hidráulico", "Tubo desviado para o eixo C", "Beatriz Rocha", "2026-12-20T14:00:00Z"],
+  ["iniciar", null, null, "Beatriz Rocha", "2026-12-16T12:30:00Z"],
+  ["criou", null, null, "Dev Seed", "2026-12-15T18:10:00Z"],
+].map(([acao, detalhe, comentario, autor_nome, criado_em], i) => ({
+  id: `ev${i}`,
+  apontamento_id: "ap5",
+  acao,
+  detalhe,
+  comentario,
+  autor_nome,
+  criado_em,
+}));
+
 const fechamentoNovembro = {
   mes: "2026-11-01",
   ate: "2026-11-30",
@@ -1048,6 +1141,8 @@ export function tabelas(nLeads) {
       },
       ...carteira.flatMap((c) => c.discs),
     ],
+    apontamentos,
+    apontamento_eventos: apontamentoEventos,
     fechamentos: [
       {
         id: "f1",
