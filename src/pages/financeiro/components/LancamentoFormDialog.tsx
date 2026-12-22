@@ -160,16 +160,20 @@ export function LancamentoFormDialog({
       // valor, descrição, vencimento, conta e projeto passam para o outro tipo.
       const atual = form.getValues();
       const trocouDeTipo = jaEstavaAberto.current;
-      form.reset({
-        ...defaultValues(tipo),
-        ...(trocouDeTipo && {
-          valorTotal: atual.valorTotal,
-          descricao: atual.descricao,
-          dataVencimento: atual.dataVencimento,
-          contaId: atual.contaId,
-          projetoId: atual.projetoId,
-        }),
-      });
+      // keepFieldsRef: sem ele, o que é digitado logo após a troca some do formulário.
+      form.reset(
+        {
+          ...defaultValues(tipo),
+          ...(trocouDeTipo && {
+            valorTotal: atual.valorTotal,
+            descricao: atual.descricao,
+            dataVencimento: atual.dataVencimento,
+            contaId: atual.contaId,
+            projetoId: atual.projetoId,
+          }),
+        },
+        { keepFieldsRef: true }
+      );
       if (!trocouDeTipo) setAdvancedOpen(false);
       setRateioOn(false);
       setRateios([]);
