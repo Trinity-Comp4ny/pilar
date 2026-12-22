@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -7,30 +8,46 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import type { Lancamento } from "../hooks/useLancamentosUnified";
+import { softDelete } from "@/lib/softDelete";
 import { useContasOpcoes } from "@/hooks/useContasOpcoes";
-import { avisarFalhaAnexos, enviarAnexos } from "../hooks/useLancamentoAnexos";
-import type { AnexoPendente } from "../lib/anexos";
-import { AnexosCampo } from "./AnexosCampo";
-import { isPaidStatus } from "./lancamentosRows";
+import { avisarFalhaAnexos, enviarAnexos } from "@/hooks/useLancamentoAnexos";
+import type { AnexoPendente } from "@/lib/anexosLancamento";
+import { calcularPagamento, isPaidStatus, valoresIniciais, type ValoresPagamento } from "@/lib/pagamento";
+import { AnexosCampo } from "@/components/pagamento/AnexosCampo";
+import { CamposPagamento } from "./CamposPagamento";
 
-type Alvo = { l: Lancamento; novoStatus: string } | Lancamento[];
+/** O mínimo para registrar: a aba Pagamentos do projeto usa o mesmo diálogo sem ter o lançamento inteiro. */
+type Pagavel = {
+  id: string;
+  tipo: "receita" | "despesa" | "transferencia";
+  valor: number;
+  status: string;
+  conta_id: string | null;
+  cartao_id: string | null;
+  grupo_parcela: string | null;
+  fatura_id?: string | null;
+};
+type Alvo = { l: Pagavel; novoStatus: string } | Pagavel[];
 
 /** Confirmou sem querer: o aviso fica na tela tempo de ler e voltar atrás. */
 const TEMPO_PARA_DESFAZER = 8000;
 
-const semContaNemCartao = (l: Lancamento) =>
-  l.tipo !== "transferencia" && !isPaidStatus(l) && !l.conta_id && !l.cartao_id;
+const semContaNemCartao = (l: Pagavel) => l.tipo !== "transferencia" && !isPaidStatus(l) && !l.conta_id && !l.cartao_id;
+
+/** Título em aberto fora do cartão: aceita parte do valor, juros, multa e desconto. */
+const aceitaParcial = (l: Pagavel) => l.tipo !== "transferencia" && !isPaidStatus(l) && !l.cartao_id;
 
 /**
  * Registrar pagamento/recebimento: um diálogo só para a linha, o lote, o swipe do
  * celular e o painel de detalhe. Pede a data REAL (não precisa ser hoje: cartão
  * debitado semanas antes de alguém marcar) e, para quem não tem conta nem cartão, a
  * conta de onde saiu/entrou o dinheiro. Sem ela o saldo da conta não bate com o banco
- * (diagnóstico 2026-11-07, B7).
+ * (diagnóstico 2026-11-07, B7). Um título sozinho aceita pagamento parcial (SPEC 204).
  */
 export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
+  const qc = useQueryClient();
   const [alvo, setAlvo] = useState<Alvo | null>(null);
+  const [valores, setValores] = useState<ValoresPagamento>(valoresIniciais(0));
   const [aoConcluirLote, setAoConcluirLote] = useState<(() => void) | null>(null);
   const [data, setData] = useState(() => format(new Date(), "yyyy-MM-dd"));
   const [conta, setConta] = useState("");
@@ -39,7 +56,8 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
 
   const linhas = alvo === null ? [] : Array.isArray(alvo) ? alvo : [alvo.l];
   const semConta = linhas.filter(semContaNemCartao);
-  const precisaConta = semConta.length > 0;
+  const titulo = alvo && !Array.isArray(alvo) && aceitaParcial(alvo.l) ? alvo.l : null;
+  const precisaConta = semConta.length > 0 || titulo !== null;
   const contas = useContasOpcoes(precisaConta);
 
   const abrir = (pedido: Alvo, aoConcluir?: () => void) => {
@@ -56,20 +74,21 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
     const novo = Array.isArray(pedido) ? semFatura : pedido;
     setAnexos([]);
     setData(format(new Date(), "yyyy-MM-dd"));
-    setConta("");
+    setConta(Array.isArray(novo) ? "" : (novo.l.conta_id ?? ""));
+    setValores(valoresIniciais(Array.isArray(novo) ? 0 : novo.l.valor));
     setAoConcluirLote(() => aoConcluir ?? null);
     setAlvo(novo);
   };
 
   /** Volta cada lançamento ao que era: situação, sem data e, se a conta veio do diálogo, sem conta. */
-  const desfazer = async (rows: Lancamento[]) => {
+  const desfazer = async (rows: Pagavel[]) => {
     const results = await Promise.all(
       rows.map((l) => {
         const receita = l.tipo === "receita";
         const payload = {
           status: l.status,
           [receita ? "data_recebimento" : "data_pagamento"]: null,
-          ...(semContaNemCartao(l) ? { conta_id: null } : {}),
+          ...(semContaNemCartao(l) || rows.length === 1 ? { conta_id: l.conta_id } : {}),
         };
         return supabase
           .from(receita ? "receitas" : "despesas")
@@ -77,24 +96,72 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
           .eq("id", l.id) as unknown as PromiseLike<{ error: unknown }>;
       })
     );
-    const erro = results.find((r) => r.error)?.error;
+    avisarDesfeito(results.find((r) => r.error)?.error, rows.length);
+  };
+
+  const avisarDesfeito = (erro: unknown, quantos: number) => {
     if (erro) {
       toast.error("Não foi possível desfazer", {
         description: getSafeErrorMessage(erro, "Tente de novo em instantes."),
       });
     } else {
-      toast.success(rows.length === 1 ? "Pagamento desfeito" : `${rows.length} pagamentos desfeitos`);
+      toast.success(quantos === 1 ? "Pagamento desfeito" : `${quantos} pagamentos desfeitos`);
     }
+    concluir();
+  };
+
+  const concluir = () => {
+    void qc.invalidateQueries({ queryKey: ["pagamentos-do-titulo"] });
+    // Receber também encerra a conferência do comprovante enviado pelo portal (SPEC 203).
+    void qc.invalidateQueries({ queryKey: ["pagamentos-informados"] });
     onDone();
   };
 
-  const avisar = (titulo: string, rows: Lancamento[]) =>
-    toast.success(titulo, {
+  const avisar = (texto: string, aoDesfazer: () => Promise<void>) =>
+    toast.success(texto, {
       duration: TEMPO_PARA_DESFAZER,
-      action: { label: "Desfazer", onClick: () => void desfazer(rows) },
+      action: { label: "Desfazer", onClick: () => void aoDesfazer() },
     });
 
-  const gravarLote = async (rows: Lancamento[]): Promise<boolean> => {
+  const gravarTitulo = async (l: Pagavel): Promise<boolean> => {
+    const receita = l.tipo === "receita";
+    const c = calcularPagamento(l.valor, valores);
+    if (c.erro) {
+      toast.error("Confira o valor", { description: c.erro });
+      return false;
+    }
+    const { data: pago, error } = await supabase.rpc("rpc_registrar_pagamento", {
+      p_tipo: l.tipo,
+      p_id: l.id,
+      p_data: data,
+      p_principal: c.principal,
+      p_conta: conta,
+      p_juros: c.juros,
+      p_multa: c.multa,
+      p_desconto: c.desconto,
+      p_saldo: l.valor,
+    });
+    if (error) {
+      toast.error(receita ? "Não foi possível registrar o recebimento" : "Não foi possível registrar o pagamento", {
+        description: getSafeErrorMessage(error, "Atualize a tela, confira o valor e tente de novo."),
+      });
+      return false;
+    }
+    // O comprovante fica no pagamento que ele comprova, não no título.
+    avisarFalhaAnexos(
+      await enviarAnexos({ tipo: receita ? "receita" : "despesa", id: pago, grupoParcela: l.grupo_parcela }, anexos)
+    );
+    const parcial = pago !== l.id;
+    avisar(
+      `${receita ? "Recebimento" : "Pagamento"} ${parcial ? "parcial registrado" : "registrado"}`,
+      parcial
+        ? async () => avisarDesfeito(await softDelete(receita ? "receitas" : "despesas", pago), 1)
+        : () => desfazer([l])
+    );
+    return true;
+  };
+
+  const gravarLote = async (rows: Pagavel[]): Promise<boolean> => {
     const abertos = rows.filter((l) => !isPaidStatus(l) && l.tipo !== "transferencia");
     // Quem já tem conta (ou cartão) mantém a sua; quem não tem recebe a escolhida.
     const grupos: Array<{ tabela: "receitas" | "despesas"; ids: string[]; payload: Record<string, unknown> }> = [];
@@ -125,16 +192,16 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
       toast.error("Falha em alguns registros");
       return false;
     }
-    avisar(`${abertos.length} marcado(s) como pago/recebido`, abertos);
+    avisar(`${abertos.length} marcado(s) como pago/recebido`, () => desfazer(abertos));
     return true;
   };
 
-  const gravarUm = async ({ l, novoStatus }: { l: Lancamento; novoStatus: string }): Promise<boolean> => {
+  const gravarUm = async ({ l, novoStatus }: { l: Pagavel; novoStatus: string }): Promise<boolean> => {
+    if (aceitaParcial(l)) return gravarTitulo(l);
     const table = l.tipo === "receita" ? "receitas" : "despesas";
     const dataField = l.tipo === "receita" ? "data_recebimento" : "data_pagamento";
     const normalized = l.tipo === "receita" && novoStatus === "Recebida" ? "Recebido" : novoStatus;
     const payload: Record<string, unknown> = { status: normalized, [dataField]: data };
-    if (semContaNemCartao(l)) payload.conta_id = conta;
     const { error } = await supabase
       .from(table)
       .update(payload as never)
@@ -151,10 +218,10 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
         anexos
       )
     );
-    const titulo = l.tipo === "receita" ? "Recebimento registrado" : "Pagamento registrado";
+    const texto = l.tipo === "receita" ? "Recebimento registrado" : "Pagamento registrado";
     // Já estava efetivado e só mudou a data: não há "aberto" para onde voltar.
-    if (isPaidStatus(l)) toast.success(titulo);
-    else avisar(titulo, [l]);
+    if (isPaidStatus(l)) toast.success(texto);
+    else avisar(texto, () => desfazer([l]));
     return true;
   };
 
@@ -171,7 +238,7 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
     if (!ok) return;
     if (Array.isArray(alvo)) aoConcluirLote?.();
     setAlvo(null);
-    onDone();
+    concluir();
   };
 
   const dialog = (
@@ -192,6 +259,15 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
       isPending={salvando}
     >
       <div className="space-y-3">
+        {titulo && (
+          <CamposPagamento
+            key={titulo.id}
+            saldo={titulo.valor}
+            receita={titulo.tipo === "receita"}
+            value={valores}
+            onChange={setValores}
+          />
+        )}
         <div className="space-y-1.5">
           <Label>Data</Label>
           <DatePicker value={data} onChange={setData} />

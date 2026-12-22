@@ -11,12 +11,15 @@ import { formatDateDisplay } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 import { useGruposParcelaResumo } from "../hooks/useGruposParcelaResumo";
+import { usePagamentosDoTitulo } from "../hooks/usePagamentosDoTitulo";
 import { useParcelasDosGrupos } from "../hooks/useParcelasDosGrupos";
+import { isPaidStatus, frasesDoAjuste } from "@/lib/pagamento";
 import { AnexosLancamento } from "./AnexosLancamento";
 import { usePagamentosInformados } from "@/hooks/usePagamentosInformados";
 import { GrupoParcelaActions } from "./GrupoParcelaActions";
 import { PagamentoInformadoCard } from "./PagamentoInformadoCard";
-import { isOverdue, isPaidStatus } from "./lancamentosRows";
+import { isOverdue, parteJaPaga } from "./lancamentosRows";
+import { PagamentosDoTitulo } from "./PagamentosDoTitulo";
 
 interface Props {
   lancamento: Lancamento | null;
@@ -35,7 +38,8 @@ interface Props {
 function statusVisivel(l: Lancamento): string {
   if (isPaidStatus(l)) return l.tipo === "receita" ? "Recebido" : "Pago";
   if (l.status === "Cancelado") return "Cancelado";
-  return isOverdue(l) ? "Atrasado" : "Pendente";
+  if (isOverdue(l)) return "Atrasado";
+  return parteJaPaga(l) ? "Parcial" : "Pendente";
 }
 
 function useRateio(l: Lancamento | null) {
@@ -88,6 +92,7 @@ export function LancamentoDetailSheet({
   const parcelasDosGrupos = useParcelasDosGrupos(grupoIds);
   const rateio = useRateio(open ? l : null);
   const informados = usePagamentosInformados(open && l?.tipo === "receita");
+  const { titulo, parciais } = usePagamentosDoTitulo(open ? l : null);
 
   if (!l) return null;
 
@@ -96,6 +101,13 @@ export function LancamentoDetailSheet({
   const paga = isPaidStatus(l);
   const status = statusVisivel(l);
   const informe = isReceita && !paga ? informados.data?.find((i) => i.receita_id === l.id) : undefined;
+  const jaPaga = parteJaPaga(l);
+  const ajuste = paga ? frasesDoAjuste(l, formatCurrency) : null;
+  // Quitação antecipada de um plano: o desconto é rateado e fica só na diferença para o valor original.
+  const descontoRateado =
+    paga && !ajuste && parciais.length === 0 && !!l.valor_original && l.valor_original > l.valor
+      ? l.valor_original - l.valor
+      : 0;
   const resumoGrupo = l.grupo_parcela ? resumoGrupos.get(l.grupo_parcela) : undefined;
   const parcelas = l.grupo_parcela ? (parcelasDosGrupos.get(l.grupo_parcela) ?? []) : [];
   const progresso =
@@ -141,10 +153,33 @@ export function LancamentoDetailSheet({
             </p>
             {!isTransf && <StatusBadge domain="financeiro" status={status} />}
           </div>
-          {!!l.valor_original && l.valor_original !== l.valor && (
-            <p className="text-xs text-muted-foreground">
-              Valor original {formatCurrency(l.valor_original)}, com desconto de{" "}
-              {formatCurrency(l.valor_original - l.valor)}.
+          {jaPaga && (
+            <p className="text-sm text-muted-foreground">
+              Falta {isReceita ? "receber" : "pagar"} de um total de {formatCurrency(jaPaga.total)}.{" "}
+              {isReceita ? "Já entraram" : "Já foram pagos"} {formatCurrency(jaPaga.pago)}.
+            </p>
+          )}
+          {ajuste && <p className="text-sm text-muted-foreground">{ajuste}</p>}
+          {descontoRateado > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Valor original {formatCurrency(l.valor_original!)}, com desconto de {formatCurrency(descontoRateado)}.
+            </p>
+          )}
+          {l.baixa_de_id && (
+            <p className="text-sm text-muted-foreground">
+              {isReceita ? "Recebimento parcial" : "Pagamento parcial"}. Para corrigir, exclua e registre de novo.
+              {titulo && onSelect && (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    className="font-medium text-foreground underline"
+                    onClick={() => onSelect(titulo)}
+                  >
+                    Ver o lançamento de origem
+                  </button>
+                </>
+              )}
             </p>
           )}
           {!!l.fatura_id && !paga && (
@@ -166,14 +201,16 @@ export function LancamentoDetailSheet({
                   {rotuloAcao}
                 </Button>
               )}
-              <Button
-                variant="outline"
-                className={cn("gap-2", (paga || informe || l.fatura_id) && "flex-1")}
-                onClick={() => onEditInTab(l)}
-              >
-                <Pencil className="h-4 w-4" aria-hidden="true" />
-                Editar
-              </Button>
+              {!l.baixa_de_id && (
+                <Button
+                  variant="outline"
+                  className={cn("gap-2", (paga || informe || l.fatura_id) && "flex-1")}
+                  onClick={() => onEditInTab(l)}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  Editar
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="icon"
@@ -217,6 +254,8 @@ export function LancamentoDetailSheet({
             )}
             {!isTransf && <Campo label="Nota fiscal">{l.nota_fiscal || "—"}</Campo>}
           </Secao>
+
+          <PagamentosDoTitulo parciais={parciais} receita={isReceita} onSelect={onSelect} />
 
           {!isTransf && <AnexosLancamento lancamento={l} canEdit={canEdit} />}
 
@@ -292,7 +331,9 @@ export function LancamentoDetailSheet({
                           <span className="w-12 shrink-0 tabular-nums text-muted-foreground">
                             {p.parcela_numero}/{p.parcela_total}
                           </span>
-                          <span className="flex-1 tabular-nums">{formatDateDisplay(p.data_vencimento)}</span>
+                          <span className="flex-1 tabular-nums">
+                            {formatDateDisplay(p.baixa_de_id ? p.data_efetivacao : p.data_vencimento)}
+                          </span>
                           <span className="tabular-nums">{formatCurrency(p.valor)}</span>
                           <StatusBadge domain="financeiro" status={statusVisivel(p)} className="shrink-0" />
                         </button>

@@ -11,7 +11,7 @@ import {
   TIPOS_ANEXO,
   type AnexoPendente,
   type TipoAnexo,
-} from "../lib/anexos";
+} from "@/lib/anexosLancamento";
 
 /** Botão que abre câmera, galeria ou arquivos (o aparelho decide) e devolve só o que serve. */
 export function BotaoAnexar({

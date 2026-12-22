@@ -153,6 +153,8 @@ const escolherConta = (id: string) =>
 afterEach(() => vi.useRealTimers());
 
 describe("LancamentosTable: marcar pago/recebido", () => {
+  beforeEach(() => sb.rpcResultado("rpc_registrar_pagamento", { data: "d-1", error: null }));
+
   it("despesa: pede a data (hoje local) e grava Pago com a data de pagamento", async () => {
     itens = [lanc({})];
     const { onMutated } = setup();
@@ -163,12 +165,14 @@ describe("LancamentosTable: marcar pago/recebido", () => {
     escolherConta("conta-1");
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(onMutated).toHaveBeenCalled());
-    expect(sb.de("despesas", "update")[0].args[0]).toEqual({
-      status: "Pago",
-      data_pagamento: "2026-11-10",
-      conta_id: "conta-1",
+    expect(sb.argsRpc("rpc_registrar_pagamento")).toMatchObject({
+      p_tipo: "despesa",
+      p_id: "d-1",
+      p_data: "2026-11-10",
+      p_conta: "conta-1",
+      p_principal: lanc({}).valor,
+      p_saldo: lanc({}).valor,
     });
-    expect(sb.de("despesas", "eq")[0].args).toEqual(["id", "d-1"]);
     expect(toast.success).toHaveBeenCalledWith("Pagamento registrado", expect.objectContaining({ duration: 8000 }));
   });
 
@@ -184,7 +188,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
     await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(1));
     clicarDesfazer();
     await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(2));
-    expect(sb.de("despesas", "update")[1].args[0]).toEqual({
+    expect(sb.de("despesas", "update")[0].args[0]).toEqual({
       status: "Pendente",
       data_pagamento: null,
       conta_id: null,
@@ -201,7 +205,11 @@ describe("LancamentosTable: marcar pago/recebido", () => {
     sb.resultado("despesas.update", { data: null, error: { message: "x" } });
     clicarDesfazer();
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível desfazer", expect.anything()));
-    expect(sb.de("despesas", "update")[1].args[0]).toEqual({ status: "Pendente", data_pagamento: null });
+    expect(sb.de("despesas", "update")[0].args[0]).toEqual({
+      status: "Pendente",
+      data_pagamento: null,
+      conta_id: "conta-9",
+    });
     expect(onMutated).toHaveBeenCalledTimes(2);
   });
 
@@ -211,9 +219,12 @@ describe("LancamentosTable: marcar pago/recebido", () => {
     fireEvent.click(botaoMarcar("Marcar recebido"));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(onMutated).toHaveBeenCalled());
-    // Já tem conta: não pede e não troca.
-    expect(screen.queryByRole("combobox", { name: "Conta" })).not.toBeInTheDocument();
-    expect(sb.de("receitas", "update")[0].args[0]).toEqual({ status: "Recebido", data_recebimento: "2026-11-10" });
+    // Já tem conta: vem preenchida.
+    expect(sb.argsRpc("rpc_registrar_pagamento")).toMatchObject({
+      p_tipo: "receita",
+      p_data: "2026-11-10",
+      p_conta: "conta-2",
+    });
   });
 
   it("sem conta escolhida não grava e explica o motivo (B7)", async () => {
@@ -226,6 +237,51 @@ describe("LancamentosTable: marcar pago/recebido", () => {
     expect(onMutated).not.toHaveBeenCalled();
   });
 
+  const registrar = async (campos: Record<string, string>) => {
+    fireEvent.click(botaoMarcar("Marcar pago"));
+    if (Object.keys(campos).length > 1)
+      fireEvent.click(screen.getByRole("button", { name: "Juros, multa ou desconto" }));
+    for (const [nome, valor] of Object.entries(campos))
+      fireEvent.change(screen.getByLabelText(nome), { target: { value: valor } });
+    escolherConta("conta-1");
+  };
+
+  it("parte do valor: mostra o que fica em aberto, grava o parcial e o desfazer exclui só ele", async () => {
+    sb.rpcResultado("rpc_registrar_pagamento", { data: "parcial-1", error: null });
+    itens = [lanc({ valor: 1000 })];
+    const { onMutated } = setup();
+    await registrar({ "Valor pago": "60000" });
+    expect(screen.getByText(/Fica em aberto/)).toHaveTextContent("400,00");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(1));
+    expect(sb.argsRpc("rpc_registrar_pagamento")).toMatchObject({ p_principal: 600, p_saldo: 1000 });
+    expect(toast.success).toHaveBeenCalledWith("Pagamento parcial registrado", expect.anything());
+    clicarDesfazer();
+    await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(2));
+    expect(sb.argsRpc("rpc_soft_delete")).toEqual({ p_tabela: "despesas", p_id: "parcial-1" });
+    expect(sb.de("despesas", "update")).toHaveLength(0);
+  });
+
+  it("juros e desconto mudam o que sai da conta, não a dívida", async () => {
+    itens = [lanc({ valor: 1000 })];
+    setup();
+    await registrar({ "Valor pago": "100000", Juros: "2000", Desconto: "500" });
+    expect(screen.getByText(/Sai da conta/)).toHaveTextContent("1.015,00");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() =>
+      expect(sb.argsRpc("rpc_registrar_pagamento")).toMatchObject({ p_principal: 1000, p_juros: 20, p_desconto: 5 })
+    );
+  });
+
+  it("valor acima do que falta não grava", async () => {
+    itens = [lanc({ valor: 1000 })];
+    setup();
+    await registrar({ "Valor pago": "100001" });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Confira o valor", expect.anything()));
+    expect(sb.argsRpc("rpc_registrar_pagamento")).toBeUndefined();
+  });
+
   it("cancelar a confirmação não grava", () => {
     itens = [lanc({})];
     setup();
@@ -235,14 +291,14 @@ describe("LancamentosTable: marcar pago/recebido", () => {
   });
 
   it("erro do servidor avisa e mantém a confirmação aberta", async () => {
-    sb.resultado("despesas.update", { data: null, error: { message: "permission denied" } });
+    sb.rpcResultado("rpc_registrar_pagamento", { data: null, error: { message: "permission denied" } });
     itens = [lanc({})];
     const { onMutated } = setup();
     fireEvent.click(botaoMarcar("Marcar pago"));
     escolherConta("conta-1");
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Não foi possível atualizar o status", expect.anything())
+      expect(toast.error).toHaveBeenCalledWith("Não foi possível registrar o pagamento", expect.anything())
     );
     expect(onMutated).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: /^Registrar (pagamento|recebimento)$/ })).toBeInTheDocument();

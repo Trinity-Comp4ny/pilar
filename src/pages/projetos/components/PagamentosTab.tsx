@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { format } from "date-fns";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { KPICard } from "@/components/KPICard";
@@ -13,9 +13,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { FormDialog } from "@/components/FormDialog";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Label } from "@/components/ui/label";
 import {
   CheckCircle2,
   Clock,
@@ -29,17 +26,15 @@ import {
   MoreVertical,
   Plus,
 } from "lucide-react";
-import { toast } from "sonner";
 import {
   usePagamentosProjeto,
-  useMarcarRecebido,
+  invalidarPagamentos,
   getDiasStatus,
   type PagamentoProjeto,
 } from "@/pages/projetos/hooks/usePagamentosProjeto";
-import { useContasOpcoes } from "@/hooks/useContasOpcoes";
 import { usePagamentosInformados } from "@/hooks/usePagamentosInformados";
+import { useRegistrarPagamento } from "@/components/pagamento/RegistrarPagamento";
 import { formatDate } from "@/lib/format";
-import { getSafeErrorMessage } from "@/lib/safeError";
 import { useMarcosCobranca } from "../hooks/useMarcosCobranca";
 import { ParcelasProjetoDialog } from "./ParcelasProjetoDialog";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
@@ -109,15 +104,12 @@ function StatusBadgeAlerta({ pagamento }: { pagamento: PagamentoProjeto }) {
 export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
   const formatCurrency = useMoneyMask();
   const [filtro, setFiltro] = useState<FiltroStatus>("todos");
-  const [receber, setReceber] = useState<PagamentoProjeto | null>(null);
-  const [dataReceb, setDataReceb] = useState("");
-  const [conta, setConta] = useState("");
   const [gerando, setGerando] = useState(false);
   const navigate = useNavigate();
-  const contas = useContasOpcoes(!!receber);
   const { data: marcos = [] } = useMarcosCobranca(projetoId);
   const { data, isLoading } = usePagamentosProjeto(projetoId);
-  const marcarRecebido = useMarcarRecebido();
+  const qc = useQueryClient();
+  const recebimento = useRegistrarPagamento({ onDone: () => invalidarPagamentos(qc) });
 
   const informados = usePagamentosInformados();
 
@@ -132,32 +124,8 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
     return true;
   });
 
-  const abrirReceber = (p: PagamentoProjeto) => {
-    setDataReceb(format(new Date(), "yyyy-MM-dd"));
-    setConta(p.conta_id ?? "");
-    setReceber(p);
-  };
-
-  const handleConfirmRecebido = () => {
-    if (!receber) return;
-    if (!conta) {
-      toast.error("Escolha a conta", { description: "Sem ela, o saldo da conta não bate com o banco." });
-      return;
-    }
-    marcarRecebido.mutate(
-      { receitaId: receber.id, dataRecebimento: dataReceb, contaId: conta },
-      {
-        onSuccess: () => {
-          toast.success("Recebimento registrado");
-          setReceber(null);
-        },
-        onError: (e) =>
-          toast.error("Não foi possível registrar o recebimento", {
-            description: getSafeErrorMessage(e, "Tente de novo em instantes."),
-          }),
-      }
-    );
-  };
+  const abrirReceber = (p: PagamentoProjeto) =>
+    recebimento.abrir({ l: { ...p, tipo: "receita", cartao_id: null }, novoStatus: "Recebido" });
 
   // Quem cobra por etapa gera o título ao concluir a etapa: parcela por cima cobraria duas vezes.
   const saldoALancar = Math.round(((resumo?.totalContrato ?? 0) - (resumo?.totalFaturado ?? 0)) * 100) / 100;
@@ -278,6 +246,11 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
                           {pag.parcela_numero}/{pag.parcela_total}
                         </Badge>
                       )}
+                      {pag.baixa_de_id && (
+                        <Badge variant="outline" className="text-xs shrink-0">
+                          Parcial
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                       <span>Venc: {formatDate(pag.data_vencimento)}</span>
@@ -349,38 +322,7 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
         )}
       </CardContent>
 
-      <FormDialog
-        open={!!receber}
-        onOpenChange={(open) => !open && setReceber(null)}
-        onSubmit={handleConfirmRecebido}
-        title="Registrar recebimento"
-        description={receber && `${receber.descricao}, ${formatCurrency(receber.valor)}`}
-        size="sm"
-        submitLabel="Confirmar"
-        isPending={marcarRecebido.isPending}
-      >
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label>Data em que caiu na conta</Label>
-            <DatePicker value={dataReceb} onChange={setDataReceb} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="conta-recebimento">Conta *</Label>
-            <Select value={conta} onValueChange={setConta}>
-              <SelectTrigger id="conta-recebimento" aria-label="Conta">
-                <SelectValue placeholder="Em qual conta entrou" />
-              </SelectTrigger>
-              <SelectContent>
-                {contas.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.nome}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </FormDialog>
+      {recebimento.dialog}
 
       {gerando && resumo && data?.projeto && (
         <ParcelasProjetoDialog

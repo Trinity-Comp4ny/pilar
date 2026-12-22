@@ -51,8 +51,13 @@ export interface Lancamento {
   observacao?: string | null;
   /** Compra no cartão: a fatura em que ela entra. É a fatura que vence e se paga. */
   fatura_id?: string | null;
-  /** Valor antes do desconto na quitação; `valor` é o que foi pago. */
+  /** Valor cheio do título, quando difere de `valor` (parte já paga, ou juros e desconto na quitação). */
   valor_original?: number | null;
+  /** Este lançamento é um pagamento parcial do título apontado (SPEC 204). */
+  baixa_de_id?: string | null;
+  juros?: number | null;
+  multa?: number | null;
+  desconto?: number | null;
   recorrente?: boolean;
   periodicidade?: string | null;
 }

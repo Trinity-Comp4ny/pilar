@@ -30,12 +30,12 @@ import { CampoRecorrencia } from "./CampoRecorrencia";
 import { LerComprovante } from "./LerComprovante";
 import type { ComprovanteLido } from "../hooks/useLerComprovante";
 import { CampoRateio } from "./CampoRateio";
-import { AnexosCampo } from "./AnexosCampo";
+import { AnexosCampo } from "@/components/pagamento/AnexosCampo";
 import { TipoLancamentoChips, type NovoLancamentoEscolha } from "./TipoLancamentoChips";
 import { registrarLancamentoCriado } from "../lib/lancamentoCriado";
 import { faturaDaCompra } from "../lib/faturaDaCompra";
-import type { AnexoPendente } from "../lib/anexos";
-import { avisarFalhaAnexos, enviarAnexos } from "../hooks/useLancamentoAnexos";
+import type { AnexoPendente } from "@/lib/anexosLancamento";
+import { avisarFalhaAnexos, enviarAnexos } from "@/hooks/useLancamentoAnexos";
 import type { Json } from "@/integrations/supabase/types";
 import { montarLinhasNovas, statusEmAberto } from "../lib/lancamentoLinhas";
 

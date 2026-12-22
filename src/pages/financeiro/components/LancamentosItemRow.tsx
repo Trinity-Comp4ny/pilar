@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDateDisplay } from "@/lib/dateUtils";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
-import { situacaoDoLancamento } from "./lancamentosRows";
+import { parteJaPaga, situacaoDoLancamento } from "./lancamentosRows";
 
 interface Props {
   l: Lancamento;
@@ -61,7 +61,8 @@ function Situacao({ l, canEdit, onChange }: { l: Lancamento; canEdit: boolean; o
 
   const ponto = <PontoStatus tom={tom}>{rotulo}</PontoStatus>;
 
-  if (!canEdit) return ponto;
+  // Pagamento parcial não muda de situação: volta atrás quem o exclui.
+  if (!canEdit || l.baixa_de_id) return ponto;
 
   return (
     <DropdownMenu>
@@ -122,7 +123,10 @@ export function LancamentosItemRow({
       ? `parcela ${l.parcela_numero} de ${l.parcela_total}`
       : null;
   const conta = isTransf ? ["Transferência", l.conta_nome] : [];
-  const apoio = [...conta, l.contraparte_nome, parcela].filter(Boolean).join(" · ");
+  const apoio = [...conta, l.contraparte_nome, parcela, l.baixa_de_id && "pagamento parcial"]
+    .filter(Boolean)
+    .join(" · ");
+  const jaPaga = parteJaPaga(l);
 
   return (
     <tr
@@ -191,6 +195,11 @@ export function LancamentosItemRow({
         )}
       >
         {isTransf ? "⇄" : isReceita ? "+" : "−"} {formatCurrency(l.valor)}
+        {jaPaga && (
+          <span className="block text-xs font-normal text-muted-foreground">
+            resta de {formatCurrency(jaPaga.total)}
+          </span>
+        )}
       </td>
       <td className={cellPad} onClick={(e) => e.stopPropagation()}>
         <Situacao l={l} canEdit={canEdit} onChange={(s) => onStatusChange(l, s)} />
@@ -200,7 +209,7 @@ export function LancamentosItemRow({
           <RowActions
             label={l.descricao}
             actions={[
-              { label: "Editar", icon: Pencil, onClick: () => onEdit(l) },
+              ...(l.baixa_de_id ? [] : [{ label: "Editar", icon: Pencil, onClick: () => onEdit(l) }]),
               { label: "Excluir", icon: Trash2, destructive: true, onClick: () => onDelete(l) },
             ]}
           />

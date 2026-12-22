@@ -1,3 +1,4 @@
+import { isPaidStatus } from "@/lib/pagamento";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -16,7 +17,7 @@ import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 import { useLancamentosPaginados } from "../hooks/useLancamentosPaginados";
-import { temAnexo, useLancamentosComAnexo } from "../hooks/useLancamentoAnexos";
+import { temAnexo, useLancamentosComAnexo } from "@/hooks/useLancamentoAnexos";
 import { useGruposParcelaResumo } from "../hooks/useGruposParcelaResumo";
 import type { LancamentosResumo } from "../hooks/useLancamentosResumo";
 import { invalidateLancamentos } from "../tabs/Lancamentos";
@@ -32,10 +33,9 @@ import { LancamentosGroupRow } from "./LancamentosGroupRow";
 import { SortableTH } from "./LancamentosSortableTH";
 import { LancamentosItemRow } from "./LancamentosItemRow";
 import { LancamentosListaMobile } from "./LancamentosListaMobile";
-import { useRegistrarPagamento } from "./RegistrarPagamento";
+import { useRegistrarPagamento } from "@/components/pagamento/RegistrarPagamento";
 import {
   isOverdue,
-  isPaidStatus,
   montarLinhasAgrupadas,
   rowKey,
   separarPorSemana,

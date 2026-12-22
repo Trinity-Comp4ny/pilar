@@ -1,13 +1,13 @@
+import { isPaidStatus } from "@/lib/pagamento";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Button } from "@/components/ui/button";
-import { useLancamentoAnexos, type LancamentoAnexo } from "../hooks/useLancamentoAnexos";
+import { useLancamentoAnexos, type LancamentoAnexo } from "@/hooks/useLancamentoAnexos";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
-import { TIPOS_ANEXO } from "../lib/anexos";
-import { BotaoAnexar, IconeAnexo, SeletorTipoAnexo } from "./AnexosCampo";
-import { isPaidStatus } from "./lancamentosRows";
+import { TIPOS_ANEXO } from "@/lib/anexosLancamento";
+import { BotaoAnexar, IconeAnexo, SeletorTipoAnexo } from "@/components/pagamento/AnexosCampo";
 
 const rotulo = (a: LancamentoAnexo) => TIPOS_ANEXO.find((t) => t.value === a.tipo)?.label ?? "Outro";
 

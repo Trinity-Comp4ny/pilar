@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
 import type { Json } from "@/integrations/supabase/types";
 import type { ParcelaRascunho } from "../lib/parcelasProjeto";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +20,8 @@ export interface PagamentoProjeto {
   parcela_numero: number | null;
   parcela_total: number | null;
   grupo_parcela: string | null;
+  /** Recebimento parcial de outra linha da lista (SPEC 204). */
+  baixa_de_id?: string | null;
   observacao: string | null;
   created_at: string;
 }
@@ -71,7 +72,7 @@ export const usePagamentosProjeto = (projetoId: string | undefined) => {
       const { data, error } = await supabase
         .from("receitas")
         .select(
-          "id, descricao, valor, data_vencimento, data_recebimento, status, cliente_id, nota_fiscal, forma_pagamento, conta_id, parcela_numero, parcela_total, grupo_parcela, observacao, created_at, clientes(nome)"
+          "id, descricao, valor, data_vencimento, data_recebimento, status, cliente_id, nota_fiscal, forma_pagamento, conta_id, parcela_numero, parcela_total, grupo_parcela, baixa_de_id, observacao, created_at, clientes(nome)"
         )
         .eq("projeto_id", projetoId)
         .is("deleted_at", null)
@@ -94,6 +95,7 @@ export const usePagamentosProjeto = (projetoId: string | undefined) => {
         parcela_numero: r.parcela_numero,
         parcela_total: r.parcela_total,
         grupo_parcela: r.grupo_parcela,
+        baixa_de_id: r.baixa_de_id,
         observacao: r.observacao,
         created_at: r.created_at ?? "",
       }));
@@ -188,34 +190,6 @@ export const useGerarParcelas = (projetoId: string) => {
           parcela_total: total > 1 ? total : null,
         })) as unknown as Json,
       });
-      if (error) throw error;
-    },
-    onSuccess: () => invalidarPagamentos(queryClient),
-  });
-};
-
-export const useMarcarRecebido = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({
-      receitaId,
-      dataRecebimento,
-      contaId,
-    }: {
-      receitaId: string;
-      dataRecebimento?: string;
-      contaId?: string;
-    }) => {
-      const { error } = await supabase
-        .from("receitas")
-        .update({
-          status: "Recebido" as StatusFinanceiro,
-          data_recebimento: dataRecebimento || format(new Date(), "yyyy-MM-dd"),
-          ...(contaId && { conta_id: contaId }),
-        })
-        .eq("id", receitaId);
-
       if (error) throw error;
     },
     onSuccess: () => invalidarPagamentos(queryClient),

@@ -2,11 +2,12 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import { grupoDoAnexo, prepararArquivo, type AnexoPendente, type TipoAnexo } from "../lib/anexos";
-import type { Lancamento } from "./useLancamentosUnified";
+import { grupoDoAnexo, prepararArquivo, type AnexoPendente, type TipoAnexo } from "@/lib/anexosLancamento";
 
 const BUCKET = "lancamento-anexos";
 const VALIDADE_LINK_S = 60 * 60;
+
+type Lancamento = { id: string; tipo: "receita" | "despesa" | "transferencia"; grupo_parcela: string | null };
 
 /** Onde o anexo entra: a linha e, se parcelada, o grupo. */
 export interface AlvoAnexo {

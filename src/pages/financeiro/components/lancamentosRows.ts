@@ -1,4 +1,5 @@
 import { diffDays, parseDate, startOfWeek } from "@/lib/cronograma";
+import { isPaidStatus } from "@/lib/pagamento";
 import type { StatusTone } from "@/lib/status";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 
@@ -7,10 +8,11 @@ export type FlatRow =
   | { kind: "group"; groupId: string; items: Lancamento[] }
   | { kind: "semana"; id: string; rotulo: string };
 
-export const isPaidStatus = (l: Lancamento) =>
-  (l.tipo === "receita" && (l.status === "Recebido" || l.status === "Recebida")) ||
-  (l.tipo === "despesa" && l.status === "Pago") ||
-  (l.tipo === "transferencia" && l.status === "Concluída");
+/** Título em aberto que já recebeu parte do pagamento: quanto valia e quanto já foi pago (SPEC 204). */
+export function parteJaPaga(l: Lancamento): { total: number; pago: number } | null {
+  if (isPaidStatus(l) || l.status === "Cancelado" || !l.valor_original || l.valor_original <= l.valor) return null;
+  return { total: l.valor_original, pago: Math.round((l.valor_original - l.valor) * 100) / 100 };
+}
 
 export const isOverdue = (l: Lancamento): boolean => {
   // No cartão quem vence é a fatura, não a compra.
@@ -129,5 +131,6 @@ export function situacaoDoLancamento(l: Lancamento): { rotulo: string; tom: Stat
   if (isPaidStatus(l)) return { rotulo: l.status, tom: "positive" };
   if (isOverdue(l)) return { rotulo: "Atrasado", tom: "danger" };
   if (l.status !== "Pendente" || l.tipo === "transferencia") return { rotulo: l.status, tom: "neutral" };
+  if (parteJaPaga(l)) return { rotulo: "Parcial", tom: "warning" };
   return { rotulo: l.tipo === "receita" ? "A receber" : "A pagar", tom: "info" };
 }
