@@ -107,7 +107,7 @@ export function recusarAppExterno(req: Request): Response | null {
 // on a cached session. Never log or parse the token as authorization evidence.
 export function extrairJwtBearer(req: Request): string | null {
   const header = req.headers.get("Authorization");
-  const match = header?.match(/^Bearer\\s+([^\\s]+)$/i);
+  const match = header?.match(/^Bearer\s+([^\s]+)$/i);
   return match?.[1] ?? null;
 }
 
