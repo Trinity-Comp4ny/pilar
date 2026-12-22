@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AprovarAditivoProjeto, NovoAditivoProjeto } from "@/components/AditivoProjetoDialogs";
 import { useResumoAditivos } from "@/hooks/useAditivosProjeto";
@@ -229,7 +230,7 @@ describe("Fluxo de aditivos e histórico", () => {
       })
     );
     fireEvent.click(screen.getByLabelText("Cobrar o aditivo à parte"));
-    preencher("Primeiro vencimento", "2027-02-02");
+    digitarData(screen.getByLabelText("Primeiro vencimento"), "2027-02-02");
     preencher("Parcelas mensais", "2");
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith("rpc_prever_cobranca_aditivo", {
@@ -258,7 +259,7 @@ describe("Fluxo de aditivos e histórico", () => {
       wrapper,
     });
     await screen.findByText("Não foi possível carregar as opções de cobrança.");
-    preencher("Primeiro vencimento", "2027-02-02");
+    digitarData(screen.getByLabelText("Primeiro vencimento"), "2027-02-02");
     await screen.findByText("Confira os dados para calcular a prévia.");
   });
 
@@ -322,8 +323,8 @@ describe("Fluxo de aditivos e histórico", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: "Carregar eventos anteriores" })).toBeNull());
     const selects = screen.getAllByRole("combobox");
     fireEvent.change(selects[0], { target: { value: "aditivo_cobranca" } });
-    fireEvent.change(await screen.findByLabelText("De"), { target: { value: "2026-11-01" } });
-    fireEvent.change(await screen.findByLabelText("Até"), { target: { value: "2026-11-30" } });
+    digitarData(await screen.findByLabelText("De"), "2026-11-01");
+    digitarData(await screen.findByLabelText("Até"), "2026-11-30");
     await waitFor(() => expect(chain.lte).toHaveBeenCalledWith("ocorrido_em", "2026-11-30T23:59:59.999999-03:00"));
   });
 

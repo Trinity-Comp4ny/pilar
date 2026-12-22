@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CotacaoComPropostas } from "../hooks/useObraCotacoes";
@@ -139,7 +140,7 @@ describe("ObraSolicitacoesCompra", () => {
     preencher("Material ou serviço", "Areia");
     preencher("Quantidade", "3");
     preencher("Unidade", "m³");
-    preencher("Data de necessidade", "2027-01-20");
+    digitarData(screen.getByLabelText("Data de necessidade"), "2027-01-20");
     clicar("Salvar");
     await conferirAcao("criar", {
       descricao: "Areia",
@@ -232,7 +233,7 @@ describe("ObraSolicitacoesCompra", () => {
     const confirmar = within(screen.getByRole("dialog")).getByRole("button", { name: "Registrar confirmação" });
     expect(confirmar).toBeDisabled();
     preencher("Responsável pelo recebimento", "pessoa-1");
-    preencher("Previsão de entrega", "2027-01-18");
+    digitarData(screen.getByLabelText("Previsão de entrega"), "2027-01-18");
     preencher("Referência do fornecedor (opcional)", "PED-32");
     fireEvent.click(confirmar);
     await conferirAcao("confirmar_fornecedor", {
@@ -256,7 +257,7 @@ describe("ObraSolicitacoesCompra", () => {
     clicar("Registrar recebimento");
     expect(screen.getByLabelText("Material no estoque")).toHaveValue("material-1");
     expect(screen.getByLabelText("Material no estoque")).toBeDisabled();
-    preencher("Data do recebimento", "2027-01-18");
+    digitarData(screen.getByLabelText("Data do recebimento"), "2027-01-18");
     preencher("Quantidade conferida", "11");
     expect(screen.getByRole("button", { name: "Dar entrada no estoque" })).toBeDisabled();
     preencher("Quantidade conferida", "6");

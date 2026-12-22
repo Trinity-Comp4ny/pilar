@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { History } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -120,23 +120,16 @@ export function ProjetoHistoricoTab({ projetoId, disciplinas, abrirAditivos }: P
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="historico-inicio">De</Label>
-            <Input
+            <DatePicker
               id="historico-inicio"
-              type="date"
-              max={fim || undefined}
+              maxDate={fim || undefined}
               value={inicio}
-              onChange={(e) => setInicio(e.target.value)}
+              onChange={(v) => setInicio(v)}
             />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="historico-fim">Até</Label>
-            <Input
-              id="historico-fim"
-              type="date"
-              min={inicio || undefined}
-              value={fim}
-              onChange={(e) => setFim(e.target.value)}
-            />
+            <DatePicker id="historico-fim" minDate={inicio || undefined} value={fim} onChange={(v) => setFim(v)} />
           </div>
         </div>
         {disciplinas.length > 0 && (

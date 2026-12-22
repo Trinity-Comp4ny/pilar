@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fake } from "@/pages/obras/testing/supabaseFake";
 
@@ -52,15 +53,15 @@ describe("ObraRelatoriosTab", () => {
 
   it("conta os dias do período, avisa período inválido e abre o diário", async () => {
     montar({ financeiro: false });
-    fireEvent.change(screen.getByLabelText("De"), { target: { value: "2026-11-01" } });
-    fireEvent.change(screen.getByLabelText("Até"), { target: { value: "2026-11-30" } });
+    digitarData(screen.getByLabelText("De"), "2026-11-01");
+    digitarData(screen.getByLabelText("Até"), "2026-11-30");
     expect(await screen.findByText("1 dia registrado no período.")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Até"), { target: { value: "2026-10-01" } });
+    digitarData(screen.getByLabelText("Até"), "2026-10-01");
     expect(screen.getByText("Escolha um período válido.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Abrir relatório" })).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText("Até"), { target: { value: "2026-11-30" } });
+    digitarData(screen.getByLabelText("Até"), "2026-11-30");
     fireEvent.click(screen.getByRole("button", { name: "Abrir relatório" }));
     expect(await screen.findByText("Laje do segundo piso")).toBeInTheDocument();
     expect(screen.queryByText("Fundação")).not.toBeInTheDocument();

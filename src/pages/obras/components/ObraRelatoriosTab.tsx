@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ClipboardList, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { CompartilharButton } from "@/components/mobile/CompartilharButton";
 import { useObraRdos } from "@/pages/obras/hooks/useObraRdo";
@@ -64,21 +64,11 @@ export function ObraRelatoriosTab({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="rel-de">De</Label>
-              <Input
-                id="rel-de"
-                type="date"
-                value={periodo.de}
-                onChange={(e) => setPeriodo({ ...periodo, de: e.target.value })}
-              />
+              <DatePicker id="rel-de" value={periodo.de} onChange={(v) => setPeriodo({ ...periodo, de: v })} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="rel-ate">Até</Label>
-              <Input
-                id="rel-ate"
-                type="date"
-                value={periodo.ate}
-                onChange={(e) => setPeriodo({ ...periodo, ate: e.target.value })}
-              />
+              <DatePicker id="rel-ate" value={periodo.ate} onChange={(v) => setPeriodo({ ...periodo, ate: v })} />
             </div>
           </div>
           <p className="text-sm text-muted-foreground" aria-live="polite">

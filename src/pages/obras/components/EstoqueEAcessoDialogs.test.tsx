@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { digitarData } from "@/test/digitarData";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fake, rpcComEmpresa } from "@/pages/obras/testing/supabaseFake";
 import type { MaterialComMovimentos, MovimentoRow } from "@/pages/obras/hooks/useObraEstoque";
@@ -185,7 +186,7 @@ describe("MaterialMovDialog", () => {
     montar();
     escolher("Material *", "Cimento (sc)");
     digitar("Quantidade *", "1");
-    digitar("Data *", "2999-01-01");
+    digitarData(screen.getByLabelText("Data *"), "2999-01-01");
     salvar();
     await act(async () => {});
     expect(screen.getByLabelText("Data *")).toBeInvalid();

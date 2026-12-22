@@ -114,3 +114,16 @@ describe("varredura: abas em pílula cinza (SPEC 124)", () => {
     expect(migrados).toEqual([]);
   });
 });
+
+// O `DatePicker` digita, valida e oferece atalhos igual em toda tela; o nativo muda por navegador.
+const DATA_NATIVA: Record<string, string> = {
+  "src/pages/campo/CampoRegistrarDia.tsx": "Pilar Campo é celular: a roda de data do aparelho é mais fácil no canteiro",
+};
+
+describe("varredura: campo de data é DatePicker", () => {
+  it("nenhum <input type=date> fora da lista", () => {
+    const comNativo = todos.filter((f) => /type="date"/.test(ler(f))).map(rel);
+    expect(comNativo.filter((f) => !(f in DATA_NATIVA))).toEqual([]);
+    expect(Object.keys(DATA_NATIVA).filter((f) => !comNativo.includes(f))).toEqual([]);
+  });
+});
