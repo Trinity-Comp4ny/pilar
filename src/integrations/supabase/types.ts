@@ -14603,6 +14603,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      pedir_acesso: { Args: { p_recurso: string }; Returns: number }
       pedir_ajuste_link_proposta: {
         Args: { p_mensagem: string; p_token: string }
         Returns: Json

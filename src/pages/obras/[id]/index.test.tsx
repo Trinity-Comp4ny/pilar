@@ -50,7 +50,7 @@ const stub = vi.hoisted(
       );
     }
 );
-vi.mock("../components/ObraAcessosTab", () => ({ ObraAcessosTab: stub("aba-acessos") }));
+vi.mock("../components/ObraClienteTab", () => ({ ObraClienteTab: stub("aba-cliente") }));
 vi.mock("../components/ObraTimelineTab", () => ({ ObraTimelineTab: stub("aba-timeline") }));
 vi.mock("../components/ObraDiarioTab", () => ({ ObraDiarioTab: stub("aba-diario") }));
 vi.mock("../components/ObraCronogramaTab", () => ({ ObraCronogramaTab: stub("aba-cronograma") }));
@@ -160,7 +160,7 @@ describe("ObraDetalhePage", () => {
       "Estoque",
       "Financeiro",
       "Relatórios",
-      "Acessos",
+      "Cliente e acessos",
     ]);
     expect(screen.getByRole("link", { name: "Projeto Silva" })).toHaveAttribute("href", "/projetos/proj-1");
     expect(screen.getByText("Ana")).toBeInTheDocument();
@@ -272,11 +272,11 @@ describe("ObraDetalhePage", () => {
     expect(screen.queryByText("lista-obras")).not.toBeInTheDocument();
   });
 
-  it("mantém a aba Acessos quando a obra é de outra empresa (ultra_admin gerencia qualquer empresa)", async () => {
+  it("mantém a aba Cliente e acessos quando a obra é de outra empresa (ultra_admin gerencia qualquer empresa)", async () => {
     auth.empresaId = "emp-2";
     comObra();
     montar();
     expect(await screen.findByRole("heading", { name: "Residência Silva" })).toBeInTheDocument();
-    expect(abas()).toContain("Acessos");
+    expect(abas()).toContain("Cliente e acessos");
   });
 });

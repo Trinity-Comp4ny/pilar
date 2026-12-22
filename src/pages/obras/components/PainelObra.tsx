@@ -3,7 +3,6 @@ import {
   IconCalendarTime,
   IconClipboardText,
   IconFileText,
-  IconHelmet,
   IconLayoutDashboard,
   IconListCheck,
   IconRulerMeasure,
@@ -36,8 +35,7 @@ const GRUPOS: GrupoDeSecoes[] = [
     titulo: "Prestação de contas",
     secoes: [
       { id: "relatorios", rotulo: "Relatórios", icone: IconFileText },
-      { id: "cliente", rotulo: "Cliente", icone: IconUserCheck },
-      { id: "acessos", rotulo: "Acessos", icone: IconHelmet },
+      { id: "cliente", rotulo: "Cliente e acessos", icone: IconUserCheck },
     ],
   },
 ];
