@@ -83,7 +83,7 @@ export function PasswordChangeCard({ currentEmail }: Props) {
       <CardContent className="space-y-3">
         {editing ? (
           <>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor={ids.atual}>Senha atual</Label>
               <Input
                 id={ids.atual}
@@ -94,7 +94,7 @@ export function PasswordChangeCard({ currentEmail }: Props) {
                 disabled={saving}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor={ids.nova}>Nova senha</Label>
               <Input
                 id={ids.nova}
@@ -106,7 +106,7 @@ export function PasswordChangeCard({ currentEmail }: Props) {
               />
               <PasswordRequirements password={newPwd} />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor={ids.confirmar}>Confirmar nova senha</Label>
               <Input
                 id={ids.confirmar}

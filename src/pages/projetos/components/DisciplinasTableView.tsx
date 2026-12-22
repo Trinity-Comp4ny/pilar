@@ -333,8 +333,8 @@ export function DisciplinasTableView({
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-80" align="end">
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold">Observações</Label>
+                <div className="space-y-1.5">
+                  <Label className="font-semibold">Observações</Label>
                   <div className="rounded border max-h-60 overflow-y-auto p-2 bg-muted/30">
                     {!dbDisc?.observacoes ? (
                       <p className="text-xs text-muted-foreground text-center py-3">Nenhuma observação</p>
@@ -526,7 +526,7 @@ export function DisciplinasTableView({
         }}
       >
         <div className="space-y-1.5">
-          <Label className="text-xs">Data final</Label>
+          <Label>Data final</Label>
           <DatePicker
             value={concludingDate || undefined}
             onChange={(v) => setConcludingDate(v || "")}
@@ -570,7 +570,7 @@ export function DisciplinasTableView({
         }}
       >
         <div>
-          <Label className="text-sm mb-2 block">Justificativa</Label>
+          <Label className="mb-2 block">Justificativa</Label>
           <Textarea
             value={justificativaText}
             onChange={(e) => setJustificativaText(e.target.value)}
@@ -617,8 +617,8 @@ function ResponsaveisCell({ discIdx, disc, dbDisc, pessoas, canEdit, onAdd, onRe
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-72" align="start">
-        <div className="space-y-2">
-          <Label className="text-xs font-semibold">Responsáveis de {disc.disciplina}</Label>
+        <div className="space-y-1.5">
+          <Label className="font-semibold">Responsáveis de {disc.disciplina}</Label>
           <div className="space-y-1">
             {resps.length === 0 ? (
               <p className="text-xs text-muted-foreground py-2">Nenhum responsável</p>
@@ -642,8 +642,8 @@ function ResponsaveisCell({ discIdx, disc, dbDisc, pessoas, canEdit, onAdd, onRe
               ))
             )}
           </div>
-          <div className="space-y-1 border-t pt-2">
-            <Label className="text-xs font-medium text-muted-foreground">Adicionar responsável</Label>
+          <div className="space-y-1.5 border-t pt-2">
+            <Label className="text-muted-foreground">Adicionar responsável</Label>
             {pessoas.filter((p) => !resps.some((r) => r.id === p.id)).length === 0 ? (
               <p className="py-1 text-xs text-muted-foreground">Todas as pessoas já estão na disciplina.</p>
             ) : (

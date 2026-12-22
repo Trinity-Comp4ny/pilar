@@ -225,7 +225,7 @@ function DisciplinaDetailBody({
       {/* Cabeçalho */}
       <div className="shrink-0 border-b py-4 pl-4 pr-12 md:pl-8 md:pt-6">
         <div className="mb-1.5 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <span className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
             <Layers className="h-3 w-3" /> {disciplina.codigo || "Disciplina"}
           </span>
         </div>
@@ -442,7 +442,7 @@ function DisciplinaDetailBody({
             {persistida && historicoPausas.length > 0 && (
               <div className="space-y-2 border-t pt-6">
                 <div className="flex items-center justify-between">
-                  <Label className="flex items-center gap-1.5 text-sm font-semibold">
+                  <Label className="flex items-center gap-1.5 font-semibold">
                     <History className="h-4 w-4" /> Histórico de pausas
                   </Label>
                   <span className="text-xs font-medium text-muted-foreground">
@@ -475,7 +475,7 @@ function DisciplinaDetailBody({
             {persistida && historicoRevisoes.length > 0 && (
               <div className="space-y-2 border-t pt-6">
                 <div className="flex items-center justify-between">
-                  <Label className="flex items-center gap-1.5 text-sm font-semibold">
+                  <Label className="flex items-center gap-1.5 font-semibold">
                     <RotateCcw className="h-4 w-4" /> Histórico de revisões
                   </Label>
                   <span className="text-xs font-medium text-muted-foreground">
@@ -506,8 +506,8 @@ function DisciplinaDetailBody({
             )}
 
             {onUpdateDescricao && (
-              <div className="space-y-2 border-t pt-6">
-                <Label className="text-sm font-semibold">Descrição</Label>
+              <div className="space-y-1.5 border-t pt-6">
+                <Label className="font-semibold">Descrição</Label>
                 <Textarea
                   value={descricao}
                   onChange={(e) => setDescricao(e.target.value)}
@@ -519,8 +519,8 @@ function DisciplinaDetailBody({
             )}
 
             {persistida && (
-              <div className="space-y-2 border-t pt-6">
-                <Label className="flex items-center gap-2 text-sm font-semibold">
+              <div className="space-y-1.5 border-t pt-6">
+                <Label className="flex items-center gap-2 font-semibold">
                   <ListChecks className="h-4 w-4" /> Checklist
                   {checklistItens.length > 0 && (
                     <span className="font-normal text-xs text-muted-foreground">
@@ -583,8 +583,8 @@ function DisciplinaDetailBody({
 
             {onUpdateLinks && disciplina.id && <AutodeskDisciplina disciplina={disciplina.id} />}
             {onUpdateLinks && (
-              <div className="space-y-2 border-t pt-6">
-                <Label className="text-sm font-semibold">Links</Label>
+              <div className="space-y-1.5 border-t pt-6">
+                <Label className="font-semibold">Links</Label>
                 <div className="max-w-2xl">
                   <LinksEditor value={disciplina.links ?? []} onChange={onUpdateLinks} />
                 </div>
@@ -595,7 +595,7 @@ function DisciplinaDetailBody({
         secondary={
           <div className="flex h-full min-h-0 flex-col bg-muted/10">
             <div className="shrink-0 border-b px-5 py-4">
-              <Label className="flex items-center gap-2 text-sm font-semibold">
+              <Label className="flex items-center gap-2 font-semibold">
                 <MessageSquare size={16} /> Atividades
               </Label>
             </div>
@@ -683,7 +683,7 @@ function DisciplinaDetailBody({
         submitDisabled={!motivoRevisao.trim()}
       >
         <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="motivo-revisao">Motivo</Label>
             <Textarea
               id="motivo-revisao"
@@ -694,7 +694,7 @@ function DisciplinaDetailBody({
               autoFocus
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Data da solicitação</Label>
             <DatePicker value={dataRevisao} onChange={setDataRevisao} placeholder="Hoje" />
           </div>

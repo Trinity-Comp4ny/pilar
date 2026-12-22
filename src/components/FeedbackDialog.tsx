@@ -217,7 +217,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
         </div>
 
         {tipo === "sugestao" && (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="feedback-titulo">Título</Label>
             <Input
               id="feedback-titulo"
@@ -229,7 +229,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
           </div>
         )}
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="feedback-mensagem">{tipo === "bug" ? "O que aconteceu?" : "Descrição"}</Label>
           <Textarea
             id="feedback-mensagem"
@@ -243,7 +243,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Print (opcional)</Label>
           {imagem ? (
             <PrintAnnotator ref={annotatorRef} imagem={imagem} onRemover={() => setImagem(null)} />

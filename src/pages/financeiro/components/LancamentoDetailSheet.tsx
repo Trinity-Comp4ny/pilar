@@ -113,7 +113,7 @@ export function LancamentoDetailSheet({
         )}
       >
         <SheetHeader className="space-y-3 border-b px-6 pb-5 pt-6 text-left">
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Icone className="h-4 w-4" aria-hidden="true" />
             {rotuloTipo}
             {l.parcela_numero && l.parcela_total && l.parcela_total > 1 && (
@@ -195,14 +195,14 @@ export function LancamentoDetailSheet({
 
           {l.observacao && (
             <section className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Observação</h3>
+              <h3 className="text-xs font-semibold text-muted-foreground">Observação</h3>
               <p className="whitespace-pre-line text-sm">{l.observacao}</p>
             </section>
           )}
 
           {l.grupo_parcela && (
             <section className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Parcelamento</h3>
+              <h3 className="text-xs font-semibold text-muted-foreground">Parcelamento</h3>
               {resumoGrupo && (
                 <div className="space-y-2 rounded-xl border p-4">
                   <div className="flex items-baseline justify-between gap-2 text-sm">
@@ -281,7 +281,7 @@ export function LancamentoDetailSheet({
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titulo}</h3>
+      <h3 className="text-xs font-semibold text-muted-foreground">{titulo}</h3>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3">{children}</dl>
     </section>
   );

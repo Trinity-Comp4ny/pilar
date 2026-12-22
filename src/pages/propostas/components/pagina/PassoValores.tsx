@@ -18,7 +18,7 @@ export function PassoValores({ f }: { f: PropostaFormulario }) {
       <Card className="space-y-4 rounded-xl p-4 shadow-none">
         <h2 className="text-sm font-semibold">Valores e prazo</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="proposta-valor">Valor Proposto</Label>
             <Input
               id="proposta-valor"
@@ -27,7 +27,7 @@ export function PassoValores({ f }: { f: PropostaFormulario }) {
               placeholder={totais.totalValor ? formatDecimal(totais.totalValor) : "R$ 0,00"}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="proposta-prazo">Prazo (dias)</Label>
             <Input
               id="proposta-prazo"
@@ -41,7 +41,7 @@ export function PassoValores({ f }: { f: PropostaFormulario }) {
               }}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Validade da proposta</Label>
             <DatePicker value={form.validade || ""} onChange={(v) => setForm({ ...form, validade: v || undefined })} />
           </div>

@@ -20,10 +20,7 @@ const COLORS: Record<MySubscription["status"], string> = {
 export function StatusBadge({ status }: { status: MySubscription["status"] }) {
   return (
     <span
-      className={cn(
-        "inline-flex items-center px-2.5 py-1 rounded-tag text-[11px] font-medium uppercase tracking-wider border",
-        COLORS[status]
-      )}
+      className={cn("inline-flex items-center px-2.5 py-1 rounded-tag text-[11px] font-medium border", COLORS[status])}
     >
       {LABELS[status]}
     </span>

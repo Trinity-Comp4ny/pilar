@@ -59,13 +59,13 @@ export function EmailChangeCard({ currentEmail, onChanged }: Props) {
         <CardDescription>Trocar exige confirmação no novo endereço</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Email atual</Label>
           <Input value={currentEmail} readOnly className="bg-black/5 border-black/10 text-black/80" />
         </div>
         {editing ? (
           <>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Novo email</Label>
               <Input
                 type="email"

@@ -75,7 +75,7 @@ export default function CampoLogin() {
       <TituloAuth titulo="Entrar no Pilar Campo">Registre o dia da obra pelo celular.</TituloAuth>
 
       <form onSubmit={entrar} className="space-y-5">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="email" className="text-ink-soft">
             E-mail
           </Label>
@@ -91,7 +91,7 @@ export default function CampoLogin() {
             className={campoAuth}
           />
         </div>
-        <div className="relative space-y-2">
+        <div className="relative space-y-1.5">
           <Label htmlFor="senha" className="text-ink-soft">
             Senha
           </Label>

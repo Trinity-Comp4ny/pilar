@@ -360,9 +360,7 @@ export function LancamentoFormDialog({
           {!isEdit && onTipoChange && <TipoLancamentoChips value={tipo} onChange={onTipoChange} />}
 
           <div className="space-y-1.5">
-            <Label htmlFor="valorTotal" className="text-xs">
-              Valor total (R$) *
-            </Label>
+            <Label htmlFor="valorTotal">Valor total (R$) *</Label>
             <MoneyInput
               id="valorTotal"
               value={form.watch("valorTotal")}
@@ -377,9 +375,7 @@ export function LancamentoFormDialog({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="md:col-span-2">
               <div className="space-y-1.5">
-                <Label htmlFor="descricao" className="text-xs">
-                  Descrição *
-                </Label>
+                <Label htmlFor="descricao">Descrição *</Label>
                 <Input
                   id="descricao"
                   {...form.register("descricao")}
@@ -392,7 +388,7 @@ export function LancamentoFormDialog({
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Vencimento *</Label>
+              <Label>Vencimento *</Label>
               <DatePicker
                 value={paraIso(form.watch("dataVencimento"))}
                 onChange={(v) => v && form.setValue("dataVencimento", deIso(v))}
@@ -403,7 +399,7 @@ export function LancamentoFormDialog({
 
             {isCartaoPayment && !isReceita ? (
               <div className="space-y-1.5">
-                <Label className="text-xs">
+                <Label>
                   {formaPagamento}
                   {form.watch("status") === "Pago" && <span className="text-destructive ml-0.5">*</span>}
                 </Label>
@@ -423,7 +419,7 @@ export function LancamentoFormDialog({
               </div>
             ) : (
               <div className="space-y-1.5">
-                <Label className="text-xs">
+                <Label>
                   Conta
                   {(form.watch("status") === "Recebida" || form.watch("status") === "Pago") && (
                     <span className="text-destructive ml-0.5">*</span>
@@ -447,7 +443,7 @@ export function LancamentoFormDialog({
               </div>
             )}
             <div className="space-y-1.5">
-              <Label className="text-xs">Projeto</Label>
+              <Label>Projeto</Label>
               <Select
                 value={form.watch("projetoId")}
                 onValueChange={(v) => {
@@ -487,7 +483,7 @@ export function LancamentoFormDialog({
               type="button"
               className="w-full flex items-center justify-between py-3 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
             >
-              <span className="font-medium uppercase tracking-wider">Mais detalhes</span>
+              <span className="font-medium">Mais detalhes</span>
               <ChevronDown className={cn("h-4 w-4 transition-transform", advancedOpen && "rotate-180")} />
             </button>
           </CollapsibleTrigger>
@@ -495,7 +491,7 @@ export function LancamentoFormDialog({
             <div className="pb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
               {isReceita ? (
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Cliente (pagante)</Label>
+                  <Label>Cliente (pagante)</Label>
                   <Select
                     value={form.watch("clienteId")}
                     onValueChange={(valor) => {
@@ -533,7 +529,7 @@ export function LancamentoFormDialog({
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Fornecedor</Label>
+                  <Label>Fornecedor</Label>
                   <Select
                     value={form.watch("fornecedorId")}
                     onValueChange={(v) => form.setValue("fornecedorId", v === SEM_VINCULO ? "" : v)}
@@ -554,7 +550,7 @@ export function LancamentoFormDialog({
               )}
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Forma de pagamento</Label>
+                <Label>Forma de pagamento</Label>
                 <Select value={form.watch("formaPagamento")} onValueChange={(v) => form.setValue("formaPagamento", v)}>
                   <SelectTrigger className="h-9">
                     <SelectValue placeholder="Selecione" />
@@ -572,7 +568,7 @@ export function LancamentoFormDialog({
 
               {!isEdit && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Parcelas</Label>
+                  <Label>Parcelas</Label>
                   <Input type="number" min="1" max="60" {...form.register("parcelas")} className="h-9" />
                   {erros.parcelas && <p className="text-xs text-destructive">{erros.parcelas.message}</p>}
                 </div>
@@ -580,7 +576,7 @@ export function LancamentoFormDialog({
 
               {/* Status (S3/R14): 2 opções à vista, em chips. */}
               <div className="space-y-1.5">
-                <Label className="text-xs">Situação</Label>
+                <Label>Situação</Label>
                 <EscolhaChips
                   ariaLabel="Situação"
                   opcoes={statusOptions}
@@ -590,7 +586,7 @@ export function LancamentoFormDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Data de competência</Label>
+                <Label>Data de competência</Label>
                 <DatePicker
                   value={paraIso(form.watch("dataCompetencia"))}
                   onChange={(v) => form.setValue("dataCompetencia", v ? deIso(v) : undefined)}
@@ -600,7 +596,7 @@ export function LancamentoFormDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs flex items-center justify-between">
+                <Label className="flex items-center justify-between">
                   Centro de custo
                   <button
                     type="button"
@@ -631,7 +627,7 @@ export function LancamentoFormDialog({
 
               <div className="md:col-span-2 space-y-2 rounded-md border p-3 bg-muted/20">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-medium">Rateio entre centros de custo</Label>
+                  <Label>Rateio entre centros de custo</Label>
                   <button
                     type="button"
                     className={cn(
@@ -720,13 +716,11 @@ export function LancamentoFormDialog({
 
               <div className="space-y-1.5">
                 {/* Número da NF (antes era um Sim/Não): é o sinal mais forte de duplicata. */}
-                <Label htmlFor="nota-fiscal" className="text-xs">
-                  Nº da nota fiscal
-                </Label>
+                <Label htmlFor="nota-fiscal">Nº da nota fiscal</Label>
                 <Input id="nota-fiscal" {...form.register("notaFiscal")} placeholder="Ex.: 1234" className="h-9" />
               </div>
               <div className="space-y-1.5 md:col-span-2">
-                <Label className="text-xs">Observação</Label>
+                <Label>Observação</Label>
                 <Input {...form.register("observacao")} placeholder="Observações adicionais" className="h-9" />
               </div>
 

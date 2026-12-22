@@ -170,7 +170,7 @@ function DesbloqueioDocumento({ open, onOpenChange, recurso, limite }: Omit<Desb
       isPending={isPending}
       submitDisabled={!valido}
     >
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="desbloqueio-documento">CNPJ ou CPF</Label>
         <Input
           id="desbloqueio-documento"

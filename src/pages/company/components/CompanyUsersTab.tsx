@@ -100,7 +100,7 @@ export function CompanyUsersTab({
         {isAdmin && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="invite-first-name">Nome</Label>
                 <Input
                   id="invite-first-name"
@@ -109,7 +109,7 @@ export function CompanyUsersTab({
                   placeholder="Nome"
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="invite-last-name">Sobrenome</Label>
                 <Input
                   id="invite-last-name"
@@ -118,7 +118,7 @@ export function CompanyUsersTab({
                   placeholder="Sobrenome"
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="invite-email">Email</Label>
                 <Input
                   id="invite-email"
@@ -135,7 +135,7 @@ export function CompanyUsersTab({
                   </p>
                 )}
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label>Qual a função?</Label>
                 <EscolhaChips
                   ariaLabel="Qual a função?"

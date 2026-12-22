@@ -167,7 +167,7 @@ export default function Aparencia() {
                   <FileText aria-hidden />
                 </Button>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="aparencia-exemplo">Cliente</Label>
                 <Input id="aparencia-exemplo" defaultValue="Construtora Horizonte" />
               </div>

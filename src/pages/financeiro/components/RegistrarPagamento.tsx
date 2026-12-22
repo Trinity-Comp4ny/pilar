@@ -126,12 +126,12 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
       submitLabel="Confirmar"
     >
       <div className="space-y-3">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Data</Label>
           <DatePicker value={data} onChange={setData} />
         </div>
         {precisaConta && (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="conta-pagamento">Conta *</Label>
             <Select value={conta} onValueChange={setConta}>
               <SelectTrigger id="conta-pagamento" aria-label="Conta">

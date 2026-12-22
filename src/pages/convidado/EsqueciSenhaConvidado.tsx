@@ -75,7 +75,7 @@ export default function EsqueciSenhaConvidado({ produto }: { produto: ProdutoCon
             Informe seu e-mail e mandamos um link para criar uma senha nova.
           </TituloAuth>
           <form onSubmit={enviar} noValidate className="space-y-5">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="email" className="text-ink-soft">
                 E-mail
               </Label>

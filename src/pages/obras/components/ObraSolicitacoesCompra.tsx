@@ -376,7 +376,7 @@ export function ObraSolicitacoesCompra({
           submitLabel="Vincular cotação"
         >
           {opcoesCotacao.length ? (
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="compra-cotacao">Cotação com proposta vencedora</Label>
               <select
                 id="compra-cotacao"

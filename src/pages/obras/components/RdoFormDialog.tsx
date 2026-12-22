@@ -508,7 +508,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             {/* Q9 / R11 — raio concêntrico: seção 12px + padding 12px → linha interna 0px. */}
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div className="flex items-center justify-between">
-                <Label className="text-sm">Tarefas do cronograma</Label>
+                <Label>Tarefas do cronograma</Label>
                 <span className="text-xs text-muted-foreground">Marque o que andou hoje</span>
               </div>
 
@@ -618,7 +618,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
           não só quantas pessoas (spec 062). */}
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div>
-                <Label className="text-sm">Equipes no canteiro</Label>
+                <Label>Equipes no canteiro</Label>
                 <p className="text-xs text-muted-foreground">Quantas pessoas de cada empresa trabalharam hoje.</p>
               </div>
               {efetivoLinhas.length > 0 && (
@@ -696,7 +696,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             {/* Impedimentos — o que travou o serviço, tipado e destacado, separado de Ocorrências (spec 062). */}
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div>
-                <Label className="inline-flex items-center gap-1.5 text-sm">
+                <Label className="inline-flex items-center gap-1.5">
                   <AlertTriangle className="h-3.5 w-3.5 text-warning-strong" />
                   Impedimentos
                 </Label>
@@ -772,7 +772,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             {/* Visitas — quem esteve na obra sem trabalhar (arquiteto, cliente, fiscal) (spec 062). */}
             <div className="space-y-2 rounded-xl border border-black/5 p-3">
               <div>
-                <Label className="text-sm">Visitas</Label>
+                <Label>Visitas</Label>
                 <p className="text-xs text-muted-foreground">
                   Quem esteve na obra sem trabalhar (cliente, fiscal, arquiteto).
                 </p>
@@ -849,8 +849,8 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
             </div>
 
             {/* Fotos — o escritório passa a poder anexar imagem, não só o campo (spec 080). */}
-            <div className="space-y-2 rounded-xl border border-black/5 p-3">
-              <Label className="text-sm">Fotos</Label>
+            <div className="space-y-1.5 rounded-xl border border-black/5 p-3">
+              <Label>Fotos</Label>
               <input
                 ref={fotoInputRef}
                 type="file"

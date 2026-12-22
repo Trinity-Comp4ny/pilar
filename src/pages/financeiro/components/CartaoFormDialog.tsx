@@ -77,7 +77,7 @@ export function CartaoFormDialog({
       >
         <div className="space-y-4">
           <p className="text-sm font-semibold text-ink">O cartão</p>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Qual o tipo do cartão?</Label>
             <EscolhaChips
               ariaLabel="Qual o tipo do cartão?"
@@ -89,7 +89,7 @@ export function CartaoFormDialog({
               onChange={(v) => setTipoCartao(v as "credito" | "debito")}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>
               Nome do Cartão <span className="text-destructive">*</span>
             </Label>
@@ -97,7 +97,7 @@ export function CartaoFormDialog({
           </div>
           <p className="text-sm font-semibold text-ink">Fatura</p>
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>
                 Dia de Fechamento <span className="text-destructive">*</span>
               </Label>
@@ -110,7 +110,7 @@ export function CartaoFormDialog({
                 placeholder="10"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>
                 Dia de Vencimento <span className="text-destructive">*</span>
               </Label>
@@ -124,7 +124,7 @@ export function CartaoFormDialog({
               />
             </div>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Limite (R$)</Label>
             <Input
               type="text"
@@ -133,7 +133,7 @@ export function CartaoFormDialog({
               placeholder="R$ 10.000,00"
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Conta para Pagamento de Faturas</Label>
             <Select value={contaPagamentoId} onValueChange={setContaPagamentoId}>
               <SelectTrigger>

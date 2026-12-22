@@ -314,7 +314,7 @@ function FiltrosPopover({
       <div>
         {/* Status / intenção */}
         <div className="px-4 py-3 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</h4>
+          <h4 className="text-xs font-semibold text-muted-foreground">Status</h4>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_ORDER.map((q) => {
               const Icon = QUICK_ICON[q];
@@ -382,7 +382,7 @@ function FiltrosPopover({
         />
         <Separator />
         <div className="px-4 py-3 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Forma de pagamento</h4>
+          <h4 className="text-xs font-semibold text-muted-foreground">Forma de pagamento</h4>
           <div className="flex flex-wrap gap-1.5">
             {formaOptions.map((f) => {
               const active = filters.formasPagamento.includes(f.value);
@@ -406,7 +406,7 @@ function FiltrosPopover({
         </div>
         <Separator />
         <div className="px-4 py-3 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Faixa de valor</h4>
+          <h4 className="text-xs font-semibold text-muted-foreground">Faixa de valor</h4>
           <div className="grid grid-cols-2 gap-2">
             <Input
               value={filters.valorMin}
@@ -462,7 +462,7 @@ function CheckboxSearchSection({
         className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-muted/40 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</span>
+          <span className="text-xs font-semibold text-muted-foreground">{title}</span>
           {selected.length > 0 && (
             <span className="text-xs bg-brand text-ink rounded-tag px-1.5 py-0 min-w-[18px] text-center tabular-nums">
               {selected.length}

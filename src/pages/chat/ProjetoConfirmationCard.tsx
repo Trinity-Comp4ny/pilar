@@ -367,7 +367,7 @@ export function ProjetoConfirmationCard({ index, draft, onConfirmar, onCancelar,
           <button
             type="button"
             onClick={() => setMostrarDisc((v) => !v)}
-            className="flex w-full items-center justify-between text-xs font-medium uppercase tracking-wide text-muted-foreground"
+            className="flex w-full items-center justify-between text-xs font-medium text-muted-foreground"
           >
             <span>
               Disciplinas{disc.projetosDisciplinas.length > 0 ? ` (${disc.projetosDisciplinas.length})` : " (opcional)"}
@@ -379,7 +379,7 @@ export function ProjetoConfirmationCard({ index, draft, onConfirmar, onCancelar,
             <div className="mt-3">
               {templatesData.length > 0 && disc.projetosDisciplinas.length === 0 && (
                 <div className="mb-3 space-y-1.5 rounded-lg border border-dashed border-border bg-muted/40 p-3">
-                  <Label className="text-xs text-muted-foreground">Criar a partir de template</Label>
+                  <Label className="text-muted-foreground">Criar a partir de template</Label>
                   <Select onValueChange={disc.applyTemplate}>
                     <SelectTrigger className="h-9">
                       <SelectValue placeholder="Selecione um template (opcional)" />

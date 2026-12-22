@@ -201,7 +201,7 @@ export function SmartInvoiceDialog({ open, onClose, projetoId, propostaValor, pr
               {opcao === "parcelas" && (
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center gap-2">
-                    <Label htmlFor="qtd-parcelas" className="text-xs whitespace-nowrap">
+                    <Label htmlFor="qtd-parcelas" className="whitespace-nowrap">
                       Quantidade de parcelas
                     </Label>
                     <Input

@@ -513,7 +513,7 @@ export default function CampoRegistrarDia() {
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Clima</Label>
           <div className="grid grid-cols-2 gap-2">
             {CLIMA_OPCOES.map((c) => {
@@ -571,7 +571,7 @@ export default function CampoRegistrarDia() {
 
         <div className="space-y-2 rounded-xl border border-black/5 p-3">
           <div className="flex items-center justify-between">
-            <Label className="text-sm">Tarefas do cronograma</Label>
+            <Label>Tarefas do cronograma</Label>
             <span className="text-xs text-muted-foreground">Marque o que andou</span>
           </div>
 
@@ -653,8 +653,8 @@ export default function CampoRegistrarDia() {
           </div>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-black/5 p-3">
-          <Label className="inline-flex items-center gap-1.5 text-sm">
+        <div className="space-y-1.5 rounded-xl border border-black/5 p-3">
+          <Label className="inline-flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 text-muted-foreground" />
             Efetivo por fornecedor
           </Label>
@@ -726,7 +726,7 @@ export default function CampoRegistrarDia() {
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Fotos do serviço</Label>
           <input
             ref={fileRef}
@@ -810,8 +810,8 @@ export default function CampoRegistrarDia() {
           </Button>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-warning-mid-border bg-warning-soft p-3">
-          <Label className="inline-flex items-center gap-1.5 text-sm text-warning-strong">
+        <div className="space-y-1.5 rounded-xl border border-warning-mid-border bg-warning-soft p-3">
+          <Label className="inline-flex items-center gap-1.5 text-warning-strong">
             <AlertTriangle className="h-3.5 w-3.5" />
             Impedimentos
           </Label>
@@ -863,8 +863,8 @@ export default function CampoRegistrarDia() {
           </div>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-black/5 p-3">
-          <Label className="inline-flex items-center gap-1.5 text-sm">
+        <div className="space-y-1.5 rounded-xl border border-black/5 p-3">
+          <Label className="inline-flex items-center gap-1.5">
             <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />
             Visitas
           </Label>

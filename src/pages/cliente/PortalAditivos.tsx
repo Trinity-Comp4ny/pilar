@@ -74,7 +74,7 @@ function AditivoCard({ aditivo, mostrarOrigem }: { aditivo: AditivoPortal; mostr
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor={`nome-${aditivo.id}`}>Seu nome completo</Label>
               <Input
                 id={`nome-${aditivo.id}`}
@@ -84,7 +84,7 @@ function AditivoCard({ aditivo, mostrarOrigem }: { aditivo: AditivoPortal; mostr
                 onChange={(e) => setNome(e.target.value)}
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor={`comentario-${aditivo.id}`}>Comentário (obrigatório para recusar)</Label>
               <Textarea
                 id={`comentario-${aditivo.id}`}

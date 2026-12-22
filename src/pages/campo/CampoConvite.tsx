@@ -88,14 +88,14 @@ export default function CampoConvite() {
       </TituloAuth>
 
       <form onSubmit={salvar} className="space-y-5">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="nova" className="text-ink-soft">
             Nova senha
           </Label>
           <SenhaInput id="nova" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
           <PasswordRequirements password={senha} />
         </div>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="confirma" className="text-ink-soft">
             Repita a senha
           </Label>

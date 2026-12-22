@@ -67,7 +67,7 @@ export function DisciplinaConfirmDialogs({
         }}
       >
         <div className="space-y-1.5">
-          <Label className="text-xs">Data final</Label>
+          <Label>Data final</Label>
           <DatePicker
             value={concludingDate || undefined}
             onChange={(v) => setConcludingDate(v || "")}
@@ -106,7 +106,7 @@ export function DisciplinaConfirmDialogs({
         onConfirm={onJustificativaConfirm}
       >
         <div>
-          <Label className="text-sm mb-2 block">Justificativa</Label>
+          <Label className="mb-2 block">Justificativa</Label>
           <Textarea
             value={justificativaText}
             onChange={(e) => setJustificativaText(e.target.value)}

@@ -360,7 +360,7 @@ export function LancamentoCard({ index, draft, tipo, onConfirmar, onCancelar, on
 
         {!isReceita && (
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Pagamento</Label>
+            <Label className="text-muted-foreground">Pagamento</Label>
             <div className="flex h-9 items-center gap-1 rounded-lg border border-border p-0.5">
               {(["conta", "cartao"] as const).map((modo) => (
                 <button

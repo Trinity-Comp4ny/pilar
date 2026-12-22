@@ -15,7 +15,7 @@ export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; cl
   return (
     <Card className="space-y-4 rounded-xl p-4 shadow-none">
       <h2 className="text-sm font-semibold">Cliente e obra</h2>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="proposta-titulo">Título *</Label>
         <Input
           id="proposta-titulo"
@@ -76,7 +76,7 @@ export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; cl
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="proposta-localizacao">Localização</Label>
           <Input
             id="proposta-localizacao"
@@ -85,7 +85,7 @@ export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; cl
           />
         </div>
         {form.tipo !== "obra" && (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="proposta-area">Área (m²)</Label>
             <Input
               id="proposta-area"
@@ -97,7 +97,7 @@ export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; cl
           </div>
         )}
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="proposta-observacao">Observações</Label>
         <Textarea
           id="proposta-observacao"

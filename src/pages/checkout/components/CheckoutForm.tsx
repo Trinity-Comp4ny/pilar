@@ -324,11 +324,7 @@ export function CheckoutForm({
             <div className="space-y-1.5">
               <Label htmlFor="ccNumber" className="flex items-center justify-between">
                 Número do cartão
-                {cardBrand && (
-                  <span className="text-[11px] font-medium text-ink-disabled uppercase tracking-wider">
-                    {cardBrand}
-                  </span>
-                )}
+                {cardBrand && <span className="text-[11px] font-medium text-ink-disabled">{cardBrand}</span>}
               </Label>
               <Input
                 id="ccNumber"

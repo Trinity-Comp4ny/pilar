@@ -126,7 +126,7 @@ export function CobrancaDrawer({ pendencia, onOpenChange, canEdit }: CobrancaDra
           </details>
 
           <section aria-labelledby="escada-cobranca" className="space-y-2">
-            <h4 id="escada-cobranca" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <h4 id="escada-cobranca" className="text-xs font-semibold text-muted-foreground">
               Escada de cobrança
             </h4>
             <ol className="space-y-1.5">
@@ -162,7 +162,7 @@ export function CobrancaDrawer({ pendencia, onOpenChange, canEdit }: CobrancaDra
           </section>
 
           <section aria-labelledby="email-preparado" className="space-y-2">
-            <h4 id="email-preparado" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <h4 id="email-preparado" className="text-xs font-semibold text-muted-foreground">
               E-mail preparado
             </h4>
             {cobranca.isLoading && <Skeleton className="h-40 w-full" />}

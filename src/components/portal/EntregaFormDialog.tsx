@@ -107,7 +107,7 @@ export function EntregaFormDialog({ open, onOpenChange, projetoId, obraId, onCre
       submitDisabled={!titulo.trim() || !urlValida}
     >
       <div className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="entrega-titulo">Título</Label>
           <Input
             id="entrega-titulo"
@@ -119,7 +119,7 @@ export function EntregaFormDialog({ open, onOpenChange, projetoId, obraId, onCre
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 space-y-2">
+          <div className="col-span-2 space-y-1.5">
             <Label>O que o cliente vai receber?</Label>
             <EscolhaChips
               ariaLabel="O que o cliente vai receber?"
@@ -129,7 +129,7 @@ export function EntregaFormDialog({ open, onOpenChange, projetoId, obraId, onCre
             />
           </div>
           {projetoId && (
-            <div className="col-span-2 space-y-2">
+            <div className="col-span-2 space-y-1.5">
               <Label>Etapa</Label>
               <Select value={disciplinaId} onValueChange={setDisciplinaId}>
                 <SelectTrigger>
@@ -147,7 +147,7 @@ export function EntregaFormDialog({ open, onOpenChange, projetoId, obraId, onCre
           )}
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="entrega-descricao">Descrição</Label>
           <Textarea
             id="entrega-descricao"
@@ -158,7 +158,7 @@ export function EntregaFormDialog({ open, onOpenChange, projetoId, obraId, onCre
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="entrega-drive-url">Link do Google Drive</Label>
           <Input
             id="entrega-drive-url"

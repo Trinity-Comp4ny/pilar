@@ -196,7 +196,7 @@ function RegistroDialog({
       submitDisabled={!form.data || !form.resumo.trim() || !form.resultado.trim()}
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor="registro-data">Data e hora</Label>
           <Input
             id="registro-data"
@@ -206,7 +206,7 @@ function RegistroDialog({
             onChange={(e) => alterar("data", e.target.value)}
           />
         </div>
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor="registro-local">{tipo === "visita" ? "Local ou loja" : "Canal"}</Label>
           <Input
             id="registro-local"
@@ -236,7 +236,7 @@ function RegistroDialog({
           value={form.fornecedor}
           onChange={(v) => alterar("fornecedor", v)}
         />
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor="registro-duracao">Duração em minutos</Label>
           <Input
             id="registro-duracao"
@@ -248,7 +248,7 @@ function RegistroDialog({
           />
         </div>
       </div>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="registro-resumo">Resumo</Label>
         <Input
           id="registro-resumo"
@@ -258,7 +258,7 @@ function RegistroDialog({
           onChange={(e) => alterar("resumo", e.target.value)}
         />
       </div>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="registro-resultado">Resultado</Label>
         <Textarea
           id="registro-resultado"
@@ -268,7 +268,7 @@ function RegistroDialog({
           onChange={(e) => alterar("resultado", e.target.value)}
         />
       </div>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="registro-proximo">Próximo passo</Label>
         <Input
           id="registro-proximo"
@@ -277,7 +277,7 @@ function RegistroDialog({
           onChange={(e) => alterar("proximo", e.target.value)}
         />
       </div>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor="registro-anexo">Link do anexo</Label>
         <Input
           id="registro-anexo"
@@ -309,7 +309,7 @@ function SelectAtividade({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       <select id={id} className={CAMPOS} value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">Sem vínculo</option>

@@ -546,7 +546,7 @@ export function DisciplinasTab({
                 {/* Expanded: uma linha por projeto, com cabeçalho de colunas para não misturar os dois status */}
                 {isExpanded && (
                   <div className="border-t bg-muted/10">
-                    <div className="hidden sm:grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)] gap-4 px-4 py-2 pl-11 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <div className="hidden sm:grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)] gap-4 px-4 py-2 pl-11 text-xs font-semibold text-muted-foreground">
                       <span>Projeto</span>
                       <span>Responsável</span>
                       <span>Prazo da disciplina</span>

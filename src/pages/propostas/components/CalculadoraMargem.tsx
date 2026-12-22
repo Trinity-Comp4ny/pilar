@@ -145,8 +145,8 @@ export function CalculadoraMargem({
       )}
 
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1 w-[120px]">
-          <Label className="text-xs">Desconto (%)</Label>
+        <div className="space-y-1.5 w-[120px]">
+          <Label>Desconto (%)</Label>
           <NumberInput
             allowDecimal
             min={0}
@@ -194,8 +194,8 @@ export function CalculadoraMargem({
       {aberto && (
         <div className="space-y-3 border-t border-black/5 pt-3">
           <div className="grid gap-3 sm:grid-cols-4">
-            <div className="space-y-1">
-              <Label className="text-xs">Imposto (%)</Label>
+            <div className="space-y-1.5">
+              <Label>Imposto (%)</Label>
               <NumberInput
                 allowDecimal
                 min={0}
@@ -207,8 +207,8 @@ export function CalculadoraMargem({
                 onChange={(v) => set({ impostoPct: paraNumero(v) })}
               />
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Meio de recebimento</Label>
+            <div className="space-y-1.5">
+              <Label>Meio de recebimento</Label>
               <Select value={meio?.id ?? ""} disabled={disabled} onValueChange={(v) => set({ meioId: v })}>
                 <SelectTrigger className="h-8 text-xs">
                   <SelectValue placeholder="Selecione" />
@@ -222,8 +222,8 @@ export function CalculadoraMargem({
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Parcelas</Label>
+            <div className="space-y-1.5">
+              <Label>Parcelas</Label>
               <NumberInput
                 min={1}
                 max={24}
@@ -233,8 +233,8 @@ export function CalculadoraMargem({
                 onChange={(v) => set({ parcelas: Math.max(1, parseInt(v, 10) || 1) })}
               />
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Margem-alvo (%)</Label>
+            <div className="space-y-1.5">
+              <Label>Margem-alvo (%)</Label>
               <NumberInput
                 allowDecimal
                 min={0}

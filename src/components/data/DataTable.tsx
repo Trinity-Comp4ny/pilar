@@ -66,7 +66,7 @@ interface DataTableProps<T> {
    * total, para as linhas cujo id está em `expandedIds`. Devolver `null` não expande.
    */
   renderExpanded?: (row: T) => ReactNode;
-  /** `compact`: cabeçalho de 36px em caixa alta pequena e células com menos respiro (tabela densa de edição). */
+  /** `compact`: cabeçalho de 36px e células com menos respiro (tabela densa de edição). */
   density?: "default" | "compact";
   /**
    * Linhas extras depois do corpo (SPEC 127), ex.: linha de "adicionar" inline. O chamador devolve
@@ -272,12 +272,14 @@ export function DataTable<T>({
         key={col.key}
         aria-sort={isActive ? (sortState!.desc ? "descending" : "ascending") : undefined}
         className={cn(
-          compact && "h-9 text-xs uppercase tracking-wide",
+          compact && "h-9",
           col.align && alignClass[col.align],
           col.stickyLeft && "sticky left-0 z-20 bg-muted/50",
           stickyHeader && "sticky top-0 z-10 bg-card",
           col.stickyLeft && stickyHeader && "z-30",
-          col.className
+          col.className,
+          // `className` da coluna vale para largura e visibilidade; o tamanho da letra é do cabeçalho.
+          "text-[13px]"
         )}
       >
         {sortable ? (

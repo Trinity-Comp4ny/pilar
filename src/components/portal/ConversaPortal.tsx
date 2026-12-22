@@ -33,7 +33,7 @@ function Balao({ m, lado }: { m: MensagemPortal; lado: LadoConversa }) {
         )}
       >
         {m.interna && (
-          <p className="mb-0.5 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-warning-strong">
+          <p className="mb-0.5 flex items-center gap-1 text-xs font-semibold text-warning-strong">
             <StickyNote className="h-3 w-3" /> Nota interna · só a equipe vê
           </p>
         )}

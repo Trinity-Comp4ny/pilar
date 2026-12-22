@@ -171,7 +171,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
       <div className="shrink-0 border-b px-5 py-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-sm">Nome do Fluxo *</Label>
+            <Label>Nome do Fluxo *</Label>
             <Input
               value={form.nome}
               onChange={(e) => setForm((prev) => ({ ...prev, nome: e.target.value }))}
@@ -180,7 +180,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-sm">Descrição</Label>
+            <Label>Descrição</Label>
             <Input
               value={form.descricao}
               onChange={(e) => setForm((prev) => ({ ...prev, descricao: e.target.value }))}
@@ -201,7 +201,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
         secondaryMinSize={25}
         primary={
           <div className="h-full overflow-y-auto p-5 space-y-3">
-            <Label className="text-sm font-semibold block">
+            <Label className="font-semibold block">
               {ordens.length} etapa{ordens.length !== 1 ? "s" : ""}, {form.disciplinas.length} disciplina
               {form.disciplinas.length !== 1 ? "s" : ""}
             </Label>
@@ -300,7 +300,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
                                 onChange={(ids, externa) => updateResponsaveis(disc._key, ids, externa)}
                               />
                               <div className="border-t pt-2">
-                                <Label className="text-xs text-muted-foreground mb-1 flex items-center gap-1">
+                                <Label className="text-muted-foreground mb-1 flex items-center gap-1">
                                   <ListChecks className="h-3 w-3" /> Tarefas (responsável e dias úteis por tarefa)
                                 </Label>
                                 <TarefasEditor
@@ -353,7 +353,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
         secondary={
           <div className="flex h-full flex-col bg-muted/20">
             <div className="shrink-0 border-b px-4 py-3">
-              <Label className="text-xs font-semibold text-muted-foreground">Prévia ao vivo</Label>
+              <Label className="font-semibold text-muted-foreground">Prévia ao vivo</Label>
             </div>
             <div className="flex-1 min-h-0 overflow-auto p-4">
               {previewStages.length === 0 || form.disciplinas.length === 0 ? (

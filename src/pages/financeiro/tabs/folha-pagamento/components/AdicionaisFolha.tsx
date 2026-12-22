@@ -86,7 +86,7 @@ function NovoAdicional({ onAdd }: { onAdd: (item: AdicionalFolha) => void }) {
   return (
     <div className="space-y-3 rounded border border-border p-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_8rem]">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor={`${id}-motivo`}>Motivo</Label>
           <Input
             id={`${id}-motivo`}
@@ -95,12 +95,12 @@ function NovoAdicional({ onAdd }: { onAdd: (item: AdicionalFolha) => void }) {
             onChange={(event) => setMotivo(event.target.value)}
           />
         </div>
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <Label htmlFor={`${id}-valor`}>Valor adicional</Label>
           <MoneyInput id={`${id}-valor`} value={valor} onChange={setValor} />
         </div>
       </div>
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Label htmlFor={`${id}-projeto`}>Projeto (opcional)</Label>
         <Select value={projetoId} onValueChange={setProjetoId}>
           <SelectTrigger id={`${id}-projeto`}>

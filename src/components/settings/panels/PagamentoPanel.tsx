@@ -71,7 +71,7 @@ export function PagamentoPanel() {
                 <Handshake className="w-6 h-6 text-ink" />
               </div>
               <div className="space-y-2">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-tag text-[11px] font-medium uppercase tracking-wider bg-brand text-ink">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-tag text-[11px] font-medium bg-brand text-ink">
                   Empresa convidada
                 </span>
                 <h3 className="text-lg font-medium text-ink">
@@ -166,7 +166,7 @@ export function PagamentoPanel() {
 
                 <dl className="grid sm:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <dt className="text-xs uppercase tracking-wider text-ink-disabled mb-1 flex items-center gap-1.5">
+                    <dt className="text-xs text-ink-disabled mb-1 flex items-center gap-1.5">
                       <CreditCard className="w-3.5 h-3.5" /> Forma de pagamento
                     </dt>
                     <dd className="text-ink font-medium">
@@ -174,7 +174,7 @@ export function PagamentoPanel() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs uppercase tracking-wider text-ink-disabled mb-1 flex items-center gap-1.5">
+                    <dt className="text-xs text-ink-disabled mb-1 flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5" /> Próxima cobrança
                     </dt>
                     <dd className="text-ink font-medium">
@@ -182,13 +182,13 @@ export function PagamentoPanel() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs uppercase tracking-wider text-ink-disabled mb-1">Período atual</dt>
+                    <dt className="text-xs text-ink-disabled mb-1">Período atual</dt>
                     <dd className="text-ink">
                       {formatDate(subscription.current_period_start)} → {formatDate(subscription.current_period_end)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs uppercase tracking-wider text-ink-disabled mb-1">Cliente desde</dt>
+                    <dt className="text-xs text-ink-disabled mb-1">Cliente desde</dt>
                     <dd className="text-ink">{formatDate(subscription.created_at)}</dd>
                   </div>
                 </dl>
@@ -235,7 +235,7 @@ export function PagamentoPanel() {
             </CardHeader>
             <CardContent className="grid gap-6 sm:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-disabled">No seu plano</p>
+                <p className="mb-2 text-xs font-medium text-ink-disabled">No seu plano</p>
                 <ul className="space-y-1.5 text-sm">
                   {capacidadeDoPlano(subscription.plan).map((linha) => (
                     <li key={linha} className="flex items-center gap-2 text-ink-soft">
@@ -246,9 +246,7 @@ export function PagamentoPanel() {
                 </ul>
               </div>
               <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-disabled">
-                  Em todos os planos
-                </p>
+                <p className="mb-2 text-xs font-medium text-ink-disabled">Em todos os planos</p>
                 <ul className="space-y-1.5 text-sm">
                   {INCLUSO_EM_TODOS.map((linha) => (
                     <li key={linha} className="flex items-center gap-2 text-ink-soft">

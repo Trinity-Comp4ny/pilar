@@ -108,7 +108,7 @@ export function DisciplinaGrupoAcoes({ nome, projetos, catalogo, onChanged }: Pr
             <DialogTitle>Renomear disciplina</DialogTitle>
           </DialogHeader>
           <div className="mt-2 space-y-1.5">
-            <Label className="text-sm">Nome *</Label>
+            <Label>Nome *</Label>
             <Input
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}

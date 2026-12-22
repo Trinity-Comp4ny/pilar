@@ -168,7 +168,7 @@ export default function ClienteConvite() {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="convite-email" className="text-ink-soft">
               E-mail
             </Label>

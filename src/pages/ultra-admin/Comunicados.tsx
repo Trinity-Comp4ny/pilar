@@ -187,7 +187,7 @@ export default function Comunicados() {
       >
         {form && (
           <div className="space-y-4">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="com-titulo">Título</Label>
               <Input
                 id="com-titulo"
@@ -198,7 +198,7 @@ export default function Comunicados() {
                 autoFocus
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="com-mensagem">Mensagem</Label>
               <Textarea
                 id="com-mensagem"
@@ -209,7 +209,7 @@ export default function Comunicados() {
               />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2 sm:col-span-2">
+              <div className="space-y-1.5 sm:col-span-2">
                 <Label>Formato</Label>
                 <EscolhaChips
                   ariaLabel="Formato"
@@ -221,7 +221,7 @@ export default function Comunicados() {
                   onChange={(v) => setForm({ ...form, formato: v as "faixa" | "modal" })}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label>Escritório</Label>
                 <Select
                   value={form.empresaId ?? TODOS}
@@ -240,7 +240,7 @@ export default function Comunicados() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label>Plano</Label>
                 <Select
                   value={form.planoSlug ?? TODOS}
@@ -265,7 +265,7 @@ export default function Comunicados() {
               Só administradores dos escritórios
             </label>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="com-link">Link (opcional)</Label>
                 <Input
                   id="com-link"
@@ -274,7 +274,7 @@ export default function Comunicados() {
                   placeholder="/gestao/financeiro ou https://..."
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="com-link-rotulo">Texto do link</Label>
                 <Input
                   id="com-link-rotulo"
@@ -286,7 +286,7 @@ export default function Comunicados() {
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="com-inicio">Início (vazio = agora)</Label>
                 <Input
                   id="com-inicio"
@@ -295,7 +295,7 @@ export default function Comunicados() {
                   onChange={(e) => setForm({ ...form, inicio: e.target.value })}
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="com-fim">Fim (opcional)</Label>
                 <Input
                   id="com-fim"

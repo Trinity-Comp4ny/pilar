@@ -66,9 +66,7 @@ export function OrigemField({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-xs">
-        {label}
-      </Label>
+      <Label htmlFor={id}>{label}</Label>
       <Select value={choice} onValueChange={handleSelect} disabled={disabled}>
         <SelectTrigger id={id}>
           <SelectValue placeholder="Selecione..." />

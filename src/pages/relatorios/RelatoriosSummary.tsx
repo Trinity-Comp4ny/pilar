@@ -19,9 +19,7 @@ export function RelatoriosSummary({ summary, tipoRelatorio, showBoth }: Relatori
       {tipoRelatorio !== "despesas" && (
         <KPICard icon={TrendingUp} label="Receitas" value={summary.totalReceitas} tone="positive" />
       )}
-      {tipoRelatorio !== "receitas" && (
-        <KPICard icon={TrendingDown} label="Despesas" value={summary.totalDespesas} tone="danger" />
-      )}
+      {tipoRelatorio !== "receitas" && <KPICard icon={TrendingDown} label="Despesas" value={summary.totalDespesas} />}
       {showBoth && (
         <KPICard
           icon={DollarSign}

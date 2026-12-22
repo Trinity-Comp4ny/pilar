@@ -132,7 +132,7 @@ export default function Previas() {
       >
         {form && (
           <div className="space-y-4">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="previa-chave">Chave (usada no código)</Label>
               <Input
                 id="previa-chave"
@@ -145,7 +145,7 @@ export default function Previas() {
                 <p className="text-xs text-danger-strong">Minúsculas, números, - ou _, começando por letra.</p>
               )}
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="previa-nome">Nome</Label>
               <Input
                 id="previa-nome"
@@ -154,7 +154,7 @@ export default function Previas() {
                 onChange={(e) => setForm({ ...form, nome: e.target.value })}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="previa-descricao">O que muda para quem ligar</Label>
               <Textarea
                 id="previa-descricao"

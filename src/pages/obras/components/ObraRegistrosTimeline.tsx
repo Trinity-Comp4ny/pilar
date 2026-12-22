@@ -91,7 +91,7 @@ export function ObraRegistrosTimeline({
     <div className="mx-auto max-w-2xl space-y-6">
       {dias.map((d) => (
         <section key={d.data} className="space-y-3" aria-label={rotuloDoDia(d.data)}>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 className="text-xs font-semibold text-muted-foreground">
             {rotuloDoDia(d.data)} · {d.registros.length} {d.registros.length === 1 ? "registro" : "registros"}
           </h3>
           {onFecharDia && (

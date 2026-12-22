@@ -260,7 +260,6 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
               density="compact"
               label="Despesas totais"
               value={stats.despesasTotal}
-              tone="danger"
               delta={{ value: Number(stats.despesasMes), invert: true }}
             />
             <KPICard
@@ -274,7 +273,6 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
               density="compact"
               label="A pagar"
               value={stats.aPagar.total}
-              tone="danger"
               subtitle={`${stats.aPagar.count} lançamento(s) pendente(s)`}
             />
           </div>

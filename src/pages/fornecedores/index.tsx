@@ -501,9 +501,7 @@ export default function Fornecedores() {
                     className="space-y-3 pt-2"
                   >
                     <div className="space-y-1.5">
-                      <Label htmlFor="nome" className="text-xs">
-                        Nome / Razão Social *
-                      </Label>
+                      <Label htmlFor="nome">Nome / Razão Social *</Label>
                       <Input
                         id="nome"
                         value={form.nome}
@@ -513,9 +511,7 @@ export default function Fornecedores() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="cnpj" className="text-xs">
-                        CNPJ
-                      </Label>
+                      <Label htmlFor="cnpj">CNPJ</Label>
                       <Input
                         id="cnpj"
                         value={form.cnpj}
@@ -533,9 +529,7 @@ export default function Fornecedores() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <Label htmlFor="contato" className="text-xs">
-                          Contato
-                        </Label>
+                        <Label htmlFor="contato">Contato</Label>
                         <Input
                           id="contato"
                           value={form.contato}
@@ -544,9 +538,7 @@ export default function Fornecedores() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor="telefone" className="text-xs">
-                          Telefone
-                        </Label>
+                        <Label htmlFor="telefone">Telefone</Label>
                         <Input
                           id="telefone"
                           value={form.telefone}
@@ -556,9 +548,7 @@ export default function Fornecedores() {
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="email" className="text-xs">
-                        Email
-                      </Label>
+                      <Label htmlFor="email">Email</Label>
                       <Input
                         id="email"
                         type="email"

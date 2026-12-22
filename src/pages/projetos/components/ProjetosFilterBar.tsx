@@ -262,7 +262,7 @@ function FilterSection({
       >
         <div className="flex items-center gap-2">
           {icon}
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</span>
+          <span className="text-xs font-medium text-muted-foreground">{title}</span>
           {count !== undefined && count > 0 && (
             <span className="text-xs bg-brand text-ink rounded-tag px-1.5 py-0 min-w-[18px] tabular-nums">{count}</span>
           )}

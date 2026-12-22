@@ -62,7 +62,7 @@ export function ObraRelatoriosTab({
             <h3 className="text-sm font-semibold text-ink">Diário por período</h3>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor="rel-de">De</Label>
               <Input
                 id="rel-de"
@@ -71,7 +71,7 @@ export function ObraRelatoriosTab({
                 onChange={(e) => setPeriodo({ ...periodo, de: e.target.value })}
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor="rel-ate">Até</Label>
               <Input
                 id="rel-ate"

@@ -358,7 +358,7 @@ export default function ProfileSetup() {
                 </div>
 
                 {ehConvidado && emailDoConvite && (
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Label htmlFor="email-convite" className="text-ink-soft">
                       E-mail
                     </Label>

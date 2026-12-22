@@ -214,7 +214,7 @@ export default function PedidosLgpd() {
           recusarAlvo && decidir.mutate({ request_id: recusarAlvo.id, acao: "recusar", motivo: motivoRecusa.trim() })
         }
       >
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="recusa-motivo">Motivo</Label>
           <Textarea
             id="recusa-motivo"

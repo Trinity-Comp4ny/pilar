@@ -335,7 +335,7 @@ export function TemplatesManager() {
             <DialogTitle>Upload de Template</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-2">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Tipo *</Label>
               <Select value={tipo} onValueChange={(v) => setTipo(v as TemplateTipo)}>
                 <SelectTrigger>
@@ -349,7 +349,7 @@ export function TemplatesManager() {
                 Templates de contrato aparecem só ao clicar em "Gerar contrato" em uma proposta aceita.
               </p>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Nome do Template *</Label>
               <Input
                 value={nome}
@@ -357,7 +357,7 @@ export function TemplatesManager() {
                 placeholder="Ex: Proposta Residencial Padrão"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Descrição</Label>
               <Input
                 value={descricao}
@@ -365,7 +365,7 @@ export function TemplatesManager() {
                 placeholder="Breve descrição do template"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Arquivo DOCX *</Label>
               <Input
                 ref={fileInputRef}

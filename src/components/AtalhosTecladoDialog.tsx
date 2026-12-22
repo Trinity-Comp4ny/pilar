@@ -28,7 +28,7 @@ export function AtalhosTecladoDialog({ open, onOpenChange }: AtalhosTecladoDialo
         <div className="space-y-5">
           {grupos.map((grupo) => (
             <section key={grupo.titulo} aria-label={grupo.titulo}>
-              <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{grupo.titulo}</h3>
+              <h3 className="mb-2 text-xs font-medium text-muted-foreground">{grupo.titulo}</h3>
               <ul className="divide-y divide-border-subtle">
                 {grupo.atalhos.map((atalho) => (
                   <li

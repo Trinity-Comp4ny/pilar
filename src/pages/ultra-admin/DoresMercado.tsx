@@ -163,7 +163,7 @@ export default function DoresMercado() {
                 <div className="grid gap-4 md:grid-cols-2">
                   {resolvem.map((g) => (
                     <div key={g.dor} className="space-y-1.5">
-                      <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{g.rotulo}</p>
+                      <p className="text-xs font-medium text-ink-muted">{g.rotulo}</p>
                       <p className="text-sm text-ink">{g.pergunta}</p>
                       <ul className="text-sm text-ink-soft">
                         {g.respostas.map((r) => (

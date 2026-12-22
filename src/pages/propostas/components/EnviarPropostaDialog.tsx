@@ -198,7 +198,7 @@ export function EnviarPropostaDialog({
           </div>
 
           <div className="space-y-3">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="enviar-email">E-mail do cliente *</Label>
               <Input
                 id="enviar-email"
@@ -210,11 +210,11 @@ export function EnviarPropostaDialog({
               />
               {emailInvalido && <p className="text-xs text-negative-strong">Digite um e-mail válido.</p>}
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="enviar-assunto">Assunto</Label>
               <Input id="enviar-assunto" value={assunto} onChange={(e) => setAssunto(e.target.value)} />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="enviar-mensagem">Mensagem (opcional)</Label>
               <Textarea
                 id="enviar-mensagem"

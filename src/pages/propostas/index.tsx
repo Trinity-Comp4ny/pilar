@@ -165,7 +165,7 @@ export default function Propostas() {
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" aria-label={`Ordenar: ${ORDENS[ordem]}`}>
+              <Button variant="outline" size="sm" aria-label={`Ordenar: ${ORDENS[ordem]}`}>
                 <ArrowUpDown className="h-4 w-4 sm:mr-1.5" />
                 <span className="max-sm:hidden">Ordenar: {ORDENS[ordem]}</span>
               </Button>
@@ -198,7 +198,7 @@ export default function Propostas() {
       <FilterPopover count={activeAdvancedFilters} onClear={clearFilters}>
         <div className="space-y-4 p-4">
           <div className="space-y-1.5">
-            <Label className="text-xs">Cliente</Label>
+            <Label>Cliente</Label>
             <Select value={filterCliente} onValueChange={setFilterCliente}>
               <SelectTrigger className="h-9 text-sm">
                 <SelectValue placeholder="Todos os clientes" />
@@ -214,7 +214,7 @@ export default function Propostas() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Tipo</Label>
+            <Label>Tipo</Label>
             <Select value={filterTipo} onValueChange={(v) => setFilterTipo(v as typeof filterTipo)}>
               <SelectTrigger className="h-9 text-sm">
                 <SelectValue />
@@ -228,7 +228,7 @@ export default function Propostas() {
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <Label className="text-xs">Período</Label>
+              <Label>Período</Label>
               <Select value={filterDateField} onValueChange={(v) => setFilterDateField(v as typeof filterDateField)}>
                 <SelectTrigger className="h-7 w-32 text-xs">
                   <SelectValue />

@@ -271,7 +271,7 @@ export function CronogramaGantt({
           {/* Coluna fixa com a árvore */}
           <div className={cn("shrink-0 border-r bg-muted/30", GANTT_LABEL_W)}>
             <div className="flex h-10 items-center border-b px-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Item</span>
+              <span className="text-[11px] font-semibold text-muted-foreground">Item</span>
             </div>
             {linhas.map((l) => (
               <div
@@ -350,10 +350,10 @@ export function CronogramaGantt({
             ))}
             {custoColunas && (
               <>
-                <div className="flex h-8 items-center border-b border-t-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex h-8 items-center border-b border-t-2 px-3 text-[11px] font-semibold text-muted-foreground">
                   Previsto no período
                 </div>
-                <div className="flex h-8 items-center border-b px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="flex h-8 items-center border-b px-3 text-[11px] font-semibold text-muted-foreground">
                   Gasto no período
                 </div>
               </>

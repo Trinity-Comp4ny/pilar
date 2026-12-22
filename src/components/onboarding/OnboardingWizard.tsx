@@ -222,7 +222,7 @@ export function OnboardingWizard({
 
           {tela === TELA.aprofundamento && dorPrincipal && (
             <>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{rotuloDaDor(dorPrincipal)}</p>
+              <p className="text-xs font-medium text-ink-muted">{rotuloDaDor(dorPrincipal)}</p>
               <Titulo>{APROFUNDAMENTO[dorPrincipal].pergunta}</Titulo>
               <EscolhaChips
                 ariaLabel={APROFUNDAMENTO[dorPrincipal].pergunta}
@@ -296,9 +296,7 @@ export function OnboardingWizard({
 
           {tela === TELA.previa && (
             <>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
-                {dorPrincipal ? rotuloDaDor(dorPrincipal) : "Pilar"}
-              </p>
+              <p className="text-xs font-medium text-ink-muted">{dorPrincipal ? rotuloDaDor(dorPrincipal) : "Pilar"}</p>
               <Titulo>{PREVIA_DA_DOR[dorPrincipal ?? "outra"].titulo}</Titulo>
               <ul className="space-y-3">
                 {PREVIA_DA_DOR[dorPrincipal ?? "outra"].itens.map((item) => (

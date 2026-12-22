@@ -112,7 +112,7 @@ export function NotificacoesPanel() {
 
           {outros.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Outros aparelhos</p>
+              <p className="text-xs font-medium text-muted-foreground">Outros aparelhos</p>
               <ul className="divide-y divide-black/5 rounded-lg border border-black/5">
                 {outros.map((a) => {
                   const Icone = ehCelular(a.aparelho) ? Smartphone : Laptop;

@@ -27,6 +27,7 @@ import { useProjetoDisciplinas } from "@/hooks/useProjetoDisciplinas";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BusyMark } from "@/components/motion/BusyMark";
+import { TituloSecao } from "@/components/TituloSecao";
 
 interface ProjetoFormDialogProps {
   open: boolean;
@@ -257,8 +258,8 @@ export function ProjetoFormDialog({
             {step === 1 && (
               <div className="space-y-4">
                 {!form.isEditMode && templatesData.length > 0 && (
-                  <div className="space-y-2 p-3 bg-muted/50 rounded-lg border border-dashed">
-                    <Label className="text-xs text-muted-foreground">Criar a partir de template</Label>
+                  <div className="space-y-1.5 p-3 bg-muted/50 rounded-lg border border-dashed">
+                    <Label className="text-muted-foreground">Criar a partir de template</Label>
                     <Select onValueChange={form.applyTemplate}>
                       <SelectTrigger className="h-9">
                         <SelectValue placeholder="Selecione um template (opcional)" />
@@ -276,7 +277,7 @@ export function ProjetoFormDialog({
 
                 {/* Nome + Cliente na mesma linha */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Label htmlFor="nome">Nome do Projeto *</Label>
                     <Input
                       id="nome"
@@ -297,7 +298,7 @@ export function ProjetoFormDialog({
                       </p>
                     )}
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Label htmlFor="cliente">Cliente</Label>
                     <Select
                       value={form.formData.cliente_id}
@@ -337,7 +338,7 @@ export function ProjetoFormDialog({
                     value={form.formData.prioridade}
                     onChange={(value) => form.handleInputChange("prioridade", value)}
                   />
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Label htmlFor="area_m2">Área (m²)</Label>
                     <Input
                       id="area_m2"
@@ -349,7 +350,7 @@ export function ProjetoFormDialog({
                     />
                   </div>
                   {form.isEditMode && (
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <Label htmlFor="placa_status">Placa</Label>
                       <PlacaSelect
                         id="placa_status"
@@ -361,12 +362,12 @@ export function ProjetoFormDialog({
                 </div>
 
                 <div className="space-y-3 p-3 bg-muted/30 rounded-lg border">
-                  <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
-                    <MapPin size={12} /> Localização da Obra
-                  </Label>
+                  <TituloSecao>
+                    <MapPin size={12} /> Localização da obra
+                  </TituloSecao>
                   <div className="grid grid-cols-4 gap-3">
                     <div className="space-y-1.5">
-                      <Label className="text-xs">CEP</Label>
+                      <Label>CEP</Label>
                       <div className="relative">
                         <Input
                           value={form.formData.loc_cep}
@@ -386,7 +387,7 @@ export function ProjetoFormDialog({
                       </div>
                     </div>
                     <div className="col-span-2 space-y-1.5">
-                      <Label className="text-xs">Logradouro</Label>
+                      <Label>Logradouro</Label>
                       <Input
                         value={form.formData.loc_logradouro}
                         onChange={(e) => form.handleInputChange("loc_logradouro", e.target.value)}
@@ -395,7 +396,7 @@ export function ProjetoFormDialog({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Número</Label>
+                      <Label>Número</Label>
                       <Input
                         value={form.formData.loc_numero}
                         onChange={(e) => form.handleInputChange("loc_numero", e.target.value)}
@@ -406,7 +407,7 @@ export function ProjetoFormDialog({
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Bairro</Label>
+                      <Label>Bairro</Label>
                       <Input
                         value={form.formData.loc_bairro}
                         onChange={(e) => form.handleInputChange("loc_bairro", e.target.value)}
@@ -415,7 +416,7 @@ export function ProjetoFormDialog({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Cidade</Label>
+                      <Label>Cidade</Label>
                       <Input
                         value={form.formData.loc_cidade}
                         onChange={(e) => form.handleInputChange("loc_cidade", e.target.value)}
@@ -424,7 +425,7 @@ export function ProjetoFormDialog({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Estado</Label>
+                      <Label>Estado</Label>
                       <Select
                         value={form.formData.loc_estado}
                         onValueChange={(v) => form.handleInputChange("loc_estado", v)}
@@ -440,14 +441,12 @@ export function ProjetoFormDialog({
                   </div>
                 </div>
                 <div className="space-y-3 pt-3 border-t">
-                  <Label className="text-xs uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                  <TituloSecao>
                     <Calendar size={12} /> Prazos
-                  </Label>
+                  </TituloSecao>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="dataInicio" className="text-xs">
-                        Início
-                      </Label>
+                      <Label htmlFor="dataInicio">Início</Label>
                       <DatePicker
                         id="dataInicio"
                         value={form.formData.data_inicio}
@@ -455,9 +454,7 @@ export function ProjetoFormDialog({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="prazoDiasUteis" className="text-xs">
-                        Prazo (dias úteis)
-                      </Label>
+                      <Label htmlFor="prazoDiasUteis">Prazo (dias úteis)</Label>
                       <Input
                         id="prazoDiasUteis"
                         type="number"
@@ -475,9 +472,7 @@ export function ProjetoFormDialog({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="dataPrevisao" className="text-xs">
-                        Previsão
-                      </Label>
+                      <Label htmlFor="dataPrevisao">Previsão</Label>
                       <DatePicker
                         id="dataPrevisao"
                         value={form.formData.data_previsao}
@@ -486,9 +481,7 @@ export function ProjetoFormDialog({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="dataFinal" className="text-xs">
-                        Final Real
-                      </Label>
+                      <Label htmlFor="dataFinal">Final Real</Label>
                       <DatePicker
                         id="dataFinal"
                         value={form.formData.data_final}
@@ -499,7 +492,7 @@ export function ProjetoFormDialog({
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-3 border-t">
+                <div className="space-y-1.5 pt-3 border-t">
                   <Label htmlFor="observacao">Observação Geral</Label>
                   <Textarea
                     id="observacao"

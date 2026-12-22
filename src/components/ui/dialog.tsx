@@ -99,7 +99,8 @@ const DialogContent = React.forwardRef<
   }
 >(({ className, overlayClassName, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
   const foco = useRestaurarFoco(onOpenAutoFocus, onCloseAutoFocus);
-  // Diálogo de layout próprio (`p-0`: cabeçalho, abas e rodapé com padding interno). No celular
+  // Diálogo de layout próprio (`p-0`: cabeçalho, abas e rodapé com padding interno). O `sm:p-0`
+  // tira também o `sm:p-6` padrão, que o `p-0` do chamador não alcança. No celular
   // o painel não soma o padding dele por fora: somado, o conteúdo ficava espremido no meio.
   const layoutProprio = SEM_PADDING.test(className ?? "");
   return (
@@ -113,7 +114,7 @@ const DialogContent = React.forwardRef<
           // `max-md:w-full` vence larguras próprias (`w-[96vw]`), que deixavam uma faixa à direita.
           "max-md:inset-x-0 max-md:bottom-0 max-md:left-0 max-md:top-auto max-md:w-full max-md:max-h-[92dvh] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none max-md:rounded-t-[26px] max-md:border-x-0 max-md:border-b-0 max-md:duration-[420ms] max-md:data-[state=closed]:duration-200 max-md:data-[state=closed]:slide-out-to-bottom max-md:data-[state=open]:slide-in-from-bottom",
           layoutProprio
-            ? "max-md:pb-[env(safe-area-inset-bottom)] max-md:pt-6"
+            ? "sm:p-0 max-md:pb-[env(safe-area-inset-bottom)] max-md:pt-6"
             : "max-md:px-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:pt-8",
           className
         )}
@@ -148,7 +149,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+    className={cn("text-base font-semibold leading-none tracking-tight", className)}
     {...props}
   />
 ));

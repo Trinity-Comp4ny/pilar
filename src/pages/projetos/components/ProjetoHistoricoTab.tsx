@@ -102,7 +102,7 @@ export function ProjetoHistoricoTab({ projetoId, disciplinas, abrirAditivos }: P
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label htmlFor="historico-tipo">Tipo de evento</Label>
             <select
               id="historico-tipo"
@@ -118,7 +118,7 @@ export function ProjetoHistoricoTab({ projetoId, disciplinas, abrirAditivos }: P
               ))}
             </select>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label htmlFor="historico-inicio">De</Label>
             <Input
               id="historico-inicio"
@@ -128,7 +128,7 @@ export function ProjetoHistoricoTab({ projetoId, disciplinas, abrirAditivos }: P
               onChange={(e) => setInicio(e.target.value)}
             />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label htmlFor="historico-fim">Até</Label>
             <Input
               id="historico-fim"

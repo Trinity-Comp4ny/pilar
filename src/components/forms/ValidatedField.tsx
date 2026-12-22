@@ -80,7 +80,7 @@ export function ValidatedField({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-xs">
+      <Label htmlFor={id}>
         {label} {required && <span className="text-destructive">*</span>}
       </Label>
       <div className="relative">

@@ -159,11 +159,11 @@ export function ContatosCliente({ cliente, podeEditar }: Props) {
         submitDisabled={!podeSalvar}
       >
         <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="contato-nome">Nome</Label>
             <Input id="contato-nome" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="contato-cargo">Cargo</Label>
             <Input
               id="contato-cargo"
@@ -173,7 +173,7 @@ export function ContatosCliente({ cliente, podeEditar }: Props) {
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="contato-email">E-mail</Label>
               <Input
                 id="contato-email"
@@ -184,7 +184,7 @@ export function ContatosCliente({ cliente, podeEditar }: Props) {
               />
               {emailInvalido && <p className="text-xs text-danger-mid">E-mail inválido.</p>}
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="contato-telefone">Celular</Label>
               <Input
                 id="contato-telefone"

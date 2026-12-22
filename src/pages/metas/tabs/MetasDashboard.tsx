@@ -183,7 +183,7 @@ export default function MetasDashboard({ onCreate }: MetasDashboardProps) {
 
       <div className="flex flex-wrap items-end gap-4">
         <div className="space-y-1.5 w-full sm:w-56">
-          <Label className="text-xs">Para quem</Label>
+          <Label>Para quem</Label>
           <Select value={escopoFiltro} onValueChange={setEscopoFiltro}>
             <SelectTrigger className="h-9">
               <SelectValue />
@@ -199,7 +199,7 @@ export default function MetasDashboard({ onCreate }: MetasDashboardProps) {
           </Select>
         </div>
         <div className="space-y-1.5 w-full sm:w-48">
-          <Label className="text-xs">Situação</Label>
+          <Label>Situação</Label>
           <Select value={statusFiltro} onValueChange={setStatusFiltro}>
             <SelectTrigger className="h-9">
               <SelectValue />

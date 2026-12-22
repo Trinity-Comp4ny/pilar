@@ -131,7 +131,7 @@ export function DisciplinasSection({
       {/* Fluxo selector — inside disciplinas section, only when no disciplines yet */}
       {showFluxoSelector && (
         <div className="mb-4 p-3 bg-info-soft/50 rounded-lg border border-dashed border-info-mid-border">
-          <Label className="text-xs text-muted-foreground flex items-center gap-1.5 mb-2">
+          <Label className="text-muted-foreground flex items-center gap-1.5 mb-2">
             <GitBranch className="h-3.5 w-3.5" />
             Aplicar fluxo de disciplinas
           </Label>
@@ -315,10 +315,8 @@ export function DisciplinasSection({
                                 </div>
                               )}
                               <div className="grid grid-cols-3 gap-2">
-                                <div className="space-y-1">
-                                  <Label className="text-xs text-muted-foreground uppercase tracking-wide">
-                                    Início
-                                  </Label>
+                                <div className="space-y-1.5">
+                                  <Label className="text-muted-foreground">Início</Label>
                                   <DatePicker
                                     value={resp.data_inicio}
                                     onChange={(v) => onUpdateRespDatas(idx, rIdx, "data_inicio", v)}
@@ -334,10 +332,8 @@ export function DisciplinasSection({
                                     <p className="text-xs text-attention-mid">Fora do prazo do projeto</p>
                                   )}
                                 </div>
-                                <div className="space-y-1">
-                                  <Label className="text-xs text-muted-foreground uppercase tracking-wide">
-                                    Previsão
-                                  </Label>
+                                <div className="space-y-1.5">
+                                  <Label className="text-muted-foreground">Previsão</Label>
                                   {semPrazo ? (
                                     <div className="h-9 flex items-center gap-1.5 px-2 rounded-md border border-dashed bg-muted text-xs text-muted-foreground">
                                       <Info className="h-3 w-3 shrink-0" />
@@ -365,10 +361,8 @@ export function DisciplinasSection({
                                     <p className="text-xs text-attention-mid">Fora do prazo do projeto</p>
                                   )}
                                 </div>
-                                <div className="space-y-1">
-                                  <Label className="text-xs text-muted-foreground uppercase tracking-wide">
-                                    Conclusão
-                                  </Label>
+                                <div className="space-y-1.5">
+                                  <Label className="text-muted-foreground">Conclusão</Label>
                                   <DatePicker
                                     value={resp.data_final}
                                     onChange={(v) => onUpdateRespDatas(idx, rIdx, "data_final", v)}
@@ -413,7 +407,7 @@ export function DisciplinasSection({
                           </Select>
                           <div className="grid grid-cols-3 gap-1.5">
                             <div className="space-y-0.5">
-                              <Label className="text-xs text-muted-foreground">Início</Label>
+                              <Label className="text-muted-foreground">Início</Label>
                               <DatePicker
                                 value={newFormResp.data_inicio}
                                 onChange={(v) => onNewFormRespChange({ ...newFormResp, data_inicio: v })}
@@ -422,7 +416,7 @@ export function DisciplinasSection({
                               />
                             </div>
                             <div className="space-y-0.5">
-                              <Label className="text-xs text-muted-foreground">Previsão</Label>
+                              <Label className="text-muted-foreground">Previsão</Label>
                               <DatePicker
                                 value={newFormResp.data_previsao}
                                 onChange={(v) => onNewFormRespChange({ ...newFormResp, data_previsao: v })}
@@ -431,7 +425,7 @@ export function DisciplinasSection({
                               />
                             </div>
                             <div className="space-y-0.5">
-                              <Label className="text-xs text-muted-foreground">Final</Label>
+                              <Label className="text-muted-foreground">Final</Label>
                               <DatePicker
                                 value={newFormResp.data_final}
                                 onChange={(v) => onNewFormRespChange({ ...newFormResp, data_final: v })}
@@ -492,8 +486,8 @@ export function DisciplinasSection({
       <div className="mt-3">
         {showAddForm ? (
           <div className="bg-muted p-4 rounded-lg border space-y-4">
-            <div className="space-y-1">
-              <Label className="text-xs">Disciplina</Label>
+            <div className="space-y-1.5">
+              <Label>Disciplina</Label>
               <Select
                 value={tempDisciplina.disciplina}
                 onValueChange={(val) => onTempDisciplinaChange({ ...tempDisciplina, disciplina: val })}
@@ -516,8 +510,8 @@ export function DisciplinasSection({
                 </p>
               )}
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Responsável</Label>
+            <div className="space-y-1.5">
+              <Label>Responsável</Label>
               <Select
                 value={
                   tempDisciplina.tipo_execucao === "terceirizada" ? "__terceirizada__" : tempDisciplina.responsavel_id
@@ -551,8 +545,8 @@ export function DisciplinasSection({
               </Select>
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs">Prioridade</Label>
+            <div className="space-y-1.5">
+              <Label>Prioridade</Label>
               <EscolhaChips
                 ariaLabel="Prioridade"
                 opcoes={PRIORITY_OPTIONS.map((p) => ({ value: p, label: PROJECT_PRIORITY_CONFIG[p].label }))}
@@ -568,8 +562,8 @@ export function DisciplinasSection({
             )}
 
             <div className="grid grid-cols-3 gap-2">
-              <div className="space-y-1">
-                <Label className="text-xs">Início</Label>
+              <div className="space-y-1.5">
+                <Label>Início</Label>
                 <DatePicker
                   value={tempDisciplina.data_inicio?.slice(0, 10)}
                   onChange={(v) => onTempDisciplinaChange({ ...tempDisciplina, data_inicio: v })}
@@ -583,8 +577,8 @@ export function DisciplinasSection({
                   <p className="text-xs text-attention-mid">Fora do prazo do projeto</p>
                 )}
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Previsão</Label>
+              <div className="space-y-1.5">
+                <Label>Previsão</Label>
                 <DatePicker
                   value={tempDisciplina.data_previsao?.slice(0, 10)}
                   onChange={(v) => onTempDisciplinaChange({ ...tempDisciplina, data_previsao: v })}
@@ -598,8 +592,8 @@ export function DisciplinasSection({
                   <p className="text-xs text-attention-mid">Fora do prazo do projeto</p>
                 )}
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Final</Label>
+              <div className="space-y-1.5">
+                <Label>Final</Label>
                 <DatePicker
                   value={tempDisciplina.data_final?.slice(0, 10)}
                   onChange={(v) => onTempDisciplinaChange({ ...tempDisciplina, data_final: v })}

@@ -64,6 +64,7 @@ import { ORDEM_LABEL, type OrdemDisc } from "../lib/ordemDisciplinas";
 import { FluxoPipeline } from "./FluxoPipeline";
 import { DisciplinaExcluirDialog } from "./DisciplinaConfirmDialogs";
 import { DisciplinaConfirmDialogs } from "./DisciplinaConfirmDialogs";
+import { TituloSecao } from "@/components/TituloSecao";
 
 // Campo da UI → coluna do banco (espelha o mapa de ProjetoDetailTabs).
 const DISC_DB_FIELD: Partial<Record<keyof DisciplinaResponsavel, keyof ProjetoDisciplinaDB>> = {
@@ -377,10 +378,10 @@ export function ProjectDetailDialog({
             primary={
               <div className="h-full overflow-y-auto px-4 py-4 md:px-8 md:py-6">
                 <div className="flex items-center justify-between mb-3">
-                  <Label className="text-xs font-semibold uppercase text-muted-foreground flex items-center gap-1.5">
+                  <TituloSecao>
                     <Layers className="h-3.5 w-3.5" />
                     Disciplinas ({disciplinasLegacy.length})
-                  </Label>
+                  </TituloSecao>
                   <div className="flex items-center gap-2">
                     {disciplinasLegacy.some((d) => d.etapa != null) && (
                       <ViewSwitcher
@@ -590,7 +591,7 @@ export function ProjectDetailDialog({
                 )}
 
                 <div className="mt-4 pt-3 border-t">
-                  <Label htmlFor="obs-projeto" className="text-xs uppercase text-muted-foreground">
+                  <Label htmlFor="obs-projeto" className="uppercase text-muted-foreground">
                     Observações
                   </Label>
                   <Textarea
@@ -610,7 +611,7 @@ export function ProjectDetailDialog({
                 </div>
 
                 <div className="mt-6 pt-5 border-t">
-                  <Label className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase text-muted-foreground">
+                  <Label className="mb-2 flex items-center gap-1.5 font-semibold uppercase text-muted-foreground">
                     <Link2 className="h-3.5 w-3.5" /> Links
                   </Label>
                   <LinksEditor value={projetoLinks} onChange={(n) => salvarAtividades.mutate({ links: n })} />
@@ -619,7 +620,7 @@ export function ProjectDetailDialog({
             }
             secondary={
               <div className="flex h-full flex-col bg-muted/10 px-4 py-4 md:px-6 md:py-5">
-                <Label className="mb-3 flex shrink-0 items-center gap-2 text-sm font-semibold">
+                <Label className="mb-3 flex shrink-0 items-center gap-2 font-semibold">
                   <MessageSquare className="h-4 w-4" /> Atividades
                 </Label>
                 <div className="min-h-0 flex-1">

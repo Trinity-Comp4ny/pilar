@@ -287,7 +287,7 @@ export default function RelatoriosRentabilidade({ modo }: Props) {
       {/* Resumo */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <KPICard icon={TrendingUp} label="Receita" value={totais.receita} tone="positive" />
-        <KPICard icon={TrendingDown} label="Custo" value={totais.custo} tone="danger" />
+        <KPICard icon={TrendingDown} label="Custo" value={totais.custo} />
         <KPICard
           icon={DollarSign}
           label={`Margem (${toPct(totais.margem_pct)})`}
