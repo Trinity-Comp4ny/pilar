@@ -108,7 +108,7 @@ export function TelaObra({ ato }: { ato: number }) {
           >
             <div className="mb-3 flex items-center justify-between">
               <p className="text-[12px] font-medium text-ink">Diário de hoje</p>
-              <span className="flex items-center gap-1.5 rounded-full bg-positive/10 px-2 py-0.5 text-[9.5px] font-medium text-positive-strong">
+              <span className="flex items-center gap-1.5 rounded-tag bg-positive/10 px-2 py-0.5 text-[9.5px] font-medium text-positive-strong">
                 <m.span
                   className="h-1.5 w-1.5 rounded-full bg-positive"
                   animate={{ opacity: [1, 0.3, 1] }}

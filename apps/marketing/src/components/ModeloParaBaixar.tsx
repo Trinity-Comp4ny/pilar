@@ -29,8 +29,8 @@ export function ModeloParaBaixar({ arquivo, formatos, evento, local, previa, chi
                 onClick={() => trackCta(`baixar_${evento}_${formato.extensao}`, local)}
                 className={
                   i === 0
-                    ? "inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper hover:bg-ink/85"
-                    : "inline-flex items-center gap-2 rounded-full border border-paper-border px-5 py-2.5 text-[13.5px] font-medium text-ink hover:border-ink/40"
+                    ? "inline-flex items-center gap-2 rounded-control bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper hover:bg-ink/85"
+                    : "inline-flex items-center gap-2 rounded-control border border-paper-border px-5 py-2.5 text-[13.5px] font-medium text-ink hover:border-ink/40"
                 }
               >
                 <Download className="h-4 w-4" /> {formato.rotulo}
@@ -42,7 +42,7 @@ export function ModeloParaBaixar({ arquivo, formatos, evento, local, previa, chi
             alt={previa.alt}
             width={previa.largura}
             height={previa.altura}
-            className="h-auto w-full rounded-[20px] border border-paper-border/80"
+            className="h-auto w-full rounded-2xl border border-paper-border/80"
           />
         </div>
         <aside className="h-fit lg:sticky lg:top-28">{children}</aside>

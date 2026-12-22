@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 /**
- * Botão principal da landing: pílula inteira no verde da marca, com tinta
- * escura por cima (a regra da marca: o verde é fundo, nunca texto).
+ * Botão principal da landing: inteiro no verde da marca, com tinta escura por
+ * cima (a regra da marca: o verde é fundo, nunca texto). O canto vem do tema
+ * (src/styles/tema.css), o mesmo do app.
  *
  * A seta é reta e aponta para a direita; no hover ela gira para cima, no gesto
  * de "abrir". Antes o botão era partido, com só a ponta verde e uma seta
@@ -54,7 +55,7 @@ export function SplitButton({
   const m = MEDIDAS[tamanho];
 
   const classe = [
-    "group inline-flex items-center justify-center rounded-full font-medium transition-colors",
+    "group inline-flex items-center justify-center rounded-control font-medium transition-colors",
     m.corpo,
     fantasma
       ? "border border-paper-border bg-frame text-ink hover:bg-paper-alt"

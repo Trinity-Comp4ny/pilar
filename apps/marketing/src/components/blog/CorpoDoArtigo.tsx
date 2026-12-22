@@ -85,7 +85,7 @@ export function Markdown({ blocos }: { blocos: Bloco[] }) {
             return (
               <blockquote
                 key={i}
-                className="my-7 rounded-[18px] border-l-[3px] border-modulo-gestao-strong bg-card-brand-soft px-6 py-5 text-[15.5px] leading-relaxed text-ink"
+                className="my-7 rounded-xl border-l-[3px] border-modulo-gestao-strong bg-card-brand-soft px-6 py-5 text-[15.5px] leading-relaxed text-ink"
               >
                 {inline(b.texto)}
               </blockquote>
@@ -110,7 +110,7 @@ export function Markdown({ blocos }: { blocos: Bloco[] }) {
           }
           case "tabela":
             return (
-              <div key={i} className="my-7 overflow-x-auto rounded-[18px] border border-paper-border/80">
+              <div key={i} className="my-7 overflow-x-auto rounded-xl border border-paper-border/80">
                 <table className="w-full min-w-[520px] border-collapse text-left text-[14px]">
                   <thead className="bg-paper-alt text-xs uppercase tracking-widest text-ink-muted">
                     <tr>

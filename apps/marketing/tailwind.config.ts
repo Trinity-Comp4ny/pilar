@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 // Reaproveita o tema (cores/tokens/keyframes) do app raiz — fonte única de
 // verdade (ADR 0008 + 0021). Aqui só entram o `content` deste workspace e o
-// que é exclusivo da landing: a família Geist e os tons de cartão/moldura.
+// que é exclusivo da landing: os tons de cartão/moldura.
 import rootConfig from "../../tailwind.config";
 
 export default {
@@ -11,17 +11,7 @@ export default {
     ...rootConfig.theme,
     extend: {
       ...rootConfig.theme?.extend,
-      fontFamily: {
-        sans: ["Geist", "Inter", "system-ui", "sans-serif"],
-      },
-      // A landing entra no tema do app (src/styles/tema.css) no PR próprio dela; até lá,
-      // cantos e pesos ficam como estavam.
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-      },
-      fontWeight: {},
+      // Canto, peso e fonte vêm do tema (src/styles/tema.css), pelo config do app raiz.
       colors: {
         ...((rootConfig.theme?.extend as Record<string, unknown>)?.colors as Record<string, unknown>),
         // Superfície da moldura e dos cartões claros sobre o fundo cinza.

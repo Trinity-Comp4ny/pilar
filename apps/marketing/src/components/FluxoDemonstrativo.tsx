@@ -50,7 +50,7 @@ export function FluxoDemonstrativo({ tipo = "projeto" }: { tipo?: keyof typeof F
   const atual = fluxo[indice];
 
   return (
-    <section className="mx-auto my-12 max-w-5xl rounded-3xl border border-paper-border bg-frame p-5 md:p-9">
+    <section className="mx-auto my-12 max-w-5xl rounded-2xl border border-paper-border bg-frame p-5 md:p-9">
       <h2 className="text-2xl font-medium text-ink">
         {tipo === "agente" ? "Da solicitação ao lançamento" : "Da proposta ao acompanhamento do cliente"}
       </h2>
@@ -62,7 +62,7 @@ export function FluxoDemonstrativo({ tipo = "projeto" }: { tipo?: keyof typeof F
             type="button"
             aria-pressed={indice === posicao}
             onClick={() => setIndice(posicao)}
-            className="rounded-full border border-paper-border px-4 py-2 font-medium text-ink aria-pressed:bg-card-brand"
+            className="rounded-control border border-paper-border px-4 py-2 font-medium text-ink aria-pressed:bg-card-brand"
           >
             {item.etapa}
           </button>

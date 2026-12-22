@@ -98,7 +98,7 @@ export function LandingFooter() {
                     rel="noopener noreferrer"
                     aria-label={rede.rotulo}
                     title={rede.rotulo}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 text-ink/75 transition-colors hover:border-ink/40 hover:text-ink"
+                    className="flex h-9 w-9 items-center justify-center rounded-control border border-ink/15 text-ink/75 transition-colors hover:border-ink/40 hover:text-ink"
                   >
                     <IconeRede nome={rede.nome} />
                   </a>

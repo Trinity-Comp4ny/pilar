@@ -29,7 +29,7 @@ export function CalculadoraMargem() {
       />
       <section className="bg-paper px-5 pb-16 md:px-10">
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
-          <div className="space-y-4 rounded-[20px] border border-paper-border p-6">
+          <div className="space-y-4 rounded-2xl border border-paper-border p-6">
             <label className="block text-sm font-medium text-ink">
               Receita da obra (R$)
               <input
@@ -38,7 +38,7 @@ export function CalculadoraMargem() {
                 value={receita}
                 onChange={(event) => setReceita(event.target.value)}
                 placeholder="Ex.: 150.000,00"
-                className="mt-2 block w-full rounded-lg border border-paper-border bg-paper px-3 py-2"
+                className="mt-2 block w-full rounded-md border border-paper-border bg-paper px-3 py-2"
               />
             </label>
             <label className="block text-sm font-medium text-ink">
@@ -49,14 +49,14 @@ export function CalculadoraMargem() {
                 value={custo}
                 onChange={(event) => setCusto(event.target.value)}
                 placeholder="Ex.: 120.000,00"
-                className="mt-2 block w-full rounded-lg border border-paper-border bg-paper px-3 py-2"
+                className="mt-2 block w-full rounded-md border border-paper-border bg-paper px-3 py-2"
               />
             </label>
             <p className="text-sm text-ink-muted">
               Se você cobra por administração, use a sua remuneração e os custos de prestar esse serviço.
             </p>
           </div>
-          <div aria-live="polite" className="rounded-[20px] bg-card-brand-soft p-6 text-ink">
+          <div aria-live="polite" className="rounded-2xl bg-card-brand-soft p-6 text-ink">
             <h2 className="mb-3 text-lg font-medium">Resultado da obra</h2>
             {resultado === null ? (
               <p className="text-sm">

@@ -155,7 +155,7 @@ export function SeoLanding({ tipo }: { tipo: keyof typeof paginas }) {
           <BotoesCta local={tipo} />
           <div className={`mt-10 grid gap-4 md:grid-cols-3`}>
             {pagina.secoes.map((secao) => (
-              <div key={secao.titulo} className="rounded-[20px] bg-card-brand-soft p-6">
+              <div key={secao.titulo} className="rounded-2xl bg-card-brand-soft p-6">
                 <h2 className="mb-3 text-lg font-medium text-ink">{secao.titulo}</h2>
                 <p className="mb-4 text-sm leading-relaxed text-ink-soft">{secao.texto}</p>
                 {"link" in secao && "rotulo" in secao && (
@@ -187,7 +187,7 @@ export function SeoLanding({ tipo }: { tipo: keyof typeof paginas }) {
                 ].map((plano) => (
                   <article
                     key={plano.nome}
-                    className="rounded-[20px] border border-paper-border/80 bg-card-brand-soft p-6"
+                    className="rounded-2xl border border-paper-border/80 bg-card-brand-soft p-6"
                   >
                     <h3 className="mb-3 text-sm font-medium text-ink">{plano.nome}</h3>
                     <p className="text-3xl font-medium tracking-tight text-ink">{plano.preco}</p>

@@ -40,7 +40,7 @@ export function InicioAssistidoSection({ contexto }: { contexto: string }) {
           ))}
         </ol>
 
-        <Reveal variant="up" className="grid gap-8 rounded-[24px] bg-card-brand-soft/50 p-6 md:grid-cols-2 md:p-8">
+        <Reveal variant="up" className="grid gap-8 rounded-2xl bg-card-brand-soft/50 p-6 md:grid-cols-2 md:p-8">
           <div>
             <h3 className="mb-3 text-[19px] font-medium text-ink">O atendimento do plano continua incluído</h3>
             <p className="text-[14px] leading-relaxed text-ink-soft">

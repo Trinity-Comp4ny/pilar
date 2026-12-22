@@ -1,7 +1,7 @@
 # Trocar botão, cor, fonte e canto num lugar só
 
-Tudo o que muda o jeito do app está em [`src/styles/tema.css`](../../src/styles/tema.css). Nenhuma
-tela define canto de botão, fonte ou verde por conta própria.
+Tudo o que muda o jeito do app e da landing está em [`src/styles/tema.css`](../../src/styles/tema.css).
+Nenhuma tela define canto de botão, fonte ou verde por conta própria.
 
 ## Pelo celular ou pelo computador
 
@@ -28,7 +28,11 @@ Continuam redondos por natureza: avatar, interruptor, rádio, barra de progresso
 barra flutuante do celular.
 
 `src/lib/tema.ts` guarda o mesmo padrão para a tela de Aparência; `tema.test.ts` reprova se os dois
-divergirem. `src/styles/cantos.test.ts` reprova `<Button>` ou `<Badge>` com canto próprio.
+divergirem. `src/styles/cantos.test.ts` reprova `<Button>` ou `<Badge>` com canto próprio,
+e pílula ou canto de cartão escrito à mão na landing.
+
+A landing segue as mesmas variáveis. A tela de Aparência só testa o app: o site muda quando o
+`tema.css` muda. Cartão grande da landing usa `rounded-2xl` (canto do cartão + 4 px).
 
 ## Bibliotecas
 

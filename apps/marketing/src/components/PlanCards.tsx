@@ -29,14 +29,14 @@ export function PlanCards({ contexto }: { contexto: string }) {
       {PLANOS.map((p) => (
         <RevealGroup.Item key={p.slug} variant="scale" className="h-full">
           <div
-            className={`relative flex h-full flex-col rounded-[26px] p-7 md:p-8 ${
+            className={`relative flex h-full flex-col rounded-2xl p-7 md:p-8 ${
               p.destaque
                 ? "border-2 border-brand bg-frame shadow-[0_24px_60px_-30px_rgba(0,0,0,0.35)]"
                 : "border border-paper-border bg-frame"
             }`}
           >
             {p.destaque && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-tag bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink">
                 Recomendado
               </span>
             )}
@@ -60,7 +60,7 @@ export function PlanCards({ contexto }: { contexto: string }) {
               }}
               onAuxClick={anexarOrigem}
               aria-label={`Assinar o plano ${p.nome}`}
-              className={`flex h-11 items-center justify-center rounded-full text-[14px] font-medium transition-colors ${
+              className={`flex h-11 items-center justify-center rounded-control text-[14px] font-medium transition-colors ${
                 p.destaque ? "bg-brand text-ink hover:bg-brand/85" : "bg-paper-alt text-ink hover:bg-paper-border/60"
               }`}
             >
@@ -98,7 +98,7 @@ export function PlanCards({ contexto }: { contexto: string }) {
 /** Faixa do que vem em qualquer plano: é o argumento, não um detalhe. */
 export function IncluidoEmTodos() {
   return (
-    <div className="rounded-[26px] border border-paper-border bg-card-brand-soft/50 p-7 md:p-9">
+    <div className="rounded-2xl border border-paper-border bg-card-brand-soft/50 p-7 md:p-9">
       <p className="mb-5 text-[15px] font-medium text-ink">Em qualquer plano, sem exceção</p>
       <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
         {INCLUSO_EM_TODOS.map((item) => (

@@ -82,7 +82,7 @@ export function NoPilar({
 }) {
   return (
     <section className="bg-paper px-5 pb-16 md:px-10 md:pb-20">
-      <div className="mx-auto max-w-6xl rounded-[24px] bg-card-brand-soft p-7 md:p-10">
+      <div className="mx-auto max-w-6xl rounded-2xl bg-card-brand-soft p-7 md:p-10">
         <p className="mb-3 text-[24px] font-medium leading-[1.15] tracking-[-0.025em] text-ink">{titulo}</p>
         <p className="mb-6 max-w-2xl text-[14.5px] leading-relaxed text-ink-soft">{texto}</p>
         <div className="flex flex-wrap items-center gap-4">
@@ -128,7 +128,7 @@ export function Ferramentas() {
             <Link
               key={f.slug}
               to={`/ferramentas/${f.slug}`}
-              className="group flex h-full flex-col rounded-[22px] bg-card-brand-soft p-7 transition-colors hover:bg-card-brand-soft/80 md:p-9"
+              className="group flex h-full flex-col rounded-2xl bg-card-brand-soft p-7 transition-colors hover:bg-card-brand-soft/80 md:p-9"
             >
               <h2 className="mb-3 text-[24px] font-medium leading-snug tracking-[-0.02em] text-ink">{f.nome}</h2>
               <p className="mb-6 flex-1 text-[14.5px] leading-relaxed text-ink-soft">{f.resumo}</p>
@@ -242,7 +242,7 @@ export function CalculadoraHonorarios() {
             {CAMPOS.map((c) => (
               <label key={c.chave} className="flex flex-col gap-1.5">
                 <span className="text-[13.5px] font-medium text-ink">{c.rotulo}</span>
-                <span className="flex items-center rounded-[14px] border border-paper-border bg-paper px-3.5 focus-within:border-ink/50">
+                <span className="flex items-center rounded-md border border-paper-border bg-paper px-3.5 focus-within:border-ink/50">
                   {c.prefixo && <span className="mr-2 text-[13px] text-ink-muted">{c.prefixo}</span>}
                   <input
                     inputMode="decimal"
@@ -257,7 +257,7 @@ export function CalculadoraHonorarios() {
             ))}
           </form>
 
-          <aside className="h-fit rounded-[24px] bg-card-brand-soft p-7 lg:sticky lg:top-28" aria-live="polite">
+          <aside className="h-fit rounded-2xl bg-card-brand-soft p-7 lg:sticky lg:top-28" aria-live="polite">
             <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55">Resultado</p>
             <dl className="flex flex-col gap-4">
               <div className="flex items-baseline justify-between gap-4">
@@ -402,7 +402,7 @@ export function ModeloProposta() {
               <button
                 type="button"
                 onClick={copiar}
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper hover:bg-ink/85"
+                className="inline-flex items-center gap-2 rounded-control bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper hover:bg-ink/85"
               >
                 {copiado ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copiado ? "Copiado" : "Copiar modelo"}
@@ -410,12 +410,12 @@ export function ModeloProposta() {
               <button
                 type="button"
                 onClick={baixar}
-                className="inline-flex items-center gap-2 rounded-full border border-paper-border px-5 py-2.5 text-[13.5px] font-medium text-ink hover:border-ink/40"
+                className="inline-flex items-center gap-2 rounded-control border border-paper-border px-5 py-2.5 text-[13.5px] font-medium text-ink hover:border-ink/40"
               >
                 <Download className="h-4 w-4" /> Baixar (.txt)
               </button>
             </div>
-            <pre className="max-h-[720px] overflow-auto whitespace-pre-wrap rounded-[20px] border border-paper-border/80 bg-paper-alt/50 p-6 font-sans text-[13.5px] leading-[1.7] text-ink">
+            <pre className="max-h-[720px] overflow-auto whitespace-pre-wrap rounded-2xl border border-paper-border/80 bg-paper-alt/50 p-6 font-sans text-[13.5px] leading-[1.7] text-ink">
               {MODELO_PROPOSTA}
             </pre>
           </div>

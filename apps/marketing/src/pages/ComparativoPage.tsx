@@ -63,7 +63,7 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
           </Reveal>
 
           <Reveal variant="up" delay={0.08}>
-            <div className="overflow-hidden rounded-[22px] border border-paper-border/80">
+            <div className="overflow-hidden rounded-2xl border border-paper-border/80">
               <div className="grid grid-cols-[1.3fr_1fr_1fr] bg-paper-alt text-[11px] font-medium uppercase tracking-widest text-ink-muted">
                 <div className="px-4 py-3 md:px-6">Critério</div>
                 <div className="px-4 py-3 md:px-6">{c.adversario}</div>
@@ -129,7 +129,7 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
           {comparacaoDireta ? (
             <div className="grid gap-4 md:grid-cols-2">
               {[comparacaoDireta.escolhaPilar, comparacaoDireta.escolhaAlternativa].map((item) => (
-                <article key={item.titulo} className="h-full rounded-[20px] bg-card-brand-soft p-6">
+                <article key={item.titulo} className="h-full rounded-2xl bg-card-brand-soft p-6">
                   <h3 className="mb-3 text-base font-medium text-ink">{item.titulo}</h3>
                   <p className="text-[13.5px] leading-relaxed text-ink-soft">{item.texto}</p>
                 </article>
@@ -139,7 +139,7 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
             <div className="grid gap-4 md:grid-cols-3">
               {c.quandoMigrar.map((texto, i) => (
                 <Reveal key={texto} variant="up" delay={i * 0.06}>
-                  <div className="h-full rounded-[20px] bg-card-brand-soft p-6">
+                  <div className="h-full rounded-2xl bg-card-brand-soft p-6">
                     <p className="text-[13.5px] leading-relaxed text-ink">{texto}</p>
                   </div>
                 </Reveal>
@@ -167,10 +167,7 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
                 { nome: "Profissional", valor: "R$ 499" },
                 { nome: "Escala", valor: "R$ 899" },
               ].map((plano) => (
-                <article
-                  key={plano.nome}
-                  className="rounded-[20px] border border-paper-border/80 bg-card-brand-soft p-6"
-                >
+                <article key={plano.nome} className="rounded-2xl border border-paper-border/80 bg-card-brand-soft p-6">
                   <h3 className="mb-3 text-sm font-medium text-ink">{plano.nome}</h3>
                   <p className="text-3xl font-medium tracking-tight text-ink">{plano.valor}</p>
                   <p className="mt-1 text-sm text-ink-soft">por mês, por escritório</p>

@@ -151,7 +151,7 @@ function ArtigoAberto({ artigo }: { artigo: Artigo }) {
                 </section>
               )}
 
-              <aside className="mt-14 rounded-[24px] bg-card-brand-soft p-7 md:p-9">
+              <aside className="mt-14 rounded-2xl bg-card-brand-soft p-7 md:p-9">
                 <p className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55">
                   <span className={`h-1.5 w-1.5 rounded-full ${modulo.cor.strong}`} />
                   {modulo.nome}
@@ -206,7 +206,7 @@ function ArtigoAberto({ artigo }: { artigo: Artigo }) {
                 <Link
                   key={a.slug}
                   to={`/blog/${a.slug}`}
-                  className="group flex h-full flex-col rounded-[20px] border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
+                  className="group flex h-full flex-col rounded-2xl border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
                 >
                   <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">{a.categoria}</p>
                   <h3 className="mb-3 text-[17px] font-medium leading-snug text-ink">{a.titulo}</h3>

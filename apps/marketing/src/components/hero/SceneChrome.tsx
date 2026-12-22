@@ -92,10 +92,10 @@ function ItemTrilho({
         ativo ? "font-medium text-ink" : "text-black/60"
       }`}
     >
-      <span className="relative flex h-8 w-10 items-center justify-center rounded-full">
+      <span className="relative flex h-8 w-10 items-center justify-center rounded-control">
         {ativo && (
           <m.span
-            className="absolute inset-0 rounded-full bg-brand"
+            className="absolute inset-0 rounded-control bg-brand"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.28, ease: EASE.out }}
@@ -103,7 +103,7 @@ function ItemTrilho({
         )}
         <Icone className="relative w-[18px] h-[18px] text-black/80" strokeWidth={1.5} />
         {!!contador && (
-          <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-brand px-1 text-center text-xs font-semibold leading-4 text-ink ring-2 ring-white">
+          <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-tag bg-brand px-1 text-center text-xs font-semibold leading-4 text-ink ring-2 ring-white">
             {contador}
           </span>
         )}
@@ -171,10 +171,10 @@ export function AppSidebar({ ato }: { ato: number }) {
                   const Icone = ICONES[item.nome] ?? ListTodo;
                   const selecionado = !noAgentes && item.nome === ativo;
                   return (
-                    <div key={item.nome} className="relative px-3 py-2 rounded-full">
+                    <div key={item.nome} className="relative px-3 py-2 rounded-control">
                       {selecionado && (
                         <m.span
-                          className="absolute inset-0 rounded-full bg-brand"
+                          className="absolute inset-0 rounded-control bg-brand"
                           initial={{ opacity: 0, scale: 0.96 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ duration: 0.28, ease: EASE.out }}
@@ -227,7 +227,7 @@ export function PageHeader({
       </p>
 
       {busca && (
-        <div className="ml-auto flex items-center gap-2 h-9 w-[290px] rounded-full border border-black/10 bg-white px-3">
+        <div className="ml-auto flex items-center gap-2 h-9 w-[290px] rounded-control border border-black/10 bg-white px-3">
           <Search className="w-3.5 h-3.5 text-black/30 shrink-0" strokeWidth={1.6} />
           <span className="text-[12px] text-black/60 truncate">{busca}</span>
         </div>
@@ -236,7 +236,7 @@ export function PageHeader({
       {secundarias?.map((rotulo, i) => (
         <span
           key={rotulo}
-          className={`${!busca && i === 0 ? "ml-auto" : ""} flex items-center h-9 px-4 rounded-full border border-black/10 bg-white text-[13px] font-medium text-ink shrink-0`}
+          className={`${!busca && i === 0 ? "ml-auto" : ""} flex items-center h-9 px-4 rounded-control border border-black/10 bg-white text-[13px] font-medium text-ink shrink-0`}
         >
           {rotulo}
         </span>
@@ -244,7 +244,7 @@ export function PageHeader({
 
       {acao && (
         <span
-          className={`${busca || secundarias?.length ? "" : "ml-auto"} flex items-center gap-1.5 h-9 px-4 rounded-full text-[13px] font-medium shrink-0 ${
+          className={`${busca || secundarias?.length ? "" : "ml-auto"} flex items-center gap-1.5 h-9 px-4 rounded-control text-[13px] font-medium shrink-0 ${
             acao.primaria === false ? "border border-black/10 bg-white text-ink" : "bg-brand text-ink"
           }`}
         >
@@ -289,7 +289,7 @@ export function KPICard({
       <div className="flex items-start justify-between gap-1.5 mb-1.5">
         <p className="text-[9.5px] uppercase tracking-wider text-ink-muted pt-0.5">{rotulo}</p>
         {Icone && (
-          <span className={`-mr-1 -mt-1 shrink-0 rounded-full p-1 ${TOM_ICONE[tomIcone]}`}>
+          <span className={`-mr-1 -mt-1 shrink-0 rounded-tag p-1 ${TOM_ICONE[tomIcone]}`}>
             <Icone className="w-3 h-3" />
           </span>
         )}

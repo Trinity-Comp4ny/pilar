@@ -81,7 +81,7 @@ function CabecalhoColuna({ dot, nome, n }: { dot: string; nome: string; n: numbe
     <div className="flex items-center gap-1.5 mb-2">
       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} />
       <span className="text-[8.5px] font-medium text-ink truncate">{nome}</span>
-      <span className="ml-auto rounded-full bg-app-muted px-1.5 text-[8px] tabular-nums text-ink-muted">{n}</span>
+      <span className="ml-auto rounded-tag bg-app-muted px-1.5 text-[8px] tabular-nums text-ink-muted">{n}</span>
     </div>
   );
 }
@@ -297,7 +297,7 @@ export function PortalScreen() {
               <span className="flex items-center gap-2">
                 <span className="text-[9.5px] font-medium text-ink tabular-nums">{p.valor}</span>
                 <span
-                  className={`text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
+                  className={`text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-tag ${
                     p.paga ? CHIP.ok : CHIP.neutro
                   }`}
                 >
@@ -373,7 +373,7 @@ export function CampoScreen() {
         obra="Obra Santa Rita"
         titulo="Diário de hoje"
         chip={
-          <span className="mt-0.5 flex items-center gap-1 rounded-full bg-app-muted px-2 py-1 text-[7.5px] uppercase tracking-wider text-ink-muted">
+          <span className="mt-0.5 flex items-center gap-1 rounded-tag bg-app-muted px-2 py-1 text-[7.5px] uppercase tracking-wider text-ink-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-chart-warning" />
             Sem sinal
           </span>
@@ -415,11 +415,11 @@ export function CampoScreen() {
 
       <div className="flex items-center justify-between rounded-xl border border-black/5 bg-white px-3 py-2.5">
         <span className="text-xs text-ink">Tarefa do cronograma</span>
-        <span className={`rounded-full px-1.5 py-0.5 text-[7.5px] uppercase tracking-wider ${CHIP.ok}`}>Concluída</span>
+        <span className={`rounded-tag px-1.5 py-0.5 text-[7.5px] uppercase tracking-wider ${CHIP.ok}`}>Concluída</span>
       </div>
 
       <div className="mt-auto pt-3">
-        <span className="flex h-10 w-full items-center justify-center rounded-full bg-brand text-[12.5px] font-medium text-ink">
+        <span className="flex h-10 w-full items-center justify-center rounded-control bg-brand text-[12.5px] font-medium text-ink">
           Enviar o dia
         </span>
         <m.p
@@ -457,7 +457,7 @@ export function FinanceiroScreen() {
           >
             <div className="min-w-0">
               <p className="text-[9.5px] text-ink truncate">{l.desc}</p>
-              <span className="inline-block mt-0.5 text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-app-muted text-ink-muted">
+              <span className="inline-block mt-0.5 text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-tag bg-app-muted text-ink-muted">
                 {l.cat}
               </span>
             </div>
@@ -499,7 +499,7 @@ export function FolhaScreen() {
             </div>
             <span className="flex items-center gap-1.5 shrink-0">
               <span className="text-[9.5px] font-medium tabular-nums text-ink">{p.valor}</span>
-              <span className="text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-success-soft text-success-strong">
+              <span className="text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-tag bg-success-soft text-success-strong">
                 PDF enviado
               </span>
             </span>
@@ -585,7 +585,7 @@ export function ParcelasScreen() {
             <span className="flex items-center gap-1.5 shrink-0">
               <span className="text-[9.5px] font-medium tabular-nums text-ink">{p.valor}</span>
               <span
-                className={`text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
+                className={`text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-tag ${
                   p.ok ? CHIP.ok : CHIP.neutro
                 }`}
               >
@@ -639,7 +639,7 @@ export function CotacaoScreen() {
             <span className="text-[9.5px] font-medium tabular-nums text-ink text-right">{p.total}</span>
             <span className="text-right">
               {p.vence && (
-                <span className="text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-success-soft text-success-strong">
+                <span className="text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-tag bg-success-soft text-success-strong">
                   Vencedora
                 </span>
               )}
@@ -703,7 +703,7 @@ export function PortalObraScreen() {
             <span className="text-[9.5px] text-ink-soft truncate">{l.k}</span>
             <span className="flex items-center gap-1.5 shrink-0">
               <span className="text-[9.5px] font-medium tabular-nums text-ink">{l.v}</span>
-              <span className="text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-app-muted text-ink-muted">
+              <span className="text-[7.5px] uppercase tracking-wider px-1.5 py-0.5 rounded-tag bg-app-muted text-ink-muted">
                 {l.chip}
               </span>
             </span>
@@ -755,7 +755,7 @@ export function CampoTarefasScreen() {
         >
           <span className="truncate text-xs text-ink">{t.t}</span>
           <span
-            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7.5px] uppercase tracking-wider ${
+            className={`shrink-0 rounded-tag px-1.5 py-0.5 text-[7.5px] uppercase tracking-wider ${
               t.ok ? CHIP.ok : CHIP.neutro
             }`}
           >
@@ -765,7 +765,7 @@ export function CampoTarefasScreen() {
       ))}
 
       <div className="mt-auto pt-3">
-        <span className="flex h-10 w-full items-center justify-center rounded-full bg-brand text-[12.5px] font-medium text-ink">
+        <span className="flex h-10 w-full items-center justify-center rounded-control bg-brand text-[12.5px] font-medium text-ink">
           Enviar pro escritório
         </span>
       </div>
@@ -782,7 +782,7 @@ function ScreenHead({ crumb, title, chip }: { crumb: string; title: string; chip
         <p className="text-[8.5px] uppercase tracking-widest text-ink-muted mb-1">{crumb}</p>
         <p className="text-[14.5px] font-medium text-ink tracking-tight">{title}</p>
       </div>
-      <span className="text-[9.5px] px-2.5 py-1 rounded-full bg-brand text-ink-on-brand font-semibold shrink-0">
+      <span className="text-[9.5px] px-2.5 py-1 rounded-tag bg-brand text-ink-on-brand font-semibold shrink-0">
         {chip}
       </span>
     </div>

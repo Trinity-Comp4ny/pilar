@@ -100,7 +100,7 @@ export function Planos() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackCta("contato_comercial", "planos")}
-              className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-6 text-[14px] font-medium text-white transition-colors hover:bg-ink/90"
+              className="inline-flex h-11 items-center justify-center rounded-control bg-ink px-6 text-[14px] font-medium text-white transition-colors hover:bg-ink/90"
             >
               Ainda com dúvida? Fale com a gente
             </a>

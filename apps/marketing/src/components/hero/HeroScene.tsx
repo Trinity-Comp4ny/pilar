@@ -80,7 +80,7 @@ export function HeroScene() {
       <div
         ref={palco}
         aria-hidden="true"
-        className="relative hidden md:block w-full overflow-hidden rounded-[18px] border border-paper-border bg-white shadow-[0_2px_4px_rgba(0,0,0,0.04),0_28px_70px_-28px_rgba(0,0,0,0.35)]"
+        className="relative hidden md:block w-full overflow-hidden rounded-2xl border border-paper-border bg-white shadow-[0_2px_4px_rgba(0,0,0,0.04),0_28px_70px_-28px_rgba(0,0,0,0.35)]"
         style={{ aspectRatio: `${PALCO.largura} / ${PALCO.altura}` }}
       >
         <div

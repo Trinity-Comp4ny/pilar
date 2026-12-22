@@ -19,4 +19,22 @@ describe("cantos por papel", () => {
     );
     expect(fora, "Tire o rounded-*: o canto vem de src/styles/tema.css").toEqual([]);
   });
+
+  // A landing não usa o Button do app: aqui a varredura é pela classe. Círculo (ícone, avatar)
+  // e barra de progresso seguem redondos, porque não têm espaço lateral.
+  it("a landing não tem pílula nem canto de cartão escrito à mão", () => {
+    const raiz = "apps/marketing/src";
+    const fora = (readdirSync(raiz, { recursive: true }) as string[])
+      .filter((f) => f.endsWith(".tsx") && !f.includes(".test."))
+      .flatMap((f) =>
+        readFileSync(join(raiz, f), "utf8")
+          .split("\n")
+          .flatMap((linha, i) => {
+            const pilula = /rounded-full/.test(linha) && /(?<![\w:-])px-/.test(linha);
+            const cartao = /rounded-(?:[a-z]+-)?\[(?:1[0-9]|2[0-9]|3[0-2])px\]/.test(linha);
+            return pilula || cartao ? [`${f}:${i + 1}`] : [];
+          })
+      );
+    expect(fora, "Use rounded-control, rounded-tag, rounded-xl ou rounded-2xl").toEqual([]);
+  });
 });

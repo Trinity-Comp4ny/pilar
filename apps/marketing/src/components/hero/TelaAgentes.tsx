@@ -49,14 +49,14 @@ export function TelaAgentes({ ato }: { ato: number }) {
         <p className="text-[15px] font-medium tracking-tight text-ink">Agentes</p>
 
         <span className="mx-auto inline-flex items-center gap-1 text-[11.5px] font-medium">
-          <span className="px-3 py-1.5 rounded-full bg-app-muted text-ink">Conversar</span>
-          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-ink-soft">
+          <span className="px-3 py-1.5 rounded-control bg-app-muted text-ink">Conversar</span>
+          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-control text-ink-soft">
             Pendências
-            <span className="rounded-full bg-brand px-1.5 text-[9.5px] font-semibold leading-4 text-ink">1</span>
+            <span className="rounded-tag bg-brand px-1.5 text-[9.5px] font-semibold leading-4 text-ink">1</span>
           </span>
         </span>
 
-        <span className="flex items-center gap-1.5 h-9 px-4 rounded-full bg-brand text-[13px] font-medium text-ink">
+        <span className="flex items-center gap-1.5 h-9 px-4 rounded-control bg-brand text-[13px] font-medium text-ink">
           <Plus className="w-3.5 h-3.5" strokeWidth={2} />
           Nova conversa
         </span>
@@ -133,7 +133,7 @@ export function TelaAgentes({ ato }: { ato: number }) {
 
                 <div className="mt-3 flex gap-2">
                   <m.span
-                    className="flex h-8 flex-1 items-center justify-center rounded-full text-[11.5px] font-medium text-ink-on-brand"
+                    className="flex h-8 flex-1 items-center justify-center rounded-control text-[11.5px] font-medium text-ink-on-brand"
                     animate={{
                       backgroundColor: aprovado ? "hsl(var(--brand-accent-soft))" : "hsl(var(--brand-accent))",
                     }}
@@ -141,7 +141,7 @@ export function TelaAgentes({ ato }: { ato: number }) {
                   >
                     {aprovado ? "Gravado no financeiro" : "Confirmar"}
                   </m.span>
-                  <span className="flex h-8 items-center rounded-full border border-black/10 px-3.5 text-[11.5px] text-ink-muted">
+                  <span className="flex h-8 items-center rounded-control border border-black/10 px-3.5 text-[11.5px] text-ink-muted">
                     Editar
                   </span>
                 </div>

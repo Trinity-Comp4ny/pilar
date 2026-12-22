@@ -109,7 +109,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
                     key={m.slug}
                     to={`/${m.slug}`}
                     aria-current={atual ? "page" : undefined}
-                    className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
+                    className={`flex items-center gap-2 rounded-control border px-3.5 py-1.5 text-[13px] transition-colors ${
                       atual
                         ? "border-ink bg-ink text-white"
                         : "border-ink/15 bg-white/70 text-ink-soft hover:border-ink/40 hover:text-ink"
@@ -171,7 +171,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
                 <li key={g.id}>
                   <a
                     href={`#${g.id}`}
-                    className="group flex h-full items-center gap-3 rounded-[16px] border border-ink/10 bg-white/70 px-4 py-3 transition-colors hover:border-ink/30 hover:bg-white"
+                    className="group flex h-full items-center gap-3 rounded-xl border border-ink/10 bg-white/70 px-4 py-3 transition-colors hover:border-ink/30 hover:bg-white"
                   >
                     <span className="text-[12px] font-medium tabular-nums text-ink/50">
                       {String(gi + 1).padStart(2, "0")}
@@ -288,7 +288,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
                 <Reveal key={outro.slug} variant="up" delay={i * 0.06} className="h-full">
                   <Link
                     to={`/${outro.slug}`}
-                    className="group flex h-full items-start justify-between gap-4 rounded-[22px] bg-card-brand-soft p-6 transition-colors hover:bg-card-brand"
+                    className="group flex h-full items-start justify-between gap-4 rounded-2xl bg-card-brand-soft p-6 transition-colors hover:bg-card-brand"
                   >
                     <span>
                       <span className="mb-1.5 block text-[17px] font-medium text-ink">{outro.nome}</span>
@@ -296,7 +296,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
                         {conexao ? conexao.texto : outro.resumo}
                       </span>
                     </span>
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors group-hover:bg-ink group-hover:text-white">
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-ink/15 text-ink transition-colors group-hover:bg-ink group-hover:text-white">
                       <ArrowRight className="h-4 w-4" strokeWidth={1.9} />
                     </span>
                   </Link>
@@ -320,7 +320,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
               </p>
             </Reveal>
             <Reveal variant="up" delay={0.1} className="min-w-0">
-              <figure className="min-w-0 overflow-x-auto rounded-[22px] border border-paper-border bg-white p-4">
+              <figure className="min-w-0 overflow-x-auto rounded-2xl border border-paper-border bg-white p-4">
                 <GroupMock mock="parcelas" />
                 <figcaption className="mt-3 text-sm text-ink-muted">
                   Ilustração de parcelas com dados de exemplo.
@@ -357,7 +357,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
               <Link
                 key={pagina.slug}
                 to={caminhoRecurso(pagina.slug)}
-                className="group flex items-start justify-between gap-4 rounded-[20px] border border-paper-border bg-white p-5 transition-colors hover:border-ink/30"
+                className="group flex items-start justify-between gap-4 rounded-2xl border border-paper-border bg-white p-5 transition-colors hover:border-ink/30"
               >
                 <span className="min-w-0">
                   <span className="block text-[15px] font-medium text-ink">{pagina.titulo}</span>
@@ -373,7 +373,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
             ))}
             <Link
               to="/funcionalidades"
-              className="group flex items-center justify-between gap-4 rounded-[20px] bg-ink p-5 text-[15px] font-medium text-white"
+              className="group flex items-center justify-between gap-4 rounded-2xl bg-ink p-5 text-[15px] font-medium text-white"
             >
               Ver catálogo completo
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.9} />

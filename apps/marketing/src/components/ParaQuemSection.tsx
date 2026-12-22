@@ -48,7 +48,7 @@ export function ParaQuemSection() {
         <div className="grid gap-4 md:grid-cols-3">
           {PUBLICOS.map((p, i) => (
             <Reveal key={p.titulo} variant="up" delay={i * 0.08} className="h-full">
-              <article className="group flex h-full flex-col rounded-[26px] p-7 transition-colors duration-300 hover:bg-frame">
+              <article className="group flex h-full flex-col rounded-2xl p-7 transition-colors duration-300 hover:bg-frame">
                 <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-card-brand-soft text-ink transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none">
                   <p.icone className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
                 </span>
