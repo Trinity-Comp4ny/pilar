@@ -7,14 +7,14 @@ import { usePageMeta } from "../lib/seo";
 import { EMPRESA } from "../lib/empresa";
 
 /**
- * Política de Privacidade publicada. Fonte de verdade do que está ao vivo;
+ * Política de Privacidade publicada (v2.0). Fonte de verdade do que está ao vivo;
  * `docs/legal/` guarda o contexto e os rascunhos. Cada afirmação aqui tem de bater
- * com o código e com `docs/legal/SUBPROCESSADORES.md`, e VERSAO com `PRIVACY_VERSION` do app: política que promete o que o
+ * com o código e com `docs/legal/SUBPROCESSADORES.md`: política que promete o que o
  * sistema não faz é pior do que política curta (LGPD art. 6º, VI).
  */
 
-const ATUALIZADA_EM = "22 de dezembro de 2026";
-const VERSAO = "2.2";
+const ATUALIZADA_EM = "10 de novembro de 2026";
+const VERSAO = "2.1";
 
 type Linha = string[];
 
@@ -78,14 +78,9 @@ const DADOS: Linha[] = [
     "Obrigação legal (art. 8º, §2º) e exercício regular de direitos (art. 7º, VI)",
   ],
   [
-    "Navegação no site: páginas, cliques, desempenho da página e identificador pseudônimo",
-    "Entender o uso do site e melhorar o conteúdo",
+    "Navegação no site e no aplicativo: páginas, cliques em botões e identificador pseudônimo",
+    "Entender o uso e melhorar o produto",
     "Consentimento (art. 7º, I), só se você aceitar os cookies de análise",
-  ],
-  [
-    "Uso do aplicativo por quem tem conta: telas visitadas, botões clicados, identificador da conta e do escritório, e gravação da tela com todo texto, campo e imagem escondidos. Nunca o que você digita",
-    "Entender o que é usado e onde há dificuldade, para melhorar o produto",
-    "Legítimo interesse (art. 7º, IX). Você pode se opor em Configurações, Privacidade",
   ],
   [
     "Origem da visita: parâmetros de campanha (UTM), site que trouxe você, identificador de clique em anúncio",
@@ -119,7 +114,7 @@ const OPERADORES: Linha[] = [
   ],
   ["Resend", "E-mails do serviço (convite, recuperação de senha, avisos)", "EUA"],
   ["Sentry", "Registro de falhas técnicas", "EUA"],
-  ["PostHog", "Análise de uso: no site, só com seu consentimento; no aplicativo, até você desligar", "EUA"],
+  ["PostHog", "Análise de uso, só com seu consentimento", "EUA"],
   ["Google (Tag Manager e Analytics)", "Análise de uso no aplicativo, só com seu consentimento", "EUA"],
   ["Asaas", "Cobrança da assinatura e dos créditos de IA", "Brasil"],
   ["Cloudflare (Turnstile)", "Proteção contra robôs em formulários", "Global"],
@@ -153,7 +148,6 @@ const RETENCAO: Linha[] = [
     "Cópia dos dados da empresa (administrador, assinatura suspensa)",
     "Link de download válido por 10 minutos; só a última cópia fica guardada",
   ],
-  ["Gravação de tela do uso do aplicativo (com texto, campo e imagem escondidos)", "30 dias"],
   ["Escolha sobre cookies", "12 meses. Depois disso perguntamos de novo"],
   [
     "Comprovantes de aceite e de consentimento",
@@ -167,7 +161,7 @@ const COOKIES: Linha[] = [
   ["pilar_logged_hint", "Essencial", "Levar quem já tem conta direto ao aplicativo", "Até sair da conta"],
   ["Cloudflare Turnstile", "Essencial", "Diferenciar pessoa de robô em formulários", "Sessão"],
   ["Preferências de interface", "Essencial", "Lembrar ajustes de tela", "Até você limpar o navegador"],
-  ["PostHog (ph_*)", "Análise", "Medir páginas visitadas e cliques", "Até 12 meses ou até você recusar ou desligar"],
+  ["PostHog (ph_*)", "Análise", "Medir páginas visitadas e cliques", "Até 12 meses ou até você revogar"],
   [
     "Google Analytics (_ga*), via Tag Manager",
     "Análise",
@@ -186,7 +180,6 @@ const DIREITOS = [
   "Informação sobre com quem compartilhamos seus dados",
   "Informação sobre a possibilidade de não consentir e o que acontece se você não consentir",
   "Revogação do consentimento, a qualquer momento",
-  "Oposição à medição de uso do aplicativo, a qualquer momento, em Configurações, Privacidade",
   "Oposição a tratamento feito com base em outra hipótese legal, se houver descumprimento da lei",
   "Revisão de decisão tomada só com tratamento automatizado (art. 20)",
   "Petição à Autoridade Nacional de Proteção de Dados (ANPD)",
@@ -229,11 +222,7 @@ export function Privacidade() {
             </p>
             <ul className="list-disc pl-6 space-y-1">
               <li>Não vendemos dados. Nenhum fornecedor usa seus dados para treinar modelo de IA.</li>
-              <li>No site, cookies de análise só funcionam se você aceitar.</li>
-              <li>
-                No aplicativo, medimos telas e cliques de quem tem conta para melhorar o produto. Você pode desligar em
-                Configurações, Privacidade, e nada muda no uso.
-              </li>
+              <li>Cookies de análise só funcionam se você aceitar. Recusar não muda nada no uso do produto.</li>
               <li>Parte dos fornecedores fica fora do Brasil (seção 5).</li>
               <li>Você pode exportar ou excluir seus dados pelo próprio aplicativo.</li>
             </ul>
@@ -329,18 +318,16 @@ export function Privacidade() {
               <h2 className="text-xl font-medium tracking-tight">7. Cookies</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Cookies essenciais funcionam sempre: sem eles o login e a navegação não funcionam (legítimo interesse e
-                execução de contrato). Neste site, cookies de análise só são gravados depois que você aceita, e nada é
-                enviado ao PostHog ou ao Google antes disso. Não usamos cookies de publicidade. Hoje:{" "}
+                execução de contrato). Cookies de análise só são gravados depois que você aceita, e nada é enviado ao
+                PostHog ou ao Google antes disso. Não usamos cookies de publicidade. Hoje:{" "}
                 <strong className="text-foreground">
                   {analyticsConsent ? "cookies de análise aceitos" : "cookies de análise recusados"}
                 </strong>
                 .
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                No aplicativo, a medição de uso do PostHog funciona para quem tem conta com base no legítimo interesse
-                (seção 2), sem pedir aceite. Você pode desligar quando quiser em Configurações, Privacidade, e vale em
-                todos os seus dispositivos. Se você recusou os cookies de análise neste site, a medição no aplicativo
-                também fica desligada. O Google só funciona no aplicativo se você aceitar.
+                Sua escolha vale neste site e no aplicativo. Se você tem conta na Pilar, ela fica registrada na conta e
+                pode ser alterada em Configurações, Privacidade.
               </p>
             </div>
           </div>
