@@ -10,7 +10,8 @@ vi.mock("@/lib/monitoring", () => ({ monitoring: { captureMessage } }));
 
 // SPEC 152: o aviso consulta as novidades publicadas para dizer quantas vieram.
 const rpc = vi.hoisted(() => vi.fn());
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
+const getSession = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, auth: { getSession } } }));
 
 function resposta(headers: Record<string, string>, body: unknown) {
   return {
@@ -29,7 +30,8 @@ beforeEach(() => {
   info.mockClear();
   captureMessage.mockClear();
   rpc.mockReset();
-  rpc.mockResolvedValue({ data: null, error: { message: "sem sessão" } });
+  rpc.mockResolvedValue({ data: null, error: { message: "falhou" } });
+  getSession.mockResolvedValue({ data: { session: { access_token: "jwt" } } });
   vi.stubGlobal("__SENTRY_RELEASE__", "sha-do-bundle");
 });
 
@@ -133,6 +135,16 @@ describe("useNovaVersao", () => {
 
     await waitFor(() => expect(info).toHaveBeenCalledTimes(1));
     expect(info.mock.calls[0][0]).toBe("Nova versão disponível");
+  });
+
+  it("sem sessão do Supabase, avisa sem chamar a RPC restrita (PILAR-7T)", async () => {
+    servidorRespondendo("sha-mais-nova");
+    getSession.mockResolvedValue({ data: { session: null } });
+    renderHook(() => useNovaVersao());
+
+    await waitFor(() => expect(info).toHaveBeenCalledTimes(1));
+    expect(info.mock.calls[0][0]).toBe("Nova versão disponível");
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("o botão Recarregar recarrega a página", async () => {

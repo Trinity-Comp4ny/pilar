@@ -63,6 +63,10 @@ async function releaseDoServidor(): Promise<string | null> {
 /** Quantos itens a release publicada deste SHA tem, ou null (sem sessão, sem release, erro). */
 async function itensDaRelease(sha: string): Promise<number | null> {
   try {
+    // O aviso também roda nas telas sem login e no Portal (sessão por token, não do
+    // Supabase). A RPC é só para autenticado: sem sessão ela responde 401 (PILAR-7T).
+    const { data: auth } = await supabase.auth.getSession();
+    if (!auth.session) return null;
     const { data, error } = await supabase.rpc("novidades_publicadas");
     if (error) return null;
     const release = releaseDoSha(lerNovidades(data).releases, sha);
