@@ -17,7 +17,7 @@
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { withSentry } from "../_shared/sentry.ts";
+import { captureException, waitUntil, withSentry } from "../_shared/sentry.ts";
 import {
   avaliarSinal,
   buscarSinais,
@@ -28,6 +28,7 @@ import {
   checkResend,
   type CheckStatus,
   type Componente,
+  componentesDo503,
   montarResposta,
   pior,
 } from "../_shared/healthcheck.ts";
@@ -83,6 +84,19 @@ serve(
 
     const componentePedido = new URL(req.url).searchParams.get("componente");
     const { http, status, erro } = montarResposta(componentes, componentePedido);
+
+    if (http === 503) {
+      // Um erro por componente no Sentry; o withSentry vê que já foi reportado e não duplica.
+      const fora = componentesDo503(componentes, componentePedido);
+      const detalhe = fora.map((c) => `${c} (${componentes[c]})`).join(", ");
+      waitUntil(
+        captureException(new Error(`Saúde: ${detalhe}`), {
+          fn: "health",
+          tags: { http_status: "503", componente: fora.join(",") },
+          fingerprint: ["health", ...fora],
+        })
+      );
+    }
 
     // checks/latency_ms mantidos no formato antigo: o monitor sintético lê latency_ms.db.
     const checks: Record<string, string> = { db: db.status, auth: auth.status, crons: crons.status };

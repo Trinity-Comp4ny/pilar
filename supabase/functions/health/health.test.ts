@@ -4,6 +4,7 @@ import {
   COMPONENTES,
   type CheckStatus,
   type Componente,
+  componentesDo503,
   montarResposta,
   pior,
 } from "../_shared/healthcheck.ts";
@@ -84,4 +85,10 @@ Deno.test("montarResposta: componente desconhecido é 400 com a lista", () => {
   const r = montarResposta(tudoOk(), "pagamento");
   assertEquals(r.http, 400);
   assertEquals(r.erro?.includes("pagamentos"), true);
+});
+
+Deno.test("componentesDo503: nomeia o componente pedido, ou só os críticos fora do ar", () => {
+  const tudo = Object.fromEntries(COMPONENTES.map((c) => [c, "ok"])) as Record<Componente, CheckStatus>;
+  assertEquals(componentesDo503({ ...tudo, crons: "degraded" }, "crons"), ["crons"]);
+  assertEquals(componentesDo503({ ...tudo, banco: "down", ia: "down" }, null), ["banco"]);
 });

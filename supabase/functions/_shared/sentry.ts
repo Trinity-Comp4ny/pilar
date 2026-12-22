@@ -41,7 +41,7 @@ import { fetchComTempo } from "./http.ts";
 // só sem a garantia de sobreviver ao fim da resposta).
 declare const EdgeRuntime: { waitUntil?: (promise: Promise<unknown>) => void } | undefined;
 
-function waitUntil(promise: Promise<unknown>): void {
+export function waitUntil(promise: Promise<unknown>): void {
   if (typeof EdgeRuntime !== "undefined" && typeof EdgeRuntime.waitUntil === "function") {
     EdgeRuntime.waitUntil(promise);
   }
