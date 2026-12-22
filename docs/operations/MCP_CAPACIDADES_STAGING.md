@@ -1,0 +1,57 @@
+# Capacidades MCP da Pilar — estado atual em staging
+
+> Matriz verificada no código em 21/12/2026. **Não equivale a homologação OAuth ponta a ponta**. Status de produção não decorre deste documento. Para diagnosticar em um cliente MCP, chame `consultar_capacidades`; o resultado depende da identidade, escritórios, consentimentos e flags.
+
+## O que o conector expõe
+
+| Ferramenta MCP | Tipo | Disponibilidade | Limites |
+| --- | --- | --- | --- |
+| `buscar_projetos` | Leitura | Após OAuth válido, subject e acesso à empresa | Busca por nome/código/status, no máximo 50 registros por chamada |
+| `detalhar_projeto` | Leitura | Conforme RLS da empresa e permissões financeiras do usuário | Disciplinas, escopo e financeiro condicionado; não é exportação completa |
+| `buscar_propostas` | Leitura | Conforme RLS | Lista com filtros e limite de paginação |
+| `buscar_leads` | Leitura | Conforme RLS | Lista com filtros e limite de paginação |
+| `buscar_clientes` | Leitura | Conforme RLS | Lista com filtros e limite de paginação |
+| `resumo_financeiro` | Leitura | Somente quando há acesso autorizado aos valores | Período limitado, valores protegidos |
+| `consultar_capacidades` | Leitura | Após OAuth válido | Informa `disponivel`, `ambiente_desativado`, `sessao_oauth_necessaria`, `autorizacao_necessaria` ou `escritorio_bloqueado` para domínios de escrita |
+| `preparar_status_projeto` | Preparação, sem execução | **Apenas staging**, flag `MCP_PROJETOS_WRITE_ENABLED=true`, OAuth e sessão externa verificadas, consentimento granular de projetos, direitos de edição, projeto ativo | Estados de destino: `Planejamento`, `Em andamento`, `Execução`, `Revisão`; UUID do projeto e chave de idempotência. Não conclui, cancela, pausa ou edita disciplinas |
+| `preparar_lancamento_financeiro` | Preparação, sem execução | **Apenas staging**, flag `MCP_FINANCEIRO_WRITE_ENABLED=true`, consentimento financeiro e permissões | Solicita receita/despesa para revisão humana; não paga, não baixa, não envia dinheiro |
+
+O catálogo `tools/list` pode omitir as duas ferramentas de preparação quando o ambiente/usuário não passa nos gates. Por isso **conectar via OAuth não implica ter direito de escrita**.
+
+## Fluxo confirmado no código
+
+1. Claude/ChatGPT chama `consultar_capacidades`, depois `buscar_projetos` para localizar o UUID exato.
+2. Aplicativo externo pode solicitar `preparar_status_projeto` somente após o consentimento explícito da conexão em **Configurações → Integrações → Aplicativos de IA conectados**.
+3. O pedido é persistido como `agent_runs` pendente, sem mudar `projetos.status` no ato.
+4. Uma sessão **humana do administrador** revisa e aprova/rejeita na **Central Agentes → Pendências → Projetos**; o banco revalida tenant, permissão e estado anterior em transação.
+5. O chatbot da Pilar prepara o **mesmo tipo de operação** por `mcp_projetos_preparar_chat`, com a mesma etapa final de revisão. Essa chamada vem de sessão humana, não de token OAuth externo.
+
+## O que ainda NÃO é oferecido pela API MCP pública
+
+Não há ferramentas públicas do conector para criar/editar/apagar: projetos (exceto a **preparação de status ativo** acima), tarefas, disciplinas, cronogramas, marcos, propostas, leads, clientes, documentos, notas, medições, compras, estoque, pessoas, folha de pagamento ou configurações. Também não há pagamentos, baixas, movimentação bancária, disparos a fornecedores ou contratos pelo MCP.
+
+Algumas dessas ações já existem na interface humana ou no **chat interno** e por isso não devem ser confundidas com ferramentas MCP publicadas. Não assumir que o MCP pode executá-las indiretamente; implementar um adaptador seguro por operação, com RLS/tenancy, idempotência, auditoria e política de aprovação antes de anunciar `tools/list`.
+
+## Classificação recomendada para expansão
+
+| Risco | Exemplos | Política alvo |
+| --- | --- | --- |
+| Consulta | Projetos, relatórios, listas, status | Disponibilizar diretamente somente com as permissões já existentes |
+| Reversível e de baixo impacto | Atualizar tarefa, data de prazo simples, nota interna | Consentimento explícito por domínio, execução com revalidação, histórico e desfazer; aprovação configurável por empresa |
+| Impacto operacional | Estado de projeto, disciplina, proposta, compra, orçamento | Preparação + revisão na Central de Operações, com alterações antes/depois |
+| Sensível ou externo | Dinheiro, folha, documento contratual, e-mail/WhatsApp para terceiro, cancelamentos irreversíveis | Preparação + aprovação humana obrigatória com revisão detalhada; controles específicos por ação. Nunca conceder via OAuth de forma genérica |
+
+Não construir ferramenta `executar_sql` ou `atualizar_qualquer_tabela` para contornar a limitação do conector: isso quebraria limites por módulo, auditoria, política de negócio e isolamento entre escritórios.
+
+## Homologação ainda obrigatória
+
+- Verificar no staging que a flag correta está configurada **somente em staging**; não inferir seu valor pelo fato de a Edge Function estar implantada.
+- Testar conexão OAuth real no Claude/ChatGPT, consultar capacidades, autorizar apenas Projetos e conferir que só a preparação de projetos foi liberada.
+- Preparar a mudança de **um projeto fictício** de `Em andamento` para `Revisão`; verificar status inalterado até aprovação, aprovação humana pela Pilar, auditoria e revalidação contra estado concorrente.
+- Revogar o consentimento e o grant e validar que novas preparações são negadas, inclusive com access token pré-existente.
+- Validar cross-tenant com **duas identidades descartáveis de teste** em escritórios diferentes. Uma única conta basta para teste funcional, não para afirmar isolamento externo de ponta a ponta.
+- Repetir para o financeiro sem realizar pagamentos e sem tocar em informações reais. Não ativar produção sem release separado e revisão de segurança.
+
+### Fontes no repositório
+
+`supabase/functions/mcp/ferramentas.ts`, `capacidades.ts`, `ferramenta-projeto-status.ts`, `ferramenta-financeira.ts`, `index.ts`, `supabase/functions/ai-chat/atualizar.ts`, `docs/operations/MCP_HOMOLOGACAO_STAGING.md` e as migrations `20261251000000` / `20261256000000`.
