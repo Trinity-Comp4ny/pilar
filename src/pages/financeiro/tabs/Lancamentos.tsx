@@ -36,6 +36,7 @@ export function invalidateLancamentos(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ["titulos-posicao"] });
   qc.invalidateQueries({ queryKey: ["lancamento-anexos"] });
   qc.invalidateQueries({ queryKey: ["lancamentos-com-anexo"] });
+  qc.invalidateQueries({ queryKey: ["pagamentos-informados"] });
 }
 
 type Visao = "despesa" | "receita" | "todos";

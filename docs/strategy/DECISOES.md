@@ -28,6 +28,14 @@ e entrega fluxos com tarefas e prazos mais um projeto de exemplo em andamento.
 Contexto: pedido do dono ao abrir a fase 2. O exemplo não gera aviso e só sai quando alguém exclui. Detalhe na
 [SPEC 198](../specs/198-fluxos-prontos-e-projeto-de-exemplo.md).
 
+## 2026-12-22 · Cliente informa o pagamento pelo portal, e o escritório confirma
+
+**Decisão:** o cliente marca a parcela como paga no portal e envia o comprovante; a baixa só acontece quando o
+escritório confere e confirma. O início do portal mostra tudo que está pendente, inclusive parcela em atraso.
+
+Contexto: pedido do dono. O início dizia "em dia" com parcela vencida no projeto. Detalhe na
+[SPEC 203](../specs/203-comprovante-pelo-portal-e-inicio-honesto.md).
+
 ## 2026-12-22 · Documento do lançamento financeiro fica guardado na Pilar
 
 **Decisão:** nota fiscal, boleto e comprovante anexados a um lançamento do Financeiro ficam no armazenamento da Pilar, em

@@ -106,6 +106,7 @@ WITH permitido(sig, motivo) AS (
     ('get_cliente_obra_orcamento(text, uuid)', 'portal do cliente, sessão por token, mesmo gate do detalhe da obra'),
     ('get_cliente_projeto_detail(uuid)', 'portal do cliente, conta ligada ao auth.uid()'),
     ('get_cliente_projeto_detail(uuid, text)', 'portal do cliente, sessão por token'),
+    ('portal_financeiro(text)', 'portal do cliente, sessão por token'),
     ('portal_get_projeto_full(uuid, text)', 'portal do cliente, sessão por token'),
     ('rpc_calcular_wip(integer, integer)', 'só grava snapshot (leitura gated), devolve contagem'),
     ('rpc_converter_proposta_projeto(uuid)', 'grava orçamento a partir da proposta, devolve id'),

@@ -208,6 +208,10 @@ verify_jwt = false
 [functions.portal-entrega-download]
 verify_jwt = false
 
+# Comprovante de pagamento enviado pelo cliente do portal (SPEC 203): sessão do portal.
+[functions.portal-informar-pagamento]
+verify_jwt = false
+
 # Arquivos da pasta "Cliente" no portal (SPEC 163): sessão do portal, sem JWT do app.
 [functions.portal-arquivos]
 verify_jwt = false

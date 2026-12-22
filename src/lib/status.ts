@@ -130,6 +130,8 @@ export const STATUS_REGISTRY: Record<StatusDomain, Record<string, StatusDef>> = 
     Pago: { label: "Pago", tone: "positive" },
     Recebido: { label: "Recebido", tone: "positive" },
     Atrasado: { label: "Atrasado", tone: "danger" },
+    // O cliente informou o pagamento pelo portal e o escritório ainda não conferiu.
+    "Em conferência": { label: "Em conferência", tone: "info" },
     Vencido: { label: "Vencido", tone: "danger" },
     Cancelado: { label: "Cancelado", tone: "neutral" },
   },

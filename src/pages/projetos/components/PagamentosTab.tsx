@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   Clock,
   AlertTriangle,
+  FileCheck,
   XCircle,
   DollarSign,
   TrendingUp,
@@ -36,6 +37,7 @@ import {
   type PagamentoProjeto,
 } from "@/pages/projetos/hooks/usePagamentosProjeto";
 import { useContasOpcoes } from "@/hooks/useContasOpcoes";
+import { usePagamentosInformados } from "@/hooks/usePagamentosInformados";
 import { formatDate } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { useMarcosCobranca } from "../hooks/useMarcosCobranca";
@@ -116,6 +118,8 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
   const { data: marcos = [] } = useMarcosCobranca(projetoId);
   const { data, isLoading } = usePagamentosProjeto(projetoId);
   const marcarRecebido = useMarcarRecebido();
+
+  const informados = usePagamentosInformados();
 
   const pagamentos = data?.pagamentos ?? [];
   const resumo = data?.resumo;
@@ -255,6 +259,7 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
               const config = STATUS_CONFIG[pag.status] || STATUS_CONFIG.Pendente;
               const Icon = config.icon;
               const isPendente = pag.status === "Pendente" || pag.status === "Atrasado";
+              const informado = isPendente && informados.data?.some((i) => i.receita_id === pag.id);
 
               return (
                 <div
@@ -280,6 +285,9 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
                       {pag.nota_fiscal && <span>· NF: {pag.nota_fiscal}</span>}
                       {pag.forma_pagamento && <span>· {pag.forma_pagamento}</span>}
                     </div>
+                    {informado && (
+                      <p className="mt-0.5 text-xs font-medium text-info-strong">Cliente enviou o comprovante</p>
+                    )}
                   </div>
 
                   <div className="text-right shrink-0">
@@ -308,16 +316,29 @@ export function PagamentosTab({ projetoId, canEdit }: PagamentosTabProps) {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        {isPendente && (
-                          <DropdownMenuItem onClick={() => abrirReceber(pag)}>
-                            <CheckCircle2 className="mr-2 h-4 w-4 text-positive-strong" />
-                            Registrar recebimento
+                        {informado ? (
+                          <DropdownMenuItem
+                            onClick={() => navigate(`/financeiro?tab=lancamentos&lancamento=${pag.id}`)}
+                          >
+                            <FileCheck className="mr-2 h-4 w-4 text-info-strong" />
+                            Conferir comprovante
                           </DropdownMenuItem>
+                        ) : (
+                          <>
+                            {isPendente && (
+                              <DropdownMenuItem onClick={() => abrirReceber(pag)}>
+                                <CheckCircle2 className="mr-2 h-4 w-4 text-positive-strong" />
+                                Registrar recebimento
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem
+                              onClick={() => navigate(`/financeiro?tab=lancamentos&lancamento=${pag.id}`)}
+                            >
+                              <ExternalLink className="mr-2 h-4 w-4" />
+                              Abrir no Financeiro
+                            </DropdownMenuItem>
+                          </>
                         )}
-                        <DropdownMenuItem onClick={() => navigate(`/financeiro?tab=lancamentos&lancamento=${pag.id}`)}>
-                          <ExternalLink className="mr-2 h-4 w-4" />
-                          Abrir no Financeiro
-                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}

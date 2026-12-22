@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 261,
+    "authenticated_chamavel": 263,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -176,5 +176,8 @@
   },
   "_spec_201": {
     "authenticated_chamavel": "259 -> 261 em staging: obra_relatorio_salvar (confere portal_cliente e empresa) e portal_listar_relatorios_obra (valida token no corpo) (SPEC 201)"
+  },
+  "portal_pagamento_informado_2026_12_22": {
+    "authenticated_chamavel": "261 -> 263 em staging: portal_financeiro (valida o token do portal, também anon) e rpc_decidir_pagamento_informado (confere empresa, app externo, can_view_financeiro e financeiro editor) (SPEC 203)"
   }
 }

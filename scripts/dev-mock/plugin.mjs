@@ -245,8 +245,8 @@ export function supabaseMock() {
         let dados = tabelas(nLeads)[tabela] ?? [];
         // Filtros simples do PostgREST (col=eq.valor, col=in.(a,b)) para a tela achar a linha certa.
         for (const [col, cond] of url.searchParams) {
-          if (!col.includes(".") && cond.startsWith("eq."))
-            dados = dados.filter((l) => String(l[col]) === cond.slice(3));
+          if (col.includes(".")) continue;
+          if (cond.startsWith("eq.")) dados = dados.filter((l) => String(l[col]) === cond.slice(3));
           else if (cond.startsWith("in.(")) {
             const vals = cond
               .slice(4, -1)

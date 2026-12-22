@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { sb } from "@/pages/financeiro/testing/supabaseMock";
-import type { ClienteReceita } from "@/pages/cliente/useClienteProjetoData";
+import type { ParcelaPortal } from "@/hooks/usePortalFinanceiro";
 
 // Conteúdo do portal do cliente: parcelas e progresso de pagamento, linha do tempo
 // das etapas, cartão de pendências (atraso pela data LOCAL) e entregas para
@@ -46,7 +46,7 @@ afterEach(() => vi.useRealTimers());
 
 const nb = (s: string | null | undefined) => (s ?? "").replace(/\u00a0/g, " ");
 
-function receita(p: Partial<ClienteReceita>): ClienteReceita {
+function receita(p: Partial<ParcelaPortal>): ParcelaPortal {
   return {
     id: "r1",
     descricao: "Parcela 1",
@@ -54,6 +54,9 @@ function receita(p: Partial<ClienteReceita>): ClienteReceita {
     data_vencimento: "2026-11-20",
     data_recebimento: null,
     status: "Pendente",
+    projeto_id: "p1",
+    projeto_nome: "Residência Seed",
+    informe: null,
     ...p,
   };
 }
@@ -62,7 +65,7 @@ describe("FinanceiroContent", () => {
   it("resume total, pago e pendente, mostra o progresso e o status de cada parcela", () => {
     render(
       <FinanceiroContent
-        receitas={[
+        parcelas={[
           receita({ id: "a", descricao: "Entrada", status: "Recebido", data_recebimento: "2026-10-05" }),
           receita({ id: "b", descricao: "Medição", status: "Pago", valor: 500, data_vencimento: "2026-11-01" }),
           receita({ id: "c", descricao: "Atrasada", data_vencimento: "2026-11-09", valor: 1500 }),
@@ -85,8 +88,64 @@ describe("FinanceiroContent", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("parcela em atraso soma no pendente, mesmo com o status já virado para Atrasado", () => {
+    render(<FinanceiroContent parcelas={[receita({ status: "Atrasado", data_vencimento: "2026-11-01" })]} />);
+    expect(nb(screen.getByText("Pendente").parentElement?.parentElement?.textContent)).toContain("R$ 1.000,00");
+  });
+
+  it("chave Pix aparece enquanto há parcela em aberto e some com tudo pago", () => {
+    const { rerender } = render(<FinanceiroContent parcelas={[receita({})]} pixChave="pix@seed.test" />);
+    expect(screen.getByText("pix@seed.test")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copiar chave Pix" })).toBeInTheDocument();
+    rerender(<FinanceiroContent parcelas={[receita({ status: "Recebido" })]} pixChave="pix@seed.test" />);
+    expect(screen.queryByText("pix@seed.test")).not.toBeInTheDocument();
+  });
+
+  it("só a parcela em aberto oferece 'Já paguei'; em conferência espera e recusada pede outro", () => {
+    const informe = { data_pagamento: "2026-11-08", enviado_em: "2026-11-08T12:00:00Z", motivo_recusa: null };
+    render(
+      <FinanceiroContent
+        parcelas={[
+          receita({ id: "a", descricao: "Aberta" }),
+          receita({ id: "b", descricao: "Paga", status: "Recebido" }),
+          receita({
+            id: "c",
+            descricao: "Conferindo",
+            data_vencimento: "2026-11-01",
+            informe: { ...informe, status: "em_analise" },
+          }),
+          receita({
+            id: "d",
+            descricao: "Recusada",
+            informe: { ...informe, status: "recusado", motivo_recusa: "Valor menor" },
+          }),
+        ]}
+      />
+    );
+    const linha = (nome: string) => within(screen.getByText(nome).closest("div.border") as HTMLElement);
+    expect(linha("Aberta").getByRole("button", { name: "Já paguei" })).toBeEnabled();
+    expect(linha("Paga").queryByRole("button")).not.toBeInTheDocument();
+    expect(linha("Conferindo").getByText("Em conferência")).toBeInTheDocument();
+    expect(linha("Conferindo").queryByRole("button")).not.toBeInTheDocument();
+    expect(linha("Recusada").getByText(/Valor menor/)).toBeInTheDocument();
+    expect(linha("Recusada").getByRole("button", { name: "Enviar outro comprovante" })).toBeInTheDocument();
+  });
+
+  it("na prévia do escritório, 'Já paguei' fica desligado", () => {
+    sessionStorage.setItem("pilar_portal_previa", "/clientes/c1");
+    render(<FinanceiroContent parcelas={[receita({ id: "a", descricao: "Aberta" })]} />);
+    expect(screen.getByRole("button", { name: "Já paguei" })).toBeDisabled();
+    sessionStorage.clear();
+  });
+
+  it("proposta sem aceite: as parcelas não pedem pagamento", () => {
+    render(<FinanceiroContent parcelas={[receita({})]} pixChave="pix@seed.test" aguardaAprovacao />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByText("pix@seed.test")).not.toBeInTheDocument();
+  });
+
   it("sem parcelas: vazio e sem barra de progresso", () => {
-    render(<FinanceiroContent receitas={[]} />);
+    render(<FinanceiroContent parcelas={[]} />);
     expect(screen.getByText("Nenhuma parcela registrada")).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
@@ -124,7 +183,7 @@ describe("PendenciasCard", () => {
   function Local() {
     return <span data-testid="local">{useLocation().pathname}</span>;
   }
-  function renderCard(receitas: ClienteReceita[]) {
+  function renderCard(parcelas: ParcelaPortal[]) {
     render(
       <MemoryRouter initialEntries={["/p/1"]}>
         <Routes>
@@ -132,7 +191,7 @@ describe("PendenciasCard", () => {
             path="*"
             element={
               <>
-                <PendenciasCard baseUrl="/p/1" receitas={receitas} />
+                <PendenciasCard baseUrl="/p/1" parcelas={parcelas} />
                 <Local />
               </>
             }
@@ -173,6 +232,15 @@ describe("PendenciasCard", () => {
     expect(screen.getByTestId("local").textContent).toBe("/p/1/financeiro");
     fireEvent.click(screen.getByText("2 parcelas vencendo em 7 dias"));
     expect(screen.getByTestId("local").textContent).toBe("/p/1/financeiro");
+  });
+
+  it("comprovante em conferência sai das pendências; recusado volta", () => {
+    const informe = { data_pagamento: "2026-11-08", enviado_em: "2026-11-08T12:00:00Z", motivo_recusa: null };
+    renderCard([receita({ data_vencimento: "2026-11-01", informe: { ...informe, status: "em_analise" } })]);
+    expect(screen.getByText(/está conferindo o comprovante/)).toBeInTheDocument();
+    renderCard([receita({ data_vencimento: "2026-11-01", informe: { ...informe, status: "recusado" } })]);
+    expect(screen.getByText("1 comprovante recusado")).toBeInTheDocument();
+    expect(screen.queryByText(/em atraso/)).not.toBeInTheDocument();
   });
 
   it("singular para uma parcela atrasada", () => {

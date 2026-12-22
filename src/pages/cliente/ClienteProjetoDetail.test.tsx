@@ -95,6 +95,23 @@ function renderPage(path = "/cliente/projeto/p1") {
   );
 }
 
+/** Outro projeto do mesmo cliente vem na mesma resposta e não pode vazar para esta página. */
+function comParcelas(parcelas: object[]) {
+  const outra = { id: "x", projeto_id: "p2", descricao: "De outro projeto", valor: 9, data_vencimento: iso(-5) };
+  h.rpcs.portal_financeiro = {
+    data: {
+      pix_chave: null,
+      pix_instrucoes: null,
+      propostas: [],
+      parcelas: [
+        ...parcelas.map((p) => ({ projeto_id: "p1", informe: null, ...p })),
+        { ...outra, data_recebimento: null, status: "Pendente", informe: null },
+      ],
+    },
+    error: null,
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
@@ -133,38 +150,32 @@ describe("ClienteProjetoDetail", () => {
   });
 
   it("pendências: parcelas atrasadas e a vencer", async () => {
-    h.rpcs.get_cliente_projeto_detail = {
-      data: {
-        ...PROJETO,
-        receitas: [
-          {
-            id: "r1",
-            descricao: "P1",
-            valor: 100,
-            data_vencimento: iso(-3),
-            data_recebimento: null,
-            status: "Pendente",
-          },
-          {
-            id: "r2",
-            descricao: "P2",
-            valor: 100,
-            data_vencimento: iso(2),
-            data_recebimento: null,
-            status: "Pendente",
-          },
-          {
-            id: "r3",
-            descricao: "P3",
-            valor: 100,
-            data_vencimento: iso(-30),
-            data_recebimento: iso(-29),
-            status: "Recebido",
-          },
-        ],
+    comParcelas([
+      {
+        id: "r1",
+        descricao: "P1",
+        valor: 100,
+        data_vencimento: iso(-3),
+        data_recebimento: null,
+        status: "Pendente",
       },
-      error: null,
-    };
+      {
+        id: "r2",
+        descricao: "P2",
+        valor: 100,
+        data_vencimento: iso(2),
+        data_recebimento: null,
+        status: "Pendente",
+      },
+      {
+        id: "r3",
+        descricao: "P3",
+        valor: 100,
+        data_vencimento: iso(-30),
+        data_recebimento: iso(-29),
+        status: "Recebido",
+      },
+    ]);
     renderPage();
     expect(await screen.findByText("Você tem pendências")).toBeInTheDocument();
     expect(screen.getByText("2 itens precisam da sua atenção.")).toBeInTheDocument();
@@ -257,32 +268,27 @@ describe("ClienteProjetoDetail", () => {
   });
 
   it("aba Financeiro lista parcelas e resumo", async () => {
-    h.rpcs.get_cliente_projeto_detail = {
-      data: {
-        ...PROJETO,
-        receitas: [
-          {
-            id: "r1",
-            descricao: "Entrada",
-            valor: 500,
-            data_vencimento: iso(-10),
-            data_recebimento: iso(-9),
-            status: "Recebido",
-          },
-          {
-            id: "r2",
-            descricao: "Final",
-            valor: 500,
-            data_vencimento: iso(20),
-            data_recebimento: null,
-            status: "Pendente",
-          },
-        ],
+    comParcelas([
+      {
+        id: "r1",
+        descricao: "Entrada",
+        valor: 500,
+        data_vencimento: iso(-10),
+        data_recebimento: iso(-9),
+        status: "Recebido",
       },
-      error: null,
-    };
+      {
+        id: "r2",
+        descricao: "Final",
+        valor: 500,
+        data_vencimento: iso(20),
+        data_recebimento: null,
+        status: "Pendente",
+      },
+    ]);
     renderPage("/cliente/projeto/p1/financeiro");
     expect(await screen.findByText("Parcelas")).toBeInTheDocument();
+    expect(screen.queryByText("De outro projeto")).not.toBeInTheDocument();
     expect(screen.getByText("50% pago")).toBeInTheDocument();
     expect(screen.getByText("Entrada")).toBeInTheDocument();
   });

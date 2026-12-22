@@ -7,6 +7,7 @@ import { sendEmail, templateCobrancaDireta } from "../_shared/email/index.ts";
 import { EMAIL_RE } from "../_shared/validators.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { getRateLimitKey, RateLimiter } from "../_shared/rate-limiter.ts";
+import { COMPROVANTE_EM_CONFERENCIA, comprovanteEmConferencia } from "../_shared/pagamento-informado.ts";
 import { lerJson } from "../_shared/schemas.ts";
 import { lerEntrada } from "./entrada.ts";
 import { lembreteVencido, parcelaEmAberto, podeEnviarLembrete } from "./regras.ts";
@@ -97,6 +98,10 @@ serve(
 
       if (!parcelaEmAberto(rec.status)) {
         return safeErrorResponse(409, "Esta parcela não está em aberto", req);
+      }
+
+      if (await comprovanteEmConferencia(supabaseAdmin, rec.id)) {
+        return safeErrorResponse(409, COMPROVANTE_EM_CONFERENCIA, req);
       }
 
       const clienteEmail = rec.clientes?.email;

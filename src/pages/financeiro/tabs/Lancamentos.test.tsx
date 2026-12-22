@@ -227,13 +227,14 @@ describe("Lancamentos: recorte, filtros na URL e recarga", () => {
         ["titulos-posicao"],
         ["lancamento-anexos"],
         ["lancamentos-com-anexo"],
+        ["pagamentos-informados"],
         ["agente_pendencias"],
       ])
     );
     expect(screen.queryByRole("button", { name: "importado" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Importar/ }));
     await user.click(screen.getByRole("button", { name: "importado" }));
-    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(14));
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(16));
     expect(agent.rpc).toHaveBeenCalledTimes(2);
   });
 });
