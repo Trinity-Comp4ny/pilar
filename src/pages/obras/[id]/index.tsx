@@ -7,7 +7,6 @@ import {
   ClipboardList,
   DraftingCompass,
   CloudRain,
-  HardHat,
   LayoutList,
   FileText,
   MapPin,
@@ -43,8 +42,7 @@ import { formatDate } from "@/lib/format";
 import { sensivelClimaLabel } from "@/lib/obras";
 import { ObraFormDialog } from "../components/ObraFormDialog";
 import { PainelObra, PainelObraCarregando } from "../components/PainelObra";
-import { ObraAcessosTab } from "../components/ObraAcessosTab";
-import { SolicitacoesDoCliente } from "@/components/portal/SolicitacoesDoCliente";
+import { ObraClienteTab } from "../components/ObraClienteTab";
 import { ObraTimelineTab } from "../components/ObraTimelineTab";
 import { ObraDiarioTab } from "../components/ObraDiarioTab";
 import { ObraCronogramaTab } from "../components/ObraCronogramaTab";
@@ -85,7 +83,9 @@ export default function ObraDetalhePage() {
   usePageTitle(obra?.nome ?? "Obra");
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get("tab") ?? "timeline";
+  // "acessos" era uma aba própria: o endereço antigo abre a seção que a recebeu.
+  const pedida = searchParams.get("tab") ?? "timeline";
+  const tab = pedida === "acessos" ? "cliente" : pedida;
   const setTab = (value: string) => {
     if (tab === value) return;
     const next = new URLSearchParams(searchParams);
@@ -136,8 +136,9 @@ export default function ObraDetalhePage() {
   };
 
   // Abas de seção (SPEC 124): mesmas regras de visibilidade de antes, agora no slot do header.
-  // Acessos de campo: o ultra_admin gerencia os de qualquer empresa (a RPC libera o ultra_admin com MFA).
-  const mostrarAcessos = canEdit;
+  // Cliente e acessos: o ultra_admin gerencia os de qualquer empresa (a RPC libera o ultra_admin com MFA).
+  const comPedidos = obra.modelo_cobranca === "administracao";
+  const mostrarCliente = canEdit || comPedidos;
 
   const secoes: SectionTab[] = [
     { id: "timeline", label: "Visão geral", icon: LayoutList },
@@ -149,8 +150,7 @@ export default function ObraDetalhePage() {
     ...(showEstoque ? [{ id: "estoque", label: "Estoque", icon: Boxes }] : []),
     ...(showConta ? [{ id: "conta", label: "Financeiro", icon: Wallet }] : []),
     ...(showConta || showDiario ? [{ id: "relatorios", label: "Relatórios", icon: FileText }] : []),
-    ...(obra.modelo_cobranca === "administracao" ? [{ id: "cliente", label: "Cliente", icon: Send }] : []),
-    ...(mostrarAcessos ? [{ id: "acessos", label: "Acessos", icon: HardHat }] : []),
+    ...(mostrarCliente ? [{ id: "cliente", label: "Cliente e acessos", icon: Send }] : []),
   ];
 
   return (
@@ -307,14 +307,16 @@ export default function ObraDetalhePage() {
             />
           </TabsContent>
         )}
-        {obra.modelo_cobranca === "administracao" && (
+        {mostrarCliente && (
           <TabsContent value="cliente">
-            <SolicitacoesDoCliente obraId={obra.id} />
-          </TabsContent>
-        )}
-        {mostrarAcessos && (
-          <TabsContent value="acessos">
-            <ObraAcessosTab obraId={obra.id} empresaId={obra.empresa_id} canEdit={canEdit} />
+            <ObraClienteTab
+              obraId={obra.id}
+              empresaId={obra.empresa_id}
+              clienteId={obra.cliente_id}
+              projetoId={obra.projeto_id}
+              canEdit={canEdit}
+              comPedidos={comPedidos}
+            />
           </TabsContent>
         )}
       </Tabs>

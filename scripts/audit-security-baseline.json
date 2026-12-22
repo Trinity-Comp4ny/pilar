@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 253,
+    "authenticated_chamavel": 254,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -160,5 +160,8 @@
   },
   "documentos_versoes": {
     "authenticated_chamavel": "247 -> 253 em staging: SPEC 188: documento_salvar, versao_adicionar, versao_mover, mostrar_cliente e excluir (conferem empresa, app externo e papel) e portal_listar_documentos (valida o token do portal, também anon)"
+  },
+  "pedir_acesso_2026_12_22": {
+    "authenticated_chamavel": "253 -> 254 em staging: pedir_acesso avisa os administradores da propria empresa, sem conceder nada (SPEC 191)"
   }
 }
