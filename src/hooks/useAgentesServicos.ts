@@ -55,6 +55,7 @@ export function useAgentesHistorico({ servico, soFalhas }: { servico: ServicoId 
       if (error) throw error;
       return (data ?? []) as LinhaHistorico[];
     },
-    getNextPageParam: (ultima) => (ultima.length === POR_PAGINA ? ultima[ultima.length - 1].quando : undefined),
+    // A página pode passar de 50: o banco não corta no meio de um mesmo instante.
+    getNextPageParam: (ultima) => (ultima.length >= POR_PAGINA ? ultima[ultima.length - 1].quando : undefined),
   });
 }

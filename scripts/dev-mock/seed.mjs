@@ -861,7 +861,27 @@ export function tabelas(nLeads) {
     ],
     estimativas_obra: [estimativaDeEscopo],
     projeto_marcos_cobranca,
+    extrato_movimentos: [
+      { id: "em1", empresa_id: EMPRESA, situacao: "aberta" },
+      { id: "em2", empresa_id: EMPRESA, situacao: "aberta" },
+    ],
     lancamentos: [
+      ...[
+        ["lc7", "receita", "Parcela 2 de 4", "Construtora Horizonte", "Edifício Seed", 80000, atras(5), "Atrasado"],
+        ["lc8", "despesa", "Medição nº 4", "João Silva", "Reforma Parque das Águas", 6200, atras(0), "Pendente"],
+        ["lc9", "despesa", "Aluguel do escritório", "Imobiliária Centro", null, 4800, atras(-3), "Pendente"],
+      ].map(([id, tipo, descricao, contraparte_nome, projeto_nome, valor, quando, status]) => ({
+        id,
+        tipo,
+        descricao,
+        contraparte_nome,
+        projeto_nome,
+        projeto_id: null,
+        valor,
+        data_vencimento: quando.slice(0, 10),
+        data_efetivacao: null,
+        status,
+      })),
       {
         id: "lc4",
         parcela_numero: 3,
@@ -1102,7 +1122,31 @@ const conciliada = (tipo, descricao, projeto = null) => ({
   decidido_por: "Dev Local",
   alvo: { tipo, id: "x", descricao, projeto, excluido: false },
 });
+const semanasDeCaixa = () => {
+  let saldo = 180400;
+  return [
+    [0, 11000],
+    [32000, 9400],
+    [0, 45800],
+    [16000, 4800],
+    [53000, 12000],
+    [0, 9800],
+    [53000, 44200],
+    [21000, 5200],
+  ].map(([entra, sai], i) => {
+    saldo += entra - sai;
+    return { inicio: atras(-7 * i).slice(0, 10), fim: atras(-7 * i - 6).slice(0, 10), entra, sai, saldo };
+  });
+};
 export const agentesRpcs = {
+  caixa_previsto: {
+    saldo_hoje: 180400,
+    contas: 2,
+    semanas: semanasDeCaixa(),
+    menor: { dia: atras(-19).slice(0, 10), saldo: 146200 },
+    receber_vencido: { qtd: 1, valor: 80000 },
+    pagar_vencido: { qtd: 0, valor: 0 },
+  },
   extrato_fila: [
     noExtrato("e1", "25", "PIX CONSTRUTORA HORIZONTE", 53333, {
       candidatos: [

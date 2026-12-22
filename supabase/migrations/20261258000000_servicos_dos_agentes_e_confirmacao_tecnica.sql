@@ -690,13 +690,19 @@ AS $$
     FROM e JOIN public.agente_pendencias ap ON ap.empresa_id = e.id AND public.agente_pendencia_visivel(ap.area)
       AND ap.resolvida_em IS NOT NULL AND ap.tipo <> 'cobranca_pronta'
   )
+  , pagina AS (
+    -- WITH TIES: uma rodada acha várias coisas no mesmo instante, e a página seguinte pede "antes deste
+    -- instante". Cortar no meio do empate perderia as que sobraram.
+    SELECT * FROM linhas l
+    WHERE NOT seguranca.eh_app_externo() AND l.quando IS NOT NULL AND (p_antes IS NULL OR l.quando < p_antes)
+      AND (p_servico IS NULL OR l.servico = p_servico) AND (NOT p_so_falhas OR l.falha)
+    ORDER BY l.quando DESC
+    FETCH FIRST (LEAST(GREATEST(COALESCE(p_limite, 50), 1), 200)) ROWS WITH TIES
+  )
   SELECT l.id, l.quando, l.servico, l.evento, l.titulo, l.evidencia,
          NULLIF(btrim(concat_ws(' ', pr.first_name, pr.last_name)), ''), l.falha, l.link
-  FROM linhas l LEFT JOIN public.profiles pr ON pr.id = l.autor_id
-  WHERE NOT seguranca.eh_app_externo() AND l.quando IS NOT NULL AND (p_antes IS NULL OR l.quando < p_antes)
-    AND (p_servico IS NULL OR l.servico = p_servico) AND (NOT p_so_falhas OR l.falha)
-  ORDER BY l.quando DESC, l.id
-  LIMIT LEAST(GREATEST(COALESCE(p_limite, 50), 1), 200);
+  FROM pagina l LEFT JOIN public.profiles pr ON pr.id = l.autor_id
+  ORDER BY l.quando DESC, l.titulo, l.id;
 $$;
 
 REVOKE ALL ON FUNCTION public.disciplinas_evidencias(uuid) FROM PUBLIC, anon;

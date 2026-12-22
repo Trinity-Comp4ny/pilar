@@ -5,7 +5,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
-SELECT plan(27);
+SELECT plan(28);
 
 CREATE FUNCTION pg_temp.como(p_id text) RETURNS void LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims', json_build_object('sub', p_id, 'role', 'authenticated')::text, true);
@@ -87,6 +87,8 @@ SELECT results_eq($$SELECT origem, resposta, respondido_por FROM public.discipli
 
 -- Histórico e isolamento.
 SELECT is((SELECT count(*)::int FROM public.agentes_historico() WHERE servico = 'confirmacao_tecnica'), 3, 'histórico: um pedido e duas respostas');
+SELECT is((SELECT count(*)::int FROM public.agentes_historico(p_limite => 1, p_servico => 'confirmacao_tecnica')), 3,
+  'a página não corta o que aconteceu no mesmo instante');
 SELECT pg_temp.como('a1770000-0000-0000-0000-000000000003');
 SELECT is((SELECT count(*)::int FROM public.agentes_historico()) + (SELECT count(*)::int FROM public.disciplinas_evidencias())
   + (SELECT count(*)::int FROM public.disciplina_confirmacoes), 0, 'outra empresa não vê nada');

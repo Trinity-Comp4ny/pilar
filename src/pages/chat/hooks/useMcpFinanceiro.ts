@@ -78,6 +78,8 @@ export function useMcpFinanceiroRevisar() {
           "receitas",
           "despesas",
           "finance-data",
+          "caixa-previsto",
+          "financeiro-pede-acao",
           "lancamentos-resumo",
           "lancamentos-pagina",
           "lancamentos-recentes",

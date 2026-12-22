@@ -36,7 +36,8 @@ const AFETADAS = [
   "titulos-posicao",
   "finance-data",
   "lancamentos-recentes",
-  "dashboard-v2",
+  "caixa-previsto",
+  "financeiro-pede-acao",
   "contas-cartoes",
 ];
 

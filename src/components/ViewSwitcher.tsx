@@ -56,7 +56,7 @@ export function ViewSwitcher<T extends string>({
             aria-label={soIcone ? o.label : undefined}
             onClick={() => onChange(o.value)}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-control px-3 text-[13px] transition-[background-color,color,scale] duration-200 active:scale-[0.97] motion-reduce:active:scale-100",
+              "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-[13px] transition-[background-color,color,scale] duration-200 active:scale-[0.97] motion-reduce:active:scale-100",
               "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               ativa ? "bg-brand-soft font-medium text-ink" : "text-muted-foreground hover:text-ink"
             )}
