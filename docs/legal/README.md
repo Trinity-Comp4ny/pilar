@@ -37,6 +37,16 @@ pelo CEO em 2026-08-18). Encerrado com o CNPJ acima.
   usuários já podem estar mandando pedido de exclusão/exportação de dados
   (LGPD Art. 18) pra ela a partir de agora.
 
+### Revisão de 2026-12-22 (v2.2, publicar com o release)
+
+- `/privacidade` passa a dizer que a medição de uso do PostHog no app logado se apoia em legítimo
+  interesse, com oposição em Configurações → Privacidade, e que o site segue só com consentimento
+  (DECISOES 2026-11-27). Em `staging` o app já registrava o aceite como v2.2 com a página na v2.1.
+- **Publicar o site junto com o release do app:** até lá, produção mede o app só com consentimento e a
+  v2.1 no ar está correta.
+- Pendente: aviso por e-mail aos administradores (seção 12 da política), revisão de advogado e teste
+  de legítimo interesse no RIPD.
+
 ### Revisão de 2026-11-10 (parecer LGPD)
 
 - `/privacidade` reescrita (v2.0): papéis controlador/operador, base legal por dado, agentes de IA,

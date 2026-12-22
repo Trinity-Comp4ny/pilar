@@ -68,7 +68,7 @@ Compartilhamos dados apenas com:
 - **Supabase** (hospedagem do banco de dados, São Paulo): DPA a confirmar
 - **Vercel** (hospedagem do app e do site): DPA a confirmar
 - **Sentry** (monitoramento de erros, PII filtrada antes de sair): DPA a confirmar
-- **PostHog** (análise de uso, só com consentimento do usuário): DPA a confirmar
+- **PostHog** (análise de uso: no site, só com consentimento; no app, por legítimo interesse com oposição): DPA a confirmar
 - **Resend** (envio de e-mail transacional): DPA a confirmar
 - **Google (Gemini API)** (modelo de IA por trás do chat/copiloto): DPA a confirmar
 - **Vercel AI Gateway, Anthropic e TypeSafe AI** (modelos de IA alternativos do chat, só quando
@@ -128,9 +128,9 @@ Cookies **estritamente necessários** (sessão, autenticação) são sempre ativ
 sem eles o produto não funciona.
 
 Cookies de **análise** (PostHog: `capture_pageview`, `capture_pageleave`,
-identificador anônimo) só são ativados depois que você aceita explicitamente no
-banner de consentimento. Enquanto não houver decisão, ou se você recusar, nenhum
-dado é enviado ao PostHog. Você pode mudar de ideia a qualquer momento:
+identificador anônimo) só são ativados no site depois que você aceita explicitamente no
+banner de consentimento. No app logado, a medição se apoia em legítimo interesse e pode ser
+desligada em Configurações → Privacidade. Você pode mudar de ideia a qualquer momento:
 
 - No produto, em `/privacidade`, botão "Alterar preferências de cookies".
 - No site, no rodapé, link "Preferências de cookies".
