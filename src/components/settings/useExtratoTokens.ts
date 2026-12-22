@@ -16,6 +16,7 @@ const AGENT_LABEL: Record<string, string> = {
   "projeto-perguntar": "Pergunta sobre o projeto",
   "comprovante-ler": "Leitura de comprovante",
   "proposta-ler": "Leitura de proposta",
+  "proposta-rascunho": "Escopo pelo briefing",
   "ata-analisar": "Leitura de ata de projeto",
   "cotacao-import": "Leitura de cotação",
   "import-financeiro": "Importação financeira",

@@ -196,6 +196,21 @@ export function supabaseMock() {
             total: 18,
           });
         }
+        if (url.pathname.endsWith("/functions/v1/proposta-rascunho")) {
+          return send(200, {
+            local: null,
+            area_m2: null,
+            itens: [
+              {
+                nome: "Elétrico",
+                entregaveis: ["Levantamento do quadro geral"],
+                trecho: "O quadro geral tem 30 anos.",
+              },
+              { nome: "Levantamento", entregaveis: [], trecho: "pediu visita antes do orçamento" },
+            ],
+            perguntas: ["Quais ambientes do 2º andar entram na reforma?", "Já existe projeto aprovado do prédio?"],
+          });
+        }
         if (url.pathname.endsWith("/functions/v1/proposta-link")) {
           // Página pública da proposta (link compartilhado): dado fixo para os prints.
           let corpo = "";

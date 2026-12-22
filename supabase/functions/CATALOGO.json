@@ -342,5 +342,9 @@
   "proposta-ler": {
     "dominio": "ia",
     "descricao": "Lê a proposta em PDF ou foto e devolve os dados do projeto para a pessoa conferir; não guarda o arquivo nem cria projeto (Gemini, SPEC 202)."
+  },
+  "proposta-rascunho": {
+    "dominio": "ia",
+    "descricao": "Separa o briefing do cliente em itens de escopo, cada um com o trecho que o sustenta, e lista o que falta perguntar; nunca preço nem prazo, e não grava nada (Gemini, SPEC 207)."
   }
 }
