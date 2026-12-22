@@ -49,6 +49,10 @@ export interface Lancamento {
    */
   nota_fiscal?: string | null;
   observacao?: string | null;
+  /** Compra no cartão: a fatura em que ela entra. É a fatura que vence e se paga. */
+  fatura_id?: string | null;
+  /** Valor antes do desconto na quitação; `valor` é o que foi pago. */
+  valor_original?: number | null;
   recorrente?: boolean;
   periodicidade?: string | null;
 }

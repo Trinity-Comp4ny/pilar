@@ -8,7 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
-import { useContasOpcoes } from "../hooks/useContasOpcoes";
+import { useContasOpcoes } from "@/hooks/useContasOpcoes";
+import { avisarFalhaAnexos, enviarAnexos } from "../hooks/useLancamentoAnexos";
+import type { AnexoPendente } from "../lib/anexos";
+import { AnexosCampo } from "./AnexosCampo";
 import { isPaidStatus } from "./lancamentosRows";
 
 type Alvo = { l: Lancamento; novoStatus: string } | Lancamento[];
@@ -31,13 +34,27 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
   const [aoConcluirLote, setAoConcluirLote] = useState<(() => void) | null>(null);
   const [data, setData] = useState(() => format(new Date(), "yyyy-MM-dd"));
   const [conta, setConta] = useState("");
+  const [anexos, setAnexos] = useState<AnexoPendente[]>([]);
+  const [salvando, setSalvando] = useState(false);
 
   const linhas = alvo === null ? [] : Array.isArray(alvo) ? alvo : [alvo.l];
   const semConta = linhas.filter(semContaNemCartao);
   const precisaConta = semConta.length > 0;
   const contas = useContasOpcoes(precisaConta);
 
-  const abrir = (novo: Alvo, aoConcluir?: () => void) => {
+  const abrir = (pedido: Alvo, aoConcluir?: () => void) => {
+    // Compra no cartão se paga junto com a fatura (Carteira): baixar aqui descontaria duas vezes.
+    const lista = Array.isArray(pedido) ? pedido : [pedido.l];
+    const semFatura = lista.filter((l) => !l.fatura_id || isPaidStatus(l));
+    if (semFatura.length < lista.length) {
+      toast.info(
+        semFatura.length === 0 ? "Compra no cartão se paga pela fatura" : "As compras no cartão ficaram de fora",
+        { description: "Registre o pagamento da fatura em Carteira. As compras dela são baixadas juntas." }
+      );
+      if (semFatura.length === 0) return;
+    }
+    const novo = Array.isArray(pedido) ? semFatura : pedido;
+    setAnexos([]);
     setData(format(new Date(), "yyyy-MM-dd"));
     setConta("");
     setAoConcluirLote(() => aoConcluir ?? null);
@@ -128,6 +145,12 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
       });
       return false;
     }
+    avisarFalhaAnexos(
+      await enviarAnexos(
+        { tipo: l.tipo === "receita" ? "receita" : "despesa", id: l.id, grupoParcela: l.grupo_parcela },
+        anexos
+      )
+    );
     const titulo = l.tipo === "receita" ? "Recebimento registrado" : "Pagamento registrado";
     // Já estava efetivado e só mudou a data: não há "aberto" para onde voltar.
     if (isPaidStatus(l)) toast.success(titulo);
@@ -143,7 +166,8 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
       });
       return;
     }
-    const ok = Array.isArray(alvo) ? await gravarLote(alvo) : await gravarUm(alvo);
+    setSalvando(true);
+    const ok = await (Array.isArray(alvo) ? gravarLote(alvo) : gravarUm(alvo)).finally(() => setSalvando(false));
     if (!ok) return;
     if (Array.isArray(alvo)) aoConcluirLote?.();
     setAlvo(null);
@@ -157,12 +181,15 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
       title={
         Array.isArray(alvo)
           ? `Marcar ${alvo.length} lançamento(s) como pago/recebido`
-          : "Confirmar recebimento/pagamento"
+          : alvo?.l.tipo === "receita"
+            ? "Registrar recebimento"
+            : "Registrar pagamento"
       }
-      description="Confirme a data em que o pagamento realmente caiu — não precisa ser hoje. Você pode reverter o status depois."
+      description="Use a data em que o dinheiro entrou ou saiu da conta. Dá para reverter depois."
       size="sm"
       onSubmit={confirmar}
       submitLabel="Confirmar"
+      isPending={salvando}
     >
       <div className="space-y-3">
         <div className="space-y-1.5">
@@ -190,6 +217,9 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
               </p>
             )}
           </div>
+        )}
+        {alvo !== null && !Array.isArray(alvo) && (
+          <AnexosCampo value={anexos} onChange={setAnexos} pago disabled={salvando} />
         )}
       </div>
     </FormDialog>

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { format, isToday, isTomorrow, isYesterday, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Check, Plus } from "lucide-react";
+import { Check, Paperclip, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
 import { Esqueleto } from "@/components/motion/Esqueleto";
@@ -21,6 +21,7 @@ interface Props {
   /** Vazio por filtro ("Nenhum lançamento com esses filtros") ou de verdade. */
   temFiltro: boolean;
   canEdit: boolean;
+  comAnexo: (l: Lancamento) => boolean;
   isPaid: (l: Lancamento) => boolean;
   isOverdue: (l: Lancamento) => boolean;
   /** Toque na linha: abre o detalhe. */
@@ -68,6 +69,7 @@ function Linha({
   canEdit,
   paga,
   atrasada,
+  comAnexo,
   onOpen,
   onMarkPaid,
 }: {
@@ -75,13 +77,14 @@ function Linha({
   canEdit: boolean;
   paga: boolean;
   atrasada: boolean;
+  comAnexo: boolean;
   onOpen: () => void;
   onMarkPaid: () => void;
 }) {
   const formatCurrency = useMoneyMask();
   const isReceita = l.tipo === "receita";
   const isTransf = l.tipo === "transferencia";
-  const podeMarcar = canEdit && !paga && !isTransf;
+  const podeMarcar = canEdit && !paga && !isTransf && !l.fatura_id;
 
   const [deslocamento, setDeslocamento] = useState(0);
   const [aberta, setAberta] = useState(false);
@@ -202,6 +205,7 @@ function Linha({
                 {isReceita ? "A receber" : "A pagar"}
               </span>
             )}
+            {comAnexo && <Paperclip className="h-3.5 w-3.5 shrink-0" aria-label="Tem anexo" />}
             <span className="truncate">
               {apoio}
               {apoio && paga ? " · " : ""}
@@ -238,6 +242,7 @@ export function LancamentosListaMobile({
   loading,
   temFiltro,
   canEdit,
+  comAnexo,
   isPaid,
   isOverdue,
   onOpen,
@@ -286,6 +291,7 @@ export function LancamentosListaMobile({
               canEdit={canEdit}
               paga={isPaid(l)}
               atrasada={isOverdue(l)}
+              comAnexo={comAnexo(l)}
               onOpen={() => onOpen(l)}
               onMarkPaid={() => onMarkPaid(l)}
             />

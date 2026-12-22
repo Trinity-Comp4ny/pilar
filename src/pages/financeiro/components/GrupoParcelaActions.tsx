@@ -23,7 +23,7 @@ import { formatCurrency } from "@/lib/format";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useContasOpcoes } from "../hooks/useContasOpcoes";
+import { useContasOpcoes } from "@/hooks/useContasOpcoes";
 import { ChevronDown, Pencil, RefreshCw, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";

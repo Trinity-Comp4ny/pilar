@@ -20,9 +20,9 @@ vi.mock("@/hooks/useCadastroRapido", () => ({ useCadastroRapido: () => vi.fn() }
 
 let lido: Record<string, unknown> = {};
 vi.mock("./LerComprovante", () => ({
-  LerComprovante: (p: { onLido: (c: unknown) => void; onFornecedorCriado: (id: string) => void }) => (
+  LerComprovante: (p: { onLido: (c: unknown, arquivo: File) => void; onFornecedorCriado: (id: string) => void }) => (
     <>
-      <button type="button" onClick={() => p.onLido(lido)}>
+      <button type="button" onClick={() => p.onLido(lido, new File(["x"], "recibo.jpg", { type: "image/jpeg" }))}>
         ler comprovante
       </button>
       <button type="button" onClick={() => p.onFornecedorCriado("forn-1")}>
@@ -46,8 +46,8 @@ const aux = {
     { id: "conta-2", nome: "Nubank" },
   ],
   cartoes: [
-    { id: "cartao-cred", nome: "Visa Empresa", tipo: "credito" },
-    { id: "cartao-deb", nome: "Débito Itaú", tipo: "debito" },
+    { id: "cartao-cred", nome: "Visa Empresa", tipo: "credito", dia_fechamento: 10, dia_vencimento: 20 },
+    { id: "cartao-deb", nome: "Débito Itaú", tipo: "debito", dia_fechamento: null, dia_vencimento: null },
   ],
   clientes: [
     { id: "cli-1", nome: "Construtora Alfa", chaves_pix: [] },
@@ -216,11 +216,11 @@ describe("LancamentoFormDialog: validação (nada é gravado)", () => {
     expect(chamadasCriar("receitas")).toHaveLength(0);
   });
 
-  it("pago no cartão de crédito sem escolher o cartão mostra o motivo (o campo conta some nesse modo)", async () => {
+  it("pago no cartão de débito sem escolher o cartão mostra o motivo (o campo conta some nesse modo)", async () => {
     setup();
     descricao("Passagem aérea");
     valor("89000");
-    escolher("Forma de pagamento", "Cartão de Crédito");
+    escolher("Forma de pagamento", "Cartão de Débito");
     escolherRadio("Pago");
     salvar();
     expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
@@ -309,7 +309,6 @@ describe("LancamentoFormDialog: criação", () => {
       cliente_id: "cli-1",
       conta_id: "conta-1",
     });
-    expect(row).not.toHaveProperty("recorrente");
     expect(row).not.toHaveProperty("cartao_id");
     expect(toast.success).toHaveBeenCalledWith("Receita cadastrada", expect.anything());
   });
@@ -398,10 +397,10 @@ describe("LancamentoFormDialog: criação", () => {
     expect(linhasInseridas()[0]).toMatchObject({ recorrente: true, periodicidade: "trimestral" });
   });
 
-  it("receita não oferece recorrência", () => {
+  it("receita também oferece recorrência", () => {
     setup({ tipo: "receita" });
     abrirMais();
-    expect(screen.queryByText("Despesa recorrente")).not.toBeInTheDocument();
+    expect(screen.getByText("Receita recorrente")).toBeInTheDocument();
   });
 
   it("vínculo com projeto, categoria e fornecedor vai no payload", async () => {
@@ -506,6 +505,13 @@ describe("LancamentoFormDialog: comprovante lido", () => {
       forma_pagamento: "Boleto",
       nota_fiscal: "88213",
     });
+  });
+
+  it("a foto lida fica como anexo da despesa, e outra foto troca a anterior", () => {
+    setup();
+    lerCom({ valor: 780, nota_fiscal: "88213" });
+    lerCom({ valor: 790, nota_fiscal: "88213" });
+    expect(screen.getAllByText("recibo.jpg")).toHaveLength(1);
   });
 
   it("o que não foi lido não apaga o que a pessoa digitou", () => {
@@ -729,7 +735,8 @@ describe("LancamentoFormDialog: edição", () => {
     valor("24990");
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(checkDuplicates).not.toHaveBeenCalled();
+    // Mudou o valor: confere duplicata sem contar o próprio lançamento (SPEC 199).
+    expect(checkDuplicates).toHaveBeenCalledWith(expect.objectContaining({ valor: 249.9, excludeId: "d-9" }));
     const [update] = sb.de("despesas", "update");
     expect(update.args[0]).toMatchObject({
       valor: 249.9,
@@ -881,5 +888,81 @@ describe("LancamentoFormDialog: abas de tipo e campos essenciais", () => {
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
     fireEvent.submit(screen.getByRole("button", { name: /^Salvar$/ }).closest("form") as HTMLFormElement);
     expect(await screen.findByText("Parcelas deve ser entre 1 e 60")).toBeInTheDocument();
+  });
+});
+
+describe("LancamentoFormDialog: SPEC 199", () => {
+  const arquivo = (nome: string, tipo = "application/pdf") => new File(["conteudo"], nome, { type: tipo });
+  const escolherArquivos = (...arquivos: File[]) =>
+    fireEvent.change(screen.getByLabelText("Escolher nota, boleto ou comprovante"), { target: { files: arquivos } });
+
+  it("anexo sobe depois de salvar, ligado à primeira parcela; a nota vale para o grupo", async () => {
+    sb.rpcResultado("get_user_empresa_id", { data: "emp-1", error: null });
+    const { onSaved } = setup();
+    descricao("Notebook");
+    valor("300000");
+    parcelas("3");
+    escolherArquivos(arquivo("danfe-notebook.pdf"), arquivo("comprovante-pix.pdf"));
+    salvar();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const linhas = sb.de("lancamento_anexos", "insert").map((c) => c.args[0] as Row);
+    expect(linhas).toEqual([
+      expect.objectContaining({ lancamento_id: "d-1", tipo: "nota_fiscal", grupo_parcela: expect.any(String) }),
+      expect.objectContaining({ lancamento_id: "d-1", tipo: "comprovante", grupo_parcela: null }),
+    ]);
+    expect(linhas[0].caminho).toMatch(/^emp-1\/d-1\/.+\.pdf$/);
+  });
+
+  it("anexo que falha não derruba o lançamento: avisa qual foi e limpa o arquivo solto", async () => {
+    sb.rpcResultado("get_user_empresa_id", { data: "emp-1", error: null });
+    sb.resultado("lancamento_anexos.insert", { data: null, error: { message: "x" } });
+    const { onSaved } = setup();
+    descricao("Notebook");
+    valor("300000");
+    escolherArquivos(arquivo("nota.pdf"));
+    salvar();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(toast.error).toHaveBeenCalledWith(
+      "Um anexo não subiu",
+      expect.objectContaining({ description: expect.stringContaining("nota.pdf") })
+    );
+    expect(sb.client.storage.from().remove).toHaveBeenCalledTimes(1);
+  });
+
+  it("arquivo que não é foto nem PDF é recusado na hora", () => {
+    setup();
+    escolherArquivos(arquivo("planilha.xlsx", "application/vnd.ms-excel"));
+    expect(toast.error).toHaveBeenCalledWith("Arquivo não aceito", expect.anything());
+    expect(screen.queryByText("planilha.xlsx")).not.toBeInTheDocument();
+  });
+
+  it("compra no crédito diz em qual fatura entra e não oferece marcar como paga", () => {
+    setup(); // hoje é 10/11, dia em que o cartão fecha: vai para a próxima
+    escolher("Forma de pagamento", "Cartão de Crédito");
+    escolher("Cartão de Crédito", "cartao-cred");
+    expect(screen.getByText(/na fatura de dezembro, que vence em 20\/12/)).toBeInTheDocument();
+    expect(screen.getByText(/Data da compra/)).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Pago" })).not.toBeInTheDocument();
+  });
+
+  it("recorrente cria as próximas ao salvar; parcelado não repete por cima", async () => {
+    const { onSaved } = setup();
+    descricao("Aluguel");
+    valor("200000");
+    abrirMais();
+    fireEvent.click(screen.getByRole("checkbox"));
+    salvar();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(sb.client.rpc.mock.calls.map((c) => c[0])).toContain("rpc_gerar_despesas_recorrentes");
+    parcelas("2");
+    expect(screen.queryByText("Despesa recorrente")).not.toBeInTheDocument();
+  });
+
+  it("editar só a descrição não confere duplicata; mudar o valor confere", async () => {
+    const { onSaved } = setup({ lancamento: { ...lancamentoBase, recorrente: false } });
+    descricao("Internet fibra");
+    salvar();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(checkDuplicates).not.toHaveBeenCalled();
   });
 });

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 import { useGruposParcelaResumo } from "../hooks/useGruposParcelaResumo";
 import { useParcelasDosGrupos } from "../hooks/useParcelasDosGrupos";
+import { AnexosLancamento } from "./AnexosLancamento";
 import { GrupoParcelaActions } from "./GrupoParcelaActions";
 import { isOverdue, isPaidStatus } from "./lancamentosRows";
 
@@ -136,15 +137,30 @@ export function LancamentoDetailSheet({
             </p>
             {!isTransf && <StatusBadge domain="financeiro" status={status} />}
           </div>
+          {!!l.valor_original && l.valor_original !== l.valor && (
+            <p className="text-xs text-muted-foreground">
+              Valor original {formatCurrency(l.valor_original)}, com desconto de{" "}
+              {formatCurrency(l.valor_original - l.valor)}.
+            </p>
+          )}
+          {!!l.fatura_id && !paga && (
+            <p className="text-xs text-muted-foreground">
+              Compra no cartão: fica em aberto até a fatura ser paga em Carteira.
+            </p>
+          )}
           {canEdit && !isTransf && (
             <div className="flex items-center gap-2 pt-1">
-              {!paga && onRegistrarPagamento && (
+              {!paga && !l.fatura_id && onRegistrarPagamento && (
                 <Button variant="brand" className="flex-1 gap-2" onClick={() => onRegistrarPagamento(l)}>
                   <Check className="h-4 w-4" aria-hidden="true" />
                   {rotuloAcao}
                 </Button>
               )}
-              <Button variant="outline" className={cn("gap-2", paga && "flex-1")} onClick={() => onEditInTab(l)}>
+              <Button
+                variant="outline"
+                className={cn("gap-2", (paga || l.fatura_id) && "flex-1")}
+                onClick={() => onEditInTab(l)}
+              >
                 <Pencil className="h-4 w-4" aria-hidden="true" />
                 Editar
               </Button>
@@ -163,7 +179,7 @@ export function LancamentoDetailSheet({
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
           <Secao titulo="Datas">
-            <Campo label="Vencimento">{formatDateDisplay(l.data_vencimento)}</Campo>
+            <Campo label={l.fatura_id ? "Data da compra" : "Vencimento"}>{formatDateDisplay(l.data_vencimento)}</Campo>
             <Campo label={rotuloEfetivacao}>{l.data_efetivacao ? formatDateDisplay(l.data_efetivacao) : "—"}</Campo>
             <Campo label="Competência">{l.data_competencia ? formatDateDisplay(l.data_competencia) : "—"}</Campo>
           </Secao>
@@ -179,6 +195,8 @@ export function LancamentoDetailSheet({
             )}
             {!isTransf && <Campo label="Nota fiscal">{l.nota_fiscal || "—"}</Campo>}
           </Secao>
+
+          {!isTransf && <AnexosLancamento lancamento={l} canEdit={canEdit} />}
 
           {!isTransf && (
             <Secao titulo="Classificação">

@@ -411,7 +411,7 @@ describe("LancamentosTable desktop: status pelo badge", () => {
     setup();
     await user.click(screen.getByRole("button", { name: "Status: A pagar. Alterar" }));
     await user.click(await screen.findByRole("menuitem", { name: "Pago" }));
-    expect(await screen.findByRole("heading", { name: "Confirmar recebimento/pagamento" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^Registrar (pagamento|recebimento)$/ })).toBeInTheDocument();
     expect(sb.de("despesas", "update")).toHaveLength(0);
   });
 

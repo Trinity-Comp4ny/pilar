@@ -13,7 +13,8 @@ export const isPaidStatus = (l: Lancamento) =>
   (l.tipo === "transferencia" && l.status === "Concluída");
 
 export const isOverdue = (l: Lancamento): boolean => {
-  if (isPaidStatus(l)) return false;
+  // No cartão quem vence é a fatura, não a compra.
+  if (isPaidStatus(l) || l.fatura_id) return false;
   if (!l.data_vencimento) return false;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
