@@ -1,4 +1,7 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
+import type { Json } from "@/integrations/supabase/types";
+import type { ParcelaRascunho } from "../lib/parcelasProjeto";
 import { supabase } from "@/integrations/supabase/client";
 
 export type StatusFinanceiro = "Pendente" | "Pago" | "Recebido" | "Atrasado" | "Cancelado";
@@ -14,6 +17,7 @@ export interface PagamentoProjeto {
   cliente_nome: string | null;
   nota_fiscal: string | null;
   forma_pagamento: string | null;
+  conta_id: string | null;
   parcela_numero: number | null;
   parcela_total: number | null;
   grupo_parcela: string | null;
@@ -62,12 +66,12 @@ export const usePagamentosProjeto = (projetoId: string | undefined) => {
   return useQuery({
     queryKey: ["pagamentos-projeto", projetoId],
     queryFn: async () => {
-      if (!projetoId) return { pagamentos: [], resumo: null };
+      if (!projetoId) return { pagamentos: [], resumo: null, projeto: null };
 
       const { data, error } = await supabase
         .from("receitas")
         .select(
-          "id, descricao, valor, data_vencimento, data_recebimento, status, cliente_id, nota_fiscal, forma_pagamento, parcela_numero, parcela_total, grupo_parcela, observacao, created_at, clientes(nome)"
+          "id, descricao, valor, data_vencimento, data_recebimento, status, cliente_id, nota_fiscal, forma_pagamento, conta_id, parcela_numero, parcela_total, grupo_parcela, observacao, created_at, clientes(nome)"
         )
         .eq("projeto_id", projetoId)
         .is("deleted_at", null)
@@ -86,6 +90,7 @@ export const usePagamentosProjeto = (projetoId: string | undefined) => {
         cliente_nome: (Array.isArray(r.clientes) ? r.clientes[0]?.nome : r.clientes?.nome) ?? null,
         nota_fiscal: r.nota_fiscal,
         forma_pagamento: r.forma_pagamento,
+        conta_id: r.conta_id,
         parcela_numero: r.parcela_numero,
         parcela_total: r.parcela_total,
         grupo_parcela: r.grupo_parcela,
@@ -94,7 +99,11 @@ export const usePagamentosProjeto = (projetoId: string | undefined) => {
       }));
 
       // Buscar valor_contrato do projeto (projetos_safe: NULL sem acesso financeiro)
-      const { data: proj } = await supabase.from("projetos_safe").select("valor_contrato").eq("id", projetoId).single();
+      const { data: proj } = await supabase
+        .from("projetos_safe")
+        .select("valor_contrato, nome, cliente_id")
+        .eq("id", projetoId)
+        .single();
 
       const totalContrato = proj?.valor_contrato ?? 0;
 
@@ -124,10 +133,64 @@ export const usePagamentosProjeto = (projetoId: string | undefined) => {
         qtdAtrasados: atrasados.length,
       };
 
-      return { pagamentos, resumo };
+      const projeto = proj ? { nome: proj.nome ?? "", cliente_id: proj.cliente_id } : null;
+      return { pagamentos, resumo, projeto };
     },
     enabled: !!projetoId,
     staleTime: 1000 * 60 * 2,
+  });
+};
+
+/** Parcela do projeto é lançamento do Financeiro: as duas telas atualizam juntas. */
+export function invalidarPagamentos(qc: QueryClient) {
+  for (const chave of [
+    "pagamentos-projeto",
+    "receitas",
+    "lancamentos-pagina",
+    "lancamentos-resumo",
+    "grupos-parcela-resumo",
+    "titulos-posicao",
+    "finance-data",
+    "contas-cartoes",
+    "caixa-previsto",
+    "financeiro-pede-acao",
+  ])
+    void qc.invalidateQueries({ queryKey: [chave] });
+}
+
+/** Lança as parcelas do contrato como receitas do Financeiro, numa transação só. */
+export const useGerarParcelas = (projetoId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      parcelas,
+      nome,
+      clienteId,
+    }: {
+      parcelas: ParcelaRascunho[];
+      nome: string;
+      clienteId: string | null;
+    }) => {
+      const total = parcelas.length;
+      const grupo = total > 1 ? crypto.randomUUID() : null;
+      const { error } = await supabase.rpc("rpc_lancamentos_criar", {
+        p_tipo: "receita",
+        p_linhas: parcelas.map((p, i) => ({
+          descricao: total > 1 ? `${nome} - Parcela ${i + 1}/${total}` : nome,
+          valor: p.valor,
+          data_vencimento: p.data,
+          data_competencia: p.data,
+          status: "Pendente",
+          projeto_id: projetoId,
+          cliente_id: clienteId,
+          grupo_parcela: grupo,
+          parcela_numero: total > 1 ? i + 1 : null,
+          parcela_total: total > 1 ? total : null,
+        })) as unknown as Json,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => invalidarPagamentos(queryClient),
   });
 };
 
@@ -135,21 +198,27 @@ export const useMarcarRecebido = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ receitaId, dataRecebimento }: { receitaId: string; dataRecebimento?: string }) => {
+    mutationFn: async ({
+      receitaId,
+      dataRecebimento,
+      contaId,
+    }: {
+      receitaId: string;
+      dataRecebimento?: string;
+      contaId?: string;
+    }) => {
       const { error } = await supabase
         .from("receitas")
         .update({
           status: "Recebido" as StatusFinanceiro,
-          data_recebimento: dataRecebimento || new Date().toISOString().split("T")[0],
+          data_recebimento: dataRecebimento || format(new Date(), "yyyy-MM-dd"),
+          ...(contaId && { conta_id: contaId }),
         })
         .eq("id", receitaId);
 
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["pagamentos-projeto"] });
-      queryClient.invalidateQueries({ queryKey: ["receitas"] });
-    },
+    onSuccess: () => invalidarPagamentos(queryClient),
   });
 };
 

@@ -34,7 +34,7 @@ export async function gerarParcelasDoProjeto(projetoId: string, { numParcelas, d
   )("rpc_gerar_parcelas_dia_fixo", { p_projeto_id: projetoId, p_num_parcelas: numParcelas, p_dia_fixo: diaFixo });
   if (error) {
     toast.error("Projeto salvo, mas as parcelas não foram geradas", {
-      description: getSafeErrorMessage(error, "Gere as parcelas de novo na aba de pagamentos."),
+      description: getSafeErrorMessage(error, "Use Gerar parcelas na aba de pagamentos do projeto."),
     });
     return;
   }

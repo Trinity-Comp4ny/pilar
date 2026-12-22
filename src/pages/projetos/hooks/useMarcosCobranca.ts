@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { invalidarPagamentos } from "./usePagamentosProjeto";
 import { marcosParaRpc, type MarcoCobranca, type MarcoRascunho } from "../lib/marcosCobranca";
 
 export const chaveMarcos = (projetoId: string | undefined) => ["marcos-cobranca", projetoId] as const;
@@ -40,8 +41,7 @@ export function useConcluirMarco(projetoId: string | undefined) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: chaveMarcos(projetoId) });
-      queryClient.invalidateQueries({ queryKey: ["pagamentos-projeto"] });
-      queryClient.invalidateQueries({ queryKey: ["receitas"] });
+      invalidarPagamentos(queryClient);
       queryClient.invalidateQueries({ queryKey: ["financeiro-etapas-a-receber"] });
     },
   });

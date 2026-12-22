@@ -93,6 +93,28 @@ export function SmartInvoiceDialog({ open, onClose, projetoId, propostaValor, pr
     staleTime: 2 * 60 * 1000,
   });
 
+  // Criar o projeto já pode ter gerado as parcelas do contrato: repetir aqui cobraria duas vezes.
+  const { data: doProjeto } = useQuery({
+    queryKey: ["faturas-ja-lancadas", projetoId],
+    queryFn: async () => {
+      const [receitas, projeto] = await Promise.all([
+        supabase
+          .from("receitas")
+          .select("valor")
+          .eq("projeto_id", projetoId)
+          .is("deleted_at", null)
+          .neq("status", "Cancelado"),
+        supabase.from("projetos_safe").select("cliente_id").eq("id", projetoId).maybeSingle(),
+      ]);
+      if (receitas.error) throw receitas.error;
+      return {
+        lancado: (receitas.data ?? []).reduce((s, r) => s + Number(r.valor), 0),
+        clienteId: projeto.data?.cliente_id ?? null,
+      };
+    },
+    enabled: open,
+  });
+
   const parcelas = buildParcelas(propostaValor, qtdParcelas, new Date());
 
   // mutation: criar receitas
@@ -112,6 +134,7 @@ export function SmartInvoiceDialog({ open, onClose, projetoId, propostaValor, pr
           status: "Pendente",
           empresa_id: empresaId,
           projeto_id: projetoId,
+          cliente_id: doProjeto?.clienteId ?? null,
           grupo_parcela: grupoParcela,
           parcela_numero: qtdParcelas > 1 ? p.numero : null,
           parcela_total: qtdParcelas > 1 ? qtdParcelas : null,
@@ -129,6 +152,7 @@ export function SmartInvoiceDialog({ open, onClose, projetoId, propostaValor, pr
           status: "Pendente",
           empresa_id: empresaId,
           projeto_id: projetoId,
+          cliente_id: doProjeto?.clienteId ?? null,
         }));
         const { data: inserted, error } = await supabase
           .from("receitas")
@@ -150,7 +174,8 @@ export function SmartInvoiceDialog({ open, onClose, projetoId, propostaValor, pr
     onSuccess: async () => {
       toast.success("Faturas criadas com sucesso");
       await queryClient.invalidateQueries({ queryKey: ["finance-data"] });
-      await queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+      for (const chave of ["lancamentos-pagina", "lancamentos-resumo", "titulos-posicao", "pagamentos-projeto"])
+        await queryClient.invalidateQueries({ queryKey: [chave] });
       await queryClient.invalidateQueries({ queryKey: ["marcos-faturamento", projetoId] });
       onClose();
     },
@@ -182,6 +207,13 @@ export function SmartInvoiceDialog({ open, onClose, projetoId, propostaValor, pr
             Deseja gerar as faturas automaticamente para o projeto <strong>{propostaNome}</strong>?
           </DialogDescription>
         </DialogHeader>
+
+        {!!doProjeto && doProjeto.lancado > 0 && (
+          <p role="status" className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-strong">
+            Este projeto já tem {formatCurrency(doProjeto.lancado)} em receitas no Financeiro. Gerar de novo cobra em
+            dobro.
+          </p>
+        )}
 
         <RadioGroup value={opcao} onValueChange={(v) => setOpcao(v as Opcao)} className="space-y-2">
           {/* Opção 1: parcelas */}
