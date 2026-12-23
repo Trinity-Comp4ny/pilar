@@ -1,12 +1,11 @@
 import { expect, it } from "vitest";
+import { somarAreas } from "@/lib/ambientesDoCliente";
 import {
   conferidos,
   construidaEscrita,
   faltaCompletar,
-  lerGravado,
   paraRever,
   paraRevisao,
-  somar,
   type FolhaDoArquivo,
 } from "./projetoLido";
 
@@ -23,7 +22,7 @@ it("o repetido em outra folha não entra na soma, e diz por quê", () => {
   const lista = paraRevisao([folha(1, [["SUÍTE", 17.2]]), folha(2, [["Suite", 17.2]])]);
   expect(lista.map((a) => a.entra)).toEqual([true, false]);
   expect(lista[1].aviso).toContain("folha 1");
-  expect(somar(conferidos(lista))).toBe(17.2);
+  expect(somarAreas(conferidos(lista))).toBe(17.2);
 });
 
 it("repetido em outro arquivo diz qual arquivo", () => {
@@ -56,16 +55,14 @@ it("marcado sem nome ou sem área precisa ser completado", () => {
   expect(conferidos(lista)).toEqual([{ nome: "Sala", area: 20, arquivo: "casa.pdf", folha: 1 }]);
 });
 
-it("soma sem sobra de ponto flutuante e pega a maior área construída", () => {
-  expect(somar([{ area: 0.1 }, { area: 0.2 }])).toBe(0.3);
+it("pega a maior área construída", () => {
   expect(construidaEscrita([folha(1, [], 98.3), folha(2, [], 168.7), folha(3, [])])).toBe(168.7);
   expect(construidaEscrita([folha(1, [])])).toBeNull();
 });
 
-it("lê o gravado e ignora o que está fora do formato", () => {
-  expect(lerGravado([{ nome: "Sala", area: 20 }, { nome: 3 }, null])).toEqual([
-    { nome: "Sala", area: 20, arquivo: null, folha: null },
-  ]);
-  expect(lerGravado(null)).toEqual([]);
-  expect(paraRever(lerGravado([{ nome: "Sala", area: 20 }]))[0]).toMatchObject({ entra: true, lugar: null });
+it("reabre o que foi conferido já marcado", () => {
+  expect(paraRever([{ nome: "Sala", area: 20, arquivo: null, folha: null }])[0]).toMatchObject({
+    entra: true,
+    lugar: null,
+  });
 });

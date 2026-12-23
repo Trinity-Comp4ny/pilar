@@ -2,6 +2,7 @@
 // de chegar à tela: ficha ou resultado fora do formato viram `null`, e a tela mostra o estado de erro.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { lerAmbientes, type AmbienteConferido } from "@/lib/ambientesDoCliente";
 import { errorMessage } from "@/lib/errors";
 import type { Json, TablesUpdate } from "@/integrations/supabase/types";
 import { calcularEscopo } from "@/pages/obras/estimativa/escopo/motor";
@@ -133,6 +134,8 @@ export interface PropostaParaEstimar {
   leadId: string | null;
   clienteId: string | null;
   areaM2: number | null;
+  /** Ambientes do projeto do cliente conferidos na proposta (SPEC 210). */
+  ambientes: AmbienteConferido[];
 }
 
 /** A proposta que originou a estimativa (`?proposta=` na tela nova). De outra empresa ou inexistente, volta nulo. */
@@ -143,7 +146,9 @@ export function usePropostaParaEstimar(propostaId: string | null) {
     queryFn: async (): Promise<PropostaParaEstimar | null> => {
       const { data, error } = await supabase
         .from("propostas")
-        .select("id, titulo, area_m2, lead_id, cliente_id, clientes(nome), leads(nome, sobrenome, empresa_lead)")
+        .select(
+          "id, titulo, area_m2, lead_id, cliente_id, clientes(nome), leads(nome, sobrenome, empresa_lead), proposta_projeto_lido(ambientes)"
+        )
         .eq("id", propostaId!)
         .maybeSingle();
       if (error) throw error;
@@ -157,6 +162,7 @@ export function usePropostaParaEstimar(propostaId: string | null) {
         leadId: data.lead_id,
         clienteId: data.cliente_id,
         areaM2: data.area_m2,
+        ambientes: lerAmbientes(data.proposta_projeto_lido?.ambientes),
       };
     },
     staleTime: 60_000,

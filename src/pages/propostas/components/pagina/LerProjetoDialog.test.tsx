@@ -7,7 +7,7 @@ vi.mock("@/lib/pdfFolha", () => ({ abrirPdf: h.abrir, desenharFolha: h.desenhar 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 import { LerProjetoDialog } from "./LerProjetoDialog";
-import type { AmbienteConferido } from "../../lib/projetoLido";
+import type { AmbienteConferido } from "@/lib/ambientesDoCliente";
 
 vi.stubGlobal(
   "ResizeObserver",

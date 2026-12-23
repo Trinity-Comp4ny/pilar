@@ -5,6 +5,7 @@ import { Esqueleto } from "@/components/motion/Esqueleto";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { somarAreas, type AmbienteConferido } from "@/lib/ambientesDoCliente";
 import { formatDecimal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useLerPdfs } from "../../hooks/useProjetoLido";
@@ -15,8 +16,6 @@ import {
   faltaCompletar,
   paraRever,
   paraRevisao,
-  somar,
-  type AmbienteConferido,
   type AmbienteNaRevisao,
 } from "../../lib/projetoLido";
 import { FolhaDoProjeto, type FolhaAberta } from "./FolhaDoProjeto";
@@ -101,7 +100,7 @@ export function LerProjetoDialog({
   const novos = useRef(0);
 
   const prontos = conferidos(lista);
-  const soma = somar(prontos);
+  const soma = somarAreas(prontos);
   const construida = construidaEscrita(folhas);
   const total = usarConstruida && construida ? construida : soma;
   const faltam = faltaCompletar(lista);

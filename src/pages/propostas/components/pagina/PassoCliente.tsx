@@ -6,10 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { somarAreas } from "@/lib/ambientesDoCliente";
 import { formatDecimal } from "@/lib/format";
 import { TipoPropostaField } from "../TipoPropostaField";
 import type { PropostaFormulario } from "../../hooks/usePropostaFormulario";
-import { somar } from "../../lib/projetoLido";
 import { LerProjetoDialog } from "./LerProjetoDialog";
 
 type Opcao = { id: string; nome: string };
@@ -114,7 +114,7 @@ export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; cl
             {f.ambientes.length > 0 && (
               <p className="text-xs text-muted-foreground">
                 {f.ambientes.length} {f.ambientes.length === 1 ? "ambiente" : "ambientes"} do projeto do cliente,
-                somando {formatDecimal(somar(f.ambientes))} m². Só o escritório vê.
+                somando {formatDecimal(somarAreas(f.ambientes))} m². Só o escritório vê.
               </p>
             )}
           </div>

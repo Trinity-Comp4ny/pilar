@@ -16,7 +16,7 @@ import { formatDecimal } from "@/lib/format";
 import { calcDisciplinasTotais, valorDivergeDaSoma, type DisciplinaLinha } from "../lib/disciplinasCalc";
 import { linhaGravada, paraGravar, prazoTotal } from "../lib/escopo";
 import { emptyForm, suggestNextCodigo } from "../lib/propostaForm";
-import type { AmbienteConferido } from "../lib/projetoLido";
+import type { AmbienteConferido } from "@/lib/ambientesDoCliente";
 import { useProjetoLido, useSalvarProjetoLido } from "./useProjetoLido";
 import { useSimulacaoMargem } from "./useSimulacaoMargem";
 
