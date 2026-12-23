@@ -2,6 +2,7 @@ import path from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 import { TERMS_VERSION } from "../../src/lib/legalVersions";
 import { aditivos, portalRpcs } from "../../scripts/dev-mock/seed.mjs";
+import { fixarDiaDaSemana } from "./diaFixo";
 
 /**
  * Regressão visual das telas mais usadas (plano de engenharia 2026-10, onda 2).
@@ -276,6 +277,7 @@ test.describe("Telas do app (desktop 1280×720)", () => {
         await fixarResumoSemanal(page);
         await fixarHistoricoDosAgentes(page);
       }
+      if (nome === "tarefas") await fixarDiaDaSemana(page);
       await abrir(page, rota, { esperarAvisos: true });
       await expect(page.locator("#main-content")).toBeVisible();
       await expect(page).toHaveScreenshot(`${nome}.png`, opcoes(page));
