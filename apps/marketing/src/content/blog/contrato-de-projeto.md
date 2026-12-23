@@ -1,7 +1,7 @@
 ---
 titulo: Contrato de projeto de engenharia e arquitetura: o que não pode faltar
-tituloSeo: Contrato de projeto de arquitetura: o que não pode faltar
-descricao: Contrato de projeto de arquitetura e engenharia: escopo, exclusões, parcelas por entrega, rodadas de revisão e aditivo. Checklist do que não pode faltar.
+tituloSeo: Contrato de projeto de arquitetura: 5 pontos essenciais
+descricao: Contrato de projeto de arquitetura ou engenharia: escopo, exclusões, parcelas, revisões e aditivo. Veja o que escrever para o projeto não virar sem fim.
 palavraChave: contrato de projeto de arquitetura
 categoria: Gestão
 modulo: gestao

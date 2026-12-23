@@ -1,7 +1,7 @@
 ---
 titulo: Indicadores de escritório de engenharia: os poucos números que importam
-tituloSeo: Indicadores de escritório de engenharia: o que medir
-descricao: Indicadores de escritório de engenharia: os poucos números de comercial, prazo e dinheiro que valem acompanhar todo mês, com fórmula e de onde tirar cada um.
+tituloSeo: 8 indicadores para escritório de engenharia, com fórmula
+descricao: Conversão de propostas, prazo, revisões, atraso, caixa e margem: os indicadores de um escritório de engenharia, com fórmula e onde achar cada dado.
 palavraChave: indicadores escritório de engenharia
 categoria: Gestão
 modulo: gestao

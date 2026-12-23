@@ -1,7 +1,7 @@
 ---
 titulo: Como organizar um escritório de engenharia: processos, prazos e financeiro
-tituloSeo: Como organizar um escritório de engenharia: guia prático
-descricao: Como organizar escritório de engenharia: comercial, contrato, prazo por disciplina e financeiro, com a ordem certa para sair da planilha sem parar.
+tituloSeo: Como organizar um escritório de engenharia em 5 frentes
+descricao: Comercial, contrato, produção, financeiro e equipe: como organizar um escritório de engenharia, por onde começar e quando a planilha já não dá conta.
 palavraChave: como organizar escritório de engenharia
 categoria: Gestão
 modulo: gestao
