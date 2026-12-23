@@ -27,6 +27,19 @@ describe("Markdown da página", () => {
   });
 });
 
+describe("Markdown do FAQ", () => {
+  it("leva todas as perguntas do FAQPage, mesmo com a resposta fechada na tela", () => {
+    const faq = {
+      "@type": "FAQPage",
+      mainEntity: [{ name: "Tem teste?", acceptedAnswer: { text: "Não." } }],
+    };
+    const { document } = new JSDOM(
+      `<head><script type="application/ld+json">${JSON.stringify(faq)}</script></head><main><h1>FAQ</h1></main>`
+    ).window;
+    expect(paginaEmMarkdown(document, "https://www.pilarsoft.com.br/faq")).toContain("### Tem teste?\n\nNão.");
+  });
+});
+
 describe("negociação por Accept", () => {
   it.each(["text/markdown", "text/markdown, text/html;q=0.9"])("Markdown para %s", (accept) => {
     expect(querMarkdown(accept)).toBe(true);

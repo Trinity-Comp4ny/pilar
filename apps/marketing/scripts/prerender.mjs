@@ -145,6 +145,9 @@ const ROTAS = [
   "/funcionalidades/portal-financeiro",
 ];
 
+/** Páginas com versão em Markdown: a home e as que um agente consulta antes de recomendar. */
+const ROTAS_COM_MARKDOWN = ["/", "/planos", "/faq", "/seguranca"];
+
 /** Escapa texto para XML (título e descrição dos artigos no feed). */
 const xml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -316,17 +319,21 @@ async function main() {
       instalarDocumento(dom);
       try {
         const desmontar = await renderizar(rota);
-        if (rota === "/") {
-          const markdown = paginaEmMarkdown(dom.window.document, `${BASE}/`);
-          writeFileSync(join(DIST, "index.md"), markdown);
+        if (ROTAS_COM_MARKDOWN.includes(rota)) {
+          const markdown = paginaEmMarkdown(dom.window.document, `${BASE}${rota}`);
+          const arquivo = `${rota.replace(/\/$/, "")}/index.md`;
+          mkdirSync(join(DIST, rota), { recursive: true });
+          writeFileSync(join(DIST, arquivo), markdown);
           // Termo de busca que a página não mostra não vale: o build reprova.
-          const termos = dom.window.document.querySelector('meta[name="keywords"]')?.getAttribute("content") ?? "";
-          const ausentes = termos.split(", ").filter((t) => !markdown.toLowerCase().includes(t));
-          if (ausentes.length) throw new Error(`keywords fora do texto da home: ${ausentes.join(", ")}`);
+          if (rota === "/") {
+            const termos = dom.window.document.querySelector('meta[name="keywords"]')?.getAttribute("content") ?? "";
+            const ausentes = termos.split(", ").filter((t) => !markdown.toLowerCase().includes(t));
+            if (ausentes.length) throw new Error(`keywords fora do texto da home: ${ausentes.join(", ")}`);
+          }
           const alternativa = dom.window.document.createElement("link");
           alternativa.rel = "alternate";
           alternativa.type = "text/markdown";
-          alternativa.href = `${BASE}/index.md`;
+          alternativa.href = `${BASE}${arquivo}`;
           dom.window.document.head.appendChild(alternativa);
         }
         let html = dom.serialize();
