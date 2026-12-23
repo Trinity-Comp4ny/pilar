@@ -115,6 +115,54 @@ describe("planilha", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  describe("depois de criar", () => {
+    const COM_PRAZO = ["Projeto", "Situação", "Valor", "Prazo", "Conclusão"];
+    const criar = async (linhas: Celula[][], botao: RegExp) => {
+      h.lerPlanilha.mockResolvedValue([COM_PRAZO, ...linhas]);
+      abrir();
+      enviar("a.csv");
+      await userEvent.click(await screen.findByRole("button", { name: botao }));
+      return screen.findByRole("dialog", { name: "Seu escritório em números" });
+    };
+
+    it("mostra o que a planilha diz, e fecha em Ver projetos", async () => {
+      const tela = within(
+        await criar(
+          [
+            ...["A", "B", "C", "D", "E", "F"].map((n) => [n, "Em andamento", 1000, "10/01/2020"]),
+            ["G", "Em andamento", 500, ""],
+            ["H", "Concluído", 1, "10/01/2020", "20/01/2020"],
+          ],
+          /Criar 8 projetos/
+        )
+      );
+      expect(tela.getByText(/6\.500,00 em contratos/)).toBeInTheDocument();
+      expect(tela.getByText("1 sem prazo na planilha")).toBeInTheDocument();
+      expect(tela.getByText("1 de 1")).toBeInTheDocument();
+      expect(tela.getByText("10 dias de atraso em média")).toBeInTheDocument();
+      expect(tela.getAllByRole("listitem")).toHaveLength(5);
+      expect(tela.getByText("E mais 1 com prazo vencido.")).toBeInTheDocument();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      await userEvent.click(tela.getByRole("button", { name: "Ver projetos" }));
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it("sem atraso não lista nada, e quem não vê dinheiro não vê o valor", async () => {
+      h.veValor = false;
+      const tela = within(await criar([["A", "Em andamento", 1000, "10/01/2090"]], /Criar projeto/));
+      expect(tela.queryByRole("list")).not.toBeInTheDocument();
+      expect(tela.queryByText(/em contratos/)).not.toBeInTheDocument();
+      expect(tela.getByText("sem prazo e conclusão na planilha")).toBeInTheDocument();
+      await userEvent.keyboard("{Escape}");
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it("entregas no prazo aparecem como tal", async () => {
+      const tela = within(await criar([["A", "Concluído", 1, "10/01/2020", "10/01/2020"]], /Criar projeto/));
+      expect(tela.getByText("todos no prazo")).toBeInTheDocument();
+    });
+  });
+
   it("limite do plano para no meio, e o que já entrou sai da lista", async () => {
     h.lerPlanilha.mockResolvedValue([CABECALHO, ["A", ""], ["B", ""], ["C", ""]]);
     h.rpc
