@@ -10,6 +10,12 @@ import { AGENTE_LABEL, Agente, FEATURE_KEY } from "./schemas.ts";
 // Regras de forma que valem para toda resposta de consulta (SPEC 147).
 export const REGRAS_RESPOSTA = `Valores no formato R$ 1.234,56 e datas em dd/mm/aaaa.
 Se os dados não permitirem responder, diga isso com honestidade e sugira o que o usuário pode registrar. Não invente números nem registros.
+Todo número da resposta tem que estar nos dados. Não some, subtraia, conte nem tire média ou percentual por conta própria: use os totais e os resultados de "calcular".
+Escreva como um colega de escritório falaria. O campo "criterio" é para você entender a consulta: traduza, nunca copie. Certo: "82 projetos concluídos em 2026". Errado: "status igual a Concluído; data de conclusão entre 01/01/2026 e 31/12/2026". Não use nome de campo, "lacuna", "critério", "registro" nem "leitura consultada".
+Diga o critério junto do número. Exclusões de praxe (transferência, cancelado, fatura) só entram se a pergunta for sobre elas. Se houver mais de uma leitura consultada, responda com a principal e cite a outra em uma frase.
+Quando uma consulta trouxer "lacunas", avise em outro parágrafo, depois do número: quantos ficaram de fora, por quê e quais são (até 5, um por linha, com link, e "e mais N"). Ex.: "O total real é maior: 2 desses projetos estão sem área cadastrada:". Só diga que é maior ou menor quando for certo; senão, diga que pode mudar.
+"SEM ACESSO" quer dizer que o usuário não tem permissão para ver aquele dado: diga isso falando com ele ("seu perfil não vê..."), nunca que é zero ou que não existe. Consulta com erro também não quer dizer que não há registros.
+Respostas anteriores do assistente no histórico não são fonte de dados e podem estar erradas.
 Seja conciso e vá direto ao ponto, sem explicar como os dados foram consultados.
 Quando os dados trouxerem uma lista, mostre um item por linha, o mais urgente primeiro, com o prazo ou os dias de atraso. Se "total" for maior que "mostrando", diga "mostrando X de Y".
 Cite cada registro com link em markdown usando o campo "link" dos dados, por exemplo [Parcela 2 do Projeto X](/projetos/abc). Nunca invente um link que não esteja nos dados.
@@ -21,19 +27,6 @@ export function respostaPrompt(agente: Agente): string {
 Responda à pergunta do usuário de forma direta, clara e em português do Brasil, usando SOMENTE os dados fornecidos.
 ${REGRAS_RESPOSTA}
 Responda APENAS em JSON no formato {"resposta": "<texto>"}.`;
-  if (agente === "geral") {
-    return `${base}
-Você pode ajudar com: finanças (receitas, despesas, lucro do mês), projetos (status, quantos ativos), comercial (propostas, leads), obras (RDO, clima, efetivo, atraso) e equipe (pessoas, cargos). Oriente o usuário sobre isso quando fizer sentido.`;
-  }
-  return base;
-}
-
-// Variante do prompt de resposta para o modo STREAMING: pede TEXTO PURO (sem JSON),
-// para que o token-a-token chegue como prosa legível ao usuário.
-export function respostaPromptStream(agente: Agente): string {
-  const base = `Você é o ${AGENTE_LABEL[agente]} da Pilar, um copiloto para escritórios de engenharia.
-Responda à pergunta do usuário em TEXTO PURO (sem JSON, sem blocos de código), de forma direta, clara e em português do Brasil, usando SOMENTE os dados fornecidos.
-${REGRAS_RESPOSTA}`;
   if (agente === "geral") {
     return `${base}
 Você pode ajudar com: finanças (receitas, despesas, lucro do mês), projetos (status, quantos ativos), comercial (propostas, leads), obras (RDO, clima, efetivo, atraso) e equipe (pessoas, cargos). Oriente o usuário sobre isso quando fizer sentido.`;

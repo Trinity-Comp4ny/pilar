@@ -14,6 +14,8 @@ Regras deste repo:
 
 ### Adicionado
 
+- Agentes respondem perguntas abertas sobre projetos, financeiro, obras, orçamentos, propostas e equipe, dizem o critério usado e avisam quais registros ficaram fora da conta por falta de dado. Vale no chat e no conector do ChatGPT e do Claude. (SPEC 213)
+
 - Prévia de recursos: ligue um recurso novo antes de todo mundo em Configurações → Conta, com feedback e volta à versão atual. No Ultra admin, prazo de 7 dias em cada problema relatado. (SPEC 160)
 
 - Alerta de acesso à conta por navegador novo, no sino e por e-mail, e lista dos navegadores que entraram em Configurações → Segurança. (SPEC 159)

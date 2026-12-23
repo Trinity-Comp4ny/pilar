@@ -9,7 +9,7 @@ import { z } from "../_shared/schemas.ts";
 import { comContexto } from "./contexto.ts";
 import { type ContextoFerramenta, type Ferramenta, hojeBR } from "./ferramentas.ts";
 
-export const MAX_PASSOS = 3;
+export const MAX_PASSOS = 4;
 export const MAX_CHAMADAS_POR_PASSO = 3;
 
 export const PassoSchema = z.object({
@@ -50,7 +50,13 @@ Em cada rodada responda APENAS com JSON:
 
 Regras:
 - "consultar": liste de 1 a ${MAX_CHAMADAS_POR_PASSO} chamadas independentes. "responder": já há dados suficientes (ou a pergunta não precisa de dados), com "chamadas" vazio.
-- Pergunta sobre um item específico (qual parcela, qual projeto, quais tarefas) pede a ferramenta de lista, não o resumo. Resumo serve para totais.
+- Toda pergunta que depende de dado do escritório exige consulta. Nunca conclua que um dado não existe sem procurar a fonte e o campo no catálogo de consultar_dados.
+- Total, soma, média, contagem, comparação, ranking ou período ("este ano", "por mês") pede consultar_dados com o filtro de data certo. resumo_da_area não separa por ano: não use para período.
+- Pergunta sobre um item específico (qual parcela, qual projeto, quais tarefas) pede uma ferramenta de lista ou consultar_dados com "listar".
+- Pergunta que cruza áreas (margem, custo por m², previsto contra gasto) pede uma consulta por parte e, na rodada seguinte, calcular.
+- Se um termo da pergunta aceita mais de uma leitura (ex.: projetos "do ano" podem ser concluídos ou iniciados), consulte as leituras possíveis na mesma rodada.
+- Respostas anteriores do assistente podem estar erradas, inclusive quando disseram que um dado não existe: não confie nelas, consulte de novo.
+- Resultado com "SEM ACESSO": não tente por outra ferramenta.
 - "O que está pendente / atrasado / preciso resolver" começa por listar_pendencias.
 - Pergunta sobre um projeto pelo nome começa por detalhar_projeto.
 - Não repita uma chamada que já aparece nas consultas feitas. Se uma consulta voltou com erro, corrija o argumento uma vez; se persistir, responda.
@@ -64,6 +70,7 @@ export function mensagemPlanejador(o: {
   focoProjeto: string;
   observacoes: Observacao[];
   passo: number;
+  pedidoExtra?: string;
 }): string {
   const feitas = o.observacoes.length
     ? `Consultas já feitas (JSON):\n${JSON.stringify(o.observacoes)}`
@@ -71,7 +78,7 @@ export function mensagemPlanejador(o: {
   return comContexto(
     o.historico,
     o.message,
-    `Rodada ${o.passo} de ${MAX_PASSOS}. Decida a próxima ação para responder à mensagem atual.\n\n${feitas}${o.focoProjeto}`
+    `Rodada ${o.passo} de ${MAX_PASSOS}. Hoje é ${hojeBR()}. Decida a próxima ação para responder à mensagem atual.\n\n${feitas}${o.focoProjeto}${o.pedidoExtra ? `\n\nA conferência apontou que falta buscar: ${o.pedidoExtra}` : ""}`
   );
 }
 
@@ -87,16 +94,20 @@ export async function investigar(o: {
   ferramentas: Map<string, Ferramenta>;
   ctx: ContextoFerramenta;
   maxPassos?: number;
+  /** Consultas de uma investigação anterior do mesmo turno (não se repetem). */
+  jaFeitas?: Observacao[];
   aoObservar?: (obs: Observacao) => Promise<void>;
 }): Promise<ResultadoInvestigacao> {
   const maxPassos = o.maxPassos ?? MAX_PASSOS;
   const observacoes: Observacao[] = [];
-  const feitas = new Set<string>();
+  const jaFeitas = o.jaFeitas ?? [];
+  const feitas = new Set(jaFeitas.map((x) => chaveDaChamada(x.ferramenta, x.args)));
   const uso = { tokensEntrada: 0, tokensSaida: 0, chamadas: 0 };
   let passos = 0;
 
   for (let passo = 1; passo <= maxPassos; passo++) {
-    const plano = await o.planejar(observacoes, passo);
+    const anteriores = [...jaFeitas, ...observacoes];
+    const plano = await o.planejar(anteriores, passo);
     passos = passo;
     uso.tokensEntrada += plano.tokensEntrada;
     uso.tokensSaida += plano.tokensSaida;
@@ -119,7 +130,7 @@ export async function investigar(o: {
           return { ferramenta: c.ferramenta, args: c.args, erro: `argumentos inválidos (${motivo})` };
         }
         try {
-          const resultado = await ferramenta.executar(o.ctx, valido.data);
+          const resultado = await ferramenta.executar({ ...o.ctx, anteriores }, valido.data);
           return { ferramenta: c.ferramenta, args: valido.data, resultado };
         } catch (e) {
           return { ferramenta: c.ferramenta, args: c.args, erro: resumoErro(e) };

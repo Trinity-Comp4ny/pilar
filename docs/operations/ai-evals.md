@@ -46,12 +46,13 @@ PRs de forks e do Dependabot executam os testes offline no CI normal.
 
 ## O que mede
 
-| Medida   | Como                                                           | Limite      |
-| -------- | -------------------------------------------------------------- | ----------- |
-| Intenção | modo, entidade e operação certos (agente só conta em consulta) | 90%         |
-| Campos   | valor, status, parcelas, nomes extraídos nas ações             | 85%         |
-| Latência | p95 de ponta a ponta (orquestrador + extração)                 | só registra |
-| Tokens   | soma da rodada                                                 | só registra |
+| Medida    | Como                                                                                                       | Limite      |
+| --------- | ---------------------------------------------------------------------------------------------------------- | ----------- |
+| Intenção  | modo, entidade e operação certos (agente só conta em consulta)                                             | 90%         |
+| Campos    | valor, status, parcelas, nomes extraídos nas ações                                                         | 85%         |
+| Respostas | pergunta de ponta a ponta num escritório de teste: número certo, lacuna avisada, nada inventado (SPEC 213) | todas       |
+| Latência  | p95 de ponta a ponta (orquestrador + extração)                                                             | só registra |
+| Tokens    | soma da rodada                                                                                             | só registra |
 
 ## Resultado de referência (2026-10-09, gemini-2.5-flash)
 

@@ -7,6 +7,15 @@
  * cada lista tem limite (o conector é para consulta, não para exportar a base).
  */
 import { type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { descreverCatalogo, NOMES_DAS_FONTES } from "../_shared/consulta-dados/catalogo.ts";
+import {
+  ArgsConsulta,
+  CALCULOS,
+  consultarDados,
+  ErroDeConsulta,
+  OPERADORES,
+  PERIODOS,
+} from "../_shared/consulta-dados/motor.ts";
 import { z } from "../_shared/schemas.ts";
 import { type DescricaoFerramenta, resultadoErro, resultadoOk, type ResultadoFerramenta } from "./protocolo.ts";
 
@@ -140,7 +149,7 @@ function definir<S extends z.ZodTypeAny>(f: Ferramenta<S>): FerramentaRegistrada
       try {
         return resultadoOk(await f.executar(db, entrada.data));
       } catch (e) {
-        if (e instanceof ErroDeLeitura) return resultadoErro(e.message);
+        if (e instanceof ErroDeLeitura || e instanceof ErroDeConsulta) return resultadoErro(e.message);
         throw e;
       }
     },
@@ -316,7 +325,6 @@ const detalharProjeto = definir({
   },
 });
 
-
 /**
  * As consultas de tarefas e disciplinas recebem um projeto explícito. Verificamos
  * primeiro a view segura do projeto (feature Projetos + RLS), pois a RLS de tarefas
@@ -326,11 +334,7 @@ const detalharProjeto = definir({
 async function projetoConsultavel(db: SupabaseClient, projetoId: string): Promise<Linha> {
   // A RLS da tabela de tarefas é por empresa; só isso não aplica a permissão
   // de visualizar o módulo de projetos. Use a mesma RPC de acesso do app.
-  const permissao = await db.rpc(
-    "user_has_feature",
-    { p_feature: "projetos", p_min_level: "viewer" },
-    { get: true }
-  );
+  const permissao = await db.rpc("user_has_feature", { p_feature: "projetos", p_min_level: "viewer" }, { get: true });
   if (permissao.error || permissao.data !== true) {
     throw new ErroDeLeitura("Você não tem permissão para consultar projetos.");
   }
@@ -365,15 +369,18 @@ const buscarTarefasProjeto = definir({
     },
     annotations: { title: "Buscar tarefas de projeto", ...SO_LEITURA },
   },
-  entrada: z.object({
-    projeto_id: z.string().uuid(),
-    busca,
-    status: z.string().max(40).optional(),
-    limite,
-  }).strict(),
+  entrada: z
+    .object({
+      projeto_id: z.string().uuid(),
+      busca,
+      status: z.string().max(40).optional(),
+      limite,
+    })
+    .strict(),
   async executar(db, { projeto_id, busca, status, limite }) {
     const projeto = await projetoConsultavel(db, projeto_id);
-    let consulta = db.from("tarefas")
+    let consulta = db
+      .from("tarefas")
       .select("id,titulo,status,prazo,prioridade,projeto_id,projeto_disciplina_id,updated_at")
       .eq("projeto_id", projeto_id);
     const termo = termoDeBusca(busca);
@@ -416,11 +423,14 @@ const buscarDisciplinasProjeto = definir({
   entrada: z.object({ projeto_id: z.string().uuid(), limite }).strict(),
   async executar(db, { projeto_id, limite }) {
     const projeto = await projetoConsultavel(db, projeto_id);
-    const disciplinas = exigir<Linha[]>(await db.from("projeto_disciplinas")
-      .select("id,nome,codigo,status,data_inicio,data_fim,data_fim_real,prioridade")
-      .eq("projeto_id", projeto_id)
-      .order("ordem_etapa", { ascending: true })
-      .limit(limite));
+    const disciplinas = exigir<Linha[]>(
+      await db
+        .from("projeto_disciplinas")
+        .select("id,nome,codigo,status,data_inicio,data_fim,data_fim_real,prioridade")
+        .eq("projeto_id", projeto_id)
+        .order("ordem_etapa", { ascending: true })
+        .limit(limite)
+    );
     return {
       projeto: { id: projeto.id, nome: projeto.nome, codigo: projeto.codigo_projeto },
       quantidade: disciplinas.length,
@@ -686,7 +696,120 @@ const resumoFinanceiro = definir({
   },
 });
 
+// ---------------------------------------------------------------------------
+// Consulta aberta (SPEC 213): o mesmo motor do chat da Pilar
+// ---------------------------------------------------------------------------
+const nomeDeCampo = { type: "string", description: "Nome do campo, como em listar_dados_disponiveis." };
+
+const listarDadosDisponiveis = definir({
+  descricao: {
+    name: "listar_dados_disponiveis",
+    title: "Listar dados disponíveis",
+    description:
+      "Mostra as fontes de dados da Pilar e os campos de cada uma, com orientação de uso. Chame antes de consultar_dados, e antes de dizer que um dado não existe.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        fontes: {
+          type: "array",
+          items: { type: "string", enum: NOMES_DAS_FONTES },
+          description: "Só estas fontes (padrão: todas).",
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: { title: "Listar dados disponíveis", ...SO_LEITURA },
+  },
+  entrada: z.object({
+    fontes: z
+      .array(z.enum(NOMES_DAS_FONTES as [string, ...string[]]))
+      .max(30)
+      .optional(),
+  }),
+  executar: (_db, { fontes }) =>
+    Promise.resolve({ catalogo: descreverCatalogo(fontes?.length ? fontes : undefined), hoje: hojeNoBrasil() }),
+});
+
+const consultarDadosAbertos = definir({
+  descricao: {
+    name: "consultar_dados",
+    title: "Consultar dados",
+    description:
+      `Consulta aberta aos dados do escritório: conta, soma, tira média, filtra, agrupa e lista. Use para totais, períodos, comparações e rankings, como "quantos m² projetamos este ano?". Fontes: ${NOMES_DAS_FONTES.join(", ")}. ` +
+      'O resultado traz "criterio", "total" (registros no critério), "medidas" e "lacunas": registros que ficaram fora da conta por falta de dado, com nome e link. Ao responder, diga o critério, avise SEMPRE sobre as lacunas e use só os números devolvidos, sem estimar.',
+    inputSchema: {
+      type: "object",
+      properties: {
+        fonte: { type: "string", enum: NOMES_DAS_FONTES },
+        filtros: {
+          type: "array",
+          maxItems: 8,
+          items: {
+            type: "object",
+            properties: {
+              campo: nomeDeCampo,
+              op: { type: "string", enum: [...OPERADORES] },
+              valor: {
+                description:
+                  'Texto, número ou true/false. Lista em "em" e [início, fim] em "entre". Datas em AAAA-MM-DD. Sem valor em "preenchido" e "vazio".',
+              },
+            },
+            required: ["campo", "op"],
+            additionalProperties: false,
+          },
+        },
+        medidas: {
+          type: "array",
+          maxItems: 6,
+          items: {
+            type: "object",
+            properties: { calculo: { type: "string", enum: [...CALCULOS] }, campo: nomeDeCampo },
+            required: ["calculo"],
+            additionalProperties: false,
+          },
+        },
+        agrupar_por: {
+          type: "array",
+          maxItems: 2,
+          items: {
+            type: "object",
+            properties: {
+              campo: nomeDeCampo,
+              por: { type: "string", enum: [...PERIODOS], description: "Só para campo de data." },
+            },
+            required: ["campo"],
+            additionalProperties: false,
+          },
+        },
+        listar: {
+          type: "object",
+          description: "Devolve os registros, um por linha.",
+          properties: {
+            campos: { type: "array", maxItems: 12, items: nomeDeCampo },
+            ordenar_por: nomeDeCampo,
+            ordem: { type: "string", enum: ["crescente", "decrescente"] },
+            limite: propriedadeLimite,
+          },
+          additionalProperties: false,
+        },
+      },
+      required: ["fonte"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Consultar dados", ...SO_LEITURA },
+  },
+  entrada: ArgsConsulta,
+  async executar(db, entrada) {
+    // Escritório pelo token de quem conectou, por GET (token de app externo não faz POST).
+    const empresa = await db.rpc("get_user_empresa_id", {}, { get: true });
+    if (empresa.error || typeof empresa.data !== "string") throw new ErroDeLeitura(ERRO_DE_LEITURA);
+    return { ...(await consultarDados({ db, empresaId: empresa.data, semFolha: true }, entrada)) };
+  },
+});
+
 const FERRAMENTAS: FerramentaRegistrada[] = [
+  listarDadosDisponiveis,
+  consultarDadosAbertos,
   buscarProjetos,
   detalharProjeto,
   buscarPropostas,
