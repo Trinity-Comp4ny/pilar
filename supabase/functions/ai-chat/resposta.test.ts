@@ -6,7 +6,6 @@ import {
   REGRAS_RESPOSTA,
   respondFinal,
   respostaPrompt,
-  respostaPromptStream,
   sseEvent,
   sseFinal,
   sseHeaders,
@@ -30,14 +29,6 @@ Deno.test("respostaPrompt: JSON, regras de forma e o rótulo do agente", () => {
 
 Deno.test("respostaPrompt: agente geral orienta sobre os domínios", () => {
   assert(respostaPrompt("geral").includes("Você pode ajudar com: finanças"));
-});
-
-Deno.test("respostaPromptStream: texto puro, sem pedir JSON", () => {
-  const p = respostaPromptStream("obras");
-  assert(p.includes("TEXTO PURO"));
-  assert(!p.includes('{"resposta"'));
-  assert(p.includes(REGRAS_RESPOSTA));
-  assert(respostaPromptStream("geral").includes("Você pode ajudar com"));
 });
 
 Deno.test("REGRAS_RESPOSTA: proíbe inventar números e links", () => {

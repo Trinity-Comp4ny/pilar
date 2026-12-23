@@ -20,6 +20,7 @@ import { classificarIntencao } from "../roteamento.ts";
 import { FEATURE_KEY } from "../schemas.ts";
 import { errosDeCampos, errosDeIntencao, LIMITES, resumir, type ResultadoCaso } from "./avaliar.ts";
 import { type Caso, CASOS } from "./casos.ts";
+import { CASOS_RESPOSTA, type ResultadoResposta, rodarCasoResposta } from "./respostas.ts";
 
 const EMPRESA_EVAL = "00000000-0000-0000-0000-00000000e7a1";
 
@@ -142,7 +143,8 @@ if (import.meta.main) {
   }
   const filtro = arg("--filtro");
   const casos = filtro ? CASOS.filter((c) => c.id.includes(filtro)) : CASOS;
-  if (!casos.length) {
+  const casosResposta = filtro ? CASOS_RESPOSTA.filter((c) => c.id.includes(filtro)) : CASOS_RESPOSTA;
+  if (!casos.length && !casosResposta.length) {
     console.error("Nenhum caso corresponde ao filtro.");
     Deno.exit(2);
   }
@@ -159,6 +161,19 @@ if (import.meta.main) {
     for (const e of r.erros) linha(`       ${e}`);
   }
 
+  // Resposta de ponta a ponta (SPEC 213): todo caso é crítico, porque resposta errada é número errado.
+  const respostas: ResultadoResposta[] = [];
+  for (let i = 0; i < casosResposta.length; i += 2) {
+    const lote = casosResposta.slice(i, i + 2);
+    respostas.push(...(await Promise.all(lote.map((c) => rodarCasoResposta(c, EMPRESA_EVAL)))));
+  }
+  for (const r of respostas) {
+    linha(`${r.erros.length ? "FAIL" : "ok  "} ${r.id.padEnd(34)} ${String(r.ms).padStart(6)} ms  ${r.situacao}`);
+    for (const e of r.erros) linha(`       ${e}`);
+    linha(`       > ${r.resposta.replace(/\n+/g, " / ").slice(0, 600)}`);
+  }
+  const respostasOk = respostas.every((r) => r.erros.length === 0);
+
   const s = resumir(resultados);
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
   linha();
@@ -170,6 +185,7 @@ if (import.meta.main) {
   linha(`Casos:      ${s.casos}`);
   linha(`Intenção:   ${pct(s.intencao)} (limite ${pct(LIMITES.intencao)})`);
   linha(`Campos:     ${pct(s.campos)} (limite ${pct(LIMITES.campos)})`);
+  linha(`Respostas:  ${respostas.filter((r) => !r.erros.length).length} de ${respostas.length} (limite: todas)`);
   linha(`Falhas críticas: ${s.falhasCriticas.length ? s.falhasCriticas.join(", ") : "nenhuma"}`);
   linha(`Latência:   p95 ${s.latenciaP95Ms} ms`);
   linha(`Tokens:     ${s.tokens} (entrada ${s.tokensEntrada}, saída ${s.tokensSaida})`);
@@ -180,18 +196,26 @@ if (import.meta.main) {
       `Custo:      US$ ${custoRodada.toFixed(4)} na rodada, US$ ${((custoRodada / s.casos) * 1000).toFixed(2)} por mil mensagens`
     );
   }
-  linha(s.aprovado ? "APROVADO" : "REPROVADO");
+  const aprovado = (casos.length === 0 || s.aprovado) && respostasOk;
+  linha(aprovado ? "APROVADO" : "REPROVADO");
 
   const saida = arg("--saida");
   if (saida) {
     await Deno.writeTextFile(
       saida,
       JSON.stringify(
-        { modelo, custo_rodada_usd: custoRodada, gerado_em: new Date().toISOString(), resumo: s, resultados },
+        {
+          modelo,
+          custo_rodada_usd: custoRodada,
+          gerado_em: new Date().toISOString(),
+          resumo: s,
+          resultados,
+          respostas,
+        },
         null,
         2
       )
     );
   }
-  Deno.exit(s.aprovado ? 0 : 1);
+  Deno.exit(aprovado ? 0 : 1);
 }

@@ -1,39 +1,18 @@
-// Prepara os dados da consulta (SPEC 147): investigação com ferramentas e, se ela falhar ou
+// Prepara os dados da consulta (SPEC 147 e 213): investigação com ferramentas e, se ela falhar ou
 // estiver desligada (AI_CHAT_FERRAMENTAS=0), os coletores agregados de sempre.
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callGeminiStructured } from "../_shared/ai-client.ts";
 import { captureException } from "../_shared/sentry.ts";
 import { coletarDados } from "./coleta.ts";
-import { comContexto } from "./contexto.ts";
 import { FERRAMENTA_POR_NOME, FERRAMENTAS } from "./ferramentas.ts";
-import {
-  instrucaoDeResposta,
-  investigar,
-  type Observacao,
-  PassoSchema,
-  promptPlanejador,
-  mensagemPlanejador,
-} from "./investigar.ts";
+import { investigar, mensagemPlanejador, type Observacao, PassoSchema, promptPlanejador } from "./investigar.ts";
 import { logAction } from "./resposta.ts";
 import { type Agente, FEATURE_KEY } from "./schemas.ts";
 
-export type ConsultaPreparada = {
-  userMessage: string;
-  /** Tokens e chamadas gastos no planejamento, somados ao roteamento no débito. */
-  uso: { tokensEntrada: number; tokensSaida: number; chamadas: number };
-  ferramentas: string[];
-};
+export type UsoIa = { tokensEntrada: number; tokensSaida: number; chamadas: number };
 
-const ferramentasLigadas = () => Deno.env.get("AI_CHAT_FERRAMENTAS") !== "0";
-
-function resumoDoResultado(obs: Observacao): Record<string, unknown> {
-  if (obs.erro) return { erro: obs.erro };
-  const r = obs.resultado as { total?: unknown; mostrando?: unknown } | null;
-  return { total: r?.total ?? null, mostrando: r?.mostrando ?? null };
-}
-
-export async function prepararConsulta(o: {
+export type PedidoConsulta = {
   db: SupabaseClient;
   empresaId: string;
   agente: Agente;
@@ -42,41 +21,61 @@ export async function prepararConsulta(o: {
   focoProjeto: string;
   sessionId: string;
   runId?: string;
-}): Promise<ConsultaPreparada> {
+};
+
+const ferramentasLigadas = () => Deno.env.get("AI_CHAT_FERRAMENTAS") !== "0";
+
+function resumoDoResultado(obs: Observacao): Record<string, unknown> {
+  if (obs.erro) return { erro: obs.erro };
+  const r = obs.resultado as { total?: unknown; mostrando?: unknown; lacunas?: { quantidade: number }[] } | null;
+  return {
+    total: r?.total ?? null,
+    mostrando: r?.mostrando ?? null,
+    ...(r?.lacunas?.length ? { lacunas: r.lacunas.map((l) => l.quantidade) } : {}),
+  };
+}
+
+/** Uma investigação. `extra` é o que o revisor disse que faltou, na segunda passada. */
+export async function buscarDados(
+  o: PedidoConsulta,
+  extra?: { pedido: string; jaFeitas: Observacao[] }
+): Promise<{ observacoes: Observacao[]; uso: UsoIa }> {
+  return await investigar({
+    ferramentas: FERRAMENTA_POR_NOME,
+    ctx: { db: o.db, empresaId: o.empresaId, pergunta: o.message },
+    jaFeitas: extra?.jaFeitas,
+    maxPassos: extra ? 2 : undefined,
+    planejar: (observacoes, passo) =>
+      callGeminiStructured(
+        {
+          systemPrompt: promptPlanejador(FERRAMENTAS),
+          userMessage: mensagemPlanejador({
+            historico: o.historico,
+            message: o.message,
+            focoProjeto: o.focoProjeto,
+            observacoes,
+            passo,
+            pedidoExtra: extra?.pedido,
+          }),
+          empresaId: o.empresaId,
+          tipo: FEATURE_KEY,
+          conversationId: o.sessionId,
+        },
+        PassoSchema,
+        { semRaciocinio: true, maxRetries: 1 }
+      ),
+    aoObservar: (obs) => logAction(o.db, o.runId, `ferramenta_${obs.ferramenta}`, obs.args, resumoDoResultado(obs)),
+  });
+}
+
+export async function prepararConsulta(o: PedidoConsulta): Promise<{ observacoes: Observacao[]; uso: UsoIa }> {
   if (ferramentasLigadas()) {
     try {
-      const inv = await investigar({
-        ferramentas: FERRAMENTA_POR_NOME,
-        ctx: { db: o.db, empresaId: o.empresaId },
-        planejar: (observacoes, passo) =>
-          callGeminiStructured(
-            {
-              systemPrompt: promptPlanejador(FERRAMENTAS),
-              userMessage: mensagemPlanejador({
-                historico: o.historico,
-                message: o.message,
-                focoProjeto: o.focoProjeto,
-                observacoes,
-                passo,
-              }),
-              empresaId: o.empresaId,
-              tipo: FEATURE_KEY,
-              conversationId: o.sessionId,
-            },
-            PassoSchema,
-            { semRaciocinio: true, maxRetries: 1 }
-          ),
-        aoObservar: (obs) => logAction(o.db, o.runId, `ferramenta_${obs.ferramenta}`, obs.args, resumoDoResultado(obs)),
-      });
-      // Se toda consulta falhou, melhor cair nos coletores do que responder sem dado nenhum.
-      const algumDado = inv.observacoes.some((obs) => !obs.erro);
-      if (inv.observacoes.length === 0 || algumDado) {
-        return {
-          userMessage: comContexto(o.historico, o.message, instrucaoDeResposta(inv.observacoes, o.focoProjeto)),
-          uso: inv.uso,
-          ferramentas: inv.observacoes.filter((obs) => !obs.erro).map((obs) => obs.ferramenta),
-        };
-      }
+      const inv = await buscarDados(o);
+      // Se toda consulta falhou por erro, melhor cair nos coletores do que responder sem dado nenhum.
+      // Falta de acesso não é falha: a resposta precisa dizer isso.
+      const util = inv.observacoes.some((obs) => !obs.erro || obs.erro.startsWith("SEM ACESSO"));
+      if (inv.observacoes.length === 0 || util) return { observacoes: inv.observacoes, uso: inv.uso };
     } catch (e) {
       await captureException(e, { fn: "ai-chat", tags: { etapa: "investigar", empresa_id: o.empresaId } });
     }
@@ -85,12 +84,7 @@ export async function prepararConsulta(o: {
   const dados = await coletarDados(o.agente, o.db, o.empresaId);
   await logAction(o.db, o.runId, `consultar_${o.agente}`, { fonte: o.agente }, { chaves: Object.keys(dados) });
   return {
-    userMessage: comContexto(
-      o.historico,
-      o.message,
-      `Responda à mensagem atual do usuário usando SOMENTE os dados abaixo.\n\nDados disponíveis (JSON):\n${JSON.stringify(dados)}${o.focoProjeto}`
-    ),
+    observacoes: [{ ferramenta: "resumo_da_area", args: { area: o.agente }, resultado: dados }],
     uso: { tokensEntrada: 0, tokensSaida: 0, chamadas: 0 },
-    ferramentas: [],
   };
 }

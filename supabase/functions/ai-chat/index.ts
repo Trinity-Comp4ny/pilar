@@ -14,8 +14,9 @@
 // index.ts ficou só com o handler; o resto vive em módulos vizinhos:
 //   schemas.ts (entrada, intenção, extrações) · prompts.ts · entidades.ts (o que o
 //   chat sabe criar) · contexto.ts (histórico e sanitização) · coleta.ts (dados por
-//   agente, via RLS) · resposta.ts (SSE, débito de tokens, log) · consulta.ts
-//   (resposta em streaming) · criacao.ts (fluxo de criação com rascunho).
+//   agente, via RLS) · resposta.ts (SSE, débito de tokens, log) · consulta.ts (turno de
+//   consulta) · investigar.ts, redacao.ts e conferencia.ts (busca, escrita e conferência,
+//   SPEC 213) · criacao.ts (fluxo de criação com rascunho).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withSentry, setSentryUser } from "../_shared/sentry.ts";
@@ -24,22 +25,20 @@ import {
   createAuthClient,
   createAdminClient,
   checkRateLimit,
-  callGeminiStructured,
   verificarTokens,
   mensagemBloqueioTokens,
   modeloEmUso,
   releaseAtual,
   respostaDeErroIa,
 } from "../_shared/ai-client.ts";
-import { streamConsulta } from "./consulta.ts";
+import { responderConsulta, streamConsulta } from "./consulta.ts";
 import { carregarHistorico } from "./contexto.ts";
 import { processarAtualizacao, responderIndisponivel } from "./atualizar.ts";
 import { processarCriacao } from "./criacao.ts";
 import { ENTIDADE_CFG } from "./entidades.ts";
-import { prepararConsulta } from "./preparar.ts";
-import { logAction, recordAndSaldo, respondFinal, respostaPrompt } from "./resposta.ts";
+import { logAction, recordAndSaldo, respondFinal } from "./resposta.ts";
 import { classificarIntencao } from "./roteamento.ts";
-import { AGENTE_LABEL, FEATURE_KEY, RequestSchema, RespostaSchema } from "./schemas.ts";
+import { AGENTE_LABEL, FEATURE_KEY, RequestSchema } from "./schemas.ts";
 
 // ---------------------------------------------------------------------------
 // Handler
@@ -102,7 +101,9 @@ serve(
         // projetos_safe: valor_contrato da tabela base é fechado para leitura direta (ADR 0034).
         const { data: proj } = await authClient
           .from("projetos_safe")
-          .select("id, nome, status, valor_contrato, pode_ver_valor, data_inicio, data_previsao, cliente_id")
+          .select(
+            "id, nome, status, area_m2, valor_contrato, pode_ver_valor, data_inicio, data_previsao, data_final, cliente_id"
+          )
           .eq("id", projetoId)
           .single();
         if (proj) {
@@ -266,10 +267,10 @@ serve(
         { agente, modo, motivo: rota.data.motivo, via: rota.via }
       );
 
-      // 2) Investigação: o agente decide quais consultas fazer, roda as ferramentas de leitura
-      //    (RLS) e olha o resultado antes de responder. Cai nos coletores agregados se falhar.
-      const preparo = await prepararConsulta({
+      // 2) Investigar, redigir e conferir (SPEC 213). A resposta só sai depois de conferida.
+      const turnoDeConsulta = {
         db: authClient,
+        admin: adminClient,
         empresaId,
         agente,
         historico,
@@ -277,86 +278,17 @@ serve(
         focoProjeto,
         sessionId,
         runId: consultaRunId,
-      });
-      const userMessage = preparo.userMessage;
-      const rotaTotal = {
-        in: rota.tokensEntrada + preparo.uso.tokensEntrada,
-        out: rota.tokensSaida + preparo.uso.tokensSaida,
-        calls: rota.attempts + preparo.uso.chamadas,
-      };
-      const meta = {
-        agente,
-        agente_label: AGENTE_LABEL[agente],
-        motivo: rota.data.motivo,
-        model: modeloEmUso(FEATURE_KEY),
-        ...(preparo.ferramentas.length > 0 && { ferramentas: [...new Set(preparo.ferramentas)] }),
-      };
-
-      // 3a) Streaming (SSE): resposta em linguagem natural token-a-token.
-      if (wantsStream) {
-        return streamConsulta({
-          db: authClient,
-          admin: adminClient,
-          req,
-          sessionId,
-          empresaId,
+        userId: user.id,
+        meta: {
           agente,
-          meta,
-          userMessage,
-          userId: user.id,
-          runId: consultaRunId,
-          rotaTok: rotaTotal,
-        });
-      }
-
-      // 3b) Buffered (fallback): resposta em linguagem natural de uma vez.
-      const resp = await callGeminiStructured(
-        {
-          systemPrompt: respostaPrompt(agente),
-          userMessage,
-          empresaId,
-          tipo: FEATURE_KEY,
-          conversationId: sessionId,
+          agente_label: AGENTE_LABEL[agente],
+          motivo: rota.data.motivo,
+          model: modeloEmUso(FEATURE_KEY),
         },
-        RespostaSchema
-      );
-
-      const tokensIn = rotaTotal.in + resp.tokensEntrada;
-      const tokensOut = rotaTotal.out + resp.tokensSaida;
-      const chamadas = rotaTotal.calls + resp.attempts;
-
-      // Grava a resposta do assistente.
-      await authClient.from("chat_messages").insert({
-        session_id: sessionId,
-        role: "assistant",
-        content: resp.data.resposta,
-        meta,
-        tokens_input: tokensIn,
-        tokens_output: tokensOut,
-      });
-
-      // Contabiliza uso (débito no ledger de tokens) e lê o saldo restante.
-      const saldo = await recordAndSaldo(adminClient, empresaId, user.id, consultaRunId, tokensIn, tokensOut, chamadas);
-
-      await logAction(authClient, consultaRunId, "gerar_resposta", undefined, { chars: resp.data.resposta.length });
-      if (consultaRunId) {
-        await authClient
-          .from("agent_runs")
-          .update({ status: "executed", result: { resposta_len: resp.data.resposta.length } })
-          .eq("id", consultaRunId);
-      }
-
-      return jsonResponse(
-        {
-          sessionId,
-          tipo: "resposta",
-          resposta: resp.data.resposta,
-          agentes: [meta],
-          saldo,
-        },
-        200,
-        req
-      );
+        rotaTok: { in: rota.tokensEntrada, out: rota.tokensSaida, calls: rota.attempts },
+      };
+      if (wantsStream) return streamConsulta(turnoDeConsulta, req);
+      return jsonResponse(await responderConsulta(turnoDeConsulta), 200, req);
     } catch (e) {
       // Tipo fechado (SPEC 110): limite do provedor, fora do ar, tempo, saída inválida...
       // cada um com status e mensagem próprios; o texto bruto do erro não sai daqui.

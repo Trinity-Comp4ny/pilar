@@ -1,0 +1,157 @@
+import { assert, assertEquals, assertThrows } from "https://deno.land/std@0.168.0/testing/asserts.ts";
+import { bancoDeTeste, escritorioDeTeste } from "../_shared/consulta-dados/banco-de-teste.ts";
+import { consultarDados } from "../_shared/consulta-dados/motor.ts";
+import { calcular } from "./calcular.ts";
+import { acrescentarLacunas, linksInventados, lerNumeros, numerosSemOrigem, pareceRecusa } from "./conferencia.ts";
+import type { Observacao } from "./investigar.ts";
+import { responderConferido, type Revisao, SEM_RESPOSTA_SEGURA } from "./redacao.ts";
+
+const HOJE = "2026-12-23";
+const PERGUNTA = "quantos m² e quantos projetos fizemos esse ano?";
+
+async function m2DoAno(): Promise<Observacao[]> {
+  const args = {
+    fonte: "projetos",
+    filtros: [
+      { campo: "status", op: "igual", valor: "Concluído" },
+      { campo: "data_conclusao", op: "entre", valor: ["2026-01-01", "2026-12-31"] },
+    ],
+    medidas: [{ calculo: "somar", campo: "area_m2" }],
+  };
+  const { db } = bancoDeTeste(escritorioDeTeste());
+  return [
+    { ferramenta: "consultar_dados", args, resultado: await consultarDados({ db, empresaId: "e1", hoje: HOJE }, args) },
+  ];
+}
+const aprova = (): Promise<Revisao> => Promise.resolve({ aprovada: true, problemas: [] });
+const semBusca = () => Promise.resolve([]);
+const COMPLETA =
+  "Foram 3 projetos concluídos em 2026, com 1.450,5 m². 1 está sem área: [392 - Loja Centro](/projetos/p3). 1 está sem data de conclusão: [393 - Clínica Sul](/projetos/p4).";
+
+Deno.test("lerNumeros: formatos brasileiros e por extenso", () => {
+  const v = (s: string) => lerNumeros(s).map((n) => n.valor);
+  assertEquals(v("22.897,16 m² em 82 projetos"), [22897.16, 82]);
+  assertEquals(v("R$ 1,5 milhão e 38,9 mil"), [1500000, 38900]);
+  assertEquals(v("1450.5"), [1450.5]);
+  assertEquals(v("80 m2 no bloco B2"), [80], "dígito colado em letra não é número");
+});
+
+Deno.test("numerosSemOrigem: aceita o que veio da consulta e pega o inventado", async () => {
+  const obs = await m2DoAno();
+  const fora = (t: string) => numerosSemOrigem(t, obs, PERGUNTA, HOJE);
+  assertEquals(fora(COMPLETA), []);
+  assertEquals(fora("1. Entre 01/01/2026 e 31/12/2026: cerca de 1.451 m² em 3 projetos"), []);
+  assertEquals(fora("Foram 1.500 m² em 3 projetos"), ["1.500"]);
+  assertEquals(fora("Foram 1.450,5 m², média de 483,5 m²"), ["483,5"]);
+  assertEquals(fora("Entregue em 15/09/2026"), ["15/09/2026"]);
+  // Consulta que falhou não dá origem a número nenhum.
+  assertEquals(numerosSemOrigem("São 42", [{ ferramenta: "x", args: { n: 42 }, erro: "falhou" }], "", HOJE), ["42"]);
+});
+
+Deno.test("linksInventados: só passa link que veio da consulta", async () => {
+  const obs = await m2DoAno();
+  assertEquals(linksInventados(COMPLETA, obs), []);
+  assertEquals(linksInventados("[X](/projetos/zzz)", obs), ["/projetos/zzz"]);
+});
+
+Deno.test("acrescentarLacunas: avisa quando o texto esquece e não repete quando já disse", async () => {
+  const obs = await m2DoAno();
+  const curta = acrescentarLacunas("Foram 1.450,5 m² projetados em 2026.", obs);
+  assert(curta.includes("sem área e") && curta.includes("[392 - Loja Centro](/projetos/p3)"));
+  assert(curta.includes("[393 - Clínica Sul](/projetos/p4)"));
+  assertEquals(acrescentarLacunas(COMPLETA, obs), COMPLETA);
+  assertEquals(acrescentarLacunas("Bom dia!", obs), "Bom dia!");
+  // O "1" de uma falta não vale como aviso da outra.
+  const meia = acrescentarLacunas("Foram 1.450,5 m². 1 está sem área: [392 - Loja Centro](/projetos/p3).", obs);
+  assert(meia.includes("Clínica Sul") && !meia.includes("estão sem área"));
+});
+
+Deno.test("fluxo: resposta certa e aprovada sai de primeira", async () => {
+  const r = await responderConferido({
+    pergunta: PERGUNTA,
+    hoje: HOJE,
+    observacoes: await m2DoAno(),
+    redigir: () => Promise.resolve(COMPLETA),
+    revisar: aprova,
+    buscarMais: semBusca,
+  });
+  assertEquals([r.resposta, r.conferencia.situacao, r.conferencia.revisor], [COMPLETA, "aprovada", "aprovou"]);
+});
+
+Deno.test("fluxo: número inventado volta para correção, com o motivo", async () => {
+  const correcoes: string[][] = [];
+  const r = await responderConferido({
+    pergunta: PERGUNTA,
+    hoje: HOJE,
+    observacoes: await m2DoAno(),
+    redigir: (_obs, c) => {
+      if (c) correcoes.push(c.problemas);
+      return Promise.resolve(c ? COMPLETA : "Foram 50 mil m² em 100 projetos.");
+    },
+    revisar: aprova,
+    buscarMais: semBusca,
+  });
+  assertEquals([r.resposta, r.conferencia.situacao], [COMPLETA, "corrigida"]);
+  assert(correcoes[0][0].includes("50 mil") && correcoes[0][0].includes("100"));
+});
+
+Deno.test("fluxo: modelo insiste em inventar, o usuário recebe os dados e nunca o número inventado", async () => {
+  const redigir = () => Promise.resolve("Foram 50 mil m².");
+  const comum = { pergunta: PERGUNTA, hoje: HOJE, redigir, revisar: aprova, buscarMais: semBusca };
+  const r = await responderConferido({ ...comum, observacoes: await m2DoAno() });
+  assertEquals(r.conferencia.situacao, "dados_diretos");
+  assert(!r.resposta.includes("50 mil") && r.resposta.includes("1.450,5") && r.resposta.includes("392 - Loja Centro"));
+  assertEquals((await responderConferido({ ...comum, observacoes: [] })).resposta, SEM_RESPOSTA_SEGURA);
+});
+
+Deno.test("fluxo: 'não tenho o dado' sem ter procurado faz o revisor mandar buscar", async () => {
+  const achado = await m2DoAno();
+  const pedidos: string[] = [];
+  const r = await responderConferido({
+    pergunta: PERGUNTA,
+    hoje: HOJE,
+    observacoes: [],
+    redigir: (obs) =>
+      Promise.resolve(obs.length ? COMPLETA : "Os dados disponíveis não contêm informações sobre metragem."),
+    revisar: (obs) =>
+      obs.length
+        ? aprova()
+        : Promise.resolve({ aprovada: false, problemas: ["existe area_m2"], consultar: "somar area_m2" }),
+    buscarMais: (pedido) => {
+      pedidos.push(pedido);
+      return Promise.resolve(achado);
+    },
+  });
+  assertEquals([r.resposta, pedidos], [COMPLETA, ["somar area_m2"]]);
+});
+
+Deno.test("fluxo: saudação não gasta revisor; revisor fora do ar não derruba a resposta conferida", async () => {
+  const falha = () => Promise.reject(new Error("fora do ar"));
+  const comum = { pergunta: "oi", hoje: HOJE, revisar: falha, buscarMais: semBusca };
+  const oi = await responderConferido({
+    ...comum,
+    observacoes: [],
+    redigir: () => Promise.resolve("Oi! Como posso ajudar?"),
+  });
+  assertEquals(oi.conferencia.revisor, "dispensado");
+  const r = await responderConferido({
+    ...comum,
+    observacoes: await m2DoAno(),
+    redigir: () => Promise.resolve(COMPLETA),
+  });
+  assertEquals([r.resposta, r.conferencia.situacao], [COMPLETA, "nao_conferida"]);
+});
+
+Deno.test("pareceRecusa: reconhece as frases que saíram em produção", () => {
+  assert(pareceRecusa("Os dados disponíveis não contêm informações sobre a metragem quadrada (m²) dos projetos."));
+  assert(pareceRecusa("Os dados disponíveis indicam que não há projetos registrados."));
+  assert(!pareceRecusa("Foram 3 projetos concluídos."));
+});
+
+Deno.test("calcular: só com número que veio de consulta", async () => {
+  const obs = await m2DoAno();
+  const conta = (a: number, b: number) => calcular({ o_que: "m² por projeto", operacao: "dividir", a, b }, obs, "");
+  assertEquals(conta(1450.5, 3).resultado, 483.5);
+  assertThrows(() => conta(1500, 3), Error, "não veio de nenhuma consulta");
+  assertThrows(() => conta(1450.5, 0), Error, "zero");
+});

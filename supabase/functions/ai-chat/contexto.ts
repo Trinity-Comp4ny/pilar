@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hojeNoEscritorio } from "../_shared/consulta-dados/motor.ts";
 
 // Hash estável (SHA-256) para idempotência do enfileiramento — evita 2 rascunhos do mesmo
 // pedido. SHA-256 no lugar do djb2 (32 bits): colisão devolveria o rascunho errado.
@@ -48,7 +49,7 @@ export function sanitizeParaPrompt(texto: string): string {
 // Monta o input do agente: data de hoje + transcript + destaque da mensagem atual.
 // Histórico e mensagem entram DELIMITADOS e rotulados como dados, nunca como instruções.
 export function comContexto(historico: string, message: string, instrucao: string): string {
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeNoEscritorio();
   const hist = sanitizeParaPrompt(historico);
   const msg = sanitizeParaPrompt(message);
   return [

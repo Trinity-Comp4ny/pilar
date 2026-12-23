@@ -233,6 +233,7 @@ serve(
       instrucoes:
         "Consulte consultar_capacidades para saber o que este aplicativo pode realizar. " +
         "Não presuma que o conector é apenas de leitura. Use somente as ferramentas anunciadas; operações de preparação exigem aprovação humana na Pilar. " +
+        "Para totais, períodos e comparações use consultar_dados (listar_dados_disponiveis mostra fontes e campos). Use só os números devolvidos, diga o critério e avise sobre as lacunas: são registros que ficaram fora da conta por falta de dado. " +
         "Nunca afirme que um pedido pendente foi executado. Consulte buscar_projetos para resolver nomes ou códigos antes de preparar uma mudança.",
       async executar(nome, argumentos) {
         if (bloqueio && ferramentas.some((d) => d.name === nome)) return resultadoErro(bloqueio);

@@ -16,7 +16,8 @@ export const INFO_DO_SERVIDOR = { name: "pilar", title: "Pilar", version: "1.0.0
 /** Orientação ao modelo que usa o conector (vai no initialize). */
 export const INSTRUCOES = [
   "Conector da Pilar, a gestão do escritório de engenharia e arquitetura do usuário.",
-  "Acesso somente leitura: projetos, aditivos, propostas, leads, clientes e resumo financeiro da empresa de quem conectou.",
+  "Acesso somente leitura: projetos, obras, orçamento, propostas, leads, clientes, equipe e financeiro da empresa de quem conectou.",
+  "Para totais, períodos e comparações use consultar_dados; listar_dados_disponiveis mostra o que existe. Avise sempre sobre as lacunas do resultado e nunca invente número.",
   "Cada usuário só vê o que o perfil dele vê no app; quem não vê dinheiro recebe os valores vazios.",
   "Valores em reais (BRL). Datas no formato AAAA-MM-DD.",
   "Para criar ou alterar algo, oriente o usuário a fazer na Pilar (app.pilarsoft.com.br).",

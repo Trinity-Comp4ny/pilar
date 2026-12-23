@@ -1,108 +1,136 @@
-import { callGeminiStructured, streamGeminiText } from "../_shared/ai-client.ts";
+import { callGeminiStructured } from "../_shared/ai-client.ts";
 import { corpoErroIa, ehFalhaNossa } from "../_shared/ai-erros.ts";
+import type { AiSaldo } from "../_shared/ai-client.ts";
 import { captureException } from "../_shared/sentry.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { logAction, recordAndSaldo, respostaPrompt, respostaPromptStream, sseEvent, sseHeaders } from "./resposta.ts";
-import { Agente, FEATURE_KEY, RespostaSchema } from "./schemas.ts";
+import { comContexto } from "./contexto.ts";
+import { hojeBR } from "./ferramentas.ts";
+import { instrucaoDeResposta, type Observacao } from "./investigar.ts";
+import { buscarDados, type PedidoConsulta, prepararConsulta } from "./preparar.ts";
+import { type Conferencia, comCorrecoes, promptRevisor, responderConferido, RevisaoSchema } from "./redacao.ts";
+import { logAction, recordAndSaldo, respostaPrompt, sseEvent, sseHeaders } from "./resposta.ts";
+import { FEATURE_KEY, RespostaSchema } from "./schemas.ts";
 
 export type ChatMeta = {
   agente: string;
   agente_label: string;
   motivo: string;
   model: string;
+  ferramentas?: string[];
+  conferencia?: Conferencia["situacao"];
 };
 
-// Fluxo de consulta em STREAMING: emite o texto token-a-token via SSE e, ao fim, um
-// evento "final" com o saldo. Se o stream falhar ANTES de emitir qualquer token, cai
-// no buffered (callGeminiStructured) e entrega a resposta de uma vez. Falha depois de
-// já ter emitido tokens vira um evento "error" (o client mostra o que houve).
-export function streamConsulta(o: {
-  db: SupabaseClient;
+export type TurnoDeConsulta = PedidoConsulta & {
   admin: SupabaseClient;
-  req: Request;
-  sessionId: string;
-  empresaId: string;
-  agente: Agente;
-  meta: ChatMeta;
-  userMessage: string;
   userId: string;
-  runId?: string;
+  meta: ChatMeta;
   rotaTok: { in: number; out: number; calls: number };
-}): Response {
+};
+
+type RespostaDaConsulta = {
+  sessionId: string;
+  tipo: "resposta";
+  resposta: string;
+  agentes: ChatMeta[];
+  saldo: AiSaldo | null;
+};
+
+/**
+ * Turno de consulta inteiro (SPEC 213): investiga, redige, confere, grava e debita. A resposta só
+ * existe depois de conferida, por isso não sai palavra a palavra: número errado na tela não volta atrás.
+ */
+export async function responderConsulta(o: TurnoDeConsulta): Promise<RespostaDaConsulta> {
+  const uso = { in: o.rotaTok.in, out: o.rotaTok.out, calls: o.rotaTok.calls };
+  const somarUso = (u: { tokensEntrada: number; tokensSaida: number }, chamadas: number) => {
+    uso.in += u.tokensEntrada;
+    uso.out += u.tokensSaida;
+    uso.calls += chamadas;
+  };
+  const base = { empresaId: o.empresaId, tipo: FEATURE_KEY, conversationId: o.sessionId };
+
+  const preparo = await prepararConsulta(o);
+  somarUso(preparo.uso, preparo.uso.chamadas);
+
+  const pedido = (obs: Observacao[]) => comContexto(o.historico, o.message, instrucaoDeResposta(obs, o.focoProjeto));
+  const { resposta, observacoes, conferencia } = await responderConferido({
+    pergunta: `${o.message}\n${o.focoProjeto}`,
+    hoje: hojeBR(),
+    observacoes: preparo.observacoes,
+    redigir: async (obs, correcao) => {
+      const r = await callGeminiStructured(
+        {
+          ...base,
+          systemPrompt: respostaPrompt(o.agente),
+          userMessage: correcao ? comCorrecoes(pedido(obs), correcao.resposta, correcao.problemas) : pedido(obs),
+        },
+        RespostaSchema
+      );
+      somarUso(r, r.attempts);
+      return r.data.resposta;
+    },
+    revisar: async (obs, texto) => {
+      const r = await callGeminiStructured(
+        {
+          ...base,
+          systemPrompt: promptRevisor(),
+          userMessage: `${pedido(obs)}\n\nResposta a revisar:\n"""\n${texto}\n"""`,
+        },
+        RevisaoSchema,
+        { maxRetries: 1 }
+      );
+      somarUso(r, r.attempts);
+      return r.data;
+    },
+    buscarMais: async (falta, jaFeitas) => {
+      const r = await buscarDados(o, { pedido: falta, jaFeitas });
+      somarUso(r.uso, r.uso.chamadas);
+      return r.observacoes;
+    },
+  });
+
+  const usadas = [...new Set(observacoes.filter((x) => !x.erro).map((x) => x.ferramenta))];
+  const meta: ChatMeta = {
+    ...o.meta,
+    ...(usadas.length > 0 && { ferramentas: usadas }),
+    conferencia: conferencia.situacao,
+  };
+  await logAction(
+    o.db,
+    o.runId,
+    "conferir_resposta",
+    { revisor: conferencia.revisor },
+    { situacao: conferencia.situacao, problemas: conferencia.problemas }
+  );
+
+  await o.db.from("chat_messages").insert({
+    session_id: o.sessionId,
+    role: "assistant",
+    content: resposta,
+    meta,
+    tokens_input: uso.in,
+    tokens_output: uso.out,
+  });
+  const saldo = await recordAndSaldo(o.admin, o.empresaId, o.userId, o.runId, uso.in, uso.out, uso.calls);
+  await logAction(o.db, o.runId, "gerar_resposta", undefined, { chars: resposta.length });
+  if (o.runId) {
+    await o.db
+      .from("agent_runs")
+      .update({ status: "executed", result: { resposta_len: resposta.length, conferencia: conferencia.situacao } })
+      .eq("id", o.runId);
+  }
+  return { sessionId: o.sessionId, tipo: "resposta", resposta, agentes: [meta], saldo };
+}
+
+/** O mesmo turno por SSE: a conexão abre na hora e o texto sai inteiro quando passa na conferência. */
+export function streamConsulta(o: TurnoDeConsulta, req: Request): Response {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
       const emit = (event: string, data: unknown) => controller.enqueue(encoder.encode(sseEvent(event, data)));
-      let full = "";
-      let tokIn = o.rotaTok.in;
-      let tokOut = o.rotaTok.out;
-      let chamadas = o.rotaTok.calls;
-
       try {
-        try {
-          const gen = streamGeminiText(respostaPromptStream(o.agente), o.userMessage, {
-            conversationId: o.sessionId,
-            empresaId: o.empresaId,
-            tipo: FEATURE_KEY, // mesmo modelo configurado para o chat (AI_MODELO_AI_CHAT)
-          });
-          let r = await gen.next();
-          while (!r.done) {
-            full += r.value;
-            emit("token", { text: r.value });
-            r = await gen.next();
-          }
-          tokIn += r.value.tokensEntrada;
-          tokOut += r.value.tokensSaida;
-          chamadas += 1;
-        } catch (streamErr) {
-          // Já emitiu tokens → não dá pra refazer limpo: propaga para virar "error".
-          if (full !== "") throw streamErr;
-          // Nada emitido ainda: fallback buffered no próprio servidor.
-          const resp = await callGeminiStructured(
-            {
-              systemPrompt: respostaPrompt(o.agente),
-              userMessage: o.userMessage,
-              empresaId: o.empresaId,
-              tipo: FEATURE_KEY,
-              conversationId: o.sessionId,
-            },
-            RespostaSchema
-          );
-          full = resp.data.resposta;
-          tokIn += resp.tokensEntrada;
-          tokOut += resp.tokensSaida;
-          chamadas += resp.attempts;
-          emit("token", { text: full });
-        }
-
-        const resposta = full.trim() || "Não consegui gerar uma resposta agora.";
-
-        await o.db.from("chat_messages").insert({
-          session_id: o.sessionId,
-          role: "assistant",
-          content: resposta,
-          meta: o.meta,
-          tokens_input: tokIn,
-          tokens_output: tokOut,
-        });
-
-        const saldo = await recordAndSaldo(o.admin, o.empresaId, o.userId, o.runId, tokIn, tokOut, chamadas);
-
-        await logAction(o.db, o.runId, "gerar_resposta", undefined, { chars: resposta.length });
-        if (o.runId) {
-          await o.db
-            .from("agent_runs")
-            .update({ status: "executed", result: { resposta_len: resposta.length } })
-            .eq("id", o.runId);
-        }
-
-        emit("final", {
-          sessionId: o.sessionId,
-          tipo: "resposta",
-          resposta,
-          agentes: [o.meta],
-          saldo,
-        });
+        const final = await responderConsulta(o);
+        emit("token", { text: final.resposta });
+        emit("final", final);
       } catch (e) {
         const corpo = corpoErroIa(e);
         console.error(`[ai-chat stream] ${corpo.tipo}`, e);
@@ -116,6 +144,5 @@ export function streamConsulta(o: {
       }
     },
   });
-
-  return new Response(stream, { headers: sseHeaders(o.req) });
+  return new Response(stream, { headers: sseHeaders(req) });
 }
