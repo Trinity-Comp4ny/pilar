@@ -28,6 +28,7 @@ export const TABELAS_EXPORTADAS = [
   // Comercial
   "propostas",
   "proposta_disciplinas",
+  "proposta_projeto_lido",
   "leads",
   "lead_etapas",
   // Financeiro
