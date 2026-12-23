@@ -552,6 +552,23 @@ test.describe("Celular (390×844)", () => {
   });
 });
 
+test.describe("Tablet em pé (768×1024)", () => {
+  test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true });
+
+  const telas = [
+    ["fornecedores-tablet", "/gestao/fornecedores"],
+    ["projeto-detalhe-tablet", "/projetos/00000000-0000-0000-0000-000000000401"],
+  ] as const;
+
+  for (const [nome, rota] of telas) {
+    test(nome, async ({ page }) => {
+      await abrir(page, rota, { esperarAvisos: true });
+      await expect(page.locator("#main-content")).toBeVisible();
+      await expect(page).toHaveScreenshot(`${nome}.png`, opcoes(page));
+    });
+  }
+});
+
 test.describe("Login (sem sessão)", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 

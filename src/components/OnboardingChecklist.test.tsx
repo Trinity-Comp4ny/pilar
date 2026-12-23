@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/avisosCanto", () => ({ useTemAvisoNoCanto: () => h.temAviso }));
-vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => h.isMobile }));
+vi.mock("@/hooks/use-tela-estreita", () => ({ useTelaEstreita: () => h.isMobile }));
 vi.mock("react-router-dom", () => ({ useNavigate: () => h.navigate }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: h.isAdmin }) }));
 vi.mock("@/hooks/useOnboardingProgress", () => ({ useOnboardingProgress: () => h.progress }));
