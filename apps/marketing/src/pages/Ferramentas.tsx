@@ -117,7 +117,7 @@ export function Ferramentas() {
       <Hero
         h1={
           <>
-            Ferramentas para escritório de <span className="italic text-ink/45">engenharia e arquitetura.</span>
+            Ferramentas para escritório de <span className="italic text-ink/55">engenharia e arquitetura.</span>
           </>
         }
         lede="Abertas, sem cadastro. Use no próximo orçamento, na próxima proposta e no próximo dia de obra."
@@ -258,7 +258,7 @@ export function CalculadoraHonorarios() {
           </form>
 
           <aside className="h-fit rounded-2xl bg-card-brand-soft p-7 lg:sticky lg:top-28" aria-live="polite">
-            <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55">Resultado</p>
+            <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">Resultado</p>
             <dl className="flex flex-col gap-4">
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-[13.5px] text-ink-soft">Custo do escritório no mês</dt>

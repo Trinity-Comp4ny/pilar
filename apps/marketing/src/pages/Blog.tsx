@@ -52,7 +52,7 @@ export function Blog() {
         <div className="relative z-10 mx-auto max-w-6xl">
           <Reveal variant="up" className="max-w-3xl">
             <h1 className="mb-5 text-[52px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[40px] max-[850px]:text-[30px] max-[420px]:text-[25px]">
-              Blog de gestão para escritórios de <span className="italic text-ink/45">engenharia e arquitetura.</span>
+              Blog de gestão para escritórios de <span className="italic text-ink/55">engenharia e arquitetura.</span>
             </h1>
             <p className="max-w-xl text-[15px] leading-relaxed text-ink-soft md:text-[16px]">
               Proposta, preço de projeto, prazo por disciplina, aditivo, diário de obra e financeiro. O que funciona no
@@ -90,7 +90,7 @@ export function Blog() {
               className="group mb-6 grid gap-6 rounded-2xl bg-card-brand-soft p-7 transition-colors hover:bg-card-brand-soft/80 md:grid-cols-[1.4fr_1fr] md:p-10"
             >
               <div>
-                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/55">
+                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
                   {destaque.categoria} · {destaque.minutosLeitura} min de leitura
                 </p>
                 <h2 className="mb-4 text-[30px] font-medium leading-[1.12] tracking-[-0.03em] text-ink max-[850px]:text-[24px]">
@@ -114,7 +114,7 @@ export function Blog() {
                 to={`/blog/${a.slug}`}
                 className="group flex h-full flex-col rounded-2xl border border-paper-border/80 bg-paper p-6 transition-colors hover:border-ink/25"
               >
-                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">
+                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
                   {a.categoria} · {a.minutosLeitura} min
                 </p>
                 <h2 className="mb-3 text-[18px] font-medium leading-snug tracking-[-0.01em] text-ink">{a.titulo}</h2>

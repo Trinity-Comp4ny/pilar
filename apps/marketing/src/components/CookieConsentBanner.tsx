@@ -9,7 +9,7 @@ import { getCookieConsent, hasCookieDecision, CONSENT_REVIEW_REQUESTED_EVENT } f
  * o "aceitar" empurra a escolha. Os dois botões usam esta mesma classe.
  */
 const BOTAO_ESCOLHA =
-  "flex-1 rounded-control border border-ink/25 bg-frame px-3 py-2 text-xs font-medium sm:flex-none sm:px-4 sm:text-sm text-ink transition-colors hover:bg-paper-alt";
+  "flex-1 rounded-control border border-ink/25 bg-frame px-2 whitespace-nowrap py-2 text-xs font-medium sm:flex-none sm:px-4 sm:text-sm text-ink transition-colors hover:bg-paper-alt";
 
 /**
  * Alternador on/off pra uma categoria de cookie. Essencial não usa isso (é
@@ -72,8 +72,8 @@ export function CookieConsentBanner() {
         <div className="flex items-start gap-3">
           <Cookie className="mt-0.5 hidden h-5 w-5 shrink-0 text-ink-soft sm:block" strokeWidth={1.5} />
           <p className="text-xs leading-snug font-light text-ink-soft sm:text-sm sm:leading-relaxed">
-            Usamos cookies essenciais para o site e o aplicativo funcionarem e, com sua permissão, cookies de análise
-            (PostHog e Google, processados nos EUA) para entender o uso do site e do aplicativo. Veja a{" "}
+            Usamos cookies essenciais e, com sua permissão, cookies de análise do site e do aplicativo (PostHog e
+            Google, processados nos EUA). Veja a{" "}
             <Link to="/privacidade" className="text-ink underline underline-offset-2">
               política de privacidade
             </Link>
@@ -81,7 +81,7 @@ export function CookieConsentBanner() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-paper-border pt-2 sm:gap-4 sm:pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-8 sm:gap-y-4 sm:border-t sm:border-paper-border sm:pt-4">
           {expandido ? (
             <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
               <span className="flex items-center gap-2.5">
@@ -97,13 +97,13 @@ export function CookieConsentBanner() {
             <button
               type="button"
               onClick={() => setExpandido(true)}
-              className="self-start text-xs font-medium sm:text-sm text-ink-soft underline decoration-ink/20 underline-offset-2 transition-colors hover:text-ink lg:self-auto"
+              className="py-2 text-xs font-medium text-ink-soft underline decoration-ink/20 underline-offset-2 transition-colors hover:text-ink sm:text-sm"
             >
               Personalizar
             </button>
           )}
 
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div className="flex grow flex-wrap gap-1.5 sm:grow-0 sm:gap-2">
             <button type="button" onClick={() => decidir(false)} className={BOTAO_ESCOLHA}>
               Recusar não essenciais
             </button>

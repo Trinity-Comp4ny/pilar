@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-22 · Demonstração é o botão principal também nos comparativos e em Funcionalidades
+
+**Decisão:** em `/vs/*` e `/funcionalidades`, "Agendar demonstração" passa a ser o botão principal da abertura e
+"Ver planos" o secundário. O bloco final segue como na home. A demonstração dura 1 hora, e o site diz isso.
+
+Contexto: quem compara sistemas está perto de decidir e ganha mais vendo a Pilar do que lendo preço. Os planos continuam a
+um clique.
+
+**Supera:** em 2026-12-14, a parte "nas demais páginas 'Ver planos' segue como principal", só para essas páginas.
+
 ## 2026-12-22 · Pagamento parcial é um lançamento próprio
 
 **Decisão:** pagar parte de um título cria um lançamento já pago, ligado ao título, que fica com o que falta.

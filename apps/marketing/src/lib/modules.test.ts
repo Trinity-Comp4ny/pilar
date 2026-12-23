@@ -117,6 +117,9 @@ describe("COMPARATIVOS", () => {
       }
       expect(new Set(c.linhas.map((l) => l.criterio)).size).toBe(c.linhas.length);
       expect(c.quandoMigrar.length > 0 || c.comparacaoDireta).toBeTruthy();
+      // O Google corta perto de 60; o " | Pilar" é a página que põe.
+      expect(c.seo.titulo.length, c.slug).toBeLessThanOrEqual(60);
+      expect(c.seo.titulo, c.slug).not.toContain("| Pilar");
       expect(c.faq.length).toBeGreaterThan(0);
       for (const f of c.faq) {
         expect(preenchido(f.pergunta)).toBe(true);

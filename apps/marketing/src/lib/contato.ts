@@ -4,7 +4,11 @@
 /** Página do site com a agenda embutida. Todo botão de demonstração leva para cá. */
 export const DEMO_PATH = "/demonstracao";
 
-/** Página de reserva da demonstração no Calendly, para quem prefere abrir fora do site. */
+/**
+ * Página de reserva da demonstração no Calendly, para quem prefere abrir fora do site.
+ * O "30min" é só o endereço do evento: a reunião dura 1 hora. Mudar o endereço no
+ * Calendly quebra a agenda do site até esta linha mudar junto.
+ */
 export const DEMO_URL = "https://calendly.com/matheus-rezende-bezcompany/30min";
 
 /**

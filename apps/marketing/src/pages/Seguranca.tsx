@@ -84,7 +84,7 @@ export function Seguranca() {
         <HeroBackdrop />
         <Reveal variant="up" className="relative z-10 mx-auto max-w-6xl">
           <h1 className="mb-5 max-w-3xl text-[52px] font-medium leading-[1.06] tracking-[-0.035em] text-ink max-[1100px]:text-[40px] max-[850px]:text-[30px] max-[420px]:text-[26px]">
-            Segurança <span className="italic text-ink/45">dos seus dados.</span>
+            Segurança <span className="italic text-ink/55">dos seus dados.</span>
           </h1>
           <p className="max-w-xl text-[15px] leading-relaxed text-ink-soft md:text-[16px]">
             Proposta, contrato, financeiro e obra são o coração da sua empresa. É assim que a Pilar cuida deles.

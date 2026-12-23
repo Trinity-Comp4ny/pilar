@@ -16,7 +16,7 @@ export function BotoesCta({
 }: {
   local: string;
   className?: string;
-  /** Na hero da home a demonstração é o primário (DECISOES.md, 2026-12-14). */
+  /** A demonstração é o primário na home, em /funcionalidades e nos comparativos (DECISOES.md, 2026-12-22). */
   demoPrimeiro?: boolean;
 }) {
   const planos = (

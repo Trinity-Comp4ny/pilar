@@ -47,7 +47,7 @@ export function AvisoPaginaNaoAbriu() {
             </button>
             <a
               href="/"
-              className="text-[13.5px] text-ink/60 hover:text-ink transition-colors underline decoration-ink/25 underline-offset-4"
+              className="text-[13.5px] text-ink/70 hover:text-ink transition-colors underline decoration-ink/25 underline-offset-4"
             >
               Ir para a página inicial
             </a>

@@ -61,11 +61,11 @@ export function Demonstracao() {
       <div className="relative z-10 mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
         <Reveal variant="up" className="min-w-0">
           <h1 className="mb-5 text-[52px] font-medium leading-[1.06] tracking-[-0.035em] text-ink max-[1100px]:text-[40px] max-[850px]:text-[30px] max-[420px]:text-[26px]">
-            Veja a Pilar <span className="italic text-ink/45">no seu negócio.</span>
+            Veja a Pilar <span className="italic text-ink/55">no seu negócio.</span>
           </h1>
           <p className="mb-8 max-w-md text-[15px] leading-relaxed text-ink-soft md:text-[16px]">
-            Escolha um horário na agenda. A conversa é por vídeo, com alguém da equipe da Pilar, e segue o jeito que o
-            seu escritório ou a sua obra já trabalha.
+            Escolha um horário na agenda. A conversa dura 1 hora, por vídeo, com alguém da equipe da Pilar, e segue o
+            jeito que o seu escritório ou a sua obra já trabalha.
           </p>
           <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">
             O que a gente mostra

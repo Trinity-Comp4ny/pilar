@@ -92,7 +92,8 @@ export const PAGINAS_RECURSO = [
     slug: "financeiro",
     area: "gestao",
     titulo: "Financeiro para escritórios de engenharia",
-    descricao: "Veja lançamentos, saldos e parcelas de contratos no mesmo sistema.",
+    descricao:
+      "Veja lançamentos, saldos e parcelas de contratos no mesmo sistema, com contas, cartões e recebimentos ligados aos projetos.",
     passos: [
       "Identifique os recebimentos vinculados aos seus projetos.",
       "Organize receitas, despesas, contas e cartões.",
@@ -118,7 +119,8 @@ export const PAGINAS_RECURSO = [
     slug: "cronograma",
     area: "projetos",
     titulo: "Cronograma de projetos de engenharia",
-    descricao: "Acompanhe a carteira de projetos e visualize entregas e dependências.",
+    descricao:
+      "Acompanhe a carteira de projetos em uma linha do tempo, com entregas, responsáveis e dependências entre as etapas.",
     passos: [
       "Abra o cronograma da carteira.",
       "Localize as entregas e os responsáveis.",
@@ -255,7 +257,8 @@ export const PAGINAS_RECURSO = [
     slug: "cronograma-de-obra",
     area: "obra",
     titulo: "Cronograma e avanço físico de obras",
-    descricao: "Planeje fases e tarefas e acompanhe o que foi realizado no canteiro.",
+    descricao:
+      "Planeje as fases e tarefas da obra, com datas e dependências, e acompanhe o avanço do que foi realizado no canteiro.",
     passos: [
       "Organize as fases e as tarefas da obra.",
       "Confira datas e dependências no cronograma.",
