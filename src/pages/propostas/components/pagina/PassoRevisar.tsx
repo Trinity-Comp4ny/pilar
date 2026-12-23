@@ -17,6 +17,7 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { analytics } from "@/lib/analytics";
 import { formatDate } from "@/lib/format";
 import { parseCapacidadeError, type CapacidadeErro } from "@/lib/capacidade";
+import { useEstimativasDaProposta } from "../../hooks/useEstimativasDaProposta";
 import { disciplinasDoDocumento } from "../../lib/disciplinasDocumento";
 import { linhaGravada, parcelaDa } from "../../lib/escopo";
 import { CriarProjetoDialog } from "../CriarProjetoDialog";
@@ -49,6 +50,7 @@ export function PassoRevisar({ proposta, hoje, enviando, onEnviar, onEditar, onE
   const converter = useConverterProposta();
   const { isAdmin } = useNivelConfianca();
   const { data: gravadas = [] } = usePropostaDisciplinas(proposta.id);
+  const { data: estimativas } = useEstimativasDaProposta(proposta.id, can("estimativa_obra", "view"));
   const linhas = gravadas.map(linhaGravada);
   const total = linhas.reduce((s, l) => s + l.valor_venda, 0);
 
@@ -185,6 +187,7 @@ export function PassoRevisar({ proposta, hoje, enviando, onEnviar, onEditar, onE
           setContrato(true);
         }}
         onConverter={() => setCriando(true)}
+        estimativas={estimativas}
         onEstimar={
           can("estimativa_obra", "create")
             ? () => navigate(`/obras/estimativas/nova?proposta=${proposta.id}`)

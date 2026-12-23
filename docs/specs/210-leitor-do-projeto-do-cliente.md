@@ -114,6 +114,8 @@ quantitativo de estrutura (SPEC 176); comparação entre disciplinas; memorial.
   começo do nome de cada ambiente conferido. O que não aparece no projeto fica como estava na ficha. O passo dos ambientes
   mostra o que veio do projeto e pede conferência. O preço continua vindo do CUB e dos preços da empresa.
 - **Projeto:** a lista aparece em "Detalhes do projeto", só para leitura. É lida da proposta, sem cópia.
+- **Proposta:** quando já existe estimativa ligada, a proposta mostra a faixa e o caminho para abrir, no lugar do convite
+  para estimar. Mostrar ao cliente continua sendo anexar o PDF pela própria estimativa (SPEC 136).
 - Fica fora a conferência por serviço do quadro `leitor-3-estimativa` (paredes, concreto, pontos): exige medir o desenho.
 
 ## Decisões do dono

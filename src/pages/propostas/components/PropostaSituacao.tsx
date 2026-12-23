@@ -1,3 +1,5 @@
+import type { EstimativaLigada } from "../hooks/useEstimativasDaProposta";
+import { EstimativaDaProposta } from "./EstimativaDaProposta";
 import { PropostaLinksPanel } from "./PropostaLinksPanel";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +20,6 @@ import {
   ThumbsUp,
   ThumbsDown,
   PenLine,
-  Calculator,
 } from "lucide-react";
 
 import { BusyMark } from "@/components/motion/BusyMark";
@@ -60,6 +61,8 @@ interface PropostaSituacaoProps {
   onRecusarContrato?: () => void;
   /** Abre a estimativa de obra já ligada a esta proposta; ausente quando a empresa não tem a estimativa. */
   onEstimar?: () => void;
+  /** Estimativas de obra já feitas a partir desta proposta. */
+  estimativas?: EstimativaLigada[];
   isUpdating?: boolean;
 }
 
@@ -125,6 +128,7 @@ export function PropostaSituacao({
   onMarcarContratoAssinado,
   onRecusarContrato,
   onEstimar,
+  estimativas = [],
   isUpdating,
 }: PropostaSituacaoProps) {
   const [confirmRecusar, setConfirmRecusar] = useState(false);
@@ -166,19 +170,10 @@ export function PropostaSituacao({
         />
       )}
 
-      {onEstimar && (displayStatus === "rascunho" || displayStatus === "enviada") && (
-        <div className="space-y-2 rounded-lg border border-brand/40 bg-brand/10 p-3">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-            <Calculator className="h-4 w-4" aria-hidden="true" /> Estimar a obra
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Leve ao cliente uma faixa de custo e um prazo, com fonte de preço. A estimativa fica ligada a esta proposta.
-          </p>
-          <Button size="sm" variant="outline" onClick={onEstimar}>
-            Estimar obra
-          </Button>
-        </div>
-      )}
+      <EstimativaDaProposta
+        estimativas={estimativas}
+        onEstimar={displayStatus === "rascunho" || displayStatus === "enviada" ? onEstimar : undefined}
+      />
 
       {/* Ações por estágio */}
       {displayStatus === "rascunho" && (
