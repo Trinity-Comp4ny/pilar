@@ -20,9 +20,13 @@ vi.mock("@/hooks/useCadastroRapido", () => ({ useCadastroRapido: () => vi.fn() }
 
 let lido: Record<string, unknown> = {};
 vi.mock("./LerComprovante", () => ({
-  LerComprovante: (p: { onLido: (c: unknown, arquivo: File) => void; onFornecedorCriado: (id: string) => void }) => (
+  LerComprovante: (p: {
+    arquivo: File;
+    onLido: (c: unknown, arquivo: File) => void;
+    onFornecedorCriado: (id: string) => void;
+  }) => (
     <>
-      <button type="button" onClick={() => p.onLido(lido, new File(["x"], "recibo.jpg", { type: "image/jpeg" }))}>
+      <button type="button" onClick={() => p.onLido(lido, p.arquivo)}>
         ler comprovante
       </button>
       <button type="button" onClick={() => p.onFornecedorCriado("forn-1")}>
@@ -221,6 +225,7 @@ describe("LancamentoFormDialog: validação (nada é gravado)", () => {
     descricao("Passagem aérea");
     valor("89000");
     escolher("Forma de pagamento", "Cartão de Débito");
+    escolher("Cartão de Débito", ""); // o único cartão já vem escolhido
     escolherRadio("Pago");
     salvar();
     expect(await screen.findByText("Conta obrigatória para lançamentos efetivados")).toBeInTheDocument();
@@ -477,7 +482,12 @@ describe("LancamentoFormDialog: rateio entre centros de custo", () => {
 });
 
 describe("LancamentoFormDialog: comprovante lido", () => {
-  const lerCom = (c: Record<string, unknown>) => {
+  const anexar = (nome = "recibo.jpg") =>
+    fireEvent.change(screen.getByLabelText("Escolher nota, boleto ou comprovante"), {
+      target: { files: [new File(["x"], nome, { type: "image/jpeg" })] },
+    });
+  const lerCom = (c: Record<string, unknown>, nome?: string) => {
+    anexar(nome);
     lido = { valor: null, data: null, descricao: null, pago: false, ...c };
     fireEvent.click(screen.getByRole("button", { name: "ler comprovante" }));
   };
@@ -507,11 +517,20 @@ describe("LancamentoFormDialog: comprovante lido", () => {
     });
   });
 
-  it("a foto lida fica como anexo da despesa, e outra foto troca a anterior", () => {
+  it("um lugar só para o arquivo: a leitura aparece depois de anexar e não duplica o anexo", () => {
     setup();
-    lerCom({ valor: 780, nota_fiscal: "88213" });
-    lerCom({ valor: 790, nota_fiscal: "88213" });
+    expect(screen.queryByRole("button", { name: "ler comprovante" })).not.toBeInTheDocument();
+    lerCom({ valor: 780, nota_fiscal: "88213", pago: true });
     expect(screen.getAllByText("recibo.jpg")).toHaveLength(1);
+    expect(screen.getByLabelText("Tipo de recibo.jpg")).toHaveValue("comprovante");
+  });
+
+  it("a leitura acerta o tipo do anexo, mas boleto continua boleto", () => {
+    setup();
+    lerCom({ nota_fiscal: "88213" }, "IMG_1.jpg");
+    expect(screen.getByLabelText("Tipo de IMG_1.jpg")).toHaveValue("nota_fiscal");
+    lerCom({ nota_fiscal: "88213" }, "boleto.jpg");
+    expect(screen.getByLabelText("Tipo de boleto.jpg")).toHaveValue("boleto");
   });
 
   it("o que não foi lido não apaga o que a pessoa digitou", () => {
@@ -542,6 +561,8 @@ describe("LancamentoFormDialog: comprovante lido", () => {
 
   it("receita e edição não oferecem a leitura", () => {
     setup({ tipo: "receita" });
+    anexar();
+    expect(screen.getByText("recibo.jpg")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "ler comprovante" })).not.toBeInTheDocument();
   });
 });
@@ -867,27 +888,60 @@ describe("LancamentoFormDialog: abas de tipo e campos essenciais", () => {
     expect(screen.queryByRole("radio", { name: "Receita" })).not.toBeInTheDocument();
   });
 
-  it("só o essencial fica à vista: forma de pagamento e parcelas esperam em Mais detalhes", () => {
+  it("pagamento fica à vista: forma, conta, situação, data e parcelas sem abrir Mais detalhes", () => {
     setup({ onTipoChange: vi.fn() });
-    expect(screen.getByLabelText("Valor total (R$) *")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Ex: Honorários projeto A")).toBeInTheDocument();
-    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
-    expect(screen.queryByText("Forma de pagamento")).not.toBeInTheDocument();
-    abrirMais();
-    expect(screen.getByRole("spinbutton")).toBeInTheDocument();
-    expect(screen.getByText("Forma de pagamento")).toBeInTheDocument();
+    for (const rotulo of ["Forma de pagamento", "Conta", "Situação", "Vencimento *", "Parcelas"])
+      expect(screen.getByText(rotulo)).toBeInTheDocument();
+    expect(screen.queryByText("Centro de custo")).not.toBeInTheDocument();
   });
 
-  it("erro em campo escondido abre Mais detalhes sozinho", async () => {
+  it("a data tem o nome do que se registra", () => {
+    setup();
+    fireEvent.click(screen.getByRole("radio", { name: "Pago" }));
+    expect(screen.getByText("Data do pagamento *")).toBeInTheDocument();
+    fireEvent.change(campoSelect("Forma de pagamento"), { target: { value: "Cartão de Crédito" } });
+    expect(screen.getByText("Data da compra *")).toBeInTheDocument();
+  });
+
+  it("cartão único já vem escolhido, e trocar de crédito para débito troca o cartão", () => {
+    setup();
+    fireEvent.change(campoSelect("Forma de pagamento"), { target: { value: "Cartão de Crédito" } });
+    expect(campoSelect("Cartão de Crédito")).toHaveValue("cartao-cred");
+    expect(screen.getByText(/na fatura de/)).toBeInTheDocument();
+    fireEvent.change(campoSelect("Forma de pagamento"), { target: { value: "Cartão de Débito" } });
+    expect(campoSelect("Cartão de Débito")).toHaveValue("cartao-deb");
+  });
+
+  it("receita no cartão do cliente não perde a conta escolhida, nem ao editar", async () => {
+    setup({ tipo: "receita" });
+    descricao("Projeto");
+    valor("100000");
+    fireEvent.change(campoSelect("Conta"), { target: { value: "conta-1" } });
+    fireEvent.change(campoSelect("Forma de pagamento"), { target: { value: "Cartão de Crédito" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Recebida" }));
+    expect(screen.getByText("Data do recebimento *")).toBeInTheDocument();
+    salvar();
+    await waitFor(() => expect(linhasInseridas("receitas")).toHaveLength(1));
+    expect(linhasInseridas("receitas")[0]).toMatchObject({ conta_id: "conta-1", forma_pagamento: "Cartão de Crédito" });
+  });
+
+  it("editar receita já salva no cartão mantém a conta", () => {
+    setup({
+      tipo: "receita",
+      lancamento: { ...lancamentoBase, conta_id: "conta-1", cartao_id: null, forma_pagamento: "Cartão de Crédito" },
+    });
+    expect(campoSelect("Conta")).toHaveValue("conta-1");
+    expect(screen.getByText("Vencimento *")).toBeInTheDocument();
+  });
+
+  it("parcelas fora do limite mostram o erro ao lado do campo", async () => {
     setup();
     descricao("Teste");
     valor("10000");
-    parcelas("0");
-    // Recolhe de novo: o erro de parcelas cai num campo que ninguém está vendo.
-    fireEvent.click(screen.getByRole("button", { name: /Mais detalhes/ }));
-    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Parcelas"), { target: { value: "0" } });
     fireEvent.submit(screen.getByRole("button", { name: /^Salvar$/ }).closest("form") as HTMLFormElement);
     expect(await screen.findByText("Parcelas deve ser entre 1 e 60")).toBeInTheDocument();
+    expect(chamadasCriar()).toHaveLength(0);
   });
 });
 

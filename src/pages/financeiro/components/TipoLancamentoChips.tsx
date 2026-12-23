@@ -3,7 +3,7 @@ import { EscolhaChips } from "@/components/forms/EscolhaChips";
 export type NovoLancamentoEscolha = "receita" | "despesa" | "transferencia";
 
 const OPCOES = [
-  { value: "despesa", label: "Despesa" },
+  { value: "despesa", label: "Despesa", corAtiva: "danger" },
   { value: "receita", label: "Receita" },
   { value: "transferencia", label: "Transferência" },
 ] as const;

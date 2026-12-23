@@ -10,7 +10,8 @@ vezes sem dizer se o dinheiro anda na frente da obra.
 
 ## O que muda
 
-1. **Comprovante.** Em Novo lançamento, tipo despesa, o botão "Foto ou PDF" manda o arquivo para a edge
+1. **Comprovante.** Em Novo lançamento, tipo despesa, o arquivo entra por "Anexos" (um lugar só, desde 23/12) e o botão
+   "Preencher com IA", que aparece depois de anexar, manda o último anexo para a edge
    `comprovante-ler`. A IA devolve valor, data, descrição, fornecedor, forma de pagamento, número da nota e categoria, e o
    formulário é preenchido. A pessoa confere e salva.
 2. **Financeiro no celular.** Saldo hoje, menor saldo previsto e a receber vencido, sem gráfico. No computador nada muda.

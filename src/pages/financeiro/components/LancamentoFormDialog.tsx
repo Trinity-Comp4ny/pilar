@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
 import { Input } from "@/components/ui/input";
@@ -16,7 +15,6 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { parseCurrencyString } from "@/lib/currencyUtils";
 import { formatCurrency } from "@/lib/format";
-import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { CampoCriavel } from "@/components/forms/CampoCriavel";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { useCadastroRapido } from "@/hooks/useCadastroRapido";
@@ -27,13 +25,13 @@ import { defaultValues, rateiosValidos, schema, type FormData, type FormInput } 
 import { clienteDoProjeto, projetoContinuaValido, projetosDoCliente } from "../lib/vinculoClienteProjeto";
 import type { Lancamento, TipoLancamento } from "../hooks/useLancamentosUnified";
 import { CampoRecorrencia } from "./CampoRecorrencia";
+import { CamposPagamento } from "./CamposPagamento";
 import { LerComprovante } from "./LerComprovante";
 import type { ComprovanteLido } from "../hooks/useLerComprovante";
 import { CampoRateio } from "./CampoRateio";
 import { AnexosCampo } from "@/components/pagamento/AnexosCampo";
 import { TipoLancamentoChips, type NovoLancamentoEscolha } from "./TipoLancamentoChips";
 import { registrarLancamentoCriado } from "../lib/lancamentoCriado";
-import { faturaDaCompra } from "../lib/faturaDaCompra";
 import type { AnexoPendente } from "@/lib/anexosLancamento";
 import { avisarFalhaAnexos, enviarAnexos } from "@/hooks/useLancamentoAnexos";
 import type { Json } from "@/integrations/supabase/types";
@@ -86,31 +84,25 @@ export function LancamentoFormDialog({
   const [rateioOn, setRateioOn] = useState(false);
   const [anexos, setAnexos] = useState<AnexoPendente[]>([]);
 
-  const erros = form.formState.errors;
-  // No modo cartão o campo Conta some: o erro "efetivado sem conta" (path contaId) aparece no cartão.
-  const erroCartao = erros.cartaoId ?? erros.contaId;
   const formaPagamento = form.watch("formaPagamento");
-  const isCartaoPayment = formaPagamento === "Cartão de Crédito" || formaPagamento === "Cartão de Débito";
-  const tipoCartaoFiltro = formaPagamento === "Cartão de Débito" ? "debito" : "credito";
-  const cartoesFiltrados = isCartaoPayment ? aux.cartoes.filter((c) => c.tipo === tipoCartaoFiltro) : aux.cartoes;
-
-  // Campos de "Mais detalhes" ficam recolhidos: um erro neles abre a seção para a pessoa ver.
-  const temErroEscondido = Boolean(
-    erros.parcelas || erros.formaPagamento || erros.clienteId || erros.fornecedorId || erros.status
-  );
-  useEffect(() => {
-    if (temErroEscondido) setAdvancedOpen(true);
-  }, [temErroEscondido]);
+  // Cartão da empresa só paga despesa. Em receita, "cartão" é o do cliente, e o dinheiro cai numa conta.
+  const pagaComCartao = !isReceita && (formaPagamento === "Cartão de Crédito" || formaPagamento === "Cartão de Débito");
 
   useEffect(() => {
-    if (isCartaoPayment) {
-      form.setValue("contaId", "");
-      // Compra no crédito fica em aberto até a fatura ser paga.
-      if (!isEdit && !isReceita && formaPagamento === "Cartão de Crédito") form.setValue("status", "Pendente");
-    } else {
+    if (!pagaComCartao) {
       form.setValue("cartaoId", "");
+      return;
     }
-  }, [isCartaoPayment, formaPagamento, isEdit, isReceita, form]);
+    form.setValue("contaId", "");
+    // Compra no crédito fica em aberto até a fatura ser paga.
+    if (!isEdit && formaPagamento === "Cartão de Crédito") form.setValue("status", "Pendente");
+    const doTipo = aux.cartoes.filter((c) => c.tipo === (formaPagamento === "Cartão de Débito" ? "debito" : "credito"));
+    const atual = aux.cartoes.find((c) => c.id === form.getValues("cartaoId"));
+    // Trocou de crédito para débito: o cartão anterior não serve mais.
+    if (atual && !doTipo.includes(atual)) form.setValue("cartaoId", "");
+    // Só há um cartão: já vem escolhido.
+    if (!isEdit && doTipo.length === 1) form.setValue("cartaoId", doTipo[0].id);
+  }, [pagaComCartao, formaPagamento, isEdit, form, aux.cartoes]);
 
   useEffect(() => {
     if (!open) {
@@ -169,7 +161,7 @@ export function LancamentoFormDialog({
       })();
     } else {
       // Trocar a aba de tipo com o painel aberto não pode apagar o que a pessoa já digitou:
-      // valor, descrição, vencimento, conta e projeto passam para o outro tipo.
+      // valor, descrição, vencimento, pagamento e projeto passam para o outro tipo.
       const atual = form.getValues();
       const trocouDeTipo = jaEstavaAberto.current;
       // keepFieldsRef: sem ele, o que é digitado logo após a troca some do formulário.
@@ -181,6 +173,8 @@ export function LancamentoFormDialog({
             descricao: atual.descricao,
             dataVencimento: atual.dataVencimento,
             contaId: atual.contaId,
+            formaPagamento: atual.formaPagamento,
+            parcelas: atual.parcelas,
             projetoId: atual.projetoId,
           }),
         },
@@ -330,11 +324,7 @@ export function LancamentoFormDialog({
 
   const onSubmit = form.handleSubmit((data) => duplicata.verificarESalvar(data));
 
-  // Compra no crédito: a data é a da compra e quem vence é a fatura.
   const noCredito = !isReceita && formaPagamento === "Cartão de Crédito";
-  const dataCompra = form.watch("dataVencimento");
-  const cartaoEscolhido = noCredito ? aux.cartoes.find((c) => c.id === form.watch("cartaoId")) : undefined;
-  const fatura = cartaoEscolhido && dataCompra ? faturaDaCompra(dataCompra, cartaoEscolhido) : null;
   const parcelado = (parseInt(form.watch("parcelas") || "1") || 1) > 1;
 
   const mudarData = (v: string) => {
@@ -357,25 +347,17 @@ export function LancamentoFormDialog({
     if (c.pago && c.forma_pagamento !== "Cartão de Crédito") form.setValue("status", "Pago");
     // No crédito a data lida é a da compra, e a competência anda junto.
     if (c.data && c.forma_pagamento === "Cartão de Crédito") form.setValue("dataCompetencia", deIso(c.data));
-    // A foto lida já fica guardada; "Outra foto" troca a anterior.
-    const tipoAnexo = c.nota_fiscal && !c.pago ? "nota_fiscal" : "comprovante";
-    setAnexos((as) => [...as.filter((a) => a.id !== "lido"), { id: "lido", arquivo, tipo: tipoAnexo }]);
+    // O documento diz melhor que o nome do arquivo o que ele é. Boleto continua boleto, mesmo com nota.
+    const tipoLido = c.pago ? "comprovante" : c.nota_fiscal ? "nota_fiscal" : null;
+    if (tipoLido) {
+      setAnexos((as) => as.map((a) => (a.arquivo === arquivo && a.tipo !== "boleto" ? { ...a, tipo: tipoLido } : a)));
+    }
     form.clearErrors();
   };
 
   const clienteId = form.watch("clienteId") ?? "";
   const clienteSelecionado = aux.clientes.find((c) => c.id === clienteId);
   const chavesPixCliente = clienteSelecionado?.chaves_pix ?? [];
-
-  const statusOptions = isReceita
-    ? [
-        { value: "Pendente", label: "Pendente" },
-        { value: "Recebida", label: "Recebida" },
-      ]
-    : [
-        { value: "Pendente", label: "Pendente" },
-        { value: "Pago", label: "Pago" },
-      ];
 
   return (
     <>
@@ -397,13 +379,6 @@ export function LancamentoFormDialog({
       >
         <div className="space-y-4">
           {!isEdit && onTipoChange && <TipoLancamentoChips value={tipo} onChange={onTipoChange} />}
-          {!isEdit && !isReceita && (
-            <LerComprovante
-              onLido={aplicarComprovante}
-              criarFornecedor={criarFornecedor}
-              onFornecedorCriado={(id) => form.setValue("fornecedorId", id)}
-            />
-          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="valorTotal">Valor total (R$) *</Label>
@@ -433,68 +408,15 @@ export function LancamentoFormDialog({
                 )}
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label>{noCredito ? "Data da compra" : "Vencimento"} *</Label>
-              <DatePicker
-                atalhosDePrazo
-                value={paraIso(form.watch("dataVencimento"))}
-                onChange={(v) => v && mudarData(v)}
-                placeholder="Selecionar"
-                className="h-9 text-xs"
-              />
-            </div>
-
-            {isCartaoPayment && !isReceita ? (
-              <div className="space-y-1.5">
-                <Label>
-                  {formaPagamento}
-                  {form.watch("status") === "Pago" && <span className="text-destructive ml-0.5">*</span>}
-                </Label>
-                <Select value={form.watch("cartaoId")} onValueChange={(v) => form.setValue("cartaoId", v)}>
-                  <SelectTrigger className={cn("h-9", erroCartao && "border-destructive")}>
-                    <SelectValue placeholder="Selecione o cartão" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {cartoesFiltrados.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {erroCartao && <p className="text-xs text-destructive">{erroCartao.message}</p>}
-                {fatura && !lancamento?.grupo_parcela && (
-                  <p className="text-xs text-muted-foreground">
-                    {parcelado ? "A 1ª parcela entra" : "Entra"} na fatura de{" "}
-                    {format(fatura.mes, "MMMM", { locale: ptBR })}, que vence em {format(fatura.vencimento, "dd/MM")}.
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                <Label>
-                  Conta
-                  {(form.watch("status") === "Recebida" || form.watch("status") === "Pago") && (
-                    <span className="text-destructive ml-0.5">*</span>
-                  )}
-                </Label>
-                <Select value={form.watch("contaId")} onValueChange={(v) => form.setValue("contaId", v)}>
-                  <SelectTrigger className={cn("h-9", form.formState.errors.contaId && "border-destructive")}>
-                    <SelectValue placeholder="Selecione a conta" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {aux.contas.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {form.formState.errors.contaId && (
-                  <p className="text-xs text-destructive">{form.formState.errors.contaId.message}</p>
-                )}
-              </div>
-            )}
+            <CamposPagamento
+              form={form}
+              aux={aux}
+              isReceita={isReceita}
+              isEdit={isEdit}
+              daSerie={!!lancamento?.grupo_parcela}
+              data={paraIso(form.watch("dataVencimento"))}
+              onData={mudarData}
+            />
             <div className="space-y-1.5">
               <Label>Projeto</Label>
               <Select
@@ -520,7 +442,8 @@ export function LancamentoFormDialog({
               </Select>
             </div>
 
-            <div className="space-y-1.5">
+            {/* Com Situação e Parcelas à vista sobra um campo na última linha: Categoria ocupa a largura. */}
+            <div className={cn("space-y-1.5", !isEdit && !noCredito && "md:col-span-2")}>
               <Label>Categoria</Label>
               <CampoCriavel
                 ariaLabel="Categoria"
@@ -540,6 +463,14 @@ export function LancamentoFormDialog({
             pago={form.watch("status") === "Recebida" || form.watch("status") === "Pago"}
             disabled={saving}
           />
+          {!isEdit && !isReceita && anexos.length > 0 && (
+            <LerComprovante
+              arquivo={anexos[anexos.length - 1].arquivo}
+              onLido={aplicarComprovante}
+              criarFornecedor={criarFornecedor}
+              onFornecedorCriado={(id) => form.setValue("fornecedorId", id)}
+            />
+          )}
         </div>
 
         {/* Seção avançada colapsável */}
@@ -596,44 +527,6 @@ export function LancamentoFormDialog({
                     opcoes={aux.fornecedores}
                     criar={criarFornecedor}
                     semVinculo="Sem fornecedor"
-                  />
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <Label>Forma de pagamento</Label>
-                <Select value={form.watch("formaPagamento")} onValueChange={(v) => form.setValue("formaPagamento", v)}>
-                  <SelectTrigger className="h-9">
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="PIX">PIX</SelectItem>
-                    <SelectItem value="Transferência">Transferência</SelectItem>
-                    <SelectItem value="Boleto">Boleto</SelectItem>
-                    <SelectItem value="Dinheiro">Dinheiro</SelectItem>
-                    <SelectItem value="Cartão de Crédito">Cartão de Crédito</SelectItem>
-                    <SelectItem value="Cartão de Débito">Cartão de Débito</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {!isEdit && (
-                <div className="space-y-1.5">
-                  <Label>Parcelas</Label>
-                  <Input type="number" min="1" max="60" {...form.register("parcelas")} className="h-9" />
-                  {erros.parcelas && <p className="text-xs text-destructive">{erros.parcelas.message}</p>}
-                </div>
-              )}
-
-              {/* Status (S3/R14): 2 opções à vista, em chips. No crédito quem se paga é a fatura. */}
-              {(!noCredito || form.watch("status") === "Pago") && (
-                <div className="space-y-1.5">
-                  <Label>Situação</Label>
-                  <EscolhaChips
-                    ariaLabel="Situação"
-                    opcoes={statusOptions}
-                    value={form.watch("status") ?? null}
-                    onChange={(v) => form.setValue("status", v)}
                   />
                 </div>
               )}

@@ -161,7 +161,9 @@ export function TransferenciaFormDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? "Editar transferência" : onTipoChange ? "Novo lançamento" : "Nova transferência"}
-      size="md"
+      description={isEdit ? "Altere os campos e salve" : "Campos obrigatórios marcados com *"}
+      // Mesma largura de despesa e receita: trocar o tipo não pode mexer no tamanho do modal.
+      size="lg"
       onSubmit={handleSave}
       isPending={saving}
       submitLabel={isEdit ? "Atualizar" : "Criar"}

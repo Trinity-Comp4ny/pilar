@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Camera } from "lucide-react";
+import { useState } from "react";
+import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getSafeErrorMessage } from "@/lib/safeError";
@@ -17,30 +17,34 @@ function faltando(c: ComprovanteLido): string[] {
 }
 
 interface Props {
+  /** Último arquivo anexado: é ele que a IA lê. */
+  arquivo: File;
   onLido: (c: ComprovanteLido, arquivo: File) => void;
   /** Sem ela, a pessoa não pode cadastrar fornecedor. */
   criarFornecedor?: (nome: string) => Promise<string>;
   onFornecedorCriado: (id: string) => void;
 }
 
-/** Começar a despesa pela foto do comprovante (SPEC 196): a IA preenche, a pessoa confere e salva. */
-export function LerComprovante({ onLido, criarFornecedor, onFornecedorCriado }: Props) {
-  const entrada = useRef<HTMLInputElement>(null);
+/** Preencher a despesa pelo arquivo já anexado (SPEC 196): só lê quando a pessoa pede, porque usa créditos. */
+export function LerComprovante({ arquivo, onLido, criarFornecedor, onFornecedorCriado }: Props) {
   const ler = useLerComprovante();
   const [novoFornecedor, setNovoFornecedor] = useState<string | null>(null);
   const [cadastrando, setCadastrando] = useState(false);
-  const faltam = ler.data ? faltando(ler.data) : [];
+  // Anexou outro depois da leitura: o resultado era do anterior, e a oferta volta para o novo.
+  const desteArquivo = ler.variables === arquivo;
+  const lido = desteArquivo ? ler.data : undefined;
+  const erro = desteArquivo ? ler.error : null;
+  const faltam = lido ? faltando(lido) : [];
 
-  const escolher = async (file: File | undefined) => {
-    if (!file) return;
+  const pedir = () => {
     setNovoFornecedor(null);
-    try {
-      const lido = await ler.mutateAsync(file);
-      onLido(lido, file);
-      if (!lido.fornecedor_id) setNovoFornecedor(lido.fornecedor_nome);
-    } catch {
-      // A mensagem fica no próprio bloco.
-    }
+    // onSuccess daqui não roda se o anexo for tirado no meio: a resposta não mexe mais no formulário.
+    ler.mutate(arquivo, {
+      onSuccess: (c) => {
+        onLido(c, arquivo);
+        if (!c.fornecedor_id) setNovoFornecedor(c.fornecedor_nome);
+      },
+    });
   };
 
   const cadastrar = async (nome: string) => {
@@ -57,52 +61,29 @@ export function LerComprovante({ onLido, criarFornecedor, onFornecedorCriado }: 
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-border bg-muted/30 p-3 text-sm">
-      <input
-        ref={entrada}
-        type="file"
-        accept="image/*,application/pdf"
-        className="sr-only"
-        tabIndex={-1}
-        aria-label="Foto ou PDF do comprovante"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          void escolher(file);
-        }}
-      />
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
       <div role="status" className="min-w-0 flex-1 basis-52">
         {ler.isPending ? (
-          "Lendo o comprovante"
-        ) : ler.isError ? (
-          <span className="text-danger-strong">{ler.error.message}</span>
-        ) : ler.data ? (
+          "Lendo o anexo"
+        ) : erro ? (
+          <span className="text-danger-strong">{erro.message}</span>
+        ) : lido ? (
           <>
-            <p className="font-medium">Lido do comprovante. Confira antes de salvar.</p>
+            <p className="font-medium">Campos preenchidos pelo anexo. Confira antes de salvar.</p>
             {faltam.length > 0 && (
               <p className="text-xs text-muted-foreground">{`Não deu para ler: ${faltam.join(", ")}.`}</p>
             )}
           </>
         ) : (
-          <>
-            <p className="font-medium">Tem o comprovante?</p>
-            <p className="text-xs text-muted-foreground">
-              A IA lê a foto e preenche os campos. Usa créditos, e o arquivo fica anexado à despesa.
-            </p>
-          </>
+          <p className="text-xs text-muted-foreground">A IA lê o último anexo e preenche os campos. Usa créditos.</p>
         )}
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="gap-1.5"
-        loading={ler.isPending}
-        onClick={() => entrada.current?.click()}
-      >
-        {!ler.isPending && <Camera className="h-4 w-4" aria-hidden="true" />}
-        {ler.data || ler.isError ? "Outra foto" : "Foto ou PDF"}
-      </Button>
+      {!lido && (
+        <Button type="button" variant="outline" size="sm" loading={ler.isPending} onClick={pedir}>
+          {!ler.isPending && <Sparkles aria-hidden="true" />}
+          {erro ? "Tentar de novo" : "Preencher com IA"}
+        </Button>
+      )}
       {novoFornecedor && (
         <div className="flex basis-full flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
           <span className="min-w-0 text-xs text-muted-foreground">
