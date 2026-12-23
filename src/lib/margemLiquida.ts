@@ -5,6 +5,7 @@
  * do meio de recebimento (todos em % do preço). Funções puras, sem I/O.
  * Percentuais entram e saem em pontos percentuais (30 = 30%).
  */
+import type { Json } from "@/integrations/supabase/types";
 
 export interface ParametrosMargem {
   /** Alíquota efetiva de imposto sobre a receita (%). */
@@ -97,3 +98,21 @@ export const taxaDoMeio = (meio: MeioRecebimento | undefined, parcelas: number):
   const faixa = [...chaves].reverse().find((n) => n <= alvo) ?? chaves[0];
   return num(faixas[String(faixa)]);
 };
+
+/** Lê a lista gravada em jsonb, descartando item malformado. */
+export const lerMeiosRecebimento = (raw: Json | null | undefined): MeioRecebimento[] => {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const m = item as Record<string, Json>;
+    if (typeof m.id !== "string" || typeof m.nome !== "string") return [];
+    const faixas = m.faixas && typeof m.faixas === "object" ? lerFaixas(m.faixas) : undefined;
+    return [{ id: m.id, nome: m.nome, taxa_pct: Number(m.taxa_pct) || 0, ...(faixas ? { faixas } : {}) }];
+  });
+};
+
+/** Taxas por número de parcelas gravadas em jsonb: {"1": 3.5, "2": 4.9}. */
+export const lerFaixas = (raw: Json): Record<string, number> =>
+  raw && typeof raw === "object" && !Array.isArray(raw)
+    ? Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Number(v) || 0]))
+    : {};

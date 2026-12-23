@@ -182,6 +182,32 @@ describe("LancamentoDetailSheet", () => {
     expect(props.onSelect).toHaveBeenCalledWith(origem);
   });
 
+  it("venda no cartão mostra a taxa, o que cai na conta e a maquininha", () => {
+    setup(
+      lanc({
+        tipo: "receita",
+        valor: 1000,
+        maquininha_id: "m1",
+        maquininha_nome: "Do escritório",
+        maquininha_parcelas: 3,
+        taxa_maquininha: 49,
+      })
+    );
+    expect(screen.getByText(/no cartão\. Caem na conta/)).toHaveTextContent(/49,00.*951,00/);
+    expect(screen.getByText("Do escritório, 3x")).toBeInTheDocument();
+  });
+
+  it("taxa do cartão não se mexe sozinha: leva à venda", async () => {
+    const venda = lanc({ id: "r-1", tipo: "receita" });
+    sb.resultado("lancamentos.select", { data: [venda], error: null });
+    const props = setup(lanc({ descricao: "Taxa do cartão: Projeto", taxa_de_receita_id: "r-1" }));
+    expect(screen.queryByRole("button", { name: "Registrar pagamento" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Editar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Excluir" })).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Ver a venda" }));
+    expect(props.onSelect).toHaveBeenCalledWith(venda);
+  });
+
   it("sem permissão de edição não mostra ações", () => {
     acesso.canEdit = false;
     setup(lanc());

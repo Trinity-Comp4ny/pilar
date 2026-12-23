@@ -2,14 +2,24 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
-import type { MeioRecebimento } from "@/lib/margemLiquida";
+import { lerMeiosRecebimento, type MeioRecebimento } from "@/lib/margemLiquida";
 
 export interface ConfigComercial {
   aliquotaImpostoPct: number;
   margemMinimaPct: number;
   margemAlvoPct: number;
   meiosRecebimento: MeioRecebimento[];
+  /** Maquininhas da Carteira (SPEC 212). Só leitura aqui: o cadastro é do Financeiro. */
+  maquininhas?: MeioRecebimento[];
 }
+
+const semTaxa = (m: MeioRecebimento) => !m.taxa_pct && Object.values(m.faixas ?? {}).every((t) => !t);
+
+/** Tudo que a proposta pode usar para receber. Com maquininha cadastrada, o cartão zerado do padrão sai. */
+export const meiosDisponiveis = (c: ConfigComercial): MeioRecebimento[] =>
+  c.maquininhas?.length
+    ? [...c.meiosRecebimento.filter((m) => !m.faixas || !semTaxa(m)), ...c.maquininhas]
+    : c.meiosRecebimento;
 
 /** Padrão quando a empresa ainda não configurou: sem imposto, sem taxa. */
 export const CONFIG_COMERCIAL_PADRAO: ConfigComercial = {
@@ -21,20 +31,6 @@ export const CONFIG_COMERCIAL_PADRAO: ConfigComercial = {
     { id: "boleto", nome: "Boleto", taxa_pct: 0 },
     { id: "cartao", nome: "Cartão de crédito", taxa_pct: 0, faixas: { "1": 0, "2": 0, "7": 0 } },
   ],
-};
-
-const parseMeios = (raw: Json): MeioRecebimento[] => {
-  if (!Array.isArray(raw)) return [];
-  return raw.flatMap((item) => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
-    const m = item as Record<string, Json>;
-    if (typeof m.id !== "string" || typeof m.nome !== "string") return [];
-    const faixas =
-      m.faixas && typeof m.faixas === "object" && !Array.isArray(m.faixas)
-        ? Object.fromEntries(Object.entries(m.faixas as Record<string, Json>).map(([k, v]) => [k, Number(v) || 0]))
-        : undefined;
-    return [{ id: m.id, nome: m.nome, taxa_pct: Number(m.taxa_pct) || 0, ...(faixas ? { faixas } : {}) }];
-  });
 };
 
 /** Lê os parâmetros comerciais. Só quem tem acesso ao financeiro consegue (RLS). */
@@ -54,7 +50,7 @@ export function useConfigComercial(enabled = true) {
         .maybeSingle();
       if (error) throw error;
       if (!data) return CONFIG_COMERCIAL_PADRAO;
-      const meios = parseMeios(data.meios_recebimento);
+      const meios = lerMeiosRecebimento(data.meios_recebimento);
       return {
         aliquotaImpostoPct: Number(data.aliquota_imposto_pct),
         margemMinimaPct: Number(data.margem_minima_pct),

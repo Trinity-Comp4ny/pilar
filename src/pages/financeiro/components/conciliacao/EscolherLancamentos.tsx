@@ -11,7 +11,7 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useBuscarLancamentos } from "../../hooks/useConciliacao";
 import type { LinhaConciliacao } from "../../lib/conciliacao";
-import type { Distribuicao, LancamentoDaMovimentacao, SobraDaDivida } from "@/lib/pagamento";
+import { valorNoBanco, type Distribuicao, type LancamentoDaMovimentacao, type SobraDaDivida } from "@/lib/pagamento";
 
 export type Escolha = { marcados: LancamentoDaMovimentacao[]; sobra: SobraDaDivida };
 
@@ -85,13 +85,14 @@ export function EscolherLancamentos({
                     {[
                       l.contraparte,
                       l.projeto,
+                      !!l.taxa && `${dinheiro(l.valor)} no cartão, já sem a taxa`,
                       l.data && `${l.em_aberto ? "vencimento" : "já baixada em"} ${formatDate(l.data)}`,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
                 </span>
-                <span className="shrink-0 text-sm tabular-nums text-foreground">{dinheiro(l.valor)}</span>
+                <span className="shrink-0 text-sm tabular-nums text-foreground">{dinheiro(valorNoBanco(l))}</span>
               </Label>
             </li>
           ))}

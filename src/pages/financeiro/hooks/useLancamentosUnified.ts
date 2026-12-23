@@ -58,6 +58,14 @@ export interface Lancamento {
   juros?: number | null;
   multa?: number | null;
   desconto?: number | null;
+  /** Venda no cartão (SPEC 212): `valor` é o cheio, e no banco cai `valor` menos `taxa_maquininha`. */
+  maquininha_id?: string | null;
+  maquininha_nome?: string | null;
+  maquininha_parcelas?: number | null;
+  maquininha_taxa_pct?: number | null;
+  taxa_maquininha?: number | null;
+  /** Esta despesa é a taxa do cartão da receita apontada: só muda por ela. */
+  taxa_de_receita_id?: string | null;
   recorrente?: boolean;
   periodicidade?: string | null;
 }

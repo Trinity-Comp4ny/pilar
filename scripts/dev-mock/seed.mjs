@@ -1377,6 +1377,8 @@ export function tabelas(nLeads) {
         ["lc8", "despesa", "Medição nº 4", "João Silva", "Reforma Parque das Águas", 6200, atras(0), "Pendente"],
         ["lc10", "despesa", "Ferro e Cia · NF 4471", "Ferro e Cia", "Reforma Parque das Águas", 780, atras(8), "Pago"],
         ["lc11", "receita", "Aditivo 1", "Construtora Horizonte", "Edifício Seed", 20000, atras(9), "Recebido"],
+        ["lc13", "receita", "Consultoria de layout", "Clínica Seed", null, 1000, atras(-2), "Pendente"],
+        ["lc14", "despesa", "Taxa do cartão: Consultoria de layout", null, null, 35, atras(-2), "Pendente"],
         ["lc12", "despesa", "Licença de software", "Software Seed", null, 1290, atras(2), "Pendente"],
         ["lc9", "despesa", "Aluguel do escritório", "Imobiliária Centro", null, 4800, atras(-3), "Pendente"],
       ].map(([id, tipo, descricao, contraparte_nome, projeto_nome, valor, quando, status]) => ({
@@ -1391,6 +1393,17 @@ export function tabelas(nLeads) {
         data_efetivacao: status === "Pago" || status === "Recebido" ? quando.slice(0, 10) : null,
         categoria_nome: tipo === "receita" ? "Honorários" : "Material e serviço",
         status,
+        ...(id === "lc13" && {
+          conta_id: "cb1",
+          conta_nome: "Bradesco",
+          forma_pagamento: "Cartão de Crédito",
+          maquininha_id: "mq1",
+          maquininha_nome: "Maquininha do escritório",
+          maquininha_parcelas: 1,
+          maquininha_taxa_pct: 3.5,
+          taxa_maquininha: 35,
+        }),
+        ...(id === "lc14" && { taxa_de_receita_id: "lc13", categoria_nome: "Taxas de cartão" }),
         // Compra no cartão: fica em aberto até a fatura ser paga.
         ...(id === "lc12" && { cartao_id: "ct1", fatura_id: "ft1", forma_pagamento: "Cartão de Crédito" }),
       })),
@@ -1433,6 +1446,37 @@ export function tabelas(nLeads) {
       { id: "lc1", tipo: "receita", valor: 26000, data_vencimento: mes(0, 20), status: "Pendente" },
       { id: "lc2", tipo: "despesa", valor: 9000, data_vencimento: mes(0, 18), status: "Pendente" },
       { id: "lc3", tipo: "despesa", valor: 9000, data_vencimento: mes(1, 18), status: "Pendente" },
+    ],
+    view_financas_resumo: [
+      ["cb1", "Bradesco", "Bradesco", 18450],
+      ["cb2", "Reserva", "Itaú", 42000],
+    ].map(([conta_id, conta_nome, banco, saldo_atual]) => ({ conta_id, conta_nome, banco, saldo_atual, cor: null })),
+    view_cartao_resumo: [
+      {
+        id: "ct1",
+        nome: "Cartão da empresa",
+        tipo: "credito",
+        dia_fechamento: 10,
+        dia_vencimento: 20,
+        limite: 15000,
+        usado: 1290,
+        disponivel: 13710,
+        conta_pagamento_id: "cb1",
+      },
+    ],
+    maquininhas: [
+      {
+        id: "mq1",
+        empresa_id: EMPRESA,
+        nome: "Maquininha do escritório",
+        conta_id: "cb1",
+        taxa_debito: 1.5,
+        dias_debito: 1,
+        taxas_credito: { 1: 3.5, 2: 4.9, 7: 6.2 },
+        dias_credito: 30,
+        recebimento: "mes_a_mes",
+        deleted_at: null,
+      },
     ],
     cartoes: [
       {

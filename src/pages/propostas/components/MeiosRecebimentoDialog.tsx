@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
+import { FaixasTaxa } from "@/components/forms/FaixasTaxa";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import {
   rascunhosParaMeios,
   validarRascunhos,
   type MeioRascunho,
-} from "../lib/meiosRecebimentoForm";
+} from "@/lib/meiosRecebimentoForm";
 
 interface MeiosRecebimentoDialogProps {
   open: boolean;
@@ -57,7 +58,7 @@ export function MeiosRecebimentoDialog({ open, onOpenChange, config }: MeiosRece
       open={open}
       onOpenChange={onOpenChange}
       title="Taxas de recebimento"
-      description="Informe a taxa que cada meio cobra de você. A calculadora usa esse valor para descontar do preço. O Pilar não consulta a maquininha."
+      description="Informe a taxa que cada meio cobra de você. A calculadora usa esse valor para descontar do preço. O Pilar não consulta a maquininha. As cadastradas em Financeiro, na Carteira, já aparecem na calculadora."
       size="lg"
       onSubmit={enviar}
       isPending={salvar.isPending}
@@ -95,43 +96,7 @@ export function MeiosRecebimentoDialog({ open, onOpenChange, config }: MeiosRece
               </Button>
             </div>
 
-            {r.faixas.map((f, j) => (
-              <div key={j} className="flex items-end gap-3 pl-3">
-                <div className="w-[140px] space-y-1.5">
-                  <Label>A partir de (parcelas)</Label>
-                  <NumberInput
-                    min={1}
-                    max={24}
-                    className="h-8 text-xs"
-                    value={f.parcelas}
-                    onChange={(v) =>
-                      mudaMeio(i, { faixas: r.faixas.map((x, k) => (k === j ? { ...x, parcelas: v } : x)) })
-                    }
-                  />
-                </div>
-                <div className="w-[120px] space-y-1.5">
-                  <Label>Taxa (%)</Label>
-                  <NumberInput
-                    allowDecimal
-                    min={0}
-                    max={99.9}
-                    suffix="%"
-                    className="h-8 text-xs"
-                    value={f.taxa}
-                    onChange={(v) => mudaMeio(i, { faixas: r.faixas.map((x, k) => (k === j ? { ...x, taxa: v } : x)) })}
-                  />
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Remover faixa"
-                  onClick={() => mudaMeio(i, { faixas: r.faixas.filter((_, k) => k !== j) })}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
+            <FaixasTaxa value={r.faixas} onChange={(faixas) => mudaMeio(i, { faixas })} />
 
             <Button
               type="button"

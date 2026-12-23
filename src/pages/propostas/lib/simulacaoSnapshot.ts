@@ -1,6 +1,6 @@
 import type { Json } from "@/integrations/supabase/types";
 import type { SimulacaoMargem } from "../components/CalculadoraMargem";
-import type { ConfigComercial } from "../hooks/useConfigComercial";
+import { meiosDisponiveis, type ConfigComercial } from "../hooks/useConfigComercial";
 import { margemLiquidaPct, taxaDoMeio } from "@/lib/margemLiquida";
 
 /** Monta o snapshot gravado em propostas.dados_simulacao (SPEC 168). */
@@ -10,7 +10,7 @@ export const montarSnapshot = (
   custo: number,
   config: ConfigComercial
 ): Json => {
-  const meio = config.meiosRecebimento.find((m) => m.id === sim.meioId);
+  const meio = meiosDisponiveis(config).find((m) => m.id === sim.meioId);
   const taxaPct = taxaDoMeio(meio, sim.parcelas);
   const precoFinal = Math.round(precoTabela * (1 - sim.descontoPct / 100) * 100) / 100;
   return {

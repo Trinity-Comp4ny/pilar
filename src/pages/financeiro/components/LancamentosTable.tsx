@@ -41,6 +41,7 @@ import {
   separarPorSemana,
   stripParcelaSuffix,
   type FlatRow,
+  semTaxaDaVenda,
 } from "./lancamentosRows";
 import { useParcelasDosGrupos } from "../hooks/useParcelasDosGrupos";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -271,7 +272,8 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
     toast.success(titulo, { action: { label: "Desfazer", onClick: () => void desfazerExclusao(reversiveis) } });
   };
 
-  const deleteItems = async (rows: Lancamento[]) => {
+  const deleteItems = async (marcados: Lancamento[]) => {
+    const rows = semTaxaDaVenda(marcados);
     const { excluidos, falhas, erro } = await excluirLancamentos(rows);
     if (excluidos > 0) refetchAll();
     if (falhas === 0) {

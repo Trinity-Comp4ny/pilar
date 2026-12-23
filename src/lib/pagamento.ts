@@ -53,6 +53,8 @@ export type LancamentoDaMovimentacao = {
   id: string;
   descricao: string;
   valor: number;
+  /** Venda no cartão: o banco mostra `valor` menos isto (SPEC 212). */
+  taxa?: number;
   data: string | null;
   em_aberto: boolean;
   projeto: string | null;
@@ -66,11 +68,15 @@ export type Distribuicao = {
   soma: number;
   /** Positivo: os escolhidos somam mais que o banco. Negativo: falta para chegar ao valor do banco. */
   diferenca: number;
-  /** Lançamento que absorve a diferença: o em aberto que vence por último. */
+  /** Lançamento que absorve a diferença: o em aberto que vence por último. Com taxa de cartão não serve: o valor é fechado. */
   ajuste: LancamentoDaMovimentacao | null;
   /** null quando os escolhidos ainda não explicam o valor do banco. */
   itens: ItemConciliado[] | null;
 };
+
+/** O que o lançamento representa no extrato do banco. */
+export const valorNoBanco = (l: Pick<LancamentoDaMovimentacao, "valor" | "taxa">) =>
+  (cent(l.valor) - cent(l.taxa ?? 0)) / 100;
 
 /** Juros acima disto são sinal de lançamento faltando, não de atraso. */
 const JUROS_MAXIMO = 0.2;
@@ -81,10 +87,10 @@ export function distribuir(
   escolhidos: LancamentoDaMovimentacao[],
   sobra: SobraDaDivida
 ): Distribuicao {
-  const soma = escolhidos.reduce((s, l) => s + cent(l.valor), 0);
+  const soma = escolhidos.reduce((s, l) => s + cent(valorNoBanco(l)), 0);
   const diferenca = soma - cent(Math.abs(valorDoBanco));
   const ajuste = escolhidos
-    .filter((l) => l.em_aberto)
+    .filter((l) => l.em_aberto && !l.taxa)
     .reduce<LancamentoDaMovimentacao | null>((u, l) => (!u || (l.data ?? "") >= (u.data ?? "") ? l : u), null);
   const base = { soma: soma / 100, diferenca: diferenca / 100, ajuste };
   const cabe =

@@ -1,4 +1,5 @@
 import { addMonths, format } from "date-fns";
+import type { Recebimento } from "@/lib/maquininha";
 import type { FormData } from "./lancamentoFormSchema";
 
 /**
@@ -21,6 +22,8 @@ interface OpcoesLinhas {
   valorNum: number;
   grupoParcela: string | null;
   dataCompetencia: string;
+  /** Venda no cartão: as linhas são os depósitos da maquininha, não as parcelas do cliente. */
+  venda?: Recebimento | null;
 }
 
 /**
@@ -30,20 +33,31 @@ interface OpcoesLinhas {
  */
 export function montarLinhasNovas(
   data: FormData,
-  { isReceita, numParcelas, valorNum, grupoParcela, dataCompetencia }: OpcoesLinhas
+  { isReceita, numParcelas, valorNum, grupoParcela, dataCompetencia, venda }: OpcoesLinhas
 ) {
   const valorParcela = Math.round((valorNum / numParcelas) * 100) / 100;
   const dataCompetenciaStr = dataCompetencia;
   // Parcelado já tem as próximas; repetir por cima criaria lançamento em dobro.
-  const recorrente = data.recorrente && numParcelas === 1;
+  const recorrente = data.recorrente && numParcelas === 1 && (venda?.parcelas ?? 1) === 1;
   const recorrencia = { recorrente, periodicidade: recorrente ? data.periodicidade : null };
+  const cartao = venda && {
+    maquininha_id: data.maquininhaId,
+    maquininha_parcelas: venda.parcelas,
+    maquininha_taxa_pct: venda.taxaPct,
+  };
   return Array.from({ length: numParcelas }, (_, i) => {
-    const dataParcela = addMonths(data.dataVencimento, i);
+    const deposito = venda?.partes[i];
+    const dataParcela = deposito?.data ?? addMonths(data.dataVencimento, i);
     const dataStr = format(dataParcela, "yyyy-MM-dd");
     const isUltima = i === numParcelas - 1 && numParcelas > 1;
-    const valorFinal = isUltima ? Math.round((valorNum - valorParcela * (numParcelas - 1)) * 100) / 100 : valorParcela;
+    const valorFinal = deposito
+      ? deposito.valor
+      : isUltima
+        ? Math.round((valorNum - valorParcela * (numParcelas - 1)) * 100) / 100
+        : valorParcela;
     const desc = numParcelas > 1 ? `${data.descricao} (${i + 1}/${numParcelas})` : data.descricao;
-    const isPrimeira = i === 0;
+    // Dinheiro que a maquininha ainda não depositou não nasce recebido.
+    const isPrimeira = i === 0 && (!deposito || deposito.data <= new Date());
     return isReceita
       ? {
           data_vencimento: dataStr,
@@ -64,6 +78,7 @@ export function montarLinhasNovas(
           parcela_numero: numParcelas > 1 ? i + 1 : null,
           parcela_total: numParcelas > 1 ? numParcelas : null,
           ...recorrencia,
+          ...cartao,
         }
       : {
           data_vencimento: dataStr,

@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { NumberInput } from "@/components/forms/NumberInput";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { ConfigComercial } from "../hooks/useConfigComercial";
+import { meiosDisponiveis, type ConfigComercial } from "../hooks/useConfigComercial";
 import {
   aplicaDesconto,
   descontoMaximoPct,
@@ -58,7 +58,7 @@ const paraTexto = (n: number) => (n ? String(n).replace(".", ",") : "");
 
 export const simulacaoInicial = (config: ConfigComercial): SimulacaoMargem => ({
   impostoPct: config.aliquotaImpostoPct,
-  meioId: config.meiosRecebimento[0]?.id ?? "",
+  meioId: meiosDisponiveis(config)[0]?.id ?? "",
   parcelas: 1,
   margemAlvoPct: config.margemAlvoPct,
   descontoPct: 0,
@@ -80,7 +80,8 @@ export function CalculadoraMargem({
   const [aberto, setAberto] = useState(false);
   const sim = useMemo(() => value ?? simulacaoInicial(config), [value, config]);
 
-  const meio = config.meiosRecebimento.find((m) => m.id === sim.meioId) ?? config.meiosRecebimento[0];
+  const meios = meiosDisponiveis(config);
+  const meio = meios.find((m) => m.id === sim.meioId) ?? meios[0];
   const taxaPct = taxaDoMeio(meio, sim.parcelas);
   const params = { impostoPct: sim.impostoPct, taxaPct };
   const temFaixas = Object.keys(meio?.faixas ?? {}).length > 0;
@@ -214,7 +215,7 @@ export function CalculadoraMargem({
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
               <SelectContent>
-                {config.meiosRecebimento.map((m) => (
+                {meios.map((m) => (
                   <SelectItem key={m.id} value={m.id}>
                     {m.nome}
                   </SelectItem>
