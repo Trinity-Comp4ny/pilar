@@ -2,7 +2,8 @@
 // Sai do mesmo <main> que o visitante vê, então não há segunda cópia do texto para manter.
 // `data-cena` marca desenho de produto com dado de exemplo, que um agente leria como fato.
 
-const FORA = "script,style,svg,canvas,button,form,input,select,textarea,noscript,[aria-hidden=true],[inert],[data-cena]";
+const FORA =
+  "script,style,svg,canvas,button,form,input,select,textarea,noscript,[aria-hidden=true],[inert],[data-cena]";
 const BLOCOS = new Set(
   "ADDRESS ARTICLE ASIDE DETAILS DIV DL DT DD FIGURE FIGCAPTION FOOTER HEADER LI MAIN NAV OL P SECTION SUMMARY TABLE TR UL BLOCKQUOTE".split(
     " "
@@ -22,11 +23,21 @@ function converter(no, base) {
     const href = no.getAttribute("href");
     return texto && href ? ` [${texto}](${new URL(href, base).href}) ` : filhos;
   }
-  if (no.tagName === "LI") return texto ? `\n- ${texto}` : "";
+  if (no.tagName === "LI") return texto ? `\n- ${texto.replace(/#{1,6} /g, "")}` : "";
   if (no.tagName === "BR") return " ";
   if (BLOCOS.has(no.tagName)) return `\n\n${filhos}\n\n`;
   // <span> vizinhos sem espaço no HTML (flex com gap) não podem grudar as palavras.
   return ` ${filhos} `;
+}
+
+// No FAQ as respostas fechadas não estão no DOM: saem do FAQPage que a própria página publica.
+function perguntas(documento) {
+  const blocos = [...documento.querySelectorAll('script[type="application/ld+json"]')].map((s) =>
+    JSON.parse(s.textContent)
+  );
+  const faq = blocos.find((b) => b["@type"] === "FAQPage");
+  if (!faq) return "";
+  return faq.mainEntity.map((q) => `### ${q.name}\n\n${q.acceptedAnswer.text}`).join("\n\n");
 }
 
 /** `documento` é o DOM da página pronta; `base` é a URL dela. */
@@ -52,8 +63,9 @@ export function paginaEmMarkdown(documento, base) {
   return [
     descricao ? `> ${descricao}` : "",
     corpo,
+    perguntas(documento),
     "---",
-    "Os valores citados na demonstração são de exemplo, não de clientes.",
+    new URL(base).pathname === "/" ? "Os valores citados na demonstração são de exemplo, não de clientes." : "",
     `Mais: [llms.txt](${origem}/llms.txt) · [conteúdo completo](${origem}/llms-full.txt) · [planos em texto](${origem}/pricing.md) · [sitemap](${origem}/sitemap.xml)`,
   ]
     .filter(Boolean)

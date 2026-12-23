@@ -11,6 +11,20 @@
         "O que a Pilar faz em proposta, projeto, obra e financeiro?",
         "Como a Pilar se compara a planilha, Trello e Notion para controlar projetos?"
       ]
+    },
+    {
+      "identifier": "urn:air:pilarsoft.com.br:docs:pricing",
+      "displayName": "Pilar: planos, preços e condições",
+      "type": "text/markdown",
+      "url": "https://www.pilarsoft.com.br/pricing.md",
+      "representativeQueries": ["Quanto custa a Pilar?", "Como cancelar a assinatura da Pilar?"]
+    },
+    {
+      "identifier": "urn:air:pilarsoft.com.br:docs:llms-full",
+      "displayName": "Pilar: conteúdo completo do site",
+      "type": "text/markdown",
+      "url": "https://www.pilarsoft.com.br/llms-full.txt",
+      "representativeQueries": ["Para quem a Pilar serve?", "O que os agentes de IA da Pilar fazem?"]
     }
   ]
 }

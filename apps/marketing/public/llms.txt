@@ -128,7 +128,7 @@ A Pilar não tem API pública, SDK nem CLI. Um agente não cria conta nem assina
 
 ## Planos
 
-Preço por escritório, sem cobrança por usuário. Essencial R$ 299 por mês, até 10 projetos ativos, 2 obras, 50 leads e 100 créditos de IA por mês. Profissional R$ 499 por mês, até 30 projetos, 5 obras, 200 leads e 400 créditos de IA por mês. Escala R$ 899 por mês, projetos ilimitados, 15 obras, leads ilimitados e 1.600 créditos de IA por mês. Todo plano tem a plataforma inteira. Cartão, PIX ou boleto, sem fidelidade.
+Preço por escritório, sem cobrança por usuário. Essencial R$ 299 por mês, até 10 projetos ativos, 2 obras, 50 leads e 100 créditos de IA por mês. Profissional R$ 499 por mês, até 30 projetos, 5 obras, 200 leads e 400 créditos de IA por mês. Escala R$ 899 por mês, projetos ilimitados, 15 obras, leads ilimitados e 1.600 créditos de IA por mês. Todo plano tem a plataforma inteira. Cartão, PIX ou boleto, sem fidelidade. Cancelamento em até 7 dias da primeira cobrança tem estorno integral.
 
 - [Planos e preços](https://www.pilarsoft.com.br/planos): preço por escritório, sem cobrança por usuário; o que muda entre planos é a quantidade de projetos, obras e leads ativos e a cota mensal de créditos de IA. Para começar, há dois caminhos: assinar direto pelo site, escolhendo o plano, ou agendar uma demonstração com o time.
 - [Planos em texto simples](https://www.pilarsoft.com.br/pricing.md): preços, limites, créditos de IA e link de assinatura de cada plano

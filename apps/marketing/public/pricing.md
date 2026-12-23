@@ -1,6 +1,6 @@
 # Pilar: planos e preços
 
-Atualizado em 16 de dezembro de 2026. Mesmos valores de https://www.pilarsoft.com.br/planos
+Atualizado em 23 de dezembro de 2026. Mesmos valores de https://www.pilarsoft.com.br/planos
 
 Preço por escritório, sem cobrança por usuário. Todo plano tem a plataforma inteira: o que muda é a quantidade de projetos, obras e leads ativos, a cota mensal de créditos de IA e o atendimento. Cartão, PIX ou boleto, sem fidelidade.
 
@@ -33,6 +33,12 @@ Preço por escritório, sem cobrança por usuário. Todo plano tem a plataforma 
 - 1.600 créditos de IA por mês
 - Implantação acompanhada e canal direto
 - Assinar: https://app.pilarsoft.com.br/checkout?plano=enterprise
+
+## Condições
+
+- Sem fidelidade: a assinatura renova a cada ciclo até o cancelamento, que vale ao fim do ciclo já pago.
+- Cancelamento em até 7 dias da primeira cobrança tem estorno integral.
+- Texto completo: https://www.pilarsoft.com.br/termos
 
 ## Como começar
 

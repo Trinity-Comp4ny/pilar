@@ -130,7 +130,8 @@ export function Faq() {
               {FAQS.map((faq, i) => {
                 const isOpen = aberta === i;
                 return (
-                  <div key={faq.pergunta} className="border-b border-paper-border">
+                  // data-cena: o /faq/index.md tira estas perguntas do FAQPage, com todas as respostas.
+                  <div key={faq.pergunta} data-cena className="border-b border-paper-border">
                     <button
                       type="button"
                       onClick={() => setAberta(isOpen ? null : i)}
