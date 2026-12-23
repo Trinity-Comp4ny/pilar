@@ -1,7 +1,7 @@
 ---
 titulo: Entrega técnica e pós-obra: o que documentar e entregar ao cliente
-tituloSeo: Entrega técnica de obra: o que documentar e entregar
-descricao: Entrega técnica de obra: checklist do que documentar e entregar ao cliente, como conduzir a vistoria final e como organizar o pós-obra sem perder o histórico.
+tituloSeo: Entrega técnica de obra: checklist e termo de entrega
+descricao: Entrega técnica de obra: o que entregar ao cliente, do projeto como construído ao termo assinado. Veja o checklist e o roteiro da vistoria final.
 palavraChave: entrega técnica de obra
 categoria: Obra
 modulo: obra

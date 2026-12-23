@@ -1,6 +1,7 @@
 ---
 titulo: Relatório de obra para o cliente: o que mostrar todo mês
-descricao: Relatório de obra para o cliente: o que mostrar todo mês, estrutura em seções, erros comuns e como montar o documento sem perder dias de trabalho.
+tituloSeo: Relatório de obra para o cliente: o que mostrar todo mês
+descricao: Avanço, dinheiro, pendências e fotos: a estrutura do relatório de obra mensal para o cliente, o que deixar de fora e com que frequência mandar.
 palavraChave: relatório de obra
 categoria: Obra
 modulo: portal
