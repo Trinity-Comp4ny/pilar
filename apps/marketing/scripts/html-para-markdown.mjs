@@ -1,7 +1,8 @@
 // Versão em Markdown de uma página pré-renderizada, para quem pede `Accept: text/markdown`.
 // Sai do mesmo <main> que o visitante vê, então não há segunda cópia do texto para manter.
+// `data-cena` marca desenho de produto com dado de exemplo, que um agente leria como fato.
 
-const FORA = "script,style,svg,canvas,button,form,input,select,textarea,noscript,[aria-hidden=true],[inert]";
+const FORA = "script,style,svg,canvas,button,form,input,select,textarea,noscript,[aria-hidden=true],[inert],[data-cena]";
 const BLOCOS = new Set(
   "ADDRESS ARTICLE ASIDE DETAILS DIV DL DT DD FIGURE FIGCAPTION FOOTER HEADER LI MAIN NAV OL P SECTION SUMMARY TABLE TR UL BLOCKQUOTE".split(
     " "
@@ -52,7 +53,7 @@ export function paginaEmMarkdown(documento, base) {
     descricao ? `> ${descricao}` : "",
     corpo,
     "---",
-    "Os valores em cartões de exemplo são dados de demonstração, não de clientes.",
+    "Os valores citados na demonstração são de exemplo, não de clientes.",
     `Mais: [llms.txt](${origem}/llms.txt) · [conteúdo completo](${origem}/llms-full.txt) · [planos em texto](${origem}/pricing.md) · [sitemap](${origem}/sitemap.xml)`,
   ]
     .filter(Boolean)

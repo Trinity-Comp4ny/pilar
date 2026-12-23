@@ -14,7 +14,7 @@ const ler = (caminho: string) => readFileSync(resolve(caminho), "utf8");
 describe("Markdown da página", () => {
   const { document } = new JSDOM(`<head><meta name="description" content="Resumo"></head><body><nav>menu</nav><main>
     <h1>Título</h1><p>Texto com <a href="/planos">planos</a>.</p><ul><li>um</li><li>dois</li></ul>
-    <div aria-hidden="true">enfeite</div><button>abrir</button></main></body>`).window;
+    <div aria-hidden="true">enfeite</div><div data-cena>Sala 70%</div><button>abrir</button></main></body>`).window;
   const md = paginaEmMarkdown(document, "https://www.pilarsoft.com.br/");
 
   it("leva título, texto, lista e link absoluto", () => {
@@ -22,8 +22,8 @@ describe("Markdown da página", () => {
     expect(md).toContain("- um\n- dois");
   });
 
-  it("deixa de fora menu, enfeite e botão", () => {
-    for (const fora of ["menu", "enfeite", "abrir"]) expect(md).not.toContain(fora);
+  it("deixa de fora menu, enfeite, botão e cena de exemplo", () => {
+    for (const fora of ["menu", "enfeite", "abrir", "Sala 70%"]) expect(md).not.toContain(fora);
   });
 });
 

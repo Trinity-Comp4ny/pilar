@@ -65,7 +65,7 @@ export function AgentDemo() {
   const surge = (n: number) => (p >= n ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 });
 
   return (
-    <div ref={ref} className="rounded-2xl border border-white/12 bg-white/4 overflow-hidden">
+    <div ref={ref} data-cena className="rounded-2xl border border-white/12 bg-white/4 overflow-hidden">
       <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
         <Sparkles className="w-3.5 h-3.5 text-brand" strokeWidth={1.9} />
         <span className="text-xs font-medium text-white">Agentes</span>
