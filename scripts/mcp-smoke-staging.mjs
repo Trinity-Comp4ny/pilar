@@ -81,6 +81,7 @@ async function publicChecks() {
 
 const WRITE = "preparar_lancamento_financeiro";
 const PROJECT_WRITE = "preparar_status_projeto";
+const TASK_WRITE = "preparar_status_tarefa";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function authenticatedChecks(
@@ -103,16 +104,19 @@ async function authenticatedChecks(
   const list = await result("tools/list");
   check(
     Array.isArray(list?.tools) && TOOLS.every((name) => list.tools.some((tool) => tool.name === name)),
-    "seven baseline tools available"
+    "nine baseline tools available"
   );
   const write = list.tools.find((tool) => tool.name === WRITE);
+  const taskWrite = list.tools.find((tool) => tool.name === TASK_WRITE);
+  const taskExpected = process.env.PILAR_MCP_SMOKE_EXPECT_TASK_WRITE === "1" && projectExpected;
+  check(taskExpected ? taskWrite?.annotations?.readOnlyHint === false : !taskWrite, "task preparation follows opt-in expectation");
   check(
-    list.tools.length === TOOLS.length + Number(writeExpected) + Number(projectExpected),
+    list.tools.length === TOOLS.length + Number(writeExpected) + Number(projectExpected) + Number(taskExpected),
     "exact allowed tools advertised"
   );
   check(
     list.tools
-      .filter((tool) => tool.name !== WRITE && tool.name !== PROJECT_WRITE)
+      .filter((tool) => tool.name !== WRITE && tool.name !== PROJECT_WRITE && tool.name !== TASK_WRITE)
       .every((tool) => tool.annotations?.readOnlyHint === true),
     "baseline tools are read-only"
   );
@@ -150,6 +154,17 @@ async function authenticatedChecks(
   check(
     capabilities?.preparacao?.projetos === "disponivel" ? projectExpected : !projectExpected,
     "project capabilities agree with tools/list"
+  );
+  check(
+    capabilities?.preparacao?.tarefas === "disponivel" ? taskExpected : !taskExpected,
+    "task capabilities agree with tools/list"
+  );
+  const deniedTask = await rpc(call("tools/call", { name: TASK_WRITE, arguments: {} }), token);
+  check(deniedTask.status === 200, "task negative probe HTTP 200");
+  const deniedTaskBody = await deniedTask.json();
+  check(
+    taskExpected ? deniedTaskBody.result?.isError === true : deniedTaskBody.error?.code === -32602,
+    "invalid or unauthorized task preparation denied"
   );
   const deniedProject = await rpc(call("tools/call", { name: PROJECT_WRITE, arguments: {} }), token);
   check(deniedProject.status === 200, "project negative probe HTTP 200");

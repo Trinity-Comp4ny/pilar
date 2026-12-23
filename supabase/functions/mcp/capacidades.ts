@@ -9,9 +9,11 @@ export function montarCapacidades(p: {
   sessao: boolean;
   financeiroHabilitado: boolean;
   projetoHabilitado: boolean;
+  tarefaHabilitado: boolean;
   financeiroAutorizado: boolean;
   projetoAutorizado: boolean;
-}): { financeiro: Estado; projetos: Estado } {
+  tarefaAutorizado: boolean;
+}): { financeiro: Estado; projetos: Estado; tarefas: Estado } {
   const estado = (habilitado: boolean, autorizado: boolean): Estado => {
     if (p.bloqueado) return "escritorio_bloqueado";
     if (!habilitado) return "ambiente_desativado";
@@ -21,6 +23,7 @@ export function montarCapacidades(p: {
   return {
     financeiro: estado(p.financeiroHabilitado, p.financeiroAutorizado),
     projetos: estado(p.projetoHabilitado, p.projetoAutorizado),
+    tarefas: estado(p.tarefaHabilitado, p.tarefaAutorizado),
   };
 }
 

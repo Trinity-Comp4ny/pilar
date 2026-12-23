@@ -31,6 +31,8 @@ import { OrcamentoDrawer } from "./OrcamentoDrawer";
 import { PrazoDrawer } from "./PrazoDrawer";
 import { useMcpFinanceiroPendencias } from "./hooks/useMcpFinanceiro";
 import { useMcpProjetosPendencias } from "./hooks/useMcpProjetos";
+import { useMcpTarefasPendencias } from "./hooks/useMcpTarefas";
+import { McpTarefaCard } from "./McpTarefaCard";
 import { McpProjetoCard } from "./McpProjetoCard";
 import { McpFinanceiroCard } from "./McpFinanceiroCard";
 import { PendenciaCard } from "./PendenciaCard";
@@ -59,7 +61,9 @@ export function PendenciasTab() {
 
   const mcp = useMcpFinanceiroPendencias(podeEditarFinanceiro);
   const mcpProjetos = useMcpProjetosPendencias(podeEditarProjetos);
+  const mcpTarefas = useMcpTarefasPendencias(podeEditarProjetos);
   const pedidosProjetos = podeEditarProjetos ? (mcpProjetos.data ?? []) : [];
+  const pedidosTarefas = podeEditarProjetos ? (mcpTarefas.data ?? []) : [];
   const pedidosMcp = podeEditarFinanceiro ? (mcp.data ?? []) : [];
 
   const [area, setArea] = useState<PendenciaArea | "projetos" | null>(null);
@@ -75,8 +79,8 @@ export function PendenciasTab() {
     const contagem = contarPorArea(lista);
     contagem.financeiro += pedidosMcp.length;
     contagem.orcamento += itensAditivo.length;
-    return { ...contagem, projetos: pedidosProjetos.length };
-  }, [lista, pedidosMcp.length, itensAditivo.length, pedidosProjetos.length]);
+    return { ...contagem, projetos: pedidosProjetos.length + pedidosTarefas.length };
+  }, [lista, pedidosMcp.length, itensAditivo.length, pedidosProjetos.length, pedidosTarefas.length]);
   const mostrarProjetos = !area || area === "projetos";
   const mostrarMcp = !area || area === "financeiro";
   const visiveis = useMemo(() => (area ? lista.filter((p) => p.area === area) : lista), [lista, area]);
@@ -89,12 +93,12 @@ export function PendenciasTab() {
     !guardiao.isLoading &&
     (!guardiaoDados || Date.now() - new Date(guardiaoDados.last_run_at).getTime() > HEARTBEAT_STALE_HORAS * 3_600_000);
 
-  const total = lista.length + itensAditivo.length + pedidosMcp.length + pedidosProjetos.length;
+  const total = lista.length + itensAditivo.length + pedidosMcp.length + pedidosProjetos.length + pedidosTarefas.length;
   const prontos =
     grupos.prontas.length +
     (mostrarAditivos ? itensAditivo.length : 0) +
     (mostrarMcp ? pedidosMcp.length : 0) +
-    (mostrarProjetos ? pedidosProjetos.length : 0);
+    (mostrarProjetos ? pedidosProjetos.length + pedidosTarefas.length : 0);
 
   const handleAdiar = async (p: Pendencia, dias: number) => {
     try {
@@ -138,7 +142,7 @@ export function PendenciasTab() {
     pendencias.isLoading ||
     aditivos.isLoading ||
     (podeEditarFinanceiro && mcp.isLoading) ||
-    (podeEditarProjetos && mcpProjetos.isLoading)
+    (podeEditarProjetos && (mcpProjetos.isLoading || mcpTarefas.isLoading))
   ) {
     return (
       <div className="mx-auto max-w-3xl space-y-3 px-4 py-6">
@@ -214,10 +218,18 @@ export function PendenciasTab() {
         </div>
       )}
 
-      {podeEditarProjetos && mcpProjetos.isError && (
+      {podeEditarProjetos && (mcpProjetos.isError || mcpTarefas.isError) && (
         <div className="rounded-xl border border-danger-mid-border bg-danger-soft p-3 text-sm text-danger-strong">
           <p>Não foi possível atualizar as solicitações de projetos.</p>
-          <Button variant="outline" size="sm" className="mt-2" onClick={() => mcpProjetos.refetch()}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-2"
+            onClick={() => {
+              void mcpProjetos.refetch();
+              void mcpTarefas.refetch();
+            }}
+          >
             Tentar de novo
           </Button>
         </div>
@@ -302,7 +314,7 @@ export function PendenciasTab() {
           {(grupos.prontas.length > 0 ||
             (mostrarAditivos && itensAditivo.length > 0) ||
             (mostrarMcp && pedidosMcp.length > 0) ||
-            (mostrarProjetos && pedidosProjetos.length > 0)) && (
+            (mostrarProjetos && (pedidosProjetos.length > 0 || pedidosTarefas.length > 0))) && (
             <ListaViva as="section" aria-labelledby="grupo-prontas" className="space-y-2">
               <h2 id="grupo-prontas" className="flex items-baseline gap-2 text-xs font-semibold text-muted-foreground">
                 Prontos para você aprovar
@@ -311,6 +323,7 @@ export function PendenciasTab() {
                 </span>
               </h2>
               {mostrarProjetos && pedidosProjetos.map((pedido) => <McpProjetoCard key={pedido.id} pedido={pedido} />)}
+              {mostrarProjetos && pedidosTarefas.map((pedido) => <McpTarefaCard key={pedido.id} pedido={pedido} />)}
               {mostrarMcp && pedidosMcp.map((pedido) => <McpFinanceiroCard key={pedido.id} pedido={pedido} />)}
               {mostrarAditivos &&
                 itensAditivo.map((escopo) => (

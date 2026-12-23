@@ -31,3 +31,10 @@ Deno.test("revoked or invalid JWT returns Auth error without bypass fallback", a
   assertEquals(r.data.user, null);
   assertEquals(r.error, erro);
 });
+
+// Um rebase já desfez a ligação sem nenhum teste cair: a função continuava correta, só ninguém a chamava.
+Deno.test("the MCP handler authenticates through verificarUsuarioOAuth", async () => {
+  const fonte = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  assertEquals(fonte.includes("await verificarUsuarioOAuth(comoUsuario, bearer[1])"), true);
+  assertEquals(/auth\.getUser\(\s*\)/.test(fonte), false);
+});

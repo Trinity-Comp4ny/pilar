@@ -34,6 +34,11 @@ import {
   permissaoFinanceiraAtiva,
 } from "./ferramenta-financeira.ts";
 import {
+  executarPreparacaoTarefaStatus,
+  FERRAMENTA_TAREFA_STATUS,
+  permissaoTarefaAtiva,
+} from "./ferramenta-tarefa-status.ts";
+import {
   cabecalhoNaoAutorizado,
   type EnderecosMcp,
   metadadosDoRecurso,
@@ -192,26 +197,32 @@ serve(
     const sessionId = sessaoExternaVerificada(clientId, claimsDoToken(authHeader)?.session_id);
     const financeiroHabilitado = escritaFinanceiraStaging(SUPABASE_URL, Deno.env.get("MCP_FINANCEIRO_WRITE_ENABLED"));
     const projetoHabilitado = escritaProjetoStaging(SUPABASE_URL, Deno.env.get("MCP_PROJETOS_WRITE_ENABLED"));
-    const [financeiroAutorizado, projetoAutorizado] =
+    const tarefaHabilitado =
+      projetoHabilitado && escritaProjetoStaging(SUPABASE_URL, Deno.env.get("MCP_TAREFAS_WRITE_ENABLED"));
+    const [financeiroAutorizado, projetoAutorizado, tarefaAutorizado] =
       !bloqueio && sessionId
         ? await Promise.all([
             financeiroHabilitado ? permissaoFinanceiraAtiva(comoUsuario, clientId) : false,
             projetoHabilitado ? permissaoProjetoAtiva(comoUsuario, clientId) : false,
+            tarefaHabilitado ? permissaoTarefaAtiva(comoUsuario, clientId) : false,
           ])
-        : [false, false];
+        : [false, false, false];
     const capacidades = montarCapacidades({
       bloqueado: !!bloqueio,
       sessao: !!sessionId,
       financeiroHabilitado,
       projetoHabilitado,
+      tarefaHabilitado,
       financeiroAutorizado,
       projetoAutorizado,
+      tarefaAutorizado,
     });
     const ferramentas = [
       ...DESCRICOES,
       FERRAMENTA_CAPACIDADES,
       ...(capacidades.financeiro === "disponivel" ? [FERRAMENTA_FINANCEIRA] : []),
       ...(capacidades.projetos === "disponivel" ? [FERRAMENTA_PROJETO_STATUS] : []),
+      ...(capacidades.tarefas === "disponivel" ? [FERRAMENTA_TAREFA_STATUS] : []),
     ];
 
     const entrada = await lerCorpoMcp(req);
@@ -245,26 +256,35 @@ serve(
                   argumentos
                 )
               : resultadoErro("Operação financeira indisponível.")
-            : nome === FERRAMENTA_PROJETO_STATUS.name
-              ? capacidades.projetos === "disponivel"
-                ? await executarPreparacaoProjetoStatus(
+            : nome === FERRAMENTA_TAREFA_STATUS.name
+              ? capacidades.tarefas === "disponivel"
+                ? await executarPreparacaoTarefaStatus(
                     comoUsuario,
                     admin,
                     { empresaId, usuarioId: user.id, clientId, sessionId },
                     argumentos
                   )
-                : resultadoErro("Operação de projeto indisponível.")
-              : nome === FERRAMENTA_CAPACIDADES.name
-                ? Object.keys(argumentos).length === 0
-                  ? resultadoOk({
-                      consultas: DESCRICOES.map((d) => d.name),
-                      preparacao: capacidades,
-                      ferramentas_disponiveis: ferramentas.map((d) => d.name),
-                      orientacao:
-                        "Autorize o aplicativo em Configurações > Integrações > Aplicativos de IA conectados. Revise solicitações na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
-                    })
-                  : resultadoErro("Esta ferramenta não recebe argumentos.")
-                : await executarFerramenta(comoUsuario, nome, argumentos);
+                : resultadoErro("Operação de tarefa indisponível.")
+              : nome === FERRAMENTA_PROJETO_STATUS.name
+                ? capacidades.projetos === "disponivel"
+                  ? await executarPreparacaoProjetoStatus(
+                      comoUsuario,
+                      admin,
+                      { empresaId, usuarioId: user.id, clientId, sessionId },
+                      argumentos
+                    )
+                  : resultadoErro("Operação de projeto indisponível.")
+                : nome === FERRAMENTA_CAPACIDADES.name
+                  ? Object.keys(argumentos).length === 0
+                    ? resultadoOk({
+                        consultas: DESCRICOES.map((d) => d.name),
+                        preparacao: capacidades,
+                        ferramentas_disponiveis: ferramentas.map((d) => d.name),
+                        orientacao:
+                          "Autorize o aplicativo em Configurações > Integrações > Aplicativos de IA conectados. Revise solicitações na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
+                      })
+                    : resultadoErro("Esta ferramenta não recebe argumentos.")
+                  : await executarFerramenta(comoUsuario, nome, argumentos);
         // Trilha de auditoria: quem, de qual app, qual ferramenta. Os argumentos ficam de fora
         // (podem ter nome de cliente) e o resultado também.
         log.info("ferramenta chamada", {
