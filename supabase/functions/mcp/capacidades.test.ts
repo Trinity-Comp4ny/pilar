@@ -5,8 +5,10 @@ const base = {
   sessao: true,
   financeiroHabilitado: true,
   projetoHabilitado: true,
+  tarefaHabilitado: true,
   financeiroAutorizado: false,
   projetoAutorizado: false,
+  tarefaAutorizado: false,
 };
 Deno.test("project beta is off by default and never available outside staging", () => {
   const s = "https://rizaklgstyfrwgmdsldf.supabase.co";
@@ -20,19 +22,47 @@ Deno.test("independent grants do not unlock the other domain", () => {
   assertEquals(montarCapacidades({ ...base, projetoAutorizado: true }), {
     financeiro: "autorizacao_necessaria",
     projetos: "disponivel",
+    tarefas: "autorizacao_necessaria",
   });
   assertEquals(montarCapacidades({ ...base, financeiroAutorizado: true }), {
     financeiro: "disponivel",
     projetos: "autorizacao_necessaria",
+    tarefas: "autorizacao_necessaria",
   });
 });
 Deno.test("environment, real session and company block override grants", () => {
-  const allowed = { ...base, projetoAutorizado: true, financeiroAutorizado: true };
+  const allowed = { ...base, projetoAutorizado: true, financeiroAutorizado: true, tarefaAutorizado: true };
   assertEquals(montarCapacidades({ ...allowed, projetoHabilitado: false }).projetos, "ambiente_desativado");
   assertEquals(montarCapacidades({ ...allowed, sessao: false }).projetos, "sessao_oauth_necessaria");
   assertEquals(montarCapacidades({ ...allowed, bloqueado: true }), {
     financeiro: "escritorio_bloqueado",
     projetos: "escritorio_bloqueado",
+    tarefas: "escritorio_bloqueado",
   });
   assertEquals(FERRAMENTA_CAPACIDADES.annotations.readOnlyHint, true);
+});
+
+Deno.test("tasks require explicit independent consent and enabled environment", () => {
+  assertEquals(
+    montarCapacidades({ ...base, projetoAutorizado: true, tarefaAutorizado: false }).tarefas,
+    "autorizacao_necessaria"
+  );
+  assertEquals(montarCapacidades({ ...base, projetoAutorizado: true, tarefaAutorizado: true }).tarefas, "disponivel");
+  assertEquals(
+    montarCapacidades({ ...base, tarefaAutorizado: true, tarefaHabilitado: false }).tarefas,
+    "ambiente_desativado"
+  );
+});
+
+Deno.test("task opt-in and staging flag never inherit Projects authorization", () => {
+  assertEquals(montarCapacidades({ ...base, projetoAutorizado: true }).tarefas, "autorizacao_necessaria");
+  assertEquals(
+    montarCapacidades({ ...base, tarefaAutorizado: true, tarefaHabilitado: false }).tarefas,
+    "ambiente_desativado"
+  );
+  assertEquals(montarCapacidades({ ...base, tarefaAutorizado: true }).tarefas, "disponivel");
+  assertEquals(
+    montarCapacidades({ ...base, tarefaAutorizado: true, sessao: false }).tarefas,
+    "sessao_oauth_necessaria"
+  );
 });

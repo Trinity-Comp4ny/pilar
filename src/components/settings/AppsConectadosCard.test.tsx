@@ -25,6 +25,7 @@ vi.mock("sonner", () => ({ toast: h.toast }));
 const grant = { client: { id: "app1", name: "Assistente" } };
 let autorizado = false;
 let projetosAutorizado = false;
+let tarefasAutorizado = false;
 let grants: Array<{ client: { id: string; name?: string } }>;
 function abrir() {
   render(
@@ -44,12 +45,18 @@ beforeEach(() => {
   vi.resetAllMocks();
   autorizado = false;
   projetosAutorizado = false;
+  tarefasAutorizado = false;
   grants = [grant];
   h.isImpersonating = false;
   h.can.mockReturnValue(true);
   h.list.mockImplementation(async () => ({ data: grants, error: null }));
   h.rpc.mockImplementation(async (nome: string, args: { p_permitir?: boolean }) => {
     if (nome === "mcp_projetos_permissao") return { data: projetosAutorizado, error: null };
+    if (nome === "mcp_tarefas_permissao") return { data: tarefasAutorizado, error: null };
+    if (nome === "mcp_tarefas_definir_permissao") {
+      tarefasAutorizado = !!args.p_permitir;
+      return { data: tarefasAutorizado, error: null };
+    }
     if (nome === "mcp_projetos_definir_permissao") {
       projetosAutorizado = !!args.p_permitir;
       return { data: projetosAutorizado, error: null };
@@ -91,7 +98,7 @@ describe("AppsConectadosCard", () => {
 
   it("desconecta OAuth mesmo se a RPC granular recusar ou falhar", async () => {
     h.rpc.mockImplementation(async (nome: string) => {
-      if (nome === "mcp_projetos_permissao") return { data: false, error: null };
+      if (nome === "mcp_projetos_permissao" || nome === "mcp_tarefas_permissao") return { data: false, error: null };
       if (nome === "mcp_financeiro_permissao") return { data: true, error: null };
       throw new Error("RPC indisponível");
     });
@@ -141,4 +148,22 @@ describe("AppsConectadosCard", () => {
     await user.click(await screen.findByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByText("Nenhum aplicativo externo conectado.")).toBeInTheDocument();
   });
+});
+
+it("separate task opt-in requires Projects permission and can be revoked", async () => {
+  const user = abrir();
+  expect(await screen.findByRole("button", { name: "Autorizar tarefas" })).toBeDisabled();
+  await user.click(await screen.findByRole("button", { name: "Autorizar projetos" }));
+  let dialog = await screen.findByRole("alertdialog");
+  await user.click(within(dialog).getByRole("button", { name: "Autorizar" }));
+  await user.click(await screen.findByRole("button", { name: "Autorizar tarefas" }));
+  dialog = await screen.findByRole("alertdialog");
+  await user.click(within(dialog).getByRole("button", { name: "Autorizar" }));
+  expect(await screen.findByRole("button", { name: "Revogar tarefas" })).toBeInTheDocument();
+  expect(h.rpc).toHaveBeenCalledWith("mcp_tarefas_definir_permissao", { p_client_id: "app1", p_permitir: true });
+  await user.click(screen.getByRole("button", { name: "Revogar tarefas" }));
+  dialog = await screen.findByRole("alertdialog");
+  await user.click(within(dialog).getByRole("button", { name: "Revogar" }));
+  expect(await screen.findByRole("button", { name: "Autorizar tarefas" })).toBeInTheDocument();
+  expect(h.rpc).toHaveBeenCalledWith("mcp_tarefas_definir_permissao", { p_client_id: "app1", p_permitir: false });
 });

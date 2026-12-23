@@ -40,6 +40,28 @@ const mcpProjetos = vi.hoisted(() => ({
   }>,
   revisar: vi.fn(),
 }));
+const mcpTarefas = vi.hoisted(() => ({
+  pedidos: [] as Array<{
+    id: string;
+    tarefa_id: string;
+    projeto_id: string;
+    titulo: string;
+    projeto_nome: string;
+    status_anterior: "a_fazer" | "fazendo" | "concluida";
+    status_destino: "a_fazer" | "fazendo" | "concluida";
+  }>,
+  revisar: vi.fn(),
+}));
+vi.mock("./hooks/useMcpTarefas", () => ({
+  useMcpTarefasPendencias: () => ({
+    data: mcpTarefas.pedidos,
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+  useMcpTarefasRevisar: () => ({ mutateAsync: mcpTarefas.revisar, isPending: false }),
+}));
+
 vi.mock("./hooks/useMcpProjetos", () => ({
   useMcpProjetosPendencias: () => ({ data: mcpProjetos.pedidos, isLoading: false, isError: false }),
   useMcpProjetosRevisar: () => ({ mutateAsync: mcpProjetos.revisar, isPending: false }),
