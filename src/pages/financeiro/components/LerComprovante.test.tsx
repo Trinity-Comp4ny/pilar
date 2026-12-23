@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/** Despesa que começa pela foto do comprovante (SPEC 196). */
+/** Despesa preenchida pelo arquivo anexado (SPEC 196). */
 
 const invoke = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({
@@ -28,18 +28,27 @@ const lido = (extra: object = {}) => ({
   ...extra,
 });
 const foto = () => new File(["x"], "nota.jpg", { type: "image/jpeg" });
-const enviar = (f: File = foto()) =>
-  fireEvent.change(screen.getByLabelText("Foto ou PDF do comprovante"), { target: { files: [f] } });
+const pedir = (nome = "Preencher com IA") => fireEvent.click(screen.getByRole("button", { name: nome }));
 
-function montar(criarFornecedor?: (nome: string) => Promise<string>) {
+function montar({
+  criarFornecedor,
+  arquivo = foto(),
+}: { criarFornecedor?: (n: string) => Promise<string>; arquivo?: File } = {}) {
   const onLido = vi.fn();
   const onFornecedorCriado = vi.fn();
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <LerComprovante onLido={onLido} criarFornecedor={criarFornecedor} onFornecedorCriado={onFornecedorCriado} />
+  const client = new QueryClient();
+  const tela = (a: File) => (
+    <QueryClientProvider client={client}>
+      <LerComprovante
+        arquivo={a}
+        onLido={onLido}
+        criarFornecedor={criarFornecedor}
+        onFornecedorCriado={onFornecedorCriado}
+      />
     </QueryClientProvider>
   );
-  return { onLido, onFornecedorCriado };
+  const { rerender, unmount } = render(tela(arquivo));
+  return { onLido, onFornecedorCriado, unmount, anexarOutro: (a: File) => rerender(tela(a)) };
 }
 
 describe("LerComprovante", () => {
@@ -51,8 +60,8 @@ describe("LerComprovante", () => {
   it("manda a foto reduzida e entrega os campos lidos para conferir", async () => {
     invoke.mockResolvedValue({ data: { lido: lido() }, error: null });
     const { onLido } = montar();
-    enviar();
-    expect(await screen.findByText("Lido do comprovante. Confira antes de salvar.")).toBeInTheDocument();
+    pedir();
+    expect(await screen.findByText("Campos preenchidos pelo anexo. Confira antes de salvar.")).toBeInTheDocument();
     expect(invoke).toHaveBeenCalledWith("comprovante-ler", {
       body: { mime_type: "image/jpeg", arquivo_base64: btoa("foto") },
     });
@@ -63,8 +72,8 @@ describe("LerComprovante", () => {
 
   it("PDF vai como está", async () => {
     invoke.mockResolvedValue({ data: { lido: lido() }, error: null });
-    montar();
-    enviar(new File(["pdf"], "boleto.pdf", { type: "application/pdf" }));
+    montar({ arquivo: new File(["pdf"], "boleto.pdf", { type: "application/pdf" }) });
+    pedir();
     await waitFor(() => expect(invoke).toHaveBeenCalled());
     expect(comprimir).not.toHaveBeenCalled();
     expect(invoke.mock.calls[0][1].body.mime_type).toBe("application/pdf");
@@ -85,7 +94,7 @@ describe("LerComprovante", () => {
       error: null,
     });
     montar();
-    enviar();
+    pedir();
     expect(
       await screen.findByText("Não deu para ler: valor, data, descrição, categoria, fornecedor.")
     ).toBeInTheDocument();
@@ -97,8 +106,8 @@ describe("LerComprovante", () => {
       error: null,
     });
     const criar = vi.fn().mockRejectedValueOnce(new Error("x")).mockResolvedValue("f9");
-    const { onFornecedorCriado } = montar(criar);
-    enviar();
+    const { onFornecedorCriado } = montar({ criarFornecedor: criar });
+    pedir();
     fireEvent.click(await screen.findByRole("button", { name: "Cadastrar e usar" }));
     await waitFor(() => expect(erroToast).toHaveBeenCalled());
     fireEvent.click(screen.getByRole("button", { name: "Cadastrar e usar" }));
@@ -113,38 +122,58 @@ describe("LerComprovante", () => {
       error: null,
     });
     montar();
-    enviar();
+    pedir();
     expect(await screen.findByText("Casa das Tintas")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cadastrar e usar" })).not.toBeInTheDocument();
   });
 
   it("explica cada falha sem mexer no formulário", async () => {
-    const { onLido } = montar();
+    const { onLido, anexarOutro } = montar();
     invoke.mockResolvedValueOnce({ data: { lido: null }, error: null });
-    enviar();
+    pedir();
     expect(await screen.findByText(/Não parece um comprovante/)).toBeInTheDocument();
 
     invoke.mockResolvedValueOnce({
       data: null,
       error: { context: new Response(JSON.stringify({ error: "Créditos de IA esgotados" }), { status: 402 }) },
     });
-    enviar();
+    pedir("Tentar de novo");
     expect(await screen.findByText("Créditos de IA esgotados")).toBeInTheDocument();
 
     comprimir.mockRejectedValueOnce(new Error("bitmap"));
-    enviar(new File(["x"], "a.heic", { type: "image/heic" }));
+    anexarOutro(new File(["x"], "a.heic", { type: "image/heic" }));
+    pedir();
     expect(await screen.findByText(/Não deu para abrir esse arquivo/)).toBeInTheDocument();
 
     const grande = new File(["x"], "g.pdf", { type: "application/pdf" });
     Object.defineProperty(grande, "size", { value: 7 * 1024 * 1024 });
-    enviar(grande);
+    anexarOutro(grande);
+    pedir();
     expect(await screen.findByText(/O limite é 6 MB/)).toBeInTheDocument();
     expect(onLido).not.toHaveBeenCalled();
   });
 
-  it("fechar o seletor sem escolher não lê nada", () => {
-    montar();
-    fireEvent.change(screen.getByLabelText("Foto ou PDF do comprovante"), { target: { files: [] } });
+  it("não gasta crédito sem pedido, e lido não oferece ler de novo o mesmo arquivo", async () => {
+    invoke.mockResolvedValue({ data: { lido: lido() }, error: null });
+    const { anexarOutro } = montar();
     expect(invoke).not.toHaveBeenCalled();
+    pedir();
+    await screen.findByText(/Campos preenchidos/);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    anexarOutro(foto());
+    expect(screen.getByRole("button", { name: "Preencher com IA" })).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("anexo tirado durante a leitura não preenche mais nada", async () => {
+    let responder: (v: unknown) => void = () => undefined;
+    invoke.mockReturnValue(new Promise((r) => (responder = r)));
+    const { onLido, unmount } = montar();
+    pedir();
+    await waitFor(() => expect(invoke).toHaveBeenCalled());
+    unmount();
+    responder({ data: { lido: lido() }, error: null });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(onLido).not.toHaveBeenCalled();
   });
 });
