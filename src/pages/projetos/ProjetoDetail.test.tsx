@@ -128,6 +128,8 @@ function escolher(combo: string, opcao: string) {
 describe("ProjetoDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Tela larga: abaixo de 1280px as ações do cabeçalho vão para o menu (coberto em PageHeader.test).
+    window.innerWidth = 1440;
     perms.financeiro = true;
     perms.isAdmin = true;
     perms.role = "admin";
