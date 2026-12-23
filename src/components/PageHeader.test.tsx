@@ -6,6 +6,9 @@ import { Plus } from "lucide-react";
 import { esquecerLugares, lembrarEndereco } from "@/lib/voltarAoLugar";
 import { PageHeader } from "./PageHeader";
 
+const telaEstreita = vi.hoisted(() => ({ valor: false }));
+vi.mock("@/hooks/use-tela-estreita", () => ({ useTelaEstreita: () => telaEstreita.valor }));
+
 // O header depende de contexto de sidebar e permissões; nos testes, mocka os dois.
 vi.mock("@/components/ui/sidebar", () => ({
   useSidebar: () => ({ isMobile: false }),
@@ -23,8 +26,23 @@ function renderAt(path: string, ui: React.ReactElement) {
 
 describe("PageHeader", () => {
   beforeEach(() => {
+    telaEstreita.valor = false;
     getButtonPropsMock.mockReset();
     getButtonPropsMock.mockReturnValue({ disabled: false, title: "", "aria-disabled": false });
+  });
+
+  it("no tablet, duas ou mais ações vão para o menu e uma só continua como botão", async () => {
+    telaEstreita.valor = true;
+    const acao = (label: string) => ({ label, icon: Plus, onClick: vi.fn() });
+    const duas = renderAt("/x", <PageHeader title="X" acoes={[acao("Importar"), acao("Reconciliar")]} />);
+    expect(screen.queryByRole("button", { name: "Importar" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(screen.getByRole("menuitem", { name: "Reconciliar" })).toBeInTheDocument();
+    duas.unmount();
+
+    renderAt("/x", <PageHeader title="X" acoes={[acao("Editar")]} />);
+    expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
   });
 
   it("renderiza só com title (compat com uso antigo)", () => {

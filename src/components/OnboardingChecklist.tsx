@@ -12,7 +12,7 @@ import {
   type OnboardingStepView,
 } from "@/hooks/useOnboardingProgress";
 import { useTemAvisoNoCanto } from "@/lib/avisosCanto";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useTelaEstreita } from "@/hooks/use-tela-estreita";
 import { useOnboardingState } from "@/hooks/useOnboardingState";
 import type { OnboardingPilar } from "@/lib/onboarding/steps";
 import { Recolhivel } from "@/components/motion/Recolhivel";
@@ -29,11 +29,11 @@ export function OnboardingChecklist() {
   const { hasEmpresa, loading, sections, doneSteps, totalSteps, percent, allDone } = useOnboardingProgress();
   const { state, dismiss, setCompleted } = useOnboardingState();
 
-  // null = automático: aberto no computador; pílula no celular (o painel cobria a tela toda no
-  // primeiro acesso) e quando há aviso no canto, para os dois caberem. Clique da pessoa vale por cima.
+  // null = automático: aberto no computador; pílula no celular e no tablet em pé (o painel cobria a
+  // tela no primeiro acesso) e quando há aviso no canto, para os dois caberem. Clique da pessoa vale por cima.
   const [escolha, setEscolha] = useState<boolean | null>(null);
   const temAviso = useTemAvisoNoCanto();
-  const isMobile = useIsMobile();
+  const telaEstreita = useTelaEstreita();
   // Fechar some na hora; se a gravação falhar, o painel volta com aviso (antes falhava calado).
   const [fechado, setFechado] = useState(false);
   const fechar = async () => {
@@ -45,7 +45,7 @@ export function OnboardingChecklist() {
       toast.error("Não foi possível fechar os primeiros passos");
     }
   };
-  const open = escolha ?? !(temAviso || isMobile);
+  const open = escolha ?? !(temAviso || telaEstreita);
   const setOpen = (v: boolean) => setEscolha(v);
   // Só a primeira seção com passo pendente vem aberta: a lista inteira passava da altura da tela.
   // O que a pessoa abrir ou fechar à mão vale por cima disso.

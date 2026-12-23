@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MenuDaAcao, type OpcaoDaAcao } from "@/components/MenuDaAcao";
 import { MobileFab } from "@/components/MobileFab";
+import { useTelaEstreita } from "@/hooks/use-tela-estreita";
 import { usePermissions } from "@/hooks/usePermissions";
 import type { Feature } from "@/lib/permissions";
 import { useAtalhoDeTecla } from "@/hooks/useAtalhoDeTecla";
@@ -49,7 +50,7 @@ interface PageHeaderProps {
   center?: React.ReactNode;
   /**
    * Ações secundárias como dados: botões contornados no desktop e um menu "⋯" no
-   * celular, onde vários botões com texto não cabem ao lado do título (o "Portal do
+   * celular (e no tablet, quando são duas ou mais), onde vários botões com texto não cabem ao lado do título (o "Portal do
    * cliente" do projeto ficava fora da tela sem como alcançar, feedback do dono 12/11).
    * `destaque` pinta o botão com a marca no desktop (ex.: "Retomar projeto").
    * `perigo` (excluir) fica no fim do menu "Mais ações" também no computador, longe do que se usa todo dia.
@@ -94,6 +95,10 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
   );
 
   const temTrilha = !!breadcrumbs?.length;
+
+  // No tablet em pé, dois ou mais botões com texto empurravam a ação principal para fora da tela.
+  const telaEstreita = useTelaEstreita();
+  const acoesNoMenu = isMobile || (telaEstreita && acoesNormais.length > 1);
 
   // Atalho "/": foca a busca quando nenhum campo está em edição (spec 002, req. 3).
   useEffect(() => {
@@ -290,14 +295,14 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         {/* Central de ajuda (SPEC 154): "?" com o artigo da tela, quando existe. */}
         <AjudaDaTela />
         {children}
-        {!isMobile &&
+        {!acoesNoMenu &&
           acoesNormais.map(({ label, icon: Icon, onClick, destaque }) => (
             <Button key={label} variant={destaque ? "brand" : "outline"} onClick={onClick} className="h-9 text-sm">
               <Icon className="mr-1.5 h-3.5 w-3.5" />
               {label}
             </Button>
           ))}
-        {(acoesDePerigo.length > 0 || (isMobile && acoesNormais.length > 0)) && (
+        {(acoesDePerigo.length > 0 || (acoesNoMenu && acoesNormais.length > 0)) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Mais ações">
@@ -305,8 +310,8 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-52">
-              {isMobile && acoesNormais.map(itemDoMenu)}
-              {isMobile && acoesNormais.length > 0 && acoesDePerigo.length > 0 && <DropdownMenuSeparator />}
+              {acoesNoMenu && acoesNormais.map(itemDoMenu)}
+              {acoesNoMenu && acoesNormais.length > 0 && acoesDePerigo.length > 0 && <DropdownMenuSeparator />}
               {acoesDePerigo.map(itemDoMenu)}
             </DropdownMenuContent>
           </DropdownMenu>
