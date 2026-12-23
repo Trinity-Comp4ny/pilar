@@ -143,6 +143,7 @@ describe("leituras de estimativa", () => {
           cliente_id: "c",
           clientes: { nome: "Cliente SA" },
           leads: null,
+          proposta_projeto_lido: { ambientes: [{ nome: "Sala", area: 20 }] },
         },
         error: null,
       },
@@ -156,6 +157,7 @@ describe("leituras de estimativa", () => {
         leadId: "l",
         clienteId: "c",
         areaM2: 200,
+        ambientes: [{ nome: "Sala", area: 20, arquivo: null, folha: null }],
       })
     );
 

@@ -1,7 +1,7 @@
 # SPEC 210: leitor do projeto do cliente na proposta
 
 **Data:** 2026-12-23
-**Status:** Fase 1 em implementação (D1 e D2 aprovadas em 2026-12-23); fases 2 e 3 em Draft
+**Status:** Fases 1 e 3 implementadas (D1 e D2 aprovadas em 2026-12-23); fase 2 em Draft (falta a D3)
 **Módulo:** propostas
 **Protótipo:** quadros `leitor-2-projeto-cliente` e `leitor-6-revisao`
 **Base técnica:** [leitor de projetos](../architecture/leitor-de-projetos/README.md) (testes de nov/2026)
@@ -107,6 +107,14 @@ quantitativo de estrutura (SPEC 176); comparação entre disciplinas; memorial.
 - Ambiente sem área escrita não aparece: sem o número não dá para separar nome de ambiente de outro texto. A pessoa digita.
 - Pavimento não é lido; a folha de origem faz esse papel.
 - Só PDF do aparelho; Drive fica para depois. Até 40 folhas por arquivo.
+
+### Como a fase 3 leva adiante
+
+- **Estimativa de obra:** "Estimar obra" na proposta conta quartos, suítes, banheiros, lavabos, piscina e área gourmet pelo
+  começo do nome de cada ambiente conferido. O que não aparece no projeto fica como estava na ficha. O passo dos ambientes
+  mostra o que veio do projeto e pede conferência. O preço continua vindo do CUB e dos preços da empresa.
+- **Projeto:** a lista aparece em "Detalhes do projeto", só para leitura. É lida da proposta, sem cópia.
+- Fica fora a conferência por serviço do quadro `leitor-3-estimativa` (paredes, concreto, pontos): exige medir o desenho.
 
 ## Decisões do dono
 

@@ -29,6 +29,7 @@ vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: titulo }));
 const recentes = vi.hoisted(() => ({ registrar: vi.fn() }));
 vi.mock("@/hooks/useRecentes", () => ({ useRecentes: () => recentes }));
 const pausas = vi.hoisted(() => ({ aberta: null as null | { pausado_em: string; motivo: string } }));
+vi.mock("./hooks/useAmbientesDoCliente", () => ({ useAmbientesDoCliente: () => ({ data: [] }) }));
 vi.mock("./hooks/useProjetoPausas", () => ({ useProjetoPausas: () => ({ aberta: pausas.aberta }) }));
 const detalhe = vi.hoisted(() => ({ valor: {} as Record<string, unknown> }));
 vi.mock("./hooks/useProjetoDetail", () => ({ useProjetoDetail: () => detalhe.valor }));

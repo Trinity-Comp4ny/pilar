@@ -3,9 +3,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import { lerAmbientes, type AmbienteConferido } from "@/lib/ambientesDoCliente";
 import { abrirPdf, desenharFolha } from "@/lib/pdfFolha";
 import { lerFolha, pedacoDoPdf } from "../lib/lerPranchas";
-import { lerGravado, type AmbienteConferido, type FolhaDoArquivo } from "../lib/projetoLido";
+import type { FolhaDoArquivo } from "../lib/projetoLido";
 
 /** Ambientes já conferidos desta proposta (SPEC 210). */
 export function useProjetoLido(propostaId: string | null) {
@@ -19,7 +20,7 @@ export function useProjetoLido(propostaId: string | null) {
         .eq("proposta_id", propostaId!)
         .maybeSingle();
       if (error) throw error;
-      return lerGravado(data?.ambientes);
+      return lerAmbientes(data?.ambientes);
     },
   });
 }

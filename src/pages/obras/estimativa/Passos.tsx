@@ -329,11 +329,13 @@ export function PassoPrograma({
   premissas,
   resultado,
   aplicar,
+  lidoDoProjeto,
 }: PassoProps & {
   insumos: InsumosProntos;
   premissas: Premissas;
   resultado: ResultadoEstimativa | null;
   aplicar: (fn: (f: Ficha) => Ficha) => void;
+  lidoDoProjeto?: string | null;
 }) {
   const residencial = ficha.tipo === "residencial";
   return (
@@ -345,6 +347,9 @@ export function PassoPrograma({
             Não mudam o preço: o CUB já considera o padrão. Servem para conferir a ficha e para o PDF.
           </p>
         </div>
+        {residencial && lidoDoProjeto && (
+          <p className="mb-3 text-sm text-ink">Do projeto do cliente: {lidoDoProjeto}. Confira os números.</p>
+        )}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {residencial && (
             <>

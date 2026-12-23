@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { Recolhivel } from "@/components/motion/Recolhivel";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DatePicker } from "@/components/ui/date-picker";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { formatValorToInput, parseCurrencyString } from "@/lib/currencyUtils";
+import { somarAreas, type AmbienteConferido } from "@/lib/ambientesDoCliente";
+import { formatDecimal } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Projeto } from "@/types/projetos";
 import { formatDate } from "@/types/projetos";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
@@ -12,6 +18,8 @@ interface ProjetoDetailInfoProps {
   projeto: Projeto;
   veFinanceiro?: boolean;
   canEdit?: boolean;
+  /** Ambientes lidos do projeto do cliente na proposta (SPEC 210). */
+  ambientes?: AmbienteConferido[];
   onUpdatePrazo?: (data_previsao: string) => void;
   onUpdateContrato?: (valor_contrato: number) => void;
   onUpdateArea?: (area_m2: number) => void;
@@ -21,6 +29,7 @@ export function ProjetoDetailInfo({
   projeto,
   veFinanceiro = false,
   canEdit = false,
+  ambientes = [],
   onUpdatePrazo,
   onUpdateContrato,
   onUpdateArea,
@@ -105,8 +114,44 @@ export function ProjetoDetailInfo({
             </Detalhe>
           )}
         </dl>
+        {ambientes.length > 0 && <Ambientes ambientes={ambientes} />}
       </CardContent>
     </Card>
+  );
+}
+
+function Ambientes({ ambientes }: { ambientes: AmbienteConferido[] }) {
+  const [aberto, setAberto] = useState(false);
+  const id = useId();
+  return (
+    <div className="border-t pt-1 text-sm">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        aria-expanded={aberto}
+        aria-controls={id}
+        onClick={() => setAberto(!aberto)}
+        className="w-full justify-between px-0 hover:bg-transparent"
+      >
+        {ambientes.length === 1 ? "1 ambiente" : `${ambientes.length} ambientes`} do projeto do cliente
+        <ChevronDown className={cn("h-4 w-4 transition-transform duration-fast", aberto && "rotate-180")} aria-hidden />
+      </Button>
+      <Recolhivel aberto={aberto} id={id}>
+        <ul className="max-h-72 divide-y overflow-y-auto">
+          {ambientes.map((a, i) => (
+            <li key={i} className="flex justify-between gap-3 py-1.5">
+              <span className="min-w-0 break-words">{a.nome}</span>
+              <span className="shrink-0 tabular-nums">{formatDecimal(a.area)} m²</span>
+            </li>
+          ))}
+        </ul>
+        <p className="flex justify-between gap-3 border-t pt-1.5 font-medium">
+          <span>Soma</span>
+          <span className="tabular-nums">{formatDecimal(somarAreas(ambientes))} m²</span>
+        </p>
+      </Recolhivel>
+    </div>
   );
 }
 

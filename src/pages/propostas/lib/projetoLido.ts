@@ -1,13 +1,5 @@
+import type { AmbienteConferido } from "@/lib/ambientesDoCliente";
 import type { AmbienteEscrito, FolhaLida, Lugar } from "./lerPranchas";
-
-/** O que fica gravado na proposta: só o que a pessoa conferiu. */
-export interface AmbienteConferido {
-  nome: string;
-  area: number;
-  /** Nulo quando a pessoa digitou o ambiente. */
-  arquivo: string | null;
-  folha: number | null;
-}
 
 export interface AmbienteNaRevisao {
   id: string;
@@ -73,20 +65,7 @@ export const conferidos = (lista: AmbienteNaRevisao[]): AmbienteConferido[] =>
 /** Marcado sem nome ou sem área: a pessoa precisa completar ou desmarcar. */
 export const faltaCompletar = (lista: AmbienteNaRevisao[]) => lista.filter((a) => a.entra && !valido(a)).length;
 
-export const somar = (lista: Pick<AmbienteConferido, "area">[]) =>
-  Math.round(lista.reduce((t, a) => t + a.area, 0) * 100) / 100;
-
 export const construidaEscrita = (folhas: FolhaDoArquivo[]): number | null => {
   const achadas = folhas.flatMap((f) => (f.construida === null ? [] : [f.construida]));
   return achadas.length ? Math.max(...achadas) : null;
 };
-
-const ehConferido = (a: unknown): a is AmbienteConferido => {
-  const o = a as Partial<AmbienteConferido> | null;
-  return !!o && typeof o.nome === "string" && typeof o.area === "number";
-};
-/** O banco devolve jsonb: linha fora do formato é ignorada em vez de quebrar a proposta. */
-export const lerGravado = (json: unknown): AmbienteConferido[] =>
-  Array.isArray(json)
-    ? json.filter(ehConferido).map((a) => ({ ...a, arquivo: a.arquivo ?? null, folha: a.folha ?? null }))
-    : [];

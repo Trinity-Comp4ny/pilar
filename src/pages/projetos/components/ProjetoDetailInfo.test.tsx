@@ -111,4 +111,18 @@ describe("ProjetoDetailInfo", () => {
     expect((screen.getByRole("textbox", { name: "Contrato" }) as HTMLInputElement).value).toMatch(/3\.000,00$/);
     expect(screen.getByRole("textbox", { name: "Área" })).toHaveValue("");
   });
+
+  it("lista os ambientes do projeto do cliente ao abrir, com a soma", async () => {
+    const amb = (nome: string, area: number) => ({ nome, area, arquivo: null, folha: null });
+    const { rerender } = render(<ProjetoDetailInfo projeto={projeto()} />);
+    expect(screen.queryByText(/do projeto do cliente/)).toBeNull();
+    rerender(<ProjetoDetailInfo projeto={projeto()} ambientes={[amb("Sala", 24.6), amb("Copa", 9)]} />);
+    const abrir = screen.getByRole("button", { name: "2 ambientes do projeto do cliente" });
+    expect(screen.queryByText("Sala")).toBeNull();
+    fireEvent.click(abrir);
+    expect(screen.getByText("Sala")).toBeInTheDocument();
+    expect(screen.getByText("33,60 m²")).toBeInTheDocument();
+    rerender(<ProjetoDetailInfo projeto={projeto()} ambientes={[amb("Sala", 24.6)]} />);
+    expect(screen.getByRole("button", { name: "1 ambiente do projeto do cliente" })).toBeInTheDocument();
+  });
 });

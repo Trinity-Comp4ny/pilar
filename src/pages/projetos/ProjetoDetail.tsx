@@ -11,6 +11,7 @@ import { useRecentes } from "@/hooks/useRecentes";
 import { useProjetoDetail } from "./hooks/useProjetoDetail";
 import { ProjetoDetailHeader } from "./components/ProjetoDetailHeader";
 import { ProjetoDetailInfo } from "./components/ProjetoDetailInfo";
+import { useAmbientesDoCliente } from "./hooks/useAmbientesDoCliente";
 import { AvisoFluxoAlterado } from "./components/AvisoFluxoAlterado";
 import { AvisoProjetoDeExemplo } from "./components/AvisoProjetoDeExemplo";
 import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
@@ -68,6 +69,7 @@ export default function ProjetoDetail() {
     templatesData,
     refetchProjeto,
   } = useProjetoDetail(id);
+  const { data: ambientes } = useAmbientesDoCliente(id);
 
   // Com o menu lateral fixo, Cronograma já é item dele: o botão do topo seria repetido.
   const { fixo: secoesNoMenu } = useContext(PainelDaPaginaContext);
@@ -194,6 +196,7 @@ export default function ProjetoDetail() {
         detalhes={
           <ProjetoDetailInfo
             projeto={projeto}
+            ambientes={ambientes}
             canEdit={canEdit}
             veFinanceiro={podeEditarValor}
             onUpdatePrazo={(data_previsao) => handleQuickUpdateProjeto({ data_previsao })}

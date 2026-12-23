@@ -21,6 +21,7 @@ let proposta: {
   leadId: string | null;
   clienteId: string | null;
   areaM2: number | null;
+  ambientes?: { nome: string; area: number; arquivo: null; folha: null }[];
 } | null = null;
 
 const { navegar, criar } = vi.hoisted(() => ({
@@ -349,6 +350,29 @@ describe("NovaEstimativa", () => {
     ];
     expect([nova.propostaId, nova.leadId, nova.clienteId]).toEqual(["prop-1", "lead-9", "cli-2"]);
     expect(nova.ficha.area).toBe(320);
+  });
+
+  it("os ambientes lidos do projeto do cliente preenchem o programa, com a origem à vista", async () => {
+    const amb = (nome: string, area: number) => ({ nome, area, arquivo: null, folha: null });
+    proposta = {
+      id: "prop-1",
+      titulo: "Residência Lago",
+      nomeCliente: "",
+      leadId: null,
+      clienteId: null,
+      areaM2: 159,
+      ambientes: [amb("Suíte 1", 15), amb("Suíte 2", 15), amb("Quarto", 12), amb("Lavabo", 2.6), amb("Piscina", 32)],
+    };
+    const user = userEvent.setup();
+    abrir("/obras/estimativas/nova?proposta=prop-1");
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(screen.getByText(/Do projeto do cliente: 3 quartos, 2 suítes, 1 lavabo, piscina/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    await user.click(screen.getByRole("button", { name: "Gerar estimativa" }));
+    await waitFor(() => expect(criar).toHaveBeenCalledTimes(1));
+    const [nova] = criar.mock.calls[0] as [{ ficha: Record<string, unknown> }];
+    expect(nova.ficha).toMatchObject({ quartos: 3, suites: 2, lavabo: 1, piscina: 32, banheiros: 2 });
   });
 
   it("proposta sem área mantém a área padrão da ficha", async () => {

@@ -10,6 +10,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { calcularEstimativa, fichaInicial, padroesDisponiveis } from "@/lib/estimativaObra";
 import { cn } from "@/lib/utils";
 import { SUBTIPOS, type Ficha, type Padrao, type Premissas, type TipoObra } from "@/schemas/estimativaObra";
+import { contarAmbientes, textoDaContagem } from "./ambientesNaFicha";
 import {
   useCriarEstimativa,
   useAtualizarEstimativa,
@@ -37,6 +38,8 @@ interface Inicial {
   nome: string;
   clienteNome: string;
   premissas: Premissas;
+  /** O que a leitura do projeto do cliente contou, para a pessoa conferir. */
+  lidoDoProjeto?: string | null;
   /** De onde a estimativa nasce, quando vem do botão "Estimar obra" do lead ou da proposta. */
   vinculo?: { leadId: string | null; clienteId: string | null; propostaId: string | null };
 }
@@ -284,6 +287,7 @@ function Assistente({
             premissas={inicial.premissas}
             resultado={calculo?.ok ? calculo.resultado : null}
             aplicar={setFicha}
+            lidoDoProjeto={inicial.lidoDoProjeto}
           />
         )}
         {passo === "revisao" && (
@@ -403,7 +407,8 @@ export default function NovaEstimativa() {
   const doLead = lead.data ?? null;
   const daProposta = proposta.data ?? null;
   const cliente = daProposta?.nomeCliente || doLead?.nomeCompleto || "";
-  const fichaBase = fichaInicial(dataPadraoDeInicio(new Date()));
+  const contagem = contarAmbientes(daProposta?.ambientes ?? []);
+  const fichaBase = { ...fichaInicial(dataPadraoDeInicio(new Date())), ...contagem };
   return (
     <Assistente
       insumos={insumos}
@@ -412,6 +417,7 @@ export default function NovaEstimativa() {
         ficha: daProposta?.areaM2 && daProposta.areaM2 > 0 ? { ...fichaBase, area: daProposta.areaM2 } : fichaBase,
         nome: daProposta ? daProposta.titulo : doLead ? `Obra ${doLead.nomeCompleto}` : "",
         clienteNome: cliente,
+        lidoDoProjeto: textoDaContagem(contagem),
         premissas: {},
         vinculo: daProposta
           ? { leadId: daProposta.leadId, clienteId: daProposta.clienteId, propostaId: daProposta.id }
