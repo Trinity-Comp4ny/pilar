@@ -16,6 +16,8 @@ import { formatDecimal } from "@/lib/format";
 import { calcDisciplinasTotais, valorDivergeDaSoma, type DisciplinaLinha } from "../lib/disciplinasCalc";
 import { linhaGravada, paraGravar, prazoTotal } from "../lib/escopo";
 import { emptyForm, suggestNextCodigo } from "../lib/propostaForm";
+import type { AmbienteConferido } from "../lib/projetoLido";
+import { useProjetoLido, useSalvarProjetoLido } from "./useProjetoLido";
 import { useSimulacaoMargem } from "./useSimulacaoMargem";
 
 /**
@@ -26,6 +28,7 @@ export function usePropostaFormulario(proposta: Proposta | null, todas: Proposta
   const createProposta = useCreateProposta();
   const updateProposta = useUpdateProposta();
   const salvarDisciplinas = useSalvarPropostaDisciplinas();
+  const salvarProjeto = useSalvarProjetoLido();
   const { can } = usePermissions();
   const margem = useSimulacaoMargem(can("financeiro")); // SPEC 168: só quem vê o financeiro
 
@@ -77,6 +80,11 @@ export function usePropostaFormulario(proposta: Proposta | null, todas: Proposta
     setForm((f) => (f.prazo_estimado_dias === prazoTotal(gravadas) ? { ...f, prazo_estimado_dias: undefined } : f));
   }, [id, disciplinas.isFetched, disciplinas.data]);
 
+  // Ambientes do projeto do cliente (SPEC 210): os desta edição valem até salvar; antes disso, os gravados.
+  const projetoGravado = useProjetoLido(id);
+  const [ambientesNovos, setAmbientesNovos] = useState<AmbienteConferido[] | null>(null);
+  const ambientes = ambientesNovos ?? projetoGravado.data ?? [];
+
   const totais = calcDisciplinasTotais(linhas);
   // Obra não tem horas por disciplina: o custo vem do campo "Custo previsto".
   const custo = form.tipo === "obra" ? margem.custoManual : totais.totalCusto;
@@ -111,7 +119,24 @@ export function usePropostaFormulario(proposta: Proposta | null, todas: Proposta
       ...extra,
     };
 
-    const gravarLinhas = (propostaId: string, fim: () => void) => {
+    const gravarProjeto = (propostaId: string, fim: () => void) => {
+      if (!ambientesNovos) return fim();
+      salvarProjeto.mutate(
+        { propostaId, ambientes: ambientesNovos },
+        {
+          onSuccess: () => {
+            setAmbientesNovos(null);
+            fim();
+          },
+          onError: () => {
+            toast.error("Proposta salva, mas houve erro ao salvar os ambientes do projeto");
+            fim();
+          },
+        }
+      );
+    };
+    const gravarLinhas = (propostaId: string, aoFim: () => void) => {
+      const fim = () => gravarProjeto(propostaId, aoFim);
       if (gravar.length === 0 && !id) return fim();
       salvarDisciplinas.mutate(
         { propostaId, disciplinas: gravar },
@@ -175,12 +200,15 @@ export function usePropostaFormulario(proposta: Proposta | null, todas: Proposta
     diverge: valorDivergeDaSoma(valorDigitado, totais.totalValor),
     linhas,
     setLinhas,
+    ambientes,
+    setAmbientes: setAmbientesNovos,
     prazo,
     prazoCalculado,
     margem,
     custo,
     salvar,
-    salvando: createProposta.isPending || updateProposta.isPending || salvarDisciplinas.isPending,
+    salvando:
+      createProposta.isPending || updateProposta.isPending || salvarDisciplinas.isPending || salvarProjeto.isPending,
   };
 }
 

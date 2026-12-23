@@ -10455,6 +10455,66 @@ export type Database = {
           },
         ]
       }
+      proposta_projeto_lido: {
+        Row: {
+          ambientes: Json
+          empresa_id: string
+          lido_em: string
+          lido_por: string | null
+          proposta_id: string
+        }
+        Insert: {
+          ambientes: Json
+          empresa_id?: string
+          lido_em?: string
+          lido_por?: string | null
+          proposta_id: string
+        }
+        Update: {
+          ambientes?: Json
+          empresa_id?: string
+          lido_em?: string
+          lido_por?: string | null
+          proposta_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposta_projeto_lido_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_projeto_lido_lido_por_fkey"
+            columns: ["lido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_projeto_lido_lido_por_fkey"
+            columns: ["lido_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "proposta_projeto_lido_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: true
+            referencedRelation: "propostas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_projeto_lido_proposta_id_fkey"
+            columns: ["proposta_id"]
+            isOneToOne: true
+            referencedRelation: "propostas_retorno"
+            referencedColumns: ["proposta_id"]
+          },
+        ]
+      }
       proposta_retornos: {
         Row: {
           autor_id: string | null

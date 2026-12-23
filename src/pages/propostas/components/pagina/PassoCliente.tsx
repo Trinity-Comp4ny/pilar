@@ -1,16 +1,23 @@
+import { useState } from "react";
+import { FileUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { formatDecimal } from "@/lib/format";
 import { TipoPropostaField } from "../TipoPropostaField";
 import type { PropostaFormulario } from "../../hooks/usePropostaFormulario";
+import { somar } from "../../lib/projetoLido";
+import { LerProjetoDialog } from "./LerProjetoDialog";
 
 type Opcao = { id: string; nome: string };
 
 export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; clientes: Opcao[]; leads: Opcao[] }) {
   const { form, setForm, vinculoTipo, setVinculoTipo } = f;
   const lead = vinculoTipo === "lead";
+  const [lendo, setLendo] = useState(false);
 
   return (
     <Card className="space-y-4 rounded-xl p-4 shadow-none">
@@ -85,8 +92,18 @@ export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; cl
           />
         </div>
         {form.tipo !== "obra" && (
-          <div className="space-y-1.5">
+          <div className="relative space-y-1.5">
             <Label htmlFor="proposta-area">Área (m²)</Label>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="absolute right-0 top-0 h-6 p-0"
+              onClick={() => setLendo(true)}
+            >
+              <FileUp className="h-3.5 w-3.5" aria-hidden />
+              {f.ambientes.length > 0 ? "Ver ambientes" : "Ler do projeto"}
+            </Button>
             <Input
               id="proposta-area"
               type="number"
@@ -94,6 +111,12 @@ export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; cl
               value={form.area_m2 || ""}
               onChange={(e) => setForm({ ...form, area_m2: parseFloat(e.target.value) || undefined })}
             />
+            {f.ambientes.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {f.ambientes.length} {f.ambientes.length === 1 ? "ambiente" : "ambientes"} do projeto do cliente,
+                somando {formatDecimal(somar(f.ambientes))} m². Só o escritório vê.
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -106,6 +129,18 @@ export function PassoCliente({ f, clientes, leads }: { f: PropostaFormulario; cl
           rows={2}
         />
       </div>
+      {lendo && (
+        <LerProjetoDialog
+          gravados={f.ambientes}
+          areaAtual={form.area_m2}
+          onFechar={() => setLendo(false)}
+          onUsar={(ambientes, area) => {
+            f.setAmbientes(ambientes);
+            if (area !== null) setForm({ ...form, area_m2: area });
+            setLendo(false);
+          }}
+        />
+      )}
     </Card>
   );
 }

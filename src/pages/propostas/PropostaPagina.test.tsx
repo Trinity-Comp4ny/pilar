@@ -100,6 +100,26 @@ vi.mock("@/hooks/useFluxosDisciplinas", () => ({
   }),
 }));
 vi.mock("./hooks/useMediaDoFluxo", () => ({ useMediaDoFluxo: () => ({ data: { projetos: 3, dias: 40 } }) }));
+const projeto = vi.hoisted(() => ({
+  gravados: undefined as { nome: string; area: number; arquivo: null; folha: null }[] | undefined,
+  salvar: { mutate: vi.fn(), isPending: false },
+}));
+vi.mock("./hooks/useProjetoLido", () => ({
+  useProjetoLido: () => ({ data: projeto.gravados }),
+  useSalvarProjetoLido: () => projeto.salvar,
+}));
+vi.mock("./components/pagina/LerProjetoDialog", () => ({
+  LerProjetoDialog: ({ onUsar }: { onUsar: (a: unknown[], area: number | null) => void }) => (
+    <>
+      <button onClick={() => onUsar([{ nome: "Sala", area: 24.6, arquivo: null, folha: null }], 24.6)}>
+        usa e troca
+      </button>
+      <button onClick={() => onUsar([{ nome: "Sala", area: 24.6, arquivo: null, folha: null }], null)}>
+        usa e mantém
+      </button>
+    </>
+  ),
+}));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
 vi.mock("@/hooks/useRecentes", () => ({ useRegistrarPagina: vi.fn() }));
 vi.mock("@/components/ui/sidebar", async (orig) => ({
@@ -151,6 +171,8 @@ beforeEach(() => {
   podeEditar = true;
   podeExcluir = true;
   gravadas = [];
+  projeto.gravados = undefined;
+  projeto.salvar.mutate.mockImplementation((_: unknown, o?: { onSuccess?: () => void }) => o?.onSuccess?.());
   mocks = {
     create: mut({ id: "nova" }),
     update: mut(),
@@ -429,5 +451,47 @@ describe("Converter em projeto", () => {
     await converter();
     expect(toastError).not.toHaveBeenCalledWith("Erro na conversão");
     expect(screen.getByTestId("desbloqueio")).toHaveTextContent("projetos:10");
+  });
+});
+
+describe("Ambientes do projeto do cliente (SPEC 210)", () => {
+  it("usar a leitura preenche a área e grava os ambientes junto com a proposta nova", async () => {
+    abrir();
+    await userEvent.type(screen.getByLabelText(/Título/), "Residência Lago");
+    await userEvent.click(botao("Ler do projeto"));
+    await userEvent.click(botao("usa e troca"));
+    expect(screen.getByLabelText("Área (m²)")).toHaveValue(24.6);
+    expect(screen.getByText(/1 ambiente do projeto do cliente, somando 24,60 m²/)).toBeInTheDocument();
+    expect(projeto.salvar.mutate).not.toHaveBeenCalled();
+    await userEvent.click(salvar());
+    expect(payload()).toMatchObject({ area_m2: 24.6 });
+    expect(payload()).not.toHaveProperty("ambientes");
+    expect(projeto.salvar.mutate.mock.calls[0][0]).toEqual({
+      propostaId: "nova",
+      ambientes: [{ nome: "Sala", area: 24.6, arquivo: null, folha: null }],
+    });
+  });
+
+  it("mantém a área quando a pessoa não pediu a troca, e avisa se os ambientes não gravaram", async () => {
+    projeto.salvar.mutate.mockImplementation((_: unknown, o?: { onError?: () => void }) => o?.onError?.());
+    abrir("/gestao/propostas/p1?passo=1");
+    await userEvent.click(botao("Ler do projeto"));
+    await userEvent.click(botao("usa e mantém"));
+    expect(screen.getByLabelText("Área (m²)")).toHaveValue(320);
+    await userEvent.click(salvar());
+    expect(toastError).toHaveBeenCalledWith(expect.stringContaining("ambientes do projeto"));
+  });
+
+  it("sem leitura nova, salvar não regrava os ambientes", async () => {
+    projeto.gravados = [
+      { nome: "Sala", area: 20, arquivo: null, folha: null },
+      { nome: "Copa", area: 9, arquivo: null, folha: null },
+    ];
+    abrir("/gestao/propostas/p1?passo=1");
+    expect(botao("Ver ambientes")).toBeInTheDocument();
+    expect(screen.getByText(/2 ambientes do projeto do cliente, somando 29,00 m²/)).toBeInTheDocument();
+    await userEvent.click(salvar());
+    expect(mocks.update.mutate).toHaveBeenCalled();
+    expect(projeto.salvar.mutate).not.toHaveBeenCalled();
   });
 });

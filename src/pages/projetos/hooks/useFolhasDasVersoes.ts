@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { lerArquivoDoDrive } from "@/lib/googleDrive";
-import { abrirPdf, desenharFolha } from "@/pages/projetos/lib/pdfFolha";
+import { abrirPdf, desenharFolha } from "@/lib/pdfFolha";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { idNoDrive, mesmaProporcao, sobrepor, type Cor } from "@/pages/projetos/lib/compararRevisoes";
 import type { VersaoDocumento } from "@/pages/projetos/lib/documentos";

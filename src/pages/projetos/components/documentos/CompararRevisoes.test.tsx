@@ -5,7 +5,7 @@ import type { Documento } from "@/pages/projetos/lib/documentos";
 
 const h = vi.hoisted(() => ({ ler: vi.fn(), abrir: vi.fn(), desenhar: vi.fn(), apontar: vi.fn() }));
 vi.mock("@/lib/googleDrive", () => ({ lerArquivoDoDrive: h.ler }));
-vi.mock("@/pages/projetos/lib/pdfFolha", () => ({ abrirPdf: h.abrir, desenharFolha: h.desenhar }));
+vi.mock("@/lib/pdfFolha", () => ({ abrirPdf: h.abrir, desenharFolha: h.desenhar }));
 vi.mock("../coordenacao/ApontamentoDialog", () => ({
   ApontamentoDialog: (p: { inicial: unknown; onSalvo: (t: string) => void; onFechar: () => void }) => {
     h.apontar(p.inicial);
