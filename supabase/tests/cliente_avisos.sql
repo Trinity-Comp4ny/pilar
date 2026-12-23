@@ -31,9 +31,10 @@ INSERT INTO public.receitas (id, empresa_id, projeto_id, cliente_id, descricao, 
   ('a2000000-0000-0000-0000-00000000e002', 'a2000000-0000-0000-0000-0000000000a1', 'a2000000-0000-0000-0000-00000000f001', 'a2000000-0000-0000-0000-00000000c001', 'Atrasada', 1000, current_date - 9, 'Atrasado'),
   ('a2000000-0000-0000-0000-00000000e003', 'a2000000-0000-0000-0000-0000000000a1', 'a2000000-0000-0000-0000-00000000f001', 'a2000000-0000-0000-0000-00000000c001', 'Com comprovante', 1000, current_date + 2, 'Pendente'),
   ('a2000000-0000-0000-0000-00000000e0b1', 'a2000000-0000-0000-0000-0000000000b1', NULL, 'a2000000-0000-0000-0000-00000000c0b1', 'Da B', 1000, current_date + 2, 'Pendente');
+-- Data de São Paulo, como a função confere: das 21h à meia-noite current_date (UTC) já é amanhã, e o teste reprovava.
 INSERT INTO public.pagamentos_informados (id, empresa_id, receita_id, cliente_id, informado_por_nome, data_pagamento, comprovante_path, comprovante_nome) VALUES
   ('a2000000-0000-0000-0000-0000000000e3', 'a2000000-0000-0000-0000-0000000000a1', 'a2000000-0000-0000-0000-00000000e003',
-   'a2000000-0000-0000-0000-00000000c001', 'Maria', current_date, 'x/y/z.pdf', 'z.pdf');
+   'a2000000-0000-0000-0000-00000000c001', 'Maria', (now() AT TIME ZONE 'America/Sao_Paulo')::date, 'x/y/z.pdf', 'z.pdf');
 
 CREATE FUNCTION pg_temp.lembretes() RETURNS integer LANGUAGE sql AS $$
   SELECT count(*)::int FROM public.lembretes_para_enviar() l WHERE l.empresa_id::text LIKE 'a2000000%' $$;
