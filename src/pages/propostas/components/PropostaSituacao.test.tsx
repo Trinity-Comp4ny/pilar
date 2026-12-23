@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import type { EstimativaLigada } from "../hooks/useEstimativasDaProposta";
 import { PropostaSituacao } from "./PropostaSituacao";
 
 /** Botão "Estimar obra" da proposta (SPEC 136, BEZ-143): só com a estimativa ligada e enquanto se negocia. */
@@ -18,7 +20,7 @@ const proposta = (status: string) => ({
   validade: "2099-12-31",
 });
 
-const abrir = (status: string, onEstimar?: () => void) =>
+const abrir = (status: string, onEstimar?: () => void, estimativas?: EstimativaLigada[]) =>
   render(
     <PropostaSituacao
       proposta={proposta(status)}
@@ -32,7 +34,9 @@ const abrir = (status: string, onEstimar?: () => void) =>
       onGerarContrato={vi.fn()}
       onConverter={vi.fn()}
       onEstimar={onEstimar}
-    />
+      estimativas={estimativas}
+    />,
+    { wrapper: MemoryRouter }
   );
 
 describe("PropostaSituacao: estimar obra", () => {
@@ -43,6 +47,26 @@ describe("PropostaSituacao: estimar obra", () => {
     expect(screen.getByText("Estimar a obra")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Estimar obra" }));
     expect(onEstimar).toHaveBeenCalledTimes(1);
+  });
+
+  it("com estimativa pronta, mostra a faixa e o caminho em vez do convite", async () => {
+    const onEstimar = vi.fn();
+    abrir("enviada", onEstimar, [
+      { id: "e1", nome: "Casa Almeida", rota: "/obras/estimativas/e1", faixa: { minimo: 1860000, maximo: 2120000 } },
+      { id: "e2", nome: "Muro", rota: "/obras/estimativas/escopo/e2", faixa: null },
+    ]);
+    expect(screen.queryByText("Estimar a obra")).not.toBeInTheDocument();
+    expect(screen.getByText(/1\.860\.000,00 a .*2\.120\.000,00/)).toBeInTheDocument();
+    expect(screen.getByText("Abra para ver o valor")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Abrir Muro" })).toHaveAttribute("href", "/obras/estimativas/escopo/e2");
+    await userEvent.click(screen.getByRole("button", { name: "Fazer outra" }));
+    expect(onEstimar).toHaveBeenCalledTimes(1);
+  });
+
+  it("depois do aceite, a estimativa continua à vista, sem oferecer outra", () => {
+    abrir("aceita", vi.fn(), [{ id: "e1", nome: "Casa", rota: "/obras/estimativas/e1", faixa: null }]);
+    expect(screen.getByRole("link", { name: "Abrir Casa" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Fazer outra" })).not.toBeInTheDocument();
   });
 
   it("sem a ação (empresa sem estimativa), não mostra o bloco", () => {
