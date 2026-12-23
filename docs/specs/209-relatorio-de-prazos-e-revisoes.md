@@ -1,6 +1,6 @@
 # SPEC 209: relatório de prazos e revisões
 
-Status: em implementação. Protótipo: Relatórios ("Prazo por disciplina") e diagnóstico da implantação.
+Status: implementada (PR #1366). Protótipo: Relatórios ("Prazo por disciplina") e diagnóstico da implantação.
 Usa a linha de base da SPEC 162 e as revisões da SPEC 183.
 
 ## Problema
