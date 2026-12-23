@@ -46,7 +46,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
         <div className="relative z-10 mx-auto max-w-6xl">
           <Reveal variant="up" className="max-w-3xl">
             <h1 className="mb-5 text-[52px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[40px] max-[850px]:text-[30px] max-[420px]:text-[25px]">
-              {p.headline} <span className="italic text-ink/45">{p.headlineFim}</span>
+              {p.headline} <span className="italic text-ink/55">{p.headlineFim}</span>
             </h1>
             <p className="mb-8 max-w-xl text-[15px] leading-relaxed text-ink-soft md:text-[16px]">{p.lede}</p>
             <div className="flex flex-wrap gap-3">
@@ -88,7 +88,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className="text-[36px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[30px] max-[850px]:text-[25px]">
               O que trava{" "}
-              <span className="italic text-ink/45">
+              <span className="italic text-ink/55">
                 {p.slug === "engenharia" || p.slug === "arquitetura" ? "o escritório hoje" : "a operação hoje"}
               </span>
             </h2>
@@ -110,7 +110,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className="text-[36px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[30px] max-[850px]:text-[25px]">
-              Como a Pilar <span className="italic text-ink/45">organiza</span>
+              Como a Pilar <span className="italic text-ink/55">organiza</span>
             </h2>
           </Reveal>
           <div className="grid gap-4 md:grid-cols-2">
@@ -122,7 +122,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
                     to={`/${f.slug}`}
                     className="group flex h-full flex-col rounded-2xl bg-card-brand-soft p-7 transition-colors hover:bg-card-brand-soft/80"
                   >
-                    <p className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/55">
+                    <p className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
                       <span className={`h-1.5 w-1.5 rounded-full ${m.cor.strong}`} />
                       {m.nome}
                     </p>
@@ -175,7 +175,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className="text-[32px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[850px]:text-[25px]">
-              Planilha, ERP ou <span className="italic text-ink/45">sistema por disciplina?</span>
+              Planilha, ERP ou <span className="italic text-ink/55">sistema por disciplina?</span>
             </h2>
             <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">
               Compare o que cada caminho resolve e o que ele deixa para a sua equipe conferir à mão.
@@ -191,7 +191,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
                     onClick={() => trackCta("ver_comparativo", `publico_${slug}_${c}`)}
                     className="group flex h-full flex-col rounded-2xl border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
                   >
-                    <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">
+                    <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
                       Pilar vs {comp.adversario}
                     </p>
                     <p className="mb-4 flex-1 text-[15px] leading-snug text-ink">{comp.headline}</p>
@@ -220,7 +220,7 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
           <div className="mx-auto max-w-6xl">
             <Reveal variant="up" className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <h2 className="text-[32px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[850px]:text-[25px]">
-                Para ler <span className="italic text-ink/45">antes de decidir</span>
+                Para ler <span className="italic text-ink/55">antes de decidir</span>
               </h2>
               <Link
                 to="/blog"
@@ -236,7 +236,9 @@ export function PublicoPage({ slug }: { slug: PublicoSlug }) {
                   to={`/blog/${a.slug}`}
                   className="group flex h-full flex-col rounded-2xl border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
                 >
-                  <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">{a.categoria}</p>
+                  <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+                    {a.categoria}
+                  </p>
                   <h3 className="mb-3 text-[16.5px] font-medium leading-snug text-ink">{a.titulo}</h3>
                   <span className="mt-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-ink">
                     Ler <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

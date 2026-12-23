@@ -120,7 +120,7 @@ No [módulo Obra](/obra), cada obra tem a sua conta: aporte do cliente, despesa 
 
 - A taxa aparece como linha própria, separada das despesas.
 - O cliente acompanha aporte, despesa com comprovante e saldo pelo [portal do cliente](/portal), por link só de leitura.
-- Cotação de material comparada lado a lado, com a vencedora registrada, e orçamento do fornecedor lido por agente de IA. A IA prepara, você aprova.
+- Cotação de material comparada lado a lado, com a vencedora registrada, e orçamento do fornecedor lido por agente de IA e conferido por você antes de valer.
 - A despesa da obra cai no mesmo financeiro do escritório, no [módulo Gestão](/gestao).
 
 Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário. [Veja os planos](/planos).

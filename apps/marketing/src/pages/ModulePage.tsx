@@ -136,7 +136,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
                   (a frase com a palavra-chave que se busca no Google) abre o parágrafo
                   de apoio, como na home. */}
               <p className="mb-5 text-[58px] font-medium leading-[1.06] tracking-[-0.035em] text-ink max-[1100px]:text-[44px] max-[850px]:text-[32px] max-[420px]:text-[27px]">
-                {modulo.headline} <span className="italic text-ink/45">{modulo.headlineFim}</span>
+                {modulo.headline} <span className="italic text-ink/55">{modulo.headlineFim}</span>
               </p>
               <div className="mb-8 max-w-xl text-[15px] leading-relaxed text-ink-soft md:text-[16px]">
                 <h1 className="inline font-normal">{modulo.seo.h1}.</h1> {modulo.lede}
@@ -173,7 +173,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
                     href={`#${g.id}`}
                     className="group flex h-full items-center gap-3 rounded-xl border border-ink/10 bg-white/70 px-4 py-3 transition-colors hover:border-ink/30 hover:bg-white"
                   >
-                    <span className="text-[12px] font-medium tabular-nums text-ink/50">
+                    <span className="text-[12px] font-medium tabular-nums text-ink-muted">
                       {String(gi + 1).padStart(2, "0")}
                     </span>
                     <span className="flex-1 text-[14px] leading-snug text-ink">{g.titulo}</span>
@@ -196,7 +196,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-14 max-w-2xl md:mb-20">
             <h2 className="text-[40px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[34px] max-[850px]:text-[27px] max-[420px]:text-[24px]">
-              Tudo isto <span className="italic text-ink/45">já roda hoje.</span>
+              Tudo isto <span className="italic text-ink/55">já roda hoje.</span>
             </h2>
           </Reveal>
 
@@ -256,7 +256,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className="text-[40px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[34px] max-[850px]:text-[27px] max-[420px]:text-[24px]">
-              Antes de assinar, <span className="italic text-ink/45">o que todo mundo pergunta.</span>
+              Antes de assinar, <span className="italic text-ink/55">o que todo mundo pergunta.</span>
             </h2>
           </Reveal>
 
@@ -277,7 +277,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className="text-[40px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[34px] max-[850px]:text-[27px] max-[420px]:text-[24px]">
-              Uma frente <span className="italic text-ink/45">puxa a outra.</span>
+              Uma frente <span className="italic text-ink/55">puxa a outra.</span>
             </h2>
           </Reveal>
 
@@ -312,7 +312,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
           <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2 lg:gap-14">
             <Reveal variant="up" className="min-w-0">
               <h2 className={h2}>
-                Financeiro <span className="italic text-ink/45">do cliente.</span>
+                Financeiro <span className="italic text-ink/55">do cliente.</span>
               </h2>
               <p className="mt-5 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
                 Consulte as parcelas do projeto. Na visão de obra, acompanhe a prestação de contas disponibilizada pelo
@@ -337,7 +337,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
           <div className="mx-auto max-w-4xl">
             <Reveal variant="up" className="mb-8 max-w-2xl">
               <h2 className={h2}>
-                Veja {modulo.nome} <span className="italic text-ink/45">na Pilar.</span>
+                Veja {modulo.nome} <span className="italic text-ink/55">na Pilar.</span>
               </h2>
             </Reveal>
             <MidiaProduto midia={midia} />
@@ -349,7 +349,7 @@ export function ModulePage({ slug }: { slug: ModuloSlug }) {
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className={h2}>
-              Explore <span className="italic text-ink/45">os recursos.</span>
+              Explore <span className="italic text-ink/55">os recursos.</span>
             </h2>
           </Reveal>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

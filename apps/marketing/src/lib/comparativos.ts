@@ -463,7 +463,7 @@ export const COMPARATIVOS: Comparativo[] = [
     headlineFim: "Até a primeira disciplina de engenharia entrar.",
     lede: "Há bons sistemas de gestão pensados para o escritório de arquitetura: briefing, proposta, etapas de projeto e financeiro. O escritório de engenharia multidisciplinar tem outra conta: estrutural, hidráulica e elétrica no mesmo contrato, cada uma com seu custo, prazo e aditivo.",
     seo: {
-      titulo: "Software de gestão para arquitetura ou para engenharia multidisciplinar?",
+      titulo: "Software de arquitetura ou de engenharia multidisciplinar?",
       descricao:
         "Sistema pensado só para arquitetura ou feito para escritório de engenharia multidisciplinar? Compare disciplinas, aditivo, margem por projeto e obra.",
       h1: "Pilar vs software de gestão só para arquitetura",
@@ -535,7 +535,7 @@ export const COMPARATIVOS: Comparativo[] = [
     headlineFim: "A Pilar mostra quanto cada projeto rende.",
     lede: "Sistemas simples, de preço baixo, resolvem bem o começo: cliente, proposta, tarefa e cobrança no mesmo lugar. O limite aparece quando o escritório cresce e a pergunta deixa de ser o que fazer hoje, e passa a ser se o projeto está dando lucro.",
     seo: {
-      titulo: "Sistema simples e barato ou sistema completo para escritório de projeto?",
+      titulo: "Sistema simples ou completo para escritório de projeto?",
       descricao:
         "Sistema de gestão simples de preço baixo ou um feito para escritório de projeto? Compare margem por projeto, aditivo, obra, alertas e preço.",
       h1: "Pilar vs sistema simples e barato de gestão de projetos",
@@ -606,7 +606,7 @@ export const COMPARATIVOS: Comparativo[] = [
     headlineFim: "A Pilar cresce com o seu escritório.",
     lede: "Muitas plataformas de gestão cobram por faixa de usuários: quanto mais gente do escritório entra no sistema, mais o plano sobe. Isso desestimula o que dá resultado, que é colocar todo mundo para lançar, aprovar e consultar no mesmo lugar.",
     seo: {
-      titulo: "Plataforma que cobra por usuário ou sistema sem limite de usuários?",
+      titulo: "Sistema que cobra por usuário ou com usuários ilimitados?",
       descricao:
         "Plataforma de gestão com plano por faixa de usuários ou sistema sem limite para escritório de projeto? Compare preço, margem, alertas, IA e obra.",
       h1: "Pilar vs plataforma de gestão que cobra por usuário",
@@ -677,7 +677,7 @@ export const COMPARATIVOS: Comparativo[] = [
     headlineFim: "Compare a gestão do escritório e da obra.",
     lede: "Qual dos dois sistemas acompanha melhor o trabalho de um escritório de engenharia ou arquitetura? Compare os recursos descritos nos sites oficiais.",
     seo: {
-      titulo: "Pilar x Vobi: gestão para escritório de engenharia e arquitetura | Pilar",
+      titulo: "Pilar x Vobi: gestão para engenharia e arquitetura",
       descricao:
         "Pilar x Vobi: compare gestão para escritório de engenharia e arquitetura. Fluxo do lead à margem, preço por escritório e portal do cliente. Veja a diferença.",
       h1: "Pilar x Vobi",
@@ -774,7 +774,7 @@ export const COMPARATIVOS: Comparativo[] = [
     headlineFim: "Compare obra e escritório.",
     lede: "Qual sistema atende uma obra pequena e também organiza o escritório? Compare os recursos e os preços publicados nos sites oficiais.",
     seo: {
-      titulo: "Pilar x Mais Controle: gestão de obra pequena e escritório | Pilar",
+      titulo: "Pilar x Mais Controle: gestão de obra e escritório",
       descricao:
         "Pilar x Mais Controle: compare gestão para obra pequena e escritório de engenharia e arquitetura. Previsto x realizado, diário e margem em um só lugar.",
       h1: "Pilar x Mais Controle",
@@ -880,7 +880,7 @@ export const COMPARATIVOS: Comparativo[] = [
     headlineFim: "Gestão para escritórios e obras.",
     lede: "Qual sistema serve para um escritório de engenharia ou arquitetura que não opera como uma grande construtora? Compare o foco e os recursos descritos nos sites oficiais.",
     seo: {
-      titulo: "Pilar x Sienge: gestão leve para escritório de engenharia | Pilar",
+      titulo: "Pilar x Sienge: gestão leve para escritório de engenharia",
       descricao:
         "Pilar x Sienge: compare gestão para escritório de engenharia e arquitetura. Fluxo do lead à margem, sem ERP pesado, preço por escritório. Veja a diferença.",
       h1: "Pilar x Sienge",

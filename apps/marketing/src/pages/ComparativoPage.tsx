@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import { COMPARATIVOS_POR_SLUG, type ComparativoSlug } from "../lib/comparativos";
+import { COMPARATIVOS_NAV } from "../lib/navegacao";
 import { useJsonLd, usePageMeta } from "../lib/seo";
 import { CTASection } from "../components/CTASection";
 import { HeroBackdrop } from "../components/hero/HeroBackdrop";
@@ -41,7 +42,7 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
         <div className="relative z-10 mx-auto max-w-6xl">
           <Reveal variant="up" className="max-w-3xl">
             <p className="mb-5 text-[52px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[40px] max-[850px]:text-[30px] max-[420px]:text-[25px]">
-              {c.headline} <span className="italic text-ink/45">{c.headlineFim}</span>
+              {c.headline} <span className="italic text-ink/55">{c.headlineFim}</span>
             </p>
             {/* O H1 (frase da busca) abre o parágrafo de apoio, como na home e nos
                 módulos, em vez de uma etiqueta em caixa-alta acima da headline. */}
@@ -49,7 +50,7 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
               <h1 className="inline font-normal">{c.seo.h1}.</h1> {c.lede}
             </div>
 
-            <BotoesCta local={`vs_${slug}`} />
+            <BotoesCta local={`vs_${slug}`} demoPrimeiro />
           </Reveal>
         </div>
       </section>
@@ -122,7 +123,7 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className="text-[32px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[850px]:text-[25px]">
               Quando vale{" "}
-              <span className="italic text-ink/45">{comparacaoDireta ? "avaliar o encaixe" : "a pena migrar"}</span>
+              <span className="italic text-ink/55">{comparacaoDireta ? "avaliar o encaixe" : "a pena migrar"}</span>
             </h2>
           </Reveal>
 
@@ -198,6 +199,28 @@ export function ComparativoPage({ slug }: { slug: ComparativoSlug }) {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* As comparações não ficam no menu nem no rodapé: sem esta lista, algumas não
+          recebiam link de página nenhuma. */}
+      <section className="bg-paper px-5 pb-16 md:px-10 md:pb-24">
+        <nav aria-labelledby="outras-comparacoes" className="mx-auto max-w-5xl">
+          <h2 id="outras-comparacoes" className="mb-5 text-[20px] font-medium tracking-[-0.02em] text-ink">
+            Outras comparações
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {COMPARATIVOS_NAV.filter((outro) => outro.slug !== slug).map((outro) => (
+              <li key={outro.slug}>
+                <Link
+                  to={`/vs/${outro.slug}`}
+                  className="inline-flex rounded-control border border-paper-border bg-white px-3.5 py-2 text-[13.5px] text-ink-soft transition-colors hover:border-ink/30 hover:text-ink"
+                >
+                  {outro.adversario}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </section>
 
       <CTASection />

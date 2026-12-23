@@ -323,6 +323,14 @@ describe("páginas de módulo e comparação", () => {
     for (const l of c.linhas) expect(within(container).getAllByText(l.criterio).length).toBeGreaterThan(0);
     for (const f of c.faq) expect(screen.getByText(f.pergunta)).toBeInTheDocument();
     expect(document.title).toBe(tituloParaBusca(`${c.seo.titulo} | Pilar`));
+    // Toda comparação recebe link das outras (fora do menu e do rodapé, era o que faltava).
+    const outras = screen.getByRole("navigation", { name: "Outras comparações" });
+    expect(links(outras).map((a) => a.getAttribute("href"))).toEqual(
+      COMPARATIVOS.filter((o) => o.slug !== c.slug).map((o) => `/vs/${o.slug}`)
+    );
+    // A demonstração é o primeiro botão da abertura (DECISOES.md).
+    const botoes = links(container).filter((a) => ["/planos", DEMO_PATH].includes(a.getAttribute("href")!));
+    expect(botoes[0]).toHaveAttribute("href", DEMO_PATH);
   });
 });
 

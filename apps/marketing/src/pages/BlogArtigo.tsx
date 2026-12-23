@@ -152,12 +152,12 @@ function ArtigoAberto({ artigo }: { artigo: Artigo }) {
               )}
 
               <aside className="mt-14 rounded-2xl bg-card-brand-soft p-7 md:p-9">
-                <p className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55">
+                <p className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted">
                   <span className={`h-1.5 w-1.5 rounded-full ${modulo.cor.strong}`} />
                   {modulo.nome}
                 </p>
                 <p className="mb-3 text-[24px] font-medium leading-[1.15] tracking-[-0.025em] text-ink">
-                  {modulo.headline} <span className="italic text-ink/45">{modulo.headlineFim}</span>
+                  {modulo.headline} <span className="italic text-ink/55">{modulo.headlineFim}</span>
                 </p>
                 <p className="mb-6 text-[14.5px] leading-relaxed text-ink-soft">{modulo.lede}</p>
                 <div className="flex flex-wrap items-center gap-4">
@@ -178,7 +178,9 @@ function ArtigoAberto({ artigo }: { artigo: Artigo }) {
             {secoes.length > 2 && (
               <aside className="hidden lg:block">
                 <nav aria-label="Neste artigo" className="sticky top-28">
-                  <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">Neste artigo</p>
+                  <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+                    Neste artigo
+                  </p>
                   <ol className="flex flex-col gap-2.5 border-l border-paper-border pl-4">
                     {secoes.map((s) => (
                       <li key={s.id}>
@@ -208,7 +210,9 @@ function ArtigoAberto({ artigo }: { artigo: Artigo }) {
                   to={`/blog/${a.slug}`}
                   className="group flex h-full flex-col rounded-2xl border border-paper-border/80 p-6 transition-colors hover:border-ink/25"
                 >
-                  <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink/50">{a.categoria}</p>
+                  <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+                    {a.categoria}
+                  </p>
                   <h3 className="mb-3 text-[17px] font-medium leading-snug text-ink">{a.titulo}</h3>
                   <span className="mt-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-ink">
                     Ler <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

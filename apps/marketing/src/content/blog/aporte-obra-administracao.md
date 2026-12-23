@@ -105,7 +105,7 @@ No [módulo Obra](/obra), cada obra tem a sua conta.
 
 - Aporte do cliente, despesa com comprovante, saldo e a sua taxa de administração calculada a cada lançamento.
 - [Portal do cliente](/portal) pelo navegador: quem contratou obra vê aporte, despesa com comprovante e saldo.
-- Cotações de fornecedores comparadas lado a lado, com orçamento lido por agente de IA a partir da foto ou do PDF. A IA prepara, você aprova.
+- Cotações de fornecedores comparadas lado a lado, com orçamento lido por agente de IA a partir da foto ou do PDF. Você confere os valores antes de aprovar.
 - Estoque do canteiro com entrada, saída e saldo valorizado, para ver o dinheiro do cliente parado em material.
 
 Os planos começam em R$ 299 por mês por escritório, sem cobrança por usuário. [Veja os planos](/planos).

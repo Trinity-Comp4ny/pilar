@@ -79,7 +79,7 @@ O PostHog agora só carrega depois do consentimento de cookies. O JavaScript ini
 Cadastre o Pilar com descrição, preço e prints em:
 
 - Capterra (capterra.com.br) e GetApp: o cadastro de um costuma valer para os dois e para o Software Advice
-- B2B Stack (b2bstack.com.br)
+- B2B Stack: **feito**, perfil em https://www.b2bstack.com.br/product/pilar (conferido em 2026-12-22)
 - G2
 
 Atualize `diretorios.quantidade` e a `lista` no checklist.

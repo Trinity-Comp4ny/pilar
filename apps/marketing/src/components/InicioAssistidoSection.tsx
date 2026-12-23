@@ -20,7 +20,7 @@ export function InicioAssistidoSection({ contexto }: { contexto: string }) {
             id="inicio-assistido-titulo"
             className="mb-4 text-[36px] font-medium leading-[1.08] tracking-[-0.035em] text-ink max-[1100px]:text-[30px] max-[850px]:text-[25px]"
           >
-            Comece por uma rotina <span className="italic text-ink/45">do escritório.</span>
+            Comece por uma rotina <span className="italic text-ink/55">do escritório.</span>
           </h2>
           <p className="text-[15px] leading-relaxed text-ink-soft">
             Você pode contratar pelo site e começar pelos projetos ativos. A ajuda para entrar e os canais de

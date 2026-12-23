@@ -44,13 +44,13 @@ export function Catalogo() {
       <Abertura>
         <Reveal variant="up" className="max-w-3xl">
           <h1 className={`mb-5 ${h1Grande}`}>
-            Funcionalidades <span className="italic text-ink/45">da Pilar.</span>
+            Funcionalidades <span className="italic text-ink/55">da Pilar.</span>
           </h1>
           <p className="mb-6 max-w-xl text-[15px] leading-relaxed text-ink-soft md:text-[16px]">
             Explore as ferramentas do escritório, do canteiro e do cliente. São {AREAS.length} áreas e {total} páginas
             de recurso, cada uma com passo a passo e captura da tela.
           </p>
-          <BotoesCta local="catalogo" />
+          <BotoesCta local="catalogo" demoPrimeiro />
         </Reveal>
       </Abertura>
 
@@ -175,7 +175,7 @@ export function RecursoPage({ slug }: { slug: (typeof PAGINAS_RECURSO)[number]["
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-8 max-w-2xl">
             <h2 className={h2Grande}>
-              Como <span className="italic text-ink/45">funciona.</span>
+              Como <span className="italic text-ink/55">funciona.</span>
             </h2>
           </Reveal>
           <ol className="grid gap-4 md:grid-cols-3">
@@ -204,7 +204,7 @@ export function RecursoPage({ slug }: { slug: (typeof PAGINAS_RECURSO)[number]["
           <div className="mx-auto max-w-6xl">
             <Reveal variant="up" className="mb-8 max-w-2xl">
               <h2 className={h2Grande}>
-                Mais em <span className="italic text-ink/45">{area.titulo}.</span>
+                Mais em <span className="italic text-ink/55">{area.titulo}.</span>
               </h2>
             </Reveal>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -255,7 +255,7 @@ export function AgentesPage() {
             Todas as funcionalidades
           </Link>
           <h1 className={`mb-5 ${h1Grande}`}>
-            Agentes de IA <span className="italic text-ink/45">para escritórios de engenharia.</span>
+            Agentes de IA <span className="italic text-ink/55">para escritórios de engenharia.</span>
           </h1>
           <p className="max-w-xl text-[15px] leading-relaxed text-ink-soft md:text-[16px]">
             Descreva o que aconteceu, confira o rascunho e confirme o lançamento quando estiver certo.

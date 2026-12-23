@@ -54,7 +54,7 @@ export function Planos() {
         <div className="relative z-10 mx-auto max-w-6xl">
           <Reveal variant="up" className="mb-12 max-w-2xl">
             <p className="mb-4 text-[58px] font-medium leading-[1.06] tracking-[-0.035em] text-ink max-[1100px]:text-[44px] max-[850px]:text-[32px] max-[420px]:text-[27px]">
-              Um preço por escritório. <span className="italic text-ink/45">Sem contar cabeças.</span>
+              Um preço por escritório. <span className="italic text-ink/55">Sem contar cabeças.</span>
             </p>
             {/* Sem "voltar para a home": o logo do header já leva ao início, como em
                 toda página. O H1 (frase da busca) abre o parágrafo de apoio. */}
