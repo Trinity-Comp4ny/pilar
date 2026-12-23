@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MenuDaAcao, type OpcaoDaAcao } from "@/components/MenuDaAcao";
 import { MobileFab } from "@/components/MobileFab";
-import { useTelaEstreita } from "@/hooks/use-tela-estreita";
+import { useTelaEstreita, useTelaMedia } from "@/hooks/use-tela-estreita";
 import { usePermissions } from "@/hooks/usePermissions";
 import type { Feature } from "@/lib/permissions";
 import { useAtalhoDeTecla } from "@/hooks/useAtalhoDeTecla";
@@ -50,7 +50,7 @@ interface PageHeaderProps {
   center?: React.ReactNode;
   /**
    * Ações secundárias como dados: botões contornados no desktop e um menu "⋯" no
-   * celular (e no tablet, quando são duas ou mais), onde vários botões com texto não cabem ao lado do título (o "Portal do
+   * celular (e no tablet, quando são duas ou mais em pé ou quatro ou mais deitado), onde vários botões com texto não cabem ao lado do título (o "Portal do
    * cliente" do projeto ficava fora da tela sem como alcançar, feedback do dono 12/11).
    * `destaque` pinta o botão com a marca no desktop (ex.: "Retomar projeto").
    * `perigo` (excluir) fica no fim do menu "Mais ações" também no computador, longe do que se usa todo dia.
@@ -96,9 +96,11 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
 
   const temTrilha = !!breadcrumbs?.length;
 
-  // No tablet em pé, dois ou mais botões com texto empurravam a ação principal para fora da tela.
+  // No tablet em pé, dois ou mais botões com texto empurravam a ação principal para fora da tela;
+  // deitado, quatro ou mais reduziam o nome da página a uma letra.
   const telaEstreita = useTelaEstreita();
-  const acoesNoMenu = isMobile || (telaEstreita && acoesNormais.length > 1);
+  const telaMedia = useTelaMedia();
+  const acoesNoMenu = isMobile || (telaEstreita && acoesNormais.length > 1) || (telaMedia && acoesNormais.length > 3);
 
   // Atalho "/": foca a busca quando nenhum campo está em edição (spec 002, req. 3).
   useEffect(() => {

@@ -6,8 +6,11 @@ import { Plus } from "lucide-react";
 import { esquecerLugares, lembrarEndereco } from "@/lib/voltarAoLugar";
 import { PageHeader } from "./PageHeader";
 
-const telaEstreita = vi.hoisted(() => ({ valor: false }));
-vi.mock("@/hooks/use-tela-estreita", () => ({ useTelaEstreita: () => telaEstreita.valor }));
+const telaEstreita = vi.hoisted(() => ({ valor: false, media: false }));
+vi.mock("@/hooks/use-tela-estreita", () => ({
+  useTelaEstreita: () => telaEstreita.valor,
+  useTelaMedia: () => telaEstreita.media,
+}));
 
 // O header depende de contexto de sidebar e permissões; nos testes, mocka os dois.
 vi.mock("@/components/ui/sidebar", () => ({
@@ -27,6 +30,7 @@ function renderAt(path: string, ui: React.ReactElement) {
 describe("PageHeader", () => {
   beforeEach(() => {
     telaEstreita.valor = false;
+    telaEstreita.media = false;
     getButtonPropsMock.mockReset();
     getButtonPropsMock.mockReturnValue({ disabled: false, title: "", "aria-disabled": false });
   });
@@ -43,6 +47,18 @@ describe("PageHeader", () => {
     renderAt("/x", <PageHeader title="X" acoes={[acao("Editar")]} />);
     expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
+  });
+
+  it("no tablet deitado, só quatro ou mais ações vão para o menu", () => {
+    telaEstreita.media = true;
+    const acoes = ["A", "B", "C", "D"].map((label) => ({ label, icon: Plus, onClick: vi.fn() }));
+    const tres = renderAt("/x", <PageHeader title="X" acoes={acoes.slice(0, 3)} />);
+    expect(screen.getByRole("button", { name: "C" })).toBeInTheDocument();
+    tres.unmount();
+
+    renderAt("/x", <PageHeader title="X" acoes={acoes} />);
+    expect(screen.queryByRole("button", { name: "D" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mais ações" })).toBeInTheDocument();
   });
 
   it("renderiza só com title (compat com uso antigo)", () => {
