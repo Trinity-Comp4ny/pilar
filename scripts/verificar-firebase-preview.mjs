@@ -54,7 +54,24 @@ async function verificarPagina(origem, rota, requisitar, headers) {
   return resposta.text();
 }
 
-export async function verificarHosting({ origem, alvo, release, noindex }, requisitar = fetch) {
+async function verificarMarkdown(origem, requisitar) {
+  for (const [rota, status] of [
+    ["/", 200],
+    ["/__hosting-smoke-missing__", 404],
+  ]) {
+    const resposta = await requisitar(new URL(rota, origem), {
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+      headers: { Accept: "text/markdown" },
+    });
+    exigir(resposta.status === status, rota, `Markdown: HTTP ${resposta.status}, esperado ${status}`);
+    exigir(/text\/markdown/i.test(resposta.headers.get("content-type") ?? ""), rota, "Markdown não negociado");
+    exigir(/\baccept\b(?!-)/i.test(resposta.headers.get("vary") ?? ""), rota, "Vary sem Accept");
+    await resposta.body?.cancel();
+  }
+}
+
+export async function verificarHosting({ origem, alvo, release, noindex, markdown }, requisitar = fetch) {
   const rota = alvo === "app" ? "/login" : "/engenharia";
   // O header só existe no app fora de produção; `noindex` indefinido não confere nada.
   if (noindex !== undefined) {
@@ -121,6 +138,7 @@ export async function verificarHosting({ origem, alvo, release, noindex }, requi
       }
     )
   );
+  if (markdown) await verificarMarkdown(origem, requisitar);
   const checkout = "/checkout?plano=pro&utm_source=hosting-smoke";
   const redirecionamento = await requisitar(new URL(checkout, origem), {
     redirect: "manual",
@@ -169,7 +187,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       ? `https://${site}.web.app`
       : obterUrlPreview(JSON.parse(readFileSync(arquivo, "utf8")), site, canal);
   const noindex = alvo === "app" ? canal !== "live" : undefined;
-  await comRetentativas(() => verificarHosting({ origem, alvo, release: process.env.SENTRY_RELEASE, noindex }));
+  const markdown = alvo === "marketing" && Boolean(process.env.MARKDOWN_SERVICE);
+  await comRetentativas(() =>
+    verificarHosting({ origem, alvo, release: process.env.SENTRY_RELEASE, noindex, markdown })
+  );
   const resumo = `Firebase ${publico ? "domínio público" : canal} (${alvo}) validado: ${origem}`;
   console.log(resumo);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `url=${origem}\n`);

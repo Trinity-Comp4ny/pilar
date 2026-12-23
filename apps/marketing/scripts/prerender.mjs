@@ -23,6 +23,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import { createServer } from "vite";
+import { paginaEmMarkdown } from "./html-para-markdown.mjs";
 import { validarPublicacao } from "./verificar-publicacao.mjs";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
@@ -315,6 +316,19 @@ async function main() {
       instalarDocumento(dom);
       try {
         const desmontar = await renderizar(rota);
+        if (rota === "/") {
+          const markdown = paginaEmMarkdown(dom.window.document, `${BASE}/`);
+          writeFileSync(join(DIST, "index.md"), markdown);
+          // Termo de busca que a página não mostra não vale: o build reprova.
+          const termos = dom.window.document.querySelector('meta[name="keywords"]')?.getAttribute("content") ?? "";
+          const ausentes = termos.split(", ").filter((t) => !markdown.toLowerCase().includes(t));
+          if (ausentes.length) throw new Error(`keywords fora do texto da home: ${ausentes.join(", ")}`);
+          const alternativa = dom.window.document.createElement("link");
+          alternativa.rel = "alternate";
+          alternativa.type = "text/markdown";
+          alternativa.href = `${BASE}/index.md`;
+          dom.window.document.head.appendChild(alternativa);
+        }
         let html = dom.serialize();
         if (rota === "/") html = embutirCssCritico(html);
         await desmontar();

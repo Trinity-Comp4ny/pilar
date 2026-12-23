@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const [entrada] = process.argv.slice(2);
-const { SITE_ID, CANAL, ALVO } = process.env;
+const { SITE_ID, CANAL, ALVO, MARKDOWN_SERVICE, MARKDOWN_REGION } = process.env;
 if (!entrada || !SITE_ID || !CANAL || !ALVO) {
   console.error("Informe o firebase.*.json e as variáveis SITE_ID, CANAL e ALVO.");
   process.exit(2);
@@ -21,6 +21,18 @@ if (ALVO === "app" && CANAL !== "live") {
   const base = config.hosting.headers.find((h) => h.source === "**");
   if (!base) throw new Error(`${entrada}: regra de header "**" ausente, o noindex não seria aplicado.`);
   base.headers.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+}
+
+// Só quando o serviço de Markdown está ligado: a home e as URLs inexistentes vão para o
+// Cloud Run. Arquivo estático tem prioridade sobre rewrite, por isso os dois ficam de fora.
+if (ALVO === "marketing" && MARKDOWN_SERVICE) {
+  config.hosting.ignore = ["firebase.json", "index.html", "404.html"];
+  config.hosting.rewrites = [
+    {
+      source: "**",
+      run: { serviceId: MARKDOWN_SERVICE, region: MARKDOWN_REGION || "southamerica-east1", pinTag: true },
+    },
+  ];
 }
 
 writeFileSync("firebase.json", JSON.stringify(config, null, 2) + "\n");

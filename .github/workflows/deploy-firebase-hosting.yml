@@ -43,6 +43,7 @@ on:
       - "apps/marketing/firebase.marketing.json"
       - "scripts/gerar-firebase-config.mjs"
       - "scripts/preparar-firebase-deploy.mjs"
+      - "apps/marketing/server/**"
       - "scripts/verificar-firebase-ambiente.mjs"
       - "scripts/verificar-firebase-preview.mjs"
       - "playwright.firebase.config.ts"
@@ -107,6 +108,9 @@ jobs:
       SENTRY_ORG: ${{ vars.SENTRY_ORG }}
       SENTRY_PROJECT: ${{ matrix.alvo == 'app' && vars.SENTRY_PROJECT || '' }}
       FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT_ID }}
+      # Markdown para agentes na landing. Vazio = desligado (docs/operations/MARKDOWN_PARA_AGENTES.md).
+      MARKDOWN_SERVICE: ${{ matrix.alvo == 'marketing' && vars.MARKETING_MARKDOWN_SERVICE || '' }}
+      MARKDOWN_REGION: ${{ vars.MARKETING_MARKDOWN_REGION || 'southamerica-east1' }}
       SITE_ID: ${{ matrix.alvo == 'app' && vars.FIREBASE_SITE_APP || vars.FIREBASE_SITE_MARKETING }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -126,6 +130,16 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Publicar o serviço de Markdown da landing
+        if: env.MARKDOWN_SERVICE != ''
+        run: |
+          CTX="$RUNNER_TEMP/markdown"
+          mkdir -p "$CTX/site"
+          cp apps/marketing/server/server.mjs apps/marketing/server/Dockerfile "$CTX/"
+          cp apps/marketing/dist/{index.html,index.md,404.html,404.md} "$CTX/site/"
+          gcloud run deploy "$MARKDOWN_SERVICE" --source "$CTX" --project "$FIREBASE_PROJECT" \
+            --region "$MARKDOWN_REGION" --allow-unauthenticated --max-instances 5 --quiet
 
       - name: Publicar
         run: |
