@@ -15,6 +15,8 @@ import { ContaFormDialog } from "../components/ContaFormDialog";
 import { CartaoFormDialog } from "../components/CartaoFormDialog";
 import { ContaDetailPanel } from "../components/ContaDetailPanel";
 import { CartaoDetailPanel } from "../components/CartaoDetailPanel";
+import { MaquininhaDetailPanel } from "../components/MaquininhaDetailPanel";
+import { MaquininhaFormDialog } from "../components/MaquininhaFormDialog";
 import { CarteiraOverview } from "../components/CarteiraOverview";
 import { FaturasCartaoTable } from "../components/FaturasCartaoTable";
 import { FaturaDetailDialog } from "../components/FaturaDetailDialog";
@@ -27,7 +29,19 @@ import {
   type ContaItem,
   type CartaoItem,
 } from "../hooks/useContasCartoes";
+import { useMaquininhas } from "@/hooks/useMaquininhas";
+import type { Maquininha } from "@/lib/maquininha";
+import { useExcluirMaquininha } from "../hooks/useMaquininhasMutations";
 import { useContas, useFaturasPendentes, type Fatura } from "../hooks/useFaturas";
+
+const EXCLUSAO = {
+  conta: { rotulo: "conta", aviso: "A conta será desativada e não aparecerá mais nos lançamentos." },
+  cartao: { rotulo: "cartão", aviso: "O cartão será desativado e não aparecerá mais nos lançamentos." },
+  maquininha: {
+    rotulo: "maquininha",
+    aviso: "Ela sai das opções de novas vendas. As vendas já lançadas continuam com a taxa delas.",
+  },
+};
 
 export default function Carteira() {
   const formatCurrency = useMoneyMask();
@@ -40,6 +54,8 @@ export default function Carteira() {
   const contas = contasQuery.data ?? [];
   const cartoes = cartoesQuery.data ?? [];
   const faturasPendentes = faturasPendentesQuery.data ?? [];
+  const { data: maquininhas = [] } = useMaquininhas();
+  const excluirMaquininha = useExcluirMaquininha();
   const loading = contasQuery.isLoading || cartoesQuery.isLoading;
   const loadError = contasQuery.isError || cartoesQuery.isError;
   const reload = () => {
@@ -56,7 +72,16 @@ export default function Carteira() {
 
   const [panelConta, setPanelConta] = useState<ContaItem | null>(null);
   const [panelCartao, setPanelCartao] = useState<CartaoItem | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<{ type: "conta" | "cartao"; id: string; nome: string } | null>(null);
+  // Pelo id: depois de editar, o painel mostra o que acabou de ser salvo.
+  const [panelMaquininhaId, setPanelMaquininhaId] = useState<string | null>(null);
+  const panelMaquininha = maquininhas.find((m) => m.id === panelMaquininhaId);
+  const [maquininhaForm, setMaquininhaForm] = useState<{ aberto: boolean; alvo: Maquininha | null }>({
+    aberto: false,
+    alvo: null,
+  });
+  const [deleteTarget, setDeleteTarget] = useState<{ type: keyof typeof EXCLUSAO; id: string; nome: string } | null>(
+    null
+  );
   const { canEdit } = useFeatureAccess("financeiro");
 
   // Fatura: detalhe + pagamento (disparados pelo overview e pelo painel do cartão)
@@ -144,6 +169,8 @@ export default function Carteira() {
 
     if (type === "conta") {
       deleteConta.mutate(id, { onSuccess: () => setPanelConta(null) });
+    } else if (type === "maquininha") {
+      excluirMaquininha.mutate(id, { onSuccess: () => setPanelMaquininhaId(null) });
     } else {
       deleteCartao.mutate(id, { onSuccess: () => setPanelCartao(null) });
     }
@@ -179,10 +206,13 @@ export default function Carteira() {
   const selectCartao = (cartao: CartaoItem) => {
     setPanelCartao(cartao);
     setPanelConta(null);
+    setPanelMaquininhaId(null);
   };
 
   // Cartões pagos pela conta selecionada (mini-lista no painel da conta)
   const cartoesDaConta = panelConta ? cartoes.filter((c) => c.conta_pagamento_id === panelConta.id) : [];
+
+  const alvoExclusao = EXCLUSAO[deleteTarget?.type ?? "conta"];
 
   return (
     <>
@@ -218,7 +248,27 @@ export default function Carteira() {
                 onSelectConta={(conta) => {
                   setPanelConta(conta);
                   setPanelCartao(null);
+                  setPanelMaquininhaId(null);
                 }}
+                maquininhas={maquininhas}
+                maquininhaAtiva={panelMaquininhaId}
+                onSelectMaquininha={(id) => {
+                  setPanelMaquininhaId(id);
+                  setPanelConta(null);
+                  setPanelCartao(null);
+                }}
+                adicionarMaquininha={
+                  canEdit ? (
+                    <Button
+                      variant="ghost"
+                      className="h-6 w-6"
+                      aria-label="Adicionar maquininha"
+                      onClick={() => setMaquininhaForm({ aberto: true, alvo: null })}
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </Button>
+                  ) : null
+                }
                 onSelectCartao={selectCartao}
                 contaDialog={
                   canEdit ? (
@@ -251,7 +301,17 @@ export default function Carteira() {
 
               {/* Painel de detalhes */}
               <div className="flex-1 p-6">
-                {panelConta && !panelCartao ? (
+                {panelMaquininha ? (
+                  <MaquininhaDetailPanel
+                    maquininha={panelMaquininha}
+                    contas={contas}
+                    canEdit={canEdit}
+                    onEdit={() => setMaquininhaForm({ aberto: true, alvo: panelMaquininha })}
+                    onDelete={() =>
+                      setDeleteTarget({ type: "maquininha", id: panelMaquininha.id, nome: panelMaquininha.nome })
+                    }
+                  />
+                ) : panelConta && !panelCartao ? (
                   <div className="space-y-6">
                     <ContaDetailPanel
                       conta={panelConta}
@@ -374,6 +434,15 @@ export default function Carteira() {
         />
       )}
 
+      {canEdit && (
+        <MaquininhaFormDialog
+          open={maquininhaForm.aberto}
+          onOpenChange={(aberto) => setMaquininhaForm((f) => ({ ...f, aberto }))}
+          maquininha={maquininhaForm.alvo}
+          contas={contas}
+        />
+      )}
+
       <FaturaDetailDialog
         fatura={faturaDetalhe}
         open={isFaturaDetalheOpen}
@@ -398,14 +467,10 @@ export default function Carteira() {
           if (!open) setDeleteTarget(null);
         }}
         onConfirm={confirmDelete}
-        title={`Excluir ${deleteTarget?.type === "conta" ? "conta" : "cartão"}?`}
+        title={`Excluir ${alvoExclusao.rotulo}?`}
         itemName={deleteTarget?.nome}
-        description={
-          deleteTarget?.type === "conta"
-            ? "A conta será desativada e não aparecerá mais nos lançamentos."
-            : "O cartão será desativado e não aparecerá mais nos lançamentos."
-        }
-        confirmText={deleteTarget?.type === "conta" ? "Excluir conta" : "Excluir cartão"}
+        description={alvoExclusao.aviso}
+        confirmText={`Excluir ${alvoExclusao.rotulo}`}
       />
     </>
   );

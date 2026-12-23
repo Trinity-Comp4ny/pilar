@@ -11,6 +11,15 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-23 · Venda no cartão entra cheia e a taxa vira despesa
+
+**Decisão:** a receita fica com o valor que o cliente pagou, e a taxa da maquininha entra sozinha como despesa ligada a ela.
+
+Contexto: assim o saldo bate com o banco e dá para ver quanto se gasta com taxas no mês. Cada maquininha diz se a venda
+parcelada cai mês a mês ou de uma vez. Detalhe na [SPEC 212](../specs/212-maquininhas-de-cartao.md).
+
+**Supera:** nada. As taxas de Propostas continuam valendo, e a calculadora passa a somar as maquininhas.
+
 ## 2026-12-22 · Demonstração é o botão principal também nos comparativos e em Funcionalidades
 
 **Decisão:** em `/vs/*` e `/funcionalidades`, "Agendar demonstração" passa a ser o botão principal da abertura e

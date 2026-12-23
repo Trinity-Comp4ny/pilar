@@ -3,6 +3,7 @@ import { MoneyInput } from "@/components/forms/MoneyInput";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { valorDaTaxa } from "@/lib/maquininha";
 import { calcularPagamento, type ValoresPagamento } from "@/lib/pagamento";
 
 const AJUSTES = [
@@ -15,17 +16,21 @@ const AJUSTES = [
 export function CamposPagamento({
   saldo,
   receita,
+  taxaPct = 0,
   value,
   onChange,
 }: {
   saldo: number;
   receita: boolean;
+  /** Venda no cartão: a taxa sai do que cai na conta (SPEC 212). */
+  taxaPct?: number;
   value: ValoresPagamento;
   onChange: (v: ValoresPagamento) => void;
 }) {
   const dinheiro = useMoneyMask();
   const [ajustes, setAjustes] = useState(false);
   const conta = calcularPagamento(saldo, value);
+  const taxa = valorDaTaxa(conta.movido, taxaPct);
 
   return (
     <div className="space-y-3">
@@ -62,10 +67,11 @@ export function CamposPagamento({
           <p className="text-danger-mid">{conta.erro}</p>
         ) : (
           <>
-            {conta.movido !== conta.principal && (
+            {(conta.movido !== conta.principal || taxa > 0) && (
               <p className="text-muted-foreground">
                 {receita ? "Entra na conta" : "Sai da conta"}{" "}
-                <span className="font-medium tabular-nums text-foreground">{dinheiro(conta.movido)}</span>
+                <span className="font-medium tabular-nums text-foreground">{dinheiro(conta.movido - taxa)}</span>
+                {taxa > 0 && `, sem a taxa de ${dinheiro(taxa)} do cartão`}
               </p>
             )}
             {conta.resta > 0 && (

@@ -2426,6 +2426,7 @@ export type Database = {
           recorrente: boolean | null
           status: Database["public"]["Enums"]["status_financeiro"] | null
           tags: string[] | null
+          taxa_de_receita_id: string | null
           updated_at: string | null
           updated_by: string | null
           valor: number
@@ -2466,6 +2467,7 @@ export type Database = {
           recorrente?: boolean | null
           status?: Database["public"]["Enums"]["status_financeiro"] | null
           tags?: string[] | null
+          taxa_de_receita_id?: string | null
           updated_at?: string | null
           updated_by?: string | null
           valor: number
@@ -2506,6 +2508,7 @@ export type Database = {
           recorrente?: boolean | null
           status?: Database["public"]["Enums"]["status_financeiro"] | null
           tags?: string[] | null
+          taxa_de_receita_id?: string | null
           updated_at?: string | null
           updated_by?: string | null
           valor?: number
@@ -2594,6 +2597,13 @@ export type Database = {
             columns: ["projeto_id"]
             isOneToOne: false
             referencedRelation: "projetos_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "despesas_taxa_de_receita_id_fkey"
+            columns: ["taxa_de_receita_id"]
+            isOneToOne: false
+            referencedRelation: "receitas"
             referencedColumns: ["id"]
           },
         ]
@@ -5406,6 +5416,73 @@ export type Database = {
             columns: ["etapa_id"]
             isOneToOne: false
             referencedRelation: "lead_etapas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maquininhas: {
+        Row: {
+          conta_id: string | null
+          created_at: string
+          deleted_at: string | null
+          dias_credito: number
+          dias_debito: number
+          empresa_id: string
+          id: string
+          nome: string
+          recebimento: string
+          taxa_debito: number
+          taxas_credito: Json
+          updated_at: string
+        }
+        Insert: {
+          conta_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          dias_credito?: number
+          dias_debito?: number
+          empresa_id: string
+          id?: string
+          nome: string
+          recebimento?: string
+          taxa_debito?: number
+          taxas_credito?: Json
+          updated_at?: string
+        }
+        Update: {
+          conta_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          dias_credito?: number
+          dias_debito?: number
+          empresa_id?: string
+          id?: string
+          nome?: string
+          recebimento?: string
+          taxa_debito?: number
+          taxas_credito?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maquininhas_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "contas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maquininhas_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "view_financas_resumo"
+            referencedColumns: ["conta_id"]
+          },
+          {
+            foreignKeyName: "maquininhas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
         ]
@@ -11267,6 +11344,9 @@ export type Database = {
           import_batch_id: string | null
           import_line_hash: string | null
           juros: number
+          maquininha_id: string | null
+          maquininha_parcelas: number | null
+          maquininha_taxa_pct: number | null
           multa: number
           nota_fiscal: string | null
           obra_lancamento_origem_id: string | null
@@ -11279,6 +11359,7 @@ export type Database = {
           recorrente: boolean
           status: Database["public"]["Enums"]["status_financeiro"] | null
           tags: string[] | null
+          taxa_maquininha: number | null
           updated_at: string | null
           updated_by: string | null
           valor: number
@@ -11305,6 +11386,9 @@ export type Database = {
           import_batch_id?: string | null
           import_line_hash?: string | null
           juros?: number
+          maquininha_id?: string | null
+          maquininha_parcelas?: number | null
+          maquininha_taxa_pct?: number | null
           multa?: number
           nota_fiscal?: string | null
           obra_lancamento_origem_id?: string | null
@@ -11317,6 +11401,7 @@ export type Database = {
           recorrente?: boolean
           status?: Database["public"]["Enums"]["status_financeiro"] | null
           tags?: string[] | null
+          taxa_maquininha?: number | null
           updated_at?: string | null
           updated_by?: string | null
           valor: number
@@ -11343,6 +11428,9 @@ export type Database = {
           import_batch_id?: string | null
           import_line_hash?: string | null
           juros?: number
+          maquininha_id?: string | null
+          maquininha_parcelas?: number | null
+          maquininha_taxa_pct?: number | null
           multa?: number
           nota_fiscal?: string | null
           obra_lancamento_origem_id?: string | null
@@ -11355,6 +11443,7 @@ export type Database = {
           recorrente?: boolean
           status?: Database["public"]["Enums"]["status_financeiro"] | null
           tags?: string[] | null
+          taxa_maquininha?: number | null
           updated_at?: string | null
           updated_by?: string | null
           valor?: number
@@ -11408,6 +11497,13 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receitas_maquininha_id_fkey"
+            columns: ["maquininha_id"]
+            isOneToOne: false
+            referencedRelation: "maquininhas"
             referencedColumns: ["id"]
           },
           {
@@ -12717,6 +12813,10 @@ export type Database = {
           id: string | null
           is_fatura_payment: boolean | null
           juros: number | null
+          maquininha_id: string | null
+          maquininha_nome: string | null
+          maquininha_parcelas: number | null
+          maquininha_taxa_pct: number | null
           multa: number | null
           nota_fiscal: string | null
           observacao: string | null
@@ -12729,6 +12829,8 @@ export type Database = {
           recorrente: boolean | null
           status: string | null
           tags: string[] | null
+          taxa_de_receita_id: string | null
+          taxa_maquininha: number | null
           tipo: string | null
           transferencia_par_id: string | null
           updated_at: string | null
@@ -14447,6 +14549,7 @@ export type Database = {
           em_aberto: boolean
           id: string
           projeto: string
+          taxa: number
           tipo: string
           valor: number
         }[]
@@ -14704,6 +14807,10 @@ export type Database = {
           id: string | null
           is_fatura_payment: boolean | null
           juros: number | null
+          maquininha_id: string | null
+          maquininha_nome: string | null
+          maquininha_parcelas: number | null
+          maquininha_taxa_pct: number | null
           multa: number | null
           nota_fiscal: string | null
           observacao: string | null
@@ -14716,6 +14823,8 @@ export type Database = {
           recorrente: boolean | null
           status: string | null
           tags: string[] | null
+          taxa_de_receita_id: string | null
+          taxa_maquininha: number | null
           tipo: string | null
           transferencia_par_id: string | null
           updated_at: string | null

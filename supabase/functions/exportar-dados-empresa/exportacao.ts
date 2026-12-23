@@ -36,6 +36,7 @@ export const TABELAS_EXPORTADAS = [
   "despesas",
   "contas",
   "cartoes",
+  "maquininhas",
   "faturas",
   "transferencias",
   "categorias_financeiras",

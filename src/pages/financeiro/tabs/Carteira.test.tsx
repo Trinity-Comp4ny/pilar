@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { campoInput, campoSelect } from "../testing/dom";
+import type { Maquininha } from "@/lib/maquininha";
 import type { CartaoItem, ContaItem } from "../hooks/useContasCartoes";
 
 // Aba Carteira: cadastro de contas e cartões (campos obrigatórios, dias do
@@ -74,7 +75,14 @@ vi.mock("../hooks/useFaturas", () => ({
   gerarFaturasCartao: vi.fn(async () => undefined),
 }));
 
+let maquininhas: Maquininha[] = [];
+vi.mock("@/hooks/useMaquininhas", () => ({
+  MAQUININHAS_KEY: ["maquininhas"],
+  useMaquininhas: () => query(maquininhas),
+}));
+
 import { toast } from "sonner";
+import { sb } from "../testing/supabaseMock";
 import Carteira from "./Carteira";
 
 function setup() {
@@ -89,6 +97,7 @@ function setup() {
 beforeEach(() => {
   vi.clearAllMocks();
   acesso.canEdit = true;
+  maquininhas = [];
 });
 
 describe("Carteira: nova conta", () => {
@@ -269,5 +278,43 @@ describe("Carteira: sem permissão de edição", () => {
     expect(screen.queryByRole("button", { name: /Editar/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Excluir/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Adicionar cartão/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("Carteira: maquininhas", () => {
+  const maq: Maquininha = {
+    id: "maq-1",
+    nome: "Do escritório",
+    conta_id: "conta-1",
+    taxa_debito: 1.5,
+    dias_debito: 1,
+    taxas_credito: { "1": 3.5, "2": 4.9 },
+    dias_credito: 30,
+    recebimento: "mes_a_mes",
+  };
+
+  it("sem nenhuma, dá para cadastrar", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar maquininha" }));
+    expect(screen.getByRole("dialog", { name: "Adicionar maquininha" })).toBeInTheDocument();
+  });
+
+  it("quem só pode ver não encontra a seção vazia", () => {
+    acesso.canEdit = false;
+    setup();
+    expect(screen.queryByText("Maquininhas")).not.toBeInTheDocument();
+  });
+
+  it("mostra taxas, prazo e conta, e exclui com confirmação", async () => {
+    maquininhas = [maq];
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Do escritório" }));
+    expect(screen.getByText("O dinheiro cai em Itaú PJ")).toBeInTheDocument();
+    expect(screen.getByText("Crédito 2x ou mais").nextSibling).toHaveTextContent("4,9%");
+    expect(screen.getByText(/a 1ª parcela cai em 30 dias e as outras a cada 30 dias/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    fireEvent.click(screen.getByRole("button", { name: "Excluir maquininha" }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Maquininha excluída"));
+    expect(sb.chamadas.some((c) => c.tabela === "maquininhas" && c.metodo === "update")).toBe(true);
   });
 });

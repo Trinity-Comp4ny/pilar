@@ -26,6 +26,8 @@ type Pagavel = {
   cartao_id: string | null;
   grupo_parcela: string | null;
   fatura_id?: string | null;
+  maquininha_taxa_pct?: number | null;
+  taxa_de_receita_id?: string | null;
 };
 /** `data`: o dia que o cliente informou no comprovante; sem ela, hoje. */
 type Alvo = { l: Pagavel; novoStatus: string; data?: string } | Pagavel[];
@@ -63,7 +65,13 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
 
   const abrir = (pedido: Alvo, aoConcluir?: () => void) => {
     // Compra no cartão se paga junto com a fatura (Carteira): baixar aqui descontaria duas vezes.
-    const lista = Array.isArray(pedido) ? pedido : [pedido.l];
+    const pedidas = Array.isArray(pedido) ? pedido : [pedido.l];
+    // A taxa do cartão é paga pelo banco de dados quando a venda é recebida.
+    const lista = pedidas.filter((l) => !l.taxa_de_receita_id);
+    if (lista.length === 0) {
+      toast.info("A taxa do cartão é paga junto com a venda", { description: "Registre o recebimento da receita." });
+      return;
+    }
     const semFatura = lista.filter((l) => !l.fatura_id || isPaidStatus(l));
     if (semFatura.length < lista.length) {
       toast.info(
@@ -265,6 +273,7 @@ export function useRegistrarPagamento({ onDone }: { onDone: () => void }) {
             key={titulo.id}
             saldo={titulo.valor}
             receita={titulo.tipo === "receita"}
+            taxaPct={titulo.maquininha_taxa_pct ?? 0}
             value={valores}
             onChange={setValores}
           />

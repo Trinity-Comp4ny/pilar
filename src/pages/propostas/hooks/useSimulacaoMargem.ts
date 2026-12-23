@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Json } from "@/integrations/supabase/types";
+import { useMaquininhas } from "@/hooks/useMaquininhas";
 import { aplicaDesconto } from "@/lib/margemLiquida";
+import { meiosDaMaquininha } from "@/lib/maquininha";
 import type { SimulacaoMargem } from "../components/CalculadoraMargem";
 import { lerSimulacao, montarSnapshot } from "../lib/simulacaoSnapshot";
 import { CONFIG_COMERCIAL_PADRAO, useConfigComercial } from "./useConfigComercial";
@@ -10,7 +12,12 @@ import { CONFIG_COMERCIAL_PADRAO, useConfigComercial } from "./useConfigComercia
  * ao editar e a montagem do valor e do snapshot ao salvar, para a tela só delegar.
  */
 export function useSimulacaoMargem(podeVer: boolean) {
-  const { data: config = CONFIG_COMERCIAL_PADRAO } = useConfigComercial(podeVer);
+  const { data: base = CONFIG_COMERCIAL_PADRAO } = useConfigComercial(podeVer);
+  const { data: maquininhas } = useMaquininhas(podeVer);
+  const config = useMemo(
+    () => (maquininhas?.length ? { ...base, maquininhas: maquininhas.flatMap(meiosDaMaquininha) } : base),
+    [base, maquininhas]
+  );
   const [simulacao, setSimulacao] = useState<SimulacaoMargem | null>(null);
   // Custo informado direto, para proposta de obra (sem horas por disciplina).
   const [custoManual, setCustoManual] = useState(0);

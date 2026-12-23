@@ -9,7 +9,7 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { getDisplayDate } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
-import { parteJaPaga } from "./lancamentosRows";
+import { liquidoDaVenda, parteJaPaga } from "./lancamentosRows";
 
 /** Largura da ação revelada ao deslizar a linha. */
 const ACAO_LARGURA = 112;
@@ -85,7 +85,7 @@ function Linha({
   const formatCurrency = useMoneyMask();
   const isReceita = l.tipo === "receita";
   const isTransf = l.tipo === "transferencia";
-  const podeMarcar = canEdit && !paga && !isTransf && !l.fatura_id;
+  const podeMarcar = canEdit && !paga && !isTransf && !l.fatura_id && !l.taxa_de_receita_id;
 
   const [deslocamento, setDeslocamento] = useState(0);
   const [aberta, setAberta] = useState(false);
@@ -109,6 +109,7 @@ function Linha({
 
   const rotuloAcao = isReceita ? "Marcar recebido" : "Marcar pago";
   const jaPaga = parteJaPaga(l);
+  const liquido = liquidoDaVenda(l);
   const apoio = [isTransf ? l.conta_nome : l.projeto_nome || l.categoria_nome, l.contraparte_nome]
     .filter(Boolean)
     .join(" · ");
@@ -210,6 +211,7 @@ function Linha({
             {comAnexo && <Paperclip className="h-3.5 w-3.5 shrink-0" aria-label="Tem anexo" />}
             <span className="truncate">
               {jaPaga ? `Resta de ${formatCurrency(jaPaga.total)} · ` : l.baixa_de_id ? "Pagamento parcial · " : ""}
+              {liquido !== null && `Sem a taxa ${formatCurrency(liquido)} · `}
               {apoio}
               {apoio && paga ? " · " : ""}
               {paga ? l.status : ""}

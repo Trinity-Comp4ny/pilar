@@ -51,6 +51,12 @@ describe("distribuir", () => {
       { alvo: "b", principal: 500, juros: 0, desconto: 0 },
     ]);
   });
+  it("venda no cartão vale o que o banco mostra, sem a taxa, e não absorve diferença", () => {
+    const venda = { ...a, id: "v", valor: 1000, taxa: 35, data: "2099-01-01" };
+    expect(distribuir(965, [venda], "aberto").itens).toEqual([{ alvo: "v", principal: 1000, juros: 0, desconto: 0 }]);
+    expect(distribuir(900, [venda], "aberto")).toMatchObject({ soma: 965, itens: null });
+    expect(distribuir(1365, [venda, a], "aberto").itens?.[1]).toMatchObject({ alvo: "a", principal: 400 });
+  });
   it("faltou dinheiro: o que vence por último fica em parte aberto, ou teve desconto", () => {
     expect(distribuir(900, [b, a], "aberto").itens?.[0]).toEqual({ alvo: "b", principal: 400, juros: 0, desconto: 0 });
     expect(distribuir(900, [b, a], "desconto").itens?.[0]).toEqual({

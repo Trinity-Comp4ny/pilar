@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatDateDisplay } from "@/lib/dateUtils";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
-import { parteJaPaga, situacaoDoLancamento } from "./lancamentosRows";
+import { liquidoDaVenda, parteJaPaga, situacaoDoLancamento } from "./lancamentosRows";
 
 interface Props {
   l: Lancamento;
@@ -62,7 +62,8 @@ function Situacao({ l, canEdit, onChange }: { l: Lancamento; canEdit: boolean; o
   const ponto = <PontoStatus tom={tom}>{rotulo}</PontoStatus>;
 
   // Pagamento parcial não muda de situação: volta atrás quem o exclui.
-  if (!canEdit || l.baixa_de_id) return ponto;
+  // A taxa do cartão é paga quando a venda é recebida.
+  if (!canEdit || l.baixa_de_id || l.taxa_de_receita_id) return ponto;
 
   return (
     <DropdownMenu>
@@ -127,6 +128,7 @@ export function LancamentosItemRow({
     .filter(Boolean)
     .join(" · ");
   const jaPaga = parteJaPaga(l);
+  const liquido = liquidoDaVenda(l);
 
   return (
     <tr
@@ -200,12 +202,15 @@ export function LancamentosItemRow({
             resta de {formatCurrency(jaPaga.total)}
           </span>
         )}
+        {liquido !== null && (
+          <span className="block text-xs font-normal text-muted-foreground">sem a taxa {formatCurrency(liquido)}</span>
+        )}
       </td>
       <td className={cellPad} onClick={(e) => e.stopPropagation()}>
         <Situacao l={l} canEdit={canEdit} onChange={(s) => onStatusChange(l, s)} />
       </td>
       <td className={cellPad} onClick={(e) => e.stopPropagation()}>
-        {canEdit && (
+        {canEdit && !l.taxa_de_receita_id && (
           <RowActions
             label={l.descricao}
             actions={[

@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { buscarMaquininhas } from "@/hooks/useMaquininhas";
+import type { Maquininha } from "@/lib/maquininha";
 import type { ProjetoOpcao } from "../lib/vinculoClienteProjeto";
 
 interface AuxData {
@@ -16,6 +18,7 @@ interface AuxData {
   clientes: { id: string; nome: string; chaves_pix?: Array<{ chave: string; tipo: string }> }[];
   fornecedores: { id: string; nome: string }[];
   centrosCusto: { id: string; nome: string; codigo: string | null }[];
+  maquininhas: Maquininha[];
   loading: boolean;
 }
 
@@ -30,9 +33,11 @@ async function fetchFinanceAuxData(tipo: "receita" | "despesa"): Promise<Omit<Au
   ]);
 
   if (tipo === "receita") {
-    const [[catsRes, projsRes, cntsRes, ccsRes], clisRes] = await Promise.all([
+    const [[catsRes, projsRes, cntsRes, ccsRes], clisRes, maquininhas] = await Promise.all([
       baseQueries,
       supabase.from("clientes").select("id, nome, chaves_pix").order("nome"),
+      // Sem a maquininha ainda dá para lançar; sem o resto do formulário, não.
+      buscarMaquininhas().catch(() => []),
     ]);
     return {
       categorias: (catsRes.data ?? []).map((c) => ({ id: c.id, nome: c.nome })),
@@ -46,6 +51,7 @@ async function fetchFinanceAuxData(tipo: "receita" | "despesa"): Promise<Omit<Au
       })),
       fornecedores: [],
       cartoes: [],
+      maquininhas,
     };
   }
 
@@ -67,6 +73,7 @@ async function fetchFinanceAuxData(tipo: "receita" | "despesa"): Promise<Omit<Au
     clientes: [],
     fornecedores: (fornsRes.data ?? []).map((f) => ({ id: f.id, nome: f.nome })),
     cartoes: crtsRes.data ?? [],
+    maquininhas: [],
   };
 }
 
@@ -78,6 +85,7 @@ const EMPTY: Omit<AuxData, "loading"> = {
   clientes: [],
   fornecedores: [],
   centrosCusto: [],
+  maquininhas: [],
 };
 
 export function useFinanceAuxData(tipo: "receita" | "despesa"): AuxData {

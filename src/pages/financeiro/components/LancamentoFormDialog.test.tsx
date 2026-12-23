@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { sb } from "../testing/supabaseMock";
 import { campoSelect } from "../testing/dom";
+import type { Maquininha } from "@/lib/maquininha";
 import type { Lancamento } from "../hooks/useLancamentosUnified";
 
 // Formulário de receita/despesa: é por aqui que todo dinheiro entra no sistema.
@@ -62,6 +63,7 @@ const aux = {
     { id: "cc-1", nome: "Estrutural", codigo: "01" },
     { id: "cc-2", nome: "Hidráulica", codigo: "02" },
   ],
+  maquininhas: [] as Maquininha[],
   loading: false,
 };
 vi.mock("../hooks/useFinanceAuxData", () => ({ useFinanceAuxData: () => aux }));
@@ -1018,5 +1020,134 @@ describe("LancamentoFormDialog: SPEC 199", () => {
     salvar();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(checkDuplicates).not.toHaveBeenCalled();
+  });
+});
+
+describe("LancamentoFormDialog: maquininha (SPEC 212)", () => {
+  const maq = (p: Partial<Maquininha> = {}): Maquininha => ({
+    id: "maq-1",
+    nome: "Do escritório",
+    conta_id: "conta-2",
+    taxa_debito: 1.5,
+    dias_debito: 1,
+    taxas_credito: { "1": 3.5, "2": 4.9 },
+    dias_credito: 30,
+    recebimento: "mes_a_mes",
+    ...p,
+  });
+  const comMaquininhas = (...m: Maquininha[]) => {
+    aux.maquininhas = m;
+  };
+  const forma = (v: string) => fireEvent.change(campoSelect("Forma de pagamento"), { target: { value: v } });
+  const texto = () => document.body.textContent!.replace(/\s/g, " ");
+  afterEach(() => comMaquininhas());
+
+  it("uma só: já vem escolhida, com a conta dela e quanto sobra; recebida só depois do depósito", async () => {
+    comMaquininhas(maq());
+    setup({ tipo: "receita" });
+    descricao("Projeto");
+    valor("100000");
+    fireEvent.click(screen.getByRole("radio", { name: "Recebida" }));
+    forma("Cartão de Crédito");
+    expect(campoSelect("Maquininha")).toHaveValue("maq-1");
+    expect(campoSelect("Conta")).toHaveValue("conta-2");
+    expect(screen.getByText("Data da venda *")).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Recebida" })).not.toBeInTheDocument();
+    expect(texto()).toContain("Cliente paga R$ 1.000,00, taxa de R$ 35,00, você recebe R$ 965,00 em 10/12.");
+    salvar();
+    await waitFor(() => expect(linhasInseridas("receitas")).toHaveLength(1));
+    expect(linhasInseridas("receitas")[0]).toMatchObject({
+      valor: 1000,
+      data_vencimento: "2026-12-10",
+      data_competencia: "2026-11-10",
+      data_recebimento: null,
+      status: "Pendente",
+      conta_id: "conta-2",
+      maquininha_id: "maq-1",
+      maquininha_parcelas: 1,
+      maquininha_taxa_pct: 3.5,
+    });
+  });
+
+  it("mês a mês divide em depósitos; de uma vez vira um lançamento só com a taxa das parcelas", async () => {
+    comMaquininhas(maq(), maq({ id: "maq-2", nome: "Do showroom", recebimento: "de_uma_vez" }));
+    setup({ tipo: "receita" });
+    descricao("Projeto");
+    valor("100000");
+    forma("Cartão de Crédito");
+    expect(screen.queryByText(/você recebe/)).not.toBeInTheDocument();
+    fireEvent.change(campoSelect("Maquininha"), { target: { value: "maq-1" } });
+    fireEvent.change(screen.getByLabelText("Parcelas do cliente"), { target: { value: "2" } });
+    expect(texto()).toContain("em 2 depósitos, de 10/12 a 09/01.");
+    fireEvent.change(campoSelect("Maquininha"), { target: { value: "maq-2" } });
+    expect(texto()).toContain("Cliente paga R$ 1.000,00 em 2x, taxa de R$ 49,00, você recebe R$ 951,00 em 10/12.");
+    fireEvent.change(campoSelect("Maquininha"), { target: { value: "maq-1" } });
+    salvar();
+    await waitFor(() => expect(linhasInseridas("receitas")).toHaveLength(2));
+    expect(linhasInseridas("receitas")[1]).toMatchObject({
+      descricao: "Projeto (2/2)",
+      valor: 500,
+      data_vencimento: "2027-01-09",
+      parcela_numero: 2,
+      maquininha_parcelas: 2,
+      maquininha_taxa_pct: 4.9,
+    });
+  });
+
+  it("voltar para Pix tira a maquininha", async () => {
+    comMaquininhas(maq());
+    setup({ tipo: "receita" });
+    descricao("Projeto");
+    valor("100000");
+    forma("Cartão de Crédito");
+    forma("PIX");
+    expect(screen.queryByText("Maquininha")).not.toBeInTheDocument();
+    salvar();
+    await waitFor(() => expect(linhasInseridas("receitas")).toHaveLength(1));
+    expect(linhasInseridas("receitas")[0]).toMatchObject({ data_vencimento: "2026-11-10" });
+    expect(linhasInseridas("receitas")[0]).not.toHaveProperty("maquininha_id");
+  });
+
+  it("sem maquininha cadastrada, diz onde cadastrar", () => {
+    setup({ tipo: "receita" });
+    forma("Cartão de Crédito");
+    expect(screen.getByText(/Cadastre a maquininha em Carteira/)).toBeInTheDocument();
+  });
+
+  const venda = {
+    ...lancamentoBase,
+    tipo: "receita" as const,
+    valor: 1000,
+    cartao_id: null,
+    conta_id: "conta-1",
+    forma_pagamento: "Cartão de Crédito",
+    maquininha_id: "maq-1",
+    maquininha_nome: "Do escritório",
+    maquininha_parcelas: 1,
+    maquininha_taxa_pct: 2.99,
+  };
+  const atualizado = () =>
+    sb.chamadas.find((c) => c.tabela === "receitas" && c.op === "update" && c.metodo === "update")?.args[0];
+
+  it("editar outra coisa mantém a taxa do dia da venda; mudar as parcelas busca a de agora", async () => {
+    comMaquininhas(maq());
+    const { onSaved } = setup({ tipo: "receita", lancamento: venda });
+    expect(texto()).toContain("taxa de R$ 29,90");
+    fireEvent.change(screen.getByLabelText("Parcelas do cliente"), { target: { value: "2" } });
+    expect(texto()).toContain("taxa de R$ 49,00");
+    fireEvent.change(screen.getByLabelText("Parcelas do cliente"), { target: { value: "1" } });
+    descricao("Outro nome");
+    salvar();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(atualizado()).toMatchObject({ maquininha_id: "maq-1", maquininha_parcelas: 1, maquininha_taxa_pct: 2.99 });
+  });
+
+  it("maquininha excluída continua na venda antiga", async () => {
+    const { onSaved } = setup({ tipo: "receita", lancamento: venda });
+    expect(campoSelect("Maquininha")).toHaveValue("maq-1");
+    descricao("Outro nome");
+    salvar();
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(atualizado()).toMatchObject({ maquininha_id: "maq-1", maquininha_taxa_pct: 2.99 });
   });
 });

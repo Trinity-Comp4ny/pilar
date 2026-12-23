@@ -18,7 +18,7 @@ import { AnexosLancamento } from "./AnexosLancamento";
 import { usePagamentosInformados } from "@/hooks/usePagamentosInformados";
 import { GrupoParcelaActions } from "./GrupoParcelaActions";
 import { PagamentoInformadoCard } from "./PagamentoInformadoCard";
-import { isOverdue, parteJaPaga } from "./lancamentosRows";
+import { isOverdue, liquidoDaVenda, parteJaPaga } from "./lancamentosRows";
 import { PagamentosDoTitulo } from "./PagamentosDoTitulo";
 
 interface Props {
@@ -102,6 +102,17 @@ export function LancamentoDetailSheet({
   const status = statusVisivel(l);
   const informe = isReceita && !paga ? informados.data?.find((i) => i.receita_id === l.id) : undefined;
   const jaPaga = parteJaPaga(l);
+  const liquido = liquidoDaVenda(l);
+  const verOrigem = (texto: string) =>
+    titulo &&
+    onSelect && (
+      <>
+        {" "}
+        <button type="button" className="font-medium text-foreground underline" onClick={() => onSelect(titulo)}>
+          {texto}
+        </button>
+      </>
+    );
   const ajuste = paga ? frasesDoAjuste(l, formatCurrency) : null;
   // Quitação antecipada de um plano: o desconto é rateado e fica só na diferença para o valor original.
   const descontoRateado =
@@ -168,18 +179,19 @@ export function LancamentoDetailSheet({
           {l.baixa_de_id && (
             <p className="text-sm text-muted-foreground">
               {isReceita ? "Recebimento parcial" : "Pagamento parcial"}. Para corrigir, exclua e registre de novo.
-              {titulo && onSelect && (
-                <>
-                  {" "}
-                  <button
-                    type="button"
-                    className="font-medium text-foreground underline"
-                    onClick={() => onSelect(titulo)}
-                  >
-                    Ver o lançamento de origem
-                  </button>
-                </>
-              )}
+              {verOrigem("Ver o lançamento de origem")}
+            </p>
+          )}
+          {liquido !== null && (
+            <p className="text-sm text-muted-foreground">
+              Taxa de {formatCurrency(l.taxa_maquininha!)} no cartão. {paga ? "Caíram" : "Caem"} na conta{" "}
+              <span className="font-medium tabular-nums text-foreground">{formatCurrency(liquido)}</span>.
+            </p>
+          )}
+          {l.taxa_de_receita_id && (
+            <p className="text-sm text-muted-foreground">
+              Descontada pela maquininha. Acompanha a venda: para mudar, altere a receita.
+              {verOrigem("Ver a venda")}
             </p>
           )}
           {!!l.fatura_id && !paga && (
@@ -187,7 +199,7 @@ export function LancamentoDetailSheet({
               Compra no cartão: fica em aberto até a fatura ser paga em Carteira.
             </p>
           )}
-          {canEdit && !isTransf && (
+          {canEdit && !isTransf && !l.taxa_de_receita_id && (
             <div className="flex items-center gap-2 pt-1">
               {!paga && !informe && !l.fatura_id && onRegistrarPagamento && (
                 <Button
@@ -252,6 +264,12 @@ export function LancamentoDetailSheet({
               <Campo label="Destino">{l.contraparte_nome || "—"}</Campo>
             ) : (
               <Campo label="Forma de pagamento">{l.forma_pagamento || "—"}</Campo>
+            )}
+            {l.maquininha_id && (
+              <Campo label="Maquininha">
+                {l.maquininha_nome}
+                {(l.maquininha_parcelas ?? 1) > 1 && `, ${l.maquininha_parcelas}x`}
+              </Campo>
             )}
             {!isTransf && <Campo label="Nota fiscal">{l.nota_fiscal || "—"}</Campo>}
           </Secao>

@@ -26,6 +26,7 @@ import { clienteDoProjeto, projetoContinuaValido, projetosDoCliente } from "../l
 import type { Lancamento, TipoLancamento } from "../hooks/useLancamentosUnified";
 import { CampoRecorrencia } from "./CampoRecorrencia";
 import { CamposPagamento } from "./CamposPagamento";
+import { mostraMaquininha, mostraParcelas, mostraSituacao } from "../lib/camposPagamentoVisiveis";
 import { LerComprovante } from "./LerComprovante";
 import type { ComprovanteLido } from "../hooks/useLerComprovante";
 import { CampoRateio } from "./CampoRateio";
@@ -35,6 +36,8 @@ import { registrarLancamentoCriado } from "../lib/lancamentoCriado";
 import type { AnexoPendente } from "@/lib/anexosLancamento";
 import { avisarFalhaAnexos, enviarAnexos } from "@/hooks/useLancamentoAnexos";
 import type { Json } from "@/integrations/supabase/types";
+import { maquininhasDoForm, vendaDoForm } from "../lib/vendaNoCartao";
+import { PreviaRecebimento } from "./PreviaRecebimento";
 import { montarLinhasNovas, statusEmAberto } from "../lib/lancamentoLinhas";
 
 // O form guarda Date; o DatePicker fala ISO (yyyy-MM-dd). Meio-dia evita virar o dia no fuso.
@@ -104,6 +107,16 @@ export function LancamentoFormDialog({
     if (!isEdit && doTipo.length === 1) form.setValue("cartaoId", doTipo[0].id);
   }, [pagaComCartao, formaPagamento, isEdit, form, aux.cartoes]);
 
+  const maquininhas = maquininhasDoForm(aux.maquininhas, lancamento);
+  const vendaCom = (d: FormInput) => (isReceita ? vendaDoForm(d, maquininhas, lancamento) : null);
+  const venda = vendaCom(form.watch());
+  // A maquininha ainda não depositou: não há o que marcar como recebido.
+  const caiDepois = !isEdit && !!venda && venda.partes[0].data > new Date();
+
+  useEffect(() => {
+    if (caiDepois) form.setValue("status", "Pendente");
+  }, [caiDepois, form]);
+
   useEffect(() => {
     if (!open) {
       jaEstavaAberto.current = false;
@@ -124,11 +137,12 @@ export function LancamentoFormDialog({
               ? "Pendente"
               : lancamento.status,
         formaPagamento: lancamento.forma_pagamento ?? "",
-        parcelas: "1",
+        parcelas: String(lancamento.maquininha_parcelas ?? 1),
         categoriaId: lancamento.categoria_id ?? "",
         projetoId: lancamento.projeto_id ?? "",
         contaId: lancamento.conta_id ?? "",
         cartaoId: lancamento.cartao_id ?? "",
+        maquininhaId: lancamento.maquininha_id ?? "",
         clienteId: isReceita ? (lancamento.contraparte_id ?? "") : "",
         fornecedorId: !isReceita ? (lancamento.contraparte_id ?? "") : "",
         centroCustoId: lancamento.centro_custo_id ?? "",
@@ -209,7 +223,8 @@ export function LancamentoFormDialog({
     setSaving(true);
     try {
       rateiosValidos(rateioOn, rateios); // valida antes de gravar (ver rateiosValidos)
-      const numParcelas = Math.min(60, Math.max(1, parseInt(data.parcelas || "1") || 1));
+      const venda = vendaCom(data);
+      const numParcelas = venda?.partes.length ?? Math.min(60, Math.max(1, parseInt(data.parcelas || "1") || 1));
       const valorNum = parseCurrencyString(data.valorTotal);
 
       const grupoParcela = !isEdit && numParcelas > 1 ? crypto.randomUUID() : null;
@@ -245,6 +260,9 @@ export function LancamentoFormDialog({
               centro_custo_id: data.centroCustoId || null,
               nota_fiscal: data.notaFiscal || null,
               observacao: data.observacao || null,
+              maquininha_id: venda ? data.maquininhaId : null,
+              maquininha_parcelas: venda?.parcelas ?? null,
+              maquininha_taxa_pct: venda?.taxaPct ?? null,
               ...recorrencia,
             }
           : {
@@ -284,6 +302,7 @@ export function LancamentoFormDialog({
           valorNum,
           grupoParcela,
           dataCompetencia: dataCompetenciaStr,
+          venda,
         });
         // Linhas + rateio numa transação só (rpc_lancamentos_criar): se o rateio
         // falhar, nenhuma parcela fica gravada. empresa_id vem do servidor.
@@ -326,6 +345,13 @@ export function LancamentoFormDialog({
 
   const noCredito = !isReceita && formaPagamento === "Cartão de Crédito";
   const parcelado = (parseInt(form.watch("parcelas") || "1") || 1) > 1;
+
+  // Forma, conta, data e projeto aparecem sempre; os outros dependem do que foi escolhido.
+  const camposAntes =
+    4 +
+    Number(mostraMaquininha(isReceita, formaPagamento, maquininhas)) +
+    Number(mostraSituacao({ noCredito, status: form.watch("status") ?? "", caiDepois })) +
+    Number(mostraParcelas({ isEdit, venda, forma: formaPagamento }));
 
   const mudarData = (v: string) => {
     const antes = paraIso(form.getValues("dataVencimento"));
@@ -391,6 +417,7 @@ export function LancamentoFormDialog({
             {form.formState.errors.valorTotal && (
               <p className="text-xs text-destructive">{form.formState.errors.valorTotal.message}</p>
             )}
+            {venda && <PreviaRecebimento venda={venda} />}
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -411,6 +438,8 @@ export function LancamentoFormDialog({
             <CamposPagamento
               form={form}
               aux={aux}
+              maquininhas={maquininhas}
+              caiDepois={caiDepois}
               isReceita={isReceita}
               isEdit={isEdit}
               daSerie={!!lancamento?.grupo_parcela}
@@ -442,8 +471,8 @@ export function LancamentoFormDialog({
               </Select>
             </div>
 
-            {/* Com Situação e Parcelas à vista sobra um campo na última linha: Categoria ocupa a largura. */}
-            <div className={cn("space-y-1.5", !isEdit && !noCredito && "md:col-span-2")}>
+            {/* Se a última linha ficaria com um campo só, Categoria ocupa a largura. */}
+            <div className={cn("space-y-1.5", camposAntes % 2 === 0 && "md:col-span-2")}>
               <Label>Categoria</Label>
               <CampoCriavel
                 ariaLabel="Categoria"

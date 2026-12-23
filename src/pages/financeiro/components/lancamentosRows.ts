@@ -14,6 +14,14 @@ export function parteJaPaga(l: Lancamento): { total: number; pago: number } | nu
   return { total: l.valor_original, pago: Math.round((l.valor_original - l.valor) * 100) / 100 };
 }
 
+/** Venda no cartão: o que cai no banco. Null quando não há taxa a descontar. */
+export const liquidoDaVenda = (l: Lancamento): number | null =>
+  l.tipo === "receita" && l.taxa_maquininha ? Math.round((l.valor - l.taxa_maquininha) * 100) / 100 : null;
+
+/** A taxa do cartão some e volta junto com a venda: marcada com ela, não precisa de exclusão própria. */
+export const semTaxaDaVenda = (rows: Lancamento[]): Lancamento[] =>
+  rows.filter((l) => !l.taxa_de_receita_id || !rows.some((r) => r.tipo === "receita" && r.id === l.taxa_de_receita_id));
+
 export const isOverdue = (l: Lancamento): boolean => {
   // No cartão quem vence é a fatura, não a compra.
   if (isPaidStatus(l) || l.fatura_id) return false;

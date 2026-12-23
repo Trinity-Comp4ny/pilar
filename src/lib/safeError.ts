@@ -28,6 +28,7 @@ const KNOWN_USER_ERRORS: Record<string, string> = {
   "não corresponde mais ao extrato":
     "Um dos lançamentos mudou enquanto você conferia. Nada foi gravado: confira a lista e tente de novo.",
   "já foi resolvida": "Uma das movimentações já foi resolvida. Nada foi gravado: confira a lista e tente de novo.",
+  "taxa do cartão acompanha": "A taxa do cartão acompanha a venda. Para mudar ou excluir, altere a receita.",
   "Usuário não associado": "Usuário não está associado a uma empresa.",
 };
 
