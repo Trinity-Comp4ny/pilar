@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-23 · No MCP, a confirmação acontece dentro da conversa
+
+**Decisão:** alteração comum pedida por um app de IA é confirmada na própria conversa; aprovação dentro da Pilar fica só
+para dinheiro, muitas mudanças de uma vez e ações sensíveis ou sem volta.
+
+Contexto: o dono recusou ter de abrir a Pilar para aprovar mudança de status feita pelo MCP, e pediu telas com bem menos
+texto. Cada execução direta continua registrada e pode ser desfeita.
+
+**Supera:** a primeira entrega de status com revisão humana na Pilar (decisão de 2026-12-18 abaixo).
+
 ## 2026-12-23 · Venda no cartão entra cheia e a taxa vira despesa
 
 **Decisão:** a receita fica com o valor que o cliente pagou, e a taxa da maquininha entra sozinha como despesa ligada a ela.
