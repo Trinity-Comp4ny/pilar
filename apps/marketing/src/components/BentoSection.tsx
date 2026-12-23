@@ -68,14 +68,19 @@ function Cartao({
   children,
   atraso = 0,
   className = "bg-frame border border-paper-border/80",
+  cena,
 }: {
   children: ReactNode;
   atraso?: number;
   className?: string;
+  /** Cartão que não descreve o que está no ar: fica fora do /index.md. */
+  cena?: boolean;
 }) {
   return (
     <Reveal variant="scale" delay={atraso} className="h-full">
-      <div className={`flex h-full flex-col rounded-2xl p-7 ${className}`}>{children}</div>
+      <div data-cena={cena || undefined} className={`flex h-full flex-col rounded-2xl p-7 ${className}`}>
+        {children}
+      </div>
     </Reveal>
   );
 }
@@ -104,7 +109,7 @@ function CartaoComodos() {
   ] as const;
 
   return (
-    <Cartao className="bg-card-brand">
+    <Cartao cena className="bg-card-brand">
       <span className="mb-3 self-start rounded-tag bg-ink px-3 py-1 text-xs font-semibold text-white">Em breve</span>
       <CabecalhoCartao
         rotulo="Obra por cômodo"
@@ -145,7 +150,7 @@ function CartaoComercial() {
         legenda="Leads, propostas e acompanhamento. O aceite abre o projeto com as parcelas."
         href="/gestao"
       />
-      <div className="mt-auto flex flex-col gap-2 pt-6">
+      <div data-cena className="mt-auto flex flex-col gap-2 pt-6">
         <div className="rounded-xl border border-paper-border/70 p-4">
           <Linha rotulo="Proposta · Centro cirúrgico" valor="Aceita" />
           <p className="mt-2 text-[20px] font-semibold tabular-nums text-ink">R$ 128.400</p>
@@ -167,7 +172,7 @@ function CartaoFinanceiro() {
         legenda="Parcelas, contas e compras ligadas ao projeto."
         href="/gestao"
       />
-      <div className="mt-auto flex flex-col gap-2 pt-6">
+      <div data-cena className="mt-auto flex flex-col gap-2 pt-6">
         <Linha rotulo="Recebido" valor="R$ 85.600" />
         <Linha rotulo="A receber" valor="R$ 42.800" />
         <Linha rotulo="Despesas do projeto" valor="R$ 51.200" />
