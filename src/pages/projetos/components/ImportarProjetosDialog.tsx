@@ -18,8 +18,10 @@ import {
   projetoDaProposta,
   type ProjetoLido,
 } from "../lib/importarProjetos";
+import { diagnosticar, type DiagnosticoDaImportacao as Diagnostico } from "../lib/diagnosticoDaImportacao";
 import { ConferirPlanilha } from "./ConferirPlanilha";
 import { ConferirProposta } from "./ConferirProposta";
+import { DiagnosticoDaImportacao } from "./DiagnosticoDaImportacao";
 
 const EH_PLANILHA = /\.(xlsx|xls|csv)$/i;
 const MAX_PLANILHA = 5 * 1024 * 1024;
@@ -45,12 +47,14 @@ export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos 
   const [projetos, setProjetos] = useState<ProjetoLido[]>([]);
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [capacidade, setCapacidade] = useState<CapacidadeErro | null>(null);
+  const [diagnostico, setDiagnostico] = useState<Diagnostico | null>(null);
 
   const limpar = () => {
     setErro(null);
     setOrigem(null);
     setProjetos([]);
     setMarcados(new Set());
+    setDiagnostico(null);
   };
 
   const fechar = (v: boolean) => {
@@ -129,13 +133,22 @@ export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos 
         setProjetos(restam);
         setCapacidade(r.capacidade);
       } else if (r.falhas.length > 0) setProjetos(restam);
-      else fechar(false);
+      else {
+        // Só a planilha traz vários projetos de uma vez; uma proposta sozinha não diz nada do escritório.
+        const numeros = origem === "planilha" ? diagnosticar(escolhidos, formatDateLocal(new Date())) : null;
+        if (numeros) setDiagnostico(numeros);
+        else fechar(false);
+      }
     } catch (e) {
       toast.error("Não foi possível criar os projetos", { description: getSafeErrorMessage(e) });
     }
   };
 
   const semNome = escolhidos.some((p) => !p.nome.trim());
+
+  if (open && diagnostico) {
+    return <DiagnosticoDaImportacao diagnostico={diagnostico} veValor={veValor} onFechar={() => fechar(false)} />;
+  }
 
   return (
     <>
