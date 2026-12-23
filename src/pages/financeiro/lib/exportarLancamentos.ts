@@ -56,7 +56,7 @@ const dataExcel = (iso: string | null | undefined): number | null =>
 
 type CelulaExport = string | number | null;
 
-export function linhasParaExportar(lancamentos: Lancamento[]): CelulaExport[][] {
+function linhasParaExportar(lancamentos: Lancamento[]): CelulaExport[][] {
   return [
     COLUNAS.map((c) => c.titulo),
     ...lancamentos.map((l) => [
