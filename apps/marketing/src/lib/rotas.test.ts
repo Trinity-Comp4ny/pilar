@@ -199,6 +199,18 @@ describe("rotas da landing", () => {
     expect(ler("../../scripts/prerender.mjs")).toMatch(/writeFileSync\(join\(DIST, "spa\.html"\)/);
   });
 
+  // Agentes e auditorias procuram a página de contato e a de privacidade pelo nome em inglês.
+  it.each([
+    ["/contact", "/demonstracao"],
+    ["/privacy", "/privacidade"],
+  ])("%s redireciona para %s, nos dois hosts", (source, destination) => {
+    const vercel = JSON.parse(ler("../../vercel.json")) as { redirects: unknown[] };
+    expect(vercel.redirects).toContainEqual({ source, destination, permanent: true });
+    const firebase = JSON.parse(ler("../../firebase.marketing.json")) as { hosting: { redirects: unknown[] } };
+    expect(firebase.hosting.redirects).toContainEqual({ source, destination, type: 301 });
+    expect(app).toContain(destination);
+  });
+
   it("/contato redireciona em definitivo para a demonstração", () => {
     const vercel = JSON.parse(ler("../../vercel.json")) as {
       redirects: { source: string; destination: string; permanent: boolean }[];
