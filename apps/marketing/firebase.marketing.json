@@ -15,6 +15,16 @@
         "type": 301
       },
       {
+        "source": "/contact",
+        "destination": "/demonstracao",
+        "type": 301
+      },
+      {
+        "source": "/privacy",
+        "destination": "/privacidade",
+        "type": 301
+      },
+      {
         "source": "/dashboard",
         "destination": "https://app.pilarsoft.com.br/inicio",
         "type": 307
