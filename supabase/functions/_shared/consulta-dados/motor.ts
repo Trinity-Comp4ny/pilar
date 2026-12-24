@@ -89,7 +89,7 @@ export type Lacuna = {
   explicacao: string;
   quantidade: number;
   de: number;
-  registros: { nome: string; link: string }[];
+  registros: { id: string; nome: string; link: string }[];
 };
 
 export type ResultadoConsulta = {
@@ -419,6 +419,7 @@ function lacuna(f: Fonte, campo: string, explicacao: string, faltando: Registro[
     quantidade: faltando.length,
     de,
     registros: faltando.slice(0, MAX_NOMES_NA_LACUNA).map((r) => ({
+      id: String(r.cru.id),
       nome: String(r.valores[f.rotulo] ?? "sem nome"),
       link: f.link(r.cru),
     })),

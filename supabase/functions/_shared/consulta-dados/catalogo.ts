@@ -22,6 +22,8 @@ export interface Campo {
   descricao?: string;
   opcoes?: readonly string[];
   restrito?: Permissao;
+  /** Pode ser preenchido pela conversa quando faltar. Espelha src/pages/chat/completar.ts. */
+  completavel?: true;
   /** Zero guardado aqui quer dizer "não preenchido" (ex.: área do projeto). */
   zeroEhFalta?: boolean;
   /** Vazio só é falta de preenchimento nesta condição (ex.: conclusão, em projeto concluído). */
@@ -166,11 +168,11 @@ export const FONTES: Record<string, Fonte> = {
       status: opcao(["Planejamento", "Em andamento", "Execução", "Revisão", "Paralisado", "Concluído", "Cancelado"]),
       prioridade: t(),
       localizacao: t(),
-      area_m2: num(undefined, { descricao: "área projetada em m²", zeroEhFalta: true }),
-      valor_contrato: reais(undefined, { zeroEhFalta: true }),
-      data_inicio: data(),
-      previsao_entrega: data("data_previsao", { esperadoQuando: (r) => !encerrado(r) }),
-      data_conclusao: data("data_final", { esperadoQuando: (r) => r.status === "Concluído" }),
+      area_m2: num(undefined, { descricao: "área projetada em m²", zeroEhFalta: true, completavel: true }),
+      valor_contrato: reais(undefined, { zeroEhFalta: true, completavel: true }),
+      data_inicio: data(undefined, { completavel: true }),
+      previsao_entrega: data("data_previsao", { completavel: true, esperadoQuando: (r) => !encerrado(r) }),
+      data_conclusao: data("data_final", { completavel: true, esperadoQuando: (r) => r.status === "Concluído" }),
       cadastrado_em: data("created_at"),
       atrasado: simNao("id", {
         descricao: "previsão vencida e ainda não concluído",
@@ -208,7 +210,7 @@ export const FONTES: Record<string, Fonte> = {
       data_inicio: data(),
       prazo: data("data_fim"),
       concluida_em: data("data_fim_real", { esperadoQuando: (r) => /^conclu/i.test(String(r.status ?? "")) }),
-      horas_estimadas: num(undefined, { zeroEhFalta: true }),
+      horas_estimadas: num(undefined, { zeroEhFalta: true, completavel: true }),
       horas_realizadas: num(undefined, { zeroEhFalta: true }),
       custo_hora: reais(undefined, { zeroEhFalta: true }),
     },
@@ -459,7 +461,7 @@ export const FONTES: Record<string, Fonte> = {
       valor_proposto: reais(undefined, { restrito: undefined, zeroEhFalta: true }),
       custo_estimado: reais(undefined, { zeroEhFalta: true }),
       margem_estimada_pct: num(undefined, { restrito: "financeiro" }),
-      area_m2: num(undefined, { zeroEhFalta: true }),
+      area_m2: num(undefined, { zeroEhFalta: true, completavel: true }),
       prazo_estimado_dias: num(undefined, { zeroEhFalta: true }),
       localizacao: t(),
       validade: data(),

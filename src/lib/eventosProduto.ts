@@ -89,6 +89,9 @@ export type EventoProduto =
   | "ia_mensagem_enviada"
   | "ia_acao_confirmada"
   | "ia_acao_cancelada"
+  | "ia_sugestao_usada"
+  | "ia_resposta_avaliada"
+  | "ia_cadastro_completado"
   // Cobrança e trial
   | "checkout_iniciado"
   | "assinatura_ativada"

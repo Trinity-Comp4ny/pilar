@@ -44,11 +44,17 @@ Parte 2, com tela:
 - [x] Uma consulta simples com período no filtro responde sem revisor; recusa e período sem filtro passam por ele.
 - [x] Nenhuma fonte some do catálogo resumido.
 - [x] Argumento de pergunta pronta só aceita mês e ano.
-- [ ] Tokens e tempo medidos com o modelo real, contra a versão anterior.
+- [x] Tokens medidos com o modelo real: uma consulta simples gasta cerca de 5 mil (eram 16 a 18 mil em staging) e uma
+      composta, 10 a 18 mil.
+- [x] Resultado zero não encerra a busca: o planejador vê qual filtro zerou a conta (o eval pegou um zero falso).
+- [x] Preencher grava só onde o campo continua vazio, só em campo da lista, e uma falha não impede as outras.
+- [ ] Tempo medido em staging depois do deploy.
 - [ ] Conector testado de ponta a ponta num cliente de verdade.
 
 ## Decisões e riscos
 
+- **Preencher só o que está vazio:** a conversa completa, não corrige. Mudar valor existente continua nas telas.
+- **Sem protótipo:** a SPEC 147 pedia protótipo antes das perguntas sugeridas. O dono pediu para fazer direto em 24/12.
 - **Resposta negativa não vira teste sozinha:** o repositório é público e a pergunta pode ter dado de cliente. O caso entra
   em `ai-chat/evals` escrito à mão, com dado fictício.
 - **Revisor sob demanda:** troca uma chamada por regra de código. O risco é erro de interpretação numa consulta simples; o

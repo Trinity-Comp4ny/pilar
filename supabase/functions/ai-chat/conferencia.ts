@@ -3,7 +3,7 @@
  * consultas devolveram. Número ou data que não veio de uma consulta reprova a resposta, e o que
  * falta no cadastro (lacuna) é acrescentado ao texto quando o modelo esquece de dizer.
  */
-import { legivel } from "../_shared/consulta-dados/catalogo.ts";
+import { FONTES, legivel } from "../_shared/consulta-dados/catalogo.ts";
 import type { ResultadoConsulta } from "../_shared/consulta-dados/motor.ts";
 import type { Observacao } from "./investigar.ts";
 
@@ -123,18 +123,50 @@ function avisoDaLacuna(l: ResultadoConsulta["lacunas"][number]): string {
   return `${l.explicacao} ${nomes}${resto > 0 ? ` e mais ${resto}` : ""}.`;
 }
 
+/** Consultas cujo resultado aparece na resposta. */
+function consultasUsadas(resposta: string, observacoes: Observacao[]): ResultadoConsulta[] {
+  const citados = lerNumeros(soInformacao(resposta).replace(DATA_BR, " "));
+  const cita = (n: number) => citados.some((c) => bate(c, Math.abs(n)));
+  return consultasFeitas(observacoes).filter((r) => {
+    const valores = [...Object.values(r.medidas), ...(r.grupos ?? []).flatMap((g) => Object.values(g.medidas))];
+    return cita(r.total) || valores.some((v) => v !== null && cita(v));
+  });
+}
+
+export type Completar = {
+  fonte: string;
+  campo: string;
+  rotulo: string;
+  quantidade: number;
+  registros: { id: string; nome: string }[];
+};
+
+/** O que a pessoa pode preencher ali mesmo: lacunas das consultas usadas, em campo que aceita. */
+export function paraCompletar(resposta: string, observacoes: Observacao[]): Completar[] {
+  const itens = new Map<string, Completar>();
+  for (const r of consultasUsadas(resposta, observacoes)) {
+    for (const l of r.lacunas) {
+      const chave = `${r.fonte}.${l.campo}`;
+      if (itens.has(chave) || !FONTES[r.fonte].campos[l.campo].completavel) continue;
+      itens.set(chave, {
+        fonte: r.fonte,
+        campo: l.campo,
+        rotulo: legivel(l.campo),
+        quantidade: l.quantidade,
+        registros: l.registros.map(({ id, nome }) => ({ id, nome })),
+      });
+    }
+  }
+  return [...itens.values()].slice(0, 3);
+}
+
 /**
  * Garante que o usuário saiba o que ficou fora da conta. Vale para as consultas cujo resultado
  * aparece na resposta; se o texto já cita algum dos registros que faltam, nada é repetido.
  */
 export function acrescentarLacunas(resposta: string, observacoes: Observacao[]): string {
-  const citados = lerNumeros(soInformacao(resposta).replace(DATA_BR, " "));
-  const cita = (n: number) => citados.some((c) => bate(c, Math.abs(n)));
   const avisos = new Set<string>();
-  for (const r of consultasFeitas(observacoes)) {
-    const valores = [...Object.values(r.medidas), ...(r.grupos ?? []).flatMap((g) => Object.values(g.medidas))];
-    const usada = cita(r.total) || valores.some((v) => v !== null && cita(v));
-    if (!usada) continue;
+  for (const r of consultasUsadas(resposta, observacoes)) {
     // Só conta como dito se algum dos registros aparece: a quantidade pode coincidir com outro número.
     for (const l of r.lacunas) {
       const dita = l.registros.some((x) => resposta.includes(x.link) || resposta.includes(x.nome));
