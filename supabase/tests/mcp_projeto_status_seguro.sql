@@ -2,7 +2,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
-SELECT plan(17);
+SELECT plan(21);
 SET LOCAL session_replication_role = 'replica';
 INSERT INTO public.empresas (id,nome,owner_id,onboarding_completed,features) VALUES
  ('15300000-0000-4000-8000-000000000001','MCP Grant A',NULL,TRUE,'{"projetos":true}'),
@@ -41,7 +41,7 @@ SELECT is(public.mcp_projetos_definir_permissao('15300000-0000-4000-8000-0000000
 RESET ROLE;
 SET LOCAL ROLE service_role;
 SELECT throws_ok($$SELECT public.mcp_projetos_preparar(pg_temp.pedido()||'{"projeto_id":"15300000-0000-4000-8000-000000000052"}'::jsonb,'15300000-0000-4000-8000-000000000042')$$,'22023',NULL,'não acessa outro tenant');
-SELECT throws_ok($$SELECT public.mcp_projetos_preparar(pg_temp.pedido()||'{"status_destino":"Concluído"}'::jsonb,'15300000-0000-4000-8000-000000000042')$$,'22023',NULL,'não conclui projeto');
+SELECT throws_ok($$SELECT public.mcp_projetos_preparar(pg_temp.pedido()||'{"status_destino":"Cancelado"}'::jsonb,'15300000-0000-4000-8000-000000000042')$$,'22023',NULL,'não cancela projeto');
 SELECT is(public.mcp_projetos_preparar(pg_temp.pedido(),'15300000-0000-4000-8000-000000000042')->>'status','pending_review','preparo pendente');
 SELECT is(public.mcp_projetos_preparar(pg_temp.pedido(),'15300000-0000-4000-8000-000000000042')->>'id',public.mcp_projetos_preparar(pg_temp.pedido(),'15300000-0000-4000-8000-000000000042')->>'id','retry devolve id');
 SELECT throws_ok($$SELECT public.mcp_projetos_preparar(pg_temp.pedido()||'{"status_destino":"Planejamento"}'::jsonb,'15300000-0000-4000-8000-000000000042')$$,'22023',NULL,'mesma chave não troca dados');
@@ -65,5 +65,22 @@ SET LOCAL ROLE authenticated;
 SELECT is(public.mcp_projetos_definir_permissao('15300000-0000-4000-8000-000000000021',false),false,'revogação humana');
 SELECT throws_ok($$SELECT public.mcp_projetos_revisar((SELECT id FROM public.agent_runs WHERE agent_type='mcp_projeto_status' AND empresa_id='15300000-0000-4000-8000-000000000001' AND status='pending_review'),true)$$,'42501',NULL,'revogação recusa aprovação');
 RESET ROLE;
+-- Concluir pela conversa e desfazer na Pilar.
+SELECT set_config('request.jwt.claims','{"sub":"15300000-0000-4000-8000-000000000011","session_id":"15300000-0000-4000-8000-000000000041","role":"authenticated","aal":"aal2"}',true);
+SET LOCAL ROLE authenticated;
+SELECT is(public.mcp_projetos_definir_permissao('15300000-0000-4000-8000-000000000021',true),true,'acesso liberado de novo');
+RESET ROLE;
+SELECT set_config('request.jwt.claims','{"role":"service_role"}',true);
+SET LOCAL ROLE service_role;
+SELECT is(public.mcp_projetos_confirmar((public.mcp_projetos_preparar(pg_temp.pedido('15300000-0000-4000-8000-000000000063')||'{"status_destino":"Concluído"}'::jsonb,
+ '15300000-0000-4000-8000-000000000042')->>'id')::uuid,'15300000-0000-4000-8000-000000000011',
+ '15300000-0000-4000-8000-000000000021','15300000-0000-4000-8000-000000000042')->>'status','executed','confirmado na conversa');
+RESET ROLE;
+SELECT set_config('request.jwt.claims','{"sub":"15300000-0000-4000-8000-000000000011","session_id":"15300000-0000-4000-8000-000000000041","role":"authenticated","aal":"aal2"}',true);
+SET LOCAL ROLE authenticated;
+SELECT is(public.mcp_projetos_desfazer((SELECT id FROM public.agent_runs WHERE agent_type='mcp_projeto_status'
+ AND result->>'via'='conversa'))->>'status','desfeito','desfeito na Pilar');
+RESET ROLE;
+SELECT is((SELECT status::text FROM public.projetos WHERE id='15300000-0000-4000-8000-000000000051'),'Revisão','volta ao status anterior');
 SELECT * FROM finish();
 ROLLBACK;

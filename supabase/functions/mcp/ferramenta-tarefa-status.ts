@@ -1,22 +1,23 @@
-// Task-status MCP adapter. This only prepares a draft; humans approve in Pilar.
+// Task-status MCP adapter. Prepares the change; it is applied by confirmar_mudanca or in Pilar.
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "../_shared/schemas.ts";
+import { orientacao } from "./ferramenta-confirmar.ts";
 import { type DescricaoFerramenta, resultadoErro, resultadoOk, type ResultadoFerramenta } from "./protocolo.ts";
 
 const ESTADOS = ["a_fazer", "fazendo", "concluida"] as const;
 export const FERRAMENTA_TAREFA_STATUS: DescricaoFerramenta = {
   name: "preparar_status_tarefa",
-  title: "Preparar mudança de status de tarefa",
+  title: "Preparar mudança de status de tarefas",
   description:
-    "Prepara para aprovação humana a mudança de status de uma tarefa pertencente a projeto ativo. Primeiro use buscar_tarefas_projeto e informe o UUID exato. O projeto e a tarefa só mudam após aprovação na Pilar; exige autorização separada de tarefas.",
+    "Prepara a mudança de status de uma ou várias tarefas (até 50) de projetos ativos, sem alterar nada ainda. Use buscar_tarefas_projeto para obter os UUIDs exatos. Depois siga a orientação devolvida: confirmar na conversa (até 5 mudanças) ou aprovar na Pilar.",
   inputSchema: {
     type: "object",
     properties: {
-      tarefa_id: { type: "string", format: "uuid" },
+      tarefa_ids: { type: "array", items: { type: "string", format: "uuid" }, minItems: 1, maxItems: 50 },
       status_destino: { type: "string", enum: [...ESTADOS] },
       chave_requisicao: { type: "string", format: "uuid" },
     },
-    required: ["tarefa_id", "status_destino", "chave_requisicao"],
+    required: ["tarefa_ids", "status_destino", "chave_requisicao"],
     additionalProperties: false,
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -24,7 +25,7 @@ export const FERRAMENTA_TAREFA_STATUS: DescricaoFerramenta = {
 
 const entrada = z
   .object({
-    tarefa_id: z.string().uuid(),
+    tarefa_ids: z.array(z.string().uuid()).min(1).max(50),
     status_destino: z.enum(ESTADOS),
     chave_requisicao: z.string().uuid(),
   })
@@ -57,7 +58,7 @@ export async function executarPreparacaoTarefaStatus(
   }
   const validado = entrada.safeParse(argumentos);
   if (!validado.success) {
-    return resultadoErro("Informe UUID da tarefa, status permitido e chave UUID, sem campos extras.");
+    return resultadoErro("Informe os UUIDs das tarefas, status permitido e chave UUID, sem campos extras.");
   }
   try {
     const { data, error } = await admin.rpc("mcp_tarefas_preparar", {
@@ -77,15 +78,17 @@ export async function executarPreparacaoTarefaStatus(
     ) {
       return resultadoErro("Não foi possível preparar esta tarefa. Confira vínculo, sessão e autorizações.");
     }
+    const itens = Array.isArray(data.itens) ? data.itens : [];
     return resultadoOk({
       solicitacao_id: data.id,
+      tipo: "tarefa",
       status: data.status,
-      mensagem:
-        data.status === "pending_review"
-          ? "Pedido pendente de revisão humana na Pilar. A tarefa continua inalterada."
-          : data.status === "executed"
-            ? "Solicitação já aprovada anteriormente. Consulte a tarefa na Pilar."
-            : "Solicitação já rejeitada anteriormente. Nenhuma nova mudança foi preparada.",
+      mudancas: itens.map((i: Record<string, unknown>) => ({
+        tarefa: i.titulo,
+        de: i.status_anterior,
+        para: data.status_destino,
+      })),
+      mensagem: orientacao(data.status, data.pode_confirmar_na_conversa === true),
     });
   } catch {
     return resultadoErro("Não foi possível preparar esta tarefa. Tente novamente.");

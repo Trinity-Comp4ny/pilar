@@ -1,6 +1,6 @@
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useState } from "react";
-import { Bot, ShieldCheck } from "lucide-react";
+import { Bot } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { PedidosDoApp } from "./PedidosDoApp";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -23,6 +24,12 @@ type Decisao = {
   acao: "habilitar" | "revogar" | "desconectar";
   dominio?: "financeiro" | "projetos" | "tarefas";
 };
+
+const DOMINIOS = [
+  { dominio: "projetos", nome: "Projetos", como: "Confirma na conversa" },
+  { dominio: "tarefas", nome: "Tarefas", como: "Confirma na conversa" },
+  { dominio: "financeiro", nome: "Financeiro", como: "Aprova na Pilar" },
+] as const;
 
 export function AppsConectadosCard() {
   const { user, profile } = useAuth();
@@ -103,14 +110,9 @@ export function AppsConectadosCard() {
   return (
     <Card>
       <CardContent className="space-y-4 p-6">
-        <div className="flex items-start gap-3">
-          <Bot className="mt-0.5 h-5 w-5 shrink-0 text-ink-soft" />
-          <div>
-            <h3 className="font-semibold text-ink">Aplicativos de IA conectados</h3>
-            <p className="text-sm text-muted-foreground">
-              Gerencie o acesso de aplicativos externos à sua conta da Pilar.
-            </p>
-          </div>
+        <div className="flex items-center gap-2">
+          <Bot className="h-5 w-5 shrink-0 text-ink-soft" />
+          <h3 className="font-semibold text-ink">Apps de IA</h3>
         </div>
         {apps.isLoading ? (
           <Esqueleto forma="texto" linhas={2} label="Carregando as conexões" />
@@ -133,28 +135,18 @@ export function AppsConectadosCard() {
                     Desconectar
                   </Button>
                 </div>
-                {(["projetos", "tarefas", "financeiro"] as const).map((dominio) => (
-                  <div key={dominio} className="rounded-lg border border-border-subtle bg-surface-muted p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                <ul className="divide-y divide-border rounded-lg border border-border-subtle">
+                  {DOMINIOS.map(({ dominio, nome, como }) => (
+                    <li key={dominio} className="flex items-center justify-between gap-3 px-3 py-2.5">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-ink">
-                          {dominio === "projetos"
-                            ? "Preparar alterações de projetos"
-                            : dominio === "tarefas"
-                              ? "Preparar alterações de tarefas"
-                              : "Preparar solicitações financeiras"}
-                        </p>
+                        <p className="text-sm font-medium text-ink">{nome}</p>
                         <p className="text-xs text-muted-foreground">
-                          {app[dominio] === null
-                            ? "Permissão indisponível"
-                            : app[dominio]
-                              ? "Autorizado"
-                              : "Somente consulta"}
+                          {app[dominio] === null ? "Indisponível" : app[dominio] ? como : "Só consulta"}
                         </p>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
+                      <Switch
+                        aria-label={`${nome}: permitir mudanças`}
+                        checked={app[dominio] === true}
                         disabled={
                           app[dominio] === null ||
                           (!app[dominio] &&
@@ -163,35 +155,19 @@ export function AppsConectadosCard() {
                               ((dominio === "projetos" || dominio === "tarefas") && !isAdmin) ||
                               (dominio === "tarefas" && app.projetos !== true)))
                         }
-                        onClick={() => setDecisao({ app, dominio, acao: app[dominio] ? "revogar" : "habilitar" })}
-                      >
-                        {dominio === "projetos"
-                          ? app[dominio]
-                            ? "Revogar projetos"
-                            : "Autorizar projetos"
-                          : dominio === "tarefas"
-                            ? app[dominio]
-                              ? "Revogar tarefas"
-                              : "Autorizar tarefas"
-                            : app[dominio]
-                              ? "Revogar"
-                              : "Autorizar"}
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                        onCheckedChange={(ligar) => setDecisao({ app, dominio, acao: ligar ? "habilitar" : "revogar" })}
+                      />
+                    </li>
+                  ))}
+                </ul>
                 <PedidosDoApp clientId={app.id} />
               </div>
             ))}
           </div>
         )}
-        <div className="flex items-start gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>
-            Preparar não é executar. Quando a escrita estiver disponível no conector, cada solicitação precisará da sua
-            aprovação na caixa de pendências.
-          </span>
-        </div>
+        <p className="text-xs text-muted-foreground">
+          Sempre na Pilar: dinheiro, envio ao cliente, exclusão e mais de 5 mudanças.
+        </p>
       </CardContent>
       <ConfirmDialog
         open={!!decisao}
@@ -199,30 +175,20 @@ export function AppsConectadosCard() {
           if (!open && !salvando) setDecisao(null);
         }}
         title={
-          decisao?.acao === "habilitar"
-            ? decisao.dominio === "projetos"
-              ? "Autorizar alterações de projetos?"
-              : decisao.dominio === "tarefas"
-                ? "Autorizar alterações de tarefas?"
-                : "Autorizar preparação financeira?"
-            : decisao?.acao === "revogar"
-              ? decisao.dominio === "projetos"
-                ? "Revogar alterações de projetos?"
-                : decisao.dominio === "tarefas"
-                  ? "Revogar alterações de tarefas?"
-                  : "Revogar preparação financeira?"
-              : "Desconectar aplicativo?"
+          decisao?.acao === "desconectar"
+            ? "Desconectar aplicativo?"
+            : `${decisao?.acao === "habilitar" ? "Permitir" : "Desligar"} ${
+                DOMINIOS.find((d) => d.dominio === decisao?.dominio)?.nome.toLowerCase() ?? "mudanças"
+              }?`
         }
         description={
           decisao?.acao === "habilitar"
-            ? decisao.dominio === "projetos"
-              ? "O aplicativo poderá propor mudanças de status de projetos ativos. Você aprova cada mudança na Pilar."
-              : decisao.dominio === "tarefas"
-                ? "O aplicativo poderá propor mudanças de status de tarefas vinculadas a projetos ativos. Exige permissão de projetos e sua aprovação para cada solicitação."
-                : "O aplicativo poderá propor receitas e despesas, mas não poderá aprovar, pagar ou dar baixa."
+            ? decisao.dominio === "financeiro"
+              ? "O app prepara lançamentos. Você aprova cada um na Pilar."
+              : "O app muda status depois do seu sim na conversa. Dá para desfazer aqui."
             : decisao?.acao === "revogar"
-              ? "O aplicativo não poderá preparar novos pedidos. Os pedidos antigos não serão reativados por uma nova autorização."
-              : "O aplicativo perderá o acesso OAuth e as autorizações de preparação."
+              ? "O app volta a só consultar."
+              : "O app perde o acesso à sua conta."
         }
         itemName={decisao?.app.nome}
         confirmText={
