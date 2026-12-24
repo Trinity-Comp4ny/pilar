@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 268,
+    "authenticated_chamavel": 270,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -183,6 +183,7 @@
   "_spec_204_pagamento_parcial": {
     "authenticated_chamavel": "263 -> 265 em staging: extrato_buscar_lancamentos e extrato_conciliar_varios, com o porteiro seguranca.extrato_empresa() (SPEC 204)"
   },
+  "_mudou_em_2026_12_23_mcp_desfazer": "268 -> 270 staging: mcp_tarefas_desfazer e mcp_projetos_desfazer (sessão humana, só o próprio pedido, com auditoria). A confirmação pela conversa é só service_role.",
   "_mudou_em_2026_12_22_mcp_tarefas": {
     "authenticated_chamavel": "265 -> 268 staging: +3 SECURITY DEFINER RPCs de consentimento e revisao de tarefas MCP com escopo de usuario e client, revogacao e sessao humana. Preparacao apenas service_role. Producao nao ativada."
   }

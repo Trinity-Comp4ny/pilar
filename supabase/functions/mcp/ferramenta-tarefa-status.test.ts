@@ -9,7 +9,7 @@ const identidade = {
   sessionId: "44444444-4444-4444-8444-444444444444",
 };
 const args = {
-  tarefa_id: "55555555-5555-4555-8555-555555555555",
+  tarefa_ids: ["55555555-5555-4555-8555-555555555555"],
   status_destino: "fazendo",
   chave_requisicao: "66666666-6666-4666-8666-666666666666",
 };
@@ -44,7 +44,8 @@ Deno.test("task tool: rejects terminal-state injection, unknown fields and inval
   for (const value of [
     { ...args, status_destino: "apagada" },
     { ...args, empresa_id: "outro" },
-    { ...args, tarefa_id: "not-a-uuid" },
+    { ...args, tarefa_ids: ["not-a-uuid"] },
+    { ...args, tarefa_ids: [] },
     { ...args, chave_requisicao: "non-uuid" },
   ])
     assertEquals((await executarPreparacaoTarefaStatus(f.read, f.admin, identidade, value)).isError, true);

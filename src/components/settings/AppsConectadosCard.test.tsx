@@ -35,8 +35,9 @@ function abrir() {
   );
   return userEvent.setup();
 }
-async function decidir(user: ReturnType<typeof userEvent.setup>, acao: string) {
-  await user.click(await screen.findByRole("button", { name: acao }));
+const chave = (nome: string) => screen.findByRole("switch", { name: `${nome}: permitir mudanças` });
+async function decidir(user: ReturnType<typeof userEvent.setup>, acao: string, nome = "Financeiro") {
+  await user.click(acao === "Desconectar" ? await screen.findByRole("button", { name: acao }) : await chave(nome));
   const dialog = await screen.findByRole("alertdialog");
   await user.click(within(dialog).getByRole("button", { name: acao }));
 }
@@ -74,25 +75,23 @@ beforeEach(() => {
 describe("AppsConectadosCard", () => {
   it("autoriza projetos sem conceder financeiro", async () => {
     const user = abrir();
-    await user.click(await screen.findByRole("button", { name: "Autorizar projetos" }));
-    const dialog = await screen.findByRole("alertdialog");
-    await user.click(within(dialog).getByRole("button", { name: "Autorizar" }));
-    expect(await screen.findByRole("button", { name: "Revogar projetos" })).toBeInTheDocument();
+    await decidir(user, "Autorizar", "Projetos");
+    await waitFor(async () => expect(await chave("Projetos")).toBeChecked());
     expect(h.rpc).toHaveBeenCalledWith("mcp_projetos_definir_permissao", { p_client_id: "app1", p_permitir: true });
     expect(h.rpc).not.toHaveBeenCalledWith("mcp_financeiro_definir_permissao", expect.anything());
   });
   it("lista o aplicativo e exige confirmação para autorizar e revogar", async () => {
     const user = abrir();
-    expect((await screen.findAllByText("Somente consulta"))[0]).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Autorizar" }));
+    expect((await screen.findAllByText("Só consulta"))[0]).toBeInTheDocument();
+    await user.click(await chave("Financeiro"));
     const dialog = await screen.findByRole("alertdialog");
     expect(h.rpc).not.toHaveBeenCalledWith("mcp_financeiro_definir_permissao", expect.anything());
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     await decidir(user, "Autorizar");
-    expect(await screen.findByText("Autorizado")).toBeInTheDocument();
+    expect(await screen.findByText("Aprova na Pilar")).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith("mcp_financeiro_definir_permissao", { p_client_id: "app1", p_permitir: true });
     await decidir(user, "Revogar");
-    expect((await screen.findAllByText("Somente consulta"))[0]).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Aprova na Pilar")).not.toBeInTheDocument());
     expect(h.rpc).toHaveBeenCalledWith("mcp_financeiro_definir_permissao", { p_client_id: "app1", p_permitir: false });
   });
 
@@ -129,15 +128,15 @@ describe("AppsConectadosCard", () => {
     h.rpc.mockResolvedValue({ data: null, error: { message: "negado" } });
     abrir();
     expect(await screen.findByText("Aplicativo externo")).toBeInTheDocument();
-    expect(screen.getAllByText("Permissão indisponível")[0]).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Autorizar" })).toBeDisabled();
+    expect(screen.getAllByText("Indisponível")[0]).toBeInTheDocument();
+    expect(await chave("Financeiro")).toBeDisabled();
   });
 
   it.each(["sem edição", "impersonação"])("desabilita autorização em %s", async (modo) => {
     h.can.mockReturnValue(modo !== "sem edição");
     h.isImpersonating = modo === "impersonação";
     abrir();
-    expect(await screen.findByRole("button", { name: "Autorizar" })).toBeDisabled();
+    expect(await chave("Financeiro")).toBeDisabled();
   });
 
   it("permite atualizar lista após erro e mostra estado vazio", async () => {
@@ -152,18 +151,13 @@ describe("AppsConectadosCard", () => {
 
 it("separate task opt-in requires Projects permission and can be revoked", async () => {
   const user = abrir();
-  expect(await screen.findByRole("button", { name: "Autorizar tarefas" })).toBeDisabled();
-  await user.click(await screen.findByRole("button", { name: "Autorizar projetos" }));
-  let dialog = await screen.findByRole("alertdialog");
-  await user.click(within(dialog).getByRole("button", { name: "Autorizar" }));
-  await user.click(await screen.findByRole("button", { name: "Autorizar tarefas" }));
-  dialog = await screen.findByRole("alertdialog");
-  await user.click(within(dialog).getByRole("button", { name: "Autorizar" }));
-  expect(await screen.findByRole("button", { name: "Revogar tarefas" })).toBeInTheDocument();
+  expect(await chave("Tarefas")).toBeDisabled();
+  await decidir(user, "Autorizar", "Projetos");
+  await waitFor(async () => expect(await chave("Tarefas")).toBeEnabled());
+  await decidir(user, "Autorizar", "Tarefas");
+  await waitFor(async () => expect(await chave("Tarefas")).toBeChecked());
   expect(h.rpc).toHaveBeenCalledWith("mcp_tarefas_definir_permissao", { p_client_id: "app1", p_permitir: true });
-  await user.click(screen.getByRole("button", { name: "Revogar tarefas" }));
-  dialog = await screen.findByRole("alertdialog");
-  await user.click(within(dialog).getByRole("button", { name: "Revogar" }));
-  expect(await screen.findByRole("button", { name: "Autorizar tarefas" })).toBeInTheDocument();
+  await decidir(user, "Revogar", "Tarefas");
+  await waitFor(async () => expect(await chave("Tarefas")).not.toBeChecked());
   expect(h.rpc).toHaveBeenCalledWith("mcp_tarefas_definir_permissao", { p_client_id: "app1", p_permitir: false });
 });

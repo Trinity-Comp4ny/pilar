@@ -194,7 +194,6 @@ export function PendenciasTab() {
           Fila atualizada ao abrir esta aba
           {acompanhamento.data && ` · rotina diária em ${formatDateTime(acompanhamento.data.last_run_at)}`}
         </span>
-        <span>Nada é enviado sem a sua aprovação</span>
       </div>
 
       {pendencias.isError && (
@@ -318,9 +317,6 @@ export function PendenciasTab() {
             <ListaViva as="section" aria-labelledby="grupo-prontas" className="space-y-2">
               <h2 id="grupo-prontas" className="flex items-baseline gap-2 text-xs font-semibold text-muted-foreground">
                 Prontos para você aprovar
-                <span className="text-xs font-normal normal-case tracking-normal">
-                  o agente já preparou o próximo passo
-                </span>
               </h2>
               {mostrarProjetos && pedidosProjetos.map((pedido) => <McpProjetoCard key={pedido.id} pedido={pedido} />)}
               {mostrarProjetos && pedidosTarefas.map((pedido) => <McpTarefaCard key={pedido.id} pedido={pedido} />)}
