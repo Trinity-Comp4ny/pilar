@@ -17,7 +17,7 @@ import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supa
 import { withSentry, setSentryUser } from "../_shared/sentry.ts";
 import { checkDbRateLimit, limitarOuResponder } from "../_shared/db-rate-limit.ts";
 import { lerCorpoMcp } from "./entrada.ts";
-import { verificarUsuarioOAuth } from "./auth-bearer.ts";
+import { lerBearer, verificarUsuarioOAuth } from "./auth-bearer.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { claimsDoToken, clientIdDoAppExterno } from "../_shared/app-externo.ts";
 import { DESCRICOES, executarFerramenta } from "./ferramentas.ts";
@@ -148,9 +148,9 @@ serve(
         Allow: "POST, GET, HEAD, OPTIONS",
       });
 
-    const bearer = /^Bearer\\s+(\\S+)$/i.exec(req.headers.get("Authorization") ?? "");
-    if (!bearer) return naoAutorizado(false);
-    const authHeader = "Bearer " + bearer[1];
+    const jwt = lerBearer(req.headers.get("Authorization"));
+    if (!jwt) return naoAutorizado(false);
+    const authHeader = `Bearer ${jwt}`;
 
     const comoUsuario = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: { headers: { Authorization: authHeader } },
@@ -159,7 +159,7 @@ serve(
     const {
       data: { user },
       error: erroAuth,
-    } = await verificarUsuarioOAuth(comoUsuario, bearer[1]);
+    } = await verificarUsuarioOAuth(comoUsuario, jwt);
     if (erroAuth || !user) return naoAutorizado(true);
 
     // Stateless Streamable HTTP: GET autenticado continua 405 (não oferece SSE).
