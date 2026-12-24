@@ -11,6 +11,7 @@
 
 export type TipoCampo = "texto" | "opcao" | "numero" | "dinheiro" | "data" | "sim_nao";
 export type Permissao = "financeiro" | "folha";
+export type Area = "projetos" | "financeiro" | "comercial" | "obras" | "equipe";
 export type Linha = Record<string, unknown>;
 
 export interface Campo {
@@ -65,11 +66,15 @@ export const COM_EXCLUSAO = new Set([
   "propostas",
   "leads_safe",
   "lancamentos",
+  "contas",
 ]);
 
 export interface Fonte {
   /** Nome no plural, como aparece na resposta. */
   titulo: string;
+  singular: string;
+  /** Agente de domínio dono da fonte: ele recebe os campos dela por extenso no prompt. */
+  area: Area;
   descricao: string;
   tabela: string;
   /** Módulo exigido, o mesmo de user_has_feature. */
@@ -81,8 +86,8 @@ export interface Fonte {
   link: (cru: Linha) => string;
   /** Colunas que o link usa e que não são campo nem pai. */
   colunasDoLink?: string[];
-  /** O campo `tipo` separa entradas de saídas: somar os dois juntos é erro. */
-  tiposNaoSeSomam?: true;
+  /** O campo `tipo` separa entradas de saídas: somar os dois é erro, e a conta útil é entrada menos saída. */
+  entradaESaida?: readonly [entrada: string, saida: string];
   /** Descarta o registro quando o pai existe mas não está visível (excluído ou sem acesso). */
   pais?: { coluna: string; relacao: Relacao }[];
   /** Condição fixa, aplicada sempre, com a frase que a explica. */
@@ -145,6 +150,8 @@ export const FONTES: Record<string, Fonte> = {
   // ── Projetos ──────────────────────────────────────────────────────────────
   projetos: {
     titulo: "projetos",
+    singular: "projeto",
+    area: "projetos",
     descricao: "Cada projeto do escritório: status, cliente, área, contrato e prazos.",
     tabela: "projetos_safe",
     modulo: "projetos",
@@ -183,6 +190,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   disciplinas: {
     titulo: "disciplinas",
+    singular: "disciplina",
+    area: "projetos",
     descricao: "Disciplinas de cada projeto (estrutural, elétrica...), com prazo, horas e quem executa.",
     tabela: "projeto_disciplinas",
     modulo: "projetos",
@@ -206,6 +215,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   tarefas: {
     titulo: "tarefas",
+    singular: "tarefa",
+    area: "projetos",
     descricao: "Tarefas de projetos e de obras: responsável, prazo, status e horas.",
     tabela: "tarefas",
     rotulo: "titulo",
@@ -235,6 +246,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   escopos_e_aditivos: {
     titulo: "escopos e aditivos",
+    singular: "escopo ou aditivo",
+    area: "projetos",
     descricao: "Escopo original e aditivos dos projetos: valor, horas, impacto no prazo e aprovação.",
     tabela: "escopos_safe",
     modulo: "projetos",
@@ -257,6 +270,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   apontamentos: {
     titulo: "apontamentos",
+    singular: "apontamento",
+    area: "projetos",
     descricao: "Apontamentos de coordenação técnica dos projetos (interferência, divergência, falta de informação).",
     tabela: "apontamentos",
     modulo: "projetos",
@@ -293,6 +308,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   horas_trabalhadas: {
     titulo: "apontamentos de horas",
+    singular: "apontamento de horas",
+    area: "projetos",
     descricao: "Horas lançadas por projeto e dia no timesheet.",
     tabela: "timesheet_lancamentos",
     modulo: "timesheet",
@@ -311,13 +328,15 @@ export const FONTES: Record<string, Fonte> = {
   // ── Financeiro ────────────────────────────────────────────────────────────
   lancamentos: {
     titulo: "lançamentos financeiros",
+    singular: "lançamento financeiro",
+    area: "financeiro",
     descricao: "Receitas e despesas do escritório, uma por linha (cada parcela é uma linha).",
     tabela: "lancamentos",
     permissao: "financeiro",
     rotulo: "descricao",
     link: (cru) => (cru.projeto_id ? doProjeto(cru) : FINANCEIRO()),
     colunasDoLink: ["projeto_id"],
-    tiposNaoSeSomam: true,
+    entradaESaida: ["receita", "despesa"],
     sempre: {
       colunas: ["tipo", "is_fatura_payment", "status"],
       filtro: (cru) => cru.tipo !== "transferencia" && cru.is_fatura_payment !== true && cru.status !== "Cancelado",
@@ -325,7 +344,7 @@ export const FONTES: Record<string, Fonte> = {
         "sem transferências entre contas, pagamentos de fatura de cartão (já contados nas compras) e cancelados",
     },
     orientacao:
-      'Sempre filtre ou agrupe por tipo: receita e despesa não se somam. "Recebi", "faturei no caixa" ou "gastei": quitado = true e data do pagamento (efetivado_em) no período. "A receber" ou "a pagar": quitado = false. Lucro no caixa: some receitas e despesas quitadas no período e use calcular para subtrair.',
+      'Sempre filtre ou agrupe por tipo: receita e despesa não se somam. "Recebi", "faturei no caixa" ou "gastei": quitado = true e data do pagamento (efetivado_em) no período. "A receber" ou "a pagar": quitado = false. Lucro ou sobra no caixa: some valor das quitadas no período agrupando só por tipo; o resultado já traz a diferença.',
     campos: {
       tipo: opcao(["receita", "despesa"]),
       descricao: t(),
@@ -352,8 +371,23 @@ export const FONTES: Record<string, Fonte> = {
       forma_pagamento: t(),
     },
   },
+  contas: {
+    titulo: "contas",
+    singular: "conta",
+    area: "financeiro",
+    descricao: "Contas bancárias e caixas do escritório, com o saldo de agora.",
+    tabela: "contas",
+    permissao: "financeiro",
+    rotulo: "nome",
+    link: FINANCEIRO,
+    orientacao:
+      'Saldo ou "quanto tenho em caixa": somar saldo_atual. É o saldo que a Pilar calcula pelos lançamentos, não o extrato do banco. Não há saldo de datas passadas.',
+    campos: { nome: t(), banco: t(), saldo_atual: reais() },
+  },
   marcos_faturamento: {
     titulo: "marcos de faturamento",
+    singular: "marco de faturamento",
+    area: "financeiro",
     descricao: "Marcos que liberam faturamento em cada projeto.",
     tabela: "marcos_faturamento",
     permissao: "financeiro",
@@ -373,6 +407,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   folha_pagamento: {
     titulo: "folhas de pagamento",
+    singular: "folha de pagamento",
+    area: "financeiro",
     descricao: "Folha fechada: uma linha por pessoa e mês.",
     tabela: "folha_pagamento",
     permissao: "folha",
@@ -392,6 +428,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   fornecedores: {
     titulo: "fornecedores",
+    singular: "fornecedor",
+    area: "financeiro",
     descricao: "Cadastro de fornecedores.",
     tabela: "fornecedores",
     permissao: "financeiro",
@@ -403,6 +441,8 @@ export const FONTES: Record<string, Fonte> = {
   // ── Comercial ─────────────────────────────────────────────────────────────
   propostas: {
     titulo: "propostas",
+    singular: "proposta",
+    area: "comercial",
     descricao: "Propostas comerciais: valor, área, prazo, status e contrato.",
     tabela: "propostas",
     modulo: "propostas",
@@ -432,6 +472,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   leads: {
     titulo: "leads",
+    singular: "lead",
+    area: "comercial",
     descricao: "Oportunidades comerciais do funil.",
     tabela: "leads_safe",
     modulo: "leads",
@@ -454,6 +496,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   clientes: {
     titulo: "clientes",
+    singular: "cliente",
+    area: "comercial",
     descricao: "Cadastro de clientes.",
     tabela: "clientes",
     modulo: "clientes",
@@ -473,6 +517,8 @@ export const FONTES: Record<string, Fonte> = {
   // ── Obras e orçamento ─────────────────────────────────────────────────────
   obras: {
     titulo: "obras",
+    singular: "obra",
+    area: "obras",
     descricao: "Obras em execução: status, responsável, cidade e datas previstas e reais.",
     tabela: "obras",
     modulo: "obras",
@@ -498,6 +544,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   diario_de_obra: {
     titulo: "diários de obra",
+    singular: "diário de obra",
+    area: "obras",
     descricao: "RDO: clima, efetivo, atividades, ocorrências e pendências de cada dia.",
     tabela: "obra_rdo",
     modulo: "obras",
@@ -517,6 +565,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   orcamento_da_obra: {
     titulo: "itens do orçamento das obras",
+    singular: "item do orçamento das obras",
+    area: "obras",
     descricao: "Valor previsto por etapa de cada obra.",
     tabela: "obra_orcamento_etapa",
     modulo: "obras",
@@ -534,6 +584,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   custos_da_obra: {
     titulo: "lançamentos da conta das obras",
+    singular: "lançamento da conta das obras",
+    area: "obras",
     descricao: "Conta da obra: aportes do cliente e despesas, por etapa e fornecedor.",
     tabela: "obra_conta_lancamento",
     modulo: "obras",
@@ -541,7 +593,7 @@ export const FONTES: Record<string, Fonte> = {
     rotulo: "descricao",
     link: daObra,
     pais: [{ coluna: "obra_id", relacao: "obras" }],
-    tiposNaoSeSomam: true,
+    entradaESaida: ["aporte", "despesa"],
     orientacao:
       "Sempre filtre ou agrupe por tipo: aporte e despesa não se somam. É separado do financeiro do escritório.",
     campos: {
@@ -557,6 +609,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   cotacoes: {
     titulo: "cotações",
+    singular: "cotação",
+    area: "obras",
     descricao: "Pedidos de cotação das obras.",
     tabela: "obra_cotacao",
     modulo: "obras",
@@ -577,6 +631,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   respostas_de_cotacao: {
     titulo: "respostas de cotação",
+    singular: "resposta de cotação",
+    area: "obras",
     descricao: "Preço e prazo que cada fornecedor respondeu numa cotação.",
     tabela: "obra_cotacao_proposta",
     modulo: "obras",
@@ -595,13 +651,15 @@ export const FONTES: Record<string, Fonte> = {
   },
   movimentos_de_material: {
     titulo: "movimentações de material",
+    singular: "movimentação de material",
+    area: "obras",
     descricao: "Entradas e saídas de material no estoque das obras.",
     tabela: "obra_material_mov",
     modulo: "obras",
     rotulo: "material",
     link: daObra,
     pais: [{ coluna: "obra_id", relacao: "obras" }],
-    tiposNaoSeSomam: true,
+    entradaESaida: ["entrada", "saida"],
     orientacao: "Agrupe por tipo (entrada e saída não se somam) e por material antes de somar quantidade.",
     unidade: { campo: "material", medidas: ["quantidade"] },
     campos: {
@@ -616,6 +674,8 @@ export const FONTES: Record<string, Fonte> = {
   },
   estimativas_de_obra: {
     titulo: "estimativas de obra",
+    singular: "estimativa de obra",
+    area: "obras",
     descricao:
       "Estimativas de custo de obra criadas (nome, cliente e situação; os valores ficam na tela da estimativa).",
     tabela: "estimativas_obra",
@@ -633,6 +693,8 @@ export const FONTES: Record<string, Fonte> = {
   // ── Equipe ────────────────────────────────────────────────────────────────
   equipe: {
     titulo: "pessoas da equipe",
+    singular: "pessoa da equipe",
+    area: "equipe",
     descricao: "Pessoas do escritório: cargo, contrato, situação e jornada.",
     tabela: "pessoas_safe",
     modulo: "pessoas",
@@ -677,7 +739,7 @@ const POR_EXTENSO: Record<string, string> = {
 /** Nome de campo como uma pessoa escreveria. */
 export const legivel = (campo: string) => POR_EXTENSO[campo] ?? campo.replace(/_/g, " ");
 
-/** O catálogo em texto, para o planejador escolher fonte e campos. */
+/** O catálogo em texto, com tudo: campos, tipos, valores aceitos e como usar. */
 export function descreverCatalogo(nomes: string[] = NOMES_DAS_FONTES): string {
   return nomes
     .map((n) => {
@@ -690,3 +752,28 @@ export function descreverCatalogo(nomes: string[] = NOMES_DAS_FONTES): string {
     })
     .join("\n");
 }
+
+/** Só os nomes de fonte e campo: basta para saber se um dado existe, e custa bem menos tokens. */
+export function resumirCatalogo(nomes: string[] = NOMES_DAS_FONTES, comValores = false): string {
+  return nomes
+    .map((n) => {
+      const campos = Object.entries(FONTES[n].campos).map(([campo, c]) =>
+        comValores && c.opcoes ? `${campo} (${c.opcoes.join("|")})` : campo
+      );
+      return `- ${n}: ${campos.join(", ")}`;
+    })
+    .join("\n");
+}
+
+/** Catálogo para o planejador: a área da pergunta por extenso e o resto só com nomes. */
+export function catalogoPara(area: string): string {
+  const daArea = NOMES_DAS_FONTES.filter((n) => FONTES[n].area === area);
+  if (daArea.length === 0) return descreverCatalogo();
+  const outras = NOMES_DAS_FONTES.filter((n) => !daArea.includes(n));
+  return `${descreverCatalogo(daArea)}
+Outras fontes, só com os nomes dos campos e os valores aceitos:
+${resumirCatalogo(outras, true)}`;
+}
+
+/** "1 projeto", "15 projetos". */
+export const contar = (n: number, f: Fonte) => `${n} ${n === 1 ? f.singular : f.titulo}`;

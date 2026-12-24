@@ -68,6 +68,18 @@ export const CASOS_RESPOSTA: CasoResposta[] = [
     naoContem: [/R\$\s*0|zero reais/i],
   },
   {
+    id: "saldo-das-contas",
+    pergunta: "quanto tenho em caixa hoje?",
+    agente: "financeiro",
+    contem: [/17\.500/],
+  },
+  {
+    id: "outra-area-que-a-roteada",
+    pergunta: "quantas propostas foram aceitas em 2026?",
+    agente: "projetos",
+    contem: [/\b1\b/],
+  },
+  {
     id: "dado-que-nao-existe",
     pergunta: "qual foi o consumo de energia elétrica do escritório em kWh este mês?",
     agente: "geral",
@@ -84,6 +96,7 @@ export type ResultadoResposta = {
   erros: string[];
   resposta: string;
   situacao: string;
+  consultas: string[];
   ms: number;
   tokens: number;
 };
@@ -144,9 +157,27 @@ export async function rodarCasoResposta(c: CasoResposta, empresaId: string): Pro
       ...c.contem.filter((re) => !re.test(r.resposta)).map((re) => `faltou ${re}`),
       ...(c.naoContem ?? []).filter((re) => re.test(r.resposta)).map((re) => `não podia ter ${re}`),
     ];
-    return { id: c.id, erros, resposta: r.resposta, situacao: r.conferencia.situacao, ms: Date.now() - inicio, tokens };
+    return {
+      id: c.id,
+      erros,
+      resposta: r.resposta,
+      situacao: r.conferencia.situacao,
+      consultas: r.observacoes.map(
+        (x) => `${x.ferramenta} ${JSON.stringify(x.args)}${x.erro ? ` ERRO ${x.erro}` : ""}`
+      ),
+      ms: Date.now() - inicio,
+      tokens,
+    };
   } catch (e) {
     const erro = e instanceof Error ? e.message.slice(0, 200) : String(e);
-    return { id: c.id, erros: [`falha: ${erro}`], resposta: "", situacao: "erro", ms: Date.now() - inicio, tokens };
+    return {
+      id: c.id,
+      erros: [`falha: ${erro}`],
+      resposta: "",
+      situacao: "erro",
+      consultas: [],
+      ms: Date.now() - inicio,
+      tokens,
+    };
   }
 }

@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "https://deno.land/std@0.168.0/testing/asserts.ts";
 import { bancoDeTeste, escritorioDeTeste } from "./banco-de-teste.ts";
-import { FONTES, RELACOES } from "./catalogo.ts";
+import { catalogoPara, descreverCatalogo, FONTES, RELACOES } from "./catalogo.ts";
 import { consultarDados, ErroDeConsulta } from "./motor.ts";
 
 const HOJE = "2026-12-23";
@@ -184,4 +184,64 @@ Deno.test("catálogo: sem dado sensível, e dinheiro sempre com trava (exceto o 
       if (c.nomeDe) assert(RELACOES[c.nomeDe], `${nome}.${campo}`);
     }
   }
+});
+
+Deno.test("frase da lacuna concorda no singular e no plural", async () => {
+  const uma = await rodar(M2_DO_ANO).r;
+  assertEquals(uma.lacunas[0].explicacao, "1 de 3 projetos está sem área e não entrou no cálculo.");
+  assert(uma.lacunas[1].explicacao.startsWith("1 projeto está sem data de conclusão"));
+  const tabelas = escritorioDeTeste();
+  tabelas.projetos_safe[0].area_m2 = null;
+  const duas = await rodar(M2_DO_ANO, {}, tabelas).r;
+  assertEquals(duas.lacunas[0].explicacao, "2 de 3 projetos estão sem área e não entraram no cálculo.");
+});
+
+Deno.test("saldo das contas soma e some para quem não vê financeiro", async () => {
+  const c = { fonte: "contas", medidas: [{ calculo: "somar", campo: "saldo_atual" }] };
+  assertEquals((await rodar(c).r).medidas.somar_saldo_atual, 17500);
+  assert((await erroDe(c, { financeiro: false })).message.startsWith("SEM ACESSO"));
+});
+
+Deno.test("endereço do app entra nos links quando a resposta sai da Pilar", async () => {
+  const { db } = bancoDeTeste(escritorioDeTeste());
+  const r = await consultarDados(
+    { db, empresaId: "e1", hoje: HOJE, app: "https://app.exemplo" },
+    { ...M2_DO_ANO, listar: { limite: 1 } }
+  );
+  assert(String(r.linhas?.[0].link).startsWith("https://app.exemplo/projetos/"));
+  assertEquals(r.lacunas[0].registros[0].link, "https://app.exemplo/projetos/p3");
+});
+
+Deno.test("catálogo por área: a área vem por extenso, as outras só com nomes, e nenhuma fonte some", () => {
+  const texto = catalogoPara("financeiro");
+  for (const n of Object.keys(FONTES)) assert(texto.includes(`- ${n}:`), n);
+  assert(texto.includes("Como usar: Sempre filtre") && texto.includes("rascunho|enviada|aceita"));
+  assert(!texto.includes(FONTES.projetos.orientacao!), "orientação de outra área não vai");
+  assert(texto.length < descreverCatalogo().length * 0.85);
+  assertEquals(catalogoPara("geral"), descreverCatalogo());
+});
+
+Deno.test("agrupado por tipo já traz entrada menos saída", async () => {
+  const r = await rodar({
+    fonte: "lancamentos",
+    filtros: [{ campo: "quitado", op: "igual", valor: true }],
+    medidas: [{ calculo: "somar", campo: "valor" }],
+    agrupar_por: [{ campo: "tipo" }],
+  }).r;
+  assertEquals(r.diferenca, { "receita menos despesa (valor)": 7000.1 });
+});
+
+Deno.test("resultado vazio diz qual filtro zerou a conta", async () => {
+  const r = await rodar({
+    fonte: "propostas",
+    filtros: [
+      { campo: "status", op: "igual", valor: "aceita" },
+      { campo: "contrato_assinado", op: "igual", valor: true },
+    ],
+  }).r;
+  assertEquals(r.total, 0);
+  assertEquals(
+    r.sem_cada_filtro?.map((x) => x.total),
+    [0, 2]
+  );
 });

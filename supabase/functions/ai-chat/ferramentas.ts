@@ -10,7 +10,7 @@
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "../_shared/schemas.ts";
-import { descreverCatalogo } from "../_shared/consulta-dados/catalogo.ts";
+import { catalogoPara } from "../_shared/consulta-dados/catalogo.ts";
 import { ArgsConsulta, consultarDados } from "../_shared/consulta-dados/motor.ts";
 import { ArgsCalcular, calcular } from "./calcular.ts";
 import { coletarDados, STATUS_ATIVOS } from "./coleta.ts";
@@ -511,8 +511,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     descricao: `Consulta aberta: conta, soma, tira média, filtra, agrupa e lista qualquer dado do catálogo abaixo. É a ferramenta para totais, comparações, rankings, períodos e tudo que as outras não cobrem. O resultado já traz "total" (registros no critério), "medidas", e "lacunas" (registros sem o dado que a conta precisa, com nome e link).
   Args: {"fonte": "<nome>", "filtros"?: [{"campo", "op": igual|diferente|contem|em|maior_ou_igual|menor_ou_igual|maior|menor|entre|preenchido|vazio, "valor"}], "medidas"?: [{"calculo": somar|media|minimo|maximo, "campo"}], "agrupar_por"?: [{"campo", "por"?: dia|mes|trimestre|ano}], "listar"?: {"campos": [...], "ordenar_por"?, "ordem"?: crescente|decrescente, "limite"?: 1-50}}. Datas em AAAA-MM-DD; "entre" pede [início, fim]; "em" pede lista. Para só contar, mande fonte e filtros.
   Exemplo, "quantos m² projetamos em 2026?": {"fonte": "projetos", "filtros": [{"campo": "status", "op": "igual", "valor": "Concluído"}, {"campo": "data_conclusao", "op": "entre", "valor": ["2026-01-01", "2026-12-31"]}], "medidas": [{"calculo": "somar", "campo": "area_m2"}]}
-  Fontes:
-${descreverCatalogo().replace(/^/gm, "    ")}`,
+  As fontes e os campos estão no CATÁLOGO, no fim destas instruções.`,
     args: ArgsConsulta,
     executar: (ctx, args) => consultarDados(ctx, args),
   },
@@ -580,5 +579,8 @@ ${descreverCatalogo().replace(/^/gm, "    ")}`,
     executar: resumo,
   },
 ];
+
+/** O que o planejador lê no fim do prompt: a área da pergunta por extenso, o resto resumido. */
+export const catalogoDoPlanejador = (agente: string) => `CATÁLOGO de consultar_dados:\n${catalogoPara(agente)}`;
 
 export const FERRAMENTA_POR_NOME = new Map(FERRAMENTAS.map((f) => [f.nome, f]));
