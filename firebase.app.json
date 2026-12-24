@@ -103,6 +103,19 @@
             "value": "no-store"
           }
         ]
+      },
+      {
+        "source": "/proposta-compartilhada",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
       }
     ]
   }
