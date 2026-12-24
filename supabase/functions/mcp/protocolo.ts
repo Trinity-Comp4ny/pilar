@@ -8,6 +8,8 @@
  * ferramentas e devolve a resposta. Isso deixa o protocolo testável sem rede.
  */
 
+import { LISTA_DE_PERGUNTAS, montarPergunta } from "./perguntas.ts";
+
 /** Versões do protocolo que este servidor fala, da mais nova para a mais antiga. */
 export const VERSOES_SUPORTADAS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"] as const;
 
@@ -116,7 +118,7 @@ export async function processarMensagem(mensagem: unknown, ctx: ContextoMcp): Pr
         id,
         result: {
           protocolVersion: negociarVersao(params.protocolVersion),
-          capabilities: { tools: { listChanged: false } },
+          capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
           serverInfo: INFO_DO_SERVIDOR,
           instructions: ctx.instrucoes ?? INSTRUCOES,
         },
@@ -127,6 +129,16 @@ export async function processarMensagem(mensagem: unknown, ctx: ContextoMcp): Pr
 
     case "tools/list":
       return { jsonrpc: "2.0", id, result: { tools: ctx.ferramentas } };
+
+    case "prompts/list":
+      return { jsonrpc: "2.0", id, result: { prompts: LISTA_DE_PERGUNTAS } };
+
+    case "prompts/get": {
+      const pergunta = montarPergunta(params.name, params.arguments);
+      if (pergunta === null) return erro(id, ERRO_PARAMETROS_INVALIDOS, "Pergunta desconhecida");
+      if (typeof pergunta === "string") return erro(id, ERRO_PARAMETROS_INVALIDOS, pergunta);
+      return { jsonrpc: "2.0", id, result: pergunta };
+    }
 
     case "tools/call": {
       if (typeof params.name !== "string" || params.name === "") {

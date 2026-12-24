@@ -11,6 +11,7 @@ import { z } from "../schemas.ts";
 import {
   type Campo,
   COM_EXCLUSAO,
+  contar,
   type Fonte,
   FONTES,
   legivel,
@@ -99,6 +100,10 @@ export type ResultadoConsulta = {
   medidas: Record<string, number | null>;
   grupos?: { grupo: Record<string, string>; total: number; medidas: Record<string, number | null> }[];
   grupos_omitidos?: number;
+  /** Entrada menos saída, quando a consulta agrupa só por tipo. */
+  diferenca?: Record<string, number>;
+  /** Resultado vazio: quantos registros haveria sem cada filtro. Mostra qual filtro zerou a conta. */
+  sem_cada_filtro?: { filtro: string; total: number }[];
   linhas?: Linha[];
   lacunas: Lacuna[];
 };
@@ -434,7 +439,9 @@ function acharLacunas(f: Fonte, testes: Teste[], medidas: Medida[], todos: Regis
         lacuna(
           f,
           campo,
-          `${faltando.length} de ${dentro.length} ${f.titulo} estão sem ${legivel(campo)} e não entraram no cálculo.`,
+          faltando.length === 1
+            ? `1 de ${contar(dentro.length, f)} está sem ${legivel(campo)} e não entrou no cálculo.`
+            : `${faltando.length} de ${contar(dentro.length, f)} estão sem ${legivel(campo)} e não entraram no cálculo.`,
           faltando,
           dentro.length
         )
@@ -463,7 +470,9 @@ function acharLacunas(f: Fonte, testes: Teste[], medidas: Medida[], todos: Regis
         lacuna(
           f,
           campo,
-          `${faltando.length} ${f.titulo} estão sem ${legivel(campo)}, então não dá para saber se entram neste recorte. Ficaram de fora.`,
+          faltando.length === 1
+            ? `1 ${f.singular} está sem ${legivel(campo)}, então não dá para saber se entra na conta. Ficou de fora.`
+            : `${contar(faltando.length, f)} estão sem ${legivel(campo)}, então não dá para saber se entram na conta. Ficaram de fora.`,
           faltando,
           dentro.length + faltando.length
         )
@@ -477,10 +486,11 @@ function acharLacunas(f: Fonte, testes: Teste[], medidas: Medida[], todos: Regis
 // Consulta
 // ---------------------------------------------------------------------------
 export async function consultarDados(
-  /** `semFolha`: aplicativo externo não consulta salário, nem quando o usuário vê no app. */
-  ctx: { db: SupabaseClient; empresaId: string; hoje?: string; semFolha?: boolean },
+  /** `app`: endereço do app, para o link abrir fora dele. `semFolha`: aplicativo externo não consulta salário, nem quando o usuário vê no app. */
+  ctx: { db: SupabaseClient; empresaId: string; hoje?: string; semFolha?: boolean; app?: string },
   bruto: unknown
 ): Promise<ResultadoConsulta> {
+  const comApp = (link: string) => `${ctx.app ?? ""}${link}`;
   const lido = ArgsConsulta.safeParse(bruto);
   if (!lido.success) {
     const i = lido.error.issues[0];
@@ -505,7 +515,7 @@ export async function consultarDados(
     ...(listar?.campos ?? []),
     ...(listar?.ordenar_por ? [listar.ordenar_por] : []),
     ...(f.unidade ? [f.unidade.campo] : []),
-    ...(f.tiposNaoSeSomam ? ["tipo"] : []),
+    ...(f.entradaESaida ? ["tipo"] : []),
   ]);
   await exigirAcesso(ctx.db, f, [...usados], ctx.semFolha);
 
@@ -523,7 +533,7 @@ export async function consultarDados(
     }
   }
   // Entrada com saída também não.
-  if (f.tiposNaoSeSomam && medidas.length > 0) {
+  if (f.entradaESaida && medidas.length > 0) {
     const distintos = new Set(dentro.map((r) => normalizar(r.valores.tipo)));
     if (distintos.size > 1 && !a.agrupar_por.some((g) => g.campo === "tipo")) {
       throw new ErroDeConsulta(`Há ${[...distintos].join(" e ")} misturados: filtre ou agrupe por "tipo".`);
@@ -536,8 +546,33 @@ export async function consultarDados(
     criterio: `${f.titulo}: ${frases.length ? frases.join("; ") : "todos os cadastrados"}`,
     total: dentro.length,
     medidas: medir(f, medidas, dentro),
-    lacunas: acharLacunas(f, testes, medidas, todos, dentro),
+    lacunas: acharLacunas(f, testes, medidas, todos, dentro).map((l) => ({
+      ...l,
+      registros: l.registros.map((r) => ({ ...r, link: comApp(r.link) })),
+    })),
   };
+
+  if (dentro.length === 0 && testes.length > 0) {
+    resultado.sem_cada_filtro = testes.map((t) => ({
+      filtro: t.frase,
+      total: todos.filter((r) => testes.every((x) => x === t || x.passa(r.valores[x.filtro.campo]))).length,
+    }));
+  }
+
+  if (f.entradaESaida && medidas.length > 0 && a.agrupar_por.length === 1 && a.agrupar_por[0].campo === "tipo") {
+    const [entrada, saida] = f.entradaESaida;
+    const doTipo = (tipo: string) => dentro.filter((r) => normalizar(r.valores.tipo) === tipo);
+    const [mais, menos] = [medir(f, medidas, doTipo(entrada)), medir(f, medidas, doTipo(saida))];
+    const somas = medidas.filter((m) => m.calculo === "somar" && !f.unidade?.medidas.includes(m.campo!));
+    if (somas.length > 0) {
+      resultado.diferenca = Object.fromEntries(
+        somas.map((m) => [
+          `${entrada} menos ${saida} (${legivel(m.campo!)})`,
+          arredondar(somar([mais[m.nome] ?? 0, -(menos[m.nome] ?? 0)])),
+        ])
+      );
+    }
+  }
 
   if (a.agrupar_por.length > 0) {
     const grupos = new Map<string, { ordem: string; grupo: Record<string, string>; registros: Registro[] }>();
@@ -587,7 +622,7 @@ export async function consultarDados(
     const campos = [...new Set([f.rotulo, ...listar.campos])];
     resultado.linhas = linhas.slice(0, listar.limite).map((r) => ({
       ...Object.fromEntries(campos.map((c) => [c, r.valores[c] ?? null])),
-      link: f.link(r.cru),
+      link: comApp(f.link(r.cru)),
     }));
     resultado.mostrando = resultado.linhas.length;
   }

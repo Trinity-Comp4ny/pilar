@@ -4,7 +4,7 @@ import { consultarDados } from "../_shared/consulta-dados/motor.ts";
 import { calcular } from "./calcular.ts";
 import { acrescentarLacunas, linksInventados, lerNumeros, numerosSemOrigem, pareceRecusa } from "./conferencia.ts";
 import type { Observacao } from "./investigar.ts";
-import { responderConferido, type Revisao, SEM_RESPOSTA_SEGURA } from "./redacao.ts";
+import { precisaDeRevisor, responderConferido, type Revisao, SEM_RESPOSTA_SEGURA } from "./redacao.ts";
 
 const HOJE = "2026-12-23";
 const PERGUNTA = "quantos m² e quantos projetos fizemos esse ano?";
@@ -66,16 +66,21 @@ Deno.test("acrescentarLacunas: avisa quando o texto esquece e não repete quando
   assert(meia.includes("Clínica Sul") && !meia.includes("estão sem área"));
 });
 
-Deno.test("fluxo: resposta certa e aprovada sai de primeira", async () => {
-  const r = await responderConferido({
-    pergunta: PERGUNTA,
-    hoje: HOJE,
-    observacoes: await m2DoAno(),
-    redigir: () => Promise.resolve(COMPLETA),
-    revisar: aprova,
-    buscarMais: semBusca,
-  });
-  assertEquals([r.resposta, r.conferencia.situacao, r.conferencia.revisor], [COMPLETA, "aprovada", "aprovou"]);
+Deno.test("fluxo: consulta simples certa sai de primeira sem revisor; com duas consultas, ele confere", async () => {
+  const [uma] = await m2DoAno();
+  const rodar = (observacoes: Observacao[]) =>
+    responderConferido({
+      pergunta: PERGUNTA,
+      hoje: HOJE,
+      observacoes,
+      redigir: () => Promise.resolve(COMPLETA),
+      revisar: aprova,
+      buscarMais: semBusca,
+    });
+  const simples = await rodar([uma]);
+  assertEquals([simples.resposta, simples.conferencia.situacao], [COMPLETA, "aprovada"]);
+  assertEquals(simples.conferencia.revisor, "dispensado");
+  assertEquals((await rodar([uma, uma])).conferencia.revisor, "aprovou");
 });
 
 Deno.test("fluxo: número inventado volta para correção, com o motivo", async () => {
@@ -136,7 +141,7 @@ Deno.test("fluxo: saudação não gasta revisor; revisor fora do ar não derruba
   assertEquals(oi.conferencia.revisor, "dispensado");
   const r = await responderConferido({
     ...comum,
-    observacoes: await m2DoAno(),
+    observacoes: [...(await m2DoAno()), ...(await m2DoAno())],
     redigir: () => Promise.resolve(COMPLETA),
   });
   assertEquals([r.resposta, r.conferencia.situacao], [COMPLETA, "nao_conferida"]);
@@ -154,4 +159,15 @@ Deno.test("calcular: só com número que veio de consulta", async () => {
   assertEquals(conta(1450.5, 3).resultado, 483.5);
   assertThrows(() => conta(1500, 3), Error, "não veio de nenhuma consulta");
   assertThrows(() => conta(1450.5, 0), Error, "zero");
+});
+
+Deno.test("precisaDeRevisor: só onde o código não alcança", async () => {
+  const [uma] = await m2DoAno();
+  assertEquals(precisaDeRevisor([uma], COMPLETA, PERGUNTA), false, "uma consulta com o período no filtro");
+  assertEquals(precisaDeRevisor([uma, uma], COMPLETA, PERGUNTA), true, "duas consultas podem trocar de lugar");
+  assertEquals(precisaDeRevisor([uma], "Não há dados.", PERGUNTA), true, "recusa");
+  const semPeriodo = { ...uma, args: { fonte: "projetos", medidas: [{ calculo: "somar", campo: "area_m2" }] } };
+  assertEquals(precisaDeRevisor([semPeriodo], COMPLETA, PERGUNTA), true, "pediu este ano e não filtrou data");
+  assertEquals(precisaDeRevisor([semPeriodo], COMPLETA, "quantos m² temos ao todo?"), false);
+  assertEquals(precisaDeRevisor([], "Oi!", "oi"), false);
 });

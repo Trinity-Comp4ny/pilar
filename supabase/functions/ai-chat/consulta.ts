@@ -39,7 +39,11 @@ type RespostaDaConsulta = {
  * Turno de consulta inteiro (SPEC 213): investiga, redige, confere, grava e debita. A resposta só
  * existe depois de conferida, por isso não sai palavra a palavra: número errado na tela não volta atrás.
  */
-export async function responderConsulta(o: TurnoDeConsulta): Promise<RespostaDaConsulta> {
+export async function responderConsulta(
+  o: TurnoDeConsulta,
+  /** Chamado assim que a resposta passa na conferência, antes das gravações. */
+  aoResponder?: (resposta: string) => void
+): Promise<RespostaDaConsulta> {
   const uso = { in: o.rotaTok.in, out: o.rotaTok.out, calls: o.rotaTok.calls };
   const somarUso = (u: { tokensEntrada: number; tokensSaida: number }, chamadas: number) => {
     uso.in += u.tokensEntrada;
@@ -88,6 +92,8 @@ export async function responderConsulta(o: TurnoDeConsulta): Promise<RespostaDaC
     },
   });
 
+  aoResponder?.(resposta);
+
   const usadas = [...new Set(observacoes.filter((x) => !x.erro).map((x) => x.ferramenta))];
   const meta: ChatMeta = {
     ...o.meta,
@@ -128,9 +134,7 @@ export function streamConsulta(o: TurnoDeConsulta, req: Request): Response {
     async start(controller) {
       const emit = (event: string, data: unknown) => controller.enqueue(encoder.encode(sseEvent(event, data)));
       try {
-        const final = await responderConsulta(o);
-        emit("token", { text: final.resposta });
-        emit("final", final);
+        emit("final", await responderConsulta(o, (text) => emit("token", { text })));
       } catch (e) {
         const corpo = corpoErroIa(e);
         console.error(`[ai-chat stream] ${corpo.tipo}`, e);

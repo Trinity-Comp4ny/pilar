@@ -20,8 +20,8 @@ o total cadastrado saiu como total de 2026. No conector, a área só aparecia ab
 O usuário pergunta o que quiser sobre os dados do escritório, no chat ou no conector, e recebe um número que veio do
 banco, com o critério dito e com aviso do que falta no cadastro e muda o resultado.
 
-**Fora de escopo:** conteúdo de PDF, DWG e outros arquivos; escrita; saldo de conta bancária; valores dentro das
-estimativas de obra.
+**Fora de escopo:** conteúdo de PDF, DWG e outros arquivos; escrita; valores dentro das estimativas de obra. O saldo
+das contas entrou na SPEC 214.
 
 ## Requisitos
 

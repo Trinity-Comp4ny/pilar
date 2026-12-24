@@ -5,7 +5,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callGeminiStructured } from "../_shared/ai-client.ts";
 import { captureException } from "../_shared/sentry.ts";
 import { coletarDados } from "./coleta.ts";
-import { FERRAMENTA_POR_NOME, FERRAMENTAS } from "./ferramentas.ts";
+import { catalogoDoPlanejador, FERRAMENTA_POR_NOME, FERRAMENTAS } from "./ferramentas.ts";
 import { investigar, mensagemPlanejador, type Observacao, PassoSchema, promptPlanejador } from "./investigar.ts";
 import { logAction } from "./resposta.ts";
 import { type Agente, FEATURE_KEY } from "./schemas.ts";
@@ -48,7 +48,7 @@ export async function buscarDados(
     planejar: (observacoes, passo) =>
       callGeminiStructured(
         {
-          systemPrompt: promptPlanejador(FERRAMENTAS),
+          systemPrompt: promptPlanejador(FERRAMENTAS, catalogoDoPlanejador(o.agente)),
           userMessage: mensagemPlanejador({
             historico: o.historico,
             message: o.message,

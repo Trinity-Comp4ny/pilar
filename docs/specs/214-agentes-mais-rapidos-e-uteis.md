@@ -1,0 +1,56 @@
+# SPEC: Agentes mais rápidos, baratos e úteis no dia a dia
+
+**Data:** 2026-12-24
+**Status:** Em implementação
+**Autor:** Matheus (com apoio de agente de IA)
+**Módulo:** agentes, conector MCP
+
+Continua a [SPEC 213](./213-consulta-aberta-com-conferencia.md).
+
+## Problema
+
+As duas primeiras perguntas reais em staging levaram 6,6 e 9,4 segundos e gastaram de 16 a 18 mil tokens, contra média de
+8 mil em produção antes da SPEC 213. O token sai do pacote do cliente. Cerca de 2 segundos eram gravações feitas antes de
+mostrar a resposta. No conector, os links saíam sem o endereço do app. E o agente avisava o que falta no cadastro sem
+oferecer um jeito de resolver ali.
+
+## Objetivo
+
+Responder mais rápido com menos tokens, sem afrouxar a conferência de números, e fazer cada resposta melhorar a próxima.
+
+## Requisitos
+
+Parte 1, sem mudança de tela:
+
+1. A resposta aparece assim que passa na conferência; histórico, débito e log são gravados depois.
+2. O planejador diz quando as consultas já bastam e a rodada seguinte é dispensada.
+3. O catálogo vai por extenso só para a área da pergunta; o resto vai com os nomes.
+4. O revisor entra quando pode achar erro que o código não acha: recusa, mais de uma consulta, lista, agrupamento ou
+   período pedido sem filtro de data. A conferência de números, datas e links continua em todas.
+5. Saldo das contas no catálogo.
+6. Links completos no conector e perguntas prontas (`prompts/list`, `prompts/get`).
+7. Frase da lacuna no singular e no plural.
+
+Parte 2, com tela:
+
+8. **Completar o cadastro pela conversa:** quando a resposta avisa que falta um dado, a pessoa preenche ali, confirma e pode
+   refazer a pergunta.
+9. **"Essa resposta ajudou?"** em cada resposta de consulta. A negativa vai para a fila de feedback do Ultra, com pergunta
+   e resposta, só depois de a pessoa ver o texto e enviar.
+10. **Perguntas sugeridas** no chat vazio, montadas com as pendências reais do escritório.
+
+## Critérios de aceite
+
+- [x] Uma consulta simples com período no filtro responde sem revisor; recusa e período sem filtro passam por ele.
+- [x] Nenhuma fonte some do catálogo resumido.
+- [x] Argumento de pergunta pronta só aceita mês e ano.
+- [ ] Tokens e tempo medidos com o modelo real, contra a versão anterior.
+- [ ] Conector testado de ponta a ponta num cliente de verdade.
+
+## Decisões e riscos
+
+- **Resposta negativa não vira teste sozinha:** o repositório é público e a pergunta pode ter dado de cliente. O caso entra
+  em `ai-chat/evals` escrito à mão, com dado fictício.
+- **Revisor sob demanda:** troca uma chamada por regra de código. O risco é erro de interpretação numa consulta simples; o
+  retorno de "não ajudou" é o que mede isso.
+- **Saldo:** é o que a Pilar calcula pelos lançamentos, não o extrato. Não há saldo de datas passadas.

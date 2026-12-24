@@ -159,3 +159,36 @@ Deno.test("instrucaoDeResposta: sem consulta diz que não foi necessária; com c
   const txt = instrucaoDeResposta([{ ferramenta: "lista", args: {}, resultado: { total: 3 } }], "");
   assert(txt.includes('"total":3'));
 });
+
+Deno.test("investigar: com basta, não gasta a rodada que só diria responder; com erro, continua", async () => {
+  let falhar = false;
+  const f = ferramentaFalsa("lista", async () => {
+    if (falhar) throw new Error("quebrou");
+    return { total: 1 };
+  });
+  const rodar = () =>
+    investigar({
+      planejar: async (obs) =>
+        obs.length
+          ? plano({ acao: "responder" })
+          : plano({ acao: "consultar", basta: true, chamadas: [{ ferramenta: "lista" }] }),
+      ferramentas: new Map([["lista", f]]),
+      ctx,
+    });
+  assertEquals((await rodar()).passos, 1);
+  falhar = true;
+  assertEquals((await rodar()).passos, 2);
+});
+
+Deno.test("investigar: basta não vale para resultado vazio", async () => {
+  const f = ferramentaFalsa("lista", async () => ({ total: 0 }));
+  const r = await investigar({
+    planejar: async (obs) =>
+      obs.length
+        ? plano({ acao: "responder" })
+        : plano({ acao: "consultar", basta: true, chamadas: [{ ferramenta: "lista" }] }),
+    ferramentas: new Map([["lista", f]]),
+    ctx,
+  });
+  assertEquals(r.passos, 2);
+});

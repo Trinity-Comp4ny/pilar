@@ -193,6 +193,10 @@ export function escritorioDeTeste(): Record<string, Linha[]> {
         data_efetivacao: "2026-03-08",
       },
     ].map((l, i) => ({ id: `l${i + 1}`, empresa_id: E, ...l })),
+    contas: [
+      { id: "ct1", empresa_id: E, nome: "Banco principal", banco: "Itaú", saldo_atual: 15000 },
+      { id: "ct2", empresa_id: E, nome: "Caixa", saldo_atual: 2500 },
+    ],
     obras: [{ id: "o1", empresa_id: E, nome: "Obra Aurora", status: "em_andamento", projeto_id: "p5" }],
     obra_frente: [
       { id: "f1", empresa_id: E, nome: "Fundação" },

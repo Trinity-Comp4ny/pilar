@@ -168,8 +168,11 @@ if (import.meta.main) {
     respostas.push(...(await Promise.all(lote.map((c) => rodarCasoResposta(c, EMPRESA_EVAL)))));
   }
   for (const r of respostas) {
-    linha(`${r.erros.length ? "FAIL" : "ok  "} ${r.id.padEnd(34)} ${String(r.ms).padStart(6)} ms  ${r.situacao}`);
+    linha(
+      `${r.erros.length ? "FAIL" : "ok  "} ${r.id.padEnd(34)} ${String(r.ms).padStart(6)} ms  ${String(r.tokens).padStart(6)} tokens  ${r.situacao}`
+    );
     for (const e of r.erros) linha(`       ${e}`);
+    if (r.erros.length) for (const c of r.consultas) linha(`       ? ${c}`);
     linha(`       > ${r.resposta.replace(/\n+/g, " / ").slice(0, 600)}`);
   }
   const respostasOk = respostas.every((r) => r.erros.length === 0);

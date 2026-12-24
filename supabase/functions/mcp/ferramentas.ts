@@ -19,6 +19,8 @@ import {
 import { z } from "../_shared/schemas.ts";
 import { type DescricaoFerramenta, resultadoErro, resultadoOk, type ResultadoFerramenta } from "./protocolo.ts";
 
+/** Fora da Pilar o link precisa do endereço completo. */
+const ENDERECO_DO_APP = (Deno.env.get("APP_URL")?.trim() || "https://app.pilarsoft.com.br").replace(/\/+$/, "");
 const LIMITE_PADRAO = 20;
 const LIMITE_MAXIMO = 50;
 /** Teto de lançamentos lidos para o resumo financeiro (acima disso o resumo avisa). */
@@ -803,7 +805,9 @@ const consultarDadosAbertos = definir({
     // Escritório pelo token de quem conectou, por GET (token de app externo não faz POST).
     const empresa = await db.rpc("get_user_empresa_id", {}, { get: true });
     if (empresa.error || typeof empresa.data !== "string") throw new ErroDeLeitura(ERRO_DE_LEITURA);
-    return { ...(await consultarDados({ db, empresaId: empresa.data, semFolha: true }, entrada)) };
+    return {
+      ...(await consultarDados({ db, empresaId: empresa.data, semFolha: true, app: ENDERECO_DO_APP }, entrada)),
+    };
   },
 });
 
