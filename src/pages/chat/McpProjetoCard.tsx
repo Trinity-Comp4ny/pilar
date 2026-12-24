@@ -1,72 +1,48 @@
-import { useState } from "react";
-import { Bot, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { type PedidoProjetoMcp, useMcpProjetosRevisar } from "./hooks/useMcpProjetos";
+
 export function McpProjetoCard({ pedido }: { pedido: PedidoProjetoMcp }) {
-  const [decisao, setDecisao] = useState<"aprovar" | "rejeitar" | null>(null);
   const revisar = useMcpProjetosRevisar();
-  const confirmar = async () => {
-    if (!decisao) return;
+  const responder = async (aprovar: boolean) => {
     try {
-      await revisar.mutateAsync({ id: pedido.id, aprovar: decisao === "aprovar" });
-      toast.success(decisao === "aprovar" ? "Status do projeto atualizado" : "Solicitação rejeitada");
-      setDecisao(null);
+      await revisar.mutateAsync({ id: pedido.id, aprovar });
+      toast.success(aprovar ? "Feito" : "Pedido rejeitado");
     } catch (e) {
-      toast.error("Não foi possível revisar a solicitação", {
-        description: getSafeErrorMessage(
-          e,
-          "Confira o projeto e as permissões. Se o projeto mudou, solicite uma nova alteração."
-        ),
+      toast.error("Não foi possível responder", {
+        description: getSafeErrorMessage(e, "Se o projeto mudou, peça de novo."),
       });
     }
   };
   return (
     <Card>
       <CardContent className="space-y-3 p-4">
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Bot className="h-3.5 w-3.5 shrink-0" />{" "}
-          {pedido.origem === "chat" ? "Chat da Pilar" : "Aplicativo externo · MCP"}
-        </p>
-        <div className="space-y-1">
+        <div className="space-y-0.5">
+          <p className="text-xs text-muted-foreground">
+            {pedido.origem === "chat" ? "Chat da Pilar" : "App de IA"} · Projeto
+          </p>
           <h3 className="break-words text-sm font-semibold text-ink">{pedido.projeto_nome}</h3>
-          <p className="text-xs text-muted-foreground">Alteração de status</p>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
+          <p className="flex flex-wrap items-center gap-2 text-sm">
             <span>{pedido.status_anterior}</span>
-            <ArrowRight className="h-4 w-4 text-muted-foreground" />
+            <ArrowRight className="h-4 w-4 text-muted-foreground" aria-label="para" />
             <span className="font-medium">{pedido.status_destino}</span>
-          </div>
+          </p>
+          {pedido.status_destino === "Concluído" && (
+            <p className="text-xs text-muted-foreground">Também conclui as disciplinas.</p>
+          )}
         </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => setDecisao("rejeitar")}>
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" size="sm" disabled={revisar.isPending} onClick={() => void responder(false)}>
             Rejeitar
           </Button>
-          <Button variant="brand" size="sm" onClick={() => setDecisao("aprovar")}>
-            Revisar e aprovar
+          <Button variant="brand" size="sm" loading={revisar.isPending} onClick={() => void responder(true)}>
+            Aprovar
           </Button>
         </div>
       </CardContent>
-      <ConfirmDialog
-        open={!!decisao}
-        onOpenChange={(open) => {
-          if (!open && !revisar.isPending) setDecisao(null);
-        }}
-        title={decisao === "aprovar" ? "Atualizar status do projeto?" : "Rejeitar solicitação?"}
-        itemName={pedido.projeto_nome}
-        description={
-          decisao === "aprovar"
-            ? `O status vai mudar de ${pedido.status_anterior} para ${pedido.status_destino}. As disciplinas não serão alteradas.`
-            : "O pedido será encerrado sem alterar o projeto."
-        }
-        variant={decisao === "aprovar" ? "default" : "destructive"}
-        confirmText={decisao === "aprovar" ? "Aprovar mudança" : "Rejeitar"}
-        loading={revisar.isPending}
-        keepOpen
-        onConfirm={() => void confirmar()}
-      />
     </Card>
   );
 }

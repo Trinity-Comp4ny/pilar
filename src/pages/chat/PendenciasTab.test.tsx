@@ -181,7 +181,7 @@ const montar = () =>
   );
 
 describe("PendenciasTab", () => {
-  it("mostra status anterior e destino e exige confirmação", async () => {
+  it("mostra status anterior e destino e aprova no próprio card", async () => {
     usePendencias.mockReturnValue({ isLoading: false, data: [] });
     mcpProjetos.pedidos = [
       {
@@ -197,11 +197,8 @@ describe("PendenciasTab", () => {
     await userEvent.click(screen.getByRole("button", { name: /Projetos 1/ }));
     expect(screen.getByText("Em andamento")).toBeInTheDocument();
     expect(screen.getByText("Revisão")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Revisar e aprovar" }));
     expect(mcpProjetos.revisar).not.toHaveBeenCalled();
-    await userEvent.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Aprovar mudança" })
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Aprovar" }));
     await waitFor(() => expect(mcpProjetos.revisar).toHaveBeenCalledWith({ id: "run-p1", aprovar: true }));
   });
   it("permite filtrar orçamento quando só há um aditivo aguardando revisão", async () => {
@@ -320,7 +317,7 @@ describe("PendenciasTab", () => {
       within(screen.getByRole("group", { name: "Resumo das pendências" })).getByText("Prontos para aprovar")
         .previousSibling
     ).toHaveTextContent("2");
-    await userEvent.click(screen.getByRole("button", { name: "Revisar e aprovar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aprovar" }));
     expect(mcp.revisar).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Aprovar lançamento" }));
     expect(mcp.revisar).toHaveBeenCalledWith({ id: "mcp1", aprovar: true });
@@ -338,8 +335,9 @@ describe("PendenciasTab", () => {
       },
     ];
     montar();
+    expect(screen.getByText("App de IA · Receita")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ver detalhes" }));
     expect(screen.getByText("Casa Aurora")).toBeInTheDocument();
-    expect(screen.getByText(/Receita prevista/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^Prazos/ }));
     expect(screen.queryByText("Honorários MCP")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^Financeiro/ }));
@@ -359,7 +357,7 @@ describe("PendenciasTab", () => {
     ];
     mcp.revisar.mockRejectedValueOnce(new Error("negado"));
     montar();
-    await userEvent.click(screen.getByRole("button", { name: "Revisar e aprovar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aprovar" }));
     await userEvent.click(screen.getByRole("button", { name: "Aprovar lançamento" }));
     await waitFor(() =>
       expect(toastMock.error).toHaveBeenCalledWith("Não foi possível revisar a solicitação", expect.anything())

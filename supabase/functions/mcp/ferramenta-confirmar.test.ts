@@ -1,0 +1,55 @@
+import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { executarConfirmacao, FERRAMENTA_CONFIRMAR, orientacao } from "./ferramenta-confirmar.ts";
+
+const identidade = {
+  empresaId: "11111111-1111-4111-8111-111111111111",
+  usuarioId: "22222222-2222-4222-8222-222222222222",
+  clientId: "33333333-3333-4333-8333-333333333333",
+  sessionId: "44444444-4444-4444-8444-444444444444",
+};
+const pedido = { solicitacao_id: "55555555-5555-4555-8555-555555555555", tipo: "tarefa", confirma: true };
+const tudo = { tarefa: true, projeto: true };
+function fake(status: string) {
+  const chamadas: unknown[] = [];
+  const admin = {
+    rpc: (nome: string, params: unknown) => {
+      chamadas.push([nome, params]);
+      return Promise.resolve({ data: { status }, error: null });
+    },
+  } as unknown as SupabaseClient;
+  return { admin, chamadas };
+}
+Deno.test("confirm: uses the verified identity, never arguments", async () => {
+  const f = fake("executed");
+  const r = await executarConfirmacao(f.admin, identidade, tudo, pedido);
+  assertEquals(r.structuredContent?.status, "executed");
+  assertEquals(f.chamadas, [
+    [
+      "mcp_tarefas_confirmar",
+      {
+        p_run_id: pedido.solicitacao_id,
+        p_usuario: identidade.usuarioId,
+        p_client_id: identidade.clientId,
+        p_session_id: identidade.sessionId,
+        p_aprovar: true,
+      },
+    ],
+  ]);
+});
+Deno.test("confirm: refuses extra fields, missing permission and missing session", async () => {
+  const f = fake("executed");
+  for (const [quem, pode, args] of [
+    [identidade, tudo, { ...pedido, usuario_id: "outro" }],
+    [identidade, { tarefa: false, projeto: true }, pedido],
+    [{ ...identidade, sessionId: null }, tudo, pedido],
+  ] as const)
+    assertEquals((await executarConfirmacao(f.admin, quem, pode, args)).isError, true);
+  assertEquals(f.chamadas.length, 0);
+});
+Deno.test("confirm: over the limit nothing is applied", async () => {
+  const r = await executarConfirmacao(fake("precisa_pilar").admin, identidade, tudo, pedido);
+  assertEquals(r.structuredContent?.status, "precisa_pilar");
+  assertEquals(orientacao("pending_review", false).includes("Pilar"), true);
+  assertEquals(FERRAMENTA_CONFIRMAR.annotations.destructiveHint, true);
+});

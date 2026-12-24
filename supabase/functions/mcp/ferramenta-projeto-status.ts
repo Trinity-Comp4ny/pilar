@@ -1,19 +1,22 @@
-// Beta de preparação: apenas status de projetos ativos e revisão humana.
+// Beta: status de projeto. Aplica só depois de confirmar_mudanca ou da aprovação na Pilar.
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "../_shared/schemas.ts";
 import { type DescricaoFerramenta, resultadoErro, resultadoOk, type ResultadoFerramenta } from "./protocolo.ts";
 
-import { STATUS_PROJETO_ATIVO as STATUS } from "../_shared/projeto-status-agentes.ts";
+import { STATUS_PROJETO_ATIVO } from "../_shared/projeto-status-agentes.ts";
+import { orientacao } from "./ferramenta-confirmar.ts";
+
+const STATUS = [...STATUS_PROJETO_ATIVO, "Concluído"] as const;
 export const FERRAMENTA_PROJETO_STATUS: DescricaoFerramenta = {
   name: "preparar_status_projeto",
   title: "Preparar mudança de status de projeto",
   description:
-    "Prepara para aprovação humana uma mudança de status de projeto ativo. Informe o UUID retornado por buscar_projetos, o status de destino e uma chave UUID estável para repetir a solicitação. Não altera o projeto diretamente, nem conclui, pausa, cancela ou altera disciplinas.",
+    "Prepara a mudança de status de um projeto ativo, inclusive concluir, sem alterar nada ainda. Informe o UUID retornado por buscar_projetos, o status de destino e uma chave UUID estável. Concluir também conclui as disciplinas. Não pausa nem cancela. Depois siga a orientação devolvida.",
   inputSchema: {
     type: "object",
     properties: {
       projeto_id: { type: "string", format: "uuid" },
-      status_destino: { type: "string", enum: STATUS },
+      status_destino: { type: "string", enum: [...STATUS] },
       chave_requisicao: { type: "string", format: "uuid" },
     },
     required: ["projeto_id", "status_destino", "chave_requisicao"],
@@ -54,7 +57,7 @@ export async function executarPreparacaoProjetoStatus(
   const validado = entrada.safeParse(argumentos);
   if (!validado.success)
     return resultadoErro(
-      "Informe UUID do projeto, status de destino ativo e chave UUID. Campos extras não são aceitos."
+      "Informe UUID do projeto, status de destino permitido e chave UUID. Campos extras não são aceitos."
     );
   try {
     const { data, error } = await admin.rpc("mcp_projetos_preparar", {
@@ -70,9 +73,11 @@ export async function executarPreparacaoProjetoStatus(
       return resultadoErro("Não foi possível preparar esta mudança. Confira o projeto e as autorizações.");
     return resultadoOk({
       solicitacao_id: data.id,
+      tipo: "projeto",
       status: data.status,
-      mensagem:
-        "Solicitação de status pronta para revisão humana na Pilar. Nenhuma alteração direta no projeto ou nas disciplinas.",
+      mudancas: [{ projeto: data.projeto_nome, de: data.status_anterior, para: data.status_destino }],
+      ...(data.status_destino === "Concluído" ? { aviso: "Concluir também conclui as disciplinas do projeto." } : {}),
+      mensagem: orientacao(data.status, data.pode_confirmar_na_conversa === true),
     });
   } catch {
     return resultadoErro("Não foi possível preparar esta mudança. Tente de novo.");

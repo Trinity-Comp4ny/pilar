@@ -14,7 +14,7 @@ Regras de manutenção:
 ## 2026-12-23 · No MCP, a confirmação acontece dentro da conversa
 
 **Decisão:** alteração comum pedida por um app de IA é confirmada na própria conversa; aprovação dentro da Pilar fica só
-para dinheiro, muitas mudanças de uma vez e ações sensíveis ou sem volta.
+para dinheiro, envio ao cliente, exclusão e mais de 5 mudanças (limite contado em itens, a cada 5 minutos).
 
 Contexto: o dono recusou ter de abrir a Pilar para aprovar mudança de status feita pelo MCP, e pediu telas com bem menos
 texto. Cada execução direta continua registrada e pode ser desfeita.

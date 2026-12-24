@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { McpTarefaCard } from "./McpTarefaCard";
@@ -10,38 +10,45 @@ vi.mock("./hooks/useMcpTarefas", () => ({
 }));
 vi.mock("sonner", () => ({ toast: toastMock }));
 
+const item = (id: string, titulo: string) => ({
+  tarefa_id: id,
+  projeto_id: "p1",
+  projeto_nome: "Seed",
+  titulo,
+  status_anterior: "fazendo" as const,
+});
 const pedido = {
   id: "r1",
-  tarefa_id: "t1",
-  projeto_id: "p1",
-  titulo: "Revisar planta",
-  projeto_nome: "Seed",
-  status_anterior: "a_fazer" as const,
   status_destino: "concluida" as const,
+  itens: [item("t1", "Revisar planta"), item("t2", "Enviar memorial")],
 };
 
 beforeEach(() => vi.clearAllMocks());
 
 describe("McpTarefaCard", () => {
-  it.each([
-    ["Revisar e aprovar", "Aprovar mudança", true, "Status da tarefa atualizado"],
-    ["Rejeitar", "Rejeitar", false, "Solicitação rejeitada"],
-  ])("confirms before acting (%s)", async (abrir, confirmar, aprovar, aviso) => {
+  it("shows the tasks inside the card and applies only the checked ones", async () => {
     revisar.mockResolvedValue({});
     render(<McpTarefaCard pedido={pedido} />);
-    await userEvent.click(screen.getByRole("button", { name: abrir }));
-    expect(revisar).not.toHaveBeenCalled();
-    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: confirmar }));
-    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith(aviso));
-    expect(revisar).toHaveBeenCalledWith({ id: "r1", aprovar });
+    expect(screen.queryByText("Revisar planta")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ver as 2" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /Enviar memorial/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Aprovar 1" }));
+    expect(revisar).toHaveBeenCalledWith({ id: "r1", aprovar: true, excluir: ["t2"] });
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith("Feito"));
   });
 
-  it("keeps the dialog open when the review fails", async () => {
+  it("cannot approve with nothing checked", async () => {
+    render(<McpTarefaCard pedido={pedido} />);
+    await userEvent.click(screen.getByRole("button", { name: "Ver as 2" }));
+    for (const caixa of screen.getAllByRole("checkbox")) await userEvent.click(caixa);
+    expect(screen.getByRole("button", { name: "Aprovar 0" })).toBeDisabled();
+  });
+
+  it("rejects the whole request and reports a failure", async () => {
     revisar.mockRejectedValue(new Error("stale"));
     render(<McpTarefaCard pedido={pedido} />);
-    await userEvent.click(screen.getByRole("button", { name: "Revisar e aprovar" }));
-    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Aprovar mudança" }));
+    await userEvent.click(screen.getByRole("button", { name: "Rejeitar" }));
+    expect(revisar).toHaveBeenCalledWith({ id: "r1", aprovar: false, excluir: [] });
     await waitFor(() => expect(toastMock.error).toHaveBeenCalled());
-    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 });

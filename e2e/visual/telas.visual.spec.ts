@@ -430,6 +430,36 @@ test.describe("Configurações (desktop 1280×720)", () => {
   });
 });
 
+// Pedido que um app de IA preparou: o seed não tem, e a fila precisa dele para o card aparecer.
+test("agentes-pedido-de-app", async ({ page }) => {
+  const projeto = "00000000-0000-0000-0000-000000000401";
+  const item = (n: number, titulo: string) => ({
+    tarefa_id: `00000000-0000-0000-0000-0000000000d${n}`,
+    projeto_id: projeto,
+    titulo,
+    status_anterior: "fazendo",
+  });
+  await page.route(/\/rest\/v1\/agent_runs\?/, (route) =>
+    decodeURIComponent(route.request().url()).includes("agent_type=eq.mcp_tarefa_status")
+      ? route.fulfill({
+          json: [
+            {
+              id: "00000000-0000-0000-0000-0000000000d0",
+              result: {
+                status_destino: "concluida",
+                itens: [item(1, "Revisar planta de formas"), item(2, "Enviar memorial de cálculo")],
+              },
+            },
+          ],
+        })
+      : route.fallback()
+  );
+  await abrir(page, "/agentes?aba=pendencias", { esperarAvisos: true });
+  await page.getByRole("button", { name: "Ver as 2" }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(2);
+  await expect(page).toHaveScreenshot("agentes-pedido-de-app.png", opcoes(page));
+});
+
 // Os chamados do seed não existem: a lista e a conversa são fixadas aqui. Como o conteúdo
 // é fixo, a tabela aparece na foto (as datas viram "0000" em fixarTextoVariavel).
 const CHAMADO_ABERTO = "00000000-0000-0000-0000-0000000000c1";

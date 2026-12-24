@@ -38,6 +38,7 @@ import {
   FERRAMENTA_TAREFA_STATUS,
   permissaoTarefaAtiva,
 } from "./ferramenta-tarefa-status.ts";
+import { executarConfirmacao, FERRAMENTA_CONFIRMAR } from "./ferramenta-confirmar.ts";
 import {
   cabecalhoNaoAutorizado,
   type EnderecosMcp,
@@ -223,6 +224,7 @@ serve(
       ...(capacidades.financeiro === "disponivel" ? [FERRAMENTA_FINANCEIRA] : []),
       ...(capacidades.projetos === "disponivel" ? [FERRAMENTA_PROJETO_STATUS] : []),
       ...(capacidades.tarefas === "disponivel" ? [FERRAMENTA_TAREFA_STATUS] : []),
+      ...(capacidades.projetos === "disponivel" ? [FERRAMENTA_CONFIRMAR] : []),
     ];
 
     const entrada = await lerCorpoMcp(req);
@@ -232,7 +234,9 @@ serve(
       ferramentas,
       instrucoes:
         "Consulte consultar_capacidades para saber o que este aplicativo pode realizar. " +
-        "Não presuma que o conector é apenas de leitura. Use somente as ferramentas anunciadas; operações de preparação exigem aprovação humana na Pilar. " +
+        "Não presuma que o conector é apenas de leitura. Use somente as ferramentas anunciadas. " +
+        "Status de tarefa e de projeto: prepare, mostre o que vai mudar, pergunte e só confirme com o sim do usuário. " +
+        "Acima de 5 mudanças e tudo que envolve dinheiro é aprovado na Pilar. " +
         "Para totais, períodos e comparações use consultar_dados (listar_dados_disponiveis mostra fontes e campos). Use só os números devolvidos, diga o critério e avise sobre as lacunas: são registros que ficaram fora da conta por falta de dado. " +
         "Nunca afirme que um pedido pendente foi executado. Consulte buscar_projetos para resolver nomes ou códigos antes de preparar uma mudança.",
       async executar(nome, argumentos) {
@@ -248,44 +252,51 @@ serve(
           return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
         const inicio = Date.now();
         const resultado =
-          nome === FERRAMENTA_FINANCEIRA.name
-            ? capacidades.financeiro === "disponivel"
-              ? await executarPreparacaoFinanceira(
-                  comoUsuario,
-                  admin,
-                  { empresaId, usuarioId: user.id, clientId, sessionId },
-                  argumentos
-                )
-              : resultadoErro("Operação financeira indisponível.")
-            : nome === FERRAMENTA_TAREFA_STATUS.name
-              ? capacidades.tarefas === "disponivel"
-                ? await executarPreparacaoTarefaStatus(
+          nome === FERRAMENTA_CONFIRMAR.name
+            ? await executarConfirmacao(
+                admin,
+                { empresaId, usuarioId: user.id, clientId, sessionId },
+                { tarefa: capacidades.tarefas === "disponivel", projeto: capacidades.projetos === "disponivel" },
+                argumentos
+              )
+            : nome === FERRAMENTA_FINANCEIRA.name
+              ? capacidades.financeiro === "disponivel"
+                ? await executarPreparacaoFinanceira(
                     comoUsuario,
                     admin,
                     { empresaId, usuarioId: user.id, clientId, sessionId },
                     argumentos
                   )
-                : resultadoErro("Operação de tarefa indisponível.")
-              : nome === FERRAMENTA_PROJETO_STATUS.name
-                ? capacidades.projetos === "disponivel"
-                  ? await executarPreparacaoProjetoStatus(
+                : resultadoErro("Operação financeira indisponível.")
+              : nome === FERRAMENTA_TAREFA_STATUS.name
+                ? capacidades.tarefas === "disponivel"
+                  ? await executarPreparacaoTarefaStatus(
                       comoUsuario,
                       admin,
                       { empresaId, usuarioId: user.id, clientId, sessionId },
                       argumentos
                     )
-                  : resultadoErro("Operação de projeto indisponível.")
-                : nome === FERRAMENTA_CAPACIDADES.name
-                  ? Object.keys(argumentos).length === 0
-                    ? resultadoOk({
-                        consultas: DESCRICOES.map((d) => d.name),
-                        preparacao: capacidades,
-                        ferramentas_disponiveis: ferramentas.map((d) => d.name),
-                        orientacao:
-                          "Autorize o aplicativo em Configurações > Integrações > Aplicativos de IA conectados. Revise solicitações na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
-                      })
-                    : resultadoErro("Esta ferramenta não recebe argumentos.")
-                  : await executarFerramenta(comoUsuario, nome, argumentos);
+                  : resultadoErro("Operação de tarefa indisponível.")
+                : nome === FERRAMENTA_PROJETO_STATUS.name
+                  ? capacidades.projetos === "disponivel"
+                    ? await executarPreparacaoProjetoStatus(
+                        comoUsuario,
+                        admin,
+                        { empresaId, usuarioId: user.id, clientId, sessionId },
+                        argumentos
+                      )
+                    : resultadoErro("Operação de projeto indisponível.")
+                  : nome === FERRAMENTA_CAPACIDADES.name
+                    ? Object.keys(argumentos).length === 0
+                      ? resultadoOk({
+                          consultas: DESCRICOES.map((d) => d.name),
+                          preparacao: capacidades,
+                          ferramentas_disponiveis: ferramentas.map((d) => d.name),
+                          orientacao:
+                            "Autorize o aplicativo em Configurações > Integrações > Aplicativos de IA conectados. Status de tarefa e projeto se confirma na conversa (até 5); o restante, na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
+                        })
+                      : resultadoErro("Esta ferramenta não recebe argumentos.")
+                    : await executarFerramenta(comoUsuario, nome, argumentos);
         // Trilha de auditoria: quem, de qual app, qual ferramenta. Os argumentos ficam de fora
         // (podem ter nome de cliente) e o resultado também.
         log.info("ferramenta chamada", {

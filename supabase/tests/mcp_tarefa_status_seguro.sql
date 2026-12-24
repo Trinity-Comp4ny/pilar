@@ -2,7 +2,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path=public,extensions;
-SELECT plan(21);
+SELECT plan(29);
 SET LOCAL session_replication_role='replica';
 INSERT INTO public.empresas(id,nome,owner_id,onboarding_completed,features) VALUES
  ('19300000-0000-4000-8000-000000000001','Tarefa A',NULL,true,'{"projetos":true}'),
@@ -35,7 +35,7 @@ CREATE FUNCTION pg_temp.pedido(p_chave uuid DEFAULT '19300000-0000-4000-8000-000
 RETURNS jsonb LANGUAGE sql AS $$
  SELECT jsonb_build_object('empresa_id','19300000-0000-4000-8000-000000000001',
  'usuario_id','19300000-0000-4000-8000-000000000011','client_id','19300000-0000-4000-8000-000000000021',
- 'tarefa_id','19300000-0000-4000-8000-000000000061','chave_requisicao',p_chave,'status_destino','fazendo');
+ 'tarefa_ids',jsonb_build_array('19300000-0000-4000-8000-000000000061'),'chave_requisicao',p_chave,'status_destino','fazendo');
 $$;
 SELECT set_config('request.jwt.claims',
  '{"sub":"19300000-0000-4000-8000-000000000011","session_id":"19300000-0000-4000-8000-000000000041","role":"authenticated","aal":"aal2"}',true);
@@ -52,7 +52,7 @@ RESET ROLE;
 
 SET LOCAL ROLE service_role;
 SELECT throws_ok($$SELECT public.mcp_tarefas_preparar(pg_temp.pedido()||
- '{"tarefa_id":"19300000-0000-4000-8000-000000000062"}'::jsonb,'19300000-0000-4000-8000-000000000042')$$,
+ '{"tarefa_ids":["19300000-0000-4000-8000-000000000062"]}'::jsonb,'19300000-0000-4000-8000-000000000042')$$,
  '22023',NULL,'cannot touch another company');
 SELECT throws_ok($$SELECT public.mcp_tarefas_preparar(pg_temp.pedido()||
  '{"status_destino":"apagada"}'::jsonb,'19300000-0000-4000-8000-000000000042')$$,
@@ -102,5 +102,40 @@ SELECT throws_ok($$SELECT public.mcp_tarefas_revisar((SELECT id FROM public.agen
  WHERE agent_type='mcp_tarefa_status' AND status='pending_review'),true)$$,'42501',NULL,
  'revocation blocks pending approvals');
 RESET ROLE;
+-- Confirmação na conversa, limite de 5 e desfazer.
+INSERT INTO public.tarefas(id,empresa_id,projeto_id,titulo,status)
+ SELECT ('19300000-0000-4000-8000-0000000001'||lpad(n::text,2,'0'))::uuid,'19300000-0000-4000-8000-000000000001',
+   '19300000-0000-4000-8000-000000000051','Lote '||n,'a_fazer' FROM generate_series(1,6) n;
+SET LOCAL ROLE authenticated;
+SELECT is(public.mcp_tarefas_definir_permissao('19300000-0000-4000-8000-000000000021',true),true,'access allowed again');
+RESET ROLE;
+CREATE FUNCTION pg_temp.lote(p_qtd int,p_chave uuid) RETURNS jsonb LANGUAGE sql AS $$
+ SELECT pg_temp.pedido(p_chave) || jsonb_build_object('tarefa_ids',
+   (SELECT jsonb_agg('19300000-0000-4000-8000-0000000001'||lpad(n::text,2,'0')) FROM generate_series(1,p_qtd) n));
+$$;
+CREATE FUNCTION pg_temp.confirmar(p_qtd int,p_chave uuid) RETURNS text LANGUAGE sql AS $$
+ SELECT public.mcp_tarefas_confirmar((public.mcp_tarefas_preparar(pg_temp.lote(p_qtd,p_chave),
+   '19300000-0000-4000-8000-000000000042')->>'id')::uuid,'19300000-0000-4000-8000-000000000011',
+   '19300000-0000-4000-8000-000000000021','19300000-0000-4000-8000-000000000042')->>'status';
+$$;
+SELECT ok(NOT has_function_privilege('authenticated','public.mcp_tarefas_confirmar(uuid,uuid,uuid,uuid,boolean)','EXECUTE'),
+ 'token cannot confirm via Data API');
+SELECT set_config('request.jwt.claims','{"role":"service_role"}',true);
+SET LOCAL ROLE service_role;
+SELECT is(pg_temp.confirmar(6,'19300000-0000-4000-8000-000000000081'),'precisa_pilar','six changes need Pilar');
+SELECT is(pg_temp.confirmar(5,'19300000-0000-4000-8000-000000000082'),'executed','five changes confirmed in conversation');
+SELECT is(public.mcp_tarefas_preparar(pg_temp.pedido('19300000-0000-4000-8000-000000000083')||
+ '{"status_destino":"a_fazer"}'::jsonb,'19300000-0000-4000-8000-000000000042')->>'pode_confirmar_na_conversa',
+ 'false','splitting into small requests does not bypass the limit');
+RESET ROLE;
+SELECT is((SELECT count(*)::int FROM public.tarefas WHERE titulo LIKE 'Lote %' AND status='fazendo'),5,'only the five changed');
+SELECT set_config('request.jwt.claims',
+ '{"sub":"19300000-0000-4000-8000-000000000011","session_id":"19300000-0000-4000-8000-000000000041","role":"authenticated","aal":"aal2"}',true);
+SELECT set_config('request.jwt.claim.sub','',true);
+SET LOCAL ROLE authenticated;
+SELECT is(public.mcp_tarefas_desfazer((SELECT id FROM public.agent_runs
+ WHERE agent_type='mcp_tarefa_status' AND result->>'via'='conversa'))->>'quantidade','5','undo restores all five');
+RESET ROLE;
+SELECT is((SELECT count(*)::int FROM public.tarefas WHERE titulo LIKE 'Lote %' AND status='a_fazer'),6,'back to where they were');
 SELECT * FROM finish();
 ROLLBACK;

@@ -32,7 +32,7 @@ Deno.test("status de projeto nunca concede escrita sem opt-in", async () => {
 Deno.test("nega estados terminais e identidade injetada pelo modelo", async () => {
   const f = fake(true);
   for (const entrada of [
-    { ...args, status_destino: "Concluído" },
+    { ...args, status_destino: "Cancelado" },
     { ...args, empresa_id: "outro" },
   ]) {
     assertEquals((await executarPreparacaoProjetoStatus(f.read, f.admin, identidade, entrada)).isError, true);

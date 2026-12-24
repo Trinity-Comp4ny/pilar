@@ -21,9 +21,12 @@ let cache: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={cache}>{children}</QueryClientProvider>
 );
-const pedido = (id: string, tarefa: string, projeto = "p1", destino = "fazendo") => ({
+const pedido = (id: string, projeto = "p1", destino = "fazendo") => ({
   id,
-  result: { tarefa_id: tarefa, projeto_id: projeto, status_anterior: "a_fazer", status_destino: destino },
+  result: {
+    status_destino: destino,
+    itens: [{ tarefa_id: "t1", projeto_id: projeto, titulo: "Revisar planta", status_anterior: "a_fazer" }],
+  },
 });
 
 beforeEach(() => {
@@ -37,18 +40,11 @@ describe("MCP task review", () => {
   it("filters by author and tenant and drops unusable requests", async () => {
     supabaseFake.respond("agent_runs", "select", {
       data: [
-        pedido("r1", "t1"),
-        pedido("r2", "t1", "p1", "cancelada"),
-        pedido("r3", "t2"), // task now belongs to another project
-        pedido("r4", "t3", "p9"), // project no longer visible
+        pedido("r1"),
+        pedido("r2", "p1", "cancelada"),
+        pedido("r4", "p9"), // project no longer visible
         { id: "r5", result: null },
-      ],
-    });
-    supabaseFake.respond("tarefas", "select", {
-      data: [
-        { id: "t1", titulo: "Revisar planta", projeto_id: "p1" },
-        { id: "t2", titulo: "Outra", projeto_id: "p2" },
-        { id: "t3", titulo: "Sem projeto", projeto_id: "p9" },
+        { id: "r6", result: { status_destino: "fazendo", itens: [{ tarefa_id: "t2" }] } },
       ],
     });
     supabaseFake.respond("projetos_safe", "select", { data: [{ id: "p1", nome: "Seed" }] });
@@ -57,12 +53,16 @@ describe("MCP task review", () => {
       expect(result.current.data).toEqual([
         {
           id: "r1",
-          tarefa_id: "t1",
-          projeto_id: "p1",
-          titulo: "Revisar planta",
-          projeto_nome: "Seed",
-          status_anterior: "a_fazer",
           status_destino: "fazendo",
+          itens: [
+            {
+              tarefa_id: "t1",
+              projeto_id: "p1",
+              projeto_nome: "Seed",
+              titulo: "Revisar planta",
+              status_anterior: "a_fazer",
+            },
+          ],
         },
       ])
     );
@@ -76,7 +76,7 @@ describe("MCP task review", () => {
     );
   });
 
-  it("returns an empty list without looking up tasks", async () => {
+  it("returns an empty list without looking up projects", async () => {
     supabaseFake.respond("agent_runs", "select", { data: [] });
     const { result } = renderHook(() => useMcpTarefasPendencias(true), { wrapper });
     await waitFor(() => expect(result.current.data).toEqual([]));
@@ -84,9 +84,8 @@ describe("MCP task review", () => {
   });
 
   it("surfaces a failed lookup", async () => {
-    supabaseFake.respond("agent_runs", "select", { data: [pedido("r1", "t1")] });
-    supabaseFake.respond("tarefas", "select", { error: { message: "denied" } });
-    supabaseFake.respond("projetos_safe", "select", { data: [] });
+    supabaseFake.respond("agent_runs", "select", { data: [pedido("r1")] });
+    supabaseFake.respond("projetos_safe", "select", { error: { message: "denied" } });
     const { result } = renderHook(() => useMcpTarefasPendencias(true), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
   });

@@ -2,17 +2,30 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
+import { ehStatusTarefa, type StatusTarefa } from "@/lib/pedidosMcp";
 
-const STATUS = ["a_fazer", "fazendo", "concluida"] as const;
-export type PedidoTarefaMcp = {
-  id: string;
+export type ItemTarefaMcp = {
   tarefa_id: string;
   projeto_id: string;
-  titulo: string;
   projeto_nome: string;
-  status_anterior: (typeof STATUS)[number];
-  status_destino: (typeof STATUS)[number];
+  titulo: string;
+  status_anterior: StatusTarefa;
 };
+export type PedidoTarefaMcp = { id: string; status_destino: StatusTarefa; itens: ItemTarefaMcp[] };
+
+function lerItem(item: unknown): Omit<ItemTarefaMcp, "projeto_nome"> | null {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const i = item as Record<string, unknown>;
+  if (typeof i.tarefa_id !== "string" || typeof i.projeto_id !== "string" || !ehStatusTarefa(i.status_anterior))
+    return null;
+  return {
+    tarefa_id: i.tarefa_id,
+    projeto_id: i.projeto_id,
+    titulo: typeof i.titulo === "string" ? i.titulo : "Tarefa sem título",
+    status_anterior: i.status_anterior,
+  };
+}
+
 export function useMcpTarefasPendencias(habilitado: boolean) {
   const { user, profile } = useAuth();
   const { isAdmin, isImpersonating } = usePermissions();
@@ -32,56 +45,41 @@ export function useMcpTarefasPendencias(habilitado: boolean) {
         .eq("status", "pending_review")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      const validos: PedidoTarefaMcp[] = [];
-      for (const item of data ?? []) {
-        const r = item.result;
-        if (
-          !r ||
-          typeof r !== "object" ||
-          Array.isArray(r) ||
-          typeof r.tarefa_id !== "string" ||
-          typeof r.projeto_id !== "string" ||
-          !STATUS.includes(r.status_anterior as (typeof STATUS)[number]) ||
-          !STATUS.includes(r.status_destino as (typeof STATUS)[number])
-        )
-          continue;
-        validos.push({
-          id: item.id,
-          tarefa_id: r.tarefa_id,
-          projeto_id: r.projeto_id,
-          status_anterior: r.status_anterior as (typeof STATUS)[number],
-          status_destino: r.status_destino as (typeof STATUS)[number],
-          titulo: "Tarefa indisponível",
-          projeto_nome: "Projeto indisponível",
-        });
-      }
-      if (validos.length === 0) return [];
-      const ids = [...new Set(validos.map((p) => p.tarefa_id))];
-      const projetosIds = [...new Set(validos.map((p) => p.projeto_id))];
-      const [tarefas, projetos] = await Promise.all([
-        supabase.from("tarefas").select("id,titulo,projeto_id").eq("empresa_id", profile!.empresa_id!).in("id", ids),
-        supabase.from("projetos_safe").select("id,nome").eq("empresa_id", profile!.empresa_id!).in("id", projetosIds),
-      ]);
-      if (tarefas.error || projetos.error) throw tarefas.error ?? projetos.error;
-      const nomes = new Map((tarefas.data ?? []).map((t) => [t.id, t]));
-      const projetosNomes = new Map((projetos.data ?? []).map((p) => [p.id, p.nome]));
-      // Exclude records whose project is no longer accessible; never surface task from different project.
-      return validos
-        .filter((v) => nomes.get(v.tarefa_id)?.projeto_id === v.projeto_id && projetosNomes.has(v.projeto_id))
-        .map((v) => ({
-          ...v,
-          titulo: nomes.get(v.tarefa_id)?.titulo ?? "Tarefa indisponível",
-          projeto_nome: projetosNomes.get(v.projeto_id) ?? "Projeto indisponível",
-        }));
+      const pedidos = (data ?? []).flatMap(({ id, result }) => {
+        if (!result || typeof result !== "object" || Array.isArray(result)) return [];
+        const { status_destino, itens } = result;
+        if (!ehStatusTarefa(status_destino) || !Array.isArray(itens)) return [];
+        const lidos = itens.map(lerItem);
+        // Um item ilegível invalida o pedido: não se aprova o que não dá para mostrar.
+        if (!lidos.length || lidos.some((i) => !i)) return [];
+        return [{ id, status_destino, itens: lidos as Omit<ItemTarefaMcp, "projeto_nome">[] }];
+      });
+      if (!pedidos.length) return [];
+      const projetosIds = [...new Set(pedidos.flatMap((p) => p.itens.map((i) => i.projeto_id)))];
+      const projetos = await supabase
+        .from("projetos_safe")
+        .select("id,nome")
+        .eq("empresa_id", profile!.empresa_id!)
+        .in("id", projetosIds);
+      if (projetos.error) throw projetos.error;
+      const nomes = new Map((projetos.data ?? []).map((p) => [p.id, p.nome ?? "Projeto"]));
+      return pedidos
+        .filter((p) => p.itens.every((i) => nomes.has(i.projeto_id)))
+        .map((p) => ({ ...p, itens: p.itens.map((i) => ({ ...i, projeto_nome: nomes.get(i.projeto_id)! })) }));
     },
   });
   return { ...query, data: enabled ? query.data : undefined };
 }
+
 export function useMcpTarefasRevisar() {
   const cache = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, aprovar }: { id: string; aprovar: boolean }) => {
-      const { data, error } = await supabase.rpc("mcp_tarefas_revisar", { p_run_id: id, p_aprovar: aprovar });
+    mutationFn: async ({ id, aprovar, excluir = [] }: { id: string; aprovar: boolean; excluir?: string[] }) => {
+      const { data, error } = await supabase.rpc("mcp_tarefas_revisar", {
+        p_run_id: id,
+        p_aprovar: aprovar,
+        p_excluir: excluir,
+      });
       if (error) throw error;
       if (
         !data ||
