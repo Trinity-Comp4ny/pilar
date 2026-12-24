@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { ehStatusTarefa, type StatusTarefa } from "@/lib/pedidosMcp";
 
-export type ItemTarefaMcp = {
+type ItemTarefaMcp = {
   tarefa_id: string;
   projeto_id: string;
   projeto_nome: string;
