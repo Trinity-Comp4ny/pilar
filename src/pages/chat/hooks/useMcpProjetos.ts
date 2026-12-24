@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
 const STATUS = ["Planejamento", "Em andamento", "Execução", "Revisão"];
+// Concluir também passa por aqui; concluído só vale como destino.
+const DESTINOS = [...STATUS, "Concluído"];
 export type PedidoProjetoMcp = {
   id: string;
   projeto_id: string;
@@ -41,7 +43,7 @@ export function useMcpProjetosPendencias(habilitado: boolean) {
           typeof r.status_anterior !== "string" ||
           typeof r.status_destino !== "string" ||
           !STATUS.includes(r.status_anterior) ||
-          !STATUS.includes(r.status_destino)
+          !DESTINOS.includes(r.status_destino)
         )
           continue;
         pedidos.push({

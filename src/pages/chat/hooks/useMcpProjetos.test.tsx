@@ -26,11 +26,12 @@ beforeEach(() => {
   ctx.isImpersonating = false;
 });
 describe("MCP project review", () => {
-  it("filtra autor e tenant e descarta pedidos com status terminal", async () => {
+  it("filtra autor e tenant e aceita concluir, mas não parte de projeto encerrado", async () => {
     supabaseFake.respond("agent_runs", "select", {
       data: [
         { id: "r1", result: { projeto_id: "p1", status_anterior: "Em andamento", status_destino: "Revisão" } },
         { id: "r2", result: { projeto_id: "p1", status_anterior: "Revisão", status_destino: "Concluído" } },
+        { id: "r3", result: { projeto_id: "p1", status_anterior: "Concluído", status_destino: "Revisão" } },
       ],
     });
     supabaseFake.respond("projetos_safe", "select", { data: [{ id: "p1", nome: "Seed" }] });
@@ -43,6 +44,13 @@ describe("MCP project review", () => {
           projeto_nome: "Seed",
           status_anterior: "Em andamento",
           status_destino: "Revisão",
+        },
+        {
+          id: "r2",
+          projeto_id: "p1",
+          projeto_nome: "Seed",
+          status_anterior: "Revisão",
+          status_destino: "Concluído",
         },
       ])
     );
