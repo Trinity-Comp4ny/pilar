@@ -102,18 +102,21 @@ dia a dia, sem o qual o funil de ativação para no projeto e a adoção por mó
   add-on pago de group analytics.
 - **Eventos novos** (nenhum leva texto digitado, nome ou valor em dinheiro):
 
-| Evento                | Onde                            | Propriedades                 |
-| --------------------- | ------------------------------- | ---------------------------- |
-| `cliente_criado`      | cadastro de cliente             | `tipo_pessoa`                |
-| `lead_criado`         | cadastro de lead                |                              |
-| `lancamento_criado`   | nova receita ou despesa         | `tipo`, `parcelas`, `rateio` |
-| `obra_criada`         | nova obra                       | `com_projeto`                |
-| `rdo_registrado`      | diário da obra (registro novo)  | `fotos`                      |
-| `convite_enviado`     | Administração e Configurações   | `papel`, `origem`            |
-| `ia_mensagem_enviada` | mensagem no chat dos agentes    | `com_projeto`                |
-| `ia_acao_confirmada`  | ação proposta pela IA executada | `operacao`                   |
-| `ia_acao_cancelada`   | ação proposta pela IA cancelada | `operacao`                   |
-| `relatorio_exportado` | exportação em Relatórios        | `formato`, `tipo`            |
+| Evento                   | Onde                                        | Propriedades                 |
+| ------------------------ | ------------------------------------------- | ---------------------------- |
+| `cliente_criado`         | cadastro de cliente                         | `tipo_pessoa`                |
+| `lead_criado`            | cadastro de lead                            |                              |
+| `lancamento_criado`      | nova receita ou despesa                     | `tipo`, `parcelas`, `rateio` |
+| `obra_criada`            | nova obra                                   | `com_projeto`                |
+| `rdo_registrado`         | diário da obra (registro novo)              | `fotos`                      |
+| `convite_enviado`        | Administração e Configurações               | `papel`, `origem`            |
+| `ia_mensagem_enviada`    | mensagem no chat dos agentes                | `com_projeto`                |
+| `ia_acao_confirmada`     | ação proposta pela IA executada             | `operacao`                   |
+| `ia_acao_cancelada`      | ação proposta pela IA cancelada             | `operacao`                   |
+| `ia_sugestao_usada`      | clicou numa pergunta sugerida no chat vazio | `do_escritorio`              |
+| `ia_resposta_avaliada`   | disse se a resposta ajudou                  | `util`                       |
+| `ia_cadastro_completado` | preencheu dado que faltava pela conversa    | `campo`, `quantidade`        |
+| `relatorio_exportado`    | exportação em Relatórios                    | `formato`, `tipo`            |
 
 **Funil de ativação no PostHog:** `signup_completed` → `empresa_onboarding_concluido` →
 `cliente_criado` → `projeto_criado` → `lancamento_criado`, com breakdown por `empresa_id`.

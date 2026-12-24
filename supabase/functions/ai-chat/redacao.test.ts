@@ -2,8 +2,15 @@ import { assert, assertEquals, assertThrows } from "https://deno.land/std@0.168.
 import { bancoDeTeste, escritorioDeTeste } from "../_shared/consulta-dados/banco-de-teste.ts";
 import { consultarDados } from "../_shared/consulta-dados/motor.ts";
 import { calcular } from "./calcular.ts";
-import { acrescentarLacunas, linksInventados, lerNumeros, numerosSemOrigem, pareceRecusa } from "./conferencia.ts";
-import type { Observacao } from "./investigar.ts";
+import {
+  acrescentarLacunas,
+  linksInventados,
+  lerNumeros,
+  numerosSemOrigem,
+  paraCompletar,
+  pareceRecusa,
+} from "./conferencia.ts";
+import { instrucaoDeResposta, type Observacao } from "./investigar.ts";
 import { precisaDeRevisor, responderConferido, type Revisao, SEM_RESPOSTA_SEGURA } from "./redacao.ts";
 
 const HOJE = "2026-12-23";
@@ -170,4 +177,20 @@ Deno.test("precisaDeRevisor: só onde o código não alcança", async () => {
   assertEquals(precisaDeRevisor([semPeriodo], COMPLETA, PERGUNTA), true, "pediu este ano e não filtrou data");
   assertEquals(precisaDeRevisor([semPeriodo], COMPLETA, "quantos m² temos ao todo?"), false);
   assertEquals(precisaDeRevisor([], "Oi!", "oi"), false);
+});
+
+Deno.test("paraCompletar: oferece o que faltou na consulta usada, com id, e nada na que não foi usada", async () => {
+  const obs = await m2DoAno();
+  assertEquals(
+    paraCompletar(COMPLETA, obs).map((c) => [c.fonte, c.campo, c.rotulo, c.registros]),
+    [
+      ["projetos", "area_m2", "área", [{ id: "p3", nome: "392 - Loja Centro" }]],
+      ["projetos", "data_conclusao", "data de conclusão", [{ id: "p4", nome: "393 - Clínica Sul" }]],
+    ]
+  );
+  assertEquals(paraCompletar("Bom dia!", obs), []);
+});
+
+Deno.test("o modelo não recebe os ids dos registros", async () => {
+  assert(!instrucaoDeResposta(await m2DoAno(), "").includes('"id"'));
 });

@@ -17,6 +17,8 @@ const h = vi.hoisted(() => ({
   stop: vi.fn(),
   reset: vi.fn(),
   pendencias: [] as unknown[],
+  fila: [] as unknown[],
+  patchMensagem: vi.fn(),
 }));
 vi.mock("./useChat", () => ({
   useChat: () => ({
@@ -26,6 +28,7 @@ vi.mock("./useChat", () => ({
     loading: h.loading,
     reset: h.reset,
     saldo: h.saldo,
+    patchMensagem: h.patchMensagem,
     confirmarDraft: vi.fn(),
     cancelarDraft: vi.fn(),
     desfazer: vi.fn(),
@@ -38,6 +41,13 @@ vi.mock("@/components/ui/sidebar", () => ({ useSidebar: () => ({ state: "expande
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ profile: { first_name: "Matheus" } }) }));
 vi.mock("@/hooks/useMcpFinanceiroCount", () => ({ useMcpFinanceiroCount: () => 0 }));
 vi.mock("@/hooks/useEscopos", () => ({ usePendenciasAgentes: () => ({ data: h.pendencias }) }));
+vi.mock("@/hooks/useAgentePendencias", () => ({
+  useAgentePendencias: () => ({ data: h.fila, isLoading: false }),
+}));
+vi.mock("@/components/FeedbackDialog", () => ({
+  FeedbackDialog: ({ open, mensagemInicial }: { open: boolean; mensagemInicial?: string }) =>
+    open ? <pre data-testid="chamado">{mensagemInicial}</pre> : null,
+}));
 vi.mock("@/integrations/supabase/client", async () => {
   const { createSupabaseFrom } = await import("@/test/supabaseChain");
   return {
@@ -132,6 +142,7 @@ beforeEach(() => {
   h.loading = false;
   h.saldo = null;
   h.pendencias = [];
+  h.fila = [];
 });
 
 describe("ChatPage", () => {
@@ -277,5 +288,51 @@ describe("ChatPage: rolagem da conversa", () => {
     await user.click(screen.getByRole("button", { name: "Descer para a mensagem mais recente" }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 2000, behavior: "smooth" });
     expect(screen.queryByRole("button", { name: "Descer para a mensagem mais recente" })).not.toBeInTheDocument();
+  });
+});
+
+describe("ChatPage: conversa útil (SPEC 214)", () => {
+  const resposta = (extra: Partial<ChatMessage> = {}): ChatMessage[] => [
+    { id: "1", role: "user", content: "quantos m² este ano?" },
+    {
+      id: "2",
+      role: "assistant",
+      content: "Foram 1.450,5 m²",
+      agentes: [{ agente: "projetos", agente_label: "Projetos" }],
+      ...extra,
+    },
+  ];
+
+  it("vazio sugere o que está aberto no escritório e envia a pergunta", async () => {
+    h.fila = [
+      { tipo: "pagamento_atrasado", severidade: "high" },
+      { tipo: "pagamento_atrasado", severidade: "high" },
+    ];
+    montar();
+    await userEvent.click(screen.getByText("2 contas a pagar vencidas"));
+    expect(h.send).toHaveBeenCalledWith("Quais contas a pagar estão vencidas?", undefined);
+  });
+
+  it("não ajudou abre o chamado com a pergunta e a resposta à vista", async () => {
+    h.messages = resposta();
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Não ajudou" }));
+    expect(h.patchMensagem.mock.calls[0][0]).toBe("2");
+    expect(h.patchMensagem.mock.calls[0][1]({})).toEqual({ avaliacao: "nao" });
+    expect(screen.getByTestId("chamado")).toHaveTextContent("Pergunta: quantos m² este ano?");
+    expect(screen.getByTestId("chamado")).toHaveTextContent("Foram 1.450,5 m²");
+  });
+
+  it("depois de preencher, refazer a conta manda a mesma pergunta", async () => {
+    h.messages = resposta({ preencheu: true, completar: [] });
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Refazer a conta" }));
+    expect(h.send).toHaveBeenCalledWith("quantos m² este ano?", undefined);
+  });
+
+  it("erro e aviso de indisponível não pedem avaliação", () => {
+    h.messages = [...resposta({ erro: true }), ...resposta({ sugerir: "x" }).map((m) => ({ ...m, id: `b${m.id}` }))];
+    montar();
+    expect(screen.queryByText("Essa resposta ajudou?")).not.toBeInTheDocument();
   });
 });

@@ -4,6 +4,7 @@ import type { AiSaldo } from "../_shared/ai-client.ts";
 import { captureException } from "../_shared/sentry.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { comContexto } from "./contexto.ts";
+import { type Completar, paraCompletar } from "./conferencia.ts";
 import { hojeBR } from "./ferramentas.ts";
 import { instrucaoDeResposta, type Observacao } from "./investigar.ts";
 import { buscarDados, type PedidoConsulta, prepararConsulta } from "./preparar.ts";
@@ -31,6 +32,8 @@ type RespostaDaConsulta = {
   sessionId: string;
   tipo: "resposta";
   resposta: string;
+  /** Dados que faltaram na conta e que a pessoa pode preencher na conversa. */
+  completar?: Completar[];
   agentes: ChatMeta[];
   saldo: AiSaldo | null;
 };
@@ -124,7 +127,15 @@ export async function responderConsulta(
       .update({ status: "executed", result: { resposta_len: resposta.length, conferencia: conferencia.situacao } })
       .eq("id", o.runId);
   }
-  return { sessionId: o.sessionId, tipo: "resposta", resposta, agentes: [meta], saldo };
+  const completar = paraCompletar(resposta, observacoes);
+  return {
+    sessionId: o.sessionId,
+    tipo: "resposta",
+    resposta,
+    ...(completar.length > 0 && { completar }),
+    agentes: [meta],
+    saldo,
+  };
 }
 
 /** O mesmo turno por SSE: a conexão abre na hora e o texto sai inteiro quando passa na conferência. */

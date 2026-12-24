@@ -5,7 +5,8 @@ import { msgErroChat, extrairMensagemErroIa, extrairMotivoBloqueioTokens } from 
 import { env } from "@/lib/env";
 import { convidarPortal } from "./acoesDiretas";
 import { aplicarAtualizacao } from "./atualizacoes";
-import type { ChatResponse } from "./chatResponse";
+import { type ChatResponse, extras } from "./chatResponse";
+import type { Completar } from "./completar";
 import { reportInvokeError } from "@/lib/monitoring";
 import { softDelete, softDeleteGrupo } from "@/lib/softDelete";
 import { STORAGE_KEYS } from "@/constants";
@@ -206,6 +207,11 @@ export type ChatMessage = {
   acao?: Acao;
   /** Pedido que o agente não faz: a tela oferece mandar como sugestão. */
   sugerir?: string;
+  /** Dados que faltaram na conta e podem ser preenchidos na conversa (SPEC 214). */
+  completar?: Completar[];
+  /** Algo já foi preenchido por aqui: a resposta ficou desatualizada. */
+  preencheu?: boolean;
+  avaliacao?: "sim" | "nao";
 };
 
 /** Saldo de tokens de IA da empresa (dois baldes, spec 075). Vem no payload da edge. */
@@ -341,18 +347,11 @@ async function enviarStream(
         if (!assistantId) {
           const id = novoId();
           assistantId = id;
-          cb.setMessages((prev) => [
-            ...prev,
-            { id, role: "assistant", content: payload.resposta, agentes: payload.agentes, sugerir: payload.sugerir },
-          ]);
+          cb.setMessages((prev) => [...prev, { id, role: "assistant", content: payload.resposta, ...extras(payload) }]);
         } else {
           const id = assistantId;
           cb.setMessages((prev) =>
-            prev.map((m) =>
-              m.id === id
-                ? { ...m, content: m.content || payload.resposta, agentes: payload.agentes, sugerir: payload.sugerir }
-                : m
-            )
+            prev.map((m) => (m.id === id ? { ...m, content: m.content || payload.resposta, ...extras(payload) } : m))
           );
         }
       } else {
@@ -457,6 +456,10 @@ export function useChat() {
     setMessages((prev) => prev.map((m) => (m.acao?.runId === runId ? { ...m, acao: { ...m.acao, ...patch } } : m)));
   }, []);
 
+  const patchMensagem = useCallback((id: string, patch: (m: ChatMessage) => Partial<ChatMessage>) => {
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch(m) } : m)));
+  }, []);
+
   const send = useCallback(
     async (raw: string, projetoId?: string) => {
       const message = raw.trim();
@@ -509,10 +512,7 @@ export function useChat() {
             },
           ]);
         } else {
-          setMessages((prev) => [
-            ...prev,
-            { id: novoId(), role: "assistant", content: res.resposta, agentes: res.agentes, sugerir: res.sugerir },
-          ]);
+          setMessages((prev) => [...prev, { id: novoId(), role: "assistant", content: res.resposta, ...extras(res) }]);
         }
       };
 
@@ -712,6 +712,7 @@ export function useChat() {
     loading,
     reset,
     saldo,
+    patchMensagem,
     confirmarDraft,
     cancelarDraft,
     desfazer,

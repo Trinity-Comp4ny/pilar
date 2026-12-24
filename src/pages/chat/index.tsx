@@ -44,6 +44,10 @@ import { SimpleEntityCard } from "./SimpleEntityCard";
 import { AditivoCard } from "./AditivoCard";
 import { AcaoCard } from "./AcaoCard";
 import { SugerirRecurso } from "./SugerirRecurso";
+import { CompletarCadastro } from "./CompletarCadastro";
+import { semPreenchidos } from "./completar";
+import { PerguntasSugeridas } from "./PerguntasSugeridas";
+import { RespostaUtil } from "./RespostaUtil";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 import { formatCreditos } from "@/lib/creditos";
@@ -83,6 +87,7 @@ export default function ChatPage() {
     loading,
     reset,
     saldo,
+    patchMensagem,
     confirmarDraft,
     cancelarDraft,
     desfazer,
@@ -174,6 +179,12 @@ export default function ChatPage() {
   };
 
   const vazio = messages.length === 0;
+  /** A pergunta que originou a resposta na posição `i`. */
+  const perguntaDe = (i: number) =>
+    messages
+      .slice(0, i)
+      .filter((m) => m.role === "user")
+      .at(-1)?.content ?? "";
   const primeiroNome = profile?.first_name || profile?.nome?.split(" ")[0] || null;
 
   const abas: SectionTab[] = [
@@ -251,6 +262,7 @@ export default function ChatPage() {
             </div>
 
             {inputPanel}
+            <PerguntasSugeridas onPerguntar={(p) => send(p, projetoAtivo ?? undefined)} />
           </div>
         </div>
       ) : (
@@ -338,6 +350,28 @@ export default function ChatPage() {
                             })()}
                           <MarkdownResposta>{m.content}</MarkdownResposta>
                           {m.sugerir && <SugerirRecurso pedido={m.sugerir} />}
+                          {(m.completar?.length || m.preencheu) && (
+                            <CompletarCadastro
+                              itens={m.completar ?? []}
+                              preencheu={!!m.preencheu}
+                              ocupado={loading}
+                              onPreenchidos={(item, ids) =>
+                                patchMensagem(m.id, (atual) => ({
+                                  preencheu: true,
+                                  completar: semPreenchidos(atual.completar, item, ids),
+                                }))
+                              }
+                              onRefazer={() => send(perguntaDe(i), projetoAtivo ?? undefined)}
+                            />
+                          )}
+                          {!m.erro && m.agentes?.length && !m.sugerir ? (
+                            <RespostaUtil
+                              pergunta={perguntaDe(i)}
+                              resposta={m.content}
+                              avaliacao={m.avaliacao}
+                              onAvaliar={(avaliacao) => patchMensagem(m.id, () => ({ avaliacao }))}
+                            />
+                          ) : null}
                         </div>
                       )}
                     </div>

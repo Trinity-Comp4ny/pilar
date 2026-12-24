@@ -29,8 +29,8 @@ Deno.test("m² do ano: soma, conta e aponta projeto sem área e concluído sem d
   assertEquals(
     r.lacunas.map((l) => [l.campo, l.quantidade, l.registros]),
     [
-      ["area_m2", 1, [{ nome: "392 - Loja Centro", link: "/projetos/p3" }]],
-      ["data_conclusao", 1, [{ nome: "393 - Clínica Sul", link: "/projetos/p4" }]],
+      ["area_m2", 1, [{ id: "p3", nome: "392 - Loja Centro", link: "/projetos/p3" }]],
+      ["data_conclusao", 1, [{ id: "p4", nome: "393 - Clínica Sul", link: "/projetos/p4" }]],
     ]
   );
   assert(r.criterio.includes("data de conclusão entre 01/01/2026 e 31/12/2026"));

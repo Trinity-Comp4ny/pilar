@@ -1,3 +1,4 @@
+import type { Completar } from "./completar";
 import type { AgenteMeta, Entidade, DraftCampos, Saldo } from "./useChat";
 
 export type ChatResponse =
@@ -6,6 +7,7 @@ export type ChatResponse =
       tipo: "resposta";
       resposta: string;
       sugerir?: string;
+      completar?: Completar[];
       agentes: AgenteMeta[];
       saldo?: Saldo | null;
     }
@@ -28,3 +30,10 @@ export type ChatResponse =
       agentes: AgenteMeta[];
       saldo?: Saldo | null;
     };
+
+/** O que acompanha o texto de uma resposta de consulta. */
+export const extras = (r: Extract<ChatResponse, { tipo: "resposta" }>) => ({
+  agentes: r.agentes,
+  sugerir: r.sugerir,
+  completar: r.completar,
+});

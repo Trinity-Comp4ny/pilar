@@ -39,6 +39,9 @@ export type ResultadoInvestigacao = {
   uso: { tokensEntrada: number; tokensSaida: number; chamadas: number };
 };
 
+/** Consultas em JSON para o modelo, sem os ids: ele não precisa, e cada um custa uns 20 tokens. */
+const paraModelo = (obs: Observacao[]) => JSON.stringify(obs, (chave, v) => (chave === "id" ? undefined : v));
+
 export function promptPlanejador(ferramentas: Ferramenta[], catalogo = ""): string {
   const lista = ferramentas.map((f) => `- ${f.nome}: ${f.descricao}`).join("\n");
   return `Você é o planejador de consultas da Pilar, um copiloto para escritórios de engenharia.
@@ -78,7 +81,7 @@ export function mensagemPlanejador(o: {
   pedidoExtra?: string;
 }): string {
   const feitas = o.observacoes.length
-    ? `Consultas já feitas (JSON):\n${JSON.stringify(o.observacoes)}`
+    ? `Consultas já feitas (JSON):\n${paraModelo(o.observacoes)}`
     : "Nenhuma consulta feita ainda.";
   return comContexto(
     o.historico,
@@ -159,7 +162,7 @@ export async function investigar(o: {
 /** Instrução da resposta final quando houve investigação (entra em comContexto). */
 export function instrucaoDeResposta(observacoes: Observacao[], focoProjeto: string): string {
   const dados = observacoes.length
-    ? `Consultas feitas (JSON, cada uma com os argumentos e o resultado):\n${JSON.stringify(observacoes)}`
+    ? `Consultas feitas (JSON, cada uma com os argumentos e o resultado):\n${paraModelo(observacoes)}`
     : "Nenhuma consulta foi necessária.";
   return `Responda à mensagem atual do usuário usando SOMENTE os dados abaixo. Hoje é ${hojeBR()}.\n\n${dados}${focoProjeto}`;
 }

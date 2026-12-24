@@ -14,6 +14,8 @@ Regras deste repo:
 
 ### Adicionado
 
+- No chat dos agentes: preencha na própria conversa o dado que faltou na conta (área, datas, valor de contrato, horas), diga se a resposta ajudou e comece por perguntas sugeridas a partir das suas pendências. (SPEC 214)
+
 - Agentes respondem mais rápido e gastando menos tokens, e informam o saldo das contas. O conector do ChatGPT e do Claude ganhou atalhos prontos (resumo da semana, projetos em risco, fechamento do mês, produção do ano) e links que abrem na Pilar. (SPEC 214)
 
 - Agentes respondem perguntas abertas sobre projetos, financeiro, obras, orçamentos, propostas e equipe, dizem o critério usado e avisam quais registros ficaram fora da conta por falta de dado. Vale no chat e no conector do ChatGPT e do Claude. (SPEC 213)
