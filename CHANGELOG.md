@@ -50,6 +50,7 @@ Regras deste repo:
 
 ### Corrigido
 
+- O conector do ChatGPT e do Claude recusava toda conexão, mesmo com o login certo.
 - Nova receita e Nova despesa na busca ⌘K abriam abas do Financeiro que não existem mais; agora abrem Lançamentos.
 
 - Toasts que não apareciam: os avisos disparados pelo sistema antigo de toast (não montado) foram migrados para o sistema ativo. (#194)

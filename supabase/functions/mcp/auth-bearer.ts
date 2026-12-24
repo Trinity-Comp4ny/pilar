@@ -9,3 +9,8 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 export function verificarUsuarioOAuth(db: SupabaseClient, jwt: string) {
   return db.auth.getUser(jwt);
 }
+
+/** Token do header Authorization, ou null. O esquema não diferencia maiúsculas (RFC 9110). */
+export function lerBearer(header: string | null): string | null {
+  return /^Bearer\s+(\S+)$/i.exec(header?.trim() ?? "")?.[1] ?? null;
+}
