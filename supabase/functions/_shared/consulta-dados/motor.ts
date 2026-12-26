@@ -523,10 +523,14 @@ export async function consultarDados(
   const todos = await carregar(ctx.db, ctx.empresaId, f, usados, hoje);
   const dentro = todos.filter((r) => testes.every((t) => t.passa(r.valores[t.filtro.campo])));
 
+  // Agrupar libera a consulta, mas o total geral continuaria somando o que não se soma: ele não sai.
+  let totalNaoSeSoma = false;
+
   // Metro com quilo não se soma.
   if (f.unidade && medidas.some((m) => f.unidade!.medidas.includes(m.campo!))) {
     const { campo } = f.unidade;
     const distintas = new Set(dentro.map((r) => normalizar(r.valores[campo])));
+    totalNaoSeSoma ||= distintas.size > 1;
     if (distintas.size > 1 && !a.agrupar_por.some((g) => g.campo === campo)) {
       throw new ErroDeConsulta(
         `Há mais de um valor em "${campo}" e não dá para somar tudo junto: agrupe por "${campo}".`
@@ -536,6 +540,7 @@ export async function consultarDados(
   // Entrada com saída também não.
   if (f.entradaESaida && medidas.length > 0) {
     const distintos = new Set(dentro.map((r) => normalizar(r.valores.tipo)));
+    totalNaoSeSoma ||= distintos.size > 1;
     if (distintos.size > 1 && !a.agrupar_por.some((g) => g.campo === "tipo")) {
       throw new ErroDeConsulta(`Há ${[...distintos].join(" e ")} misturados: filtre ou agrupe por "tipo".`);
     }
@@ -546,7 +551,7 @@ export async function consultarDados(
     fonte: a.fonte,
     criterio: `${f.titulo}: ${frases.length ? frases.join("; ") : "todos os cadastrados"}`,
     total: dentro.length,
-    medidas: medir(f, medidas, dentro),
+    medidas: totalNaoSeSoma ? {} : medir(f, medidas, dentro),
     lacunas: acharLacunas(f, testes, medidas, todos, dentro).map((l) => ({
       ...l,
       registros: l.registros.map((r) => ({ ...r, link: comApp(r.link) })),
