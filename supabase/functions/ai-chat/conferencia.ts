@@ -213,3 +213,28 @@ export function respostaDosDados(
   });
   return `Este é o resultado direto dos dados da Pilar:\n\n${blocos.join("\n\n")}`;
 }
+
+/** Texto interno da consulta que não pode vazar para o usuário. */
+const ROBOTICO = /igual a |\bcontendo ["“]|\blacunas?\b|perfil de quem pergunta|leitura consultada|SEM ACESSO/;
+
+/** Trecho que soa como máquina, ou null. */
+export const trechoRobotico = (resposta: string) => resposta.match(ROBOTICO)?.[0].trim() ?? null;
+
+/**
+ * Ponto de milhar no número que o modelo escreveu corrido ("1450,5" → "1.450,5"). Só com casa
+ * decimal, R$ ou m² por perto: "2026" e código de projeto ficam como estão, e link não muda.
+ */
+export function pontuarMilhar(resposta: string): string {
+  const pontuar = (n: string) => n.replace(/\B(?=(\d{3})+$)/g, ".");
+  return resposta
+    .split(/(\]\([^)]*\))/)
+    .map((parte, i) =>
+      i % 2 === 1
+        ? parte
+        : parte
+            .replace(/(?<![\d.,])(\d{4,})(?=,\d)/g, pontuar)
+            .replace(/(?<=R\$\s?)(\d{4,})(?![\d.])/g, pontuar)
+            .replace(/(?<![\d.,])(\d{4,})(?=\s?(?:m²|m2\b|metros quadrados))/g, pontuar)
+    )
+    .join("");
+}

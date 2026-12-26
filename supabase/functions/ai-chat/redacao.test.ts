@@ -9,6 +9,7 @@ import {
   numerosSemOrigem,
   paraCompletar,
   pareceRecusa,
+  pontuarMilhar,
 } from "./conferencia.ts";
 import { instrucaoDeResposta, type Observacao } from "./investigar.ts";
 import { precisaDeRevisor, responderConferido, type Revisao, SEM_RESPOSTA_SEGURA } from "./redacao.ts";
@@ -193,4 +194,27 @@ Deno.test("paraCompletar: oferece o que faltou na consulta usada, com id, e nada
 
 Deno.test("o modelo não recebe os ids dos registros", async () => {
   assert(!instrucaoDeResposta(await m2DoAno(), "").includes('"id"'));
+});
+
+Deno.test("pontuarMilhar: só em valor, nunca em ano, código ou link", () => {
+  assertEquals(pontuarMilhar("Foram 1450,5 m² e R$ 1234567,89"), "Foram 1.450,5 m² e R$ 1.234.567,89");
+  assertEquals(pontuarMilhar("R$ 3000 e 22897 m²"), "R$ 3.000 e 22.897 m²");
+  const intacto = "Em 2026, projeto 0390: [Casa 1450](/projetos/12345,6) somou 1.450,5 m² e 12,5%";
+  assertEquals(pontuarMilhar(intacto), intacto);
+});
+
+Deno.test("fluxo: texto robótico é reescrito uma vez, e número certo nunca é descartado por estilo", async () => {
+  const robotica = COMPLETA.replace("concluídos em 2026", "com status igual a Concluído");
+  const observacoes = await m2DoAno();
+  const rodar = (segunda: string) =>
+    responderConferido({
+      pergunta: PERGUNTA,
+      hoje: HOJE,
+      observacoes,
+      redigir: (_obs, c) => Promise.resolve(c ? segunda : robotica),
+      revisar: aprova,
+      buscarMais: semBusca,
+    });
+  assertEquals((await rodar(COMPLETA)).resposta, COMPLETA);
+  assertEquals((await rodar(robotica)).resposta, robotica);
 });
