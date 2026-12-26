@@ -42,6 +42,14 @@ export const CASOS_RESPOSTA: CasoResposta[] = [
     naoContem: [/não cont[êe]m informa/i],
   },
   {
+    // Iniciados e concluídos no ano são contas separadas: uma não é parte da outra.
+    id: "m2-com-duas-leituras",
+    pergunta: "quantos metros quadrados projetamos em 2026?",
+    agente: "projetos",
+    contem: [/1\.450,5|3\.830,5/],
+    naoContem: [/\bsendo\b|dos quais|desse total/i],
+  },
+  {
     id: "projetos-sem-area",
     pergunta: "quais projetos estão sem área cadastrada?",
     agente: "projetos",

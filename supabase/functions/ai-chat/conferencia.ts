@@ -238,3 +238,36 @@ export function pontuarMilhar(resposta: string): string {
     )
     .join("");
 }
+
+const LIGA_PARTE_E_TODO = /(?<![\p{L}])(?:sendo|dos quais|das quais|dess[ea]s|desse total|incluindo)(?![\p{L}])/iu;
+
+/**
+ * "37.488 m² iniciados, sendo 2.220 nos concluídos": os dois números existem, mas um não é parte do
+ * outro, porque um concluído pode ter começado no ano anterior. Só é parte quando a segunda consulta
+ * repete todos os filtros da primeira. Devolve o trecho, ou null.
+ */
+export function parteQueNaoEParte(resposta: string, observacoes: Observacao[]): string | null {
+  const consultas = observacoes.filter(ehConsulta).filter((c) => !c.resultado.grupos);
+  const filtros = (c: Observacao) => ((c.args.filtros as unknown[]) ?? []).map((f) => JSON.stringify(f));
+  const tem = (c: (typeof consultas)[number], n: NumeroLido) =>
+    [c.resultado.total, ...Object.values(c.resultado.medidas)].some((v) => v !== null && bate(n, Math.abs(v)));
+
+  for (const frase of soInformacao(resposta)
+    .replace(DATA_BR, " ")
+    .split(/(?<=[.!?])\s|\n/)) {
+    const corte = frase.search(LIGA_PARTE_E_TODO);
+    if (corte < 0) continue;
+    const antes = lerNumeros(frase.slice(0, corte));
+    const depois = lerNumeros(frase.slice(corte));
+    for (const todo of consultas) {
+      for (const parte of consultas) {
+        if (todo === parte || todo.resultado.fonte !== parte.resultado.fonte) continue;
+        if (filtros(todo).every((f) => filtros(parte).includes(f))) continue;
+        const doTodo = antes.some((n) => tem(todo, n) && !tem(parte, n));
+        const daParte = depois.some((n) => tem(parte, n) && !tem(todo, n));
+        if (doTodo && daParte) return frase.trim();
+      }
+    }
+  }
+  return null;
+}

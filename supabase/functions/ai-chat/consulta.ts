@@ -5,9 +5,10 @@ import { captureException } from "../_shared/sentry.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { comContexto } from "./contexto.ts";
 import { type Completar, paraCompletar } from "./conferencia.ts";
+import type { FilaDeGravacao } from "./fila.ts";
 import { hojeBR } from "./ferramentas.ts";
 import { instrucaoDeResposta, type Observacao } from "./investigar.ts";
-import { buscarDados, type PedidoConsulta, prepararConsulta } from "./preparar.ts";
+import { buscarDados, type PedidoConsulta, prepararConsulta, registrar } from "./preparar.ts";
 import { type Conferencia, comCorrecoes, promptRevisor, responderConferido, RevisaoSchema } from "./redacao.ts";
 import { logAction, recordAndSaldo, respostaPrompt, sseEvent, sseHeaders } from "./resposta.ts";
 import { FEATURE_KEY, RespostaSchema } from "./schemas.ts";
@@ -24,6 +25,8 @@ export type ChatMeta = {
 export type TurnoDeConsulta = PedidoConsulta & {
   admin: SupabaseClient;
   userId: string;
+  fila: FilaDeGravacao;
+  runGravado: () => boolean;
   meta: ChatMeta;
   rotaTok: { in: number; out: number; calls: number };
 };
@@ -103,29 +106,33 @@ export async function responderConsulta(
     ...(usadas.length > 0 && { ferramentas: usadas }),
     conferencia: conferencia.situacao,
   };
-  await logAction(
-    o.db,
-    o.runId,
+  registrar(
+    o,
     "conferir_resposta",
     { revisor: conferencia.revisor },
     { situacao: conferencia.situacao, problemas: conferencia.problemas }
   );
+  await o.fila.esperar();
+  // Run que não gravou não pode ir no débito: a chave estrangeira derrubaria a cobrança.
+  const runId = o.runGravado() ? o.runId : undefined;
 
-  await o.db.from("chat_messages").insert({
-    session_id: o.sessionId,
-    role: "assistant",
-    content: resposta,
-    meta,
-    tokens_input: uso.in,
-    tokens_output: uso.out,
-  });
-  const saldo = await recordAndSaldo(o.admin, o.empresaId, o.userId, o.runId, uso.in, uso.out, uso.calls);
-  await logAction(o.db, o.runId, "gerar_resposta", undefined, { chars: resposta.length });
-  if (o.runId) {
+  const [saldo] = await Promise.all([
+    recordAndSaldo(o.admin, o.empresaId, o.userId, runId, uso.in, uso.out, uso.calls),
+    o.db.from("chat_messages").insert({
+      session_id: o.sessionId,
+      role: "assistant",
+      content: resposta,
+      meta,
+      tokens_input: uso.in,
+      tokens_output: uso.out,
+    }),
+    logAction(o.db, runId, "gerar_resposta", undefined, { chars: resposta.length }),
+  ]);
+  if (runId) {
     await o.db
       .from("agent_runs")
       .update({ status: "executed", result: { resposta_len: resposta.length, conferencia: conferencia.situacao } })
-      .eq("id", o.runId);
+      .eq("id", runId);
   }
   const completar = paraCompletar(resposta, observacoes);
   return {
@@ -155,6 +162,7 @@ export function streamConsulta(o: TurnoDeConsulta, req: Request): Response {
         // Mensagem do tipo (SPEC 110), nunca o texto bruto do erro.
         emit("error", corpo);
       } finally {
+        await o.fila.esperar();
         controller.close();
       }
     },
