@@ -17,6 +17,7 @@ import {
   trechoRobotico,
   numerosSemOrigem,
   pareceRecusa,
+  parteQueNaoEParte,
   respostaDosDados,
 } from "./conferencia.ts";
 import type { Observacao } from "./investigar.ts";
@@ -79,6 +80,12 @@ function conferirPorCodigo(resposta: string, obs: Observacao[], pergunta: string
   }
   const links = linksInventados(resposta, obs);
   if (links.length > 0) problemas.push(`Estes links não existem nos resultados: ${links.join(", ")}. Tire-os.`);
+  const mistura = parteQueNaoEParte(resposta, obs);
+  if (mistura) {
+    problemas.push(
+      `"${mistura}" apresenta um número como parte do outro, mas são contas separadas, com filtros diferentes. Diga cada uma na sua frase, sem "sendo" nem "desses".`
+    );
+  }
   return problemas;
 }
 

@@ -32,7 +32,8 @@ import {
   respostaDeErroIa,
 } from "../_shared/ai-client.ts";
 import { responderConsulta, streamConsulta } from "./consulta.ts";
-import { carregarHistorico } from "./contexto.ts";
+import { carregarFoco, carregarHistorico, SEM_HISTORICO } from "./contexto.ts";
+import { filaDeGravacao } from "./fila.ts";
 import { processarAtualizacao, responderIndisponivel } from "./atualizar.ts";
 import { processarCriacao } from "./criacao.ts";
 import { ENTIDADE_CFG } from "./entidades.ts";
@@ -51,6 +52,7 @@ serve(
     // functions.invoke (fallback buffered) não manda esse header → resposta JSON.
     const wantsStream = (req.headers.get("accept") ?? "").includes("text/event-stream");
 
+    const fila = filaDeGravacao();
     try {
       const jwt = extrairJwtBearer(req);
       if (!jwt) return jsonResponse({ error: "Não autenticado" }, 401, req);
@@ -71,44 +73,32 @@ serve(
       const empresaId = profile.empresa_id as string;
       setSentryUser({ id: user.id, empresa_id: empresaId });
 
-      if (!(await checkRateLimit(adminClient, empresaId))) {
+      const body = await req.json().catch(() => ({}));
+      const parsed = RequestSchema.safeParse(body);
+      if (!parsed.success) {
+        return jsonResponse({ error: parsed.error.issues[0]?.message ?? "payload inválido" }, 400, req);
+      }
+      const { message, projetoId } = parsed.data;
+
+      // Quatro leituras que não dependem uma da outra: em fila, somavam mais de 2 s de espera.
+      const [dentroDoLimite, gateTokens, historico, focoProjeto] = await Promise.all([
+        checkRateLimit(adminClient, empresaId),
+        // Gate de tokens (Fase 2, spec 075; teto por usuário na spec 094): bloqueia
+        // ANTES de gastar no provider.
+        verificarTokens(adminClient, empresaId, user.id),
+        // Transcript lido ANTES de gravar a mensagem atual (contexto = turnos anteriores).
+        parsed.data.sessionId ? carregarHistorico(authClient, parsed.data.sessionId) : SEM_HISTORICO,
+        projetoId ? carregarFoco(authClient, projetoId) : "",
+      ]);
+      if (!dentroDoLimite) {
         return jsonResponse(
           { error: "Muitas chamadas de IA em sequência. Aguarde um minuto e tente de novo." },
           429,
           req
         );
       }
-
-      // Gate de tokens (Fase 2, spec 075; teto por usuário na spec 094): bloqueia
-      // ANTES de gastar no provider.
-      const gateTokens = await verificarTokens(adminClient, empresaId, user.id);
       if (!gateTokens.ok && gateTokens.motivo) {
         return jsonResponse({ error: mensagemBloqueioTokens(gateTokens.motivo), motivo: gateTokens.motivo }, 402, req);
-      }
-
-      const body = await req.json().catch(() => ({}));
-      const parsed = RequestSchema.safeParse(body);
-      if (!parsed.success) {
-        return jsonResponse({ error: parsed.error.issues[0]?.message ?? "payload inválido" }, 400, req);
-      }
-      const { message } = parsed.data;
-
-      // Contexto de projeto em foco (spec 007): busca via RLS (só projeto da empresa)
-      // e injeta nos prompts, para o agente responder/agir no escopo desse projeto.
-      const projetoId = parsed.data.projetoId;
-      let focoProjeto = "";
-      if (projetoId) {
-        // projetos_safe: valor_contrato da tabela base é fechado para leitura direta (ADR 0034).
-        const { data: proj } = await authClient
-          .from("projetos_safe")
-          .select(
-            "id, nome, status, area_m2, valor_contrato, pode_ver_valor, data_inicio, data_previsao, data_final, cliente_id"
-          )
-          .eq("id", projetoId)
-          .single();
-        if (proj) {
-          focoProjeto = `\n\nPROJETO EM FOCO (o usuário está trabalhando neste projeto; priorize-o e responda no contexto dele):\n${JSON.stringify(proj)}`;
-        }
       }
 
       // Sessão: cria se não veio (via RLS — o usuário é o dono).
@@ -123,11 +113,9 @@ serve(
         sessionId = sess.id as string;
       }
 
-      // Carrega o transcript ANTES de gravar a mensagem atual (contexto = turnos anteriores).
-      const historico = await carregarHistorico(authClient, sessionId);
-
-      // Grava a mensagem do usuário.
-      await authClient.from("chat_messages").insert({ session_id: sessionId, role: "user", content: message });
+      // Grava a mensagem do usuário enquanto o orquestrador decide.
+      const sessao = sessionId;
+      fila.por(() => authClient.from("chat_messages").insert({ session_id: sessao, role: "user", content: message }));
 
       // 1) Orquestrador classifica a intenção (considerando o contexto da conversa):
       //    modelo de decisão quando configurado, modelo de texto quando ele hesita (SPEC 109).
@@ -138,6 +126,7 @@ serve(
         empresaId,
         conversationId: sessionId,
       });
+      await fila.esperar();
       const agente = rota.data.agente;
       const modo = rota.data.modo;
 
@@ -242,9 +231,12 @@ serve(
 
       // Run leve de consulta (spec 007, Fase 2b): âncora da timeline de raciocínio.
       // agent_type 'consulta' + running → executed → NÃO entra na fila 'pending_review'.
-      const { data: consultaRun } = await authClient
-        .from("agent_runs")
-        .insert({
+      // O id nasce aqui para a consulta começar sem esperar a gravação.
+      const runId = crypto.randomUUID();
+      let runGravado = false;
+      fila.por(async () => {
+        const { error } = await authClient.from("agent_runs").insert({
+          id: runId,
           empresa_id: empresaId,
           agent_type: "consulta",
           status: "running",
@@ -255,16 +247,17 @@ serve(
           tokens_input: rota.tokensEntrada,
           tokens_output: rota.tokensSaida,
           created_by: user.id,
-        })
-        .select("id")
-        .single();
-      const consultaRunId = (consultaRun?.id as string | undefined) ?? undefined;
-      await logAction(
-        authClient,
-        consultaRunId,
-        "classificar_intencao",
-        { message },
-        { agente, modo, motivo: rota.data.motivo, via: rota.via }
+        });
+        runGravado = !error;
+      });
+      fila.por(() =>
+        logAction(
+          authClient,
+          runId,
+          "classificar_intencao",
+          { message },
+          { agente, modo, motivo: rota.data.motivo, via: rota.via }
+        )
       );
 
       // 2) Investigar, redigir e conferir (SPEC 213). A resposta só sai depois de conferida.
@@ -277,7 +270,9 @@ serve(
         message,
         focoProjeto,
         sessionId,
-        runId: consultaRunId,
+        runId,
+        runGravado: () => runGravado,
+        fila,
         userId: user.id,
         meta: {
           agente,
@@ -290,6 +285,7 @@ serve(
       if (wantsStream) return streamConsulta(turnoDeConsulta, req);
       return jsonResponse(await responderConsulta(turnoDeConsulta), 200, req);
     } catch (e) {
+      await fila.esperar();
       // Tipo fechado (SPEC 110): limite do provedor, fora do ar, tempo, saída inválida...
       // cada um com status e mensagem próprios; o texto bruto do erro não sai daqui.
       return await respostaDeErroIa(e, getCorsHeaders(req), "ai-chat");

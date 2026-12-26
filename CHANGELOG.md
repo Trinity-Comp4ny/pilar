@@ -50,6 +50,8 @@ Regras deste repo:
 
 ### Corrigido
 
+- No celular, a barra de baixo não cobre mais o campo de escrita dos Agentes, e a resposta não apresenta mais projetos concluídos como parte dos iniciados no ano. (SPEC 214)
+
 - O conector do ChatGPT e do Claude recusava toda conexão, mesmo com o login certo.
 - Nova receita e Nova despesa na busca ⌘K abriam abas do Financeiro que não existem mais; agora abrem Lançamentos.
 

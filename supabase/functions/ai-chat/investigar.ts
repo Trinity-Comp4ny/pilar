@@ -107,7 +107,7 @@ export async function investigar(o: {
   maxPassos?: number;
   /** Consultas de uma investigação anterior do mesmo turno (não se repetem). */
   jaFeitas?: Observacao[];
-  aoObservar?: (obs: Observacao) => Promise<void>;
+  aoObservar?: (obs: Observacao) => void;
 }): Promise<ResultadoInvestigacao> {
   const maxPassos = o.maxPassos ?? MAX_PASSOS;
   const observacoes: Observacao[] = [];
@@ -150,7 +150,7 @@ export async function investigar(o: {
     );
     for (const obs of rodada) {
       observacoes.push(obs);
-      await o.aoObservar?.(obs);
+      o.aoObservar?.(obs);
     }
     // Com erro ou resultado vazio, o planejador precisa ver: pode ter filtrado pelo campo errado.
     if (plano.data.basta && rodada.every(encerra)) break;

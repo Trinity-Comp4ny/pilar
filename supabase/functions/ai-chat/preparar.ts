@@ -5,6 +5,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callGeminiStructured } from "../_shared/ai-client.ts";
 import { captureException } from "../_shared/sentry.ts";
 import { coletarDados } from "./coleta.ts";
+import type { FilaDeGravacao } from "./fila.ts";
 import { catalogoDoPlanejador, FERRAMENTA_POR_NOME, FERRAMENTAS } from "./ferramentas.ts";
 import { investigar, mensagemPlanejador, type Observacao, PassoSchema, promptPlanejador } from "./investigar.ts";
 import { logAction } from "./resposta.ts";
@@ -21,6 +22,8 @@ export type PedidoConsulta = {
   focoProjeto: string;
   sessionId: string;
   runId?: string;
+  /** Passos da timeline entram aqui, sem segurar a resposta. */
+  fila?: FilaDeGravacao;
 };
 
 const ferramentasLigadas = () => Deno.env.get("AI_CHAT_FERRAMENTAS") !== "0";
@@ -33,6 +36,15 @@ function resumoDoResultado(obs: Observacao): Record<string, unknown> {
     mostrando: r?.mostrando ?? null,
     ...(r?.lacunas?.length ? { lacunas: r.lacunas.map((l) => l.quantidade) } : {}),
   };
+}
+
+export function registrar(
+  o: Pick<PedidoConsulta, "db" | "runId" | "fila">,
+  passo: string,
+  args?: Record<string, unknown>,
+  resultado?: Record<string, unknown>
+): void {
+  o.fila?.por(() => logAction(o.db, o.runId, passo, args, resultado));
 }
 
 /** Uma investigação. `extra` é o que o revisor disse que faltou, na segunda passada. */
@@ -64,7 +76,7 @@ export async function buscarDados(
         PassoSchema,
         { semRaciocinio: true, maxRetries: 1 }
       ),
-    aoObservar: (obs) => logAction(o.db, o.runId, `ferramenta_${obs.ferramenta}`, obs.args, resumoDoResultado(obs)),
+    aoObservar: (obs) => registrar(o, `ferramenta_${obs.ferramenta}`, obs.args, resumoDoResultado(obs)),
   });
 }
 
@@ -82,7 +94,7 @@ export async function prepararConsulta(o: PedidoConsulta): Promise<{ observacoes
   }
 
   const dados = await coletarDados(o.agente, o.db, o.empresaId);
-  await logAction(o.db, o.runId, `consultar_${o.agente}`, { fonte: o.agente }, { chaves: Object.keys(dados) });
+  registrar(o, `consultar_${o.agente}`, { fonte: o.agente }, { chaves: Object.keys(dados) });
   return {
     observacoes: [{ ferramenta: "resumo_da_area", args: { area: o.agente }, resultado: dados }],
     uso: { tokensEntrada: 0, tokensSaida: 0, chamadas: 0 },

@@ -28,6 +28,21 @@ export async function carregarHistorico(db: SupabaseClient, sessionId: string): 
   return msgs.map((m) => `${m.role === "user" ? "Usuário" : "Assistente"}: ${m.content.slice(0, 1500)}`).join("\n");
 }
 
+/** Projeto em foco (spec 007), lido via RLS: só projeto da empresa entra no contexto. */
+export async function carregarFoco(db: SupabaseClient, projetoId: string): Promise<string> {
+  // projetos_safe: valor_contrato da tabela base é fechado para leitura direta (ADR 0034).
+  const { data } = await db
+    .from("projetos_safe")
+    .select(
+      "id, nome, status, area_m2, valor_contrato, pode_ver_valor, data_inicio, data_previsao, data_final, cliente_id"
+    )
+    .eq("id", projetoId)
+    .single();
+  return data
+    ? `\n\nPROJETO EM FOCO (o usuário está trabalhando neste projeto; priorize-o e responda no contexto dele):\n${JSON.stringify(data)}`
+    : "";
+}
+
 // Neutraliza o texto do usuário/histórico antes de entrar no prompt: remove caracteres de
 // controle e os marcadores de bloco, para que não "fechem" o bloco de dados e injetem
 // instruções. Defesa em profundidade: o resultado ainda passa por Zod + card de confirmação.

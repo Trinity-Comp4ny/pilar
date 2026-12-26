@@ -9,6 +9,7 @@ import {
   numerosSemOrigem,
   paraCompletar,
   pareceRecusa,
+  parteQueNaoEParte,
   pontuarMilhar,
 } from "./conferencia.ts";
 import { instrucaoDeResposta, type Observacao } from "./investigar.ts";
@@ -217,4 +218,40 @@ Deno.test("fluxo: texto robótico é reescrito uma vez, e número certo nunca é
     });
   assertEquals((await rodar(COMPLETA)).resposta, COMPLETA);
   assertEquals((await rodar(robotica)).resposta, robotica);
+});
+
+Deno.test("parteQueNaoEParte: iniciados e concluídos são contas separadas", async () => {
+  const { db } = bancoDeTeste(escritorioDeTeste());
+  const consultar = async (filtros: unknown[]): Promise<Observacao> => {
+    const args = { fonte: "projetos", filtros, medidas: [{ calculo: "somar", campo: "area_m2" }] };
+    return {
+      ferramenta: "consultar_dados",
+      args,
+      resultado: await consultarDados({ db, empresaId: "e1", hoje: HOJE }, args),
+    };
+  };
+  const no2026 = (campo: string) => ({ campo, op: "entre", valor: ["2026-01-01", "2026-12-31"] });
+  const iniciados = await consultar([no2026("data_inicio")]);
+  const concluidos = await consultar([no2026("data_conclusao")]);
+  const obs = [concluidos, iniciados];
+  const errada = "Foram 3.830,5 m² em projetos iniciados em 2026, sendo 1.450,5 m² nos 3 concluídos neste ano.";
+  assertEquals(parteQueNaoEParte(errada, obs), errada);
+  assertEquals(parteQueNaoEParte("Foram 3.830,5 m² iniciados em 2026. Os concluídos somam 1.450,5 m².", obs), null);
+
+  // Quando a segunda conta repete o filtro da primeira, ela é parte mesmo.
+  const emAndamento = await consultar([no2026("data_inicio"), { campo: "status", op: "igual", valor: "Em andamento" }]);
+  const certa = "Foram 3.830,5 m² iniciados em 2026, sendo 3.100 m² em andamento.";
+  assertEquals(parteQueNaoEParte(certa, [iniciados, emAndamento]), null);
+
+  // A resposta errada volta para o redator e não chega ao usuário.
+  const boa = "Foram 3.830,5 m² em projetos iniciados em 2026. Os 3 concluídos no ano somam 1.450,5 m².";
+  const r = await responderConferido({
+    pergunta: "quantos m² projetamos em 2026?",
+    hoje: HOJE,
+    observacoes: obs,
+    redigir: (_o, c) => Promise.resolve(c ? boa : errada),
+    revisar: aprova,
+    buscarMais: semBusca,
+  });
+  assertEquals([r.conferencia.situacao, r.resposta.startsWith(boa)], ["corrigida", true]);
 });

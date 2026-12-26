@@ -48,11 +48,15 @@ Parte 2, com tela:
       composta, 10 a 18 mil.
 - [x] Resultado zero não encerra a busca: o planejador vê qual filtro zerou a conta (o eval pegou um zero falso).
 - [x] Preencher grava só onde o campo continua vazio, só em campo da lista, e uma falha não impede as outras.
-- [ ] Tempo medido em staging depois do deploy.
-- [ ] Conector testado de ponta a ponta num cliente de verdade.
+- [x] Tempo medido em staging (26/12): cerca de 11 s até a resposta aparecer, 6 s deles em idas ao banco feitas uma de cada
+      vez. Leituras independentes passaram a rodar juntas e as gravações saíram do caminho da resposta.
+- [ ] Tempo medido de novo depois dessa mudança.
+- [x] Conector testado de ponta a ponta num cliente de verdade (26/12), com os totais conferidos no banco.
 
 ## Decisões e riscos
 
+- **Duas leituras não são parte uma da outra:** staging respondeu "37.488 m² iniciados, sendo 2.220 nos concluídos", mas um dos
+  concluídos começou no ano anterior. O código reprova essa ligação quando as consultas têm filtros diferentes.
 - **Preencher só o que está vazio:** a conversa completa, não corrige. Mudar valor existente continua nas telas.
 - **Sem protótipo:** a SPEC 147 pedia protótipo antes das perguntas sugeridas. O dono pediu para fazer direto em 24/12.
 - **Resposta negativa não vira teste sozinha:** o repositório é público e a pergunta pode ter dado de cliente. O caso entra
