@@ -72,6 +72,9 @@ function saudacao(nome?: string | null): string {
   return nome ? `${periodo}, ${nome}` : periodo;
 }
 
+/** Espaço da barra flutuante do celular (BottomNav), que fica por cima desta tela fixa. */
+const FOLGA_DA_BARRA = "max-md:pb-[calc(5.25rem+env(safe-area-inset-bottom))]";
+
 const ABAS = ["conversar", "servicos", "pendencias", "historico"] as const;
 type Aba = (typeof ABAS)[number];
 
@@ -243,12 +246,15 @@ export default function ChatPage() {
       </div>
 
       {aba !== "conversar" ? (
-        <div className="flex-1 overflow-y-auto">
+        <div className={cn("flex-1 overflow-y-auto", FOLGA_DA_BARRA)}>
           {aba === "servicos" ? <ServicosTab /> : aba === "historico" ? <HistoricoTab /> : <PendenciasTab />}
         </div>
       ) : vazio ? (
         /* ── Estado vazio: herói centralizado (padrão agent-first) ── */
-        <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-10">
+        <div
+          data-barra-fixa
+          className={cn("flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-10", FOLGA_DA_BARRA)}
+        >
           <div className="w-full max-w-2xl">
             <div className="mb-8 flex flex-col items-center text-center">
               <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-ink shadow-elegant">
@@ -268,7 +274,7 @@ export default function ChatPage() {
       ) : (
         /* ── Estado com conversa ── */
         <>
-          <div ref={scrollRef} onScroll={aoRolar} className="flex-1 overflow-y-auto px-4 py-6">
+          <div ref={scrollRef} onScroll={aoRolar} data-barra-fixa className="flex-1 overflow-y-auto px-4 py-6">
             <div
               className="mx-auto flex max-w-2xl flex-col gap-5"
               role="log"
@@ -403,7 +409,7 @@ export default function ChatPage() {
             </div>
           </div>
 
-          <div className="px-4 py-3">
+          <div className={cn("px-4 py-3", FOLGA_DA_BARRA)}>
             <div className="relative mx-auto max-w-2xl">
               {mostrarDescer && (
                 <button

@@ -128,7 +128,10 @@ function LayoutContent() {
         <Suspense fallback={null}>
           <AvisosDoCanto />
           <NpsCard />
-          <OnboardingChecklist />
+          {/* No celular, o selo cobriria o botão Enviar do chat; volta nas outras telas. */}
+          <div className={pathname === "/agentes" ? "contents max-md:hidden" : "contents"}>
+            <OnboardingChecklist />
+          </div>
         </Suspense>
       </PilhaDoCanto>
       <Suspense fallback={null}>

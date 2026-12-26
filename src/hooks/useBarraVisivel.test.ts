@@ -55,6 +55,14 @@ describe("useBarraVisivel (SPEC 134)", () => {
     expect(hook.result.current).toBe(false);
   });
 
+  it("contêiner com data-barra-fixa não esconde a barra", () => {
+    const { el: alvo, hook } = montar();
+    alvo.setAttribute("data-barra-fixa", "");
+    rolar(alvo, 100);
+    rolar(alvo, 400);
+    expect(hook.result.current).toBe(true);
+  });
+
   it("perto do topo nunca esconde", () => {
     const { el: alvo, hook } = montar();
     rolar(alvo, 30);
