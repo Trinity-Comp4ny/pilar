@@ -104,6 +104,8 @@ export type ResultadoConsulta = {
   diferenca?: Record<string, number>;
   /** Resultado vazio: quantos registros haveria sem cada filtro. Mostra qual filtro zerou a conta. */
   sem_cada_filtro?: { filtro: string; total: number }[];
+  /** Nomes completos achados por uma busca por parte do texto (até 5 por campo). */
+  encontrados?: Record<string, string[]>;
   linhas?: Linha[];
   lacunas: Lacuna[];
 };
@@ -503,7 +505,7 @@ export async function consultarDados(
   const hoje = ctx.hoje ?? hojeNoEscritorio();
 
   // Tudo que o modelo pediu é conferido antes de tocar o banco.
-  const testes = a.filtros.map((x) => montarFiltro(f, a.fonte, x));
+  let testes = a.filtros.map((x) => montarFiltro(f, a.fonte, x));
   const medidas = montarMedidas(f, a);
   for (const g of a.agrupar_por) campoDe(f, a.fonte, g.campo);
   const listar = a.listar;
@@ -521,6 +523,12 @@ export async function consultarDados(
   await exigirAcesso(ctx.db, f, [...usados], ctx.semFolha);
 
   const todos = await carregar(ctx.db, ctx.empresaId, f, usados, hoje);
+  // "Aurora" para a "Obra Aurora": nome que não existe por inteiro vira busca por parte do texto.
+  testes = testes.map((t) =>
+    t.filtro.op === "igual" && t.campo.tipo === "texto" && !todos.some((r) => t.passa(r.valores[t.filtro.campo]))
+      ? montarFiltro(f, a.fonte, { ...t.filtro, op: "contem" })
+      : t
+  );
   const dentro = todos.filter((r) => testes.every((t) => t.passa(r.valores[t.filtro.campo])));
 
   // Agrupar libera a consulta, mas o total geral continuaria somando o que não se soma: ele não sai.
@@ -557,6 +565,13 @@ export async function consultarDados(
       registros: l.registros.map((r) => ({ ...r, link: comApp(r.link) })),
     })),
   };
+
+  const porParte = testes.filter((t) => t.filtro.op === "contem").map((t) => t.filtro.campo);
+  if (dentro.length > 0 && porParte.length > 0) {
+    resultado.encontrados = Object.fromEntries(
+      porParte.map((c) => [c, [...new Set(dentro.map((r) => String(r.valores[c])))].slice(0, 5)])
+    );
+  }
 
   if (dentro.length === 0 && testes.length > 0) {
     resultado.sem_cada_filtro = testes.map((t) => ({

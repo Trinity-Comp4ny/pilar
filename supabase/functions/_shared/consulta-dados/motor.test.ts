@@ -247,3 +247,16 @@ Deno.test("resultado vazio diz qual filtro zerou a conta", async () => {
     [0, 2]
   );
 });
+
+Deno.test("nome incompleto acha o registro e diz qual foi; nome exato continua exato", async () => {
+  const previsto = (obra: string) =>
+    rodar({
+      fonte: "orcamento_da_obra",
+      filtros: [{ campo: "obra", op: "igual", valor: obra }],
+      medidas: [{ calculo: "somar", campo: "valor_previsto" }],
+    }).r;
+  const parcial = await previsto("aurora");
+  assertEquals([parcial.medidas.somar_valor_previsto, parcial.encontrados], [80000, { obra: ["Obra Aurora"] }]);
+  assertEquals((await previsto("Obra Aurora")).encontrados, undefined);
+  assertEquals((await previsto("Horizonte")).total, 0);
+});

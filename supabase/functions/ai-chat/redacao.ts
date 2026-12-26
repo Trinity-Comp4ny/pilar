@@ -13,6 +13,8 @@ import { z } from "../_shared/schemas.ts";
 import {
   acrescentarLacunas,
   linksInventados,
+  pontuarMilhar,
+  trechoRobotico,
   numerosSemOrigem,
   pareceRecusa,
   respostaDosDados,
@@ -119,9 +121,14 @@ export async function responderConferido(o: {
   let conferidaPorCodigo: string | null = null;
 
   for (let tentativa = 1; tentativa <= 3; tentativa++) {
-    const resposta = (await o.redigir(obs, correcao)).trim();
+    const resposta = pontuarMilhar((await o.redigir(obs, correcao)).trim());
     let problemas = conferirPorCodigo(resposta, obs, o.pergunta, o.hoje);
     conferidaPorCodigo = problemas.length === 0 ? resposta : null;
+    // Estilo pede uma correção, mas nunca descarta uma resposta com os números certos.
+    const robotico = tentativa === 1 ? trechoRobotico(resposta) : null;
+    if (robotico) {
+      problemas.push(`"${robotico}" é linguagem interna da consulta. Diga o mesmo como uma pessoa falaria.`);
+    }
 
     if (problemas.length === 0 && precisaDeRevisor(obs, resposta, o.pergunta)) {
       try {

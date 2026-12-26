@@ -5,6 +5,7 @@
  */
 import { callGeminiStructured } from "../../_shared/ai-client.ts";
 import { bancoDeTeste, escritorioDeTeste } from "../../_shared/consulta-dados/banco-de-teste.ts";
+import { trechoRobotico } from "../conferencia.ts";
 import { comContexto, SEM_HISTORICO } from "../contexto.ts";
 import { hojeBR } from "../ferramentas.ts";
 import { instrucaoDeResposta, type Observacao } from "../investigar.ts";
@@ -88,9 +89,6 @@ export const CASOS_RESPOSTA: CasoResposta[] = [
   },
 ];
 
-/** Texto interno da consulta que não pode vazar para o usuário. */
-const ROBOTICO = /igual a |igual a sim|lacunas?\b|perfil de quem pergunta|leitura consultada|SEM ACESSO/;
-
 export type ResultadoResposta = {
   id: string;
   erros: string[];
@@ -153,7 +151,7 @@ export async function rodarCasoResposta(c: CasoResposta, empresaId: string): Pro
       },
     });
     const erros = [
-      ...(ROBOTICO.test(r.resposta) ? [`texto robótico: ${r.resposta.match(ROBOTICO)?.[0]}`] : []),
+      ...(trechoRobotico(r.resposta) ? [`texto robótico: ${trechoRobotico(r.resposta)}`] : []),
       ...c.contem.filter((re) => !re.test(r.resposta)).map((re) => `faltou ${re}`),
       ...(c.naoContem ?? []).filter((re) => re.test(r.resposta)).map((re) => `não podia ter ${re}`),
     ];
