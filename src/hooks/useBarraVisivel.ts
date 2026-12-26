@@ -14,6 +14,9 @@ const FRACAO_COM_TECLADO = 0.75;
  * `scroll` não borbulha, então escuta na captura do documento: serve para qualquer
  * contêiner que role (o `main` do `PageLayout` rola, não a janela). Só escreve estado
  * quando a direção muda.
+ *
+ * Contêiner com `data-barra-fixa` não esconde a barra: no chat o campo de escrita fica logo acima
+ * dela, e sumir a cada mensagem deixaria um vão.
  */
 export function useBarraVisivel(): boolean {
   const [visivel, setVisivel] = useState(true);
@@ -29,7 +32,7 @@ export function useBarraVisivel(): boolean {
       const alvo = e.target;
       if (!(alvo instanceof HTMLElement) && alvo !== document) return;
       const el = alvo === document ? document.scrollingElement : (alvo as HTMLElement);
-      if (!el) return;
+      if (!el || el.closest("[data-barra-fixa]")) return;
       const atual = el.scrollTop;
       const anterior = ultimo.get(alvo) ?? 0;
       const delta = atual - anterior;
