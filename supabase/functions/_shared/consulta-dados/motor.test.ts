@@ -102,6 +102,7 @@ Deno.test("unidades diferentes não se somam", async () => {
     r.grupos?.map((g) => g.medidas.somar_quantidade),
     [100, 6.5]
   );
+  assertEquals(r.medidas, {});
 });
 
 Deno.test("data com hora conta no dia do escritório, não no UTC", async () => {
@@ -229,6 +230,7 @@ Deno.test("agrupado por tipo já traz entrada menos saída", async () => {
     agrupar_por: [{ campo: "tipo" }],
   }).r;
   assertEquals(r.diferenca, { "receita menos despesa (valor)": 7000.1 });
+  assertEquals(r.medidas, {}, "receita somada com despesa não pode sair como total");
 });
 
 Deno.test("resultado vazio diz qual filtro zerou a conta", async () => {
