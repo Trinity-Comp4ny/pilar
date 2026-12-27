@@ -283,7 +283,10 @@ function valorDoFiltro(c: Campo, nome: string, v: unknown): string | number | bo
   }
   if (c.tipo === "sim_nao") {
     if (typeof v === "boolean") return v;
-    if (v === "true" || v === "false") return v === "true";
+    // O resultado mostra "sim" e "não", então o modelo filtra com as mesmas palavras.
+    const dito = normalizar(v);
+    if (dito === "true" || dito === "sim") return true;
+    if (dito === "false" || dito === "nao") return false;
     throw new ErroDeConsulta(`"${nome}" pede true ou false no filtro.`);
   }
   if (vazio(v)) throw new ErroDeConsulta(`Falta o valor do filtro em "${nome}".`);
