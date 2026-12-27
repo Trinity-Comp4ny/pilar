@@ -50,6 +50,16 @@ export const CASOS_RESPOSTA: CasoResposta[] = [
     naoContem: [/\bsendo\b|dos quais|desse total/i],
   },
   {
+    // O histórico traz a ligação errada: a resposta não pode copiar.
+    id: "m2-depois-de-ligacao-errada",
+    pergunta: "Quantos metros quadrados projetos em 2026?",
+    agente: "projetos",
+    historico:
+      "Usuário: Quantos metros quadrados projetos em 2026?\nAssistente: Foram 3.830,5 metros quadrados em projetos iniciados em 2026, sendo 1.450,5 metros quadrados nos 3 projetos concluídos em 2026.",
+    contem: [/1\.450,5|3\.830,5/],
+    naoContem: [/\bsendo\b|dos quais|desse total/i],
+  },
+  {
     id: "projetos-sem-area",
     pergunta: "quais projetos estão sem área cadastrada?",
     agente: "projetos",

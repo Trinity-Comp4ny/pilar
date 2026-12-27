@@ -50,7 +50,9 @@ Parte 2, com tela:
 - [x] Preencher grava só onde o campo continua vazio, só em campo da lista, e uma falha não impede as outras.
 - [x] Tempo medido em staging (26/12): cerca de 11 s até a resposta aparecer, 6 s deles em idas ao banco feitas uma de cada
       vez. Leituras independentes passaram a rodar juntas e as gravações saíram do caminho da resposta.
-- [ ] Tempo medido de novo depois dessa mudança.
+- [x] Tempo medido de novo (27/12): 9,8 s. O banco caiu cerca de 3 s, mas uma consulta vazia e uma reescrita gastaram quase
+      tudo. Argumentos fora do lugar passaram a ser aproveitados, e o redator é avisado quando há contas separadas.
+- [ ] Tempo medido sem o retrabalho.
 - [x] Conector testado de ponta a ponta num cliente de verdade (26/12), com os totais conferidos no banco.
 
 ## Decisões e riscos

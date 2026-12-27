@@ -172,7 +172,8 @@ if (import.meta.main) {
       `${r.erros.length ? "FAIL" : "ok  "} ${r.id.padEnd(34)} ${String(r.ms).padStart(6)} ms  ${String(r.tokens).padStart(6)} tokens  ${r.situacao}`
     );
     for (const e of r.erros) linha(`       ${e}`);
-    if (r.erros.length) for (const c of r.consultas) linha(`       ? ${c}`);
+    // Consulta que deu erro aparece mesmo no caso aprovado: cada uma custou uma rodada de espera.
+    for (const c of r.consultas) if (r.erros.length || c.includes(" ERRO ")) linha(`       ? ${c}`);
     linha(`       > ${r.resposta.replace(/\n+/g, " / ").slice(0, 600)}`);
   }
   const respostasOk = respostas.every((r) => r.erros.length === 0);
