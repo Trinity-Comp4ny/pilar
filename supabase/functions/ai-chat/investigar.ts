@@ -24,15 +24,18 @@ function comArgsNoLugar(chamada: unknown): unknown {
   return { ferramenta, args: [args, argumentos, parametros, soltos].find(cheio) ?? {} };
 }
 
+// O tipo vai declarado porque z.preprocess apaga a entrada (vira unknown) e quem chama usa os dois.
+const ChamadaSchema = z.preprocess(
+  comArgsNoLugar,
+  z.object({ ferramenta: z.string().max(60), args: z.record(z.unknown()) })
+) as unknown as z.ZodType<{ ferramenta: string; args: Record<string, unknown> }>;
+
 export const PassoSchema = z.object({
   motivo: z.string().max(300).optional(),
   acao: z.enum(["consultar", "responder"]),
   /** As chamadas desta rodada bastam para responder: dispensa a rodada que só diria "responder". */
   basta: z.boolean().nullish(),
-  chamadas: z
-    .array(z.preprocess(comArgsNoLugar, z.object({ ferramenta: z.string().max(60), args: z.record(z.unknown()) })))
-    .max(MAX_CHAMADAS_POR_PASSO)
-    .optional(),
+  chamadas: z.array(ChamadaSchema).max(MAX_CHAMADAS_POR_PASSO).optional(),
 });
 export type Passo = z.infer<typeof PassoSchema>;
 

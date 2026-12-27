@@ -260,3 +260,11 @@ Deno.test("nome incompleto acha o registro e diz qual foi; nome exato continua e
   assertEquals((await previsto("Obra Aurora")).encontrados, undefined);
   assertEquals((await previsto("Horizonte")).total, 0);
 });
+
+Deno.test("filtro de sim ou não aceita as palavras que o próprio resultado mostra", async () => {
+  const quitados = async (valor: unknown) =>
+    (await rodar({ fonte: "lancamentos", filtros: [{ campo: "quitado", op: "igual", valor }] }).r).total;
+  const [sim, nao] = [await quitados(true), await quitados(false)];
+  assertEquals([sim > 0, nao > 0, sim !== nao], [true, true, true]);
+  assertEquals([await quitados("sim"), await quitados("Não"), await quitados("true")], [sim, nao, sim]);
+});
