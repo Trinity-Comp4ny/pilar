@@ -192,3 +192,26 @@ Deno.test("investigar: basta não vale para resultado vazio", async () => {
   });
   assertEquals(r.passos, 2);
 });
+
+Deno.test("PassoSchema: argumentos fora do lugar não se perdem", () => {
+  const args = { fonte: "projetos", filtros: [] };
+  const ler = (chamada: unknown) => PassoSchema.parse({ acao: "consultar", chamadas: [chamada] }).chamadas?.[0];
+  const certa = { ferramenta: "consultar_dados", args };
+  assertEquals(ler(certa), certa);
+  assertEquals(ler({ ferramenta: "consultar_dados", ...args }), certa);
+  assertEquals(ler({ ferramenta: "consultar_dados", args: {}, ...args }), certa);
+  assertEquals(ler({ ferramenta: "consultar_dados", argumentos: args }), certa);
+  assertEquals(ler({ ferramenta: "listar_pendencias" }), { ferramenta: "listar_pendencias", args: {} });
+});
+
+Deno.test("instrucaoDeResposta: avisa quando há contas separadas da mesma fonte", () => {
+  const consulta = (fonte: string, campo: string): Observacao => ({
+    ferramenta: "consultar_dados",
+    args: { fonte, filtros: [{ campo, op: "preenchido" }] },
+    resultado: { total: 1 },
+  });
+  const avisa = (...obs: Observacao[]) => instrucaoDeResposta(obs, "").includes("mais de uma conta");
+  assertEquals(avisa(consulta("projetos", "data_inicio"), consulta("projetos", "data_conclusao")), true);
+  assertEquals(avisa(consulta("projetos", "data_inicio"), consulta("obras", "nome")), false);
+  assertEquals(avisa(consulta("projetos", "data_inicio")), false);
+});

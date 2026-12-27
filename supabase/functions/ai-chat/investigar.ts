@@ -12,13 +12,25 @@ import { type ContextoFerramenta, type Ferramenta, hojeBR } from "./ferramentas.
 export const MAX_PASSOS = 4;
 export const MAX_CHAMADAS_POR_PASSO = 3;
 
+/**
+ * O modelo às vezes escreve os argumentos ao lado de "ferramenta", ou com outro nome, em vez de
+ * dentro de "args". O schema descartava isso em silêncio: a consulta saía vazia, dava erro e
+ * custava mais uma rodada inteira.
+ */
+function comArgsNoLugar(chamada: unknown): unknown {
+  if (typeof chamada !== "object" || chamada === null || Array.isArray(chamada)) return chamada;
+  const { ferramenta, args, argumentos, parametros, ...soltos } = chamada as Record<string, unknown>;
+  const cheio = (v: unknown) => typeof v === "object" && v !== null && Object.keys(v).length > 0;
+  return { ferramenta, args: [args, argumentos, parametros, soltos].find(cheio) ?? {} };
+}
+
 export const PassoSchema = z.object({
   motivo: z.string().max(300).optional(),
   acao: z.enum(["consultar", "responder"]),
   /** As chamadas desta rodada bastam para responder: dispensa a rodada que só diria "responder". */
   basta: z.boolean().nullish(),
   chamadas: z
-    .array(z.object({ ferramenta: z.string().max(60), args: z.record(z.unknown()).optional() }))
+    .array(z.preprocess(comArgsNoLugar, z.object({ ferramenta: z.string().max(60), args: z.record(z.unknown()) })))
     .max(MAX_CHAMADAS_POR_PASSO)
     .optional(),
 });
@@ -159,10 +171,26 @@ export async function investigar(o: {
   return { observacoes, passos, uso };
 }
 
+/** Consultas da mesma fonte com filtros diferentes: o redator tende a ligar uma à outra com "sendo". */
+function temContasSeparadas(observacoes: Observacao[]): boolean {
+  const filtros = new Map<unknown, string>();
+  return observacoes.some((o) => {
+    if (o.erro || o.ferramenta !== "consultar_dados") return false;
+    const atual = JSON.stringify(o.args.filtros ?? []);
+    const anterior = filtros.get(o.args.fonte);
+    filtros.set(o.args.fonte, atual);
+    return anterior !== undefined && anterior !== atual;
+  });
+}
+
 /** Instrução da resposta final quando houve investigação (entra em comContexto). */
 export function instrucaoDeResposta(observacoes: Observacao[], focoProjeto: string): string {
   const dados = observacoes.length
     ? `Consultas feitas (JSON, cada uma com os argumentos e o resultado):\n${paraModelo(observacoes)}`
     : "Nenhuma consulta foi necessária.";
-  return `Responda à mensagem atual do usuário usando SOMENTE os dados abaixo. Hoje é ${hojeBR()}.\n\n${dados}${focoProjeto}`;
+  return `Responda à mensagem atual do usuário usando SOMENTE os dados abaixo. Hoje é ${hojeBR()}.\n\n${dados}${focoProjeto}${
+    temContasSeparadas(observacoes)
+      ? '\n\nHá mais de uma conta, com filtros diferentes. Dê cada uma em sua própria frase, terminada em ponto. Não as ligue com "sendo", "dos quais" ou "desses", mesmo que uma resposta anterior da conversa tenha feito isso.'
+      : ""
+  }`;
 }
