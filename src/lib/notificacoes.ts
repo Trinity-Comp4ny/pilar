@@ -1,4 +1,3 @@
-import { formatCurrency } from "@/lib/format";
 /**
  * Metadados de apresentação das notificações (spec 029). Funções puras e mapas,
  * testáveis sem React: o hook e os componentes só consomem daqui.
@@ -184,9 +183,11 @@ export function formatTimeAgo(dateStr: string, agora: number = Date.now()): stri
   return `${dias}d`;
 }
 
-/** "R$ 14040.00" (como o banco grava no texto do aviso) vira "R$ 14.040,00". */
+/** "R$ 14040.00" (como o banco grava no texto do aviso) vira "R$ 14.040,00". Sem importar o
+ *  `format`, que puxaria o módulo inteiro para o carregamento inicial. */
 export function valoresEmReais(texto: string): string {
-  return texto.replace(/R\$ ?(-?\d+)\.(\d{2})(?![\d.,]*\d)/g, (_, inteiro: string, centavos: string) =>
-    formatCurrency(Number(`${inteiro}.${centavos}`))
+  return texto.replace(
+    /R\$ ?(-?\d+)\.(\d{2})(?![\d.,]*\d)/g,
+    (_, inteiro: string, centavos: string) => `R$ ${inteiro.replace(/\B(?=(\d{3})+$)/g, ".")},${centavos}`
   );
 }
