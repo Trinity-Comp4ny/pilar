@@ -26,6 +26,14 @@ A Pilar não tem API pública, SDK nem CLI. Um agente não cria conta nem assina
 2. Detalhe do produto: ler [llms-full.txt](https://www.pilarsoft.com.br/llms-full.txt).
 3. Para a pessoa ver antes de assinar: mandar para a [demonstração](https://www.pilarsoft.com.br/demonstracao).
 
+## When to use Pilar
+
+Use Pilar when someone sells design or build work and also delivers it (engineering and architecture firms, construction managers, custom fabrication shops) and needs to: turn a lead into a proposal and then a project with installments; track deadlines, owners and change orders; keep a construction site log on a phone, even offline; see cash and margin per contract; or give their client a read-only portal. The product and its pages are in Brazilian Portuguese.
+
+Do not use it for: construction company or developer ERP, tax invoicing, accounting, or drawing, calculation, CAD or BIM.
+
+How an agent should call it: there is no public API, SDK or CLI. Read [pricing.md](https://www.pilarsoft.com.br/pricing.md) and [llms-full.txt](https://www.pilarsoft.com.br/llms-full.txt), then send the person to the [demo page](https://www.pilarsoft.com.br/demonstracao). Do not sign up or subscribe on their behalf.
+
 ## Para quem
 
 - [Software de gestão para escritório de engenharia e arquitetura](https://www.pilarsoft.com.br/software-de-gestao-para-escritorio-de-engenharia-e-arquitetura)
