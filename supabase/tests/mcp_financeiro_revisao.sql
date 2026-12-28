@@ -2,7 +2,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
-SELECT plan(15);
+SELECT plan(16);
 SET LOCAL session_replication_role = 'replica';
 INSERT INTO public.empresas (id,nome,owner_id,onboarding_completed,features) VALUES
  ('15200000-0000-4000-8000-000000000001','MCP Grant A',NULL,TRUE,'{"financeiro":true}'),
@@ -66,5 +66,10 @@ SELECT is((SELECT count(*)::int FROM public.receitas WHERE empresa_id='15200000-
 SELECT is((SELECT count(*)::int FROM public.despesas WHERE empresa_id='15200000-0000-4000-8000-000000000001'),1,'apenas uma despesa criada');
 SELECT is((SELECT count(*)::int FROM public.receitas WHERE empresa_id='15200000-0000-4000-8000-000000000001' AND valor=123.45 AND status='Pendente' AND data_recebimento IS NULL),1,'receita em reais e sem baixa');
 SELECT is((SELECT count(*)::int FROM public.agent_actions WHERE tool_name='mcp_financeiro_revisao' AND run_id IN ('15200000-0000-4000-8000-000000000051','15200000-0000-4000-8000-000000000052','15200000-0000-4000-8000-000000000053')),3,'auditoria por decisão sem duplicar retry');
+-- Revogar o app depois do pedido e antes da aprovação.
+UPDATE auth.oauth_consents SET revoked_at=now() WHERE id='15200000-0000-4000-8000-000000000031';
+SET LOCAL ROLE authenticated;
+SELECT throws_ok($$SELECT public.mcp_financeiro_revisar('15200000-0000-4000-8000-000000000055',true)$$,'42501',NULL,'app revogado não materializa pedido pendente');
+RESET ROLE;
 SELECT * FROM finish();
 ROLLBACK;
