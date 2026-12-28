@@ -3,8 +3,8 @@ As faturas dos cartões de crédito do escritório ficam na **Carteira**, junto 
 ## Pagar uma fatura
 
 1. Abra **Gestão**, em **Empresa** clique em [Financeiro](/gestao/financeiro) e vá para a aba **Carteira**.
-2. Clique na fatura do mês para ver o detalhe.
-3. Clique em **Pagar fatura**.
+2. No bloco do cartão, clique em **Ver compras** para conferir a fatura.
+3. Clique em **Pagar fatura**. O botão aparece quando a fatura fecha.
 4. Escolha a **Conta bancária para pagamento** e confira o **Valor do pagamento (R$)**.
 5. Clique em **Confirmar pagamento**.
 

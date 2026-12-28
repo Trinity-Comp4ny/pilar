@@ -1,8 +1,9 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CreditCard, ChevronRight, Receipt, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -10,14 +11,14 @@ import { formatValorToInput } from "@/lib/currencyUtils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { FinanceErrorState } from "../components/FinanceErrorState";
-import { ContasSidebar } from "../components/ContasSidebar";
+import { CarteiraContas } from "../components/CarteiraContas";
+import { CarteiraCartoes } from "../components/CarteiraCartoes";
 import { ContaFormDialog } from "../components/ContaFormDialog";
 import { CartaoFormDialog } from "../components/CartaoFormDialog";
 import { ContaDetailPanel } from "../components/ContaDetailPanel";
 import { CartaoDetailPanel } from "../components/CartaoDetailPanel";
 import { MaquininhaDetailPanel } from "../components/MaquininhaDetailPanel";
 import { MaquininhaFormDialog } from "../components/MaquininhaFormDialog";
-import { CarteiraOverview } from "../components/CarteiraOverview";
 import { FaturasCartaoTable } from "../components/FaturasCartaoTable";
 import { FaturaDetailDialog } from "../components/FaturaDetailDialog";
 import { FaturaPagamentoDialog } from "../components/FaturaPagamentoDialog";
@@ -31,6 +32,7 @@ import {
 } from "../hooks/useContasCartoes";
 import { useMaquininhas } from "@/hooks/useMaquininhas";
 import type { Maquininha } from "@/lib/maquininha";
+import { useCaixaDasObras } from "../hooks/useCaixaDasObras";
 import { useExcluirMaquininha } from "../hooks/useMaquininhasMutations";
 import { useContas, useFaturasPendentes, type Fatura } from "../hooks/useFaturas";
 
@@ -45,6 +47,9 @@ const EXCLUSAO = {
 
 export default function Carteira() {
   const formatCurrency = useMoneyMask();
+  const { canEdit } = useFeatureAccess("financeiro");
+  const { canView: veObras } = useFeatureAccess("obras");
+  const obrasQuery = useCaixaDasObras(veObras);
   const contasQuery = useContasResumo();
   const cartoesQuery = useCartoesResumoDetalhado();
   const faturasPendentesQuery = useFaturasPendentes();
@@ -62,6 +67,7 @@ export default function Carteira() {
     void contasQuery.refetch();
     void cartoesQuery.refetch();
     void faturasPendentesQuery.refetch();
+    if (veObras) void obrasQuery.refetch();
   };
 
   const [isNewCartaoOpen, setIsNewCartaoOpen] = useState(false);
@@ -70,11 +76,14 @@ export default function Carteira() {
   const [selectedCartao, setSelectedCartao] = useState<CartaoItem | null>(null);
   const [selectedConta, setSelectedConta] = useState<ContaItem | null>(null);
 
-  const [panelConta, setPanelConta] = useState<ContaItem | null>(null);
-  const [panelCartao, setPanelCartao] = useState<CartaoItem | null>(null);
   // Pelo id: depois de editar, o painel mostra o que acabou de ser salvo.
-  const [panelMaquininhaId, setPanelMaquininhaId] = useState<string | null>(null);
-  const panelMaquininha = maquininhas.find((m) => m.id === panelMaquininhaId);
+  const [painel, setPainel] = useState<{ tipo: keyof typeof EXCLUSAO; id: string } | null>(null);
+  const fecharPainel = () => setPainel(null);
+  const aberto = <T extends { id: string }>(tipo: keyof typeof EXCLUSAO, lista: T[]) =>
+    painel?.tipo === tipo ? lista.find((i) => i.id === painel.id) : undefined;
+  const panelConta = aberto("conta", contas);
+  const panelCartao = aberto("cartao", cartoes);
+  const panelMaquininha = aberto("maquininha", maquininhas);
   const [maquininhaForm, setMaquininhaForm] = useState<{ aberto: boolean; alvo: Maquininha | null }>({
     aberto: false,
     alvo: null,
@@ -82,7 +91,6 @@ export default function Carteira() {
   const [deleteTarget, setDeleteTarget] = useState<{ type: keyof typeof EXCLUSAO; id: string; nome: string } | null>(
     null
   );
-  const { canEdit } = useFeatureAccess("financeiro");
 
   // Fatura: detalhe + pagamento (disparados pelo overview e pelo painel do cartão)
   const [faturaDetalhe, setFaturaDetalhe] = useState<Fatura | null>(null);
@@ -168,11 +176,11 @@ export default function Carteira() {
     setDeleteTarget(null);
 
     if (type === "conta") {
-      deleteConta.mutate(id, { onSuccess: () => setPanelConta(null) });
+      deleteConta.mutate(id, { onSuccess: fecharPainel });
     } else if (type === "maquininha") {
-      excluirMaquininha.mutate(id, { onSuccess: () => setPanelMaquininhaId(null) });
+      excluirMaquininha.mutate(id, { onSuccess: fecharPainel });
     } else {
-      deleteCartao.mutate(id, { onSuccess: () => setPanelCartao(null) });
+      deleteCartao.mutate(id, { onSuccess: fecharPainel });
     }
   };
 
@@ -203,12 +211,6 @@ export default function Carteira() {
     setIsNewCartaoOpen(true);
   };
 
-  const selectCartao = (cartao: CartaoItem) => {
-    setPanelCartao(cartao);
-    setPanelConta(null);
-    setPanelMaquininhaId(null);
-  };
-
   // Cartões pagos pela conta selecionada (mini-lista no painel da conta)
   const cartoesDaConta = panelConta ? cartoes.filter((c) => c.conta_pagamento_id === panelConta.id) : [];
 
@@ -216,196 +218,188 @@ export default function Carteira() {
 
   return (
     <>
-      <Card className="w-full">
-        <CardContent className="p-0">
-          {loading ? (
-            <div className="flex flex-col md:flex-row min-h-[480px]">
-              <div className="w-full md:w-72 md:shrink-0 border-b md:border-b-0 md:border-r p-4 space-y-2">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-9 w-full" />
-                <Skeleton className="h-9 w-full" />
-                <Skeleton className="h-4 w-20 mt-4" />
-                <Skeleton className="h-9 w-full" />
-              </div>
-              <div className="flex-1 p-6 space-y-4">
-                <Skeleton className="h-12 w-48" />
-                <Skeleton className="h-8 w-40" />
-                <Skeleton className="h-24 w-full" />
-              </div>
-            </div>
-          ) : loadError ? (
-            <div className="min-h-[480px] flex items-center justify-center">
-              <FinanceErrorState onRetry={reload} />
-            </div>
-          ) : (
-            <div className="flex flex-col md:flex-row min-h-[480px]">
-              <ContasSidebar
-                contas={contas}
-                cartoes={cartoes}
-                faturasPendentes={faturasPendentes}
-                panelConta={panelConta}
-                panelCartao={panelCartao}
-                onSelectConta={(conta) => {
-                  setPanelConta(conta);
-                  setPanelCartao(null);
-                  setPanelMaquininhaId(null);
-                }}
-                maquininhas={maquininhas}
-                maquininhaAtiva={panelMaquininhaId}
-                onSelectMaquininha={(id) => {
-                  setPanelMaquininhaId(id);
-                  setPanelConta(null);
-                  setPanelCartao(null);
-                }}
-                adicionarMaquininha={
-                  canEdit ? (
-                    <Button
-                      variant="ghost"
-                      className="h-6 w-6"
-                      aria-label="Adicionar maquininha"
-                      onClick={() => setMaquininhaForm({ aberto: true, alvo: null })}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </Button>
-                  ) : null
-                }
-                onSelectCartao={selectCartao}
-                contaDialog={
-                  canEdit ? (
-                    <ContaFormDialog
-                      open={isNewContaOpen}
-                      onOpenChange={(open) => {
-                        setIsNewContaOpen(open);
-                        if (!open) resetForm();
-                      }}
-                      onAddClick={() => {
-                        resetForm();
-                        setIsNewContaOpen(true);
-                      }}
-                      selectedConta={selectedConta}
-                      nome={nome}
-                      setNome={setNome}
-                      banco={banco}
-                      setBanco={setBanco}
-                      saldoInicial={saldoInicial}
-                      setSaldoInicial={setSaldoInicial}
-                      chavePix={chavePix}
-                      setChavePix={setChavePix}
-                      contaErrors={contaErrors}
-                      setContaErrors={setContaErrors}
-                      onSave={handleSaveConta}
-                    />
-                  ) : null
-                }
-              />
+      {loading ? (
+        <Esqueleto forma="painel" />
+      ) : loadError ? (
+        <Card className="flex min-h-[320px] items-center justify-center">
+          <FinanceErrorState onRetry={reload} />
+        </Card>
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <CarteiraContas
+            contas={contas}
+            obras={obrasQuery.data ?? []}
+            obrasComErro={obrasQuery.isError}
+            maquininhas={maquininhas}
+            onConta={(id) => setPainel({ tipo: "conta", id })}
+            onMaquininha={(id) => setPainel({ tipo: "maquininha", id })}
+            adicionarConta={
+              canEdit ? (
+                <ContaFormDialog
+                  open={isNewContaOpen}
+                  onOpenChange={(open) => {
+                    setIsNewContaOpen(open);
+                    if (!open) resetForm();
+                  }}
+                  onAddClick={() => {
+                    resetForm();
+                    setIsNewContaOpen(true);
+                  }}
+                  selectedConta={selectedConta}
+                  nome={nome}
+                  setNome={setNome}
+                  banco={banco}
+                  setBanco={setBanco}
+                  saldoInicial={saldoInicial}
+                  setSaldoInicial={setSaldoInicial}
+                  chavePix={chavePix}
+                  setChavePix={setChavePix}
+                  contaErrors={contaErrors}
+                  setContaErrors={setContaErrors}
+                  onSave={handleSaveConta}
+                />
+              ) : null
+            }
+            adicionarMaquininha={
+              canEdit ? (
+                <Button variant="outline" size="sm" onClick={() => setMaquininhaForm({ aberto: true, alvo: null })}>
+                  <Plus className="mr-1 h-4 w-4" /> Adicionar maquininha
+                </Button>
+              ) : null
+            }
+          />
+          <CarteiraCartoes
+            cartoes={cartoes}
+            faturas={faturasPendentes}
+            faturasComErro={faturasPendentesQuery.isError}
+            onCartao={(id) => setPainel({ tipo: "cartao", id })}
+            onDetalhe={openFaturaDetalhe}
+            onPagar={openFaturaPagamento}
+            adicionar={
+              canEdit ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  data-tour="onb-novo-cartao"
+                  onClick={() => {
+                    resetForm();
+                    setIsNewCartaoOpen(true);
+                  }}
+                >
+                  <Plus className="mr-1 h-4 w-4" /> Adicionar cartão
+                </Button>
+              ) : null
+            }
+          />
+        </div>
+      )}
 
-              {/* Painel de detalhes */}
-              <div className="flex-1 p-6">
-                {panelMaquininha ? (
-                  <MaquininhaDetailPanel
-                    maquininha={panelMaquininha}
-                    contas={contas}
-                    canEdit={canEdit}
-                    onEdit={() => setMaquininhaForm({ aberto: true, alvo: panelMaquininha })}
-                    onDelete={() =>
-                      setDeleteTarget({ type: "maquininha", id: panelMaquininha.id, nome: panelMaquininha.nome })
-                    }
-                  />
-                ) : panelConta && !panelCartao ? (
-                  <div className="space-y-6">
-                    <ContaDetailPanel
-                      conta={panelConta}
-                      canEdit={canEdit}
-                      onEdit={() => openEditConta(panelConta)}
-                      onDelete={() => setDeleteTarget({ type: "conta", id: panelConta.id, nome: panelConta.nome })}
-                    />
-                    <div className="border-t pt-5">
-                      <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-semibold flex items-center gap-1.5">
-                          <CreditCard className="h-4 w-4" /> Cartões pagos por esta conta
-                        </h3>
-                        {canEdit && (
-                          <Button
-                            variant="outline"
-                            size="xs"
-                            className="text-sm"
-                            onClick={() => openNewCartaoParaConta(panelConta)}
-                          >
-                            <Plus className="h-4 w-4 mr-1" /> Adicionar cartão
-                          </Button>
-                        )}
-                      </div>
-                      {cartoesDaConta.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                          Nenhum cartão vinculado. Adicione o primeiro para acompanhar as faturas dele.
-                        </p>
-                      ) : (
-                        <div className="space-y-2">
-                          {cartoesDaConta.map((cartao) => {
-                            const fatura = faturasPendentes.find((f) => f.cartao_id === cartao.id);
-                            const venc = fatura ? vencimentoRelativo(fatura.status, fatura.data_vencimento) : null;
-                            return (
-                              <button
-                                key={cartao.id}
-                                onClick={() => selectCartao(cartao)}
-                                className="w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-colors hover:bg-muted/50"
-                              >
-                                <CreditCard className="h-4 w-4 text-muted-foreground shrink-0" />
-                                <span className="text-sm font-medium flex-1 truncate">{cartao.nome}</span>
-                                {venc && (
-                                  <span
-                                    className={cn(
-                                      "text-xs shrink-0",
-                                      venc.vencida ? "text-danger-mid font-medium" : "text-muted-foreground"
-                                    )}
-                                  >
-                                    {venc.label}
-                                  </span>
-                                )}
-                                <span className="text-sm text-muted-foreground shrink-0 tabular-nums">
-                                  {formatCurrency(cartao.usado)} / {formatCurrency(cartao.limite)}
-                                </span>
-                                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : panelCartao && !panelConta ? (
-                  <div className="space-y-6">
-                    <CartaoDetailPanel
-                      cartao={panelCartao}
-                      contas={contas}
-                      canEdit={canEdit}
-                      onEdit={() => openEditCartao(panelCartao)}
-                      onDelete={() => setDeleteTarget({ type: "cartao", id: panelCartao.id, nome: panelCartao.nome })}
-                    />
-                    <div className="border-t pt-5">
-                      <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5">
-                        <Receipt className="h-4 w-4" /> Faturas
-                      </h3>
-                      <FaturasCartaoTable
-                        cartaoId={panelCartao.id}
-                        onDetalhe={openFaturaDetalhe}
-                        onPagar={openFaturaPagamento}
-                      />
-                    </div>
-                  </div>
+      <Sheet
+        open={!!(panelConta || panelCartao || panelMaquininha)}
+        onOpenChange={(aberto) => !aberto && fecharPainel()}
+      >
+        <SheetContent className="w-full overflow-y-auto pt-12 sm:max-w-xl">
+          <SheetTitle className="sr-only">{(panelConta ?? panelCartao ?? panelMaquininha)?.nome}</SheetTitle>
+          <SheetDescription className="sr-only">Detalhes e ações</SheetDescription>
+          {panelMaquininha && (
+            <MaquininhaDetailPanel
+              maquininha={panelMaquininha}
+              contas={contas}
+              canEdit={canEdit}
+              onEdit={() => setMaquininhaForm({ aberto: true, alvo: panelMaquininha })}
+              onDelete={() =>
+                setDeleteTarget({ type: "maquininha", id: panelMaquininha.id, nome: panelMaquininha.nome })
+              }
+            />
+          )}
+          {panelConta && (
+            <div className="space-y-6">
+              <ContaDetailPanel
+                conta={panelConta}
+                canEdit={canEdit}
+                onEdit={() => openEditConta(panelConta)}
+                onDelete={() => setDeleteTarget({ type: "conta", id: panelConta.id, nome: panelConta.nome })}
+              />
+              <div className="border-t pt-5">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold flex items-center gap-1.5">
+                    <CreditCard className="h-4 w-4" /> Cartões pagos por esta conta
+                  </h3>
+                  {canEdit && (
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      className="text-sm"
+                      onClick={() => openNewCartaoParaConta(panelConta)}
+                    >
+                      <Plus className="h-4 w-4 mr-1" /> Adicionar cartão
+                    </Button>
+                  )}
+                </div>
+                {cartoesDaConta.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Nenhum cartão vinculado. Adicione o primeiro para acompanhar as faturas dele.
+                  </p>
                 ) : (
-                  <CarteiraOverview
-                    contas={contas}
-                    faturas={faturasPendentes}
-                    onDetalhe={openFaturaDetalhe}
-                    onPagar={openFaturaPagamento}
-                  />
+                  <div className="space-y-2">
+                    {cartoesDaConta.map((cartao) => {
+                      const fatura = faturasPendentes.find((f) => f.cartao_id === cartao.id);
+                      const venc = fatura ? vencimentoRelativo(fatura.status, fatura.data_vencimento) : null;
+                      return (
+                        <button
+                          key={cartao.id}
+                          onClick={() => setPainel({ tipo: "cartao", id: cartao.id })}
+                          className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 p-3 rounded-lg border text-left transition-colors hover:bg-muted/50"
+                        >
+                          <CreditCard className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <span className="text-sm font-medium flex-1 basis-3/5 truncate sm:basis-0">
+                            {cartao.nome}
+                          </span>
+                          {venc && (
+                            <span
+                              className={cn(
+                                "text-xs shrink-0",
+                                venc.vencida ? "text-danger-mid font-medium" : "text-muted-foreground"
+                              )}
+                            >
+                              {venc.label}
+                            </span>
+                          )}
+                          <span className="text-sm text-muted-foreground shrink-0 tabular-nums">
+                            {formatCurrency(cartao.usado)} / {formatCurrency(cartao.limite)}
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+          {panelCartao && (
+            <div className="space-y-6">
+              <CartaoDetailPanel
+                cartao={panelCartao}
+                contas={contas}
+                canEdit={canEdit}
+                onEdit={() => openEditCartao(panelCartao)}
+                onDelete={() => setDeleteTarget({ type: "cartao", id: panelCartao.id, nome: panelCartao.nome })}
+              />
+              <div className="border-t pt-5">
+                <h3 className="text-sm font-semibold mb-3 flex items-center gap-1.5">
+                  <Receipt className="h-4 w-4" /> Faturas
+                </h3>
+                <FaturasCartaoTable
+                  cartaoId={panelCartao.id}
+                  onDetalhe={openFaturaDetalhe}
+                  onPagar={openFaturaPagamento}
+                />
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
 
       {canEdit && (
         <CartaoFormDialog
@@ -414,8 +408,6 @@ export default function Carteira() {
             setIsNewCartaoOpen(open);
             if (!open) resetForm();
           }}
-          onAddClick={() => {}}
-          showTrigger={false}
           selectedCartao={selectedCartao}
           contas={contas}
           nome={nome}
