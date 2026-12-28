@@ -16242,6 +16242,7 @@ export type Database = {
         Returns: number
       }
       rpc_sync_metas: { Args: never; Returns: number }
+      segredo_do_conector: { Args: never; Returns: string }
       senha_atende_politica: { Args: { p_senha: string }; Returns: boolean }
       sentry_cron_checkin: {
         Args: {
@@ -16251,7 +16252,6 @@ export type Database = {
         }
         Returns: string
       }
-      segredo_do_conector: { Args: never; Returns: string }
       set_access_profile: {
         Args: { p_perfil: string; p_user_id: string }
         Returns: undefined
