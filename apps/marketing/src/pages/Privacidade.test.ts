@@ -15,3 +15,13 @@ describe("Política de Privacidade", () => {
     expect(pagina).toContain(`const VERSAO = "${SITE_ESPERANDO_O_APP?.site ?? PRIVACY_VERSION}";`);
   });
 });
+
+// A verificação do app no Google (docs/operations/GOOGLE_VERIFICACAO.md) depende destes trechos.
+describe("Política de Privacidade: dados do Google", () => {
+  it("explica a Agenda e o Drive e declara o uso limitado", () => {
+    expect(pagina).toContain('titulo="4. Google Agenda e Google Drive"');
+    expect(pagina).toContain("Google API Services User Data Policy");
+    expect(pagina).toContain("Limited Use");
+    expect(pagina).toContain("myaccount.google.com/connections");
+  });
+});
