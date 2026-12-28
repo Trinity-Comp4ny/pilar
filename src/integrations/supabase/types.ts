@@ -15834,6 +15834,10 @@ export type Database = {
       rpc_excluir_projeto: { Args: { p_id: string }; Returns: undefined }
       rpc_excluir_transferencia: { Args: { p_id: string }; Returns: undefined }
       rpc_faturar_marco: { Args: { p_marco_id: string }; Returns: string }
+      rpc_fornecedor_entregas: {
+        Args: { p_fornecedor_id?: string }
+        Returns: Json
+      }
       rpc_gerar_alertas: { Args: never; Returns: number }
       rpc_gerar_despesas_recorrentes: { Args: never; Returns: number }
       rpc_gerar_parcelas_dia_fixo: {

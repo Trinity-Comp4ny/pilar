@@ -91,7 +91,7 @@ SELECT unnest(ARRAY[
   'rpc_dashboard_rentabilidade', 'rpc_definir_causa_revisao', 'rpc_editar_transferencia',
   'rpc_decidir_pagamento_informado', 'rpc_enviar_aditivo_cliente', 'rpc_excluir_projeto',
   'rpc_excluir_transferencia',
-  'rpc_faturar_marco', 'rpc_gerar_alertas', 'rpc_gerar_despesas_recorrentes',
+  'rpc_faturar_marco', 'rpc_fornecedor_entregas', 'rpc_gerar_alertas', 'rpc_gerar_despesas_recorrentes',
   'rpc_gerar_parcelas_dia_fixo', 'rpc_gerar_parcelas_projeto', 'rpc_grupo_parcela_criar',
   'rpc_grupo_parcela_editar_em_aberto', 'rpc_grupo_parcela_quitar_antecipado',
   'rpc_grupo_parcela_renegociar', 'rpc_lancamento_set_rateio', 'rpc_meta_historico',
