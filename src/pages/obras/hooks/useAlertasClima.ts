@@ -94,6 +94,30 @@ export function useAlertasClimaObras(enabled: boolean) {
   return { alertas, isLoading };
 }
 
+export type TarefaSensivelDaObra = TarefaSensivel & { obra_id: string };
+
+/** Etapas marcadas como sensíveis ao clima que caem nos próximos dias, de todas as obras. */
+export function useTarefasSensiveis(de: string, ate: string) {
+  return useQuery({
+    queryKey: ["obra_tarefas", "sensiveis-clima", de, ate],
+    staleTime: 1000 * 60 * 2,
+    queryFn: async (): Promise<TarefaSensivelDaObra[]> => {
+      const { data, error } = await supabase
+        .from("tarefas")
+        .select("id, titulo, sensivel_clima, data_inicio, prazo, status, obra_id")
+        .not("obra_id", "is", null)
+        .not("sensivel_clima", "is", null)
+        .neq("status", "concluida")
+        .lte("data_inicio", ate)
+        .gte("prazo", de)
+        .order("data_inicio")
+        .returns<TarefaSensivelDaObra[]>();
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 /** Previsão de uma coordenada. Mesma chave de cache do Radar ("clima", lat, long). */
 export function usePrevisao(latitude: number | null | undefined, longitude: number | null | undefined) {
   return useQuery({
