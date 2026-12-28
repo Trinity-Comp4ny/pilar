@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -13,6 +13,7 @@ import {
   STATUS_MARKER_COLORS,
   STATUS_SYMBOLS,
   TILE_LAYERS,
+  type AreaVisivel,
   type ProjetoMapa,
   type TileLayerKey,
   type TipoMapa,
@@ -79,6 +80,17 @@ function MapController({ mapRef }: { mapRef: React.MutableRefObject<L.Map | null
   return null;
 }
 
+/** Avisa qual pedaço do mapa está à vista, no fim de cada movimento. */
+function AreaDoMapa({ onArea }: { onArea: (area: AreaVisivel) => void }) {
+  const map = useMapEvents({
+    moveend: () => {
+      const b = map.getBounds();
+      onArea({ sul: b.getSouth(), norte: b.getNorth(), oeste: b.getWest(), leste: b.getEast() });
+    },
+  });
+  return null;
+}
+
 function FitBounds({ projetos }: { projetos: ProjetoMapa[] }) {
   const map = useMap();
   useEffect(() => {
@@ -114,12 +126,21 @@ interface MapCanvasProps {
   selectedProjeto: ProjetoMapa | null;
   mapRef: React.MutableRefObject<L.Map | null>;
   onMarkerClick: (p: ProjetoMapa) => void;
+  onArea: (area: AreaVisivel) => void;
 }
 
-export default function MapCanvas({ filtrados, tileKey, selectedProjeto, mapRef, onMarkerClick }: MapCanvasProps) {
+export default function MapCanvas({
+  filtrados,
+  tileKey,
+  selectedProjeto,
+  mapRef,
+  onMarkerClick,
+  onArea,
+}: MapCanvasProps) {
   return (
     <MapContainer center={[-15.78, -47.93]} zoom={4} style={{ height: "100%", width: "100%" }} scrollWheelZoom={true}>
       <MapController mapRef={mapRef} />
+      <AreaDoMapa onArea={onArea} />
       <TileLayer key={tileKey} attribution={TILE_LAYERS[tileKey].attribution} url={TILE_LAYERS[tileKey].url} />
       <FitBounds projetos={filtrados} />
       <FlyToProject projeto={selectedProjeto} onMarkerClick={onMarkerClick} />

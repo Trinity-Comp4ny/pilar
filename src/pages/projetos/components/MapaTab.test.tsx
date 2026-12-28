@@ -21,17 +21,20 @@ vi.mock("@/pages/mapa/MapCanvas", () => ({
     selectedProjeto,
     mapRef,
     onMarkerClick,
+    onArea,
   }: {
     filtrados: Array<{ id: string; nome: string }>;
     tileKey: string;
     selectedProjeto: { nome: string } | null;
     mapRef: { current: unknown };
     onMarkerClick: (p: unknown) => void;
+    onArea: (a: unknown) => void;
   }) => {
     mapRef.current = mapa;
     return (
       <div data-testid="mapa">
         <span>camada:{tileKey}</span>
+        <button onClick={() => onArea({ sul: -23, norte: -22, oeste: -48, leste: -47 })}>aproximar em Campinas</button>
         <span>selecionado:{selectedProjeto?.nome ?? "-"}</span>
         {filtrados.map((p) => (
           <button key={p.id} onClick={() => onMarkerClick(p)}>
@@ -256,7 +259,7 @@ describe("MapaTab", () => {
       ],
       expect.anything()
     );
-    fireEvent.click(screen.getByRole("button", { name: /Rua/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Rua" }));
     fireEvent.click(screen.getByRole("button", { name: /Satélite/ }));
     expect(screen.getByText("camada:satelite")).toBeInTheDocument();
   });
@@ -298,5 +301,34 @@ describe("MapaTab", () => {
     expect(within(painel).getByText("Galpão Norte")).toBeInTheDocument();
     fireEvent.keyDown(painel, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("lista ao lado: separa o que está à vista e leva até o ponto escolhido", async () => {
+    responder(linhas, null, [obraNoMapa]);
+    montar();
+    const area = await screen.findByRole("region", { name: "Nesta área" });
+    expect(within(area).getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.queryByRole("region", { name: "Fora desta área" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "aproximar em Campinas" }));
+    expect(within(area).getByText("Residência Silva")).toBeInTheDocument();
+    expect(within(area).getByText("Projeto · Rua A, 10 - Campinas")).toBeInTheDocument();
+    expect(within(area).getByText("Obra · Rua B, 20")).toBeInTheDocument();
+    const fora = screen.getByRole("region", { name: "Fora desta área" });
+    // Sem endereço, a linha mostra a situação.
+    expect(within(fora).getByText("Projeto · Planejamento")).toBeInTheDocument();
+    fireEvent.click(within(fora).getByRole("button", { name: /Galpão Norte/ }));
+    expect(screen.getByText("selecionado:Galpão Norte")).toBeInTheDocument();
+  });
+
+  it("lista ao lado: nenhum ponto à vista avisa e mantém os demais", async () => {
+    responder([linhas[1]]);
+    montar();
+    await screen.findByRole("region", { name: "Nesta área" });
+    fireEvent.click(screen.getByRole("button", { name: "aproximar em Campinas" }));
+    expect(screen.getByText("Nenhum ponto neste pedaço do mapa.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Galpão Norte · |Galpão Norte Projeto|^Galpão Norte/ })
+    ).toBeInTheDocument();
   });
 });
