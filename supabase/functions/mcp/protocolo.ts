@@ -47,7 +47,7 @@ export interface RespostaJsonRpc {
   jsonrpc: "2.0";
   id: IdJsonRpc;
   result?: unknown;
-  error?: { code: number; message: string };
+  error?: { code: number; message: string; data?: unknown };
 }
 
 /** Ferramenta como o cliente vê no tools/list. */

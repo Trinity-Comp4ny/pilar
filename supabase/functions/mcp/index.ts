@@ -341,8 +341,8 @@ serve(
           user_id: user.id,
           empresa_id: empresaId,
           client_id: clientId,
-          erro: "isError" in resultado && resultado.isError === true,
-          perguntou_ao_usuario: "resultType" in resultado,
+          erro: !!resultado && "isError" in resultado && resultado.isError === true,
+          perguntou_ao_usuario: !!resultado && "resultType" in resultado,
           ms: Date.now() - inicio,
         });
         return resultado;
