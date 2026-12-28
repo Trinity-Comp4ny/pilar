@@ -82,6 +82,7 @@ async function publicChecks() {
 const WRITE = "preparar_lancamento_financeiro";
 const PROJECT_WRITE = "preparar_status_projeto";
 const TASK_WRITE = "preparar_status_tarefa";
+const CONFIRM = "confirmar_mudanca";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function authenticatedChecks(
@@ -106,27 +107,34 @@ async function authenticatedChecks(
     Array.isArray(list?.tools) && TOOLS.every((name) => list.tools.some((tool) => tool.name === name)),
     "nine baseline tools available"
   );
+  const capabilities = (await result("tools/call", { name: "consultar_capacidades", arguments: {} }))
+    ?.structuredContent;
+  // Listed before authorization on purpose: clients keep the list they got when they connected.
+  const listed = (area) => ["disponivel", "autorizacao_necessaria"].includes(capabilities?.preparacao?.[area]);
   const write = list.tools.find((tool) => tool.name === WRITE);
+  const projectWrite = list.tools.find((tool) => tool.name === PROJECT_WRITE);
   const taskWrite = list.tools.find((tool) => tool.name === TASK_WRITE);
+  const confirm = list.tools.find((tool) => tool.name === CONFIRM);
   const taskExpected = process.env.PILAR_MCP_SMOKE_EXPECT_TASK_WRITE === "1" && projectExpected;
-  check(taskExpected ? taskWrite?.annotations?.readOnlyHint === false : !taskWrite, "task preparation follows opt-in expectation");
+  check(!!write === listed("financeiro"), "finance preparation listed as the environment allows");
+  check(!!projectWrite === listed("projetos") && !!confirm === listed("projetos"), "project tools listed as allowed");
+  check(!!taskWrite === listed("tarefas"), "task preparation listed as the environment allows");
   check(
-    list.tools.length === TOOLS.length + Number(writeExpected) + Number(projectExpected) + Number(taskExpected),
+    list.tools.length === TOOLS.length + [write, projectWrite, taskWrite, confirm].filter(Boolean).length,
     "exact allowed tools advertised"
   );
   check(
     list.tools
-      .filter((tool) => tool.name !== WRITE && tool.name !== PROJECT_WRITE && tool.name !== TASK_WRITE)
+      .filter((tool) => ![WRITE, PROJECT_WRITE, TASK_WRITE, CONFIRM].includes(tool.name))
       .every((tool) => tool.annotations?.readOnlyHint === true),
     "baseline tools are read-only"
   );
   check(
-    writeExpected
-      ? write?.annotations?.readOnlyHint === false &&
-          write?.annotations?.destructiveHint === false &&
-          write?.annotations?.idempotentHint === true
-      : !write,
-    "write tool matches explicit opt-in expectation"
+    !write ||
+      (write.annotations?.readOnlyHint === false &&
+        write.annotations?.destructiveHint === false &&
+        write.annotations?.idempotentHint === true),
+    "write tool is not marked as read-only"
   );
   // Missing required fields: even an enabled tool must never prepare a run here.
   const deniedWrite = await rpc(call("tools/call", { name: WRITE, arguments: {} }), token);
@@ -135,42 +143,39 @@ async function authenticatedChecks(
   check(
     deniedBody.jsonrpc === "2.0" &&
       deniedBody.id === 1 &&
-      (writeExpected ? deniedBody.result?.isError === true : deniedBody.error?.code === -32602),
+      (write ? deniedBody.result?.isError === true : deniedBody.error?.code === -32602),
     "invalid or unauthorized write denied"
   );
-  const projectWrite = list.tools.find((tool) => tool.name === PROJECT_WRITE);
   check(
-    projectExpected
-      ? projectWrite?.annotations?.readOnlyHint === false && projectWrite?.annotations?.idempotentHint === true
-      : !projectWrite,
-    "project preparation matches explicit expectation"
+    !projectWrite ||
+      (projectWrite.annotations?.readOnlyHint === false && projectWrite.annotations?.idempotentHint === true),
+    "project preparation is not marked as read-only"
   );
-  const capabilities = (await result("tools/call", { name: "consultar_capacidades", arguments: {} }))
-    ?.structuredContent;
+  check(!taskWrite || taskWrite.annotations?.readOnlyHint === false, "task preparation is not marked as read-only");
   check(
     capabilities?.preparacao?.financeiro === "disponivel" ? writeExpected : !writeExpected,
-    "finance capabilities agree with tools/list"
+    "finance authorization matches explicit expectation"
   );
   check(
     capabilities?.preparacao?.projetos === "disponivel" ? projectExpected : !projectExpected,
-    "project capabilities agree with tools/list"
+    "project authorization matches explicit expectation"
   );
   check(
     capabilities?.preparacao?.tarefas === "disponivel" ? taskExpected : !taskExpected,
-    "task capabilities agree with tools/list"
+    "task authorization matches explicit expectation"
   );
   const deniedTask = await rpc(call("tools/call", { name: TASK_WRITE, arguments: {} }), token);
   check(deniedTask.status === 200, "task negative probe HTTP 200");
   const deniedTaskBody = await deniedTask.json();
   check(
-    taskExpected ? deniedTaskBody.result?.isError === true : deniedTaskBody.error?.code === -32602,
+    taskWrite ? deniedTaskBody.result?.isError === true : deniedTaskBody.error?.code === -32602,
     "invalid or unauthorized task preparation denied"
   );
   const deniedProject = await rpc(call("tools/call", { name: PROJECT_WRITE, arguments: {} }), token);
   check(deniedProject.status === 200, "project negative probe HTTP 200");
   const deniedProjectBody = await deniedProject.json();
   check(
-    projectExpected ? deniedProjectBody.result?.isError === true : deniedProjectBody.error?.code === -32602,
+    projectWrite ? deniedProjectBody.result?.isError === true : deniedProjectBody.error?.code === -32602,
     "invalid or unauthorized project preparation denied"
   );
   if (ownProject && foreignProject) {

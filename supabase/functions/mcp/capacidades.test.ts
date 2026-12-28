@@ -1,5 +1,11 @@
 import { assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
-import { escritaProjetoStaging, montarCapacidades, FERRAMENTA_CAPACIDADES } from "./capacidades.ts";
+import {
+  anunciaFerramenta,
+  escritaProjetoStaging,
+  montarCapacidades,
+  recusa,
+  FERRAMENTA_CAPACIDADES,
+} from "./capacidades.ts";
 const base = {
   bloqueado: false,
   sessao: true,
@@ -65,4 +71,17 @@ Deno.test("task opt-in and staging flag never inherit Projects authorization", (
     montarCapacidades({ ...base, tarefaAutorizado: true, sessao: false }).tarefas,
     "sessao_oauth_necessaria"
   );
+});
+
+Deno.test("write tools are listed before authorization, but not when the environment or session forbids them", () => {
+  assertEquals(anunciaFerramenta("autorizacao_necessaria"), true);
+  assertEquals(anunciaFerramenta("disponivel"), true);
+  assertEquals(anunciaFerramenta("ambiente_desativado"), false);
+  assertEquals(anunciaFerramenta("sessao_oauth_necessaria"), false);
+  assertEquals(anunciaFerramenta("escritorio_bloqueado"), false);
+});
+
+Deno.test("refusal tells where to authorize only when authorization is what is missing", () => {
+  assertEquals(recusa("autorizacao_necessaria", "Tarefas").includes("Apps de IA"), true);
+  assertEquals(recusa("ambiente_desativado", "Tarefas").includes("Apps de IA"), false);
 });

@@ -2,7 +2,7 @@ import type { DescricaoFerramenta } from "./protocolo.ts";
 
 export { escritaProjetoStaging } from "../_shared/projeto-status-agentes.ts";
 
-type Estado =
+export type Estado =
   "disponivel" | "ambiente_desativado" | "sessao_oauth_necessaria" | "autorizacao_necessaria" | "escritorio_bloqueado";
 export function montarCapacidades(p: {
   bloqueado: boolean;
@@ -25,6 +25,20 @@ export function montarCapacidades(p: {
     projetos: estado(p.projetoHabilitado, p.projetoAutorizado),
     tarefas: estado(p.tarefaHabilitado, p.tarefaAutorizado),
   };
+}
+
+/**
+ * A ferramenta entra na lista mesmo antes de o usuário autorizar: os clientes guardam a lista
+ * de quando conectaram, e reconectar cria um app novo, sem autorização. Executar continua
+ * exigindo "disponivel".
+ */
+export function anunciaFerramenta(estado: Estado): boolean {
+  return estado === "disponivel" || estado === "autorizacao_necessaria";
+}
+
+export function recusa(estado: Estado, area: "Financeiro" | "Projetos" | "Tarefas"): string {
+  if (estado !== "autorizacao_necessaria") return "Operação indisponível neste momento. Nada mudou.";
+  return `Ligue ${area} para este app na Pilar, em Configurações > Integrações > Apps de IA, e peça de novo. Nada mudou.`;
 }
 
 export const FERRAMENTA_CAPACIDADES: DescricaoFerramenta = {
