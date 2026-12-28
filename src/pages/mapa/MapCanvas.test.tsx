@@ -13,6 +13,8 @@ const mapa = vi.hoisted(() => ({
   invalidateSize: vi.fn(),
   fitBounds: vi.fn(),
   flyTo: vi.fn(),
+  getBounds: () => ({ getSouth: () => -24, getNorth: () => -22, getWest: () => -48, getEast: () => -46 }),
+  moveend: () => {},
 }));
 const cluster = vi.hoisted(() => ({ iconCreate: null as null | ((c: { getChildCount: () => number }) => L.DivIcon) }));
 
@@ -43,6 +45,10 @@ vi.mock("react-leaflet", () => ({
   ),
   Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
   useMap: () => mapa,
+  useMapEvents: (eventos: { moveend: () => void }) => {
+    mapa.moveend = eventos.moveend;
+    return mapa;
+  },
 }));
 vi.mock("react-leaflet-cluster", () => ({
   default: ({
@@ -95,6 +101,7 @@ function renderCanvas(p: Partial<Parameters<typeof MapCanvas>[0]> = {}) {
     selectedProjeto: null,
     mapRef: { current: null } as React.MutableRefObject<L.Map | null>,
     onMarkerClick: vi.fn(),
+    onArea: vi.fn(),
     ...p,
   };
   const view = render(<MapCanvas {...props} />);
@@ -158,6 +165,13 @@ describe("MapCanvas", () => {
       vi.advanceTimersByTime(2000);
     });
     expect(props.onMarkerClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("no fim do movimento avisa o pedaço do mapa à vista", () => {
+    const { props } = renderCanvas();
+    expect(props.onArea).not.toHaveBeenCalled();
+    act(() => mapa.moveend());
+    expect(props.onArea).toHaveBeenCalledWith({ sul: -24, norte: -22, oeste: -48, leste: -46 });
   });
 
   it("camada de satélite troca a URL dos tiles", () => {

@@ -490,6 +490,25 @@ export const portalRpcs = {
   fechamento_previa: fechamentoNovembro,
   rpc_projeto_rentabilidade: rentabilidadeSeed[0],
   rpc_dashboard_rentabilidade: rentabilidadeSeed,
+  // Prometido x chegou, por fornecedor (SPEC 216): um pontual, um que atrasa, um devendo entrega.
+  rpc_fornecedor_entregas: [
+    ["f1", "ob2", "Vergalhão CA-50 10 mm", 4, 0],
+    ["f1", "ob1", "Cimento CP-II 50 kg", 25, 2],
+    ["f1", "ob2", "Tela soldada Q138", 40, 1],
+    ["f1", "ob1", "Rejunte cinza platina", -5, null],
+    ["f2", "ob2", "Concreto fck 30, laje do 3º", 12, 0],
+    ["f2", "ob2", "Concreto fck 30, laje do 2º", 34, -1],
+    ["f3", "ob4", "Quadro de distribuição", 30, 5],
+    ["f3", "ob4", "Cabos 6 mm²", 6, null],
+  ].map(([fornecedor_id, obra_id, descricao, dias, atraso], i) => ({
+    pedido_id: `ent${i}`,
+    fornecedor_id,
+    obra_id,
+    obra_nome: { ob1: "Reforma Parque das Águas", ob2: "Obra Edifício Horizonte", ob4: "Clínica Bem Estar" }[obra_id],
+    descricao,
+    prometida_em: new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10),
+    entregue_em: atraso === null ? null : new Date(Date.now() - (dias - atraso) * 864e5).toISOString().slice(0, 10),
+  })),
   rpc_obra_solicitacao_compra: {
     pode_decidir: true,
     pedidos: [
@@ -568,7 +587,18 @@ export function tabelas(nLeads) {
     data_previsao: "2027-02-28",
     valor_contrato: 120000,
     observacao: "",
+    localizacao: "Av. das Esmeraldas, 420 · Marília",
+    latitude: -22.2171,
+    longitude: -49.9501,
+    placa_status: "instalada",
   };
+  // Endereços fictícios da carteira, para o mapa ter pontos em mais de uma cidade.
+  const lugares = [
+    ["Rua das Palmeiras, 80 · Marília", -22.2305, -49.9312],
+    ["Rua Sete de Setembro, 1200 · Garça", -22.2125, -49.6546],
+    ["Av. Brasil, 310 · Marília", -22.2042, -49.9688],
+    ["Rua Araújo Leite, 55 · Bauru", -22.3246, -49.0871],
+  ];
   const disc = (i, nome, status) => ({
     id: `d${i}`,
     projeto_id: PROJ,
@@ -643,6 +673,9 @@ export function tabelas(nLeads) {
       valor_contrato,
       data_previsao: dia(prazo),
       cliente_id,
+      localizacao: lugares[i][0],
+      latitude: lugares[i][1],
+      longitude: lugares[i][2],
     },
     discs: discs.map(([d, st, fim, pessoa], j) => ({
       ...disc(j + 1, d, st),
@@ -923,12 +956,33 @@ export function tabelas(nLeads) {
       },
     ],
     obras: [
-      ["ob1", "Reforma Parque das Águas", "em_andamento", "Marília", "Acabamento", ["criado_em", 0.1, 6]],
-      ["ob2", "Obra Edifício Horizonte", "em_andamento", "Marília", "Estrutura", ["created_at", 1.2]],
-      ["ob3", "Casa Jardins", "planejada", "Bauru", null, null],
-      ["ob4", "Clínica Bem Estar", "paralisada", "Garça", "Instalações", ["created_at", 9]],
-    ].map(([id, nome, status, cidade, fase, registro]) => ({
+      [
+        "ob1",
+        "Reforma Parque das Águas",
+        "em_andamento",
+        "Marília",
+        "Acabamento",
+        ["criado_em", 0.1, 6],
+        -22.2388,
+        -49.9665,
+      ],
+      [
+        "ob2",
+        "Obra Edifício Horizonte",
+        "em_andamento",
+        "Marília",
+        "Estrutura",
+        ["created_at", 1.2],
+        -22.1961,
+        -49.9427,
+      ],
+      ["ob3", "Casa Jardins", "planejada", "Bauru", null, null, -22.3511, -49.0584],
+      ["ob4", "Clínica Bem Estar", "paralisada", "Garça", "Instalações", ["created_at", 9], -22.2204, -49.6489],
+    ].map(([id, nome, status, cidade, fase, registro, latitude, longitude]) => ({
       id,
+      latitude,
+      longitude,
+      localizacao: cidade,
       nome,
       status,
       cidade,
@@ -1273,9 +1327,11 @@ export function tabelas(nLeads) {
       ["t4", "Conferir impermeabilização", "concluida", "alta", -8, "ob1"],
       ["t5", "Assentar piso da sala", "em_andamento", "media", 4, "ob1"],
       ["t6", "Concretar laje do 2º pavimento", "concluida", "alta", -5, "ob2"],
+      ["t9", "Revestimento da fachada", "pendente", "alta", 6, "ob2", "pintura_externa"],
+      ["t10", "Telhado do bloco B", "pendente", "media", 9, "ob4", "telhado"],
       ["t7", "Montar formas do 3º pavimento", "em_andamento", "alta", 0, "ob2"],
       ["t8", "Conferir armação", "pendente", "media", 6, "ob2"],
-    ].map(([id, titulo, status, prioridade, dias, obra_id], i) => ({
+    ].map(([id, titulo, status, prioridade, dias, obra_id, sensivel_clima = null], i) => ({
       id,
       numero: i + 1,
       titulo,
@@ -1284,6 +1340,8 @@ export function tabelas(nLeads) {
       obra_id,
       empresa_id: EMPRESA,
       prazo: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10),
+      sensivel_clima,
+      data_inicio: sensivel_clima && new Date(Date.now() + (dias - 3) * 864e5).toISOString().slice(0, 10),
       created_at: "2026-12-01T12:00:00Z",
       updated_at: "2026-12-10T12:00:00Z",
       concluida_em: status === "concluida" ? "2026-12-10T12:00:00Z" : null,

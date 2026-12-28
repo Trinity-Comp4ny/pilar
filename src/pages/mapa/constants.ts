@@ -78,6 +78,17 @@ export interface ProjetoMapa {
   prioridade: string | null;
 }
 
+/** Pedaço do mapa que está à vista. */
+export interface AreaVisivel {
+  sul: number;
+  norte: number;
+  oeste: number;
+  leste: number;
+}
+
+export const estaNaArea = (p: { latitude: number; longitude: number }, a: AreaVisivel | null): boolean =>
+  !a || (p.latitude >= a.sul && p.latitude <= a.norte && p.longitude >= a.oeste && p.longitude <= a.leste);
+
 // Faixa geográfica plausível do Brasil (com folga). Coordenadas fora disso
 // (inclusive 0/0, que cairia no Golfo da Guiné) são tratadas como sem-coordenada.
 const BR_LAT_MIN = -34;

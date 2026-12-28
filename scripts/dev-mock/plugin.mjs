@@ -253,6 +253,15 @@ export function supabaseMock() {
           req.on("end", () => send(200, { ...portalRpcs[rpc], previa: corpo.includes('"previa"') }));
           return;
         }
+        if (rpc === "rpc_fornecedor_entregas") {
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => {
+            const alvo = JSON.parse(corpo || "{}").p_fornecedor_id;
+            send(200, alvo ? portalRpcs[rpc].filter((e) => e.fornecedor_id === alvo) : portalRpcs[rpc]);
+          });
+          return;
+        }
         if (rpc in portalRpcs) return send(200, portalRpcs[rpc]);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
@@ -262,6 +271,7 @@ export function supabaseMock() {
         for (const [col, cond] of url.searchParams) {
           if (col.includes(".")) continue;
           if (cond.startsWith("eq.")) dados = dados.filter((l) => String(l[col]) === cond.slice(3));
+          else if (cond === "not.is.null") dados = dados.filter((l) => l[col] !== null);
           else if (cond.startsWith("in.(")) {
             const vals = cond
               .slice(4, -1)

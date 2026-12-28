@@ -10,6 +10,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { MapaDetalheSheet } from "./MapaDetalheSheet";
+import { MapaLista } from "./MapaLista";
 import {
   MapPin,
   ExternalLink,
@@ -27,7 +28,9 @@ import {
   OBRA_STATUS_NO_MAPA,
   STATUS_MARKER_COLORS,
   TILE_LAYERS,
+  estaNaArea,
   temCoordenadaValida,
+  type AreaVisivel,
   type ProjetoMapa,
   type TileLayerKey,
 } from "@/pages/mapa/constants";
@@ -66,6 +69,7 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
   const [sheetProjeto, setSheetProjeto] = useState<ProjetoMapa | null>(null);
   const [tileKey, setTileKey] = useState<TileLayerKey>("rua");
   const [tileMenuOpen, setTileMenuOpen] = useState(false);
+  const [area, setArea] = useState<AreaVisivel | null>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -289,6 +293,9 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
     setSheetProjeto(p);
   }, []);
 
+  // Objeto novo a cada escolha: tocar de novo no mesmo item volta a levar até ele.
+  const irAte = useCallback((p: ProjetoMapa) => setSelectedProjeto({ ...p }), []);
+
   const controles = (
     <div className="flex flex-wrap items-center gap-2">
       <Popover open={searchOpen} onOpenChange={setSearchOpen}>
@@ -482,95 +489,103 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
             </span>
           </div>
 
-          <div
-            ref={wrapperRef}
-            className={cn(
-              "rounded-lg overflow-hidden border relative bg-muted",
-              !isFullscreen && "h-[calc(100dvh-320px)] md:h-auto md:flex-1"
-            )}
-            style={{ height: isFullscreen ? "100dvh" : undefined, minHeight: "420px" }}
-          >
-            {/* Seletor de camada */}
-            <div className="absolute bottom-8 left-3 z-1000">
-              {tileMenuOpen && (
-                <div className="mb-1 flex flex-col gap-1 bg-background/95 backdrop-blur-sm rounded-lg border shadow-md p-1">
-                  {(Object.entries(TILE_LAYERS) as [TileLayerKey, (typeof TILE_LAYERS)[TileLayerKey]][]).map(
-                    ([key, layer]) => {
-                      const Icon = layer.icon;
-                      const active = tileKey === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => {
-                            setTileKey(key);
-                            setTileMenuOpen(false);
-                          }}
-                          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                            active ? "bg-brand text-ink" : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5 shrink-0" />
-                          {layer.label}
-                        </button>
-                      );
-                    }
-                  )}
+          <div className="flex flex-col gap-3 md:min-h-0 md:flex-1 md:flex-row">
+            <div
+              ref={wrapperRef}
+              className={cn(
+                "rounded-lg overflow-hidden border relative bg-muted",
+                !isFullscreen && "h-[calc(100dvh-320px)] md:h-auto md:min-w-0 md:flex-1"
+              )}
+              style={{ height: isFullscreen ? "100dvh" : undefined, minHeight: "420px" }}
+            >
+              {/* Seletor de camada */}
+              <div className="absolute bottom-8 left-3 z-1000">
+                {tileMenuOpen && (
+                  <div className="mb-1 flex flex-col gap-1 bg-background/95 backdrop-blur-sm rounded-lg border shadow-md p-1">
+                    {(Object.entries(TILE_LAYERS) as [TileLayerKey, (typeof TILE_LAYERS)[TileLayerKey]][]).map(
+                      ([key, layer]) => {
+                        const Icon = layer.icon;
+                        const active = tileKey === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => {
+                              setTileKey(key);
+                              setTileMenuOpen(false);
+                            }}
+                            className={`flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                              active
+                                ? "bg-brand text-ink"
+                                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                            }`}
+                          >
+                            <Icon className="h-3.5 w-3.5 shrink-0" />
+                            {layer.label}
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setTileMenuOpen((o) => !o)}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border bg-background/95 backdrop-blur-sm shadow-md text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                >
+                  {(() => {
+                    const Icon = TILE_LAYERS[tileKey].icon;
+                    return <Icon className="h-3.5 w-3.5 shrink-0" />;
+                  })()}
+                  {TILE_LAYERS[tileKey].label}
+                  <Layers className="h-3 w-3 text-muted-foreground" />
+                </button>
+              </div>
+
+              {/* Botões de controle */}
+              <div className="absolute bottom-8 right-3 z-1000 flex flex-col gap-1">
+                <button
+                  type="button"
+                  title={isFullscreen ? "Sair da tela cheia" : "Tela cheia"}
+                  onClick={handleFullscreen}
+                  className="flex items-center justify-center w-9 h-9 rounded-lg border bg-background/95 backdrop-blur-sm shadow-md text-foreground hover:bg-muted transition-colors"
+                >
+                  {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  title="Centralizar todos os projetos"
+                  onClick={handleFitBounds}
+                  className="flex items-center justify-center w-9 h-9 rounded-lg border bg-background/95 backdrop-blur-sm shadow-md text-foreground hover:bg-muted transition-colors"
+                >
+                  <Crosshair className="h-4 w-4" />
+                </button>
+              </div>
+
+              {filtrados.length === 0 && (
+                <div className="absolute inset-0 z-999 flex items-center justify-center pointer-events-none">
+                  <div className="bg-background/90 backdrop-blur-sm border rounded-lg px-5 py-4 text-center shadow-md">
+                    <MapPin className="h-8 w-8 mx-auto mb-2 opacity-40 text-muted-foreground" />
+                    <p className="text-sm font-medium">Nenhum projeto com este status</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Altere o filtro para ver projetos no mapa.</p>
+                  </div>
                 </div>
               )}
-              <button
-                type="button"
-                onClick={() => setTileMenuOpen((o) => !o)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border bg-background/95 backdrop-blur-sm shadow-md text-xs font-medium text-foreground hover:bg-muted transition-colors"
-              >
-                {(() => {
-                  const Icon = TILE_LAYERS[tileKey].icon;
-                  return <Icon className="h-3.5 w-3.5 shrink-0" />;
-                })()}
-                {TILE_LAYERS[tileKey].label}
-                <Layers className="h-3 w-3 text-muted-foreground" />
-              </button>
-            </div>
 
-            {/* Botões de controle */}
-            <div className="absolute bottom-8 right-3 z-1000 flex flex-col gap-1">
-              <button
-                type="button"
-                title={isFullscreen ? "Sair da tela cheia" : "Tela cheia"}
-                onClick={handleFullscreen}
-                className="flex items-center justify-center w-9 h-9 rounded-lg border bg-background/95 backdrop-blur-sm shadow-md text-foreground hover:bg-muted transition-colors"
-              >
-                {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                title="Centralizar todos os projetos"
-                onClick={handleFitBounds}
-                className="flex items-center justify-center w-9 h-9 rounded-lg border bg-background/95 backdrop-blur-sm shadow-md text-foreground hover:bg-muted transition-colors"
-              >
-                <Crosshair className="h-4 w-4" />
-              </button>
+              <Suspense fallback={<Skeleton className="absolute inset-0 z-500 rounded-none" />}>
+                <MapCanvas
+                  filtrados={filtrados}
+                  tileKey={tileKey}
+                  selectedProjeto={selectedProjeto}
+                  mapRef={mapRef}
+                  onMarkerClick={handleMarkerClick}
+                  onArea={setArea}
+                />
+              </Suspense>
             </div>
-
-            {filtrados.length === 0 && (
-              <div className="absolute inset-0 z-999 flex items-center justify-center pointer-events-none">
-                <div className="bg-background/90 backdrop-blur-sm border rounded-lg px-5 py-4 text-center shadow-md">
-                  <MapPin className="h-8 w-8 mx-auto mb-2 opacity-40 text-muted-foreground" />
-                  <p className="text-sm font-medium">Nenhum projeto com este status</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Altere o filtro para ver projetos no mapa.</p>
-                </div>
-              </div>
+            {filtrados.length > 0 && (
+              <MapaLista itens={filtrados} naArea={(p) => estaNaArea(p, area)} onEscolher={irAte} />
             )}
-
-            <Suspense fallback={<Skeleton className="absolute inset-0 z-500 rounded-none" />}>
-              <MapCanvas
-                filtrados={filtrados}
-                tileKey={tileKey}
-                selectedProjeto={selectedProjeto}
-                mapRef={mapRef}
-                onMarkerClick={handleMarkerClick}
-              />
-            </Suspense>
           </div>
         </>
       )}
