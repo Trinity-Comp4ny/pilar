@@ -104,11 +104,6 @@
       "count": 1
     }
   },
-  "src/pages/obras/clima/index.tsx": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
   "src/pages/obras/components/FisicoFinanceiroGrade.tsx": {
     "no-restricted-syntax": {
       "count": 1

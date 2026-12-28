@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Página de Clima: lugares (obras com coordenada, cidades salvas, minha localização),
@@ -17,8 +17,11 @@ vi.mock("@/components/ui/sidebar", async (orig) => ({
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: () => true }) }));
 vi.mock("@/components/ModuleChipNav", () => ({ ModuleChipNav: () => null }));
-const obrasMock = vi.hoisted(() => ({ data: [] as unknown[] }));
-vi.mock("@/pages/obras/hooks/useObras", () => ({ useObras: () => ({ data: obrasMock.data }) }));
+vi.mock("@/integrations/supabase/client", async () => ({
+  supabase: (await import("@/pages/obras/testing/supabaseFake")).fake.supabase,
+}));
+const obrasMock = vi.hoisted(() => ({ data: [] as unknown[], isLoading: false }));
+vi.mock("@/pages/obras/hooks/useObras", () => ({ useObras: () => obrasMock }));
 const api = vi.hoisted(() => ({
   buscarPrevisao: vi.fn(),
   buscarHistorico: vi.fn(),
@@ -39,6 +42,8 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 } as unknown as typeof ResizeObserver;
 
+import { fake } from "@/pages/obras/testing/supabaseFake";
+import { dataLocalIso } from "@/lib/registrosObra";
 import ObraClimaPage from "./index";
 
 const previsao = {
@@ -98,12 +103,18 @@ const previsao = {
   ],
 };
 
+function Local() {
+  const { pathname, search } = useLocation();
+  return <div data-testid="local">{pathname + search}</div>;
+}
+
 function montar() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<ObraClimaPage />, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <MemoryRouter>
         <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+        <Local />
       </MemoryRouter>
     ),
   });
@@ -117,6 +128,8 @@ describe("ObraClimaPage", () => {
     vi.clearAllMocks();
     localStorage.clear();
     obrasMock.data = [];
+    obrasMock.isLoading = false;
+    fake.reset();
     api.buscarPrevisao.mockResolvedValue(previsao);
     api.buscarHistorico.mockResolvedValue({ totalDias: 14, diasChuva: 3, chuvaMm: 42 });
   });
@@ -131,9 +144,9 @@ describe("ObraClimaPage", () => {
     expect(api.buscarPrevisao).not.toHaveBeenCalled();
   });
 
-  it("com obras mas sem escolha pede para escolher", () => {
+  it("só obra concluída com local pede para escolher; obra sem local não entra", () => {
     obrasMock.data = [
-      { id: "o-1", nome: "Casa", cidade: "Campinas", latitude: -22.9, longitude: -47.06 },
+      { id: "o-1", nome: "Casa", status: "concluida", cidade: "Campinas", latitude: -22.9, longitude: -47.06 },
       { id: "o-2", nome: "Sem local", cidade: null, latitude: null, longitude: null },
     ];
     montar();
@@ -141,10 +154,122 @@ describe("ObraClimaPage", () => {
     expect(screen.queryByRole("button", { name: "Sem local" })).not.toBeInTheDocument();
   });
 
+  it("enquanto as obras carregam não abre o último lugar", () => {
+    localStorage.setItem("pilar.clima.cidades", JSON.stringify([{ label: "Rio", latitude: 7, longitude: 8 }]));
+    localStorage.setItem("pilar.clima.ultimo", JSON.stringify({ label: "Rio" }));
+    obrasMock.isLoading = true;
+    montar();
+    expect(api.buscarPrevisao).not.toHaveBeenCalled();
+    expect(screen.queryByText("Escolha um lugar acima")).not.toBeInTheDocument();
+  });
+
+  describe("todas as obras", () => {
+    const dia = (n: number) => dataLocalIso(new Date(Date.now() + n * 864e5));
+    const obra = (id: string, nome: string, extra = {}) => ({
+      id,
+      nome,
+      status: "em_andamento",
+      cidade: "Campinas",
+      latitude: Number(id.slice(2)),
+      longitude: 1,
+      ...extra,
+    });
+    const tarefa = (id: string, obra_id: string, titulo: string, sensivel_clima: string, n = 1) => ({
+      id,
+      obra_id,
+      titulo,
+      sensivel_clima,
+      status: "pendente",
+      data_inicio: dia(n),
+      prazo: dia(n),
+    });
+    const responder = (tarefas: unknown, error: unknown = null) =>
+      fake.responder((c) => (c.tabela === "tarefas" ? { data: tarefas, error } : undefined));
+    const cartao = (nome: string) => screen.findByRole("article", { name: nome });
+
+    beforeEach(() => {
+      api.buscarPrevisao.mockResolvedValue({
+        ...previsao,
+        dias: previsao.dias.map((d, i) => ({ ...d, data: dia(i), ventoMax: i === 2 ? 60 : 20 })),
+      });
+    });
+
+    it("avisa a etapa que a chuva atrapalha, põe essa obra na frente e leva ao cronograma", async () => {
+      obrasMock.data = [obra("o-1", "Galpão"), obra("o-2", "Casa")];
+      responder([tarefa("t1", "o-2", "Revestimento da fachada", "pintura_externa")]);
+      montar();
+      const casa = await cartao("Casa");
+      expect(await within(casa).findByText("Revestimento da fachada")).toBeInTheDocument();
+      expect(casa).toHaveTextContent(/chuva.*\(80%\) em/i);
+      expect(casa).not.toHaveTextContent("Mais");
+      expect(screen.getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(["Casa", "Galpão"]);
+      expect(await within(await cartao("Galpão")).findByText(/Nenhuma etapa sensível/)).toBeInTheDocument();
+      fireEvent.click(within(casa).getByRole("button", { name: "Ver cronograma" }));
+      expect(screen.getByTestId("local")).toHaveTextContent("/obras/o-2?tab=cronograma");
+    });
+
+    it("mostra primeiro o risco mais próximo e conta os outros, vento incluído", async () => {
+      obrasMock.data = [obra("o-1", "Casa")];
+      responder([
+        tarefa("t1", "o-1", "Içar a viga", "icamento", 2),
+        tarefa("t2", "o-1", "Concretar a laje", "concretagem", 1),
+        tarefa("t3", "o-1", "Telhado", "telhado", 1),
+      ]);
+      montar();
+      expect(await screen.findByText("Concretar a laje")).toBeInTheDocument();
+      expect(screen.getByText(/Mais 2 etapas em risco/)).toBeInTheDocument();
+    });
+
+    it("só vento em risco", async () => {
+      obrasMock.data = [obra("o-1", "Casa")];
+      responder([
+        tarefa("t1", "o-1", "Içar a viga", "icamento", 2),
+        tarefa("t2", "o-1", "Içar o pilar", "icamento", 2),
+      ]);
+      montar();
+      expect(await screen.findByText(/vento 60 km\/h/)).toBeInTheDocument();
+      expect(screen.getByText(/Mais 1 etapa em risco/)).toBeInTheDocument();
+    });
+
+    it("etapa sensível em dia firme diz que o tempo não atrapalha", async () => {
+      obrasMock.data = [obra("o-1", "Casa")];
+      responder([tarefa("t1", "o-1", "Pintar", "pintura_externa", 0)]);
+      montar();
+      expect(await screen.findByText(/não atrapalha as etapas/)).toBeInTheDocument();
+    });
+
+    it("sem conseguir ler o cronograma não diz que está tudo bem", async () => {
+      obrasMock.data = [obra("o-1", "Casa")];
+      responder(null, { message: "RLS" });
+      montar();
+      expect(await screen.findByText("Não deu para conferir as etapas do cronograma.")).toBeInTheDocument();
+    });
+
+    it("previsão fora do ar avisa no cartão", async () => {
+      obrasMock.data = [obra("o-1", "Casa")];
+      api.buscarPrevisao.mockRejectedValue(new Error("fora"));
+      montar();
+      expect(await screen.findByText(/Não foi possível obter a previsão/)).toBeInTheDocument();
+    });
+
+    it("abre a obra pelo nome, volta para todas e mostra o resto aos poucos", async () => {
+      obrasMock.data = Array.from({ length: 14 }, (_, i) => obra(`o-${i + 1}`, `Obra ${i + 1}`));
+      montar();
+      await cartao("Obra 1");
+      expect(screen.getAllByRole("article")).toHaveLength(12);
+      fireEvent.click(screen.getByRole("button", { name: "Mostrar mais obras" }));
+      expect(screen.getAllByRole("article")).toHaveLength(14);
+      fireEvent.click(within(await cartao("Obra 1")).getByRole("button", { name: "Obra 1" }));
+      expect(await screen.findByText("Próximos 16 dias")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Todas as obras" }));
+      expect(await cartao("Obra 1")).toBeInTheDocument();
+    });
+  });
+
   it("escolher a obra mostra condição atual, 48 h, 16 dias, alerta de chuva e histórico", async () => {
     obrasMock.data = [{ id: "o-1", nome: "Casa", cidade: "Campinas", latitude: -22.9, longitude: -47.06 }];
     montar();
-    fireEvent.click(screen.getByRole("button", { name: "Casa" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Casa" })[0]);
     expect(await screen.findByText("27°C")).toBeInTheDocument();
     expect(api.buscarPrevisao).toHaveBeenCalledWith(-22.9, -47.06);
     expect(screen.getByText("Casa · Campinas")).toBeInTheDocument();
@@ -185,7 +310,7 @@ describe("ObraClimaPage", () => {
   it("salvar a cidade vira aba; remover tira", async () => {
     localStorage.setItem("pilar.clima.ultimo", JSON.stringify({ label: "Sorocaba" }));
     localStorage.setItem("pilar.clima.cidades", JSON.stringify([]));
-    obrasMock.data = [{ id: "o-9", nome: "Sorocaba", cidade: null, latitude: 5, longitude: 6 }];
+    obrasMock.data = [{ id: "o-9", nome: "Sorocaba", status: "concluida", cidade: null, latitude: 5, longitude: 6 }];
     montar();
     fireEvent.click(await screen.findByRole("button", { name: "Salvar" }));
     expect(screen.getByRole("button", { name: "Salva" })).toBeInTheDocument();

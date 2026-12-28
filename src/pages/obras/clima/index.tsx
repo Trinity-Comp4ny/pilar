@@ -2,17 +2,12 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Cloud,
-  CloudFog,
-  CloudLightning,
-  CloudMoon,
   CloudRain,
-  CloudSnow,
   Droplets,
   HardHat,
   History,
   LocateFixed,
   MapPin,
-  Moon,
   Plus,
   Search,
   Star,
@@ -43,45 +38,12 @@ import {
   diasComChuva,
   nivelUV,
   nomeDaCoordenada,
-  type CategoriaClima,
   type DiaPrevisao,
   type LocalGeo,
 } from "@/pages/obras/lib/clima";
+import { ClimaDasObras } from "./ClimaDasObras";
+import { COR_CLIMA, corClima, diaMes, diaSemana, ICONE, iconeClima } from "./visual";
 import { toast } from "sonner";
-
-const ICONE: Record<CategoriaClima, LucideIcon> = {
-  sol: Sun,
-  nuvem: Cloud,
-  chuva: CloudRain,
-  tempestade: CloudLightning,
-  neve: CloudSnow,
-  nevoa: CloudFog,
-};
-
-const COR_CLIMA: Record<CategoriaClima, string> = {
-  sol: "text-amber-500",
-  nuvem: "text-slate-400",
-  chuva: "text-sky-500",
-  tempestade: "text-violet-500",
-  neve: "text-sky-300",
-  nevoa: "text-zinc-400",
-};
-
-/**
- * Céu limpo/nublado à noite vira lua; os demais códigos não dependem do sol.
- * Só troca por lua quando sabemos que é noite (ehDia === false); na dúvida, dia.
- */
-function iconeClima(cat: CategoriaClima, ehDia: boolean | undefined): LucideIcon {
-  if (ehDia === false) {
-    if (cat === "sol") return Moon;
-    if (cat === "nuvem") return CloudMoon;
-  }
-  return ICONE[cat];
-}
-function corClima(cat: CategoriaClima, ehDia: boolean | undefined): string {
-  if (ehDia === false && (cat === "sol" || cat === "nuvem")) return "text-indigo-400";
-  return COR_CLIMA[cat];
-}
 
 type Alvo = { label: string; latitude: number; longitude: number };
 
@@ -100,14 +62,6 @@ const rotuloObra = (o: { nome: string; cidade?: string | null }) => (o.cidade ? 
 const perto = (a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) =>
   Math.abs(a.latitude - b.latitude) < 0.02 && Math.abs(a.longitude - b.longitude) < 0.02;
 
-const diaSemana = (iso: string) => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
-};
-const diaMes = (iso: string) => {
-  const [, m, d] = iso.split("-").map(Number);
-  return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
-};
 const horaLabel = (iso: string) => `${iso.split("T")[1]?.slice(0, 2) ?? "--"}h`;
 
 function Metrica({ icon: Icon, label, valor }: { icon: LucideIcon; label: string; valor: string }) {
@@ -209,19 +163,21 @@ function AddCidadeDialog({
 
 export default function ObraClimaPage() {
   usePageTitle("Clima");
-  const { data: obras = [] } = useObras();
+  const { data: obras = [], isLoading: carregandoObras } = useObras();
   const comLocal = useMemo(() => obras.filter((o) => o.latitude != null && o.longitude != null), [obras]);
+  const emAberto = useMemo(() => comLocal.filter((o) => o.status !== "concluida"), [comLocal]);
   const { cidades, adicionar, remover, salva } = useCidadesSalvas();
 
   const [ultimoLabel] = useState<string | null>(lerUltimo);
   const [escolhido, setAlvo] = useState<Alvo | null>(null);
   const alvo = useMemo<Alvo | null>(() => {
     if (escolhido) return escolhido;
-    if (!ultimoLabel) return null;
+    // Com obra em aberto a tela abre na visão das obras; o último lugar só vale sem ela.
+    if (!ultimoLabel || carregandoObras || emAberto.length > 0) return null;
     const obra = comLocal.find((o) => rotuloObra(o) === ultimoLabel);
     if (obra) return { label: ultimoLabel, latitude: obra.latitude!, longitude: obra.longitude! };
     return cidades.find((c) => c.label === ultimoLabel) ?? null;
-  }, [escolhido, ultimoLabel, comLocal, cidades]);
+  }, [escolhido, ultimoLabel, carregandoObras, emAberto, comLocal, cidades]);
   const [modoLocal, setModoLocal] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [localizando, setLocalizando] = useState(false);
@@ -299,6 +255,20 @@ export default function ObraClimaPage() {
       <div className="w-full space-y-4">
         {/* Abas de lugares (obras + cidades salvas) + minha localização */}
         <div className="flex items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-black/10">
+          {emAberto.length > 0 && (
+            <button
+              onClick={() => {
+                setModoLocal(false);
+                setAlvo(null);
+              }}
+              className={cn(
+                "-mb-px flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors",
+                !alvo ? "border-brand font-medium text-ink" : "border-transparent text-muted-foreground hover:text-ink"
+              )}
+            >
+              Todas as obras
+            </button>
+          )}
           <button
             onClick={usarMinhaLocalizacao}
             disabled={localizando}
@@ -356,7 +326,14 @@ export default function ObraClimaPage() {
           ))}
         </div>
 
-        {!alvo ? (
+        {!alvo && carregandoObras ? (
+          <Skeleton className="h-72 w-full rounded-2xl" />
+        ) : !alvo && emAberto.length > 0 ? (
+          <ClimaDasObras
+            obras={emAberto}
+            onAbrir={(o) => selecionar({ label: rotuloObra(o), latitude: o.latitude!, longitude: o.longitude! })}
+          />
+        ) : !alvo ? (
           <EmptyState
             icon={Sun}
             title={semLugares ? "Nenhum lugar ainda" : "Escolha um lugar acima"}
