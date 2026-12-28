@@ -95,7 +95,7 @@ export function CustoPorServico({ obraId }: { obraId: string }) {
             )}
             {custo && custo.foraDosServicos >= 0.5 && (
               <p className="text-xs text-muted-foreground">
-                O total inclui {fmt(custo.foraDosServicos)} de despesas sem serviço previsto.
+                Há {fmt(custo.foraDosServicos)} em despesas sem serviço previsto, já consideradas no total.
               </p>
             )}
           </>

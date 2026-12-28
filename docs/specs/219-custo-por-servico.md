@@ -28,7 +28,8 @@ dinheiro gasto ainda parece "dentro do orçado", e o estouro só aparece quando 
 - **Tarefas fora dos serviços:** se nenhum serviço tem ritmo, vale o da obra inteira, como era antes.
 - **O nível é o do previsto.** A leitura desce enquanto a soma dos filhos bate com o pai; se o pai tem valor próprio
   diferente, vale ele, igual ao Orçado x realizado.
-- **Despesa sem serviço previsto** entra no total como está, e o cartão diz quanto é.
+- **Despesa sem serviço** pode ser de algo já orçado: usa primeiro o saldo dos serviços sem ritmo, e só o que passar dele
+  aumenta o total. Gasto em serviço sem previsto sempre aumenta. O cartão diz quanto há fora dos serviços previstos.
 - **Limite conhecido:** material comprado antes de usar aumenta a projeção. O cartão avisa.
 
 ## Dados
