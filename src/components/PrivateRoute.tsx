@@ -147,6 +147,16 @@ export function PrivateRoute() {
     );
   }
 
+  // Escritório suspenso ou arquivado pela Pilar: vem antes de qualquer outra tela.
+  const statusDaEmpresa = profile.empresas?.status;
+  if (statusDaEmpresa && statusDaEmpresa !== "active" && profile.role !== "ultra_admin") {
+    return (
+      <Suspense fallback={<EntryVeil />}>
+        <SubscriptionSuspendedScreen isAdmin={profile.role === "admin"} porPilar />
+      </Suspense>
+    );
+  }
+
   if (profile) {
     const isCompanySetup = location.pathname === "/company-setup";
     const isProfileSetup = location.pathname === "/profile-setup";

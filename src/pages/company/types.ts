@@ -29,12 +29,6 @@ export type CompanyData = {
 
 export const ROLES = ["admin", "user"] as const;
 
-export const STATUS_OPTIONS = [
-  { value: "active", label: "Ativa" },
-  { value: "suspended", label: "Suspensa" },
-  { value: "cancelled", label: "Cancelada" },
-] as const;
-
 export function situacaoDaEmpresa(status: string): { label: string; tom: StatusTone } {
   const s = (status || "").toLowerCase();
   if (s === "active") return { label: "Ativa", tom: "positive" };

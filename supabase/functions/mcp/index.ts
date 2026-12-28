@@ -159,6 +159,21 @@ function cabecalhosDivergem(headers: Headers, corpo: unknown): boolean {
   );
 }
 
+// Token de app externo só lê a API por aqui: o banco confere este segredo (pre_request).
+let segredoConector: string | null = null;
+async function cabecalhoDoConector(): Promise<Record<string, string>> {
+  if (!segredoConector) {
+    const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data } = await admin.rpc("segredo_do_conector");
+    segredoConector = typeof data === "string" ? data : null;
+  }
+  const cabecalho: Record<string, string> = {};
+  if (segredoConector) cabecalho["x-pilar-conector"] = segredoConector;
+  return cabecalho;
+}
+
 serve(
   withSentry("mcp", async (req: Request) => {
     if (req.method === "OPTIONS") return resposta(null, 204);
@@ -183,7 +198,7 @@ serve(
     const authHeader = `Bearer ${jwt}`;
 
     const comoUsuario = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      global: { headers: { Authorization: authHeader } },
+      global: { headers: { Authorization: authHeader, ...(await cabecalhoDoConector()) } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const {

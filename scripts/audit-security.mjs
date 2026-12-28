@@ -73,7 +73,6 @@ const ANON_ESPERADO = new Set([
   "is_impersonating",
   // Portal do cliente: auth paralela ao Supabase Auth (RPC + token em
   // sessionStorage). É o sistema que já teve o bug de hash vs plaintext.
-  "portal_login",
   "portal_verify_session",
   "portal_verify_session_readonly",
   // Conta do cliente ou prévia do escritório (SPEC 200): só leitura.
@@ -99,7 +98,6 @@ const ANON_ESPERADO = new Set([
   "get_cliente_projetos",
   "get_cliente_projeto_detail",
   // Pilar Campo: credencial própria do app de campo (spec 042).
-  "campo_login",
   "campo_verify_session",
   "campo_trocar_senha",
   "campo_salvar_rdo",

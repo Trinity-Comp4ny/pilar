@@ -16251,6 +16251,7 @@ export type Database = {
         }
         Returns: string
       }
+      segredo_do_conector: { Args: never; Returns: string }
       set_access_profile: {
         Args: { p_perfil: string; p_user_id: string }
         Returns: undefined

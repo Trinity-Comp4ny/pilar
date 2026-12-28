@@ -49,7 +49,6 @@ describe("CompanyDataTab", () => {
     onCancel: vi.fn(),
     onSave: vi.fn(),
     onChange: vi.fn(),
-    onStatusChange: vi.fn(),
     onDisciplinasChange: vi.fn(),
   });
 
@@ -70,7 +69,7 @@ describe("CompanyDataTab", () => {
     expect(screen.queryByLabelText("Nome da Empresa")).not.toBeInTheDocument();
   });
 
-  it("edição: cada campo devolve sua chave; status troca pela lista; salvar e cancelar", async () => {
+  it("edição: cada campo devolve sua chave; status é só leitura; salvar e cancelar", async () => {
     const p = { ...props(), editing: true };
     render(<CompanyDataTab {...p} />);
     const user = userEvent.setup();
@@ -82,8 +81,7 @@ describe("CompanyDataTab", () => {
     expect(p.onChange).toHaveBeenCalledWith("pixInstrucoes", "Itaú");
     expect(screen.getByLabelText("Estado")).toHaveAttribute("maxLength", "2");
 
-    fireEvent.click(screen.getByRole("radio", { name: "Suspensa" }));
-    expect(p.onStatusChange).toHaveBeenCalledWith("suspended");
+    expect(screen.queryByRole("radio", { name: "Suspensa" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await user.click(screen.getByRole("button", { name: "Cancelar" }));

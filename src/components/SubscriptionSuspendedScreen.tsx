@@ -7,6 +7,7 @@ import { useSettingsModal } from "@/contexts/SettingsModalContext";
 import { supabase } from "@/integrations/supabase/client";
 import { edgeFunctionErrorDetail } from "@/lib/edgeFunctionError";
 import { monitoring } from "@/lib/monitoring";
+import { CONTATOS_PILAR } from "@/lib/contatosPilar";
 
 interface ExportacaoPronta {
   url: string;
@@ -19,7 +20,10 @@ interface ExportacaoPronta {
 //
 // O admin leva os dados mesmo sem pagar (LGPD art. 18, portabilidade): a edge
 // exportar-dados-empresa exige admin, login recente e tem limite por hora.
-export function SubscriptionSuspendedScreen({ isAdmin }: { isAdmin: boolean }) {
+//
+// `porPilar`: a Pilar suspendeu o escritório (empresas.status). Pagar não libera,
+// então a tela troca o atalho de pagamento pelo contato com o suporte.
+export function SubscriptionSuspendedScreen({ isAdmin, porPilar = false }: { isAdmin: boolean; porPilar?: boolean }) {
   const { openSettings } = useSettingsModal();
   const [exportando, setExportando] = useState(false);
   const [precisaReentrar, setPrecisaReentrar] = useState(false);
@@ -69,17 +73,27 @@ export function SubscriptionSuspendedScreen({ isAdmin }: { isAdmin: boolean }) {
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold text-ink">Acesso suspenso</h1>
           <p className="text-ink-muted text-sm leading-relaxed">
-            {isAdmin
-              ? "Sua assinatura está suspensa ou cancelada. Seus dados continuam guardados. Regularize o pagamento para retomar o acesso, ou exporte uma cópia deles."
-              : "A assinatura da sua empresa está suspensa ou cancelada. Fale com o administrador da sua empresa para regularizar o pagamento."}
+            {porPilar
+              ? isAdmin
+                ? "A Pilar suspendeu o acesso do seu escritório. Seus dados continuam guardados. Fale com o suporte para entender o motivo, ou exporte uma cópia deles."
+                : "O acesso do seu escritório está suspenso. Fale com o administrador da sua empresa."
+              : isAdmin
+                ? "Sua assinatura está suspensa ou cancelada. Seus dados continuam guardados. Regularize o pagamento para retomar o acesso, ou exporte uma cópia deles."
+                : "A assinatura da sua empresa está suspensa ou cancelada. Fale com o administrador da sua empresa para regularizar o pagamento."}
           </p>
         </div>
         <div className="flex flex-col gap-3">
           {isAdmin && (
             <>
-              <Button variant="brand" onClick={() => openSettings("pagamento")}>
-                Ver assinatura
-              </Button>
+              {porPilar ? (
+                <Button variant="brand" asChild>
+                  <a href={`mailto:${CONTATOS_PILAR.suporte}`}>Falar com o suporte</a>
+                </Button>
+              ) : (
+                <Button variant="brand" onClick={() => openSettings("pagamento")}>
+                  Ver assinatura
+                </Button>
+              )}
               <Button variant="outline" onClick={() => void exportarDados()} loading={exportando}>
                 {!exportando && <Download className="h-4 w-4" />}
                 Exportar meus dados

@@ -298,6 +298,23 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     await expect(page.getByRole("heading", { name: "Crie sua senha nova" })).toBeVisible();
     await expect(page).toHaveScreenshot("criar-senha-portal.png", opcoes(page));
   });
+
+  test("acesso-suspenso", async ({ page }) => {
+    // Só a leitura do próprio perfil é trocada: o escritório do seed aparece suspenso pela Pilar.
+    await page.route(
+      (url) => url.pathname.endsWith("/rest/v1/profiles") && !!url.searchParams.get("select")?.startsWith("*,empresas"),
+      async (route) => {
+        const resposta = await route.fetch();
+        const perfil = await resposta.json();
+        perfil.role = "admin";
+        perfil.empresas.status = "suspended";
+        await route.fulfill({ response: resposta, json: perfil });
+      }
+    );
+    await abrir(page, "/inicio");
+    await expect(page.getByRole("heading", { name: "Acesso suspenso" })).toBeVisible();
+    await expect(page).toHaveScreenshot("acesso-suspenso.png", opcoes(page));
+  });
 });
 
 /**
