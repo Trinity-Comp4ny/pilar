@@ -122,6 +122,13 @@ describe("sinais para agentes", () => {
     expect(llms).toMatch(/^## Como um agente deve agir$/m);
   });
 
+  // Auditorias de agentes procuram a orientação pelo título em inglês.
+  it("o llms.txt repete a orientação em inglês", () => {
+    const llms = ler("apps/marketing/public/llms.txt");
+    expect(llms).toMatch(/^## When to use Pilar$/m);
+    expect(llms).toContain("How an agent should call it");
+  });
+
   it("o 404 em Markdown aponta para llms.txt e sitemap", () => {
     const pagina = ler("apps/marketing/public/404.md");
     expect(pagina).toContain("/llms.txt");
