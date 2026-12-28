@@ -105,3 +105,12 @@ Deno.test("native confirm: applies what the user answered, only with the matchin
     [false, true]
   );
 });
+
+Deno.test("native confirm: describes a task edit before and after", async () => {
+  const { descreverMudanca } = await import("./confirmacao-nativa.ts");
+  const texto = descreverMudanca(
+    { acao: "editar", antes: { titulo: "Planta", prazo: null }, depois: { prazo: "2027-01-10" } },
+    null
+  );
+  assertEquals(texto.includes('Tarefa "Planta"\n• Prazo: nenhum → 10/01/2027'), true);
+});

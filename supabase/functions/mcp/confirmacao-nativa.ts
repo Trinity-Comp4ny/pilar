@@ -76,11 +76,33 @@ export function pedirSim(mensagem: string, requestState: string) {
   };
 }
 
+const CAMPOS = [
+  ["titulo", "Título"],
+  ["prazo", "Prazo"],
+  ["responsavel", "Responsável"],
+] as const;
+
+function descreverEdicao(resultado: Record<string, unknown>): string {
+  const antes = (resultado.antes ?? {}) as Record<string, unknown>;
+  const depois = resultado.depois as Record<string, unknown>;
+  const valor = (campo: string, v: unknown) =>
+    v === null || v === undefined ? "nenhum" : campo === "prazo" ? String(v).split("-").reverse().join("/") : String(v);
+  const criar = resultado.acao === "criar";
+  const linhas = CAMPOS.filter(([campo]) => campo in depois).map(([campo, rotulo]) =>
+    criar
+      ? `• ${rotulo}: ${valor(campo, depois[campo])}`
+      : `• ${rotulo}: ${valor(campo, antes[campo])} → ${valor(campo, depois[campo])}`
+  );
+  const onde = criar ? `Nova tarefa em ${resultado.projeto}` : `Tarefa "${antes.titulo}"`;
+  return `Confirmar na Pilar?\n${onde}\n${linhas.join("\n")}`.slice(0, 3900);
+}
+
 /** Texto que o usuário lê antes de tocar em confirmar. Vem do banco, nunca dos argumentos. */
 export function descreverMudanca(resultado: Record<string, unknown>, nomeDoProjeto: string | null): string {
   const destino = String(resultado.status_destino ?? "");
   const rotulo: Record<string, string> = { a_fazer: "A fazer", fazendo: "Fazendo", concluida: "Concluída" };
   const nome = (status: unknown) => rotulo[String(status)] ?? String(status);
+  if (resultado.depois) return descreverEdicao(resultado);
   if (Array.isArray(resultado.itens)) {
     const linhas = (resultado.itens as Record<string, unknown>[]).map(
       (i) => `• ${String(i.titulo)}: ${nome(i.status_anterior)} → ${nome(destino)}`

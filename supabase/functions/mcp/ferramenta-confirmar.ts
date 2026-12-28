@@ -21,7 +21,7 @@ export const FERRAMENTA_CONFIRMAR: DescricaoFerramenta = {
     type: "object",
     properties: {
       solicitacao_id: { type: "string", format: "uuid" },
-      tipo: { type: "string", enum: ["tarefa", "projeto"] },
+      tipo: { type: "string", enum: ["tarefa", "projeto", "edicao_tarefa"] },
       confirma: { type: "boolean", description: "true se o usuário disse sim; false se desistiu." },
     },
     required: ["solicitacao_id", "tipo", "confirma"],
@@ -32,7 +32,11 @@ export const FERRAMENTA_CONFIRMAR: DescricaoFerramenta = {
 };
 
 const entrada = z
-  .object({ solicitacao_id: z.string().uuid(), tipo: z.enum(["tarefa", "projeto"]), confirma: z.boolean() })
+  .object({
+    solicitacao_id: z.string().uuid(),
+    tipo: z.enum(["tarefa", "projeto", "edicao_tarefa"]),
+    confirma: z.boolean(),
+  })
   .strict();
 
 const PRECISA_PILAR =
@@ -47,16 +51,23 @@ export function orientacao(status: string, podeConfirmarAqui: boolean): string {
     : PRECISA_PILAR;
 }
 
+const TIPOS = {
+  tarefa: { rpc: "mcp_tarefas_confirmar", agente: "mcp_tarefa_status", pode: "tarefa" },
+  projeto: { rpc: "mcp_projetos_confirmar", agente: "mcp_projeto_status", pode: "projeto" },
+  edicao_tarefa: { rpc: "mcp_tarefa_edicao_confirmar", agente: "mcp_tarefa_edicao", pode: "tarefa" },
+} as const;
+type Tipo = keyof typeof TIPOS;
+
 type Identidade = { empresaId: string; usuarioId: string; clientId: string | null; sessionId: string | null };
 
-async function lerMudanca(admin: SupabaseClient, quem: Identidade, id: string, tipo: "tarefa" | "projeto") {
+async function lerMudanca(admin: SupabaseClient, quem: Identidade, id: string, tipo: Tipo) {
   const { data } = await admin
     .from("agent_runs")
     .select("result")
     .eq("id", id)
     .eq("empresa_id", quem.empresaId)
     .eq("created_by", quem.usuarioId)
-    .eq("agent_type", tipo === "tarefa" ? "mcp_tarefa_status" : "mcp_projeto_status")
+    .eq("agent_type", TIPOS[tipo].agente)
     .eq("status", "pending_review")
     .maybeSingle();
   const resultado = data?.result as Record<string, unknown> | undefined;
@@ -85,7 +96,7 @@ export async function executarConfirmacao(
   if (!validado.success) return resultadoErro("Informe solicitacao_id, tipo e confirma, sem campos extras.");
   const { solicitacao_id, tipo } = validado.data;
   let { confirma } = validado.data;
-  if (!identidade.sessionId || !identidade.clientId || !permitido[tipo])
+  if (!identidade.sessionId || !identidade.clientId || !permitido[TIPOS[tipo].pode])
     return resultadoErro("Autorize este aplicativo na Pilar antes de confirmar.");
   try {
     // Onde o aplicativo sabe perguntar, quem diz sim é o usuário; o `confirma` do modelo só abre a pergunta.
@@ -107,7 +118,7 @@ export async function executarConfirmacao(
         return resultadoOk({ status: "sem_resposta", mensagem: "O usuário fechou sem responder. Nada mudou." });
       confirma = acao === "accept";
     }
-    const { data, error } = await admin.rpc(tipo === "tarefa" ? "mcp_tarefas_confirmar" : "mcp_projetos_confirmar", {
+    const { data, error } = await admin.rpc(TIPOS[tipo].rpc, {
       p_run_id: solicitacao_id,
       p_usuario: identidade.usuarioId,
       p_client_id: identidade.clientId,
@@ -115,6 +126,8 @@ export async function executarConfirmacao(
       p_aprovar: confirma,
     });
     const status = data?.status;
+    if (!error && status === "limite")
+      return resultadoOk({ status, mensagem: "Nada mudou: muitas mudanças em poucos minutos. Tente daqui a pouco." });
     if (error || !["executed", "rejected", "precisa_pilar"].includes(status))
       return resultadoErro("Não foi possível concluir. O item pode ter mudado ou o pedido expirou; prepare de novo.");
     return resultadoOk({

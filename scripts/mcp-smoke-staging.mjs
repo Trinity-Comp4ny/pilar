@@ -83,6 +83,8 @@ const WRITE = "preparar_lancamento_financeiro";
 const PROJECT_WRITE = "preparar_status_projeto";
 const TASK_WRITE = "preparar_status_tarefa";
 const CONFIRM = "confirmar_mudanca";
+// Criar e editar tarefa: listadas junto com a mudança de status de tarefa.
+const TASK_EDITS = ["preparar_nova_tarefa", "preparar_edicao_tarefa"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function authenticatedChecks(
@@ -119,13 +121,15 @@ async function authenticatedChecks(
   check(!!write === listed("financeiro"), "finance preparation listed as the environment allows");
   check(!!projectWrite === listed("projetos") && !!confirm === listed("projetos"), "project tools listed as allowed");
   check(!!taskWrite === listed("tarefas"), "task preparation listed as the environment allows");
+  const taskEdits = list.tools.filter((tool) => TASK_EDITS.includes(tool.name));
+  check(taskEdits.length === (taskWrite ? TASK_EDITS.length : 0), "task editing listed with task preparation");
   check(
-    list.tools.length === TOOLS.length + [write, projectWrite, taskWrite, confirm].filter(Boolean).length,
+    list.tools.length === TOOLS.length + [write, projectWrite, taskWrite, confirm, ...taskEdits].filter(Boolean).length,
     "exact allowed tools advertised"
   );
   check(
     list.tools
-      .filter((tool) => ![WRITE, PROJECT_WRITE, TASK_WRITE, CONFIRM].includes(tool.name))
+      .filter((tool) => ![WRITE, PROJECT_WRITE, TASK_WRITE, CONFIRM, ...TASK_EDITS].includes(tool.name))
       .every((tool) => tool.annotations?.readOnlyHint === true),
     "baseline tools are read-only"
   );
