@@ -67,7 +67,7 @@ SELECT is(pg_temp.confirmar(pg_temp.run_de('84')),'executed','confirmar cria');
 SELECT is(pg_temp.confirmar(pg_temp.run_de('84')),'executed','confirmar de novo não repete');
 RESET ROLE;
 SELECT results_eq($$SELECT titulo,prazo::text,responsavel_id::text,status FROM public.tarefas WHERE empresa_id='2c600000-0000-4000-8000-000000000001'$$,
-  $$VALUES('Revisar planta','2027-01-10','2c600000-0000-4000-8000-000000000071','a_fazer')$$,'uma tarefa, com prazo e responsável');
+  $$VALUES ('Revisar planta','2027-01-10','2c600000-0000-4000-8000-000000000071','a_fazer')$$,'uma tarefa, com prazo e responsável');
 
 SET LOCAL ROLE service_role;
 SELECT is(pg_temp.preparar(jsonb_build_object('tarefa_id',(SELECT result->>'tarefa_id' FROM public.agent_runs WHERE id=pg_temp.run_de('84')),
@@ -76,7 +76,7 @@ SELECT is(pg_temp.confirmar(pg_temp.run_de('85')),'executed','confirmar edita');
 RESET ROLE;
 SELECT results_eq($$SELECT t.prazo::text,r.pessoa_id::text FROM public.tarefas t JOIN public.tarefa_responsaveis r ON r.tarefa_id=t.id
   WHERE t.empresa_id='2c600000-0000-4000-8000-000000000001'$$,
-  $$VALUES('2027-02-01','2c600000-0000-4000-8000-000000000072')$$,'um responsável só, o novo');
+  $$VALUES ('2027-02-01','2c600000-0000-4000-8000-000000000072')$$,'um responsável só, o novo');
 
 SELECT set_config('request.jwt.claims','{"sub":"2c600000-0000-4000-8000-000000000011","session_id":"2c600000-0000-4000-8000-000000000041","role":"authenticated","aal":"aal2"}',true);
 SET LOCAL ROLE authenticated;
@@ -84,7 +84,7 @@ SELECT is(public.mcp_tarefa_edicao_desfazer(pg_temp.run_de('85'))->>'status','de
 RESET ROLE;
 SELECT results_eq($$SELECT t.prazo::text,r.pessoa_id::text FROM public.tarefas t JOIN public.tarefa_responsaveis r ON r.tarefa_id=t.id
   WHERE t.empresa_id='2c600000-0000-4000-8000-000000000001'$$,
-  $$VALUES('2027-01-10','2c600000-0000-4000-8000-000000000071')$$,'voltou como era');
+  $$VALUES ('2027-01-10','2c600000-0000-4000-8000-000000000071')$$,'voltou como era');
 SET LOCAL ROLE authenticated;
 SELECT public.mcp_tarefa_edicao_desfazer(pg_temp.run_de('84'));
 RESET ROLE;
