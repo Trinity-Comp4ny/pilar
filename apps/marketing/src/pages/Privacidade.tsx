@@ -13,7 +13,7 @@ import { EMPRESA } from "../lib/empresa";
  * sistema não faz é pior do que política curta (LGPD art. 6º, VI).
  */
 
-const ATUALIZADA_EM = "10 de novembro de 2026";
+const ATUALIZADA_EM = "28 de dezembro de 2026";
 const VERSAO = "2.1";
 
 type Linha = string[];
@@ -110,6 +110,11 @@ const OPERADORES: Linha[] = [
   [
     "Vercel AI Gateway, Anthropic e TypeSafe AI",
     "Modelos de IA alternativos do chat, só quando ativados",
+    "EUA / global",
+  ],
+  [
+    "Google (Drive e Agenda)",
+    "Arquivos e reuniões, só para quem conecta a própria conta Google (seção 4)",
     "EUA / global",
   ],
   ["Resend", "E-mails do serviço (convite, recuperação de senha, avisos)", "EUA"],
@@ -223,7 +228,7 @@ export function Privacidade() {
             <ul className="list-disc pl-6 space-y-1">
               <li>Não vendemos dados. Nenhum fornecedor usa seus dados para treinar modelo de IA.</li>
               <li>Cookies de análise só funcionam se você aceitar. Recusar não muda nada no uso do produto.</li>
-              <li>Parte dos fornecedores fica fora do Brasil (seção 5).</li>
+              <li>Parte dos fornecedores fica fora do Brasil (seção 6).</li>
               <li>Você pode exportar ou excluir seus dados pelo próprio aplicativo.</li>
             </ul>
           </div>
@@ -280,12 +285,77 @@ export function Privacidade() {
             </li>
             <li>
               Se entender que alguma decisão sobre você foi tomada só de forma automatizada, você pode pedir revisão
-              (art. 20 da LGPD) pelo e-mail da seção 10.
+              (art. 20 da LGPD) pelo e-mail da seção 11.
             </li>
           </ul>
         </Secao>
 
-        <Secao titulo="4. Com quem compartilhamos">
+        <Secao titulo="4. Google Agenda e Google Drive">
+          <p>
+            A conexão com o Google é opcional. Nada é lido da sua conta antes de você conectar e autorizar na tela do
+            próprio Google.
+          </p>
+          <p>
+            <strong className="text-foreground">Google Agenda</strong> (cada pessoa conecta a própria conta):
+          </p>
+          <ul className="list-disc pl-6 space-y-1">
+            <li>
+              Lemos o e-mail da conta, a lista de agendas e os eventos das agendas que você deixa ligadas, de 30 dias
+              atrás a 60 dias à frente: título, horário, local, descrição, convidados, links e lembrete.
+            </li>
+            <li>
+              Usamos para mostrar as reuniões na Agenda da Pilar, avisar antes de cada uma e criar, editar ou excluir
+              eventos quando você pede. Convites e mudanças são enviados pelo Google aos convidados.
+            </li>
+            <li>
+              Colegas do mesmo escritório veem seus horários como &quot;Ocupado&quot;. Você pode mostrar também os
+              títulos ou não mostrar nada. Descrição, convidados, local e links nunca são exibidos a eles.
+            </li>
+          </ul>
+          <p>
+            <strong className="text-foreground">Google Drive</strong> (o administrador conecta a conta do escritório):
+          </p>
+          <ul className="list-disc pl-6 space-y-1">
+            <li>
+              A Pilar só alcança o que ela mesma cria ou o que é escolhido por ela. Cria as pastas dos projetos e
+              permite listar, enviar, baixar e apagar arquivos. O que está na pasta do cliente aparece no portal do
+              cliente.
+            </li>
+            <li>
+              Os arquivos continuam no Drive. Guardamos o e-mail da conta e os identificadores e nomes das pastas.
+            </li>
+          </ul>
+          <p>
+            <strong className="text-foreground">Guarda e exclusão:</strong> a chave de acesso é guardada cifrada. Ao
+            desconectar a Agenda em Configurações, revogamos o acesso e apagamos a chave e as reuniões copiadas. Ao
+            desconectar o Drive, revogamos o acesso e apagamos a chave. Encerrar ou excluir a sua conta faz o mesmo com
+            a Agenda. Avisos de reunião já enviados continuam no seu histórico de notificações, e cópias de segurança
+            seguem o prazo da seção 7. Você também pode remover o acesso em{" "}
+            <a href="https://myaccount.google.com/connections" className="text-ink underline" rel="noopener noreferrer">
+              myaccount.google.com/connections
+            </a>
+            .
+          </p>
+          <p>
+            <strong className="text-foreground">Uso limitado:</strong> não vendemos dados recebidos do Google, não os
+            usamos para publicidade nem para treinar modelos de IA. Ninguém da equipe da Pilar lê o conteúdo da sua
+            agenda ou dos seus arquivos, salvo com sua autorização, para investigar abuso ou falha de segurança, ou por
+            exigência legal.
+          </p>
+          <p lang="en">
+            Pilar&apos;s use and transfer to any other app of information received from Google APIs will adhere to the{" "}
+            <a
+              href="https://developers.google.com/terms/api-services-user-data-policy"
+              className="text-ink underline"
+              rel="noopener noreferrer"
+            >
+              Google API Services User Data Policy
+            </a>
+            , including the Limited Use requirements.
+          </p>
+        </Secao>
+
+        <Secao titulo="5. Com quem compartilhamos">
           <p>
             Compartilhamos dados com os fornecedores abaixo, cada um limitado à função descrita. Além deles, só com
             autoridade pública, quando houver ordem judicial ou obrigação legal.
@@ -297,17 +367,17 @@ export function Privacidade() {
           </p>
         </Secao>
 
-        <Secao titulo="5. Transferência internacional">
+        <Secao titulo="6. Transferência internacional">
           <p>
             O banco de dados fica no Brasil (São Paulo). Os fornecedores marcados como EUA, Europa, Austrália ou global
-            na seção 4 processam dados fora do Brasil, sempre com conexão cifrada. Estamos formalizando com cada um as
+            na seção 5 processam dados fora do Brasil, sempre com conexão cifrada. Estamos formalizando com cada um as
             garantias do art. 33 da LGPD, pelas cláusulas-padrão da ANPD (Resolução CD/ANPD nº 19/2024) ou pelo acordo
             de tratamento de dados equivalente do fornecedor. Esta página é atualizada conforme cada formalização é
             concluída.
           </p>
         </Secao>
 
-        <Secao titulo="6. Por quanto tempo guardamos">
+        <Secao titulo="7. Por quanto tempo guardamos">
           <Tabela cabecalho={["Dado", "Prazo"]} linhas={RETENCAO} />
         </Secao>
 
@@ -315,7 +385,7 @@ export function Privacidade() {
           <div className="flex items-start gap-3">
             <Cookie className="w-5 h-5 text-foreground mt-0.5" />
             <div className="flex-1 space-y-2">
-              <h2 className="text-xl font-medium tracking-tight">7. Cookies</h2>
+              <h2 className="text-xl font-medium tracking-tight">8. Cookies</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Cookies essenciais funcionam sempre: sem eles o login e a navegação não funcionam (legítimo interesse e
                 execução de contrato). Cookies de análise só são gravados depois que você aceita, e nada é enviado ao
@@ -341,7 +411,7 @@ export function Privacidade() {
           </button>
         </section>
 
-        <Secao titulo="8. Segurança">
+        <Secao titulo="9. Segurança">
           <ul className="list-disc pl-6 space-y-1">
             <li>Conexão sempre cifrada (HTTPS).</li>
             <li>Senhas guardadas só como hash. Segundo fator de autenticação disponível para toda conta.</li>
@@ -362,7 +432,7 @@ export function Privacidade() {
           </p>
         </Secao>
 
-        <Secao titulo="9. Seus direitos (LGPD, art. 18)">
+        <Secao titulo="10. Seus direitos (LGPD, art. 18)">
           <ul className="list-disc pl-6 space-y-1">
             {DIREITOS.map((d) => (
               <li key={d}>{d}</li>
@@ -386,7 +456,7 @@ export function Privacidade() {
           </p>
         </section>
 
-        <Secao titulo="10. Encarregado pelo tratamento de dados">
+        <Secao titulo="11. Encarregado pelo tratamento de dados">
           <p>
             O encarregado pelo tratamento de dados pessoais (LGPD, art. 41) é {EMPRESA.encarregado}. Fale com ele pelo
             e-mail{" "}
@@ -401,14 +471,14 @@ export function Privacidade() {
           </p>
         </Secao>
 
-        <Secao titulo="11. Menores de idade">
+        <Secao titulo="12. Menores de idade">
           <p>
             A Pilar é um serviço para empresas e não se destina a menores de 18 anos. Se identificarmos dado de menor
             cadastrado como usuário, ele é excluído.
           </p>
         </Secao>
 
-        <Secao titulo="12. Mudanças nesta política">
+        <Secao titulo="13. Mudanças nesta política">
           <p>
             Mudanças relevantes (nova finalidade, novo fornecedor, nova categoria de cookie) são avisadas por e-mail aos
             administradores das contas antes de valer e, quando dependem de consentimento, pedimos de novo. Ajustes de
