@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-28 · A home da landing passa pelo Cloud Run para atender agentes de IA
+
+**Decisão:** ligar o serviço de Markdown (`pilar-markdown`, Cloud Run) na landing de produção; a home e o 404 saem dele,
+o resto segue estático no Firebase Hosting.
+
+Contexto: auditoria de agentes pede Markdown por `Accept`, que o Hosting não faz. O custo esperado fica na cota grátis,
+a acompanhar. Desligar é apagar a variável `MARKETING_MARKDOWN_SERVICE` e publicar.
+
+---
+
 ## 2026-12-23 · No MCP, a confirmação acontece dentro da conversa
 
 **Decisão:** alteração comum pedida por um app de IA é confirmada na própria conversa; aprovação dentro da Pilar fica só

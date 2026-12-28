@@ -138,8 +138,15 @@ jobs:
           mkdir -p "$CTX/site"
           cp apps/marketing/server/server.mjs apps/marketing/server/Dockerfile "$CTX/"
           cp apps/marketing/dist/{index.html,index.md,404.html,404.md} "$CTX/site/"
+          # O Hosting não aplica os headers dele no 404 que vem do serviço: o serviço repete os mesmos.
+          jq '.hosting.headers[] | select(.source == "**") | .headers' \
+            apps/marketing/firebase.marketing.json > "$CTX/site/headers.json"
           gcloud run deploy "$MARKDOWN_SERVICE" --source "$CTX" --project "$FIREBASE_PROJECT" \
-            --region "$MARKDOWN_REGION" --allow-unauthenticated --max-instances 5 --quiet
+            --region "$MARKDOWN_REGION" --no-invoker-iam-check --max-instances 5 --quiet
+          # Antes de apontar o site para cá: se o serviço não responder ao público, a publicação para.
+          URL=$(gcloud run services describe "$MARKDOWN_SERVICE" --project "$FIREBASE_PROJECT" \
+            --region "$MARKDOWN_REGION" --format='value(status.url)')
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -H 'Accept: text/markdown' -o /dev/null "$URL/"
 
       - name: Publicar
         run: |
