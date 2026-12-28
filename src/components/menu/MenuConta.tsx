@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, HelpCircle, Inbox, LogOut, Megaphone, MessageSquare, Settings, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, HelpCircle, LogOut, Megaphone, MessageSquare, Settings, ShieldCheck } from "lucide-react";
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { ImpersonationPicker } from "@/components/ImpersonationPicker";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,14 +13,13 @@ type Props = {
   temNovidade: boolean;
   /** Aberto a partir do painel (sobe) ou do trilho (abre para o lado). */
   noPainel: boolean;
-  onFeedback: () => void;
 };
 
 /**
  * Conteúdo do menu da conta. Fica fora do carregamento inicial: o `AppSidebar` baixa quando o
  * ponteiro ou o foco chega no botão da conta, antes de o menu abrir.
  */
-export function MenuConta({ userName, userEmail, temNovidade, noPainel, onFeedback }: Props) {
+export function MenuConta({ userName, userEmail, temNovidade, noPainel }: Props) {
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const { openSettings } = useSettingsModal();
@@ -49,7 +48,7 @@ export function MenuConta({ userName, userEmail, temNovidade, noPainel, onFeedba
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem onClick={() => navigate("/ajuda")} className="justify-between">
-        Central de ajuda
+        Ajuda
         <HelpCircle size={16} className="text-muted-foreground" />
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => navigate("/novidades")} className="justify-between">
@@ -61,13 +60,9 @@ export function MenuConta({ userName, userEmail, temNovidade, noPainel, onFeedba
       </DropdownMenuItem>
       <DropdownMenuItem asChild className="justify-between">
         <Link to="/meus-chamados">
-          Meus chamados
-          <Inbox size={16} className="text-muted-foreground" />
+          Feedback
+          <MessageSquare size={16} className="text-muted-foreground" />
         </Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={onFeedback} className="justify-between">
-        Feedback
-        <MessageSquare size={16} className="text-muted-foreground" />
       </DropdownMenuItem>
       <DropdownMenuItem onClick={toggle} onSelect={(e) => e.preventDefault()} className="justify-between">
         {ocultos ? "Mostrar valores financeiros" : "Ocultar valores financeiros"}

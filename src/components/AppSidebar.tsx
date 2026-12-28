@@ -40,7 +40,6 @@ import { useNovidades } from "@/hooks/useNovidades";
 type MenuItem = ModuleMenuItem;
 
 // Formulário e anotador de print pesados só são usados ao abrir Feedback.
-const FeedbackDialog = lazy(() => import("@/components/FeedbackDialog").then((m) => ({ default: m.FeedbackDialog })));
 
 // Menu da conta: baixa quando o ponteiro ou o foco chega no botão, antes de o menu abrir.
 const carregarMenuConta = () => import("@/components/menu/MenuConta");
@@ -77,7 +76,6 @@ export function AppSidebar() {
     setIsUserMenuOpen(aberto);
     if (aberto) setContaMontada(true);
   };
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const isUserRouteActive = currentPath.startsWith("/admin") || isSettingsOpen;
 
@@ -231,7 +229,6 @@ export function AppSidebar() {
             userEmail={userEmail}
             temNovidade={novidades.temDestaque}
             noPainel={painelVisivel}
-            onFeedback={() => setFeedbackOpen(true)}
           />
         )}
       </Suspense>
@@ -427,11 +424,6 @@ export function AppSidebar() {
         >
           {panel}
         </div>
-      )}
-      {feedbackOpen && (
-        <Suspense fallback={null}>
-          <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
-        </Suspense>
       )}
     </div>
   );

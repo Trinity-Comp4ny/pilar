@@ -49,9 +49,7 @@ vi.mock("@/hooks/useNovidades", () => ({
 vi.mock("@/hooks/useModuleNav", () => ({ useModuleNav: () => h.nav }));
 vi.mock("@/components/ImpersonationPicker", () => ({ ImpersonationPicker: () => null }));
 vi.mock("@/components/NotificationInbox", () => ({ NotificationInbox: () => <div data-testid="sino" /> }));
-vi.mock("@/components/FeedbackDialog", () => ({
-  FeedbackDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="feedback-aberto" /> : null),
-}));
+
 vi.mock("@/components/menu/CartaoMenu", () => ({ CartaoMenu: () => <div data-testid="cartao" /> }));
 vi.mock("@/components/Logo", () => ({ Logo: () => <span>logo</span> }));
 
@@ -224,8 +222,8 @@ describe("AppSidebar", () => {
 
     await user.keyboard("{Escape}");
     await user.click(trigger);
-    await user.click(await screen.findByText("Feedback"));
-    expect(await screen.findByTestId("feedback-aberto")).toBeInTheDocument();
+    expect(await screen.findByRole("menuitem", { name: "Feedback" })).toHaveAttribute("href", "/meus-chamados");
+    await user.keyboard("{Escape}");
 
     await user.click(trigger);
     await user.click(await screen.findByText("Log out"));

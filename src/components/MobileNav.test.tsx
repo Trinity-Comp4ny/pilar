@@ -189,12 +189,12 @@ describe("MoreSheet", () => {
     expect(h.navigate).toHaveBeenCalledWith("/agentes");
   });
 
-  it("feedback e valores financeiros", async () => {
+  it("feedback leva à tela de feedbacks; valores financeiros alternam", async () => {
     const user = renderSheet();
     await user.click(screen.getByRole("button", { name: "Ocultar valores financeiros" }));
     expect(h.toggle).toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Feedback" }));
-    expect(screen.getByTestId("feedback-aberto")).toBeInTheDocument();
+    expect(h.navigate).toHaveBeenCalledWith("/meus-chamados");
   });
 
   it("Novidades com ponto quando há algo novo (SPEC 152)", async () => {

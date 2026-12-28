@@ -17,8 +17,7 @@ interface MobileFabProps extends Pick<ButtonProps, "disabled" | "title"> {
 
 /**
  * Ação principal da página no celular (SPEC 134): botão verde de 44px, texto e ícone pretos,
- * flutuando à direita acima da barra de baixo. Desce junto com a barra quando ela some ao
- * rolar. Só existe abaixo de `md`; no desktop a ação continua no cabeçalho (`PageHeader`).
+ * flutuando à direita acima da barra de baixo. Desce junto quando o teclado esconde a barra. Só existe abaixo de `md`; no desktop a ação continua no cabeçalho (`PageHeader`).
  * Vai para o `body` por portal: o cabeçalho tem contexto de empilhamento próprio.
  */
 export function MobileFab({ label, icon: Icon = Plus, onClick, dataTour, disabled, title, opcoes }: MobileFabProps) {

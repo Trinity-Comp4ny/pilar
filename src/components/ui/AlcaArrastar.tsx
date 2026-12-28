@@ -2,12 +2,22 @@ import * as React from "react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { deveFecharSheet } from "@/lib/gestos";
 import { haptico } from "@/lib/haptico";
+import { cn } from "@/lib/utils";
+
+interface AlcaArrastarProps {
+  /** Folha de dois tamanhos: arrastar para cima expande; para baixo, recolhe antes de fechar. */
+  expandido?: boolean;
+  onExpandir?: (expandido: boolean) => void;
+}
+
+/** Arrasto (px) que já vale como pedido de expandir ou recolher. */
+const PASSO = 40;
 
 /**
  * Alça no topo do sheet de baixo (celular): arrastar para baixo fecha, como nos apps nativos.
  * Só toque; o botão Fechar e o Esc seguem valendo. Fecha com 1/3 da altura ou num "flick".
  */
-export function AlcaArrastar() {
+export function AlcaArrastar({ expandido, onExpandir }: AlcaArrastarProps) {
   const alcaRef = React.useRef<HTMLDivElement>(null);
   const estado = React.useRef<{ y: number; t: number; painel: HTMLElement; ultimoDy: number; v: number } | null>(null);
 
@@ -25,12 +35,13 @@ export function AlcaArrastar() {
   const aoMover = (e: React.PointerEvent<HTMLDivElement>) => {
     const st = estado.current;
     if (!st) return;
-    const dy = Math.max(0, e.clientY - st.y);
+    // Na folha de dois tamanhos o arrasto para cima conta; o painel só se move para baixo.
+    const dy = onExpandir ? e.clientY - st.y : Math.max(0, e.clientY - st.y);
     const agora = performance.now();
     st.v = (dy - st.ultimoDy) / Math.max(1, agora - st.t);
     st.ultimoDy = dy;
     st.t = agora;
-    st.painel.style.transform = `translate3d(0, ${dy}px, 0)`;
+    st.painel.style.transform = `translate3d(0, ${Math.max(0, dy)}px, 0)`;
   };
 
   const aoSoltar = () => {
@@ -38,6 +49,17 @@ export function AlcaArrastar() {
     estado.current = null;
     if (!st) return;
     const altura = st.painel.getBoundingClientRect().height;
+    if (onExpandir) {
+      const sobe = st.ultimoDy < -PASSO && !expandido;
+      const recolhe = st.ultimoDy > PASSO && expandido;
+      if (sobe || recolhe) {
+        haptico("leve");
+        st.painel.style.transition = "";
+        st.painel.style.transform = "";
+        onExpandir(sobe);
+        return;
+      }
+    }
     if (deveFecharSheet(st.ultimoDy, altura, st.v)) {
       haptico("leve");
       // Termina a descida arrastada e entrega o fechamento ao Radix, sem a animação padrão
@@ -59,7 +81,10 @@ export function AlcaArrastar() {
       <div
         ref={alcaRef}
         aria-hidden
-        className="absolute left-1/2 top-0 z-10 flex h-6 w-28 -translate-x-1/2 touch-none justify-center pt-2"
+        className={cn(
+          "absolute left-1/2 top-0 z-10 flex -translate-x-1/2 touch-none justify-center pt-2",
+          onExpandir ? "h-8 w-full" : "h-6 w-28"
+        )}
         onPointerDown={aoTocar}
         onPointerMove={aoMover}
         onPointerUp={aoSoltar}

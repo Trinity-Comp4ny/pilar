@@ -100,7 +100,7 @@ describe("Meus chamados", () => {
     expect(screen.queryByText("Antigo")).not.toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: "Resolvidos" }));
     expect(screen.getByText("Antigo")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Abrir chamado/ }));
+    await user.click(screen.getByRole("button", { name: /Enviar feedback/ }));
     expect(screen.getByText("formulário aberto")).toBeInTheDocument();
   });
 

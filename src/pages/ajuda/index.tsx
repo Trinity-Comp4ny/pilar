@@ -15,6 +15,7 @@ import {
 import { PilarPage } from "@/components/PilarPage";
 import { EmptyState } from "@/components/EmptyState";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
+import { abrirAgenteAjuda } from "@/lib/agenteAjudaEvento";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -164,19 +165,24 @@ export default function Ajuda() {
         <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
           <div>
             <h2 className="text-sm font-semibold text-ink">Não achou o que procurava?</h2>
-            <p className="text-xs text-ink-muted">Fale com o suporte da Pilar pelo WhatsApp ou mande um recado.</p>
+            <p className="text-xs text-ink-muted">
+              Pergunte no chat, fale com o suporte pelo WhatsApp ou mande um recado.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link to="/meus-chamados">Meus chamados</Link>
+              <Link to="/meus-chamados">Meus feedbacks</Link>
             </Button>
             <Button variant="outline" size="sm" onClick={() => setFeedbackAberto(true)}>
               Enviar feedback
             </Button>
-            <Button asChild variant="brand" size="sm">
+            <Button asChild variant="outline" size="sm">
               <a href={WHATSAPP_SUPORTE_PILAR} target="_blank" rel="noopener noreferrer">
                 Falar pelo WhatsApp
               </a>
+            </Button>
+            <Button variant="brand" size="sm" onClick={abrirAgenteAjuda}>
+              Perguntar no chat
             </Button>
           </div>
         </CardContent>

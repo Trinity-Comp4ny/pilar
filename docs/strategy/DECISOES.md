@@ -11,6 +11,15 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-28 · No celular, topo e barra de baixo ficam fixos
+
+**Decisão:** a barra de baixo não some mais ao rolar; só sai com o teclado aberto. O menu tem uma entrada "Ajuda" e uma
+"Feedback", e a saudação com os agentes aparece só em Hoje (os números do mês passam para Empresa).
+
+Contexto: retorno do dono testando o app de staging no iPhone. Supera o comportamento de esconder ao rolar (SPEC 134).
+
+---
+
 ## 2026-12-28 · Integrações é uma linha por serviço, e cada app de IA aparece uma vez
 
 **Decisão:** a tela mostra só nome, estado e opções; o resto abre ao tocar, e o histórico fica em tela própria.

@@ -156,7 +156,9 @@ export function PageLayout({
             ref={mainRef as React.Ref<HTMLDivElement>}
             tabIndex={-1}
             className={cn(
-              "flex-1 overflow-y-auto w-full bg-background outline-hidden",
+              // No celular a tela não anda de lado nem "solta" no puxão; o que é largo (tabela,
+              // quadro) rola dentro do próprio contêiner.
+              "flex-1 overflow-y-auto w-full bg-background outline-hidden max-md:overflow-x-hidden max-md:overscroll-none",
               // Recuo lateral = o do header (24 px), para o conteúdo alinhar com o título. Eram
               // 32 a 48 px, desalinhados do título e com um vão acima do 1º bloco (auditoria
               // de espaço, 2026-11).

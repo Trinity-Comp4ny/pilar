@@ -19,7 +19,7 @@ import { ConversaChamado } from "./ConversaChamado";
 const FECHADOS = ["resolvido", "encerrado"];
 
 export default function MeusChamados() {
-  usePageTitle("Meus chamados");
+  usePageTitle("Feedback");
   const query = useMeusChamados();
   const [filtro, setFiltro] = useState("abertos");
   const [abrindo, setAbrindo] = useState(false);
@@ -86,10 +86,10 @@ export default function MeusChamados() {
 
   return (
     <PilarPage
-      title="Meus chamados"
+      title="Feedback"
       actions={
         <Button variant="brand" size="sm" onClick={() => setAbrindo(true)}>
-          <Plus size={14} aria-hidden /> Abrir chamado
+          <Plus size={14} aria-hidden /> Enviar feedback
         </Button>
       }
     >
@@ -115,7 +115,7 @@ export default function MeusChamados() {
           <EmptyState
             icon={MessageSquare}
             title={filtro === "abertos" ? "Nenhum chamado em aberto" : "Nenhum chamado resolvido"}
-            description="Problema, dúvida ou sugestão: abra um chamado e acompanhe a resposta por aqui."
+            description="Problema, dúvida ou sugestão: envie um feedback e acompanhe a resposta por aqui."
           />
         }
       />
