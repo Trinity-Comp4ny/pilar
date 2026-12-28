@@ -1,3 +1,5 @@
+import { formatCurrency } from "@/lib/format";
+import { valoresEmReais } from "@/lib/notificacoes";
 import { describe, it, expect } from "vitest";
 import { Bell } from "lucide-react";
 import {
@@ -143,5 +145,12 @@ describe("toneNotificacao", () => {
     expect(toneNotificacao({ categoria: "tarefa", severidade: "high", referencia_tipo: "receita" })).toBe(
       SEVERIDADE_TONE.high
     );
+  });
+});
+
+describe("valoresEmReais", () => {
+  it("formata o valor do banco e não mexe no que já está no padrão", () => {
+    expect(valoresEmReais("R$ 14040.00 previsto")).toBe(`${formatCurrency(14040)} previsto`);
+    expect(valoresEmReais("R$ 14.040,00 e R$ 1.500,00")).toBe("R$ 14.040,00 e R$ 1.500,00");
   });
 });

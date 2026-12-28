@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, CheckCheck, Archive, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { valoresEmReais } from "@/lib/notificacoes";
 import { cn } from "@/lib/utils";
 import {
   useNotificacoes,
@@ -268,10 +269,12 @@ export function NotificationInbox({ side = "right", align = "end", grande }: Not
                         <p
                           className={cn("truncate text-sm", !n.lido_em ? "font-semibold text-ink" : "text-foreground")}
                         >
-                          {n.titulo}
+                          {valoresEmReais(n.titulo)}
                         </p>
                         {n.mensagem && (
-                          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{n.mensagem}</p>
+                          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                            {valoresEmReais(n.mensagem)}
+                          </p>
                         )}
                         <p className="mt-1 text-xs text-muted-foreground">{formatTimeAgo(n.created_at)}</p>
                       </div>
