@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import type { FornecedorDetalhe } from "@/hooks/useFornecedorDetalhe";
+import type { Entrega } from "./entregas";
 import type { AvaliacaoFornecedor } from "@/hooks/useFornecedorAvaliacoes";
 
 /**
@@ -15,6 +16,7 @@ type Estado = { data?: FornecedorDetalhe; isLoading: boolean; isError: boolean }
 const h = vi.hoisted(() => ({
   detalhe: { isLoading: false, isError: false } as Estado,
   avaliacoes: [] as AvaliacaoFornecedor[],
+  entregas: undefined as Entrega[] | undefined,
   detalheId: vi.fn(),
 }));
 
@@ -26,6 +28,10 @@ vi.mock("@/hooks/useFornecedorDetalhe", () => ({
 }));
 vi.mock("@/hooks/useFornecedorAvaliacoes", () => ({
   useFornecedorAvaliacoes: () => ({ data: h.avaliacoes }),
+}));
+vi.mock("./entregas", async (orig) => ({
+  ...(await orig<typeof import("./entregas")>()),
+  useEntregas: () => ({ data: h.entregas, isPending: false, error: null }),
 }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: () => true, isAdmin: false }) }));
@@ -135,6 +141,46 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.detalhe = { data: DETALHE, isLoading: false, isError: false };
   h.avaliacoes = [];
+  h.entregas = undefined;
+});
+
+describe("FornecedorDetalhePage: entregas", () => {
+  const entrega = (id: string, prometida_em: string, entregue_em: string | null): Entrega => ({
+    pedido_id: id,
+    fornecedor_id: "f1",
+    obra_id: "o1",
+    obra_nome: "Residencial Aurora",
+    descricao: `Pedido ${id}`,
+    prometida_em,
+    entregue_em,
+  });
+
+  it("indicador com a média e a aba com cada pedido, que leva à obra", async () => {
+    h.entregas = [entrega("a", "2026-10-10", "2026-10-12"), entrega("b", "2026-10-10", "2026-10-10")];
+    const user = renderPagina();
+    expect(screen.getByText("+1 dia")).toBeInTheDocument();
+    expect(screen.getByText("Média de 2 entregas")).toBeInTheDocument();
+    await user.click(aba(/Entregas/));
+    await user.click(screen.getByText("Pedido a"));
+    expect(screen.getByTestId("local")).toHaveTextContent("/obras/o1");
+  });
+
+  it("uma entrega só fica no singular", () => {
+    h.entregas = [entrega("a", "2026-10-10", "2026-10-10")];
+    renderPagina();
+    expect(screen.getByText("Média de 1 entrega")).toBeInTheDocument();
+  });
+
+  it("pedido vencido ainda sem chegar aparece no indicador", () => {
+    h.entregas = [entrega("a", "2020-10-10", null)];
+    renderPagina();
+    expect(screen.getByText("1 em atraso agora")).toBeInTheDocument();
+  });
+
+  it("sem pedido confirmado diz que não há entrega", () => {
+    renderPagina();
+    expect(screen.getByText("Sem entrega registrada")).toBeInTheDocument();
+  });
 });
 
 describe("FornecedorDetalhePage", () => {

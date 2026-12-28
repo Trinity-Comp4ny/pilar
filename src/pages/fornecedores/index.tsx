@@ -27,6 +27,8 @@ import { formatCNPJ, formatPhone, onlyDigits, validateEmail } from "@/lib/maskUt
 import { isValidCNPJ } from "@/lib/brasilApi";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useResumoFornecedores } from "./useResumoFornecedores";
+import { useResumoEntregas } from "./entregas";
+import { EntregaResumida } from "./EntregaResumida";
 import { ReconciliarDialog } from "./ReconciliarDialog";
 import { CATEGORIAS_SUGERIDAS, chaveCategoria, EMPTY_FORM, SEM_CATEGORIA, type FormState } from "./formulario";
 import { softDelete, restaurar } from "@/lib/softDelete";
@@ -56,6 +58,7 @@ export default function Fornecedores() {
 
   const ano = new Date().getFullYear();
   const { data: compras } = useResumoFornecedores(ano);
+  const entregas = useResumoEntregas();
   const dinheiro = useMoneyMask();
   const [catalogo, setCatalogo] = useState<string[]>([]);
   const [filtros, mudarFiltros] = useFiltrosNaUrl({ q: "", cat: "" });
@@ -386,6 +389,14 @@ export default function Fornecedores() {
         const n = compras?.get(f.id)?.obras ?? 0;
         return n > 0 ? `${n} ${n === 1 ? "obra" : "obras"}` : <span className="text-muted-foreground">—</span>;
       },
+    },
+    {
+      key: "entrega",
+      mobile: "badge",
+      header: "Entrega x prometido",
+      // Quem nunca entregou fica no fim; o pior atraso aparece primeiro na ordem decrescente.
+      getSortValue: (f) => entregas.get(f.id)?.atrasoMedio ?? -1,
+      cell: (f) => <EntregaResumida resumo={entregas.get(f.id)} />,
     },
     {
       key: "nota",

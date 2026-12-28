@@ -15,10 +15,13 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useFornecedorAvaliacoes } from "@/hooks/useFornecedorAvaliacoes";
 import { formatarNota } from "@/lib/cotacaoConvite";
 import { AvaliacoesFornecedor, notaMedia } from "./AvaliacoesFornecedor";
+import { EntregasFornecedor } from "./EntregasFornecedor";
+import { resumirEntregas, rotuloAtraso, useEntregas } from "./entregas";
 import { useFornecedorDetalhe, type CompraView, type CotacaoView, type ItemView } from "@/hooks/useFornecedorDetalhe";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import type { ObraRollup } from "@/lib/fornecedorInsights";
 import { formatDate } from "@/lib/format";
+import { dataLocalIso } from "@/lib/registrosObra";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatCNPJ, formatPhone } from "@/lib/maskUtils";
 import type { StatusProposta } from "@/lib/fornecedorInsights";
@@ -129,6 +132,7 @@ export default function FornecedorDetalhePage() {
   usePouso(id);
   const { data, isLoading, isError } = useFornecedorDetalhe(id);
   const { data: avaliacoes = [] } = useFornecedorAvaliacoes(id);
+  const entregas = useEntregas(id);
   usePageTitle(data?.fornecedor.nome ?? "Fornecedor");
   const formatCurrency = useMoneyMask();
 
@@ -169,6 +173,7 @@ export default function FornecedorDetalhePage() {
   }
 
   const { fornecedor, resumo, cotacoes, compras, obras } = data;
+  const entrega = resumirEntregas(entregas.data ?? [], dataLocalIso());
 
   const toggleExpandida = (propostaId: string) => {
     setExpandida((prev) => {
@@ -184,6 +189,7 @@ export default function FornecedorDetalhePage() {
     { id: "cotacoes", label: "Cotações", badge: cotacoes.length },
     { id: "obras", label: "Obras", badge: obras.length },
     { id: "compras", label: "Compras", badge: compras.length },
+    { id: "entregas", label: "Entregas", badge: entregas.data?.length ?? 0 },
     { id: "avaliacoes", label: "Avaliações", badge: avaliacoes.length },
   ];
 
@@ -234,7 +240,7 @@ export default function FornecedorDetalhePage() {
           />
         }
       >
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
           <KpiCard label="Obras" value={String(resumo.obras)} />
           <KpiCard label="Total comprado" value={formatCurrency(resumo.totalComprado)} hint="Conta da obra" />
           <KpiCard
@@ -244,6 +250,17 @@ export default function FornecedorDetalhePage() {
           />
           <KpiCard label="Ticket médio" value={formatCurrency(resumo.ticketMedio)} />
           <KpiCard label="Última compra" value={resumo.ultimaCompra ? formatDate(resumo.ultimaCompra) : "—"} />
+          <KpiCard
+            label="Entrega"
+            value={entrega.atrasoMedio === null ? "—" : rotuloAtraso(entrega.atrasoMedio).texto}
+            hint={
+              entrega.atrasadas > 0
+                ? `${entrega.atrasadas} em atraso agora`
+                : entrega.entregues > 0
+                  ? `Média de ${entrega.entregues} ${entrega.entregues === 1 ? "entrega" : "entregas"}`
+                  : "Sem entrega registrada"
+            }
+          />
           <KpiCard
             label="Nota"
             value={avaliacoes.length > 0 ? formatarNota(notaMedia(avaliacoes)) : "Sem avaliação"}
@@ -337,6 +354,16 @@ export default function FornecedorDetalhePage() {
               />
             </div>
           )}
+        </TabsContent>
+
+        {/* Entregas (SPEC 216) */}
+        <TabsContent value="entregas" className="mt-4">
+          <EntregasFornecedor
+            entregas={entregas.data ?? []}
+            carregando={entregas.isPending}
+            erro={entregas.error}
+            onAbrirObra={(obraId) => navigate(`/obras/${obraId}`)}
+          />
         </TabsContent>
 
         {/* Avaliações (SPEC 144) */}

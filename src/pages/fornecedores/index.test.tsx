@@ -71,6 +71,25 @@ const novo = () => screen.getAllByRole("button", { name: /Novo fornecedor/ })[0]
 const form = () => screen.getByRole("dialog", { name: /fornecedor/ });
 const inserts = () => supabaseFake.callsTo("fornecedores", "insert");
 
+describe("Fornecedores: entrega x prometido", () => {
+  it("mostra o atraso médio de cada um e traço para quem não tem pedido", async () => {
+    const base = { fornecedor_id: "f1", obra_id: "o1", obra_nome: "Obra", descricao: "Cimento" };
+    supabaseFake.respondRpc("rpc_fornecedor_entregas", {
+      data: [
+        { ...base, pedido_id: "a", prometida_em: "2026-10-10", entregue_em: "2026-10-14" },
+        { ...base, pedido_id: "b", prometida_em: "2026-10-10", entregue_em: "2026-10-10" },
+      ],
+    });
+    const user = userEvent.setup();
+    abrir();
+    const linha = (await screen.findByText("Concreto Forte")).closest("tr")!;
+    expect(await within(linha).findByText("+2 dias")).toBeInTheDocument();
+    expect(within(screen.getByText("Aço Bom").closest("tr")!).queryByText(/dia/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Entrega x prometido/ }));
+    expect(screen.getByText("+2 dias")).toBeInTheDocument();
+  });
+});
+
 describe("Fornecedores: criar", () => {
   it("grava só os dígitos de CNPJ e telefone, na empresa do usuário", async () => {
     const user = userEvent.setup();
