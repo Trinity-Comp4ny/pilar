@@ -473,16 +473,11 @@ test("configuracoes-apps-de-ia", async ({ page }) => {
   await page.route(/\/rest\/v1\/rpc\/mcp_(financeiro|projetos|tarefas)_permissao/, (route) =>
     route.fulfill({ json: true })
   );
-  await abrir(page, "/inicio", { esperarAvisos: true });
+  await abrir(page, "/seguranca");
   await page
-    .getByRole("button", { name: /Menu do usuário/ })
-    .first()
+    .getByRole("navigation", { name: "Seções de configurações" })
+    .getByRole("button", { name: "Integrações" })
     .click();
-  await page
-    .getByRole("menuitem", { name: /Dev Seed/ })
-    .first()
-    .click();
-  await page.getByRole("button", { name: "Integrações", exact: true }).click();
   await expect(page.getByRole("button", { name: "Opções de Claude" })).toBeVisible();
   await expect(page).toHaveScreenshot("configuracoes-integracoes.png", opcoes(page));
   await page.getByRole("button", { name: /^Claude/ }).click();

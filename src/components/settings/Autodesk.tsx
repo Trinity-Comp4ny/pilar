@@ -11,7 +11,7 @@ import { invocar } from "@/lib/googleDrive";
 const call = <T,>(acao: string, params: Record<string, unknown> = {}) =>
   invocar<T>("autodesk", { acao, ...params }, "Falha na conexão com a Autodesk.");
 const mensagem = (error: Error) => toast.error(error.message || "Tente novamente.");
-export const useEstadoAutodesk = () =>
+const useEstadoAutodesk = () =>
   useQuery({
     queryKey: ["autodesk", "status"],
     queryFn: () => call<{ configurado: boolean; conectado: boolean }>("status"),
