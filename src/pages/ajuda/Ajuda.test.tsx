@@ -9,20 +9,9 @@ vi.mock("@/components/FeedbackDialog", () => ({
   FeedbackDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="feedback-aberto" /> : null),
 }));
 vi.mock("@/components/PilarPage", () => ({
-  PilarPage: ({
-    title,
-    search,
-    children,
-  }: {
-    title: string;
-    search?: { value: string; onChange: (v: string) => void; placeholder?: string };
-    children: React.ReactNode;
-  }) => (
+  PilarPage: ({ title, children }: { title: string; children: React.ReactNode }) => (
     <div>
       <h1>{title}</h1>
-      {search && (
-        <input aria-label={search.placeholder} value={search.value} onChange={(e) => search.onChange(e.target.value)} />
-      )}
       {children}
     </div>
   ),
@@ -38,7 +27,7 @@ function abrir(rota = "/ajuda") {
 }
 
 describe("Central de ajuda (SPEC 154)", () => {
-  it("lista os artigos por grupo", () => {
+  it("mostra um bloco por assunto, com os artigos dele", () => {
     abrir();
     expect(screen.getByText("Leads, propostas e clientes")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Criar um lead/ })).toHaveAttribute("href", "/ajuda/criar-lead");
