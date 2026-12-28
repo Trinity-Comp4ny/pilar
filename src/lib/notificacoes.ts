@@ -165,7 +165,7 @@ export function resolveLink(n: {
 }): string | null {
   const link = n.link?.trim();
   if (!link) return null;
-  if (n.tipo === "cotacao_respondida" && n.referencia_id && /^\/obras\/[^/?#]+\?tab=(cotacoes|compras)$/.test(link)) {
+  if (n.tipo === "cotacao_respondida" && n.referencia_id && /^\/obras\/[^/?#]+\?tab=cotacoes$/.test(link)) {
     return link + "&cotacao=" + encodeURIComponent(n.referencia_id);
   }
   return link;

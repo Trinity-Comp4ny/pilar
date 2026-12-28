@@ -24,7 +24,7 @@ import {
   IconLayoutGrid,
   IconListCheck,
   IconMapPin,
-  IconReportAnalytics,
+  IconChartLine,
   IconSparkles,
   IconStack2,
   IconTarget,
@@ -93,7 +93,7 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
       {
         title: "Relatórios",
         url: "/gestao/relatorios",
-        icon: IconReportAnalytics,
+        icon: IconChartLine,
         feature: "relatorios",
         group: "Empresa",
       },
