@@ -81,7 +81,12 @@ serve(
       const appExterno = recusarAppExterno(req);
       if (appExterno) return appExterno;
 
-      if (await contaBloqueada(authClient, user.id)) return jsonResponse({ error: "Acesso suspenso" }, 403, req);
+      if (await contaBloqueada(authClient, user.id)) {
+        return new Response(JSON.stringify({ error: "Acesso suspenso" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 403,
+        });
+      }
       const { data: profile } = await authClient.from("profiles").select("empresa_id").eq("id", user.id).single();
       if (!profile) throw new Error("Perfil não encontrado");
       const empresaId = profile.empresa_id as string;

@@ -48,6 +48,10 @@ const BASELINE_PATH = join(process.cwd(), "scripts", "audit-security-baseline.js
 // este script roda contra o banco REAL de staging e produção. Os dois checam a mesma
 // regra em superfícies diferentes, e é a diferença entre eles que pega drift (algo
 // aplicado à mão, ou migration que não chegou num ambiente).
+// Saem de anon na migration 20261299000000. A auditoria lê os bancos reais, então
+// continuam toleradas até a migration chegar a staging e produção. Remover depois.
+const ANON_EM_RETIRADA = new Set(["portal_login", "campo_login"]);
+
 const ANON_ESPERADO = new Set([
   // Helpers de RLS. Parece brecha e não é: TODAS as ~180 policies do schema são
   // `TO PUBLIC`, e expressão de policy é avaliada com o privilégio de quem
@@ -187,7 +191,7 @@ const CHECKS = {
     invariante: true,
     meta: 0,
     descricao: "função SECURITY DEFINER chamável por anon fora da allowlist",
-    filtro: (nome) => !ANON_ESPERADO.has(nome),
+    filtro: (nome) => !ANON_ESPERADO.has(nome) && !ANON_EM_RETIRADA.has(nome),
     sql: `SELECT p.proname
           FROM pg_proc p
           JOIN pg_namespace n ON n.oid = p.pronamespace
