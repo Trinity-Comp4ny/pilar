@@ -137,7 +137,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
         .single();
       if (error) throw error;
       toast.success(data?.protocolo ? `Chamado ${data.protocolo} aberto` : "Chamado aberto", {
-        description: "Acompanhe a resposta em Meus chamados.",
+        description: "Acompanhe a resposta em Feedback, no menu.",
       });
       onOpenChange(false);
       reset();

@@ -1,6 +1,6 @@
 import { Home, Menu as MenuIcon } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
-import { lazy, Suspense, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { MODULES, type ModuleId } from "@/lib/modules";
 import { useModuleNav } from "@/hooks/useModuleNav";
@@ -11,6 +11,8 @@ import { usePendenciasAgentes } from "@/hooks/useEscopos";
 // O Menu só abre ao toque: o painel (com conta, notificações e feedback) fica fora do carregamento inicial.
 const carregarMoreSheet = () => import("@/components/MoreSheet");
 const MoreSheet = lazy(() => carregarMoreSheet().then((m) => ({ default: m.MoreSheet })));
+
+const ArrasteDasAbas = lazy(() => import("@/components/ArrasteDasAbas").then((m) => ({ default: m.ArrasteDasAbas })));
 
 /** Ordem dos pilares na barra: Início, Gestão, Projetos, Obra, Menu (pedido do dono, 12/11). */
 const PILAR_ORDER: ModuleId[] = ["gestao", "projetos", "obras"];
@@ -72,8 +74,8 @@ function LenteAtiva({ indice }: { indice: number }) {
  * Gestão, Projetos, Obra, Menu. Os 3 pilares mantêm slot fixo mesmo sem feature
  * liberada para a empresa (decisão do ADR 0040): quem barra o acesso é o
  * `FeatureRoute` da rota, não este componente. Agentes mora no Menu, com o contador
- * de pendências no ícone dele. Some ao rolar para baixo e com o teclado aberto
- * (`useBarraVisivel`). O vidro e a lente vivem em `src/styles/vidro.css`.
+ * de pendências no ícone dele. Fica fixa na rolagem e só some com o teclado aberto
+ * (`useBarraVisivel`). A lente também se arrasta entre os itens (`ArrasteDasAbas`). O vidro e a lente vivem em `src/styles/vidro.css`.
  */
 export function BottomNav() {
   const { routeModule, selectModule, moduloVisivel } = useModuleNav();
@@ -87,6 +89,8 @@ export function BottomNav() {
   const [menuMontado, setMenuMontado] = useState(false);
   const [toque, setToque] = useState(false);
   const visivel = useBarraVisivel();
+
+  const barra = useRef<HTMLElement>(null);
 
   const inicioAtivo = pathname.startsWith("/inicio");
   const indicePilar = routeModule ? pilares.indexOf(routeModule) : -1;
@@ -109,19 +113,26 @@ export function BottomNav() {
           data-visivel={visivel}
           data-toque={toque}
           style={{ "--lente-n": pilares.length + 2 } as CSSProperties}
+          ref={barra}
           onPointerDown={acender}
           onPointerUp={apagar}
           onPointerCancel={apagar}
           onPointerLeave={apagar}
+          onPointerMove={(e) => toque && acender(e)}
           className={cn(
-            "vidro-liquido pointer-events-auto mx-auto flex h-16 max-w-md gap-0.5 rounded-[32px] p-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none",
+            "vidro-liquido pointer-events-auto mx-auto flex h-16 touch-none select-none max-w-md gap-0.5 rounded-[32px] p-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none",
             visivel ? "translate-y-0" : "translate-y-[calc(100%+1.5rem)]"
           )}
         >
           <LenteAtiva indice={indiceAtivo} />
+          <Suspense fallback={null}>
+            <ArrasteDasAbas barra={barra} />
+          </Suspense>
 
           <NavLink
             to="/inicio"
+            data-aba
+            draggable={false}
             data-ativo={inicioAtivo && !menuOpen}
             className={cn(ITEM_CLASS, itemTone(inicioAtivo && !menuOpen))}
           >
@@ -139,6 +150,7 @@ export function BottomNav() {
               <button
                 key={id}
                 type="button"
+                data-aba
                 onClick={() => selectModule(id)}
                 data-ativo={destacado}
                 className={cn(ITEM_CLASS, itemTone(destacado))}
@@ -158,6 +170,7 @@ export function BottomNav() {
               setMenuMontado(true);
               setMenuOpen(true);
             }}
+            data-aba
             onPointerDown={() => void carregarMoreSheet()}
             data-ativo={menuOpen}
             className={cn(ITEM_CLASS, itemTone(menuOpen))}

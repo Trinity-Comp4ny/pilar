@@ -68,10 +68,10 @@ vi.mock("./painel/PainelGrid", () => ({
     editando: boolean;
     layout: { w: string }[];
     onEditar: (v: boolean) => void;
-    hero: (acoes: ReactNode) => ReactNode;
+    hero?: (acoes: ReactNode) => ReactNode;
   }) => (
     <div data-testid="grade" data-editando={String(p.editando)}>
-      {p.hero(<span>ações</span>)}
+      {p.hero?.(<span>ações</span>)}
       {p.layout.map((i) => i.w).join(",")}
       <button onClick={() => p.onEditar(false)}>Concluir</button>
     </div>
@@ -129,10 +129,16 @@ describe("Início", () => {
     expect(screen.getByTestId("hoje")).toBeInTheDocument();
   });
 
-  it("com dado mostra a grade com o layout padrão e a saudação pelo primeiro nome", () => {
+  it("Empresa mostra a grade com o layout padrão, sem saudação nem agentes", () => {
     renderInicio();
     const grade = screen.getByTestId("grade");
     expect(grade).toHaveTextContent("projetos_numeros,gestao_propostas_numeros");
+    expect(screen.queryByTestId("hero")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Agentes" })).not.toBeInTheDocument();
+  });
+
+  it("Hoje abre com a saudação pelo primeiro nome", () => {
+    renderInicio("/inicio");
     expect(screen.getByTestId("hero")).toHaveTextContent("Ana|verde|false");
   });
 
@@ -180,13 +186,13 @@ describe("Início", () => {
 
   it("sem permissão de agentes não mostra a porta nem as pendências", () => {
     h.can = new Set();
-    renderInicio();
+    renderInicio("/inicio");
     expect(screen.queryByRole("region", { name: "Agentes" })).not.toBeInTheDocument();
     expect(screen.queryByTestId("pendencias")).not.toBeInTheDocument();
   });
 
   it("perguntar leva o texto aos agentes e a analytics só sabe que houve texto", async () => {
-    const user = renderInicio();
+    const user = renderInicio("/inicio");
     await user.type(screen.getByRole("textbox", { name: "Perguntar aos agentes" }), "  quanto faturei?  ");
     await user.click(screen.getByRole("button", { name: "Abrir conversa com os agentes" }));
     expect(screen.getByTestId("agentes")).toHaveTextContent('{"prompt":"quanto faturei?"}');
@@ -194,7 +200,7 @@ describe("Início", () => {
   });
 
   it("perguntar em branco abre os agentes sem estado", async () => {
-    const user = renderInicio();
+    const user = renderInicio("/inicio");
     await user.type(screen.getByRole("textbox", { name: "Perguntar aos agentes" }), "   {Enter}");
     expect(screen.getByTestId("agentes")).toHaveTextContent("null");
     expect(h.track).toHaveBeenCalledWith("inicio_agentes_abrir", { origem: "barra_inicio", com_texto: false });

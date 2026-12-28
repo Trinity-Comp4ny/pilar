@@ -116,10 +116,18 @@
       inset 0 1px 0 hsl(var(--c-paper-0) / 0.6),
       inset 0 -2px 4px hsl(var(--c-ink-900) / 0.12),
       0 4px 12px -4px hsl(var(--c-ink-900) / 0.3);
-    transform: translateX(calc(var(--lente-i, 0) * (100% + 2px)));
+    transform: translateX(calc(var(--lente-arrasto, var(--lente-i, 0)) * (100% + 2px)));
     transition:
       transform 0.55s var(--ease-spring),
       opacity 0.2s ease-out;
+  }
+
+  /* No arrasto a lente gruda no dedo, sem mola. */
+  [data-arrastando="true"] .vidro-lente {
+    transition: none;
+    animation: none;
+    opacity: 1;
+    scale: 1.08 1.04;
   }
 
   .vidro-lente[data-pulso="a"] {

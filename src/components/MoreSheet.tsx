@@ -2,10 +2,8 @@ import {
   Eye,
   EyeOff,
   HelpCircle,
-  MessageCircleQuestion,
   LogOut,
   Megaphone,
-  Inbox,
   MessageSquare,
   Settings,
   Smartphone,
@@ -19,13 +17,11 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { AvatarStack } from "@/components/AvatarStack";
 import { NotificationInbox } from "@/components/NotificationInbox";
-import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSettingsModal } from "@/contexts/SettingsModalContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePendenciasAgentes } from "@/hooks/useEscopos";
 import { useNovidades } from "@/hooks/useNovidades";
-import { abrirAgenteAjuda } from "@/lib/agenteAjudaEvento";
 import { useValoresOcultos } from "@/contexts/ValoresOcultosContext";
 import { useInstalarApp } from "@/hooks/useInstalarApp";
 import { cn } from "@/lib/utils";
@@ -97,7 +93,8 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
   const { openSettings } = useSettingsModal();
   const { isAdmin, isUltraAdmin } = usePermissions();
   const { ocultos: valoresOcultos, toggle: toggleValoresOcultos } = useValoresOcultos();
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  // Abre em 80% da tela; arrastando a alça para cima, ocupa quase tudo.
+  const [expandido, setExpandido] = useState(false);
   const { data: pendenciasAgentes } = usePendenciasAgentes();
   const { pendentes: novidades } = useNovidades();
   const instalarApp = useInstalarApp("escritorio", "menu");
@@ -114,23 +111,30 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
+      <Sheet
+        open={open}
+        onOpenChange={(aberto) => {
+          if (!aberto) setExpandido(false);
+          onOpenChange(aberto);
+        }}
+      >
         {/* Sobe mais que antes: folga embaixo acima da barra do iOS e cantos iguais aos dos
             painéis de baixo (`DialogContent` no celular). */}
         <SheetContent
           side="bottom"
-          className="max-h-[92dvh] overflow-y-auto rounded-t-[26px] px-3 pt-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+          semFechar
+          expandido={expandido}
+          onExpandir={setExpandido}
+          className={cn(
+            "overflow-y-auto overscroll-contain rounded-t-[26px] px-3 pt-8 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] transition-[height] duration-300 ease-out motion-reduce:transition-none",
+            expandido ? "h-[94dvh]" : "h-[80dvh]"
+          )}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>
 
-          {/* SheetContent sempre injeta um botão "X" em absolute right-4 top-4
-              (src/components/ui/sheet.tsx) — sem este espaço reservado, o sino
-              de notificações ficava embaixo dele. pr-11 abre lugar pro X;
-              o cabeçalho por si só já cai abaixo dele por causa do próprio
-              padding do botão de conta. */}
-          <div className="flex items-center gap-2 pr-11">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={closeAnd(() => openSettings("conta"))}
@@ -153,9 +157,16 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
                 <p className="truncate text-[17px] font-semibold leading-snug text-ink">{userName}</p>
                 {userEmail && <p className="truncate text-sm leading-snug text-muted-foreground">{userEmail}</p>}
               </div>
-              <Settings size={20} className="shrink-0 text-muted-foreground" />
             </button>
-            <NotificationInbox side="bottom" align="end" />
+            <button
+              type="button"
+              onClick={closeAnd(() => openSettings("conta"))}
+              aria-label="Configurações"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-ink-soft hover:bg-muted active:bg-muted"
+            >
+              <Settings size={26} strokeWidth={1.7} />
+            </button>
+            <NotificationInbox side="bottom" align="end" grande />
           </div>
 
           <div className="my-2 border-t" />
@@ -166,16 +177,14 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
             badge={pendenciasAgentes?.length ?? 0}
             onClick={closeAnd(() => navigate("/agentes"))}
           />
-          <MoreSheetRow icon={MessageCircleQuestion} label="Dúvidas" onClick={closeAnd(abrirAgenteAjuda)} />
-          <MoreSheetRow icon={HelpCircle} label="Central de ajuda" onClick={closeAnd(() => navigate("/ajuda"))} />
+          <MoreSheetRow icon={HelpCircle} label="Ajuda" onClick={closeAnd(() => navigate("/ajuda"))} />
           <MoreSheetRow
             icon={Megaphone}
             label="Novidades"
             dot={novidades.temDestaque}
             onClick={closeAnd(() => navigate("/novidades"))}
           />
-          <MoreSheetRow icon={Inbox} label="Meus chamados" onClick={closeAnd(() => navigate("/meus-chamados"))} />
-          <MoreSheetRow icon={MessageSquare} label="Feedback" onClick={closeAnd(() => setFeedbackOpen(true))} />
+          <MoreSheetRow icon={MessageSquare} label="Feedback" onClick={closeAnd(() => navigate("/meus-chamados"))} />
           {instalarApp.disponivel && (
             <MoreSheetRow
               icon={Smartphone}
@@ -207,7 +216,6 @@ export function MoreSheet({ open, onOpenChange }: MoreSheetProps) {
           />
         </SheetContent>
       </Sheet>
-      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       {instalarApp.dialogo}
     </>
   );

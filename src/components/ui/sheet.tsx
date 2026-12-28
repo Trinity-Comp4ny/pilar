@@ -53,10 +53,29 @@ const sheetVariants = cva(
 );
 
 interface SheetContentProps
-  extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>, VariantProps<typeof sheetVariants> {}
+  extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>, VariantProps<typeof sheetVariants> {
+  /** Folha de baixo com dois tamanhos, trocados arrastando a alça. */
+  expandido?: boolean;
+  onExpandir?: (expandido: boolean) => void;
+  /** Sem o "X" no toque: a folha de baixo já fecha arrastando e tocando fora. */
+  semFechar?: boolean;
+}
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  (
+    {
+      side = "right",
+      className,
+      children,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      expandido,
+      onExpandir,
+      semFechar,
+      ...props
+    },
+    ref
+  ) => {
     const foco = useRestaurarFoco(onOpenAutoFocus, onCloseAutoFocus);
     return (
       <SheetPortal>
@@ -64,11 +83,17 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
         <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props} {...foco}>
           {side === "bottom" && TELA_DE_TOQUE && (
             <React.Suspense fallback={null}>
-              <AlcaArrastar />
+              <AlcaArrastar expandido={expandido} onExpandir={onExpandir} />
             </React.Suspense>
           )}
           {children}
-          <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
+          <SheetPrimitive.Close
+            className={cn(
+              // Sem X à vista no toque; com teclado (ou sem toque) ele segue como saída.
+              semFechar && TELA_DE_TOQUE && "sr-only",
+              "absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary"
+            )}
+          >
             <X className="h-4 w-4" />
             <span className="sr-only">Fechar</span>
           </SheetPrimitive.Close>

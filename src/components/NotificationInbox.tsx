@@ -38,6 +38,8 @@ import { ListaViva } from "@/components/motion/ListaViva";
 
 // Só baixa quando a pessoa abre as preferências: fora do carregamento inicial.
 interface NotificationInboxProps {
+  /** Alvo e ícone maiores (cabeçalho do Menu no celular). */
+  grande?: boolean;
   /**
    * Lado de abertura do popover. Default (`"right"`) é o da sidebar desktop,
    * que tem espaço sobrando à direita do sino. Dentro do `MoreSheet` mobile
@@ -54,7 +56,7 @@ interface NotificationInboxProps {
  * Inbox (não arquivadas) e Arquivadas. Leitura e arquivamento por usuário (RLS).
  * Atualiza em tempo real. Preferências por categoria abrem pela engrenagem.
  */
-export function NotificationInbox({ side = "right", align = "end" }: NotificationInboxProps = {}) {
+export function NotificationInbox({ side = "right", align = "end", grande }: NotificationInboxProps = {}) {
   const [open, setOpen] = useState(false);
   const [aba, setAba] = useState<AbaNotificacao>("inbox");
   const [categoria, setCategoria] = useState<CategoriaFiltro | null>(null);
@@ -122,10 +124,13 @@ export function NotificationInbox({ side = "right", align = "end" }: Notificatio
           <Button
             variant="ghost"
             size="icon"
-            className="relative h-10 w-10 shrink-0 text-ink-soft hover:bg-black/5 hover:text-ink"
+            className={cn(
+              "relative shrink-0 text-ink-soft hover:bg-black/5 hover:text-ink",
+              grande ? "h-12 w-12" : "h-10 w-10"
+            )}
             aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} não lidas` : "Notificações"}
           >
-            <Bell className="h-5 w-5" />
+            <Bell className={grande ? "size-[26px]" : "h-5 w-5"} />
             {naoLidas > 0 && (
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-chart-danger ring-2 ring-white" />
             )}

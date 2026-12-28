@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { EVENTO_ABRIR_AGENTE } from "@/lib/agenteAjudaEvento";
 import Ajuda from "./index";
 
 vi.mock("@/lib/ajudaLacunas", () => ({ registrarPerguntaSemResposta: vi.fn() }));
@@ -45,6 +46,15 @@ describe("Central de ajuda (SPEC 154)", () => {
     await user.type(screen.getByLabelText("Buscar na ajuda"), "zzzz");
     await user.click(screen.getByRole("button", { name: "Enviar feedback" }));
     expect(screen.getByTestId("feedback-aberto")).toBeInTheDocument();
+  });
+
+  it("o chat de dúvidas abre de dentro da ajuda", async () => {
+    const abriu = vi.fn();
+    window.addEventListener(EVENTO_ABRIR_AGENTE, abriu);
+    const user = abrir();
+    await user.click(screen.getByRole("button", { name: "Perguntar no chat" }));
+    expect(abriu).toHaveBeenCalled();
+    window.removeEventListener(EVENTO_ABRIR_AGENTE, abriu);
   });
 
   it("vindo do ? de uma tela, mostra os artigos dela primeiro", () => {

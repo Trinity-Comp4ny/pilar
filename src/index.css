@@ -140,7 +140,12 @@
      é o PullToRefresh, que só refaz as consultas. */
   @media (pointer: coarse) {
     html {
-      overscroll-behavior-y: contain;
+      overscroll-behavior: none;
+    }
+
+    html,
+    body {
+      overflow-x: clip;
     }
   }
 }

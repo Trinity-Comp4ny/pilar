@@ -192,21 +192,24 @@ export default function Inicio() {
         ) : painel.data && aba === "hoje" ? (
           <>
             {renderHero(null)}
-            <FaixaIndicadores data={painel.data} />
             <Hoje data={painel.data} />
           </>
         ) : painel.data ? (
-          <PainelGrid
-            key={editando ? "edicao" : "leitura"}
-            data={painel.data}
-            layout={layout}
-            editando={editando}
-            salvando={salvando}
-            onEditar={setEditando}
-            onSalvar={salvar}
-            onRestaurar={restaurarPadrao}
-            hero={renderHero}
-          />
+          <>
+            {/* Os números do mês moram em Empresa; a saudação e os agentes, só em Hoje. */}
+            {!editando && <FaixaIndicadores data={painel.data} />}
+            <PainelGrid
+              key={editando ? "edicao" : "leitura"}
+              data={painel.data}
+              layout={layout}
+              editando={editando}
+              salvando={salvando}
+              onEditar={setEditando}
+              onSalvar={salvar}
+              onRestaurar={restaurarPadrao}
+              hero={editando ? renderHero : undefined}
+            />
+          </>
         ) : null}
       </div>
     </PageLayout>
