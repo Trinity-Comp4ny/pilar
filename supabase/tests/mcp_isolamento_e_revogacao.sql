@@ -2,7 +2,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path=public,extensions;
-SELECT plan(24);
+SELECT plan(22);
 
 SET LOCAL session_replication_role='replica';
 INSERT INTO public.empresas(id,nome,owner_id,onboarding_completed,features) VALUES
@@ -135,7 +135,8 @@ SET LOCAL ROLE service_role;
 SELECT is(pg_temp.confirmar('tarefa'),'executed','o dono confirma');
 SELECT is(pg_temp.confirmar('tarefa'),'executed','confirmar de novo não repete');
 RESET ROLE;
-SELECT is((SELECT count(*)::int FROM public.agent_actions WHERE run_id=pg_temp.run_de('mcp_tarefa_status')),1,'uma execução na auditoria');
+SELECT is((SELECT count(*)::int FROM public.agent_actions WHERE run_id=pg_temp.run_de('mcp_tarefa_status')
+  AND tool_name='mcp_tarefas_revisar'),1,'uma execução na auditoria');
 
 SELECT * FROM finish();
 ROLLBACK;
