@@ -6,13 +6,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const h = vi.hoisted(() => ({
   resposta: { data: [] as object[] | null, error: null as object | null },
   eq: vi.fn(),
+  not: vi.fn(),
+  limit: vi.fn(),
   rpc: vi.fn(),
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" }, profile: { empresa_id: "e1" } }) }));
 vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {
     eq: (...a: unknown[]) => (h.eq(...a), chain),
-    limit: async () => h.resposta,
+    not: (...a: unknown[]) => (h.not(...a), chain),
+    limit: async (n: number) => (h.limit(n), h.resposta),
   };
   for (const m of ["select", "in", "order"]) chain[m] = () => chain;
   return { supabase: { from: () => chain, rpc: h.rpc } };
@@ -20,10 +23,10 @@ vi.mock("@/integrations/supabase/client", () => {
 
 import { PedidosDoApp } from "./PedidosDoApp";
 
-const abrir = () =>
+const abrir = (props: { excluir?: string[]; completo?: boolean } = {}) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <PedidosDoApp clientId="app1" />
+      <PedidosDoApp {...props} />
     </QueryClientProvider>
   );
 const pedido = (id: string, status: string, agent_type = "mcp_projeto_status") => ({
@@ -36,7 +39,7 @@ const pedido = (id: string, status: string, agent_type = "mcp_projeto_status") =
 describe("PedidosDoApp", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("lista o que o aplicativo pediu e o desfecho, só deste aplicativo", async () => {
+  it("lista o que o aplicativo pediu e o desfecho", async () => {
     h.resposta = {
       data: [
         pedido("1", "pending_review"),
@@ -52,7 +55,8 @@ describe("PedidosDoApp", () => {
     expect(screen.getByText("Recusado")).toBeInTheDocument();
     expect(screen.getByText("Sem retorno")).toBeInTheDocument();
     expect(screen.getByText("Registrar lançamento")).toBeInTheDocument();
-    expect(h.eq).toHaveBeenCalledWith("input->>client_id", "app1");
+    expect(h.not).not.toHaveBeenCalled();
+    expect(h.limit).toHaveBeenCalledWith(3);
   });
 
   it("vazio e erro são ditos", async () => {
@@ -87,5 +91,22 @@ describe("PedidosDoApp", () => {
     expect(screen.getByText("Desfeito")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
     expect(h.rpc).toHaveBeenCalledWith("mcp_tarefas_desfazer", { p_run_id: "9" });
+  });
+
+  it("o histórico separa por dia, deixa os outros apps de fora e pagina", async () => {
+    const agora = new Date().toISOString();
+    h.resposta = {
+      data: Array.from({ length: 20 }, (_, i) => ({
+        ...pedido(String(i), "rejected"),
+        created_at: i === 0 ? agora : "2026-01-02T12:00:00Z",
+      })),
+      error: null,
+    };
+    abrir({ completo: true, excluir: ["outro1", "outro2"] });
+    expect(await screen.findByRole("heading", { name: "Hoje" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "02/01/2026" })).toBeInTheDocument();
+    expect(h.not).toHaveBeenCalledWith("input->>client_id", "in", "(outro1,outro2)");
+    await userEvent.click(screen.getByRole("button", { name: "Ver mais" }));
+    expect(h.limit).toHaveBeenCalledWith(40);
   });
 });

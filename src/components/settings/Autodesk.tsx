@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Box } from "lucide-react";
+import { Linha } from "./integracoes/Linha";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { supabase } from "@/lib/supabase";
 import { invocar } from "@/lib/googleDrive";
@@ -28,7 +29,7 @@ async function conectarAutodesk(disciplina?: string) {
   window.location.assign(url);
 }
 
-export function AutodeskCard() {
+export function LinhaAutodesk() {
   const cache = useQueryClient();
   const status = useEstadoAutodesk();
   const [confirmar, setConfirmar] = useState(false);
@@ -44,31 +45,42 @@ export function AutodeskCard() {
     },
     onError: mensagem,
   });
+  const conectado = !!status.data?.conectado;
+  const [tom, estado] = status.isLoading
+    ? (["neutral", "Verificando"] as const)
+    : status.isError
+      ? (["danger", "Sem resposta agora"] as const)
+      : conectado
+        ? (["done", "Conectado"] as const)
+        : status.data?.configurado
+          ? (["neutral", "Não conectado"] as const)
+          : (["neutral", "Ainda não disponível"] as const);
   return (
-    <Card>
-      <CardContent className="space-y-2 pt-6">
-        <h3 className="font-semibold">Autodesk</h3>
-        <p className="text-sm text-muted-foreground">
-          {status.data?.conectado
-            ? "Conta conectada. Vincule projetos, pastas e arquivos nas disciplinas."
-            : "Conecte sua conta para escolher projetos, pastas e arquivos da Autodesk."}
-        </p>
-        {status.isError ? (
-          <Button onClick={() => status.refetch()}>Tentar novamente</Button>
-        ) : (
-          <Button
-            disabled={action.isPending || !status.data || (!status.data.configurado && !status.data.conectado)}
-            variant={status.data?.conectado ? "outline" : "brand"}
-            onClick={() => (status.data?.conectado ? setConfirmar(true) : action.mutate())}
-          >
-            {status.data?.conectado
-              ? "Desconectar"
-              : status.data && !status.data.configurado
-                ? "Aguardando configuração"
-                : "Conectar Autodesk"}
-          </Button>
-        )}
-      </CardContent>
+    <>
+      <Linha
+        icone={Box}
+        nome="Autodesk"
+        tom={tom}
+        estado={estado}
+        menu={conectado ? [{ rotulo: "Desconectar", onSelecionar: () => setConfirmar(true) }] : undefined}
+        acao={
+          status.isError ? (
+            <Button variant="outline" size="sm" onClick={() => status.refetch()}>
+              Tentar novamente
+            </Button>
+          ) : !conectado && status.data?.configurado ? (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label="Conectar Autodesk"
+              loading={action.isPending}
+              onClick={() => action.mutate()}
+            >
+              Conectar
+            </Button>
+          ) : null
+        }
+      />
       <ConfirmDialog
         open={confirmar}
         onOpenChange={setConfirmar}
@@ -80,7 +92,7 @@ export function AutodeskCard() {
         description="A Pilar para de acompanhar as versões dos arquivos vinculados. Nada muda na sua conta Autodesk."
         confirmText="Desconectar"
       />
-    </Card>
+    </>
   );
 }
 

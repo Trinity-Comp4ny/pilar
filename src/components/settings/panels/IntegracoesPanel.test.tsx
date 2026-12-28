@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const h = vi.hoisted(() => ({
   isAdmin: true,
+  apps: [] as unknown[],
+  revogar: vi.fn(),
   status: { data: { conectado: false, email: null, conectadoEm: null }, isLoading: false, isError: false } as Record<
     string,
     unknown
@@ -25,9 +27,21 @@ const h = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("../AppsConectadosCard", () => ({ AppsConectadosCard: () => null }));
-vi.mock("../ResumoFontes", () => ({ ResumoFontes: () => null }));
-vi.mock("../Autodesk", () => ({ AutodeskCard: () => null }));
+vi.mock("../integracoes/appsDeIa", () => ({
+  useAppsDeIa: () => ({ data: h.apps, isLoading: false, isError: false, refetch: vi.fn() }),
+  revogarConexao: h.revogar,
+}));
+vi.mock("../integracoes/DetalheApp", () => ({
+  DetalheApp: ({ onVerHistorico }: { onVerHistorico: () => void }) => (
+    <button type="button" onClick={onVerHistorico}>
+      Ver histórico
+    </button>
+  ),
+}));
+vi.mock("../PedidosDoApp", () => ({
+  PedidosDoApp: ({ excluir }: { excluir: string[] }) => <p>histórico sem {excluir.join(",")}</p>,
+}));
+vi.mock("../Autodesk", () => ({ LinhaAutodesk: () => null }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: h.isAdmin }) }));
 vi.mock("@/hooks/useGoogleDrive", () => ({ CHAVE_STATUS_DRIVE: ["s"], useStatusDrive: () => h.status }));
 vi.mock("@/lib/googleDrive", () => ({ conectarGoogleDrive: h.conectar, desconectarDrive: h.desconectar }));
@@ -76,6 +90,7 @@ const abrir = () => {
 beforeEach(() => {
   vi.clearAllMocks();
   h.isAdmin = true;
+  h.apps = [];
   h.status = { data: { conectado: false, email: null, conectadoEm: null }, isLoading: false, isError: false };
   h.conectar.mockResolvedValue(undefined);
   h.desconectar.mockResolvedValue({ ok: true });
@@ -89,6 +104,25 @@ beforeEach(() => {
   h.sincronizar.mockResolvedValue({ ok: true, eventos: 3 });
 });
 
+const conectada = (extra: Record<string, unknown> = {}) => ({
+  data: {
+    conectado: true,
+    reconectar: false,
+    email: "ana@vrz.com",
+    sincronizadoEm: null,
+    lembreteMinutos: 10,
+    ...extra,
+  },
+  isLoading: false,
+  isError: false,
+});
+const gerenciarAgenda = async (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole("button", { name: /^Google Agenda/ }));
+const opcoes = async (user: ReturnType<typeof userEvent.setup>, nome: string, item: string) => {
+  await user.click(screen.getByRole("button", { name: `Opções de ${nome}` }));
+  await user.click(await screen.findByRole("menuitem", { name: item }));
+};
+
 describe("IntegracoesPanel: Google Agenda", () => {
   it("qualquer pessoa conecta a própria agenda, mesmo sem ser admin", async () => {
     h.isAdmin = false;
@@ -97,26 +131,21 @@ describe("IntegracoesPanel: Google Agenda", () => {
     expect(h.conectarAgenda).toHaveBeenCalled();
   });
 
-  it("acesso revogado no Google pede para reconectar", () => {
-    h.agenda = {
-      data: { conectado: true, reconectar: true, email: "ana@vrz.com" },
-      isLoading: false,
-      isError: false,
-    };
-    abrir();
+  it("acesso revogado no Google pede para reconectar", async () => {
+    h.agenda = conectada({ reconectar: true });
+    const user = abrir();
+    expect(screen.getByText("Conecte de novo")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Conectar Google Agenda" }));
+    expect(h.conectarAgenda).toHaveBeenCalled();
+    await gerenciarAgenda(user);
     expect(screen.getByText(/recusou o acesso/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reconectar Google Agenda" })).toBeInTheDocument();
   });
 
-  it("conectado mostra a conta e desconecta com confirmação", async () => {
-    h.agenda = {
-      data: { conectado: true, reconectar: false, email: "ana@vrz.com", sincronizadoEm: null, lembreteMinutos: 10 },
-      isLoading: false,
-      isError: false,
-    };
+  it("conectado mostra a conta e desconecta pelo menu, com confirmação", async () => {
+    h.agenda = conectada();
     const user = abrir();
-    expect(screen.getByText("ana@vrz.com")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Desconectar" }));
+    expect(screen.getByText("Conectado · ana@vrz.com")).toBeInTheDocument();
+    await opcoes(user, "Google Agenda", "Desconectar");
     await user.click(screen.getByRole("button", { name: "Desconectar" }));
     await waitFor(() => expect(h.desconectarAgenda).toHaveBeenCalled());
     expect(h.toast.success).toHaveBeenCalledWith("Google Agenda desconectado", expect.anything());
@@ -149,6 +178,7 @@ describe("IntegracoesPanel: Google Agenda", () => {
       },
     ];
     const user = abrir();
+    await gerenciarAgenda(user);
     const lista = screen.getByRole("list", { name: "Agendas do Google" });
     expect(within(lista).getByText("principal")).toBeInTheDocument();
     expect(within(lista).getByText("só leitura")).toBeInTheDocument();
@@ -167,6 +197,7 @@ describe("IntegracoesPanel: Google Agenda", () => {
       isError: false,
     };
     const user = abrir();
+    await gerenciarAgenda(user);
     const seletor = screen.getByRole("combobox", { name: "Avisar antes das reuniões" });
     expect(seletor).toHaveTextContent("10 minutos antes");
     await user.click(seletor);
@@ -189,6 +220,7 @@ describe("IntegracoesPanel: Google Agenda", () => {
       isError: false,
     };
     const user = abrir();
+    await gerenciarAgenda(user);
     const seletor = screen.getByRole("combobox", { name: "Quem da empresa vê a minha agenda" });
     expect(seletor).toHaveTextContent("Só ocupado");
     await user.click(seletor);
@@ -228,10 +260,43 @@ describe("IntegracoesPanel: Google Drive", () => {
       isError: false,
     };
     const user = abrir();
-    expect(screen.getByText("drive@vrz.com")).toBeInTheDocument();
+    expect(screen.getByText("Conectado · drive@vrz.com")).toBeInTheDocument();
+    await opcoes(user, "Google Drive", "Desconectar");
     await user.click(screen.getByRole("button", { name: "Desconectar" }));
-    await user.click(await screen.findByRole("button", { name: "Desconectar" }));
     await waitFor(() => expect(h.desconectar).toHaveBeenCalled());
     expect(h.toast.success).toHaveBeenCalledWith("Google Drive desconectado", expect.anything());
+  });
+});
+
+describe("IntegracoesPanel: apps de IA", () => {
+  const app = {
+    nome: "Claude",
+    atual: { id: "novo" },
+    antigas: [{ id: "velho" }],
+  };
+
+  it("sem app, diz que não há nenhum", () => {
+    abrir();
+    expect(screen.getByText("Nenhum conectado")).toBeInTheDocument();
+  });
+
+  it("uma linha por app; abre os detalhes e o histórico, e volta", async () => {
+    h.apps = [app, { nome: "Outro", atual: { id: "x" }, antigas: [] }];
+    const user = abrir();
+    await user.click(screen.getByRole("button", { name: /^Claude/ }));
+    await user.click(screen.getByRole("button", { name: "Ver histórico" }));
+    expect(screen.getByText("histórico sem x")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByRole("list", { name: "Integrações" })).toBeInTheDocument();
+  });
+
+  it("desconectar tira todas as conexões do app", async () => {
+    h.apps = [app];
+    const user = abrir();
+    await opcoes(user, "Claude", "Desconectar");
+    await user.click(screen.getByRole("button", { name: "Desconectar" }));
+    await waitFor(() => expect(h.revogar).toHaveBeenCalledTimes(2));
+    expect(h.revogar.mock.calls).toEqual([["novo"], ["velho"]]);
   });
 });

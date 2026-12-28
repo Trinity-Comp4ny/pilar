@@ -14,7 +14,7 @@ vi.mock("@/lib/googleDrive", () => ({ invocar }));
 vi.mock("@/lib/supabase", () => ({ supabase: { rpc, from } }));
 vi.mock("sonner", () => ({ toast }));
 
-import { AutodeskCard, AutodeskDisciplina } from "./Autodesk";
+import { LinhaAutodesk, AutodeskDisciplina } from "./Autodesk";
 
 function montar(ui: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -27,11 +27,16 @@ beforeEach(() => {
   rpc.mockResolvedValue({ data: [], error: null });
 });
 
-describe("AutodeskCard", () => {
+describe("LinhaAutodesk", () => {
   it("mostra a configuração pendente", async () => {
     invocar.mockResolvedValue({ configurado: false, conectado: false });
-    montar(<AutodeskCard />);
-    expect(await screen.findByRole("button", { name: "Aguardando configuração" })).toBeDisabled();
+    montar(
+      <ul>
+        <LinhaAutodesk />
+      </ul>
+    );
+    expect(await screen.findByText("Ainda não disponível")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("permite desconectar e atualiza o status", async () => {
@@ -39,8 +44,13 @@ describe("AutodeskCard", () => {
       .mockResolvedValueOnce({ configurado: true, conectado: true })
       .mockResolvedValueOnce({})
       .mockResolvedValueOnce({ configurado: true, conectado: false });
-    const user = montar(<AutodeskCard />);
-    await user.click(await screen.findByRole("button", { name: "Desconectar" }));
+    const user = montar(
+      <ul>
+        <LinhaAutodesk />
+      </ul>
+    );
+    await user.click(await screen.findByRole("button", { name: "Opções de Autodesk" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Desconectar" }));
     expect(invocar).toHaveBeenCalledTimes(1);
     const dialogo = await screen.findByRole("alertdialog");
     await user.click(within(dialogo).getByRole("button", { name: "Desconectar" }));
@@ -53,7 +63,11 @@ describe("AutodeskCard", () => {
       .mockRejectedValueOnce(new Error("Indisponível"))
       .mockResolvedValueOnce({ configurado: true, conectado: false })
       .mockRejectedValueOnce(new Error("Consentimento indisponível"));
-    const user = montar(<AutodeskCard />);
+    const user = montar(
+      <ul>
+        <LinhaAutodesk />
+      </ul>
+    );
     await user.click(await screen.findByRole("button", { name: "Tentar novamente" }));
     await user.click(await screen.findByRole("button", { name: "Conectar Autodesk" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Consentimento indisponível"));

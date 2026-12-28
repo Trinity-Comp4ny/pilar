@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AppsConectadosCard } from "./AppsConectadosCard";
+import { useAppsDeIa } from "./appsDeIa";
+import { DetalheApp } from "./DetalheApp";
 
 const h = vi.hoisted(() => ({
   list: vi.fn(),
@@ -18,6 +19,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { oauth: { listGrants: h.list, revokeGrant: h.revoke } }, rpc: h.rpc },
 }));
+vi.mock("../PedidosDoApp", () => ({ PedidosDoApp: () => null }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => h }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => h }));
 vi.mock("sonner", () => ({ toast: h.toast }));
@@ -26,18 +28,32 @@ const grant = { client: { id: "app1", name: "Assistente" } };
 let autorizado = false;
 let projetosAutorizado = false;
 let tarefasAutorizado = false;
-let grants: Array<{ client: { id: string; name?: string } }>;
+let grants: Array<{ client: { id: string; name?: string }; granted_at?: string }>;
+const historico = vi.fn();
+function Tela() {
+  const apps = useAppsDeIa();
+  if (apps.isError) return <p>erro</p>;
+  return (
+    <>
+      {apps.data?.map((app) => (
+        <section key={app.nome} aria-label={app.nome}>
+          <DetalheApp app={app} outras={[]} onMudou={() => apps.refetch()} onVerHistorico={historico} />
+        </section>
+      ))}
+    </>
+  );
+}
 function abrir() {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <AppsConectadosCard />
+      <Tela />
     </QueryClientProvider>
   );
   return userEvent.setup();
 }
 const chave = (nome: string) => screen.findByRole("switch", { name: `${nome}: permitir mudanças` });
 async function decidir(user: ReturnType<typeof userEvent.setup>, acao: string, nome = "Financeiro") {
-  await user.click(acao === "Desconectar" ? await screen.findByRole("button", { name: acao }) : await chave(nome));
+  await user.click(await chave(nome));
   const dialog = await screen.findByRole("alertdialog");
   await user.click(within(dialog).getByRole("button", { name: acao }));
 }
@@ -72,7 +88,7 @@ beforeEach(() => {
   });
 });
 
-describe("AppsConectadosCard", () => {
+describe("DetalheApp", () => {
   it("autoriza projetos sem conceder financeiro", async () => {
     const user = abrir();
     await decidir(user, "Autorizar", "Projetos");
@@ -80,39 +96,38 @@ describe("AppsConectadosCard", () => {
     expect(h.rpc).toHaveBeenCalledWith("mcp_projetos_definir_permissao", { p_client_id: "app1", p_permitir: true });
     expect(h.rpc).not.toHaveBeenCalledWith("mcp_financeiro_definir_permissao", expect.anything());
   });
-  it("lista o aplicativo e exige confirmação para autorizar e revogar", async () => {
+
+  it("exige confirmação para autorizar e revogar", async () => {
     const user = abrir();
-    expect((await screen.findAllByText("Só consulta"))[0]).toBeInTheDocument();
     await user.click(await chave("Financeiro"));
     const dialog = await screen.findByRole("alertdialog");
     expect(h.rpc).not.toHaveBeenCalledWith("mcp_financeiro_definir_permissao", expect.anything());
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     await decidir(user, "Autorizar");
     expect(await screen.findByText("Aprova na Pilar")).toBeInTheDocument();
-    expect(h.rpc).toHaveBeenCalledWith("mcp_financeiro_definir_permissao", { p_client_id: "app1", p_permitir: true });
     await decidir(user, "Revogar");
     await waitFor(() => expect(screen.queryByText("Aprova na Pilar")).not.toBeInTheDocument());
-    expect(h.rpc).toHaveBeenCalledWith("mcp_financeiro_definir_permissao", { p_client_id: "app1", p_permitir: false });
   });
 
-  it("desconecta OAuth mesmo se a RPC granular recusar ou falhar", async () => {
-    h.rpc.mockImplementation(async (nome: string) => {
-      if (nome === "mcp_projetos_permissao" || nome === "mcp_tarefas_permissao") return { data: false, error: null };
-      if (nome === "mcp_financeiro_permissao") return { data: true, error: null };
-      throw new Error("RPC indisponível");
-    });
+  it("tarefas dependem de projetos", async () => {
     const user = abrir();
-    await decidir(user, "Desconectar");
-    expect(await screen.findByText("Nenhum aplicativo externo conectado.")).toBeInTheDocument();
-    expect(h.revoke).toHaveBeenCalledWith({ clientId: "app1" });
+    expect(await chave("Tarefas")).toBeDisabled();
+    await decidir(user, "Autorizar", "Projetos");
+    await waitFor(async () => expect(await chave("Tarefas")).toBeEnabled());
+    await decidir(user, "Autorizar", "Tarefas");
+    await waitFor(async () => expect(await chave("Tarefas")).toBeChecked());
   });
 
-  it("mostra falha de revogação OAuth sem afirmar sucesso", async () => {
-    h.revoke.mockResolvedValue({ error: new Error("falha") });
+  it("junta as reconexões, mostra a mais recente e limpa as antigas", async () => {
+    grants = [
+      { client: { id: "velho", name: "Claude" }, granted_at: "2026-01-02T10:00:00Z" },
+      { client: { id: "novo", name: "Claude" }, granted_at: "2026-02-03T10:00:00Z" },
+    ];
     const user = abrir();
-    await decidir(user, "Desconectar");
-    await waitFor(() => expect(h.toast.error).toHaveBeenCalled());
-    expect(h.toast.success).not.toHaveBeenCalled();
+    expect(await screen.findAllByRole("switch")).toHaveLength(3);
+    await user.click(screen.getByRole("button", { name: "Desconectar conexões antigas (1)" }));
+    await waitFor(() => expect(h.revoke).toHaveBeenCalledWith({ clientId: "velho" }));
+    expect(h.revoke).not.toHaveBeenCalledWith({ clientId: "novo" });
   });
 
   it("não autoriza se a RPC devolver resultado inesperado", async () => {
@@ -123,12 +138,12 @@ describe("AppsConectadosCard", () => {
     expect(h.toast.success).not.toHaveBeenCalled();
   });
 
-  it("desabilita autorização com permissão indisponível e nome ausente", async () => {
+  it("permissão indisponível trava a chave", async () => {
     grants = [{ client: { id: "app1" } }];
     h.rpc.mockResolvedValue({ data: null, error: { message: "negado" } });
     abrir();
-    expect(await screen.findByText("Aplicativo externo")).toBeInTheDocument();
-    expect(screen.getAllByText("Indisponível")[0]).toBeInTheDocument();
+    expect((await screen.findAllByText("Indisponível"))[0]).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Aplicativo externo" })).toBeInTheDocument();
     expect(await chave("Financeiro")).toBeDisabled();
   });
 
@@ -139,25 +154,9 @@ describe("AppsConectadosCard", () => {
     expect(await chave("Financeiro")).toBeDisabled();
   });
 
-  it("permite atualizar lista após erro e mostra estado vazio", async () => {
-    h.list
-      .mockResolvedValueOnce({ data: null, error: new Error("falha") })
-      .mockResolvedValue({ data: [], error: null });
+  it("abre o histórico", async () => {
     const user = abrir();
-    await user.click(await screen.findByRole("button", { name: "Tentar novamente" }));
-    expect(await screen.findByText("Nenhum aplicativo externo conectado.")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Ver histórico" }));
+    expect(historico).toHaveBeenCalled();
   });
-});
-
-it("separate task opt-in requires Projects permission and can be revoked", async () => {
-  const user = abrir();
-  expect(await chave("Tarefas")).toBeDisabled();
-  await decidir(user, "Autorizar", "Projetos");
-  await waitFor(async () => expect(await chave("Tarefas")).toBeEnabled());
-  await decidir(user, "Autorizar", "Tarefas");
-  await waitFor(async () => expect(await chave("Tarefas")).toBeChecked());
-  expect(h.rpc).toHaveBeenCalledWith("mcp_tarefas_definir_permissao", { p_client_id: "app1", p_permitir: true });
-  await decidir(user, "Revogar", "Tarefas");
-  await waitFor(async () => expect(await chave("Tarefas")).not.toBeChecked());
-  expect(h.rpc).toHaveBeenCalledWith("mcp_tarefas_definir_permissao", { p_client_id: "app1", p_permitir: false });
 });

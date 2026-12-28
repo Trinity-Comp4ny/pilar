@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { PontoStatus } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { formatDateTimeCurto } from "@/lib/format";
+import { formatDate, formatDateTimeCurto } from "@/lib/format";
 import { ehStatusTarefa, tituloTarefas } from "@/lib/pedidosMcp";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import type { StatusTone } from "@/lib/status";
@@ -15,7 +15,8 @@ const TIPOS: Record<string, string> = {
   mcp_tarefa_status: "Mudar status de tarefas",
   mcp_lancamento_financeiro: "Registrar lançamento",
 };
-const LIMITE = 5;
+const ULTIMOS = 3;
+const PAGINA = 20;
 
 type Pedido = { agent_type: string; status: string; result: unknown };
 
@@ -42,24 +43,37 @@ function situacao(pedido: Pedido): [StatusTone, string] {
   return ["neutral", "Sem retorno"];
 }
 
-/** Os últimos pedidos deste aplicativo, com a volta atrás do que já foi aplicado. O banco só devolve os seus. */
-export function PedidosDoApp({ clientId }: { clientId: string }) {
+function dia(iso: string, agora = new Date()): string {
+  const data = new Date(iso);
+  const ontem = new Date(agora);
+  ontem.setDate(agora.getDate() - 1);
+  if (data.toDateString() === agora.toDateString()) return "Hoje";
+  if (data.toDateString() === ontem.toDateString()) return "Ontem";
+  return formatDate(iso);
+}
+
+/**
+ * O que os apps de IA pediram, com a volta atrás do que já foi aplicado. O banco só devolve os seus.
+ * Sem `completo`, são os últimos; com ele, o histórico por dia, em páginas.
+ */
+export function PedidosDoApp({ excluir = [], completo = false }: { excluir?: string[]; completo?: boolean }) {
+  const [limite, setLimite] = useState(completo ? PAGINA : ULTIMOS);
   const { user, profile } = useAuth();
   const cache = useQueryClient();
   const [desfazendo, setDesfazendo] = useState<string | null>(null);
   const { data, isError } = useQuery({
-    queryKey: ["pedidos-do-app", clientId, user?.id, profile?.empresa_id],
+    queryKey: ["pedidos-do-app", excluir, limite, user?.id, profile?.empresa_id],
+    placeholderData: keepPreviousData,
     enabled: !!user?.id && !!profile?.empresa_id,
     queryFn: async () => {
-      const { data, error } = await supabase
+      let consulta = supabase
         .from("agent_runs")
         .select("id, agent_type, status, result, created_at")
         .eq("empresa_id", profile!.empresa_id!)
         .eq("created_by", user!.id)
-        .in("agent_type", Object.keys(TIPOS))
-        .eq("input->>client_id", clientId)
-        .order("created_at", { ascending: false })
-        .limit(LIMITE);
+        .in("agent_type", Object.keys(TIPOS));
+      if (excluir.length) consulta = consulta.not("input->>client_id", "in", `(${excluir.join(",")})`);
+      const { data, error } = await consulta.order("created_at", { ascending: false }).limit(limite);
       if (error) throw error;
       return data ?? [];
     },
@@ -83,43 +97,62 @@ export function PedidosDoApp({ clientId }: { clientId: string }) {
   };
 
   if (isError)
-    return <p className="text-xs text-muted-foreground">Não foi possível ver os pedidos deste aplicativo.</p>;
+    return <p className="py-3 text-xs text-muted-foreground">Não foi possível ver os pedidos deste aplicativo.</p>;
   if (!data) return null;
-  if (!data.length) return <p className="text-xs text-muted-foreground">Nenhum pedido ainda.</p>;
+  if (!data.length) return <p className="py-3 text-xs text-muted-foreground">Nenhum pedido ainda.</p>;
+
+  const linha = (p: (typeof data)[number]) => {
+    const [tom, texto] = situacao(p);
+    const podeDesfazer =
+      p.status === "executed" && p.agent_type !== "mcp_lancamento_financeiro" && !resultado(p).desfeito_em;
+    return (
+      <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+        <div className="min-w-0 space-y-0.5">
+          <p className="break-words text-sm text-ink">{descrever(p)}</p>
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+            <time dateTime={p.created_at} className="tabular-nums">
+              {formatDateTimeCurto(p.created_at, completo ? new Date(p.created_at) : undefined)}
+            </time>
+            <PontoStatus tom={tom}>{texto}</PontoStatus>
+          </p>
+        </div>
+        {podeDesfazer && (
+          <Button
+            variant="outline"
+            size="sm"
+            loading={desfazendo === p.id}
+            disabled={desfazendo !== null}
+            onClick={() => void desfazer(p.id, p.agent_type)}
+          >
+            Desfazer
+          </Button>
+        )}
+      </li>
+    );
+  };
+
+  if (!completo) return <ul className="divide-y divide-border">{data.map(linha)}</ul>;
+
+  const dias = new Map<string, typeof data>();
+  for (const p of data) {
+    const chave = dia(p.created_at);
+    dias.set(chave, [...(dias.get(chave) ?? []), p]);
+  }
   return (
-    <div className="space-y-1.5">
-      <p className="text-xs font-medium text-ink-soft">Últimos pedidos</p>
-      <ul className="divide-y divide-border">
-        {data.map((p) => {
-          const [tom, texto] = situacao(p);
-          const podeDesfazer =
-            p.status === "executed" && p.agent_type !== "mcp_lancamento_financeiro" && !resultado(p).desfeito_em;
-          return (
-            <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="min-w-0 space-y-0.5">
-                <p className="break-words text-sm text-ink">{descrever(p)}</p>
-                <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                  <time dateTime={p.created_at} className="tabular-nums">
-                    {formatDateTimeCurto(p.created_at)}
-                  </time>
-                  <PontoStatus tom={tom}>{texto}</PontoStatus>
-                </p>
-              </div>
-              {podeDesfazer && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  loading={desfazendo === p.id}
-                  disabled={desfazendo !== null}
-                  onClick={() => void desfazer(p.id, p.agent_type)}
-                >
-                  Desfazer
-                </Button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <div className="space-y-3">
+      {[...dias].map(([nome, pedidos]) => (
+        <section key={nome} className="space-y-1.5">
+          <h4 className="text-xs text-muted-foreground">{nome}</h4>
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card px-4">{pedidos.map(linha)}</ul>
+        </section>
+      ))}
+      {data.length === limite && (
+        <div className="flex justify-center">
+          <Button variant="outline" size="sm" onClick={() => setLimite(limite + PAGINA)}>
+            Ver mais
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -18,11 +18,11 @@ Agentes externos.
 ## Arquivos e integrações
 
 - Leitura que falhou aparece em vermelho, com a última leitura boa e o que fazer.
-- Configurações, Integrações abre com **Fontes**: o que a Pilar faz com cada uma e o estado agora. Fonte que não
-  respondeu não aparece como conectada.
+- Configurações, Integrações é uma linha por serviço, com o estado agora (28/12; substitui o cartão **Fontes**).
+  Fonte que não respondeu não aparece como conectada. O extrato bancário saiu da lista por ser envio manual.
 - Desconectar a Autodesk pede confirmação.
-- Cada aplicativo de IA externo mostra os últimos cinco pedidos de alteração e o desfecho. São os pedidos da própria
-  pessoa, pelas regras de acesso que já existiam em `agent_runs`.
+- Cada aplicativo de IA externo aparece uma vez, com os últimos três pedidos e um histórico por dia. São os pedidos
+  da própria pessoa, pelas regras de acesso que já existiam em `agent_runs`.
 
 ## Fora do escopo
 

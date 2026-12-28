@@ -17,6 +17,8 @@ const { auth, oauth, irPara } = vi.hoisted(() => ({
     getAuthorizationDetails: vi.fn(),
     approveAuthorization: vi.fn(),
     denyAuthorization: vi.fn(),
+    listGrants: vi.fn(),
+    revokeGrant: vi.fn(),
   },
   irPara: vi.fn(),
 }));
@@ -70,7 +72,7 @@ describe("tela de autorização do conector (SPEC 151)", () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "Conectar ChatGPT à Pilar" })).toBeInTheDocument();
     expect(screen.getByText("Escritório Exemplo")).toBeInTheDocument();
-    expect(screen.getByText("Criar, alterar ou apagar nada na Pilar")).toBeInTheDocument();
+    expect(screen.getByText("Mudar nada antes de você ligar em Configurações, Integrações")).toBeInTheDocument();
     expect(screen.getByText("chatgpt.com")).toBeInTheDocument();
     expect(oauth.getAuthorizationDetails).toHaveBeenCalledWith(ID);
   });
@@ -158,5 +160,28 @@ describe("tela de autorização do conector (SPEC 151)", () => {
     expect(auth.signOut).toHaveBeenCalled();
     expect(await screen.findByTestId("login")).toBeInTheDocument();
     expect(sessionStorage.getItem("pilar_oauth_autorizacao")).toBe(ID);
+  });
+
+  it("a conexão nova substitui as antigas do mesmo app, e só as dele", async () => {
+    oauth.getAuthorizationDetails.mockResolvedValue({
+      data: { ...detalhes, client: { ...detalhes.client, id: "novo", name: "ChatGPT" } },
+      error: null,
+    });
+    oauth.listGrants.mockResolvedValue({
+      data: [
+        { client: { id: "novo", name: "ChatGPT" } },
+        { client: { id: "velho", name: "ChatGPT" } },
+        { client: { id: "outro", name: "Claude" } },
+      ],
+      error: null,
+    });
+    oauth.approveAuthorization.mockResolvedValue({
+      data: { redirect_url: "https://chatgpt.com/cb?code=1" },
+      error: null,
+    });
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Permitir acesso" }));
+    await waitFor(() => expect(irPara).toHaveBeenCalled());
+    expect(oauth.revokeGrant.mock.calls).toEqual([[{ clientId: "velho" }]]);
   });
 });
