@@ -584,7 +584,12 @@ export function MapaTab({ toolbarSlot }: { toolbarSlot?: HTMLElement | null } = 
               </Suspense>
             </div>
             {filtrados.length > 0 && (
-              <MapaLista itens={filtrados} naArea={(p) => estaNaArea(p, area)} onEscolher={irAte} />
+              <MapaLista
+                corDe={(p) => STATUS_MARKER_COLORS[p.status] ?? "hsl(var(--status-unknown))"}
+                itens={filtrados}
+                naArea={(p) => estaNaArea(p, area)}
+                onEscolher={irAte}
+              />
             )}
           </div>
         </>
