@@ -5,8 +5,8 @@ existem (404), com `Vary: Accept`. O Firebase Hosting serve arquivo estático e 
 header, então essas duas respostas passam por um serviço pequeno no Cloud Run
 (`apps/marketing/server/`). O resto do site continua estático.
 
-**Estado: desligado.** Sem a variável `MARKETING_MARKDOWN_SERVICE`, a publicação é a de sempre.
-O que já vale sem ligar: `/index.md`, `/404.md` e o `<link rel="alternate">` na home.
+**Estado: ligado em produção desde 28/12/2026.** Sem a variável `MARKETING_MARKDOWN_SERVICE`, a
+publicação é a estática de sempre. Em staging segue desligado.
 
 ## O que muda ao ligar
 
@@ -23,7 +23,15 @@ O que já vale sem ligar: `/index.md`, `/404.md` e o `<link rel="alternate">` na
    Região: `southamerica-east1`, ou `MARKETING_MARKDOWN_REGION`.
 4. Publicar o site. O smoke confere o Markdown na home e no 404.
 
-O passo de deploy no Cloud Run ainda não rodou contra um projeto real: conferir no primeiro uso.
+A organização do GCP não deixa dar acesso a `allUsers` (política de domínio). Por isso a
+publicação usa `--no-invoker-iam-check`, que abre só este serviço, e testa a URL dele antes de
+apontar o site para lá. Na primeira vez, sem isso, a home respondeu 403 (28/12/2026). Projetos
+novos também pedem o papel `Cloud Run Builder` na conta padrão do Compute Engine, e
+`Service Usage Consumer` na conta de deploy.
+
+## Se a home sair do ar
+
+Apagar a variável e publicar, ou voltar a versão anterior no histórico do Firebase Hosting.
 
 ## Desligar
 

@@ -129,6 +129,36 @@ describe("sinais para agentes", () => {
     expect(llms).toContain("How an agent should call it");
   });
 
+  it("o serviço repete os headers de segurança do Hosting, sem perder o no-cache", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "pilar-md-"));
+    for (const nome of ["index.html", "index.md", "404.html", "404.md"]) writeFileSync(join(pasta, nome), nome);
+    writeFileSync(
+      join(pasta, "headers.json"),
+      JSON.stringify([
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Cache-Control", value: "public, max-age=3600" },
+      ])
+    );
+    const servidor = criarServidor(pasta);
+    await new Promise<void>((ok) => servidor.listen(0, ok));
+    try {
+      const { port } = servidor.address() as { port: number };
+      const resposta = await fetch(`http://127.0.0.1:${port}/nao-existe`);
+      expect(resposta.headers.get("x-frame-options")).toBe("DENY");
+      expect(resposta.headers.get("cache-control")).toBe("no-cache");
+    } finally {
+      servidor.close();
+      rmSync(pasta, { recursive: true, force: true });
+    }
+  });
+
+  it("a publicação testa o serviço antes de apontar o site para ele", () => {
+    const workflow = ler(".github/workflows/deploy-firebase-hosting.yml");
+    expect(workflow).toContain("--no-invoker-iam-check");
+    expect(workflow.indexOf('"$URL/"')).toBeGreaterThan(workflow.indexOf("gcloud run deploy"));
+    expect(workflow.indexOf('"$URL/"')).toBeLessThan(workflow.indexOf("deploy --only hosting"));
+  });
+
   it("o 404 em Markdown aponta para llms.txt e sitemap", () => {
     const pagina = ler("apps/marketing/public/404.md");
     expect(pagina).toContain("/llms.txt");
