@@ -13,7 +13,7 @@ const contaKey = (obraId: string) => ["obra_conta", obraId] as const;
  * (ADR 0013). Ao mexer numa despesa, invalidar também as views que somam receita:
  * lista financeira, dashboard e a margem/rentabilidade do projeto.
  */
-function invalidarFinancas(qc: QueryClient) {
+export function invalidarFinancas(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: ["finance-items"] });
   qc.invalidateQueries({ queryKey: ["finance-data"] });
   qc.invalidateQueries({ queryKey: ["dashboard-rentabilidade"] });

@@ -6563,6 +6563,105 @@ export type Database = {
           },
         ]
       }
+      obra_medicao_empreiteiro: {
+        Row: {
+          aprovado_em: string | null
+          aprovado_por: string | null
+          created_at: string
+          created_by: string | null
+          empresa_id: string
+          fornecedor_id: string
+          id: string
+          lancamento_id: string | null
+          medido_ate: string
+          obra_frente_id: string | null
+          obra_id: string
+          quantidade_aprovada: number | null
+          quantidade_cobrada: number
+          quantidade_diario: number | null
+          servico: string
+          unidade: string
+          updated_at: string
+          valor_unitario: number
+        }
+        Insert: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          created_at?: string
+          created_by?: string | null
+          empresa_id?: string
+          fornecedor_id: string
+          id?: string
+          lancamento_id?: string | null
+          medido_ate: string
+          obra_frente_id?: string | null
+          obra_id: string
+          quantidade_aprovada?: number | null
+          quantidade_cobrada: number
+          quantidade_diario?: number | null
+          servico: string
+          unidade: string
+          updated_at?: string
+          valor_unitario: number
+        }
+        Update: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          created_at?: string
+          created_by?: string | null
+          empresa_id?: string
+          fornecedor_id?: string
+          id?: string
+          lancamento_id?: string | null
+          medido_ate?: string
+          obra_frente_id?: string | null
+          obra_id?: string
+          quantidade_aprovada?: number | null
+          quantidade_cobrada?: number
+          quantidade_diario?: number | null
+          servico?: string
+          unidade?: string
+          updated_at?: string
+          valor_unitario?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_medicao_empreiteiro_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_medicao_empreiteiro_fornecedor_id_fkey"
+            columns: ["fornecedor_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_medicao_empreiteiro_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: true
+            referencedRelation: "obra_conta_lancamento"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_medicao_empreiteiro_obra_frente_id_fkey"
+            columns: ["obra_frente_id"]
+            isOneToOne: false
+            referencedRelation: "obra_frente"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_medicao_empreiteiro_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_orcamento_etapa: {
         Row: {
           created_at: string
@@ -13686,6 +13785,10 @@ export type Database = {
         Returns: string
       }
       _gerar_recorrencias: { Args: { p_empresa?: string }; Returns: number }
+      _medicao_chave: {
+        Args: { p_servico: string; p_unidade: string }
+        Returns: string
+      }
       _meses_da_recorrencia: {
         Args: { p_periodicidade: string }
         Returns: number
@@ -15996,6 +16099,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      rpc_obra_medicao_aprovar: {
+        Args: {
+          p_confirmada_portal?: boolean
+          p_data: string
+          p_id: string
+          p_pago_por?: string
+          p_quantidade: number
+        }
+        Returns: string
       }
       rpc_obra_solicitacao_compra: {
         Args: { p_acao: string; p_dados?: Json; p_obra_id: string }
