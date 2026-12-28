@@ -33,7 +33,6 @@ import {
   ErroGoogle,
   hashDoEstado,
   novoEstado,
-  revogar,
   tokenDeAcesso,
   trocarCodigo,
   urlDeAutorizacao,
@@ -51,6 +50,7 @@ import {
   listarEventos,
   paraLinha,
 } from "../_shared/google-calendar.ts";
+import { desconectarAgenda, desconectarContasEncerradas } from "../_shared/google-agenda-desconectar.ts";
 import { lerAcao } from "./entrada.ts";
 
 const log = createLogger("google-calendar");
@@ -208,17 +208,8 @@ serve(
       }
 
       // desconectar
-      if (conexao) {
-        try {
-          await revogar(await decifrar(conexao.refresh_token_cifrado, amb.chaveToken));
-        } catch (e) {
-          // Revogar é cortesia: a conexão sai daqui de qualquer jeito.
-          log.warn("revogar token no Google falhou", { erro: String(e) });
-        }
-        await svc.from("agenda_eventos_google").delete().eq("usuario_id", user.id);
-        await svc.from("google_agenda_calendarios").delete().eq("usuario_id", user.id);
-        await svc.from("google_agenda_conexoes").delete().eq("usuario_id", user.id);
-      }
+      const desligou = await desconectarAgenda(svc, user.id);
+      if (!desligou.ok) throw new Error(desligou.erro);
       return jsonResponse({ ok: true }, 200, req);
     } catch (e) {
       log.error("falha na ação da Agenda", e, { acao: entrada.data.acao });
@@ -437,6 +428,12 @@ async function sincronizar(svc: SupabaseClient, amb: AmbienteDrive, c: Conexao):
 
 async function rodarCron(amb: AmbienteDrive) {
   const svc = servico();
+  // Antes de copiar qualquer coisa: conta encerrada não sincroniza mais.
+  try {
+    await desconectarContasEncerradas(svc);
+  } catch (e) {
+    log.error("limpar contas encerradas falhou", e);
+  }
   const limite = new Date(Date.now() - CRON_IDADE_MIN * 60 * 1000).toISOString();
   const { data, error } = await svc
     .from("google_agenda_conexoes")

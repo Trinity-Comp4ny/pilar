@@ -19,7 +19,11 @@ import { requireUltraAdmin } from "../_shared/admin-auth.ts";
 import { logAction } from "../_shared/audit.ts";
 import { withSentry } from "../_shared/sentry.ts";
 import { listarAcessos, ultimoAcesso } from "../_shared/ultimo-acesso.ts";
+import { desconectarAgenda } from "../_shared/google-agenda-desconectar.ts";
+import { createLogger } from "../_shared/logger.ts";
 import { lerAcaoEmMassa, lerExclusaoEmpresa, lerNovaEmpresa } from "./entrada.ts";
+
+const log = createLogger("ultra-admin-empresas");
 
 // Espelha universal:true de src/lib/features.ts / _universal_features() no
 // banco (migration 20260845000000). Coberto por teste de sincronia em
@@ -642,6 +646,12 @@ serve(
       if (profErr) return safeErrorResponse(500, "Falha ao ler os usuários da empresa", req);
       if ((profiles ?? []).some((p) => p.role === "ultra_admin" || p.id === userId)) {
         return safeErrorResponse(409, "A empresa tem um ultra admin entre os usuários. Mova esse acesso antes.", req);
+      }
+
+      // Antes de apagar as linhas, que levam a chave embora sem revogar o acesso.
+      for (const p of profiles ?? []) {
+        const r = await desconectarAgenda(svc, p.id);
+        if (!r.ok) log.error("desligar Google Agenda falhou", null, { user_id: p.id, erro: r.erro });
       }
 
       const { error: rpcErr } = await svc.rpc("excluir_empresa_retencao", {

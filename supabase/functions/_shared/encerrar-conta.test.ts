@@ -25,6 +25,8 @@ function falso(opts: { arquivos?: string[]; fatores?: string[]; falhaEm?: string
           return Promise.resolve(resposta(tabela));
         },
       }),
+      // Sem Google conectado.
+      select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }) }),
       update: (valores: Record<string, unknown>) => {
         updates.push(valores);
         const fim = { ...resposta(tabela), is: () => Promise.resolve(resposta(tabela)) };
@@ -69,7 +71,7 @@ Deno.test("nada que a lei manda guardar está na lista do que se apaga", () => {
 Deno.test("desativar bloqueia no Auth sem prazo e marca o perfil", async () => {
   const { svc, chamadas, updates } = falso();
   assertEquals(await desativarConta(svc, ID), { ok: true });
-  assertEquals(chamadas, [`auth ${ID} ban_duration`]);
+  assertEquals(chamadas[0], `auth ${ID} ban_duration`);
   assertEquals(updates[0], { ban_duration: BLOQUEIO_PERMANENTE });
   assert(typeof updates[1].desativado_em === "string");
 });
@@ -82,6 +84,14 @@ Deno.test("exclusão apaga o dado pessoal, a pasta nos buckets e os fatores de 2
   assert(chamadas.includes(`remove user-avatars ${ID}/avatar`));
   assert(chamadas.includes(`remove lgpd-exportacoes ${ID}/avatar`));
   assert(chamadas.includes("mfa f1"));
+});
+
+Deno.test("desativar apaga a agenda do Google da pessoa", async () => {
+  const { svc, chamadas } = falso();
+  await desativarConta(svc, ID);
+  for (const tabela of ["agenda_eventos_google", "google_agenda_calendarios", "google_agenda_conexoes"]) {
+    assert(chamadas.includes(`delete ${tabela}.usuario_id=${ID}`));
+  }
 });
 
 Deno.test("exclusão troca nome e e-mail por valores neutros e bloqueia o login", async () => {

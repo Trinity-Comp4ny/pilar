@@ -8,6 +8,7 @@
  */
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { desconectarAgenda } from "./google-agenda-desconectar.ts";
 
 /** Bloqueio sem prazo: o GoTrue só aceita duração, então 100 anos. */
 export const BLOQUEIO_PERMANENTE = "876000h";
@@ -59,7 +60,7 @@ export const TABELAS_MANTIDAS = [
 
 export type Resultado = { ok: true } | { ok: false; erro: string };
 
-/** Bloqueia o login e tira a conta de equipe, vagas e RLS. Idempotente. */
+/** Bloqueia o login, tira a conta de equipe, vagas e RLS e desliga o Google Agenda. Idempotente. */
 export async function desativarConta(svc: SupabaseClient, userId: string): Promise<Resultado> {
   const { error: authErr } = await svc.auth.admin.updateUserById(userId, { ban_duration: BLOQUEIO_PERMANENTE });
   if (authErr) return { ok: false, erro: `auth: ${authErr.message}` };
@@ -70,7 +71,7 @@ export async function desativarConta(svc: SupabaseClient, userId: string): Promi
     .eq("id", userId)
     .is("desativado_em", null);
   if (error) return { ok: false, erro: `profiles: ${error.message}` };
-  return { ok: true };
+  return desconectarAgenda(svc, userId);
 }
 
 /**

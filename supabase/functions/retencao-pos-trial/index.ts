@@ -23,6 +23,7 @@ import { createLogger } from "../_shared/logger.ts";
 import { withSentryCron } from "../_shared/sentry.ts";
 import { sendEmail, templateRetencaoAviso } from "../_shared/email/index.ts";
 import { cronAutorizado } from "../_shared/cron-auth.ts";
+import { desconectarAgenda } from "../_shared/google-agenda-desconectar.ts";
 import { type EmpresaEmLeitura, proximaAcao } from "./regras.ts";
 
 const log = createLogger("retencao-pos-trial");
@@ -73,6 +74,12 @@ serve(
         if (acao.tipo === "excluir") {
           const { data: profiles } = await admin.from("profiles").select("id").eq("empresa_id", empresa.id);
           const userIds = (profiles ?? []).map((p) => p.id);
+
+          // Antes de apagar as linhas, que levam a chave embora sem revogar o acesso.
+          for (const userId of userIds) {
+            const r = await desconectarAgenda(admin, userId);
+            if (!r.ok) log.error("desligar Google Agenda falhou", null, { user_id: userId, erro: r.erro });
+          }
 
           const { error: rpcErr } = await admin.rpc("excluir_empresa_retencao", {
             p_empresa_id: empresa.id,
