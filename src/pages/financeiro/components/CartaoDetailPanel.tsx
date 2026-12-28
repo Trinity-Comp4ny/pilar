@@ -18,7 +18,7 @@ export function CartaoDetailPanel({ cartao, contas, canEdit, onEdit, onDelete }:
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-semibold">{cartao.nome}</h2>

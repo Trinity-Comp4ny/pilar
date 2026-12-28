@@ -1,20 +1,16 @@
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormDialog } from "@/components/FormDialog";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
-import { Plus } from "lucide-react";
 import { formatCurrencyInput } from "@/lib/currencyUtils";
 import type { ContaItem, CartaoItem } from "../hooks/useContasCartoes";
 
 interface CartaoFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAddClick: () => void;
   // Quando false, o dialog vira controlado sem botão-gatilho próprio (o pai
   // abre via `open`). Usado na Carteira, onde "adicionar cartão" mora na conta.
-  showTrigger?: boolean;
   selectedCartao: CartaoItem | null;
   contas: ContaItem[];
   nome: string;
@@ -35,8 +31,6 @@ interface CartaoFormDialogProps {
 export function CartaoFormDialog({
   open,
   onOpenChange,
-  onAddClick,
-  showTrigger = true,
   selectedCartao,
   contas,
   nome,
@@ -55,17 +49,6 @@ export function CartaoFormDialog({
 }: CartaoFormDialogProps) {
   return (
     <>
-      {showTrigger && (
-        <Button
-          variant="ghost"
-          className="h-6 w-6"
-          onClick={onAddClick}
-          aria-label="Adicionar cartão"
-          data-tour="onb-novo-cartao"
-        >
-          <Plus className="h-3.5 w-3.5" />
-        </Button>
-      )}
       <FormDialog
         open={open}
         onOpenChange={onOpenChange}
