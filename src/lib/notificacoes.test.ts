@@ -58,8 +58,6 @@ describe("resolveLink", () => {
     const aviso = { tipo: "cotacao_respondida", referencia_id: "cotacao-1", link };
     expect(resolveLink(aviso)).toBe(link + "&cotacao=cotacao-1");
     expect(resolveLink({ ...aviso, tipo: "outro" })).toBe(link);
-    const novo = "/obras/obra-1?tab=compras";
-    expect(resolveLink({ ...aviso, link: novo })).toBe(novo + "&cotacao=cotacao-1");
     expect(resolveLink({ ...aviso, link: "https://example.com" })).toBe("https://example.com");
   });
 

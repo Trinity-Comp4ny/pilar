@@ -78,7 +78,9 @@ const BUDGETS = {
   // 2026-12-22: 84 kB (era 134,3). O SDK do Sentry passou a vir por import dinâmico depois da
   // primeira pintura (ADR 0070) e a entrada caiu para 80,7 kB medidos. A folga é curta de
   // propósito: a catraca segura o ganho.
-  entry: 84 * 1024,
+  // 2026-12-28: +128 B. Relatórios virou página própria (SPEC 215): rota, item de menu e a
+  // lista de chunks dela entram no boot; a página em si é lazy.
+  entry: 84 * 1024 + 128,
   // Tudo que o navegador baixa antes da primeira tela: a entrada mais os chunks que o
   // index.html pré-carrega (modulepreload) e o CSS. O limite só da entrada não via o
   // vendor-pdf e o vendor-charts sendo pré-carregados em toda página (~860 kB brutos),
@@ -131,7 +133,8 @@ const BUDGETS = {
   // 2026-12-15: 344,5 kB (era 344). As rotas da proposta em página (lazy) entram na tabela de
   // preload da entrada: 344,3 kB medidos no CI.
   // 2026-12-22: 297 kB (era 344,5). Sentry fora do boot (ADR 0070): 293,3 kB medidos.
-  initialLoad: 297 * 1024,
+  // 2026-12-28: +128 B, a mesma rota de Relatórios (ver `entry`).
+  initialLoad: 297 * 1024 + 128,
   // Qualquer chunk individual (vendor-*, página lazy)
   perChunk: 600 * 1024,
   // Soma de todos JS gzipped — proxy pra peso total app

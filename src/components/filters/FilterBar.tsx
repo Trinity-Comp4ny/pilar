@@ -49,10 +49,6 @@ export function FilterBar({ children, end, className }: FilterBarProps) {
   );
 }
 
-export function FilterDivider() {
-  return <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-border" />;
-}
-
 /** "Limpar" da barra: só aparece quando há filtro ativo, sem reservar espaço quando não há. */
 export function FilterClear({ count, onClick }: { count: number; onClick: () => void }) {
   if (count <= 0) return null;
