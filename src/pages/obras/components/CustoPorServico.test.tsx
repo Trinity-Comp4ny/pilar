@@ -70,14 +70,17 @@ describe("CustoPorServico", () => {
     expect(pintura).toHaveTextContent("0% pronto · nenhuma despesa lançada");
     expect(pintura).toHaveTextContent("No previsto");
     expect(forro).toHaveTextContent("Sem tarefas para medir");
-    expect(screen.getByTestId("custo-da-obra")).toHaveTextContent("R$ 158157");
-    expect(screen.getByText("O total inclui R$ 300 de despesas sem serviço previsto.")).toBeInTheDocument();
+    expect(screen.getByTestId("custo-da-obra")).toHaveTextContent("R$ 157857");
+    expect(
+      screen.getByText("Há R$ 300 em despesas sem serviço previsto, já consideradas no total.")
+    ).toBeInTheDocument();
   });
 
   it("serviço pronto diz em quanto terminou", async () => {
     montar({ ...base, tarefas: tarefas("Alvenaria", 2, 2) });
     expect(await screen.findByText("Terminou em")).toBeInTheDocument();
-    expect(screen.getByText("R$ 9500 abaixo do previsto")).toBeInTheDocument();
+    // o serviço e a obra: a despesa solta cabe no saldo dos outros serviços
+    expect(screen.getAllByText("R$ 9500 abaixo do previsto")).toHaveLength(2);
   });
 
   it("sem previsto explica onde preencher", async () => {

@@ -27,7 +27,7 @@ export interface CustoServico {
 
 export interface CustoDaObra {
   servicos: CustoServico[];
-  /** Despesa sem serviço ou em serviço sem previsto: entra no total como está. */
+  /** Despesa sem serviço ou em serviço sem previsto. */
   foraDosServicos: number;
   previsto: number;
   /** `null` sem nenhum previsto na obra. */
@@ -48,6 +48,10 @@ function linhasComPrevisto(linhas: ReadonlyArray<LinhaOrcado>): LinhaOrcado[] {
     return centavos(somaDosFilhos) === centavos(l.previsto) ? linhasComPrevisto(l.filhos) : [l];
   });
 }
+
+/** Gasto em nó sem previsto: ninguém orçou, então é custo a mais. */
+const gastoSemPrevisto = (linhas: ReadonlyArray<LinhaOrcado>): number =>
+  linhas.reduce((a, l) => a + (l.previsto <= 0 ? l.realizado : gastoSemPrevisto(l.filhos)), 0);
 
 function lerServico(l: LinhaOrcado, andamento: Andamento): CustoServico {
   const avanco = avancoExato(andamento);
@@ -101,7 +105,14 @@ export function custoDaObra(
       : null;
   if (geral?.extrapolada) return { servicos, foraDosServicos, previsto, projecao: geral };
 
-  const projetado = servicos.reduce((a, s) => a + s.projetado, 0) + foraDosServicos;
+  // Despesa solta pode ser de um serviço já orçado: gasta primeiro o saldo dos que não têm ritmo, e só o que
+  // passar dele é custo a mais.
+  const semPrevisto = gastoSemPrevisto(orcado.raizes);
+  const saldo = servicos
+    .filter((s) => s.base !== "projetada" && s.base !== "pronta")
+    .reduce((a, s) => a + s.projetado - s.realizado, 0);
+  const aMais = semPrevisto + Math.max(0, foraDosServicos - semPrevisto - saldo);
+  const projetado = servicos.reduce((a, s) => a + s.projetado, 0) + aMais;
   return {
     servicos,
     foraDosServicos,

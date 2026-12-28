@@ -65,7 +65,20 @@ describe("custoDaObra", () => {
     expect(r.projecao?.projetado).toBe(100);
   });
 
-  it("soma como está a despesa solta e a de serviço sem previsto", () => {
+  it("despesa solta usa primeiro o saldo dos serviços sem ritmo; só o que passar é custo a mais", () => {
+    const com = (sem: number) =>
+      calcular([no("a"), no("b")], { a: 100, b: 100 }, { a: 30 }, { a: [0, 2] }, { sem, obra: [0, 2] }).projecao;
+    expect(com(4)).toEqual({ projetado: 200, desvio: 0, extrapolada: false });
+    expect(com(170)?.desvio).toBe(0);
+    expect(com(180)?.desvio).toBe(10);
+  });
+
+  it("gasto em serviço sem previsto é custo a mais, mesmo com saldo nos outros", () => {
+    const r = calcular([no("a"), no("b")], { a: 100 }, { b: 7 }, { a: [0, 2] });
+    expect(r.projecao?.desvio).toBe(7);
+  });
+
+  it("sem saldo para absorver, soma a despesa solta e a de serviço sem previsto", () => {
     const r = calcular([no("a"), no("b")], { a: 100 }, { a: 50, b: 7 }, { a: [1, 2] }, { sem: 5 });
     expect(r.servicos).toHaveLength(1);
     expect(r.foraDosServicos).toBe(12);
