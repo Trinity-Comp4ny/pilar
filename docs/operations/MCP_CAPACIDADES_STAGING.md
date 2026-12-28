@@ -69,6 +69,10 @@ A homologação autenticada com token externo, conta de segundo escritório e re
 
 **Validacao do incremento:** o arquivo de migration de Tarefas deve usar versao distinta das migrations ja aplicadas; CI local/pgTAP, CodeQL e revisao humana continuam obrigatorios. O workflow temporario de formatacao nao integra esta PR.
 
+## Criar e editar tarefa
+
+`preparar_nova_tarefa` e `preparar_edicao_tarefa` mexem em título, prazo e um responsável, uma tarefa por vez, com a mesma autorização de Tarefas. Só aplicam depois de `confirmar_mudanca` (tipo `edicao_tarefa`), contam no limite de 5 e podem ser desfeitas na Pilar enquanto a tarefa não mudar. Acima do limite não há aprovação na Pilar: nada muda e o usuário tenta depois.
+
 ## Confirmação pelo próprio aplicativo (MCP 2026-07-28)
 
 Onde a escrita de projetos está ligada, o conector também atende à versão 2026-07-28. Se o aplicativo declara `elicitation`, `confirmar_mudanca` pede o "sim" direto ao usuário, numa pergunta que o aplicativo desenha, e aplica o que ele responder. Aplicativo que não declara segue como antes: a resposta chega pelo modelo, limitada a 5 mudanças e com desfazer na Pilar. O servidor não consegue provar que uma pessoa tocou no botão; confia no aplicativo, não no modelo.

@@ -15068,6 +15068,21 @@ export type Database = {
         Args: { p_aprovar: boolean; p_run_id: string }
         Returns: Json
       }
+      mcp_tarefa_edicao_confirmar: {
+        Args: {
+          p_aprovar?: boolean
+          p_client_id: string
+          p_run_id: string
+          p_session_id: string
+          p_usuario: string
+        }
+        Returns: Json
+      }
+      mcp_tarefa_edicao_desfazer: { Args: { p_run_id: string }; Returns: Json }
+      mcp_tarefa_edicao_preparar: {
+        Args: { p_rascunho: Json; p_session_id: string }
+        Returns: Json
+      }
       mcp_tarefas_confirmar: {
         Args: {
           p_aprovar?: boolean

@@ -13,8 +13,14 @@ import type { StatusTone } from "@/lib/status";
 const TIPOS: Record<string, string> = {
   mcp_projeto_status: "Mudar status de projeto",
   mcp_tarefa_status: "Mudar status de tarefas",
+  mcp_tarefa_edicao: "Mudar tarefa",
   mcp_lancamento_financeiro: "Registrar lançamento",
 };
+const DESFAZER = {
+  mcp_projeto_status: "mcp_projetos_desfazer",
+  mcp_tarefa_status: "mcp_tarefas_desfazer",
+  mcp_tarefa_edicao: "mcp_tarefa_edicao_desfazer",
+} as const;
 const ULTIMOS = 3;
 const PAGINA = 20;
 
@@ -31,13 +37,20 @@ function descrever(pedido: Pedido): string {
     return tituloTarefas(r.itens.length, r.status_destino);
   if (pedido.agent_type === "mcp_projeto_status" && typeof r.status_destino === "string")
     return `Projeto: ${r.status_anterior} → ${r.status_destino}`;
+  if (pedido.agent_type === "mcp_tarefa_edicao") {
+    const depois = (r.depois ?? {}) as Record<string, unknown>;
+    const antes = (r.antes ?? {}) as Record<string, unknown>;
+    return `${r.acao === "criar" ? "Criar" : "Editar"} tarefa: ${depois.titulo ?? antes.titulo ?? ""}`;
+  }
   return TIPOS[pedido.agent_type];
 }
 
 function situacao(pedido: Pedido): [StatusTone, string] {
   const r = resultado(pedido);
   if (r.desfeito_em) return ["neutral", "Desfeito"];
-  if (pedido.status === "pending_review") return ["warning", "Espera você"];
+  // Edição de tarefa só se confirma na conversa: não há o que aprovar aqui.
+  if (pedido.status === "pending_review")
+    return pedido.agent_type === "mcp_tarefa_edicao" ? ["neutral", "Não confirmado"] : ["warning", "Espera você"];
   if (pedido.status === "rejected") return ["neutral", "Recusado"];
   if (pedido.status === "executed") return ["done", r.via === "conversa" ? "Feito pela conversa" : "Aprovado por você"];
   return ["neutral", "Sem retorno"];
@@ -82,7 +95,7 @@ export function PedidosDoApp({ excluir = [], completo = false }: { excluir?: str
   const desfazer = async (id: string, agentType: string) => {
     setDesfazendo(id);
     try {
-      const rpc = agentType === "mcp_tarefa_status" ? "mcp_tarefas_desfazer" : "mcp_projetos_desfazer";
+      const rpc = DESFAZER[agentType as keyof typeof DESFAZER];
       const { error } = await supabase.rpc(rpc, { p_run_id: id });
       if (error) throw error;
       toast.success("Desfeito");
