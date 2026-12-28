@@ -1,0 +1,68 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+
+export type Dominio = "financeiro" | "projetos" | "tarefas";
+export type Conexao = {
+  id: string;
+  nome: string;
+  financeiro: boolean | null;
+  projetos: boolean | null;
+  tarefas: boolean | null;
+};
+/** O mesmo app registra um cliente novo a cada reconexão: para a pessoa é um só. */
+export type AppDeIa = { nome: string; atual: Conexao; antigas: Conexao[] };
+
+export async function revogarConexao(clientId: string) {
+  // O OAuth é a autoridade final: remover o consentimento continua possível
+  // mesmo se a RPC granular estiver indisponível.
+  for (const rpc of [
+    "mcp_financeiro_definir_permissao",
+    "mcp_tarefas_definir_permissao",
+    "mcp_projetos_definir_permissao",
+  ] as const) {
+    await supabase.rpc(rpc, { p_client_id: clientId, p_permitir: false }).then(
+      () => undefined,
+      () => undefined
+    );
+  }
+  const { error } = await supabase.auth.oauth.revokeGrant({ clientId });
+  if (error) throw error;
+}
+
+export function useAppsDeIa() {
+  const { user, profile } = useAuth();
+  return useQuery({
+    queryKey: ["mcp-apps-conectados", user?.id, profile?.empresa_id],
+    enabled: !!user?.id && !!profile?.empresa_id,
+    staleTime: 0,
+    queryFn: async (): Promise<AppDeIa[]> => {
+      const { data, error } = await supabase.auth.oauth.listGrants();
+      if (error || !Array.isArray(data)) throw new Error("Não foi possível listar os apps");
+      const recentes = [...data].sort((a, b) => (b.granted_at ?? "").localeCompare(a.granted_at ?? ""));
+      const conexoes = await Promise.all(
+        recentes.map(async ({ client }): Promise<Conexao> => {
+          const [res, projeto, tarefa] = await Promise.all([
+            supabase.rpc("mcp_financeiro_permissao", { p_client_id: client.id }),
+            supabase.rpc("mcp_projetos_permissao", { p_client_id: client.id }),
+            supabase.rpc("mcp_tarefas_permissao", { p_client_id: client.id }),
+          ]);
+          return {
+            id: client.id,
+            nome: client.name?.trim() || "Aplicativo externo",
+            financeiro: res.error ? null : res.data === true,
+            projetos: projeto.error ? null : projeto.data === true,
+            tarefas: tarefa.error ? null : tarefa.data === true,
+          };
+        })
+      );
+      const porNome = new Map<string, AppDeIa>();
+      for (const c of conexoes) {
+        const app = porNome.get(c.nome);
+        if (app) app.antigas.push(c);
+        else porNome.set(c.nome, { nome: c.nome, atual: c, antigas: [] });
+      }
+      return [...porNome.values()];
+    },
+  });
+}

@@ -30,6 +30,7 @@ import { PageLoader } from "@/components/motion/PageLoader";
  */
 
 type Detalhes = {
+  clienteId: string | null;
   cliente: string;
   retorno: string | null;
 };
@@ -41,6 +42,24 @@ type Estado =
   | { tipo: "erro"; mensagem: string };
 
 const LINK_INVALIDO = "Este pedido de conexão não é válido ou já expirou. Volte ao app que pediu e conecte de novo.";
+
+/**
+ * O app registra um cliente novo a cada reconexão. Sem isto, sobrariam várias autorizações do
+ * mesmo app. Só tira acesso, nunca passa permissão adiante. Falhar aqui não impede a conexão.
+ */
+async function substituirConexoesAntigas({ clienteId, cliente }: Detalhes) {
+  if (!clienteId) return;
+  try {
+    const { data } = await supabase.auth.oauth.listGrants();
+    for (const { client } of data ?? []) {
+      if (client.id !== clienteId && client.name?.trim() === cliente) {
+        await supabase.auth.oauth.revokeGrant({ clientId: client.id });
+      }
+    }
+  } catch (e) {
+    monitoring.captureException(e, { context: "oauth-autorizar", decisao: "substituir" });
+  }
+}
 
 export default function Autorizar() {
   usePageTitle("Conectar app");
@@ -81,6 +100,7 @@ export default function Autorizar() {
       setEstado({
         tipo: "pronto",
         detalhes: {
+          clienteId: data.client?.id ?? null,
           cliente: data.client?.name?.trim() || "Um app externo",
           retorno: hostDoRetorno(data.redirect_uri),
         },
@@ -116,6 +136,7 @@ export default function Autorizar() {
       return;
     }
     setEstado({ tipo: "redirecionando" });
+    if (decisao === "permitir" && estado.tipo === "pronto") await substituirConexoesAntigas(estado.detalhes);
     irPara(destino);
   };
 
@@ -163,7 +184,11 @@ export default function Autorizar() {
             <Lista
               titulo="Não vai poder"
               icone="nao"
-              itens={["Criar, alterar ou apagar nada na Pilar", "Ver o que o seu perfil não vê no app"]}
+              itens={[
+                "Mudar nada antes de você ligar em Configurações, Integrações",
+                "Apagar nada na Pilar",
+                "Ver o que o seu perfil não vê no app",
+              ]}
             />
           </div>
 

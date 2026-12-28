@@ -67,7 +67,7 @@ export async function executarConfirmacao(
       status,
       mensagem:
         status === "executed"
-          ? "Feito. Para desfazer, o usuário usa Aplicativos de IA na Pilar."
+          ? "Feito. Para desfazer, o usuário usa Configurações, Integrações, Apps de IA na Pilar."
           : status === "rejected"
             ? "Cancelado. Nada mudou."
             : PRECISA_PILAR,

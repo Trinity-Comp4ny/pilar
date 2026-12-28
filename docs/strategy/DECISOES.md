@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-28 · Integrações é uma linha por serviço, e cada app de IA aparece uma vez
+
+**Decisão:** a tela mostra só nome, estado e opções; o resto abre ao tocar, e o histórico fica em tela própria.
+Reconectar um app substitui a conexão antiga.
+
+Contexto: a lista acumulava um "Claude" por reconexão e a tela era longa. As permissões não passam para a conexão
+nova (cada uma é autorizada à parte). Supera o cartão "Fontes" da SPEC 193.
+
+---
+
 ## 2026-12-28 · A home da landing passa pelo Cloud Run para atender agentes de IA
 
 **Decisão:** ligar o serviço de Markdown (`pilar-markdown`, Cloud Run) na landing de produção; a home e o 404 saem dele,

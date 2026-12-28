@@ -460,6 +460,36 @@ test("agentes-pedido-de-app", async ({ page }) => {
   await expect(page).toHaveScreenshot("agentes-pedido-de-app.png", opcoes(page));
 });
 
+// Duas conexões do mesmo app aparecem como uma linha só.
+test("configuracoes-apps-de-ia", async ({ page }) => {
+  await page.route(/\/auth\/v1\/[^?]*grants(\?|$)/, (route) =>
+    route.fulfill({
+      json: [
+        { client: { id: "00000000-0000-0000-0000-0000000000a1", name: "Claude" }, granted_at: "2026-01-02T10:00:00Z" },
+        { client: { id: "00000000-0000-0000-0000-0000000000a2", name: "Claude" }, granted_at: "2026-01-05T10:00:00Z" },
+      ],
+    })
+  );
+  await page.route(/\/rest\/v1\/rpc\/mcp_(financeiro|projetos|tarefas)_permissao/, (route) =>
+    route.fulfill({ json: true })
+  );
+  await abrir(page, "/inicio", { esperarAvisos: true });
+  await page
+    .getByRole("button", { name: /Menu do usuário/ })
+    .first()
+    .click();
+  await page
+    .getByRole("menuitem", { name: /Dev Seed/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Integrações", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Opções de Claude" })).toBeVisible();
+  await expect(page).toHaveScreenshot("configuracoes-integracoes.png", opcoes(page));
+  await page.getByRole("button", { name: /^Claude/ }).click();
+  await expect(page.getByRole("switch", { name: /Projetos/ })).toBeVisible();
+  await expect(page).toHaveScreenshot("configuracoes-apps-de-ia.png", opcoes(page));
+});
+
 // Os chamados do seed não existem: a lista e a conversa são fixadas aqui. Como o conteúdo
 // é fixo, a tabela aparece na foto (as datas viram "0000" em fixarTextoVariavel).
 const CHAMADO_ABERTO = "00000000-0000-0000-0000-0000000000c1";

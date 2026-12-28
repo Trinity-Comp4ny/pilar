@@ -1,8 +1,10 @@
-import { AppsConectadosCard } from "../AppsConectadosCard";
-import { AutodeskCard } from "../Autodesk";
-import { ResumoFontes } from "../ResumoFontes";
+import { LinhaAutodesk } from "../Autodesk";
+import { PedidosDoApp } from "../PedidosDoApp";
+import { type AppDeIa, revogarConexao, useAppsDeIa } from "../integracoes/appsDeIa";
+import { DetalheApp } from "../integracoes/DetalheApp";
+import { Linha } from "../integracoes/Linha";
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, FolderOpen, Video } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bot, CheckCircle2, FolderOpen, Video } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -37,26 +39,228 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-// Integrações: Google Drive do escritório (SPEC 163) e Google Agenda de cada pessoa (SPEC 164).
+type Tela = { tipo: "lista" } | { tipo: "agenda" } | { tipo: "app" | "historico"; nome: string };
+
+// Integrações: uma linha por serviço; o que tem ajuste abre numa tela própria.
 export function IntegracoesPanel() {
+  const [tela, setTela] = useState<Tela>({ tipo: "lista" });
+  const [desconectar, setDesconectar] = useState<AppDeIa | null>(null);
+  const [desconectando, setDesconectando] = useState(false);
+  const apps = useAppsDeIa();
+  const aberto = "nome" in tela ? apps.data?.find((a) => a.nome === tela.nome) : undefined;
+  const outras = (apps.data ?? []).filter((a) => a !== aberto).flatMap((a) => [a.atual, ...a.antigas].map((c) => c.id));
+
+  const revogar = async () => {
+    if (!desconectar) return;
+    setDesconectando(true);
+    try {
+      for (const { id } of [desconectar.atual, ...desconectar.antigas]) await revogarConexao(id);
+      toast.success("Aplicativo desconectado");
+      setDesconectar(null);
+    } catch {
+      toast.error("Não foi possível desconectar", { description: "Tente novamente." });
+    } finally {
+      await apps.refetch();
+      setDesconectando(false);
+    }
+  };
+
+  if (tela.tipo === "agenda")
+    return (
+      <Sub titulo="Google Agenda" onVoltar={() => setTela({ tipo: "lista" })}>
+        <AjustesAgenda />
+      </Sub>
+    );
+  if (tela.tipo === "historico" && aberto)
+    return (
+      <Sub titulo={`Histórico do ${aberto.nome}`} onVoltar={() => setTela({ tipo: "app", nome: aberto.nome })}>
+        <PedidosDoApp excluir={outras} completo />
+      </Sub>
+    );
+  if (tela.tipo === "app" && aberto)
+    return (
+      <Sub titulo={aberto.nome} onVoltar={() => setTela({ tipo: "lista" })}>
+        <DetalheApp
+          app={aberto}
+          outras={outras}
+          onMudou={() => apps.refetch()}
+          onVerHistorico={() => setTela({ tipo: "historico", nome: aberto.nome })}
+        />
+      </Sub>
+    );
+
   return (
-    <div className="space-y-4">
-      <ResumoFontes />
-      <AppsConectadosCard />
-      <AgendaCard />
-      <DriveCard />
-      <AutodeskCard />
+    <>
+      <ul className="divide-y divide-border rounded-xl border border-border bg-card" aria-label="Integrações">
+        {apps.data?.length ? (
+          apps.data.map((app) => (
+            <Linha
+              key={app.nome}
+              icone={Bot}
+              nome={app.nome}
+              tom="done"
+              estado="Conectado"
+              onAbrir={() => setTela({ tipo: "app", nome: app.nome })}
+              menu={[
+                { rotulo: "Gerenciar", onSelecionar: () => setTela({ tipo: "app", nome: app.nome }) },
+                { rotulo: "Desconectar", onSelecionar: () => setDesconectar(app) },
+              ]}
+            />
+          ))
+        ) : (
+          <Linha
+            icone={Bot}
+            nome="Apps de IA"
+            tom={apps.isError ? "danger" : "neutral"}
+            estado={apps.isLoading ? "Verificando" : apps.isError ? "Sem resposta agora" : "Nenhum conectado"}
+            acao={
+              apps.isError ? (
+                <Button variant="outline" size="sm" onClick={() => void apps.refetch()}>
+                  Tentar novamente
+                </Button>
+              ) : null
+            }
+          />
+        )}
+        <LinhaAgenda onGerenciar={() => setTela({ tipo: "agenda" })} />
+        <LinhaDrive />
+        <LinhaAutodesk />
+      </ul>
+      <ConfirmDialog
+        open={!!desconectar}
+        onOpenChange={(open) => {
+          if (!open && !desconectando) setDesconectar(null);
+        }}
+        title="Desconectar aplicativo?"
+        description="O app perde o acesso à sua conta."
+        itemName={desconectar?.nome}
+        confirmText="Desconectar"
+        variant="destructive"
+        loading={desconectando}
+        keepOpen
+        onConfirm={() => void revogar()}
+      />
+    </>
+  );
+}
+
+function Sub({ titulo, onVoltar, children }: { titulo: string; onVoltar: () => void; children: React.ReactNode }) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="icon" aria-label="Voltar" onClick={onVoltar}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <h3 className="text-lg font-medium text-ink">{titulo}</h3>
+      </div>
+      {children}
     </div>
   );
 }
 
-/** Google Agenda: pessoal. Cada um conecta a própria conta e escolhe quem da empresa vê a sua agenda. */
-function AgendaCard() {
+/** Conexão do Google Agenda, usada pela linha e pela tela de ajustes. */
+function useAcoesAgenda() {
   const queryClient = useQueryClient();
-  const { data: status, isLoading, isError } = useStatusAgenda();
   const [conectando, setConectando] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [desconectando, setDesconectando] = useState(false);
+
+  const conectar = async () => {
+    setConectando(true);
+    try {
+      await conectarGoogleAgenda();
+    } catch (e) {
+      setConectando(false);
+      toast.error("Não foi possível conectar", { description: getSafeErrorMessage(e, "Tente de novo.") });
+    }
+  };
+
+  const desconectar = async () => {
+    setDesconectando(true);
+    try {
+      await desconectarAgenda();
+      toast.success("Google Agenda desconectado", { description: "Nada foi alterado na sua agenda." });
+      queryClient.invalidateQueries({ queryKey: CHAVE_STATUS_AGENDA });
+      queryClient.invalidateQueries({ queryKey: CHAVE_EVENTOS_AGENDA });
+      queryClient.invalidateQueries({ queryKey: CHAVE_AGENDAS_DA_CONTA });
+      setConfirmar(false);
+    } catch (e) {
+      toast.error("Não foi possível desconectar", { description: getSafeErrorMessage(e, "Tente de novo.") });
+    } finally {
+      setDesconectando(false);
+    }
+  };
+
+  const dialogo = (
+    <ConfirmDialog
+      open={confirmar}
+      onOpenChange={setConfirmar}
+      onConfirm={desconectar}
+      loading={desconectando}
+      variant="destructive"
+      title="Desconectar o Google Agenda?"
+      description="As reuniões saem da Agenda da Pilar e os avisos param. Nada muda na sua agenda do Google."
+      confirmText="Desconectar"
+    />
+  );
+  return { conectar, conectando, pedirDesconexao: () => setConfirmar(true), dialogo };
+}
+
+function LinhaAgenda({ onGerenciar }: { onGerenciar: () => void }) {
+  const { data: status, isLoading, isError } = useStatusAgenda();
+  const { conectar, conectando, pedirDesconexao, dialogo } = useAcoesAgenda();
+  const conectado = !!status?.conectado;
+  const recusado = conectado && !!status?.reconectar;
+  return (
+    <>
+      <Linha
+        icone={Video}
+        nome="Google Agenda"
+        tom={isError || recusado ? "danger" : conectado ? "done" : "neutral"}
+        estado={
+          isLoading
+            ? "Verificando"
+            : isError
+              ? "Sem resposta agora"
+              : recusado
+                ? "Conecte de novo"
+                : conectado
+                  ? `Conectado · ${status.email}`
+                  : "Não conectado"
+        }
+        onAbrir={conectado ? onGerenciar : undefined}
+        acao={
+          !isLoading && !isError && (!conectado || recusado) ? (
+            <Button
+              variant={recusado ? "brand" : "outline"}
+              size="sm"
+              aria-label="Conectar Google Agenda"
+              loading={conectando}
+              onClick={conectar}
+            >
+              Conectar
+            </Button>
+          ) : null
+        }
+        menu={
+          conectado
+            ? [
+                { rotulo: "Gerenciar", onSelecionar: onGerenciar },
+                { rotulo: "Desconectar", onSelecionar: pedirDesconexao },
+              ]
+            : undefined
+        }
+      />
+      {dialogo}
+    </>
+  );
+}
+
+/** Google Agenda: pessoal. Cada um conecta a própria conta e escolhe quem da empresa vê a sua agenda. */
+function AjustesAgenda() {
+  const queryClient = useQueryClient();
+  const { data: status, isLoading, isError } = useStatusAgenda();
+  const { conectar, conectando, pedirDesconexao, dialogo } = useAcoesAgenda();
   const [salvandoAviso, setSalvandoAviso] = useState(false);
   const conectadoOk = !!status?.conectado && !status.reconectar;
   const { data: agendas = [] } = useAgendasDaConta(conectadoOk);
@@ -106,47 +310,9 @@ function AgendaCard() {
     }
   };
 
-  const conectar = async () => {
-    setConectando(true);
-    try {
-      await conectarGoogleAgenda();
-    } catch (e) {
-      setConectando(false);
-      toast.error("Não foi possível conectar", { description: getSafeErrorMessage(e, "Tente de novo.") });
-    }
-  };
-
-  const desconectar = async () => {
-    setDesconectando(true);
-    try {
-      await desconectarAgenda();
-      toast.success("Google Agenda desconectado", { description: "Nada foi alterado na sua agenda." });
-      queryClient.invalidateQueries({ queryKey: CHAVE_STATUS_AGENDA });
-      queryClient.invalidateQueries({ queryKey: CHAVE_EVENTOS_AGENDA });
-      queryClient.invalidateQueries({ queryKey: CHAVE_AGENDAS_DA_CONTA });
-      setConfirmar(false);
-    } catch (e) {
-      toast.error("Não foi possível desconectar", { description: getSafeErrorMessage(e, "Tente de novo.") });
-    } finally {
-      setDesconectando(false);
-    }
-  };
-
   return (
     <Card>
       <CardContent className="space-y-4 p-6">
-        <div className="flex items-start gap-3">
-          <Video className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-ink">Google Agenda</p>
-            <p className="text-sm text-muted-foreground">
-              Suas reuniões aparecem na Agenda de Tarefas, junto dos prazos. Você cria, edita e exclui reuniões ali
-              mesmo, com sala do Meet e convite aos convidados, e a Pilar avisa antes de cada uma. A conexão é sua e
-              você escolhe quem da empresa vê a sua agenda.
-            </p>
-          </div>
-        </div>
-
         {isLoading ? (
           <Esqueleto forma="texto" linhas={2} label="Carregando a conexão" />
         ) : isError ? (
@@ -247,7 +413,7 @@ function AgendaCard() {
                 Vale para as reuniões sem aviso próprio. O aviso de cada reunião muda na própria reunião.
               </p>
             </div>
-            <Button variant="outline" size="sm" onClick={() => setConfirmar(true)}>
+            <Button variant="outline" size="sm" onClick={pedirDesconexao}>
               Desconectar
             </Button>
           </div>
@@ -258,21 +424,12 @@ function AgendaCard() {
         )}
       </CardContent>
 
-      <ConfirmDialog
-        open={confirmar}
-        onOpenChange={setConfirmar}
-        onConfirm={desconectar}
-        loading={desconectando}
-        variant="destructive"
-        title="Desconectar o Google Agenda?"
-        description="As reuniões saem da Agenda da Pilar e os avisos param. Nada muda na sua agenda do Google."
-        confirmText="Desconectar"
-      />
+      {dialogo}
     </Card>
   );
 }
 
-function DriveCard() {
+function LinhaDrive() {
   const { isAdmin } = usePermissions();
   const queryClient = useQueryClient();
   const { data: status, isLoading, isError } = useStatusDrive();
@@ -304,50 +461,39 @@ function DriveCard() {
     }
   };
 
+  const conectado = !!status?.conectado;
   return (
     <>
-      <Card>
-        <CardContent className="space-y-4 p-6">
-          <div className="flex items-start gap-3">
-            <FolderOpen className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-ink">Google Drive</p>
-              <p className="text-sm text-muted-foreground">
-                Cada projeto ganha uma pasta no Drive do escritório, com uma subpasta por disciplina. A equipe vê, envia
-                e baixa os arquivos na aba Arquivos do projeto. Os arquivos ficam no Drive, não na Pilar.
-              </p>
-            </div>
-          </div>
-
-          {isLoading ? (
-            <Esqueleto forma="texto" linhas={2} label="Carregando a conexão" />
-          ) : isError ? (
-            <p className="text-sm text-danger-strong">Não foi possível ver o status da conexão.</p>
-          ) : status?.conectado ? (
-            <div className="space-y-3">
-              <div className="flex items-start gap-2 rounded-lg border border-positive/20 bg-positive/10 px-3 py-2.5 text-sm text-positive-strong">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                <p>
-                  Conectado a <strong>{status.email}</strong>
-                  {status.conectadoEm ? ` desde ${formatDateTime(status.conectadoEm)}` : ""}.
-                </p>
-              </div>
-              {isAdmin && (
-                <Button variant="outline" size="sm" onClick={() => setConfirmar(true)}>
-                  Desconectar
-                </Button>
-              )}
-            </div>
-          ) : isAdmin ? (
-            <Button variant="brand" onClick={conectar} loading={conectando}>
-              Conectar Google Drive
+      <Linha
+        icone={FolderOpen}
+        nome="Google Drive"
+        tom={isError ? "danger" : conectado ? "done" : "neutral"}
+        estado={
+          isLoading
+            ? "Verificando"
+            : isError
+              ? "Sem resposta agora"
+              : conectado
+                ? `Conectado · ${status?.email}`
+                : isAdmin
+                  ? "Não conectado"
+                  : "Peça ao admin para conectar"
+        }
+        acao={
+          !isLoading && !isError && !conectado && isAdmin ? (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label="Conectar Google Drive"
+              loading={conectando}
+              onClick={conectar}
+            >
+              Conectar
             </Button>
-          ) : (
-            <p className="text-sm text-muted-foreground">Peça ao admin do escritório para conectar o Google Drive.</p>
-          )}
-        </CardContent>
-      </Card>
-
+          ) : null
+        }
+        menu={conectado && isAdmin ? [{ rotulo: "Desconectar", onSelecionar: () => setConfirmar(true) }] : undefined}
+      />
       <ConfirmDialog
         open={confirmar}
         onOpenChange={setConfirmar}
