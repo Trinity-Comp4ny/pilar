@@ -22,6 +22,7 @@ import { ObraDesembolsoChart } from "./ObraDesembolsoChart";
 import { RelatorioClienteDialog } from "./RelatorioClienteDialog";
 import { ImportarExtratoDialog } from "./ImportarExtratoDialog";
 import { ObraDespesasAgrupadas } from "./ObraDespesasAgrupadas";
+import { MedicoesEmpreiteiro } from "./MedicoesEmpreiteiro";
 
 function Kpi({ label, value, tone }: { label: string; value: string; tone?: "danger" | "muted" }) {
   return (
@@ -73,10 +74,8 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
     [nos, previstoPorFrente, realizado]
   );
   // Caminho inteiro ("Fase › Etapa › Serviço") para citar cada lançamento.
-  const caminhoDoNo = useMemo(
-    () => new Map(achatarOrcado(orcado.raizes).map((l) => [l.no.id, l.caminho])),
-    [orcado.raizes]
-  );
+  const etapas = useMemo(() => achatarOrcado(orcado.raizes), [orcado.raizes]);
+  const caminhoDoNo = useMemo(() => new Map(etapas.map((l) => [l.no.id, l.caminho])), [etapas]);
 
   const extrato = useMemo(() => filtrarExtrato(lancamentos, filtro), [lancamentos, filtro]);
   const fornecedoresDoExtrato = useMemo(
@@ -109,6 +108,8 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
         </Card>
         <ObraDespesasAgrupadas lancamentos={lancamentos} nomeFornecedor={fornecedorNome} />
       </div>
+
+      <MedicoesEmpreiteiro obraId={obraId} canEdit={canEdit} fornecedores={fornecedores} etapas={etapas} />
 
       {taxaAtiva && (
         <p className="text-xs text-muted-foreground">

@@ -53,6 +53,7 @@ export const TABELAS_EXPORTADAS = [
   "obra_material",
   "obra_material_mov",
   "obra_conta_lancamento",
+  "obra_medicao_empreiteiro",
   "obra_cotacao",
   "obra_rdo",
   "obra_registro",
