@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { cn } from "@/lib/utils";
 import { calcularAvanco } from "@/lib/obras";
 import { useResumoCustoObras } from "@/pages/obras/hooks/useResumoCustoObras";
 import { lerCusto } from "@/pages/obras/lib/semaforoCusto";
-import { projecaoCusto, situacaoPrazo } from "@/pages/obras/lib/resumoExecutivo";
+import { useCustoPorServico } from "@/pages/obras/hooks/useCustoPorServico";
+import { situacaoPrazo } from "@/pages/obras/lib/resumoExecutivo";
 
 interface Props {
   obraId: string;
@@ -61,7 +63,9 @@ export function ObraResumoExecutivo({ obraId, fimPrevisto, tarefas, comCusto }: 
   const resumo = comCusto ? custos?.get(obraId) : undefined;
   const leitura = lerCusto(resumo, avanco);
   const concluidas = tarefas.filter((t) => t.status === "concluida").length;
-  const projecao = resumo ? projecaoCusto(resumo.previsto, resumo.realizado, avanco) : null;
+  // Mesma conta do cartão Custo por serviço, no Financeiro da obra.
+  const { data: custo, isError: custoFalhou } = useCustoPorServico(comCusto ? obraId : undefined);
+  const projecao = custo?.projecao;
 
   return (
     <section aria-label="Resumo executivo" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -103,7 +107,11 @@ export function ObraResumoExecutivo({ obraId, fimPrevisto, tarefas, comCusto }: 
 
       {comCusto && (
         <Bloco titulo="Custo final projetado">
-          {projecao ? (
+          {!custo && !custoFalhou ? (
+            <Skeleton className="h-7 w-28" />
+          ) : custoFalhou ? (
+            <p className="text-sm text-muted-foreground">Não foi possível calcular</p>
+          ) : projecao ? (
             <>
               <p
                 data-testid="custo-projetado"
@@ -112,10 +120,10 @@ export function ObraResumoExecutivo({ obraId, fimPrevisto, tarefas, comCusto }: 
                 {fmt(projecao.projetado)}
               </p>
               <p className="text-xs text-muted-foreground">
-                {!projecao.extrapolada
-                  ? "Obra no início: igual ao orçado"
-                  : projecao.desvio > 0
-                    ? `${fmt(projecao.desvio)} acima do orçado`
+                {projecao.desvio > 0
+                  ? `${fmt(projecao.desvio)} acima do orçado`
+                  : !projecao.extrapolada
+                    ? "Sem ritmo para projetar: igual ao orçado"
                     : projecao.desvio < 0
                       ? `${fmt(-projecao.desvio)} abaixo do orçado`
                       : "No orçado"}

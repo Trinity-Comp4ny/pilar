@@ -22,6 +22,7 @@ import { ObraDesembolsoChart } from "./ObraDesembolsoChart";
 import { RelatorioClienteDialog } from "./RelatorioClienteDialog";
 import { ImportarExtratoDialog } from "./ImportarExtratoDialog";
 import { ObraDespesasAgrupadas } from "./ObraDespesasAgrupadas";
+import { CustoPorServico } from "./CustoPorServico";
 import { MedicoesEmpreiteiro } from "./MedicoesEmpreiteiro";
 
 function Kpi({ label, value, tone }: { label: string; value: string; tone?: "danger" | "muted" }) {
@@ -108,6 +109,8 @@ export function ObraContaTab({ obra, canEdit }: { obra: ObraResumo; canEdit: boo
         </Card>
         <ObraDespesasAgrupadas lancamentos={lancamentos} nomeFornecedor={fornecedorNome} />
       </div>
+
+      {lancamentos.length > 0 && <CustoPorServico obraId={obraId} />}
 
       <MedicoesEmpreiteiro obraId={obraId} canEdit={canEdit} fornecedores={fornecedores} etapas={etapas} />
 

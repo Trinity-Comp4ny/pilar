@@ -1121,6 +1121,9 @@ export function tabelas(nLeads) {
     })),
     obra_frente: [
       ...["ob1", "ob2", "ob4"].map((obra_id) => [`fr-${obra_id}`, obra_id, null, "fase", "Execução", null]),
+      ["fr-fundacao", "ob1", "fr-ob1", "etapa", "Fundação", -30],
+      ["fr-alvenaria", "ob1", "fr-ob1", "etapa", "Alvenaria", 6],
+      ["fr-eletrica", "ob1", "fr-ob1", "etapa", "Elétrica", 20],
       ["fr-banho", "ob1", "fr-ob1", "etapa", "Banho 2", null],
       ["fr-louca", "ob1", "fr-banho", "servico", "Louças e metais", 9],
       ["fr-box", "ob1", "fr-banho", "servico", "Box de vidro", -2],
@@ -1201,10 +1204,13 @@ export function tabelas(nLeads) {
       ["f3", 4.6],
     ].map(([fornecedor_id, nota_geral]) => ({ id: `av-${fornecedor_id}`, fornecedor_id, nota_geral })),
     obra_orcamento_etapa: [
-      ["ob1", 180000],
-      ["ob2", 420000],
-      ["ob4", 96000],
-    ].map(([obra_id, valor_previsto]) => ({ obra_id, obra_frente_id: `fr-${obra_id}`, valor_previsto })),
+      ["ob1", 40000, "fr-fundacao"],
+      ["ob1", 50000, "fr-alvenaria"],
+      ["ob1", 50000, "fr-eletrica"],
+      ["ob1", 40000, "fr-pintura"],
+      ["ob2", 420000, "fr-ob2"],
+      ["ob4", 96000, "fr-ob4"],
+    ].map(([obra_id, valor_previsto, obra_frente_id]) => ({ obra_id, obra_frente_id, valor_previsto })),
     obra_material: [
       [
         "mt1",
@@ -1340,20 +1346,22 @@ export function tabelas(nLeads) {
       { id: "dp2", projeto_id: PROJ, empresa_id: EMPRESA, nome: "Horizonte · Recebidos" },
     ],
     obra_conta_lancamento: [
-      ["ob1", 88000, "despesa"],
+      ["ob1", 39200, "despesa", "fr-fundacao", "Concreto e armação da fundação"],
       ["ob2", 252000, "despesa"],
       ["ob4", 9600, "despesa"],
       ["ob1", 129360, "aporte"],
       ["ob2", 310000, "aporte"],
-    ].map(([obra_id, valor, tipo], i) => ({
+      ["ob1", 40500, "despesa", "fr-alvenaria", "Mão de obra da alvenaria"],
+      ["ob1", 5000, "despesa", "fr-eletrica", "Eletrodutos e fios"],
+    ].map(([obra_id, valor, tipo, frente, descricao], i) => ({
       id: `ocl${i}`,
       obra_id,
       tipo,
       valor,
-      obra_frente_id: tipo === "despesa" ? `fr-${obra_id}` : null,
-      fornecedor_id: tipo === "despesa" ? `f${i + 1}` : null,
+      obra_frente_id: tipo === "despesa" ? (frente ?? `fr-${obra_id}`) : null,
+      fornecedor_id: tipo === "despesa" ? `f${[1, 2, 3, 0, 0, 5, 3][i]}` : null,
       data: "2026-12-10",
-      descricao: tipo === "despesa" ? "Material e mão de obra" : "Aporte do cliente",
+      descricao: descricao ?? (tipo === "despesa" ? "Material e mão de obra" : "Aporte do cliente"),
       empresa_id: EMPRESA,
       deleted_at: null,
     })),
@@ -1369,13 +1377,31 @@ export function tabelas(nLeads) {
       ["t10", "Telhado do bloco B", "pendente", "media", 9, "ob4", "telhado"],
       ["t7", "Montar formas do 3º pavimento", "em_andamento", "alta", 0, "ob2"],
       ["t8", "Conferir armação", "pendente", "media", 6, "ob2"],
-    ].map(([id, titulo, status, prioridade, dias, obra_id, sensivel_clima = null], i) => ({
+      ...[
+        ["fr-fundacao", 2, 2],
+        ["fr-alvenaria", 7, 10],
+        ["fr-eletrica", 1, 10],
+        ["fr-pintura", 0, 3],
+      ].flatMap(([frente, prontas, total]) =>
+        Array.from({ length: total }, (_, n) => [
+          `${frente}-${n}`,
+          `Etapa ${n + 1}`,
+          n < prontas ? "concluida" : "pendente",
+          "media",
+          n < prontas ? -4 : 12 + n,
+          "ob1",
+          null,
+          frente,
+        ])
+      ),
+    ].map(([id, titulo, status, prioridade, dias, obra_id, sensivel_clima = null, obra_frente_id = null], i) => ({
       id,
       numero: i + 1,
       titulo,
       status,
       prioridade,
       obra_id,
+      obra_frente_id,
       empresa_id: EMPRESA,
       prazo: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10),
       sensivel_clima,

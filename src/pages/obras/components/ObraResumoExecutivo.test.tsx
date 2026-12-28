@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ObraResumoExecutivo } from "./ObraResumoExecutivo";
 
@@ -9,9 +9,22 @@ const custos = new Map([
 ]);
 vi.mock("@/pages/obras/hooks/useResumoCustoObras", () => ({ useResumoCustoObras: () => ({ data: custos }) }));
 
+const custo = vi.hoisted(() => ({ atual: {} as { data?: unknown; isError: boolean }, obra: vi.fn() }));
+vi.mock("@/pages/obras/hooks/useCustoPorServico", () => ({
+  useCustoPorServico: (id?: string) => {
+    custo.obra(id);
+    return custo.atual;
+  },
+}));
+const projetar = (projetado: number, desvio: number, extrapolada = true) => {
+  custo.atual = { data: { projecao: { projetado, desvio, extrapolada } }, isError: false };
+};
+
 const tarefas = [{ status: "concluida" }, { status: "a_fazer" }];
 
 describe("ObraResumoExecutivo", () => {
+  beforeEach(() => projetar(12000, 2000));
+
   it("mostra avanço, gasto e o custo final projetado", () => {
     render(<ObraResumoExecutivo obraId="o1" fimPrevisto={null} tarefas={tarefas} comCusto />);
     expect(screen.getByText("50%")).toBeInTheDocument();
@@ -35,9 +48,30 @@ describe("ObraResumoExecutivo", () => {
     expect(screen.queryByText("Custo final projetado")).not.toBeInTheDocument();
     expect(screen.queryByText("Gasto do orçamento")).not.toBeInTheDocument();
     expect(screen.getByText(/de atraso/)).toBeInTheDocument();
+    expect(custo.obra).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it.each([
+    [10000, 0, false, "Sem ritmo para projetar: igual ao orçado"],
+    [9000, -1000, true, "abaixo do orçado"],
+    [10000, 0, true, "No orçado"],
+  ])("explica a projeção de %s com desvio %s", (projetado, desvio, extrapolada, texto) => {
+    projetar(projetado, desvio, extrapolada);
+    render(<ObraResumoExecutivo obraId="o1" fimPrevisto={null} tarefas={tarefas} comCusto />);
+    expect(screen.getByText(new RegExp(texto))).toBeInTheDocument();
+  });
+
+  it("carregando ou com falha não diz que falta orçamento", () => {
+    custo.atual = { isError: false };
+    const { rerender } = render(<ObraResumoExecutivo obraId="o1" fimPrevisto={null} tarefas={tarefas} comCusto />);
+    expect(screen.queryByText("Sem orçamento definido")).not.toBeInTheDocument();
+    custo.atual = { isError: true };
+    rerender(<ObraResumoExecutivo obraId="o1" fimPrevisto={null} tarefas={[...tarefas]} comCusto />);
+    expect(screen.getByText("Não foi possível calcular")).toBeInTheDocument();
   });
 
   it("obra sem orçamento avisa em vez de projetar", () => {
+    custo.atual = { data: { projecao: null }, isError: false };
     render(<ObraResumoExecutivo obraId="outra" fimPrevisto={null} tarefas={tarefas} comCusto />);
     expect(screen.getByText("Sem orçamento definido")).toBeInTheDocument();
     expect(screen.queryByText("Gasto do orçamento")).not.toBeInTheDocument();
