@@ -95,7 +95,9 @@ const ROLE_LABEL_PT: Record<string, string> = {
 
 function csvEscape(v: unknown): string {
   if (v === null || v === undefined) return "";
-  const s = typeof v === "string" ? v : JSON.stringify(v);
+  const bruto = typeof v === "string" ? v : JSON.stringify(v);
+  // Começo de fórmula vira texto ao abrir a planilha.
+  const s = /^[=+\-@\t\r]/.test(bruto) ? `'${bruto}` : bruto;
   if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }

@@ -110,7 +110,7 @@ describe("Configurações › Empresa", () => {
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Dados salvos", expect.anything()));
     const up = h.calls.find((c) => c.table === "empresas" && c.op === "update");
-    expect(up?.payload).toMatchObject({ nome: "Seed Engenharia", status: "active" });
+    expect(up?.payload).toMatchObject({ nome: "Seed Engenharia" });
     expect(up?.filters).toContainEqual(["eq", "id", "e1"]);
   });
 
@@ -130,21 +130,6 @@ describe("Configurações › Empresa", () => {
       })
     );
     expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
-  });
-
-  it("status suspenso exige confirmação forte (risco de se trancar fora)", async () => {
-    h.status = "suspended";
-    cenario();
-    const user = await renderPanel();
-    await user.click(screen.getByRole("button", { name: "Editar" }));
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
-    expect(await screen.findByText("Suspender a empresa?")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Voltar" }));
-    expect(h.calls.some((c) => c.table === "empresas" && c.op === "update")).toBe(false);
-
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
-    await user.click(await screen.findByRole("button", { name: "Suspender empresa" }));
-    await waitFor(() => expect(h.calls.some((c) => c.table === "empresas" && c.op === "update")).toBe(true));
   });
 
   describe("convite", () => {

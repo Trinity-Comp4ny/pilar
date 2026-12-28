@@ -13,7 +13,6 @@ import { CompanyUsersTab } from "@/pages/company/components/CompanyUsersTab";
 import { CompanyModulosTab } from "@/pages/company/components/CompanyModulosTab";
 import { CompanyVisualTab } from "@/pages/company/components/CompanyVisualTab";
 import { LogoPreviewDialog, EditUserDialog, DeleteUserDialog } from "@/pages/company/components/CompanyDialogs";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useRequireAal2 } from "@/hooks/useRequireAal2";
 import { analytics } from "@/lib/analytics";
 import { isValidEmail } from "@/lib/emailValidator";
@@ -65,7 +64,6 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
   const [isDeleteUserOpen, setIsDeleteUserOpen] = useState(false);
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
   const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
-  const [isStatusConfirmOpen, setIsStatusConfirmOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -177,15 +175,6 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
   };
 
   const handleSaveCompany = async () => {
-    // Status que interrompem o acesso da própria empresa exigem confirmação forte (risco de auto-lockout).
-    if (companyData.status === "suspended" || companyData.status === "cancelled") {
-      setIsStatusConfirmOpen(true);
-      return;
-    }
-    await performSaveCompany();
-  };
-
-  const performSaveCompany = async () => {
     try {
       const {
         data: { user },
@@ -199,7 +188,6 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
         .update({
           nome: companyData.nomeEmpresa,
           cnpj: companyData.cnpj,
-          status: companyData.status,
           email: companyData.email,
           contato: companyData.contato,
           endereco: companyData.endereco,
@@ -398,7 +386,6 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
             onCancel={() => setEditingCompany(false)}
             onSave={handleSaveCompany}
             onChange={handleCompanyFieldChange}
-            onStatusChange={(v) => setCompanyData((prev) => ({ ...prev, status: v }))}
             onDisciplinasChange={(v) => setCompanyData((prev) => ({ ...prev, disciplinas: v }))}
           />
         </div>
@@ -461,24 +448,6 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
         onSave={handleSaveUser}
       />
       <DeleteUserDialog open={isDeleteUserOpen} onOpenChange={setIsDeleteUserOpen} onConfirm={confirmDeleteUser} />
-      <ConfirmDialog
-        open={isStatusConfirmOpen}
-        onOpenChange={setIsStatusConfirmOpen}
-        onConfirm={() => {
-          setIsStatusConfirmOpen(false);
-          performSaveCompany();
-        }}
-        title={companyData.status === "cancelled" ? "Cancelar a empresa?" : "Suspender a empresa?"}
-        description={
-          companyData.status === "cancelled"
-            ? "A empresa será marcada como cancelada. Isso pode bloquear o acesso de todos os usuários, inclusive o seu. Tem certeza?"
-            : "A empresa será marcada como suspensa. Isso pode bloquear o acesso de todos os usuários, inclusive o seu. Tem certeza?"
-        }
-        itemName={companyData.nomeEmpresa}
-        variant="destructive"
-        confirmText={companyData.status === "cancelled" ? "Cancelar empresa" : "Suspender empresa"}
-        cancelText="Voltar"
-      />
     </>
   );
 }

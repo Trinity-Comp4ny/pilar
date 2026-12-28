@@ -39,7 +39,7 @@
     "anon_trigger_inerte": 0,
     "rls_sem_policy_com_grant": 0,
     "view_sem_invoker_nao_revisada": 0,
-    "authenticated_chamavel": 272,
+    "authenticated_chamavel": 273,
     "search_path_mutavel": 0,
     "policy_auth_por_linha": 0,
     "fk_sem_indice": 51,
@@ -185,7 +185,7 @@
   },
   "_spec_218_medicao_empreiteiro": "271 -> 272 staging: rpc_obra_medicao_aprovar (SPEC 218); confere empresa, can_view_financeiro e obras no corpo e trava a linha para não lançar a despesa duas vezes.",
   "_mudou_em_2026_12_28_fornecedor_entregas": "270 -> 271 staging: rpc_fornecedor_entregas (SPEC 216), só leitura; confere empresa, obras, cotações e fornecedores no corpo e não devolve valores.",
-  "_mudou_em_2026_12_28_mcp_tarefa": "271 -> 272 staging: mcp_tarefa_edicao_desfazer; exige sessão humana e gestão, só o dono do pedido, recusa token de app externo.",
+  "_mudou_em_2026_12_28_mcp_tarefa": "272 -> 273 staging (a medição de empreiteiro subiu no mesmo dia): mcp_tarefa_edicao_desfazer; exige sessão humana e gestão, só o dono do pedido, recusa token de app externo.",
   "_mudou_em_2026_12_23_mcp_desfazer": "268 -> 270 staging: mcp_tarefas_desfazer e mcp_projetos_desfazer (sessão humana, só o próprio pedido, com auditoria). A confirmação pela conversa é só service_role.",
   "_mudou_em_2026_12_22_mcp_tarefas": {
     "authenticated_chamavel": "265 -> 268 staging: +3 SECURITY DEFINER RPCs de consentimento e revisao de tarefas MCP com escopo de usuario e client, revogacao e sessao humana. Preparacao apenas service_role. Producao nao ativada."

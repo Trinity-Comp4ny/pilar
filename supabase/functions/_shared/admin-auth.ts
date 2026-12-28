@@ -100,11 +100,11 @@ export async function requireRole(
   const svc = adminClient();
   const { data: profile, error } = await svc
     .from("profiles")
-    .select("role, email, empresa_id")
+    .select("role, email, empresa_id, desativado_em")
     .eq("id", auth.user.id)
     .single();
 
-  if (error || !profile) {
+  if (error || !profile || profile.desativado_em) {
     return { error: safeErrorResponse(403, "Profile not found", req) };
   }
 

@@ -20,6 +20,7 @@ import { recordMetric, withSentry } from "../_shared/sentry.ts";
 import { cronAutorizado } from "../_shared/cron-auth.ts";
 import { fetchComTempo } from "../_shared/http.ts";
 import { inscricaoMorta, montarRequisicao, type ChavesVapid } from "../_shared/webpush.ts";
+import { destinoDePush } from "./destino.ts";
 import { conteudoDoAviso, idsValidos, type NotificacaoPush } from "./conteudo.ts";
 
 const log = createLogger("notificacoes-push");
@@ -89,6 +90,10 @@ serve(
     for (const n of (notificacoes ?? []) as NotificacaoPush[]) {
       const alvos = (aparelhos ?? []).filter((a) => a.user_id === n.destinatario_id && a.empresa_id === n.empresa_id);
       for (const a of alvos) {
+        if (!destinoDePush(a.endpoint)) {
+          mortos.push(a.id);
+          continue;
+        }
         try {
           const r = await montarRequisicao(a, conteudoDoAviso(n), VAPID, {
             urgencia: n.severidade === "critical" || n.severidade === "high" ? "high" : "normal",

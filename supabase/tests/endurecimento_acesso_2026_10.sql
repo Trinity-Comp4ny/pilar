@@ -124,7 +124,8 @@ SELECT is((SELECT nivel_override FROM public.empresas WHERE id = 'ee000000-0000-
 -- =============================================================================
 -- 2. login do portal e do campo: tentativa errada conta no limite (5 por e-mail)
 -- =============================================================================
-SELECT set_config('role', 'anon', true);
+-- Desde 20261299000000 o login só é chamável pelo servidor (função acesso-login).
+SELECT set_config('role', 'service_role', true);
 
 SELECT lives_ok(
   $$SELECT public.portal_login('limite.portal@endur.com', 'senha-errada-1')$$,

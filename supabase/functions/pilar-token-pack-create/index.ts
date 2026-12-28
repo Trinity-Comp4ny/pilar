@@ -26,6 +26,7 @@ import { createLogger } from "../_shared/logger.ts";
 import { checkDbRateLimit, getClientKey } from "../_shared/db-rate-limit.ts";
 import { parseOr400 } from "../_shared/schemas.ts";
 import { clientIp } from "../_shared/client-ip.ts";
+import { contaBloqueada } from "../_shared/conta-bloqueada.ts";
 import { cobrancaDoTier, purchaseSchema, statusInicialDaCompra, type PurchasePayload, type TierId } from "./compra.ts";
 
 const log = createLogger("pilar-token-pack-create");
@@ -64,6 +65,7 @@ serve(
     const appExterno = recusarAppExterno(req);
     if (appExterno) return appExterno;
 
+    if (await contaBloqueada(admin, user.id)) return jsonResponse({ error: "Acesso suspenso" }, 403, req);
     const { data: profile } = await admin.from("profiles").select("empresa_id, role").eq("id", user.id).maybeSingle();
 
     if (!ehAdminDaEmpresa(profile)) {

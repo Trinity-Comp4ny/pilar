@@ -10,6 +10,7 @@
 
 import { createClient, type SupabaseClient, type User } from "https://esm.sh/@supabase/supabase-js@2";
 import { clientIdDoAppExterno } from "./app-externo.ts";
+import { contaBloqueada } from "./conta-bloqueada.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -144,6 +145,10 @@ export async function authenticateUser(req: Request): Promise<AuthSuccess | Auth
   // Token de app externo (ChatGPT, Claude) é só leitura e só pelo conector (SPEC 151).
   const appExterno = recusarAppExterno(req);
   if (appExterno) return { error: appExterno };
+
+  if (await contaBloqueada(supabase, user.id)) {
+    return { error: safeErrorResponse(403, "Acesso suspenso", req) };
+  }
 
   return { supabase, user };
 }

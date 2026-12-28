@@ -237,15 +237,6 @@ describe("Configurações › Empresa › dados e logo", () => {
     expect(h.calls.some((c) => c.table === "empresas")).toBe(false);
   });
 
-  it("status cancelado pede confirmação com o texto de cancelamento", async () => {
-    h.status = "cancelled";
-    const user = await renderPanel();
-    await user.click(screen.getByRole("button", { name: "Editar" }));
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
-    expect(await screen.findByText("Cancelar a empresa?")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cancelar empresa" })).toBeInTheDocument();
-  });
-
   it("sessão ausente: carga e salvamento não fazem nada", async () => {
     h.getUser.mockResolvedValue({ data: { user: null } });
     render(painel("dados"));

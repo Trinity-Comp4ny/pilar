@@ -88,4 +88,18 @@ describe("SubscriptionSuspendedScreen", () => {
     await waitFor(() => expect(toastError).toHaveBeenCalled());
     expect(assign).not.toHaveBeenCalled();
   });
+
+  it("suspensão feita pela Pilar: suporte e exportação, sem atalho de pagamento", () => {
+    render(
+      <MemoryRouter>
+        <SubscriptionSuspendedScreen isAdmin porPilar />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole("link", { name: "Falar com o suporte" })).toHaveAttribute(
+      "href",
+      "mailto:suporte@pilarsoft.com.br"
+    );
+    expect(screen.getByRole("button", { name: "Exportar meus dados" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ver assinatura" })).not.toBeInTheDocument();
+  });
 });

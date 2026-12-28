@@ -24,6 +24,7 @@ import {
 } from "../_shared/asaas-platform.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { limitarOuResponder } from "../_shared/db-rate-limit.ts";
+import { contaBloqueada } from "../_shared/conta-bloqueada.ts";
 import { type Entrada, lerEntrada } from "./entrada.ts";
 import {
   alteracoesDoCancelamento,
@@ -67,6 +68,7 @@ serve(
     const appExterno = recusarAppExterno(req);
     if (appExterno) return appExterno;
 
+    if (await contaBloqueada(admin, user.id)) return jsonResponse({ error: "Acesso suspenso" }, 403, req);
     const { data: profile } = await admin.from("profiles").select("empresa_id, role").eq("id", user.id).maybeSingle();
 
     if (!ehAdminDaEmpresa(profile)) {

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withSentry } from "../_shared/sentry.ts";
 import { getCorsHeaders, recusarAppExterno } from "../_shared/cors.ts";
+import { contaBloqueada } from "../_shared/conta-bloqueada.ts";
 import {
   createAuthClient,
   createAdminClient,
@@ -80,6 +81,7 @@ serve(
       const appExterno = recusarAppExterno(req);
       if (appExterno) return appExterno;
 
+      if (await contaBloqueada(authClient, user.id)) return jsonResponse({ error: "Acesso suspenso" }, 403, req);
       const { data: profile } = await authClient.from("profiles").select("empresa_id").eq("id", user.id).single();
       if (!profile) throw new Error("Perfil não encontrado");
       const empresaId = profile.empresa_id as string;

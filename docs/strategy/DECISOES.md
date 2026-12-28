@@ -11,6 +11,15 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-28 · Escritório suspenso pela Pilar tem bloqueio total, sem opção de pagar
+
+**Decisão:** suspensão ou arquivamento manual bloqueia app, portal e Campo; o admin pode exportar os dados e falar com o
+suporte, e só a Pilar reativa. Falta de pagamento continua como está (pagar ou exportar).
+
+Contexto: pagar não resolve um bloqueio que não é de cobrança. O status da empresa deixa de ser editável pelo escritório.
+
+---
+
 ## 2026-12-28 · No celular, topo e barra de baixo ficam fixos
 
 **Decisão:** a barra de baixo não some mais ao rolar; só sai com o teclado aberto. O menu tem uma entrada "Ajuda" e uma

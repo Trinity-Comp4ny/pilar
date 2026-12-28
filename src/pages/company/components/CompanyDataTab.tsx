@@ -9,7 +9,7 @@ import { QrCode, Users } from "lucide-react";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { DISCIPLINAS, PORTES } from "@/lib/perfilEscritorio";
 import type { CompanyData } from "../types";
-import { STATUS_OPTIONS, situacaoDaEmpresa } from "../types";
+import { situacaoDaEmpresa } from "../types";
 
 interface CompanyDataTabProps {
   companyData: CompanyData;
@@ -20,7 +20,6 @@ interface CompanyDataTabProps {
   onCancel: () => void;
   onSave: () => void;
   onChange: (field: keyof CompanyData, value: string) => void;
-  onStatusChange: (value: string) => void;
   onDisciplinasChange: (value: string[]) => void;
 }
 
@@ -33,7 +32,6 @@ export function CompanyDataTab({
   onCancel,
   onSave,
   onChange,
-  onStatusChange,
   onDisciplinasChange,
 }: CompanyDataTabProps) {
   const inputClass = !editing ? "bg-muted border-border text-ink" : "";
@@ -116,21 +114,12 @@ export function CompanyDataTab({
                 />
               </div>
               <div className="space-y-1.5 md:col-span-2">
-                <Label>{editing ? "Qual a situação da empresa?" : "Status"}</Label>
-                {editing ? (
-                  <EscolhaChips
-                    ariaLabel="Qual a situação da empresa?"
-                    opcoes={[...STATUS_OPTIONS]}
-                    value={companyData.status}
-                    onChange={onStatusChange}
-                  />
-                ) : (
-                  <div className={"h-10 rounded-md px-3 flex items-center " + readonlyClass}>
-                    <PontoStatus tom={situacaoDaEmpresa(companyData.status).tom}>
-                      {situacaoDaEmpresa(companyData.status).label}
-                    </PontoStatus>
-                  </div>
-                )}
+                <Label>Status</Label>
+                <div className={"h-10 rounded-md px-3 flex items-center " + readonlyClass}>
+                  <PontoStatus tom={situacaoDaEmpresa(companyData.status).tom}>
+                    {situacaoDaEmpresa(companyData.status).label}
+                  </PontoStatus>
+                </div>
               </div>
               <div className="space-y-1.5 md:col-span-2">
                 <Label htmlFor="company-endereco">Endereço</Label>

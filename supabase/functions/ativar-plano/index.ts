@@ -30,6 +30,7 @@ import { checkDbRateLimit, getClientKey } from "../_shared/db-rate-limit.ts";
 import { parseOr400 } from "../_shared/schemas.ts";
 import { converterEmAssinaturaAtiva } from "../_shared/converter-assinatura.ts";
 import { clientIp } from "../_shared/client-ip.ts";
+import { contaBloqueada } from "../_shared/conta-bloqueada.ts";
 import {
   bodySchema,
   CONSENTIMENTO_TEXTO_VERSAO,
@@ -78,6 +79,7 @@ serve(
     const appExterno = recusarAppExterno(req);
     if (appExterno) return appExterno;
 
+    if (await contaBloqueada(admin, user.id)) return jsonResponse({ error: "Acesso suspenso" }, 403, req);
     const { data: profile } = await admin.from("profiles").select("empresa_id, role").eq("id", user.id).maybeSingle();
     if (!ehAdminDaEmpresa(profile)) {
       return jsonResponse({ error: "Apenas admin da empresa pode ativar o plano" }, 403, req);
