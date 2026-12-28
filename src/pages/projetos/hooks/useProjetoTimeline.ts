@@ -41,10 +41,10 @@ export interface ProjetoTimelineEvento {
   dados?: Json;
 }
 
-type FiltrosHistorico = { disciplina?: string; tipo?: string; inicio?: string; fim?: string };
+type FiltrosHistorico = { disciplina?: string; tipos?: ProjetoTimelineTipo[]; inicio?: string; fim?: string };
 const POR_PAGINA = 30;
 
-export function useProjetoTimeline(projetoId: string | undefined, filtros: FiltrosHistorico = {}) {
+export function useProjetoTimeline(projetoId: string | undefined, filtros: FiltrosHistorico = {}, ligado = true) {
   const query = useInfiniteQuery<ProjetoTimelineEvento[]>({
     queryKey: ["projeto-timeline", projetoId, filtros],
     initialPageParam: 0,
@@ -57,7 +57,7 @@ export function useProjetoTimeline(projetoId: string | undefined, filtros: Filtr
         .eq("projeto_id", projetoId)
         .not("ocorrido_em", "is", null);
       if (filtros.disciplina) consulta = consulta.eq("disciplina_id", filtros.disciplina);
-      if (filtros.tipo) consulta = consulta.eq("tipo", filtros.tipo);
+      if (filtros.tipos) consulta = consulta.in("tipo", filtros.tipos);
       if (filtros.inicio) consulta = consulta.gte("ocorrido_em", `${filtros.inicio}T00:00:00-03:00`);
       if (filtros.fim) consulta = consulta.lte("ocorrido_em", `${filtros.fim}T23:59:59.999999-03:00`);
       const primeiro = Number(pageParam) * POR_PAGINA;
@@ -78,7 +78,7 @@ export function useProjetoTimeline(projetoId: string | undefined, filtros: Filtr
         dados: row.dados ?? undefined,
       }));
     },
-    enabled: !!projetoId,
+    enabled: !!projetoId && ligado,
   });
   return { ...query, data: query.data?.pages.flat() };
 }

@@ -150,29 +150,19 @@ export function ObraDiarioTab({
           onChange={setVisualizacao}
           ariaLabel="Visualização do diário"
         />
-        {/* Ícone-only em mobile: toggle Lista/Feed + "Registrar dia" não
-            cabiam numa linha em 390px, e o botão cortava na borda (achado da
-            auditoria, mesmo padrão já corrigido no cabeçalho do Gantt). */}
-        {canEdit && (
-          <div className="flex items-center gap-2">
-            {!isMobile && (
-              <Button variant="brand" size="sm" onClick={() => setGravarAberto(true)}>
-                <Mic className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                Gravar registro
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              className={isMobile ? "w-9 px-0" : undefined}
-              onClick={abrirNovo}
-              aria-label="Registrar dia"
-            >
-              <Plus className={isMobile ? "h-4 w-4" : "mr-1.5 h-4 w-4"} />
-              {!isMobile && "Registrar dia"}
+        {/* No computador, "Registrar dia" fica no topo da obra. No celular o botão flutuante é o de
+            gravar, então ele aparece aqui, só com o ícone para caber na linha. */}
+        {canEdit &&
+          (isMobile ? (
+            <Button variant="outline" size="icon" className="h-9 w-9" onClick={abrirNovo} aria-label="Registrar dia">
+              <Plus className="h-4 w-4" />
             </Button>
-          </div>
-        )}
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => setGravarAberto(true)}>
+              <Mic className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Gravar registro
+            </Button>
+          ))}
       </div>
 
       {visualizacao === "registros" ? (

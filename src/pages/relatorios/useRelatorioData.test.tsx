@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { renderHook, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { sb } from "@/pages/financeiro/testing/supabaseMock";
 
 // Dados do relatório financeiro: normalização das linhas, filtro de período por
@@ -8,10 +10,8 @@ import { sb } from "@/pages/financeiro/testing/supabaseMock";
 vi.mock("@/integrations/supabase/client", async () => ({
   supabase: (await import("@/pages/financeiro/testing/supabaseMock")).sb.client,
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/monitoring", () => ({ monitoring: { captureMessage: vi.fn() } }));
 
-import { toast } from "sonner";
 import { monitoring } from "@/lib/monitoring";
 import {
   fetchFinancialData,
@@ -199,64 +199,44 @@ describe("fetchFinancialData", () => {
 });
 
 describe("useRelatorioData", () => {
-  it("relatório financeiro junta receitas e despesas ordenadas da data mais recente", async () => {
+  const ler = (...args: Parameters<typeof useRelatorioData>) =>
+    renderHook(() => useRelatorioData(...args), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          {children}
+        </QueryClientProvider>
+      ),
+    }).result;
+
+  it("financeiro junta receitas e despesas, da data mais recente para a mais antiga", async () => {
     sb.resultado("receitas.select", {
       data: [rec({ descricao: "R antiga", status: "Recebido", data_recebimento: "2026-10-01" })],
       error: null,
     });
     sb.resultado("despesas.select", {
-      data: [rec({ descricao: "D nova", status: "Pago", data_pagamento: "2026-10-20" })],
+      data: [
+        rec({ descricao: "D nova", status: "Pago", data_pagamento: "2026-10-20" }),
+        rec({ descricao: "D sem data", data_vencimento: null }),
+      ],
       error: null,
     });
-    const { result } = renderHook(() => useRelatorioData());
-    await act(() => result.current.generateReport({ tipoRelatorio: "financeiro", title: "Financeiro" }));
-    expect(result.current.reportData.map((r) => r.Descrição)).toEqual(["D nova", "R antiga"]);
-    expect(result.current.reportTitle).toBe("Financeiro");
-    expect(result.current.isLoading).toBe(false);
-    expect(toast.success).toHaveBeenCalledWith("Relatório gerado", {
-      description: "2 registros carregados. Exporte em CSV ou PDF.",
-    });
+    const result = ler("financeiro", new Date(2026, 0, 1), new Date(2026, 11, 31));
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    expect(result.current.data?.map((r) => r.Descrição)).toEqual(["D nova", "R antiga", "D sem data"]);
   });
 
-  it("relatório só de despesas não busca receitas", async () => {
+  it("só de despesas não busca receitas", async () => {
     sb.resultado("despesas.select", { data: [rec({})], error: null });
-    const { result } = renderHook(() => useRelatorioData());
-    await act(() => result.current.generateReport({ tipoRelatorio: "despesas", title: "Despesas" }));
+    const result = ler("despesas");
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
     expect(sb.client.from).not.toHaveBeenCalledWith("receitas");
-    expect(result.current.reportData).toHaveLength(1);
-    expect(result.current.reportData[0].Tipo).toBe("Despesa");
+    expect(result.current.data?.[0].Tipo).toBe("Despesa");
   });
 
-  it("período sem dados avisa e limpa o relatório anterior", async () => {
-    sb.resultado("receitas.select", [
-      { data: [rec({})], error: null },
-      { data: [], error: null },
-    ]);
-    const { result } = renderHook(() => useRelatorioData());
-    await act(() => result.current.generateReport({ tipoRelatorio: "receitas", title: "R" }));
-    expect(result.current.reportData).toHaveLength(1);
-    await act(() => result.current.generateReport({ tipoRelatorio: "receitas", title: "R" }));
-    expect(result.current.reportData).toEqual([]);
-    expect(result.current.reportTitle).toBe("");
-    expect(toast.error).toHaveBeenCalledWith("Sem dados", {
-      description: "Não foram encontrados dados para os filtros selecionados.",
-    });
-  });
-
-  it("erro do banco avisa e sai do carregamento", async () => {
-    sb.resultado("receitas.select", { data: null, error: new Error("timeout") });
-    const { result } = renderHook(() => useRelatorioData());
-    await act(() => result.current.generateReport({ tipoRelatorio: "receitas", title: "R" }));
-    expect(toast.error).toHaveBeenCalledWith("Erro ao gerar", { description: "timeout" });
-    expect(result.current.isLoading).toBe(false);
-  });
-
-  it("clearReport zera dados e título", async () => {
-    sb.resultado("receitas.select", { data: [rec({})], error: null });
-    const { result } = renderHook(() => useRelatorioData());
-    await act(() => result.current.generateReport({ tipoRelatorio: "receitas", title: "R" }));
-    act(() => result.current.clearReport());
-    expect(result.current.reportData).toEqual([]);
-    expect(result.current.reportTitle).toBe("");
+  it("erro do banco chega à tela, sem virar relatório vazio", async () => {
+    sb.resultado("receitas.select", { data: null, error: { message: "boom" } });
+    const result = ler("receitas");
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
   });
 });

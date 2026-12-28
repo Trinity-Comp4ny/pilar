@@ -39,7 +39,7 @@ describe("routeToModule", () => {
     expect(routeToModule("/inicio")).toBeNull();
     // /dashboard foi aposentado (spec 005): não pertence mais a nenhum módulo.
     expect(routeToModule("/dashboard")).toBeNull();
-    // /relatorios virou aba do Financeiro: só redireciona, não é rota de módulo.
+    // /relatorios só redireciona para /gestao/relatorios, não é rota de módulo.
     expect(routeToModule("/relatorios")).toBeNull();
     expect(routeToModule("/agentes")).toBeNull();
     expect(routeToModule("/profile")).toBeNull();

@@ -83,8 +83,15 @@ vi.mock("./coordenacao/CoordenacaoTab", () => ({
   CoordenacaoTab: (p: { onAbrirEscopo: () => void }) => <button onClick={p.onAbrirEscopo}>coordenacao-escopo</button>,
 }));
 vi.mock("./EscopoTab", () => ({ EscopoTab: stub("aba-escopo") }));
-vi.mock("./ProjetoHistoricoTab", () => ({ ProjetoHistoricoTab: stub("aba-historico") }));
-vi.mock("./ProjetoAtividadesPanel", () => ({ ProjetoAtividadesPanel: stub("aba-atividades") }));
+vi.mock("./CustoDoProjeto", () => ({ CustoDoProjeto: stub("custo-do-projeto") }));
+vi.mock("./ProjetoArquivosTab", () => ({ ProjetoArquivosTab: stub("google-drive") }));
+vi.mock("./LinhaDoTempoProjeto", () => ({
+  LinhaDoTempoProjeto: (p: { abrirAditivos: (id?: string) => void }) => (
+    <button data-testid="aba-atividade" onClick={() => p.abrirAditivos("ad1")}>
+      ver-aditivo
+    </button>
+  ),
+}));
 vi.mock("./AplicarFluxoDialog", () => ({
   AplicarFluxoDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">aplicar-fluxo</div> : null),
 }));
@@ -461,44 +468,65 @@ describe("ProjetoDetailTabs", () => {
     expect(await screen.findByTestId("aba-escopo")).toBeInTheDocument();
   });
 
-  it("aba Arquivos aparece com a feature projeto_arquivos ligada", () => {
-    montar();
-    expect(screen.getByRole("tab", { name: "Arquivos" })).toBeInTheDocument();
+  it("Google Drive é uma visão de Documentos, com endereço próprio", async () => {
+    montar("/projetos/proj-1#arquivos");
+    expect(await screen.findByTestId("google-drive")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Documentos" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Controle de versões" }));
+    expect(await screen.findByTestId("aba-documentos")).toBeInTheDocument();
+    expect(rota.atual).toContain("#documentos");
   });
 
-  it("sem a feature projeto_arquivos a aba Arquivos some e o hash #arquivos cai na visão geral", () => {
+  it("sem a feature projeto_arquivos não há Drive e o endereço #arquivos cai na visão geral", async () => {
     acesso.arquivos = false;
     montar("/projetos/proj-1#arquivos");
-    expect(screen.queryByRole("tab", { name: "Arquivos" })).not.toBeInTheDocument();
     expect(screen.getByTestId("aba-visao-geral")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Documentos" }));
+    expect(await screen.findByTestId("aba-documentos")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Google Drive" })).not.toBeInTheDocument();
+  });
+
+  it("um aditivo na linha do tempo leva ao escopo", async () => {
+    montar("/projetos/proj-1#atividade");
+    fireEvent.click(await screen.findByTestId("aba-atividade"));
+    expect(await screen.findByTestId("aba-escopo")).toBeInTheDocument();
+  });
+
+  it("sem acesso ao financeiro o custo não aparece", async () => {
+    acesso.isAdmin = false;
+    montar("/projetos/proj-1#financeiro");
+    expect(await screen.findByTestId("aba-pagamentos")).toBeInTheDocument();
+    expect(screen.queryByTestId("custo-do-projeto")).not.toBeInTheDocument();
   });
 
   it("com o menu lateral fixo as seções saem das abas e Cronograma abre o Gantt", async () => {
     fixarMenu();
     montar();
-    expect(screen.queryByRole("tab", { name: "Pagamentos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Financeiro" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: "Cronograma" }));
     await waitFor(() => expect(screen.queryByTestId("tabela-disciplinas")).not.toBeInTheDocument());
     expect(screen.getByRole("link", { name: "Cronograma" })).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("link", { name: /Disciplinas/ }));
     expect(await screen.findByTestId("tabela-disciplinas")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("link", { name: "Pagamentos" }));
+    fireEvent.click(screen.getByRole("link", { name: "Financeiro" }));
     expect(await screen.findByTestId("aba-pagamentos")).toBeInTheDocument();
   });
 
   it("abre em Disciplinas/tabela e troca de aba atualiza o hash", async () => {
     montar();
     expect(screen.getByTestId("tabela-disciplinas")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Pagamentos" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Financeiro" }));
     expect(await screen.findByTestId("aba-pagamentos")).toBeInTheDocument();
-    expect(rota.atual).toContain("#pagamentos");
+    expect(rota.atual).toContain("#financeiro");
   });
 
   it.each([
     ["#escopo", "aba-escopo"],
-    ["#historico", "aba-historico"],
-    ["#atividades", "aba-atividades"],
+    ["#historico", "aba-atividade"],
+    ["#atividades", "aba-atividade"],
+    ["#atividade", "aba-atividade"],
     ["#pagamentos", "aba-pagamentos"],
+    ["#financeiro", "aba-pagamentos"],
   ])("hash %s abre a aba certa", (hash, testid) => {
     montar(`/projetos/proj-1${hash}`);
     expect(screen.getByTestId(testid)).toBeInTheDocument();
@@ -550,9 +578,8 @@ describe("ProjetoDetailTabs", () => {
 
   it("a visão escolhida fica guardada no navegador", () => {
     montar();
-    fireEvent.click(screen.getByRole("button", { name: "Gantt" }));
-    expect(localStorage.getItem("pilar-disc-view")).toBe("gantt");
-    expect(screen.getByText("Cronograma do Projeto")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fluxo" }));
+    expect(localStorage.getItem("pilar-disc-view")).toBe("fluxo");
   });
 
   it("visão Fluxo sem fluxo e sem modelos orienta onde criar", () => {

@@ -14,7 +14,10 @@ vi.mock("@/integrations/supabase/client", () => {
   q.eq = (...a: unknown[]) => (h.eq(...a), q);
   return { supabase: { from: () => q } };
 });
-vi.mock("@/lib/planilha", () => ({ baixarCsv: h.csv }));
+vi.mock("@/lib/planilha", async (orig) => ({
+  ...(await orig<typeof import("@/lib/planilha")>()),
+  baixarCsv: h.csv,
+}));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 
 import RelatorioPrazos from "./RelatorioPrazos";

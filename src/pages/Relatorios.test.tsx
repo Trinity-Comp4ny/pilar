@@ -1,209 +1,112 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { sb } from "@/pages/financeiro/testing/supabaseMock";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
-// Página de Relatórios: escolher o tipo gera a prévia, o resumo (receitas,
-// despesas, saldo) e o rodapé batem com as linhas, filtros de coluna recortam
-// os totais e exportar envia só as colunas visíveis.
+// Catálogo de relatórios: cada pessoa vê só o que o acesso dela permite, a busca e a área
+// recortam a lista, e cada relatório tem endereço próprio (`?r=`).
 
-vi.mock("@/integrations/supabase/client", async () => ({
-  supabase: (await import("@/pages/financeiro/testing/supabaseMock")).sb.client,
+const perms = vi.hoisted(() => ({ negadas: [] as string[], isAdmin: true, role: "admin" }));
+vi.mock("@/hooks/usePermissions", () => ({
+  usePermissions: () => ({
+    isAdmin: perms.isAdmin,
+    role: perms.role,
+    can: (f: string) => !perms.negadas.includes(f),
+    getButtonProps: () => ({}),
+  }),
 }));
-vi.mock("@/components/ui/select", async () => await import("@/pages/financeiro/testing/nativeSelect"));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@/lib/analytics", () => ({ analytics: { track: vi.fn() } }));
-vi.mock("./relatorios/FechamentoDoMes", () => ({ FechamentoDoMes: () => null }));
-vi.mock("./relatorios/RelatoriosChart", () => ({ default: () => <div>grafico</div> }));
-vi.mock("./relatorios/RelatoriosRentabilidade", () => ({
-  default: ({ modo }: { modo: string }) => <div>rentabilidade-{modo}</div>,
-}));
-vi.mock("./relatorios/RelatorioPrazos", () => ({ default: () => <div>prazos-e-revisoes</div> }));
-const exportar = { csv: vi.fn(), xlsx: vi.fn(), pdf: vi.fn() };
-vi.mock("./relatorios/relatorioExport", async (orig) => ({
-  ...(await orig<typeof import("./relatorios/relatorioExport")>()),
-  generateCSV: (...a: unknown[]) => exportar.csv(...a),
-  generateXLSX: (...a: unknown[]) => exportar.xlsx(...a),
-  generatePDF: (...a: unknown[]) => exportar.pdf(...a),
+vi.mock("@/hooks/useRecentes", () => ({ useRegistrarPagina: vi.fn() }));
+const titulo = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: titulo }));
+vi.mock("@/components/ui/sidebar", () => ({ useSidebar: () => ({ isMobile: false }), SidebarTrigger: () => null }));
+vi.mock("@/components/ModuleChipNav", () => ({ ModuleChipNav: () => null }));
+vi.mock("@/components/filters/FiltroPeriodo", () => ({
+  FiltroPeriodo: ({ from, onChange }: { from?: Date; onChange: (a: Date, b: Date) => void }) => (
+    <button onClick={() => onChange(new Date(2025, 0, 1), new Date(2025, 0, 31))}>periodo:{from?.getFullYear()}</button>
+  ),
 }));
 
-import { toast } from "sonner";
+const tela = vi.hoisted(() => (nome: string) => ({ tipo, modo, de }: { tipo?: string; modo?: string; de?: Date }) => (
+  <p>{[nome, tipo ?? modo, de?.getFullYear()].filter(Boolean).join("-")}</p>
+));
+vi.mock("./relatorios/RelatorioFinanceiro", () => ({ default: tela("lancamentos") }));
+vi.mock("./relatorios/FechamentoDoMes", () => ({ FechamentoDoMes: tela("fechamento") }));
+vi.mock("./relatorios/RelatoriosRentabilidade", () => ({ default: tela("margem") }));
+vi.mock("./relatorios/RelatorioPrazos", () => ({ default: tela("prazos") }));
+vi.mock("./obras/components/RelatorioObras", () => ({ default: tela("obras") }));
+vi.mock("./leads/components/RelatorioFunil", () => ({ default: tela("funil") }));
+
 import Relatorios from "./Relatorios";
 
-const nbsp = (s: string | null) => (s ?? "").replace(/\u00a0/g, " ");
-
-const receitas = [
-  {
-    descricao: "Honorários A",
-    valor: 10000,
-    data_vencimento: "2026-10-10",
-    data_recebimento: "2026-10-09",
-    status: "Recebido",
-    nota_fiscal: null,
-    observacao: null,
-    parcela_numero: null,
-    parcela_total: null,
-    projetos: { nome: "Aurora" },
-    clientes: { nome: "Alfa" },
-    categorias_financeiras: { nome: "Honorários" },
-    contas: { nome: "Itaú" },
-  },
-];
-const despesas = [
-  {
-    descricao: "Aluguel",
-    valor: 3000.25,
-    data_vencimento: "2026-10-05",
-    data_pagamento: "2026-10-05",
-    status: "Pago",
-    nota_fiscal: null,
-    observacao: null,
-    parcela_numero: null,
-    parcela_total: null,
-    projetos: null,
-    fornecedores: { nome: "Imob" },
-    categorias_financeiras: { nome: "Aluguel" },
-    contas: { nome: "Itaú" },
-  },
-];
-
-beforeAll(() => {
-  // Checkbox do Radix mede com ResizeObserver; o jsdom não tem.
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  };
-});
+const abrir = (url = "/gestao/relatorios") =>
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <Relatorios />
+    </MemoryRouter>
+  );
+const cartoes = () => screen.queryAllByRole("link").map((l) => l.getAttribute("href")?.split("?r=")[1]);
+const esteAno = new Date().getFullYear();
 
 beforeEach(() => {
   vi.clearAllMocks();
-  sb.reset();
-  localStorage.clear();
-  sb.resultado("receitas.select", { data: receitas, error: null });
-  sb.resultado("despesas.select", { data: despesas, error: null });
-  vi.spyOn(console, "error").mockImplementation(() => {});
+  Object.assign(perms, { negadas: [], isAdmin: true, role: "admin" });
 });
 
-function setup() {
-  const user = userEvent.setup();
-  render(<Relatorios />);
-  return { user };
-}
-
 describe("Relatorios", () => {
-  it("estado inicial oferece os tipos de relatório", () => {
-    setup();
-    expect(screen.getByText("Escolha um relatório para começar")).toBeInTheDocument();
-    for (const t of [
-      "Financeiro",
-      "Receitas",
-      "Despesas",
-      "Rentabilidade por projeto",
-      "Rentabilidade por cliente",
-      "Prazos e revisões",
-    ]) {
-      expect(screen.getByRole("button", { name: new RegExp(`^${t}`) })).toBeInTheDocument();
-    }
+  it("mostra os relatórios de todas as áreas; área e busca recortam", () => {
+    abrir();
+    expect(cartoes()).toHaveLength(9);
+    fireEvent.click(screen.getByRole("button", { name: "Projetos" }));
+    expect(cartoes()).toEqual(["rentabilidade-projeto", "prazos"]);
+    fireEvent.click(screen.getByRole("button", { name: "Todos" }));
+    fireEvent.change(screen.getByPlaceholderText("Buscar relatório"), { target: { value: "revisoes" } });
+    expect(cartoes()).toEqual(["prazos"]);
+    fireEvent.change(screen.getByPlaceholderText("Buscar relatório"), { target: { value: "xyz" } });
+    expect(screen.getByText("Nenhum relatório encontrado")).toBeInTheDocument();
   });
 
-  it("gerar prévia sem tipo pede para escolher", async () => {
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /Gerar prévia/ }));
-    expect(toast.error).toHaveBeenCalledWith("Selecione um tipo", expect.anything());
-    expect(sb.client.from).not.toHaveBeenCalled();
+  it.each([
+    ["financeiro", `lancamentos-financeiro-${esteAno}`],
+    ["receitas", `lancamentos-receitas-${esteAno}`],
+    ["fechamento", "fechamento"],
+    ["rentabilidade-cliente", "margem-cliente"],
+    ["rentabilidade-projeto", "margem-projeto"],
+    ["prazos", `prazos-${esteAno}`],
+    ["obras", "obras"],
+    ["funil", `funil-${esteAno}`],
+  ])("?r=%s abre o relatório direto", async (id, texto) => {
+    abrir(`/gestao/relatorios?r=${id}`);
+    expect(await screen.findByText(texto)).toBeInTheDocument();
   });
 
-  it("financeiro: resumo com receitas, despesas e saldo; rodapé com saldo", async () => {
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /^Financeiro/ }));
-    await screen.findByText("Honorários A");
-    const corpo = nbsp(document.body.textContent);
-    expect(corpo).toContain("R$ 10.000,00");
-    expect(corpo).toContain("R$ 3.000,25");
-    // Saldo 10.000,00 − 3.000,25
-    expect(corpo).toContain("R$ 6.999,75");
-    expect(screen.getAllByText("Saldo").length).toBeGreaterThan(0);
+  it("clicar abre com o período deste ano, e trocar o período chega ao relatório", async () => {
+    abrir();
+    fireEvent.click(screen.getByRole("link", { name: /Funil e conversão/ }));
+    expect(await screen.findByText(`funil-${esteAno}`)).toBeInTheDocument();
+    expect(titulo).toHaveBeenLastCalledWith("Funil e conversão");
+    fireEvent.click(screen.getByRole("button", { name: /^periodo/ }));
+    expect(screen.getByText("funil-2025")).toBeInTheDocument();
   });
 
-  it("filtro de coluna recorta linhas e totais", async () => {
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /^Financeiro/ }));
-    await screen.findByText("Honorários A");
-    await user.selectOptions(screen.getByRole("combobox", { name: "Categoria" }), "Aluguel");
-    await waitFor(() => expect(screen.queryByText("Honorários A")).not.toBeInTheDocument());
-    expect(screen.getByText("Imob", { selector: "td" })).toBeInTheDocument();
-    expect(nbsp(document.body.textContent)).not.toContain("R$ 6.999,75");
+  it("sem financeiro e sem coordenar, somem os números da empresa e o desempenho das pessoas", () => {
+    Object.assign(perms, { negadas: ["financeiro"], isAdmin: false, role: "user" });
+    abrir();
+    expect(cartoes()).toEqual(["obras", "funil"]);
   });
 
-  it("exportar CSV envia as linhas filtradas e só as colunas visíveis, na ordem", async () => {
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /^Despesas/ }));
-    await screen.findByText("Imob", { selector: "td" });
-    await user.click(screen.getByRole("button", { name: /Exportar/ }));
-    await user.click(await screen.findByRole("menuitem", { name: "CSV" }));
-    expect(exportar.csv).toHaveBeenCalledTimes(1);
-    const [linhas, colunas, arquivo] = exportar.csv.mock.calls[0];
-    expect(linhas).toHaveLength(1);
-    expect(linhas[0]).toMatchObject({ Tipo: "Despesa", Valor: 3000.25 });
-    expect(colunas).toEqual([
-      "Tipo",
-      "Descrição",
-      "Valor",
-      "Dt. Vencimento",
-      "Status",
-      "Cliente / Fornecedor",
-      "Categoria",
-    ]);
-    expect(arquivo).toMatch(/^relatorio-despesas-\d{4}-\d{2}-\d{2}$/);
-    expect(toast.success).toHaveBeenCalledWith("Exportação iniciada", expect.anything());
+  it("coordenador sem financeiro vê prazos; o endereço direto de um relatório negado cai na lista", () => {
+    Object.assign(perms, { negadas: ["financeiro", "leads"], isAdmin: false, role: "coordenador" });
+    abrir("/gestao/relatorios?r=financeiro");
+    expect(cartoes()).toEqual(["prazos", "obras"]);
   });
 
-  it("exportar PDF leva título e período", async () => {
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /^Receitas/ }));
-    await screen.findByText("Honorários A");
-    await user.click(screen.getByRole("button", { name: /Exportar/ }));
-    await user.click(await screen.findByRole("menuitem", { name: "PDF" }));
-    await waitFor(() => expect(exportar.pdf).toHaveBeenCalled());
-    expect(exportar.pdf.mock.calls[0][2]).toMatchObject({ title: "Relatório de Receitas • Início a Fim" });
-  });
-
-  it("falha na exportação avisa", async () => {
-    exportar.xlsx.mockRejectedValueOnce(new Error("disco cheio"));
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /^Receitas/ }));
-    await screen.findByText("Honorários A");
-    await user.click(screen.getByRole("button", { name: /Exportar/ }));
-    await user.click(await screen.findByRole("menuitem", { name: /Excel/ }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao exportar", { description: "disco cheio" }));
-  });
-
-  it("período sem dados avisa e não mostra tabela", async () => {
-    sb.resultado("receitas.select", { data: [], error: null });
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /^Receitas/ }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Sem dados", expect.anything()));
-    expect(screen.queryByRole("button", { name: /Exportar/ })).not.toBeInTheDocument();
-  });
-
-  it("rentabilidade abre o relatório próprio sem buscar receitas/despesas", async () => {
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /^Rentabilidade por cliente/ }));
-    expect(await screen.findByText("rentabilidade-cliente")).toBeInTheDocument();
-    expect(sb.client.from).not.toHaveBeenCalled();
-  });
-
-  it("esconder coluna tira do export", async () => {
-    const { user } = setup();
-    await user.click(screen.getByRole("button", { name: /^Despesas/ }));
-    await screen.findByText("Imob", { selector: "td" });
-    await user.click(screen.getByRole("button", { name: /Colunas/ }));
-    const painel = (await screen.findByText("Colunas visíveis")).closest("[role=dialog]") as HTMLElement;
-    await user.click(within(painel).getByRole("checkbox", { name: "Categoria" }));
-    await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: /Exportar/ }));
-    await user.click(await screen.findByRole("menuitem", { name: "CSV" }));
-    expect(exportar.csv.mock.calls[0][1]).not.toContain("Categoria");
+  it("com uma área só não há filtro de área; sem nenhuma, explica", () => {
+    Object.assign(perms, { negadas: ["financeiro", "leads"], isAdmin: false, role: "user" });
+    const { unmount } = abrir();
+    expect(cartoes()).toEqual(["obras"]);
+    expect(screen.queryByRole("button", { name: "Todos" })).not.toBeInTheDocument();
+    unmount();
+    perms.negadas.push("obras");
+    abrir();
+    expect(screen.getByText("Peça acesso à área que você quer acompanhar.")).toBeInTheDocument();
   });
 });

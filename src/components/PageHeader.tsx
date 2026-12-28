@@ -53,9 +53,19 @@ interface PageHeaderProps {
    * celular (e no tablet, quando são duas ou mais em pé ou quatro ou mais deitado), onde vários botões com texto não cabem ao lado do título (o "Portal do
    * cliente" do projeto ficava fora da tela sem como alcançar, feedback do dono 12/11).
    * `destaque` pinta o botão com a marca no desktop (ex.: "Retomar projeto").
-   * `perigo` (excluir) fica no fim do menu "Mais ações" também no computador, longe do que se usa todo dia.
+   * `perigo` (excluir) fica no fim do menu "Mais ações" também no computador, longe do que se usa todo dia;
+   * `noMenu` vai para o mesmo menu por ser de uso eventual.
    */
-  acoes?: Array<{ label: string; icon: LucideIcon; onClick: () => void; destaque?: boolean; perigo?: boolean }>;
+  acoes?: Array<{
+    label: string;
+    icon: LucideIcon;
+    onClick: () => void;
+    destaque?: boolean;
+    perigo?: boolean;
+    noMenu?: boolean;
+  }>;
+  /** Situação do que está aberto (status, avanço, entrega), ao lado do nome. Some no celular, onde só cabe o nome. */
+  situacao?: React.ReactNode;
   /** Ação primária. Com `feature`, aplica getButtonProps(feature, "edit"). */
   primaryAction?: {
     label: string;
@@ -69,7 +79,16 @@ interface PageHeaderProps {
   };
 }
 
-export function PageHeader({ title, breadcrumbs, children, search, center, acoes, primaryAction }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  breadcrumbs,
+  children,
+  search,
+  center,
+  acoes,
+  situacao,
+  primaryAction,
+}: PageHeaderProps) {
   const { isMobile } = useSidebar();
   const { getButtonProps } = usePermissions();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -81,7 +100,8 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
   // Notion/ClickUp já usam no mobile.
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
-  const acoesNormais = acoes?.filter((a) => !a.perigo) ?? [];
+  const acoesNormais = acoes?.filter((a) => !a.perigo && !a.noMenu) ?? [];
+  const acoesEventuais = acoes?.filter((a) => a.noMenu && !a.perigo) ?? [];
   const acoesDePerigo = acoes?.filter((a) => a.perigo) ?? [];
   const itemDoMenu = ({ label, icon: Icon, onClick, perigo }: NonNullable<typeof acoes>[number]) => (
     <DropdownMenuItem
@@ -101,6 +121,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
   const telaEstreita = useTelaEstreita();
   const telaMedia = useTelaMedia();
   const acoesNoMenu = isMobile || (telaEstreita && acoesNormais.length > 1) || (telaMedia && acoesNormais.length > 3);
+  const itensDoMenu = acoesNoMenu ? [...acoesNormais, ...acoesEventuais] : acoesEventuais;
 
   // Atalho "/": foca a busca quando nenhum campo está em edição (spec 002, req. 3).
   useEffect(() => {
@@ -142,7 +163,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         : primaryAction.onClick
       : undefined
   );
-  useAtalhoDeTecla("e", acoesNormais.find((a) => a.label === "Editar")?.onClick);
+  useAtalhoDeTecla("e", acoes?.find((a) => a.label === "Editar")?.onClick);
 
   const botaoPrimario = (
     <Button
@@ -250,6 +271,10 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
         </div>
       )}
 
+      {situacao && (
+        <div className="hidden shrink-0 items-center gap-3 text-sm text-muted-foreground lg:flex">{situacao}</div>
+      )}
+
       {/* Busca controlada pela página. Em mobile vira só um botão-ícone que abre
           o overlay full-width acima (achado da auditoria: um input de ~144px
           sempre visível não dava espaço real pra digitar). Em desktop segue
@@ -304,7 +329,7 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
               {label}
             </Button>
           ))}
-        {(acoesDePerigo.length > 0 || (acoesNoMenu && acoesNormais.length > 0)) && (
+        {itensDoMenu.length + acoesDePerigo.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Mais ações">
@@ -312,8 +337,8 @@ export function PageHeader({ title, breadcrumbs, children, search, center, acoes
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-52">
-              {acoesNoMenu && acoesNormais.map(itemDoMenu)}
-              {acoesNoMenu && acoesNormais.length > 0 && acoesDePerigo.length > 0 && <DropdownMenuSeparator />}
+              {itensDoMenu.map(itemDoMenu)}
+              {itensDoMenu.length > 0 && acoesDePerigo.length > 0 && <DropdownMenuSeparator />}
               {acoesDePerigo.map(itemDoMenu)}
             </DropdownMenuContent>
           </DropdownMenu>

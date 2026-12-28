@@ -1,5 +1,6 @@
 import { differenceInCalendarDays } from "date-fns";
 import { parseDateLocal } from "@/lib/businessDays";
+import { emCsv } from "@/lib/planilha";
 
 export interface DisciplinaDoRelatorio {
   id: string;
@@ -123,15 +124,9 @@ export const textoDoAtraso = (v: number | null) => {
   return `${n} ${n === 1 ? "dia" : "dias"}`;
 };
 
-/** Célula que começa como fórmula vira texto na planilha. */
-const celula = (v: string | number) => {
-  const s = typeof v === "string" && /^[=+\-@]/.test(v) ? `'${v}` : String(v);
-  return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-
 export function prazosEmCsv(titulo: string, linhas: LinhaPrazo[]): string {
   const decimal = (v: number | null, vezes = 1) => (v === null ? "" : (v * vezes).toFixed(1).replace(".", ","));
-  return [
+  return emCsv([
     [
       titulo,
       "Concluídas",
@@ -147,13 +142,10 @@ export function prazosEmCsv(titulo: string, linhas: LinhaPrazo[]): string {
       l.concluidas,
       l.noPrazo,
       decimal(l.atrasoMedio),
-      // Número com sinal não é fórmula: vai sem o apóstrofo de proteção.
       { numero: decimal(l.desvio, 100) },
       l.revisoes,
       l.alem,
       l.alemDoCliente,
     ]),
-  ]
-    .map((linha) => linha.map((c) => (typeof c === "object" ? c.numero : celula(c))).join(";"))
-    .join("\n");
+  ]);
 }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -98,7 +98,6 @@ vi.mock("./financeiro/tabs/VisaoGeral", () => ({
 vi.mock("./financeiro/tabs/Lancamentos", () => ({ default: () => <div>conteudo:lancamentos</div> }));
 vi.mock("./financeiro/tabs/FolhaPagamento", () => ({ default: () => <div>conteudo:folha</div> }));
 vi.mock("./financeiro/tabs/Carteira", () => ({ default: () => <div>conteudo:carteira</div> }));
-vi.mock("./Relatorios", () => ({ default: () => <div>conteudo:relatorios</div> }));
 vi.mock("./financeiro/components/LancamentoFormDialog", () => ({
   LancamentoFormDialog: ({
     tipo,
@@ -208,10 +207,23 @@ describe("Financeiro", () => {
     ["faturas", "conteudo:carteira"],
     ["contas", "conteudo:carteira"],
     ["folha-pagamento", "conteudo:folha"],
-    ["relatorios", "conteudo:relatorios"],
   ])("link antigo ou direto ?tab=%s abre a aba certa", async (tab, conteudo) => {
     abrir(`/financeiro?tab=${tab}`);
     expect(await screen.findByText(conteudo)).toBeInTheDocument();
+  });
+
+  it("o endereço antigo dos relatórios leva para o lugar novo", async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/financeiro?tab=relatorios"]}>
+          <Routes>
+            <Route path="/financeiro" element={<Financeiro />} />
+            <Route path="/gestao/relatorios" element={<p>catalogo-de-relatorios</p>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    expect(await screen.findByText("catalogo-de-relatorios")).toBeInTheDocument();
   });
 
   it("período e visualização da URL são mantidos; data inválida cai no mês atual", async () => {

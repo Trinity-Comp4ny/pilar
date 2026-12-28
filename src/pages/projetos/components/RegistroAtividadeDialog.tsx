@@ -1,132 +1,19 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { FormDialog } from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDateTime } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { useFornecedoresLite } from "@/hooks/useFornecedorDetalhe";
-import { NovoAditivoProjeto, type DisciplinaAditivo } from "@/components/AditivoProjetoDialogs";
-import { useOrigensAditivos } from "@/hooks/useAditivosProjeto";
 
-type TipoAtividade = "visita" | "suporte";
 type Opcao = { id: string; nome: string };
 
 const CAMPOS = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
-export function RegistrosProjeto({
-  projetoId,
-  pessoas,
-  disciplinas,
-  canEdit,
-  podeCriarAditivo,
-}: {
-  projetoId: string;
-  pessoas: Opcao[];
-  disciplinas: DisciplinaAditivo[];
-  canEdit: boolean;
-  podeCriarAditivo: boolean;
-}) {
-  const [novo, setNovo] = useState<TipoAtividade | null>(null);
-  const [aditivo, setAditivo] = useState<{ id: string; resumo: string; disciplina?: string } | null>(null);
-  const { data: registros = [], isError } = useQuery({
-    queryKey: ["atividade-projeto-registros", projetoId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("projeto_registros")
-        .select("id, tipo, ocorrido_em, disciplina_id, detalhe, dados")
-        .eq("projeto_id", projetoId)
-        .in("tipo", ["visita", "suporte"])
-        .order("ocorrido_em", { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return data;
-    },
-  });
-  const { data: aditivos = [] } = useOrigensAditivos(projetoId, registros.length > 0);
-
-  return (
-    <div className="space-y-3">
-      {canEdit && (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setNovo("visita")}>
-            Registrar visita
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setNovo("suporte")}>
-            Registrar suporte
-          </Button>
-        </div>
-      )}
-      {isError && (
-        <p role="alert" className="text-sm text-muted-foreground">
-          Não foi possível carregar visitas e suporte.
-        </p>
-      )}
-      {!!registros.length && (
-        <ul aria-label="Visitas e suporte" className="divide-y rounded-md border px-3">
-          {registros.map((r) => {
-            const dados = r.dados as { resultado?: string; avaliar_cobranca?: boolean };
-            const vinculados = aditivos.filter((a) => a.origem.atividade_id === r.id);
-            return (
-              <li key={r.id} className="space-y-1 py-2 text-sm">
-                <p className="font-medium">
-                  {r.tipo === "visita" ? "Visita" : "Suporte"} · {r.detalhe}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {formatDateTime(r.ocorrido_em)}
-                  {dados.resultado && ` · ${dados.resultado}`}
-                </p>
-                {vinculados.map((a) => (
-                  <p key={a.id} className="text-xs">
-                    Aditivo · {a.titulo}
-                  </p>
-                ))}
-                {podeCriarAditivo && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      setAditivo({
-                        id: r.id,
-                        resumo: r.detalhe,
-                        disciplina: r.disciplina_id ?? undefined,
-                      })
-                    }
-                  >
-                    {dados.avaliar_cobranca ? "Avaliar e criar aditivo" : "Criar aditivo"}
-                  </Button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {novo && (
-        <RegistroDialog
-          projetoId={projetoId}
-          tipo={novo}
-          pessoas={pessoas}
-          disciplinas={disciplinas}
-          fechar={() => setNovo(null)}
-        />
-      )}
-      {aditivo && (
-        <NovoAditivoProjeto
-          projetoId={projetoId}
-          disciplinas={disciplinas}
-          origem={{ registroId: aditivo.id, descricao: aditivo.resumo, disciplinaId: aditivo.disciplina }}
-          fechar={() => setAditivo(null)}
-        />
-      )}
-    </div>
-  );
-}
-
-function RegistroDialog({
+export function RegistroAtividadeDialog({
   projetoId,
   tipo,
   pessoas,
@@ -134,7 +21,7 @@ function RegistroDialog({
   fechar,
 }: {
   projetoId: string;
-  tipo: TipoAtividade;
+  tipo: "visita" | "suporte";
   pessoas: Opcao[];
   disciplinas: Opcao[];
   fechar: () => void;
@@ -177,7 +64,6 @@ function RegistroDialog({
       if (error) throw error;
     },
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["atividade-projeto-registros", projetoId] });
       void qc.invalidateQueries({ queryKey: ["projeto-timeline", projetoId] });
       toast.success(tipo === "visita" ? "Visita registrada" : "Suporte registrado");
       fechar();
@@ -189,7 +75,7 @@ function RegistroDialog({
     <FormDialog
       open
       title={titulo}
-      description="O registro fica disponível no histórico interno do projeto."
+      description="O registro entra na atividade interna do projeto."
       onOpenChange={(open) => !open && fechar()}
       onSubmit={() => salvar.mutate()}
       isPending={salvar.isPending}

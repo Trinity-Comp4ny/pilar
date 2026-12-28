@@ -24,6 +24,7 @@ import {
   IconLayoutGrid,
   IconListCheck,
   IconMapPin,
+  IconReportAnalytics,
   IconSparkles,
   IconStack2,
   IconTarget,
@@ -87,6 +88,13 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
         icon: IconWallet,
         feature: "financeiro",
         hiddenWhenLockedForUser: true,
+        group: "Empresa",
+      },
+      {
+        title: "Relatórios",
+        url: "/gestao/relatorios",
+        icon: IconReportAnalytics,
+        feature: "relatorios",
         group: "Empresa",
       },
       {

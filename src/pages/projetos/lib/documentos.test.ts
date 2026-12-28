@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { abasDoProjeto, resolveFromHash } from "./abasDoProjeto";
+import { abaDoEndereco } from "./abasDoProjeto";
 import { clienteVe, origem, pedeAtencao, proximaRevisao, RECORTES_DOCUMENTOS, type Documento } from "./documentos";
 
 const doc = (versoes: [string, string][], p: Partial<Documento> = {}) =>
@@ -49,12 +49,14 @@ describe("documentos com versões", () => {
 });
 
 describe("abas do projeto", () => {
-  it("resolve endereços atuais e antigos, e esconde Arquivos de quem não tem", () => {
-    expect(resolveFromHash("#documentos", false)).toEqual({ tab: "documentos", view: null });
-    expect(resolveFromHash("#cronograma", false)).toEqual({ tab: "disciplinas", view: "gantt" });
-    expect(resolveFromHash("#solicitacoes", false).tab).toBe("cliente");
-    expect(resolveFromHash("#arquivos", false).tab).toBe("visao-geral");
-    expect(resolveFromHash("#arquivos", true).tab).toBe("arquivos");
-    expect(abasDoProjeto(true).length).toBe(abasDoProjeto(false).length + 1);
+  it("resolve endereços atuais e antigos, e só abre o Drive para quem tem", () => {
+    expect(abaDoEndereco("#documentos", false)).toBe("documentos");
+    expect(abaDoEndereco("#cronograma", false)).toBe("cronograma");
+    expect(abaDoEndereco("#solicitacoes", false)).toBe("cliente");
+    expect(abaDoEndereco("#historico", false)).toBe("atividade");
+    expect(abaDoEndereco("#pagamentos", false)).toBe("financeiro");
+    expect(abaDoEndereco("#arquivos", false)).toBe("visao-geral");
+    expect(abaDoEndereco("#arquivos", true)).toBe("documentos");
+    expect(abaDoEndereco("#nao-existe", true)).toBe("visao-geral");
   });
 });

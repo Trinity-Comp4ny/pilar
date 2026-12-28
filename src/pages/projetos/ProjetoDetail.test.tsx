@@ -126,6 +126,12 @@ function escolher(combo: string, opcao: string) {
   fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: opcao }));
 }
 
+/** Pausar e Portal são de uso eventual: moram no menu do cabeçalho, que some quando não há nada nele. */
+function abrirMenu() {
+  const menu = screen.queryByRole("button", { name: "Mais ações" });
+  if (menu) fireEvent.keyDown(menu, { key: "Enter" });
+}
+
 describe("ProjetoDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -170,7 +176,8 @@ describe("ProjetoDetail", () => {
     montar();
     fireEvent.click(screen.getByRole("button", { name: /Editar/ }));
     expect(screen.getByText("form-projeto")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Pausar projeto/ }));
+    abrirMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: /Pausar projeto/ }));
     expect(screen.getByText("pausar")).toBeInTheDocument();
   });
 
@@ -197,7 +204,9 @@ describe("ProjetoDetail", () => {
     detalhe.valor = d;
     montar();
     expect(screen.getByRole("status")).toHaveTextContent("Motivo: cliente sem verba");
-    expect(screen.queryByRole("button", { name: /Pausar projeto/ })).not.toBeInTheDocument();
+    abrirMenu();
+    expect(screen.queryByRole("menuitem", { name: /Pausar projeto/ })).not.toBeInTheDocument();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     escolher("Status do projeto", "Em andamento");
     expect(screen.getByText("retomar")).toBeInTheDocument();
     expect(d.handleQuickUpdateStatus).not.toHaveBeenCalled();
@@ -213,7 +222,8 @@ describe("ProjetoDetail", () => {
   it("concluído ou cancelado não oferece pausar", () => {
     detalhe.valor = base({ projeto: { ...projeto, status: "Concluído" } });
     montar();
-    expect(screen.queryByRole("button", { name: /Pausar projeto/ })).not.toBeInTheDocument();
+    abrirMenu();
+    expect(screen.queryByRole("menuitem", { name: /Pausar projeto/ })).not.toBeInTheDocument();
   });
 
   it.each([
@@ -224,7 +234,8 @@ describe("ProjetoDetail", () => {
     perms.isAdmin = isAdmin;
     perms.role = role;
     montar();
-    const botao = screen.queryByRole("button", { name: /Portal do cliente/ });
+    abrirMenu();
+    const botao = screen.queryByRole("menuitem", { name: /Portal do cliente/ });
     if (!ve) return expect(botao).not.toBeInTheDocument();
     fireEvent.click(botao!);
     expect(screen.getByText("portal:cli-1")).toBeInTheDocument();
@@ -233,7 +244,8 @@ describe("ProjetoDetail", () => {
   it("projeto sem cliente não oferece o portal", () => {
     detalhe.valor = base({ projeto: { ...projeto, cliente_id: "" } });
     montar();
-    expect(screen.queryByRole("button", { name: /Portal do cliente/ })).not.toBeInTheDocument();
+    abrirMenu();
+    expect(screen.queryByRole("menuitem", { name: /Portal do cliente/ })).not.toBeInTheDocument();
   });
 
   it("sem edição não há ações nem campos editáveis", () => {

@@ -94,6 +94,7 @@ const Financeiro = lazy(() => import("./pages/Financeiro"));
 const Projetos = lazy(() => import("./pages/Projetos"));
 const Clientes = lazy(() => import("./pages/clientes"));
 const ClienteDetalhe = lazy(() => import("./pages/clientes/[id]"));
+const Relatorios = lazy(() => import("./pages/Relatorios"));
 const Fornecedores = lazy(() => import("./pages/fornecedores"));
 const FornecedorDetalhe = lazy(() => import("./pages/fornecedores/[id]"));
 const Pessoas = lazy(() => import("./pages/pessoas"));
@@ -423,6 +424,10 @@ const App = () => {
                             <Route element={<FeatureRoute feature="financeiro" />}>
                               <Route path="/gestao/financeiro" element={<Financeiro />} />
                             </Route>
+                            {/* Relatórios: a página abre para todos; cada relatório segue o acesso da área dele. */}
+                            <Route element={<FeatureRoute feature="relatorios" />}>
+                              <Route path="/gestao/relatorios" element={<Relatorios />} />
+                            </Route>
                             {/* Equipe (RH: cadastro; salário nunca sai daqui, é mascarado por
                           can_view_folha() em pessoas_safe independente de role): admin sempre
                           vê, coordenador só com concessão explícita (financeiro/equipe/metas). */}
@@ -506,10 +511,7 @@ const App = () => {
                             <Route path="/disciplinas" element={<Navigate to="/projetos/disciplinas" replace />} />
                             <Route path="/cronograma" element={<Navigate to="/projetos/cronograma" replace />} />
                             <Route path="/mapa" element={<Navigate to="/projetos/mapa" replace />} />
-                            <Route
-                              path="/relatorios"
-                              element={<Navigate to="/gestao/financeiro?tab=relatorios" replace />}
-                            />
+                            <Route path="/relatorios" element={<Navigate to="/gestao/relatorios" replace />} />
 
                             {/* Revisão IA virou aba dentro de Agentes; redireciona links antigos.
                           O gate de admin (ACH-ADM-01) agora vive na própria aba. */}

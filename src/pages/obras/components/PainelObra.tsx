@@ -1,12 +1,11 @@
 import {
-  IconBox,
   IconCalendarTime,
   IconClipboardText,
   IconFileText,
   IconLayoutDashboard,
   IconListCheck,
   IconRulerMeasure,
-  IconScale,
+  IconShoppingCart,
   IconUserCheck,
   IconWallet,
 } from "@tabler/icons-react";
@@ -27,8 +26,7 @@ const GRUPOS: GrupoDeSecoes[] = [
     titulo: "Custos",
     secoes: [
       { id: "conta", rotulo: "Financeiro", icone: IconWallet },
-      { id: "cotacoes", rotulo: "Cotações", icone: IconScale },
-      { id: "estoque", rotulo: "Estoque", icone: IconBox },
+      { id: "compras", rotulo: "Compras", icone: IconShoppingCart },
     ],
   },
   {

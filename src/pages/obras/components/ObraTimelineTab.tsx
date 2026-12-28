@@ -45,7 +45,13 @@ function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode
   );
 }
 
-export function ObraTimelineTab({ obra, onIrParaDiario }: { obra: ObraResumo; onIrParaDiario: () => void }) {
+interface Props {
+  obra: ObraResumo;
+  /** Abre o registro do dia. Ausente para quem não registra. */
+  onRegistrarDia?: () => void;
+}
+
+export function ObraTimelineTab({ obra, onRegistrarDia }: Props) {
   const formatCurrency = useMoneyMask();
   const { data: nos = [] } = useObraFrentes(obra.id);
   const { data: tarefas = [] } = useObraTarefas(obra.id);
@@ -122,10 +128,12 @@ export function ObraTimelineTab({ obra, onIrParaDiario }: { obra: ObraResumo; on
           {rdosRecentes.length === 0 ? (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">Nenhum registro ainda.</p>
-              <Button variant="brand" size="sm" onClick={onIrParaDiario}>
-                <ClipboardList className="mr-1.5 h-4 w-4" />
-                Registrar dia
-              </Button>
+              {onRegistrarDia && (
+                <Button variant="outline" size="sm" onClick={onRegistrarDia}>
+                  <ClipboardList className="mr-1.5 h-4 w-4" />
+                  Registrar dia
+                </Button>
+              )}
             </div>
           ) : (
             <ul className="space-y-1.5">
