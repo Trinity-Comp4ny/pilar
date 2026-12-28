@@ -22,7 +22,13 @@ import { createLogger } from "../_shared/logger.ts";
 import { claimsDoToken, clientIdDoAppExterno } from "../_shared/app-externo.ts";
 import { DESCRICOES, executarFerramenta } from "./ferramentas.ts";
 import { escritaFinanceiraStaging, sessaoExternaVerificada } from "./ativacao-financeira.ts";
-import { montarCapacidades, escritaProjetoStaging, FERRAMENTA_CAPACIDADES } from "./capacidades.ts";
+import {
+  montarCapacidades,
+  anunciaFerramenta,
+  recusa,
+  escritaProjetoStaging,
+  FERRAMENTA_CAPACIDADES,
+} from "./capacidades.ts";
 import {
   executarPreparacaoProjetoStatus,
   FERRAMENTA_PROJETO_STATUS,
@@ -221,10 +227,16 @@ serve(
     const ferramentas = [
       ...DESCRICOES,
       FERRAMENTA_CAPACIDADES,
-      ...(capacidades.financeiro === "disponivel" ? [FERRAMENTA_FINANCEIRA] : []),
-      ...(capacidades.projetos === "disponivel" ? [FERRAMENTA_PROJETO_STATUS] : []),
-      ...(capacidades.tarefas === "disponivel" ? [FERRAMENTA_TAREFA_STATUS] : []),
-      ...(capacidades.projetos === "disponivel" ? [FERRAMENTA_CONFIRMAR] : []),
+      ...(anunciaFerramenta(capacidades.financeiro) ? [FERRAMENTA_FINANCEIRA] : []),
+      ...(anunciaFerramenta(capacidades.projetos) ? [FERRAMENTA_PROJETO_STATUS] : []),
+      ...(anunciaFerramenta(capacidades.tarefas) ? [FERRAMENTA_TAREFA_STATUS] : []),
+      ...(anunciaFerramenta(capacidades.projetos) ? [FERRAMENTA_CONFIRMAR] : []),
+    ];
+
+    const semAutorizacao = [
+      ...(capacidades.financeiro === "disponivel" ? [] : [FERRAMENTA_FINANCEIRA.name]),
+      ...(capacidades.projetos === "disponivel" ? [] : [FERRAMENTA_PROJETO_STATUS.name, FERRAMENTA_CONFIRMAR.name]),
+      ...(capacidades.tarefas === "disponivel" ? [] : [FERRAMENTA_TAREFA_STATUS.name]),
     ];
 
     const entrada = await lerCorpoMcp(req);
@@ -267,7 +279,7 @@ serve(
                     { empresaId, usuarioId: user.id, clientId, sessionId },
                     argumentos
                   )
-                : resultadoErro("Operação financeira indisponível.")
+                : resultadoErro(recusa(capacidades.financeiro, "Financeiro"))
               : nome === FERRAMENTA_TAREFA_STATUS.name
                 ? capacidades.tarefas === "disponivel"
                   ? await executarPreparacaoTarefaStatus(
@@ -276,7 +288,7 @@ serve(
                       { empresaId, usuarioId: user.id, clientId, sessionId },
                       argumentos
                     )
-                  : resultadoErro("Operação de tarefa indisponível.")
+                  : resultadoErro(recusa(capacidades.tarefas, "Tarefas"))
                 : nome === FERRAMENTA_PROJETO_STATUS.name
                   ? capacidades.projetos === "disponivel"
                     ? await executarPreparacaoProjetoStatus(
@@ -285,15 +297,17 @@ serve(
                         { empresaId, usuarioId: user.id, clientId, sessionId },
                         argumentos
                       )
-                    : resultadoErro("Operação de projeto indisponível.")
+                    : resultadoErro(recusa(capacidades.projetos, "Projetos"))
                   : nome === FERRAMENTA_CAPACIDADES.name
                     ? Object.keys(argumentos).length === 0
                       ? resultadoOk({
                           consultas: DESCRICOES.map((d) => d.name),
                           preparacao: capacidades,
-                          ferramentas_disponiveis: ferramentas.map((d) => d.name),
+                          ferramentas_disponiveis: ferramentas
+                            .map((d) => d.name)
+                            .filter((n) => !semAutorizacao.includes(n)),
                           orientacao:
-                            "Autorize o aplicativo em Configurações > Integrações > Aplicativos de IA conectados. Status de tarefa e projeto se confirma na conversa (até 5); o restante, na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
+                            "Autorize o aplicativo em Configurações > Integrações > Apps de IA. Status de tarefa e projeto se confirma na conversa (até 5); o restante, na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
                         })
                       : resultadoErro("Esta ferramenta não recebe argumentos.")
                     : await executarFerramenta(comoUsuario, nome, argumentos);

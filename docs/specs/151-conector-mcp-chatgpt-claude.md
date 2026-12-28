@@ -224,6 +224,8 @@ em "Conectar". Serve para o piloto com o design partner.
 
 `consultar_capacidades` informa as seis consultas e as ferramentas de preparação realmente disponíveis para a sessão. Distingue ambiente desativado, ausência de sessão OAuth e autorização pendente. `preparar_status_projeto` fica anunciado somente em staging com `MCP_PROJETOS_WRITE_ENABLED=true`, sessão OAuth e permissão específica de projetos. O flag é um controle de rollout (não uma credencial); default fechado. O beta financeiro mantém seu flag próprio. A preparação não altera o projeto até aprovação humana; não conclui, cancela, pausa nem altera disciplinas.
 
+Desde 28/12/2026 as ferramentas de preparação e `confirmar_mudanca` entram em `tools/list` quando o ambiente está ligado e a sessão OAuth é válida, **mesmo sem a permissão**: o cliente guarda a lista de quando conectou, e reconectar registra um app novo, sem permissão. Executar continua exigindo a permissão (a recusa diz onde ligar), e `ferramentas_disponiveis` segue trazendo só o que já dá para usar.
+
 Homologação sem mutação: `scripts/mcp-smoke-staging.mjs` aceita `PILAR_MCP_SMOKE_SINGLE_ACCOUNT=1` com token OAuth fictício de staging (variável de ambiente, nunca mensagem ou log). O modo registra explicitamente que não verifica isolamento entre tenants. Para a matriz completa permanecem obrigatórios dois perfis; `PILAR_MCP_SMOKE_EXPECT_PROJECT_WRITE=1` valida descoberta do beta, e argumentos vazios devem ser recusados mesmo quando autorizado. A aprovação real exige a UI de consentimento e revisão antes de habilitar o flag.
 
 ### Matriz de expansão (não é anúncio de funções prontas)
