@@ -49,6 +49,27 @@ describe("PageHeader", () => {
     expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
   });
 
+  it("ação de uso eventual fica no menu também no computador, e a situação aparece ao lado do nome", async () => {
+    const pausar = vi.fn();
+    renderAt(
+      "/x",
+      <PageHeader
+        title="X"
+        situacao={<span>Em andamento</span>}
+        acoes={[
+          { label: "Editar", icon: Plus, onClick: vi.fn() },
+          { label: "Pausar", icon: Plus, onClick: pausar, noMenu: true },
+        ]}
+      />
+    );
+    expect(screen.getByText("Em andamento")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pausar" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Pausar" }));
+    expect(pausar).toHaveBeenCalled();
+  });
+
   it("no tablet deitado, só quatro ou mais ações vão para o menu", () => {
     telaEstreita.media = true;
     const acoes = ["A", "B", "C", "D"].map((label) => ({ label, icon: Plus, onClick: vi.fn() }));

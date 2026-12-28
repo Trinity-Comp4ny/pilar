@@ -270,7 +270,7 @@ export function AprovarAditivoProjeto({
       toast.success("Aditivo aprovado e cobrança atualizada", {
         action: {
           label: "Ver pagamentos",
-          onClick: () => window.location.assign(`/projetos/${projetoId}#pagamentos`),
+          onClick: () => window.location.assign(`/projetos/${projetoId}#financeiro`),
         },
       });
       fechar();

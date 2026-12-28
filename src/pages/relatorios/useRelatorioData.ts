@@ -1,15 +1,14 @@
 // Dados do relatório financeiro (receitas/despesas): busca paginada,
-// normalização em linhas de tabela e estado de carregamento/título.
+// normalização em linhas de tabela e a consulta do relatório.
 //
 // A "data de referência" por registro é única e por tipo: efetivado
 // (recebido/pago) filtra pela data efetiva; pendente filtra pelo vencimento.
 // A lógica de dinheiro aqui é a mesma da página original, apenas movida.
-import { useState } from "react";
 import { format } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
 import { getDisplayDate, formatDateDisplay } from "@/lib/dateUtils";
 import { monitoring } from "@/lib/monitoring";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 
 export interface ReportRow {
   Tipo: string;
@@ -156,73 +155,20 @@ export async function fetchFinancialData(
   return all;
 }
 
-interface GenerateReportOpts {
-  tipoRelatorio: string;
-  dateFrom?: Date;
-  dateTo?: Date;
-  title: string;
-}
+export type TipoFinanceiro = "financeiro" | "receitas" | "despesas";
 
-// Estado e orquestração da geração do relatório financeiro (fetch + process +
-// ordenação + feedback). Rentabilidade tem fluxo próprio e não passa por aqui.
-export function useRelatorioData() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [reportData, setReportData] = useState<ReportRow[]>([]);
-  const [reportTitle, setReportTitle] = useState<string>("");
-
-  const clearReport = () => {
-    setReportData([]);
-    setReportTitle("");
-  };
-
-  const generateReport = async ({ tipoRelatorio, dateFrom, dateTo, title }: GenerateReportOpts) => {
-    setIsLoading(true);
-
-    try {
-      let finalData: ReportRow[] = [];
-
-      if (tipoRelatorio === "financeiro") {
-        const [receitas, despesas] = await Promise.all([
-          fetchFinancialData("receitas", dateFrom, dateTo),
-          fetchFinancialData("despesas", dateFrom, dateTo),
-        ]);
-
-        const receitasProc = processData(receitas || [], "receitas");
-        const despesasProc = processData(despesas || [], "despesas");
-        finalData = [...receitasProc, ...despesasProc];
-
-        finalData.sort((a, b) => {
-          const dateA = parseDDMMYYYY(a["Dt. Efetiva"]);
-          const dateB = parseDDMMYYYY(b["Dt. Efetiva"]);
-          return (dateB?.getTime() ?? 0) - (dateA?.getTime() ?? 0);
-        });
-      } else if (["receitas", "despesas"].includes(tipoRelatorio)) {
-        const data = await fetchFinancialData(tipoRelatorio as "receitas" | "despesas", dateFrom, dateTo);
-        finalData = processData(data || [], tipoRelatorio as "receitas" | "despesas");
-      }
-
-      if (finalData.length === 0) {
-        toast.error("Sem dados", { description: "Não foram encontrados dados para os filtros selecionados." });
-        setIsLoading(false);
-        setReportData([]);
-        setReportTitle("");
-        return;
-      }
-
-      setReportTitle(title);
-      setReportData(finalData);
-
-      toast.success("Relatório gerado", {
-        description: `${finalData.length} registros carregados. Exporte em CSV ou PDF.`,
-      });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error("Erro ao gerar relatório:", err);
-      toast.error("Erro ao gerar", { description: message });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return { isLoading, setIsLoading, reportData, reportTitle, generateReport, clearReport };
+/** Receitas e/ou despesas do período, da mais recente para a mais antiga. Rentabilidade tem fluxo próprio. */
+export function useRelatorioData(tipo: TipoFinanceiro, de?: Date, ate?: Date) {
+  return useQuery({
+    queryKey: ["relatorio-financeiro", tipo, de && format(de, "yyyy-MM-dd"), ate && format(ate, "yyyy-MM-dd")],
+    staleTime: 2 * 60 * 1000,
+    queryFn: async (): Promise<ReportRow[]> => {
+      const partes = tipo === "financeiro" ? (["receitas", "despesas"] as const) : [tipo];
+      const linhas = await Promise.all(
+        partes.map(async (parte) => processData(await fetchFinancialData(parte, de, ate), parte))
+      );
+      const instante = (r: ReportRow) => parseDDMMYYYY(r["Dt. Efetiva"])?.getTime() ?? 0;
+      return linhas.flat().sort((a, b) => instante(b) - instante(a));
+    },
+  });
 }

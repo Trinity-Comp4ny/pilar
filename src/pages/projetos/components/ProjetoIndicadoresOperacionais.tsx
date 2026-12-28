@@ -15,7 +15,7 @@ export interface IndicadoresProjetoProps {
   internas: number;
   disciplinas: ProjetoDisciplinaDB[];
   financeiro?: { margem: number | null; meta: number | null };
-  abrir: (destino: "cronograma" | "tarefas" | "atrasadas" | "disciplinas" | "pagamentos") => void;
+  abrir: (destino: "cronograma" | "tarefas" | "atrasadas" | "disciplinas" | "financeiro") => void;
 }
 
 /** O Button é `whitespace-nowrap`: sem quebrar linha, o texto do indicador vaza do card. */
@@ -139,8 +139,8 @@ export function ProjetoIndicadoresOperacionais({
                 Meta líquida da proposta · {formatPercent(financeiro.meta)}
               </p>
             )}
-            <Button size="sm" variant="link" className={LINK} onClick={() => abrir("pagamentos")}>
-              Ver pagamentos
+            <Button size="sm" variant="link" className={LINK} onClick={() => abrir("financeiro")}>
+              Ver financeiro
             </Button>
           </CardContent>
         </Card>

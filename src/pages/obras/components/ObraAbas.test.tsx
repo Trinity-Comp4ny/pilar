@@ -100,17 +100,17 @@ describe("ObraEstoqueTab", () => {
     { id: "mat-2", nome: "Areia", unidade: "m³", categoria: null, deleted_at: null, movimentos: [] },
   ];
 
-  it("vazio com edição oferece registrar movimento", async () => {
-    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
+  it("vazio explica o que registrar", async () => {
+    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit busca="" criando={false} aoFecharCriacao={vi.fn()} />);
     expect(await screen.findByText("Nenhum material ainda")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Registrar movimento" }));
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.queryByText("Comprado ainda não aplicado")).not.toBeInTheDocument();
   });
 
-  it("vazio sem edição não oferece ação", async () => {
-    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit={false} />);
-    expect(await screen.findByText("Nenhum material ainda")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Registrar movimento" })).not.toBeInTheDocument();
+  it("a busca da aba recorta os materiais, sem ligar para acento", async () => {
+    responderComTabelas({ obra_material: materiais });
+    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit busca="aréia" criando={false} aoFecharCriacao={vi.fn()} />);
+    expect(await screen.findByText("Areia")).toBeInTheDocument();
+    expect(screen.queryByText("Cimento")).not.toBeInTheDocument();
   });
 
   it("mostra saldo, valor parado e o nome da etapa no movimento", async () => {
@@ -118,18 +118,22 @@ describe("ObraEstoqueTab", () => {
       obra_material: materiais,
       obra_frente: [{ id: "et-1", nivel: "etapa", nome: "Fundação", parent_id: null, ordem: 1, created_at: "x" }],
     });
-    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
+    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit busca="" criando={false} aoFecharCriacao={vi.fn()} />);
     expect(await screen.findByText("Cimento")).toBeInTheDocument();
     expect(screen.getByText("Comprado ainda não aplicado")).toBeInTheDocument();
-    expect(screen.getByText(/Saldo 6,000 sc/)).toBeInTheDocument();
-    expect(await screen.findByText(/Fundação/)).toBeInTheDocument();
-    expect(screen.getByText("Entrada 10,000 sc")).toBeInTheDocument();
-    expect(screen.getByText("Baixa 4,000 sc")).toBeInTheDocument();
+    const linha = screen.getByText("Cimento").closest("tr") as HTMLElement;
+    expect(linha).toHaveTextContent(/10 sc.*4 sc.*6 sc/);
+    await waitFor(() => expect(linha).toHaveTextContent("Fundação"));
+    fireEvent.click(linha);
+    expect(screen.getByText("Entrada 10 sc")).toBeInTheDocument();
+    expect(screen.getByText("Baixa 4 sc")).toBeInTheDocument();
+    fireEvent.click(linha);
+    await waitFor(() => expect(screen.queryByText("Baixa 4 sc")).not.toBeInTheDocument());
   });
 
   it("sem edição esconde as ações por material", async () => {
     responderComTabelas({ obra_material: materiais });
-    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit={false} />);
+    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit={false} busca="" criando={false} aoFecharCriacao={vi.fn()} />);
     expect(await screen.findByText("Cimento")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Mais ações/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Registrar movimento|Movimentar/ })).not.toBeInTheDocument();
@@ -137,7 +141,7 @@ describe("ObraEstoqueTab", () => {
 
   it("excluir material pede confirmação e usa o soft delete", async () => {
     responderComTabelas({ obra_material: materiais });
-    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
+    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit busca="" criando={false} aoFecharCriacao={vi.fn()} />);
     await acaoDoMenu(await screen.findByRole("button", { name: "Mais ações de Cimento" }), "Excluir material");
     expect(await screen.findByText(/^Excluir material “.+”\?$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
@@ -146,10 +150,15 @@ describe("ObraEstoqueTab", () => {
     );
   });
 
+  const abrirMovimentos = async (texto: string) => {
+    fireEvent.click(await screen.findByText("Cimento"));
+    return screen.findByText(texto);
+  };
+
   it("excluir movimento pede confirmação", async () => {
     responderComTabelas({ obra_material: materiais });
-    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
-    const linha = (await screen.findByText("Baixa 4,000 sc")).closest("li") as HTMLElement;
+    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit busca="" criando={false} aoFecharCriacao={vi.fn()} />);
+    const linha = (await abrirMovimentos("Baixa 4 sc")).closest("li") as HTMLElement;
     await acaoDoMenu(within(linha).getByRole("button"), "Excluir");
     expect(await screen.findByText("Excluir movimento?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
@@ -160,8 +169,8 @@ describe("ObraEstoqueTab", () => {
 
   it("editar abre o diálogo; movimentar abre os campos na própria linha", async () => {
     responderComTabelas({ obra_material: materiais });
-    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit />);
-    const linha = (await screen.findByText("Entrada 10,000 sc")).closest("li") as HTMLElement;
+    renderiza(<ObraEstoqueTab obraId="obra-1" canEdit busca="" criando={false} aoFecharCriacao={vi.fn()} />);
+    const linha = (await abrirMovimentos("Entrada 10 sc")).closest("li") as HTMLElement;
     await acaoDoMenu(within(linha).getByRole("button"), "Editar");
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
@@ -198,11 +207,15 @@ describe("ObraCotacoesTab", () => {
     { id: "cot-2", descricao: "Brita", status: "decidida", tipo: "item", quantidade: null, propostas: [] },
   ];
 
-  it("vazio oferece nova cotação", async () => {
-    renderiza(<ObraCotacoesTab obraId="obra-1" canEdit />);
+  it("vazio explica para que serve; busca sem resultado diz que não achou", async () => {
+    const { unmount } = renderiza(
+      <ObraCotacoesTab obraId="obra-1" canEdit busca="" criando={false} aoFecharCriacao={vi.fn()} />
+    );
     expect(await screen.findByText("Nenhuma cotação ainda")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Nova cotação" }));
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    unmount();
+    responderComTabelas({ obra_cotacao: cotacoes });
+    renderiza(<ObraCotacoesTab obraId="obra-1" canEdit busca="xyz" criando={false} aoFecharCriacao={vi.fn()} />);
+    expect(await screen.findByText("Nenhuma cotação com esse nome.")).toBeInTheDocument();
   });
 
   it("lista com menor valor, detalhes e 'Sem detalhes'", async () => {
@@ -210,8 +223,8 @@ describe("ObraCotacoesTab", () => {
       obra_cotacao: cotacoes,
       obra_frente: [{ id: "et-1", nivel: "etapa", nome: "Estrutura", parent_id: null, ordem: 1, created_at: "x" }],
     });
-    renderiza(<ObraCotacoesTab obraId="obra-1" canEdit />);
-    expect(await screen.findByText("Aço CA-50")).toBeInTheDocument();
+    renderiza(<ObraCotacoesTab obraId="obra-1" canEdit busca="" criando={false} aoFecharCriacao={vi.fn()} />);
+    expect(await screen.findByRole("button", { name: /^Aço CA-50/ })).toBeInTheDocument();
     expect(screen.getByText(/2 propostas/)).toBeInTheDocument();
     expect(screen.getByText(/menor R\$/)).toBeInTheDocument();
     expect(screen.getByText("Sem detalhes")).toBeInTheDocument();
@@ -219,20 +232,21 @@ describe("ObraCotacoesTab", () => {
     expect(await screen.findByText(/2 t · Estrutura · até/)).toBeInTheDocument();
   });
 
-  it("clicar na linha abre a cotação ao lado, sem janela, e clicar de novo fecha", async () => {
+  it("já mostra o comparativo da cotação aberta, e clicar em outra troca, sem janela", async () => {
     responderComTabelas({ obra_cotacao: cotacoes });
-    renderiza(<ObraCotacoesTab obraId="obra-1" canEdit={false} />);
-    fireEvent.click(await screen.findByText("Aço CA-50"));
+    renderiza(<ObraCotacoesTab obraId="obra-1" canEdit={false} busca="" criando={false} aoFecharCriacao={vi.fn()} />);
     const aberta = await screen.findByRole("region", { name: "Cotação Aço CA-50" });
     expect(within(aberta).getByText("Gerdau")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /^Aço CA-50/ }));
+    expect(screen.getByRole("button", { name: /^Aço CA-50/ })).toHaveAttribute("aria-current", "true");
+    fireEvent.click(screen.getByRole("button", { name: /^Brita/ }));
+    expect(await screen.findByRole("region", { name: "Cotação Brita" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Cotação Aço CA-50" })).not.toBeInTheDocument();
   });
 
   it("excluir cotação pede confirmação; editar abre o formulário", async () => {
     responderComTabelas({ obra_cotacao: cotacoes });
-    renderiza(<ObraCotacoesTab obraId="obra-1" canEdit />);
+    renderiza(<ObraCotacoesTab obraId="obra-1" canEdit busca="" criando={false} aoFecharCriacao={vi.fn()} />);
     await screen.findByText("Brita");
     await acaoDoMenu(screen.getByRole("button", { name: "Mais ações de Brita" }), "Excluir cotação");
     expect(await screen.findByText(/^Excluir cotação “.+”\?$/)).toBeInTheDocument();
@@ -341,13 +355,13 @@ describe("ObraTimelineTab", () => {
   const obra = { id: "obra-1", nome: "Casa", avanco: 40, projeto_id: null } as unknown as ObraResumo;
 
   it("obra nova: sem fases, sem diário e sem projeto", async () => {
-    const irDiario = vi.fn();
-    renderiza(<ObraTimelineTab obra={obra} onIrParaDiario={irDiario} />);
+    const registrarDia = vi.fn();
+    renderiza(<ObraTimelineTab obra={obra} onRegistrarDia={registrarDia} />);
     expect(await screen.findByText(/Nenhuma fase ainda/)).toBeInTheDocument();
     expect(screen.getByText(/não está ligada a um projeto/)).toBeInTheDocument();
     expect(screen.getByText(/Defina prazo nas tarefas/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Registrar dia" }));
-    expect(irDiario).toHaveBeenCalled();
+    expect(registrarDia).toHaveBeenCalled();
   });
 
   it("com projeto, fases, diário e marcos", async () => {
@@ -367,7 +381,7 @@ describe("ObraTimelineTab", () => {
         { id: "m-2", nome: "Entrega", valor: 5000, data_prevista: null, status: "previsto" },
       ],
     });
-    renderiza(<ObraTimelineTab obra={{ ...obra, projeto_id: "proj-1" }} onIrParaDiario={vi.fn()} />);
+    renderiza(<ObraTimelineTab obra={{ ...obra, projeto_id: "proj-1" }} onRegistrarDia={vi.fn()} />);
     expect(await screen.findByText("Sinal")).toBeInTheDocument();
     expect(screen.getByText(/sem data/)).toBeInTheDocument();
     expect(screen.getByText("Obra 40% concluída")).toBeInTheDocument();
@@ -378,7 +392,7 @@ describe("ObraTimelineTab", () => {
   });
 
   it("projeto sem marcos avisa", async () => {
-    renderiza(<ObraTimelineTab obra={{ ...obra, projeto_id: "proj-1" }} onIrParaDiario={vi.fn()} />);
+    renderiza(<ObraTimelineTab obra={{ ...obra, projeto_id: "proj-1" }} onRegistrarDia={vi.fn()} />);
     expect(await screen.findByText("O projeto não tem marcos cadastrados.")).toBeInTheDocument();
   });
 });

@@ -62,7 +62,7 @@ const NAV_COMMANDS: NavCmd[] = [
   { label: "Equipe", path: "/gestao/equipe", icon: Users, keywords: "pessoas time membros" },
   { label: "Propostas", path: "/gestao/propostas", icon: FileText, keywords: "documentos contratos" },
   { label: "Mapa", path: "/projetos/mapa", icon: MapPin, keywords: "obras geolocalizacao projetos" },
-  { label: "Relatórios", path: "/gestao/financeiro?tab=relatorios", icon: BarChart, keywords: "metricas analise" },
+  { label: "Relatórios", path: "/gestao/relatorios", icon: BarChart, keywords: "metricas analise" },
 ];
 
 const CREATE_COMMANDS: CreateCmd[] = [

@@ -99,6 +99,17 @@ async function textoDoCsv(arquivo: File): Promise<string> {
   }
 }
 
+/** Célula que começa como fórmula vira texto na planilha. */
+const celula = (v: string | number) => {
+  const s = typeof v === "string" && /^[=+\-@]/.test(v) ? `'${v}` : String(v);
+  return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+/** Linhas em CSV no formato que o Excel brasileiro abre direto (separado por ponto e vírgula). */
+export const emCsv = (linhas: (string | number | { numero: string })[][]) =>
+  // Número com sinal (`numero`) não é fórmula: vai sem o apóstrofo de proteção.
+  linhas.map((l) => l.map((c) => (typeof c === "object" ? c.numero : celula(c))).join(";")).join("\n");
+
 /** Baixa um modelo em CSV. O BOM faz o Excel abrir os acentos certos. */
 export function baixarCsv(nome: string, conteudo: string) {
   const url = URL.createObjectURL(new Blob(["\uFEFF" + conteudo], { type: "text/csv;charset=utf-8" }));

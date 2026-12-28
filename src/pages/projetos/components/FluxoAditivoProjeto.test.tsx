@@ -5,8 +5,7 @@ import { digitarData } from "@/test/digitarData";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AprovarAditivoProjeto, NovoAditivoProjeto } from "@/components/AditivoProjetoDialogs";
 import { useResumoAditivos } from "@/hooks/useAditivosProjeto";
-import { ProjetoHistoricoTab } from "./ProjetoHistoricoTab";
-import { RegistrosProjeto } from "./RegistrosProjeto";
+import { LinhaDoTempoProjeto } from "./LinhaDoTempoProjeto";
 
 const { rpc, from, toast } = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -16,6 +15,10 @@ const { rpc, from, toast } = vi.hoisted(() => ({
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from } }));
 vi.mock("sonner", () => ({ toast }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: () => true }) }));
+vi.mock("@/hooks/useComentarioAutoria", () => ({ useComentarioAutoria: () => ({ autorId: "u1" }) }));
+vi.mock("../hooks/useProjetoAtividades", () => ({
+  useProjetoAtividades: () => ({ comentarios: [], salvar: { mutate: vi.fn(), mutateAsync: vi.fn() } }),
+}));
 vi.mock("@/hooks/useFornecedorDetalhe", () => ({
   useFornecedoresLite: () => ({ data: [{ id: "f1", nome: "Fornecedor A" }] }),
 }));
@@ -45,6 +48,35 @@ const grupos = [
   { id: "g2", nome: "Extra", quantidade: 1 },
 ];
 const previa = { grupos, cliente: true, contrato: 5000, aditivo: 150, saldo: 3000, linhas: [] };
+const VISITAS = [
+  {
+    chave: "v1",
+    tipo: "visita",
+    ocorrido_em: "2026-11-18T14:00:00Z",
+    disciplina_id: "d1",
+    detalhe: "Vistoria",
+    dados: { resultado: "Feita", avaliar_cobranca: true },
+  },
+  {
+    chave: "s1",
+    tipo: "suporte",
+    ocorrido_em: "2026-11-18T15:00:00Z",
+    disciplina_id: null,
+    detalhe: "Atendimento",
+    dados: {},
+  },
+];
+const linhaDoTempo = (abrirAditivos = vi.fn()) => (
+  <LinhaDoTempoProjeto
+    projetoId="p1"
+    pessoas={pessoas}
+    disciplinas={disciplinas}
+    autorNome="Ana"
+    canEdit
+    podeCriarAditivo
+    abrirAditivos={abrirAditivos}
+  />
+);
 let erroConsulta = false;
 let erroConfirmacao = false;
 let erroAtividade = false;
@@ -94,7 +126,7 @@ beforeEach(() => {
       ["select", "eq", "not", "in", "order", "gte", "lte", "range", "limit"].map((op) => [
         op,
         vi.fn((key: string, value: unknown) => {
-          if (op === "eq" || op === "range") filtros[key] = value;
+          if (op === "eq" || op === "range" || op === "in") filtros[key] = value;
           return consulta;
         }),
       ])
@@ -104,7 +136,9 @@ beforeEach(() => {
     return consulta;
     function retorno() {
       if (erroConsulta) return fail();
-      if (table === "v_projeto_historico") {
+      if (table === "v_projeto_historico" && Array.isArray(filtros.tipo) && filtros.tipo.includes("visita"))
+        return ok(VISITAS);
+      if (table === "v_projeto_historico" && filtros.tipo !== "aditivo_criado") {
         const linha = {
           chave: "c1",
           origem_id: "ad1",
@@ -138,24 +172,7 @@ beforeEach(() => {
           { origem_id: "ad1", detalhe: "Já registrado", dados: { entrega_id: "entrega-1", atividade_id: "v1" } },
           { origem_id: null, detalhe: "Sem vínculo", dados: {} },
         ]);
-      return ok([
-        {
-          id: "v1",
-          tipo: "visita",
-          ocorrido_em: "2026-11-18T14:00:00Z",
-          disciplina_id: "d1",
-          detalhe: "Vistoria",
-          dados: { resultado: "Feita", avaliar_cobranca: true },
-        },
-        {
-          id: "s1",
-          tipo: "suporte",
-          ocorrido_em: "2026-11-18T15:00:00Z",
-          disciplina_id: null,
-          detalhe: "Atendimento",
-          dados: {},
-        },
-      ]);
+      return ok([]);
     }
   });
 });
@@ -264,9 +281,8 @@ describe("Fluxo de aditivos e histórico", () => {
   });
 
   it("registra visita com dados comerciais, abre aditivo vinculado e mantém suporte com falha aberto", async () => {
-    render(<RegistrosProjeto projetoId="p1" pessoas={pessoas} disciplinas={disciplinas} canEdit podeCriarAditivo />, {
-      wrapper,
-    });
+    render(linhaDoTempo(), { wrapper });
+    clicar("Visitas e suporte");
     await screen.findByText("Aditivo · Já registrado");
     clicar("Avaliar e criar aditivo");
     expect(screen.getByLabelText("Descrição")).toHaveValue("Vistoria");
@@ -311,33 +327,26 @@ describe("Fluxo de aditivos e histórico", () => {
     clicar("Cancelar");
   });
 
-  it("filtra o histórico e carrega a próxima página", async () => {
+  it("filtra por período e carrega a próxima página", async () => {
     const abrir = vi.fn();
-    render(<ProjetoHistoricoTab projetoId="p1" disciplinas={disciplinas} abrirAditivos={abrir} />, { wrapper });
-    await screen.findByRole("button", { name: "Carregar eventos anteriores" });
+    render(linhaDoTempo(abrir), { wrapper });
+    await screen.findByRole("button", { name: "Carregar anteriores" });
     expect(screen.getAllByText("Ampliação")).toHaveLength(30);
-    const botoes = screen.getAllByRole("button", { name: /aditivo/i });
+    const botoes = screen.getAllByRole("button", { name: "Ver aditivos" });
     fireEvent.click(botoes[0]);
     expect(abrir).toHaveBeenCalledWith("ad1");
-    clicar("Carregar eventos anteriores");
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Carregar eventos anteriores" })).toBeNull());
-    const selects = screen.getAllByRole("combobox");
-    fireEvent.change(selects[0], { target: { value: "aditivo_cobranca" } });
+    clicar("Carregar anteriores");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Carregar anteriores" })).toBeNull());
+    clicar(/^Filtros/);
     digitarData(await screen.findByLabelText("De"), "2026-11-01");
     digitarData(await screen.findByLabelText("Até"), "2026-11-30");
     await waitFor(() => expect(chain.lte).toHaveBeenCalledWith("ocorrido_em", "2026-11-30T23:59:59.999999-03:00"));
   });
 
-  it("mostra as falhas de leitura do histórico e da atividade", async () => {
+  it("mostra a falha de leitura em vez de uma lista vazia", async () => {
     erroConsulta = true;
-    render(
-      <>
-        <ProjetoHistoricoTab projetoId="p1" disciplinas={[]} />
-        <RegistrosProjeto projetoId="p1" pessoas={[]} disciplinas={[]} canEdit={false} podeCriarAditivo={false} />
-      </>,
-      { wrapper }
-    );
-    await screen.findByText("Não foi possível carregar o histórico.");
-    await screen.findByText("Não foi possível carregar visitas e suporte.");
+    render(linhaDoTempo(), { wrapper });
+    await screen.findByText("Não foi possível carregar os registros do projeto.");
+    expect(screen.queryByText("Nada aconteceu por aqui ainda")).not.toBeInTheDocument();
   });
 });

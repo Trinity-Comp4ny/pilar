@@ -2,17 +2,17 @@ import { useContext, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
-  Boxes,
   CalendarClock,
   ClipboardList,
   DraftingCompass,
   CloudRain,
   LayoutList,
+  Eye,
   FileText,
   MapPin,
-  MoreHorizontal,
   Pencil,
-  Scale,
+  Plus,
+  ShoppingCart,
   Send,
   Trash2,
   User,
@@ -24,24 +24,21 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
-import { useAtalhoDeTecla } from "@/hooks/useAtalhoDeTecla";
+import { useVerComoCliente } from "@/components/portal/useVerComoCliente";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePermissions } from "@/hooks/usePermissions";
 import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
 import { useObra, useDeleteObra } from "@/pages/obras/hooks/useObras";
+import { useClienteDaObra } from "@/pages/obras/hooks/useClienteDaObra";
 import { useObraTarefas } from "@/pages/obras/hooks/useObraTarefas";
 import { useAlertasClimaCronograma } from "@/pages/obras/hooks/useAlertasClima";
 import { formatDate } from "@/lib/format";
 import { sensivelClimaLabel } from "@/lib/obras";
 import { ObraFormDialog } from "../components/ObraFormDialog";
+import { RegistrarDia } from "../components/RegistrarDia";
 import { PainelObra, PainelObraCarregando } from "../components/PainelObra";
 import { ObraClienteTab } from "../components/ObraClienteTab";
 import { ObraTimelineTab } from "../components/ObraTimelineTab";
@@ -50,14 +47,14 @@ import { ObraCronogramaTab } from "../components/ObraCronogramaTab";
 import { ObraProjetoTab } from "../components/ObraProjetoTab";
 import { ObraTarefasTab } from "../components/ObraTarefasTab";
 import { ObraContaTab } from "../components/ObraContaTab";
-import { ObraCotacoesTab } from "../components/ObraCotacoesTab";
-import { ObraEstoqueTab } from "../components/ObraEstoqueTab";
+import { ObraComprasTab } from "../components/ObraComprasTab";
 import { ObraRelatoriosTab } from "../components/ObraRelatoriosTab";
 import { ClimaHoje } from "../components/ClimaHoje";
 import { ObraResumoExecutivo } from "../components/ObraResumoExecutivo";
 
 import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
+const ABA_ANTIGA: Record<string, string> = { acessos: "cliente", cotacoes: "compras", estoque: "compras" };
 const BREADCRUMB = [{ label: "Obras", to: "/obras" }];
 
 export default function ObraDetalhePage() {
@@ -85,9 +82,9 @@ export default function ObraDetalhePage() {
   usePageTitle(obra?.nome ?? "Obra");
 
   const [searchParams, setSearchParams] = useSearchParams();
-  // "acessos" era uma aba própria: o endereço antigo abre a seção que a recebeu.
+  // Abas que viraram parte de outra: o endereço antigo (e-mail, aviso, favorito) abre a seção que a recebeu.
   const pedida = searchParams.get("tab") ?? "timeline";
-  const tab = pedida === "acessos" ? "cliente" : pedida;
+  const tab = ABA_ANTIGA[pedida] ?? pedida;
   const setTab = (value: string) => {
     if (tab === value) return;
     const next = new URLSearchParams(searchParams);
@@ -96,9 +93,17 @@ export default function ObraDetalhePage() {
     setSearchParams(next, { replace: true });
   };
   const [editOpen, setEditOpen] = useState(false);
-  useAtalhoDeTecla("e", canEdit && obra ? () => setEditOpen(true) : undefined);
+  const [registrando, setRegistrando] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const del = useDeleteObra();
+  // No celular o botão do topo flutua; no Diário esse lugar é do "Gravar registro".
+  const isMobile = useIsMobile();
+  const podeRegistrarDia = canEdit && showDiario;
+  const verComoCliente = useVerComoCliente();
+  const { data: cliente } = useClienteDaObra(
+    verComoCliente.pode ? (obra?.cliente_id ?? null) : null,
+    verComoCliente.pode ? (obra?.projeto_id ?? null) : null
+  );
 
   // Alertas de clima: etapas sensíveis do cronograma vs previsão (spec 040).
   const { data: tarefasObra = [] } = useObraTarefas(id);
@@ -149,8 +154,7 @@ export default function ObraDetalhePage() {
     ...(showCronograma ? [{ id: "cronograma", label: "Cronograma", icon: CalendarClock }] : []),
     ...(showProjeto ? [{ id: "projeto", label: "Projeto", icon: DraftingCompass }] : []),
     { id: "tarefas", label: "Tarefas", icon: ListChecks },
-    ...(showCotacoes ? [{ id: "cotacoes", label: "Cotações", icon: Scale }] : []),
-    ...(showEstoque ? [{ id: "estoque", label: "Estoque", icon: Boxes }] : []),
+    ...(showCotacoes || showEstoque ? [{ id: "compras", label: "Compras", icon: ShoppingCart }] : []),
     ...(showConta ? [{ id: "conta", label: "Financeiro", icon: Wallet }] : []),
     ...(showConta || showDiario ? [{ id: "relatorios", label: "Relatórios", icon: FileText }] : []),
     ...(mostrarCliente ? [{ id: "cliente", label: "Cliente e acessos", icon: Send }] : []),
@@ -162,31 +166,41 @@ export default function ObraDetalhePage() {
         !secoesNoMenu && <SectionTabs tabs={secoes} value={tab} onValueChange={setTab} ariaLabel="Seções da obra" />
       }
       header={
-        <PageHeader title={obra.nome} breadcrumbs={BREADCRUMB}>
-          {(canEdit || canDelete) && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="Mais ações da obra">
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-44">
-                {canEdit && (
-                  <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2.5">
-                    <Pencil className="h-4 w-4" />
-                    Editar
-                  </DropdownMenuItem>
-                )}
-                {canDelete && (
-                  <DropdownMenuItem onClick={() => setConfirmDel(true)} className="gap-2.5 text-danger-strong">
-                    <Trash2 className="h-4 w-4" />
-                    Excluir
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </PageHeader>
+        <PageHeader
+          title={obra.nome}
+          breadcrumbs={BREADCRUMB}
+          situacao={
+            <>
+              <StatusBadge domain="obra" status={obra.status} />
+              <span className="tabular-nums">
+                {[`${obra.avanco}%`, obra.data_fim_prevista && `entrega ${formatDate(obra.data_fim_prevista)}`]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </>
+          }
+          acoes={[
+            ...(verComoCliente.pode && cliente
+              ? [
+                  {
+                    label: "Ver como o cliente",
+                    icon: Eye,
+                    onClick: () =>
+                      void verComoCliente.abrir(cliente.id, comPedidos ? `/cliente/obra/${obra.id}` : undefined),
+                  },
+                ]
+              : []),
+            ...(canEdit ? [{ label: "Editar", icon: Pencil, onClick: () => setEditOpen(true), noMenu: true }] : []),
+            ...(canDelete
+              ? [{ label: "Excluir", icon: Trash2, onClick: () => setConfirmDel(true), perigo: true }]
+              : []),
+          ]}
+          primaryAction={
+            podeRegistrarDia && !(isMobile && tab === "diario")
+              ? { label: "Registrar dia", icon: Plus, onClick: () => setRegistrando(true) }
+              : undefined
+          }
+        />
       }
     >
       <PainelObra
@@ -200,7 +214,10 @@ export default function ObraDetalhePage() {
           acima do conteúdo da aba. O nome já está no cabeçalho (auditoria, 2026-11). */}
       {tab === "timeline" && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <StatusBadge domain="obra" status={obra.status} />
+          {/* Na tela larga a situação está ao lado do nome. */}
+          <span className="lg:hidden">
+            <StatusBadge domain="obra" status={obra.status} />
+          </span>
           {obra.projeto?.nome && (
             <Link to={`/projetos/${obra.projeto.id}`} className="underline-offset-2 hover:underline">
               {obra.projeto.nome}
@@ -260,7 +277,7 @@ export default function ObraDetalhePage() {
 
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsContent value="timeline">
-          <ObraTimelineTab obra={obra} onIrParaDiario={() => setTab("diario")} />
+          <ObraTimelineTab obra={obra} onRegistrarDia={podeRegistrarDia ? () => setRegistrando(true) : undefined} />
         </TabsContent>
         {showDiario && (
           <TabsContent value="diario">
@@ -286,14 +303,9 @@ export default function ObraDetalhePage() {
         <TabsContent value="tarefas">
           <ObraTarefasTab obraId={obra.id} aoMontarCronograma={() => setTab("cronograma")} />
         </TabsContent>
-        {showCotacoes && (
-          <TabsContent value="cotacoes">
-            <ObraCotacoesTab obraId={obra.id} canEdit={canEdit} />
-          </TabsContent>
-        )}
-        {showEstoque && (
-          <TabsContent value="estoque">
-            <ObraEstoqueTab obraId={obra.id} canEdit={canEdit} />
+        {(showCotacoes || showEstoque) && (
+          <TabsContent value="compras">
+            <ObraComprasTab obraId={obra.id} canEdit={canEdit} comCotacoes={showCotacoes} comEstoque={showEstoque} />
           </TabsContent>
         )}
         {showConta && (
@@ -326,6 +338,8 @@ export default function ObraDetalhePage() {
           </TabsContent>
         )}
       </Tabs>
+
+      {registrando && <RegistrarDia obraId={obra.id} onFechar={() => setRegistrando(false)} />}
 
       <ObraFormDialog open={editOpen} onOpenChange={setEditOpen} obra={obra} />
 

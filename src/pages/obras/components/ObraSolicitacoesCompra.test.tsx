@@ -220,7 +220,7 @@ describe("ObraSolicitacoesCompra", () => {
     montar({ status: "aprovado", comCotacao: true, podeAutorizar: true, autorizado: true });
     expect(await screen.findByRole("link", { name: termos.descricao })).toHaveAttribute(
       "href",
-      "/obras/obra-1?tab=cotacoes&cotacao=cotacao-1"
+      "/obras/obra-1?tab=compras&cotacao=cotacao-1"
     );
     expect(screen.queryByRole("button", { name: "Autorizar gasto" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Atualizar vínculo" })).not.toBeInTheDocument();

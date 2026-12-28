@@ -221,7 +221,7 @@ export function ObraSolicitacoesCompra({
               </p>
               {pedido.termos_compra && (
                 <p className="text-muted-foreground">
-                  <Link className="underline" to={`?tab=cotacoes&cotacao=${pedido.termos_compra.cotacao_id}`}>
+                  <Link className="underline" to={`?tab=compras&cotacao=${pedido.termos_compra.cotacao_id}`}>
                     {pedido.termos_compra.descricao}
                   </Link>
                   {" · "}
@@ -512,7 +512,7 @@ export function ObraSolicitacoesCompra({
           </select>
           {!materiais?.length && (
             <p className="text-sm text-muted-foreground">
-              Cadastre na aba Estoque um material com a unidade deste pedido.
+              Registre antes um movimento do material no estoque da obra, com a unidade deste pedido.
             </p>
           )}
           <Label htmlFor="recebimento-quantidade">Quantidade conferida</Label>

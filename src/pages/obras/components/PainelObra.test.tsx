@@ -40,7 +40,7 @@ describe("PainelObra", () => {
     expect(screen.getByText("40%")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Todas as obras" })).toHaveAttribute("href", "/obras");
     expect(screen.getByRole("link", { name: "Visão geral" })).toHaveAttribute("aria-current", "page");
-    expect(screen.queryByRole("link", { name: "Cotações" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Compras" })).not.toBeInTheDocument();
     expect(screen.queryByText("Custos")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: "Diário" }));
     expect(screen.getByRole("status")).toHaveTextContent("/obras/o-1?tab=diario");

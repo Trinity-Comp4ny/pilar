@@ -371,6 +371,25 @@ const parcelasPortal = [
     motivo_recusa: null,
   },
 }));
+const rentabilidadeSeed = [
+  [PROJ, "Edifício Seed", "PRJ-001", 120000, 120000, 36000, 18500, 41200, 480, 412],
+  ["p2", "Residencial Alfa", "PRJ-002", 96000, 96000, 96000, 12400, 41800, 260, 291],
+].map(
+  ([projeto_id, projeto_nome, codigo_projeto, valor_contrato, total, recebidas, diretas, equipe, orcadas, horas]) => ({
+    projeto_id,
+    projeto_nome,
+    codigo_projeto,
+    status: "Em andamento",
+    valor_contrato,
+    receitas_total: total,
+    receitas_recebidas: recebidas,
+    despesas_diretas: diretas,
+    custo_mao_de_obra: equipe,
+    horas_orcadas: orcadas,
+    horas_consumidas: horas,
+  })
+);
+
 export const portalRpcs = {
   portal_iniciar_previa: "previa",
   portal_financeiro: {
@@ -469,6 +488,22 @@ export const portalRpcs = {
     ],
   },
   fechamento_previa: fechamentoNovembro,
+  rpc_projeto_rentabilidade: rentabilidadeSeed[0],
+  rpc_dashboard_rentabilidade: rentabilidadeSeed,
+  rpc_obra_solicitacao_compra: {
+    pode_decidir: true,
+    pedidos: [
+      {
+        id: "ped1",
+        descricao: "Rejunte cinza platina",
+        quantidade: 12,
+        unidade: "kg",
+        necessidade_em: "2027-01-08",
+        status: "aguardando",
+        motivo: null,
+      },
+    ],
+  },
   portal_listar_documentos: documentos
     .filter((d) => d.para_cliente)
     .map((d) => {
@@ -1099,21 +1134,41 @@ export function tabelas(nLeads) {
           ["baixa", 90, "2026-12-17", null],
         ],
       ],
-    ].map(([id, nome, unidade, movs]) => ({
+      [
+        "mt3",
+        "Porcelanato 60x60",
+        "m²",
+        [
+          ["entrada", 86, "2026-12-04", 85],
+          ["baixa", 52, "2026-12-16", null, "fr-banho"],
+        ],
+        "ob1",
+      ],
+      [
+        "mt4",
+        "Tinta acrílica 18 L",
+        "lt",
+        [
+          ["entrada", 6, "2026-12-11", 389],
+          ["baixa", 2, "2026-12-18", null, "fr-pintura"],
+        ],
+        "ob1",
+      ],
+    ].map(([id, nome, unidade, movs, obra_id = "ob2"]) => ({
       id,
-      obra_id: "ob2",
+      obra_id,
       nome,
       unidade,
       categoria: null,
       deleted_at: null,
-      movimentos: movs.map(([tipo, quantidade, data, valor_unitario], i) => ({
+      movimentos: movs.map(([tipo, quantidade, data, valor_unitario, obra_frente_id = null], i) => ({
         id: `${id}-mv${i}`,
         obra_material_id: id,
         tipo,
         quantidade,
         data,
         valor_unitario,
-        obra_frente_id: null,
+        obra_frente_id,
         observacoes: null,
         deleted_at: null,
       })),
@@ -1712,6 +1767,59 @@ export function tabelas(nLeads) {
       solicitada_em,
       concluida_em,
       projeto_disciplinas: { projeto_id: PROJ },
+    })),
+    v_projeto_historico: [
+      ["visita", "Visita à obra para conferir a cota do pilar P12", "Marina Costa", "2026-12-16T14:20:00Z", "d1"],
+      ["revisao_registrada", "Cliente pediu abrir um vão novo na sala", "Dev Local", "2026-12-01T17:05:00Z", "d1"],
+      ["portal_entrega_aprovada", "Anteprojeto estrutural", "Helena Prado", "2026-11-26T12:40:00Z", null],
+      ["aditivo_enviado", "Vão novo na sala", "Dev Local", "2026-11-20T18:10:00Z", null],
+      ["disciplina_iniciada", null, "Dev Local", "2026-11-03T11:00:00Z", "d1"],
+    ].map(([tipo, detalhe, autor_nome, ocorrido_em, disciplina_id], i) => ({
+      chave: `h${i}`,
+      origem_id: `h${i}`,
+      projeto_id: PROJ,
+      disciplina_id,
+      disciplina_nome: disciplina_id && "Estrutural",
+      tipo,
+      detalhe,
+      autor_nome,
+      ocorrido_em,
+      dados: null,
+    })),
+    receitas: [
+      ["Parcela 1 de 4", 80000, "2026-10-15", "2026-10-14", "Edifício Seed", "Construtora Alfa", "Projetos"],
+      ["Parcela 2 de 4", 80000, "2026-11-20", "2026-11-20", "Edifício Seed", "Construtora Alfa", "Projetos"],
+      ["Consultoria estrutural", 12600, "2026-12-10", null, null, "Clínica Bem Estar", "Consultoria"],
+    ].map(([descricao, valor, data_vencimento, data_recebimento, projeto, cliente, categoria], i) => ({
+      id: `rc${i}`,
+      descricao,
+      valor,
+      data_vencimento,
+      data_recebimento,
+      status: data_recebimento ? "Recebido" : "Pendente",
+      deleted_at: null,
+      projetos: projeto && { nome: projeto },
+      clientes: { nome: cliente },
+      categorias_financeiras: { nome: categoria },
+      contas: { nome: "Itaú" },
+    })),
+    despesas: [
+      ["Sondagem do terreno", 18500, "2026-10-22", "2026-10-22", "Edifício Seed", "Solo Firme", "Terceiros"],
+      ["Licenças de software", 4200, "2026-11-05", "2026-11-05", null, "CAD Brasil", "Software"],
+      ["Aluguel do escritório", 6800, "2026-12-05", "2026-12-05", null, "Imobiliária Centro", "Aluguel"],
+    ].map(([descricao, valor, data_vencimento, data_pagamento, projeto, fornecedor, categoria], i) => ({
+      id: `dp${i}`,
+      descricao,
+      valor,
+      data_vencimento,
+      data_pagamento,
+      status: "Pago",
+      is_fatura_payment: false,
+      deleted_at: null,
+      projetos: projeto && { nome: projeto },
+      fornecedores: { nome: fornecedor },
+      categorias_financeiras: { nome: categoria },
+      contas: { nome: "Itaú" },
     })),
     leads_safe: leads,
     lead_atividades: [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerPlanilha } from "./planilha";
+import { emCsv, lerPlanilha } from "./planilha";
 
 const arquivo = (bytes: Uint8Array, nome: string) => {
   const f = new File([bytes as BlobPart], nome);
@@ -40,5 +40,20 @@ describe("lerPlanilha", () => {
       ["Projeto", "Valor"],
       ["Casa", 10.5],
     ]);
+  });
+});
+
+describe("emCsv", () => {
+  it("separa por ponto e vírgula e não deixa texto virar fórmula no Excel", () => {
+    const csv = emCsv([
+      ["Obra", "Prazo"],
+      ["Casa; anexo", 3],
+      ["=SOMA(A1)", { numero: "-2,5" }],
+    ]);
+    const [cabecalho, comSeparador, formula] = csv.split("\n");
+    expect(cabecalho).toBe("Obra;Prazo");
+    expect(comSeparador).toBe('"Casa; anexo";3');
+    expect(formula).not.toMatch(/^=/);
+    expect(formula).toMatch(/;-2,5$/);
   });
 });

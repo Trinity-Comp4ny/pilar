@@ -86,7 +86,7 @@ export function PainelDeSecoes({
       <nav aria-label={rotuloSecoes} className="relative isolate">
         <IndicadorDeslizante className="rounded-control bg-brand-soft" />
         {visiveis.map(({ titulo, secoes }) => (
-          <div key={titulo ?? "inicio"} className="space-y-px pb-2">
+          <div key={secoes[0].id} className="space-y-px pb-2">
             {titulo && <p className={TITULO_GRUPO}>{titulo}</p>}
             {secoes.map(({ id, rotulo, icone: Icone }) => {
               const ativa = id === secaoAtiva;

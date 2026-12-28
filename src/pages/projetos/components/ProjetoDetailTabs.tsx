@@ -19,7 +19,7 @@ import { PageTabs } from "@/components/PageSlots";
 import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
 import { PainelProjeto } from "./PainelProjeto";
 import { SectionTabs } from "@/components/SectionTabs";
-import { ViewSwitcher } from "@/components/ViewSwitcher";
+import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import {
   type Projeto,
   type DisciplinaResponsavel,
@@ -36,22 +36,24 @@ import { EscopoTab } from "./EscopoTab";
 import { DisciplinasTableView } from "./DisciplinasTableView";
 import { DisciplinaDetailDialog } from "./DisciplinaDetailDialog";
 import { FluxoPipeline } from "./FluxoPipeline";
-import { ProjetoHistoricoTab } from "./ProjetoHistoricoTab";
 import { useProjetoDisciplinaChecklistCounts } from "@/pages/projetos/hooks/useProjetoDisciplinaChecklist";
 import { useProjetoDisciplinaRevisoesCounts } from "@/pages/projetos/hooks/useDisciplinaRevisoes";
 import { useFluxosDisciplinas } from "@/hooks/useFluxosDisciplinas";
 import { EmptyState } from "@/components/EmptyState";
 import { AplicarFluxoDialog } from "./AplicarFluxoDialog";
-import { ProjetoAtividadesPanel } from "./ProjetoAtividadesPanel";
+import { LinhaDoTempoProjeto } from "./LinhaDoTempoProjeto";
+import { CustoDoProjeto } from "./CustoDoProjeto";
 import { ProjetoArquivosTab } from "./ProjetoArquivosTab";
 import { SolicitacoesDoCliente } from "@/components/portal/SolicitacoesDoCliente";
 import {
-  abasDoProjeto,
+  abaDoEndereco,
   DISCIPLINA_VISOES,
-  resolveFromHash,
+  HASH_DRIVE,
+  PROJETO_TABS,
   type DisciplinaView,
 } from "@/pages/projetos/lib/abasDoProjeto";
 import { Esqueleto } from "@/components/motion/Esqueleto";
+import { cn } from "@/lib/utils";
 
 const DocumentosTab = lazy(() => import("./documentos/DocumentosTab").then((m) => ({ default: m.DocumentosTab })));
 const CoordenacaoTab = lazy(() => import("./coordenacao/CoordenacaoTab").then((m) => ({ default: m.CoordenacaoTab })));
@@ -60,6 +62,11 @@ const CoordenacaoTab = lazy(() => import("./coordenacao/CoordenacaoTab").then((m
 const ProjetoVisaoGeralTab = lazy(() =>
   import("./ProjetoVisaoGeralTab").then((m) => ({ default: m.ProjetoVisaoGeralTab }))
 );
+
+const VISOES_DOCUMENTOS: ViewOption<"lista" | "drive">[] = [
+  { value: "lista", label: "Controle de versões" },
+  { value: "drive", label: "Google Drive" },
+];
 
 interface ProjetoDetailTabsProps {
   projeto: Projeto;
@@ -108,9 +115,8 @@ export function ProjetoDetailTabs({
 }: ProjetoDetailTabsProps) {
   const { profile } = useAuth();
   const { can } = usePermissions();
-  // Aba Arquivos (Google Drive) é opt-in por empresa: ver feature `projeto_arquivos`.
-  const arquivosLiberado = can("projeto_arquivos", "view");
-  const abas = useMemo(() => abasDoProjeto(arquivosLiberado), [arquivosLiberado]);
+  // Google Drive é opt-in por empresa: ver feature `projeto_arquivos`.
+  const driveLiberado = can("projeto_arquivos", "view");
   const tarefasProjeto = useTarefas(null, projeto.id);
   const [aditivoDestacado, setAditivoDestacado] = useState<string>();
   const [novaTarefa, setNovaTarefa] = useState<NovaTarefaProjeto | null>(null);
@@ -140,10 +146,11 @@ export function ProjetoDetailTabs({
   const location = useLocation();
   const navigate = useNavigate();
 
-  const initial = resolveFromHash(location.hash, arquivosLiberado);
-  const [activeTab, setActiveTab] = useState(initial.tab);
-  const [disciplinaView, setDisciplinaView] = useState<DisciplinaView>(
-    initial.view ?? (localStorage.getItem("pilar-disc-view") as DisciplinaView) ?? "tabela"
+  const [activeTab, setActiveTab] = useState(() => abaDoEndereco(location.hash, driveLiberado));
+  const noDrive = driveLiberado && location.hash === HASH_DRIVE;
+  // "gantt" era uma visão daqui; hoje é a aba Cronograma.
+  const [disciplinaView, setDisciplinaView] = useState<DisciplinaView>(() =>
+    localStorage.getItem("pilar-disc-view") === "fluxo" ? "fluxo" : "tabela"
   );
 
   const handleViewChange = (v: DisciplinaView) => {
@@ -285,9 +292,7 @@ export function ProjetoDetailTabs({
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" ").trim() || profile?.email || "Usuário";
 
   useEffect(() => {
-    const { tab, view } = resolveFromHash(location.hash, arquivosLiberado);
-    if (tab !== activeTab) setActiveTab(tab);
-    if (view) setDisciplinaView(view);
+    setActiveTab(abaDoEndereco(location.hash, driveLiberado));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.hash]);
 
@@ -301,19 +306,15 @@ export function ProjetoDetailTabs({
     navigate(`#${v}`, { replace: true });
   };
 
-  // No menu lateral, Cronograma e Disciplinas são itens separados da mesma seção.
-  const abrirPeloMenu = (id: string) => {
-    setApenasAtrasadas(false);
-    if (id === "cronograma") handleViewChange("gantt");
-    if (id === "disciplinas" && disciplinaView === "gantt") handleViewChange("tabela");
-  };
-
   const abrirAditivos = (id?: string) => {
     setAditivoDestacado(id);
     handleTabChange("escopo");
   };
 
-  const { data: evidencias } = useEvidencias(projeto.id, activeTab === "disciplinas" && disciplinaView !== "tabela");
+  const { data: evidencias } = useEvidencias(
+    projeto.id,
+    activeTab === "cronograma" || (activeTab === "disciplinas" && disciplinaView === "fluxo")
+  );
   const previsoesPendentes = useMemo(
     () =>
       new Map(
@@ -339,10 +340,6 @@ export function ProjetoDetailTabs({
   const concluidas = tarefas?.filter((tarefa) => tarefa.status === "concluida").length;
   const internasAbertas = Object.values(revisoesCounts ?? {}).reduce((total, item) => total + item.abertas, 0);
   const abrirIndicador: IndicadoresProjetoProps["abrir"] = (destino) => {
-    if (destino === "cronograma") {
-      navigate("#cronograma", { replace: true });
-      return;
-    }
     setApenasAtrasadas(destino === "atrasadas");
     handleTabChange(destino === "atrasadas" ? "tarefas" : destino);
   };
@@ -354,21 +351,20 @@ export function ProjetoDetailTabs({
           nome={projeto.nome}
           cliente={projeto.cliente_nome}
           progresso={progresso}
-          secaoAtiva={activeTab === "disciplinas" && disciplinaView === "gantt" ? "cronograma" : activeTab}
-          oculta={(id) => id === "arquivos" && !arquivosLiberado}
+          secaoAtiva={activeTab}
           contadores={{
             disciplinas: dbDisciplinas.length,
             coordenacao: apontamentos?.filter(estaAberto).length || undefined,
             tarefas: tarefas?.filter((tarefa) => tarefa.status !== "concluida").length,
           }}
-          onAbrir={abrirPeloMenu}
+          onAbrir={() => setApenasAtrasadas(false)}
         />
         {!secoesNoMenu && (
           <PageTabs>
             {/* O seletor de visão das disciplinas fica na linha das abas para não gastar outra. */}
             <div className="flex items-center">
               <SectionTabs
-                tabs={abas}
+                tabs={PROJETO_TABS}
                 value={activeTab}
                 onValueChange={handleTabChange}
                 ariaLabel="Seções do projeto"
@@ -434,6 +430,20 @@ export function ProjetoDetailTabs({
             )}
           </TabsContent>
 
+          <TabsContent value="cronograma">
+            <div className="space-y-4">
+              {previsaoInformada}
+              <CronogramaTab
+                previsoes={previsoesPendentes}
+                disciplinas={disciplinasLegacy}
+                projetoDataInicio={projeto.data_inicio}
+                projetoDataPrevisao={projeto.data_previsao}
+                onDatesChange={canEdit ? handleCronogramaDatesChange : undefined}
+                onDisciplinaClick={handleDiscClick}
+              />
+            </div>
+          </TabsContent>
+
           <TabsContent value="disciplinas">
             <div className="space-y-3">
               {/* Sem a linha de abas (celular ou menu lateral fixo), o seletor de visão fica aqui. */}
@@ -472,18 +482,6 @@ export function ProjetoDetailTabs({
                     />
                   </CardContent>
                 </Card>
-              ) : disciplinaView === "gantt" ? (
-                <div className="space-y-4">
-                  {previsaoInformada}
-                  <CronogramaTab
-                    previsoes={previsoesPendentes}
-                    disciplinas={disciplinasLegacy}
-                    projetoDataInicio={projeto.data_inicio}
-                    projetoDataPrevisao={projeto.data_previsao}
-                    onDatesChange={canEdit ? handleCronogramaDatesChange : undefined}
-                    onDisciplinaClick={handleDiscClick}
-                  />
-                </div>
               ) : segueFluxo ? (
                 <div className="space-y-4">
                   {previsaoInformada}
@@ -533,9 +531,28 @@ export function ProjetoDetailTabs({
 
           <TabsContent value="documentos">
             {activeTab === "documentos" && (
-              <Suspense fallback={<Esqueleto forma="tabela" />}>
-                <DocumentosTab projetoId={projeto.id} disciplinas={dbDisciplinas} pessoas={pessoas} canEdit={canEdit} />
-              </Suspense>
+              <div className="space-y-4">
+                {driveLiberado && (
+                  <ViewSwitcher
+                    options={VISOES_DOCUMENTOS}
+                    value={noDrive ? "drive" : "lista"}
+                    onChange={(v) => navigate(v === "drive" ? HASH_DRIVE : "#documentos", { replace: true })}
+                    ariaLabel="Documentos do projeto"
+                  />
+                )}
+                {noDrive ? (
+                  <ProjetoArquivosTab projetoId={projeto.id} canEdit={canEdit} />
+                ) : (
+                  <Suspense fallback={<Esqueleto forma="tabela" />}>
+                    <DocumentosTab
+                      projetoId={projeto.id}
+                      disciplinas={dbDisciplinas}
+                      pessoas={pessoas}
+                      canEdit={canEdit}
+                    />
+                  </Suspense>
+                )}
+              </div>
             )}
           </TabsContent>
 
@@ -554,9 +571,9 @@ export function ProjetoDetailTabs({
             )}
           </TabsContent>
 
-          <TabsContent value="atividades">
-            <Card className="flex h-[calc(100dvh-13rem)] min-h-[420px] flex-col p-4">
-              <ProjetoAtividadesPanel
+          <TabsContent value="atividade">
+            {activeTab === "atividade" && (
+              <LinhaDoTempoProjeto
                 projetoId={projeto.id}
                 pessoas={pessoas}
                 autorNome={autorNome}
@@ -564,13 +581,8 @@ export function ProjetoDetailTabs({
                 canEdit={canEdit}
                 podeCriarAditivo={canEdit && can("financeiro")}
                 disciplinas={dbDisciplinas.map(({ id, nome }) => ({ id, nome }))}
+                abrirAditivos={abrirAditivos}
               />
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="arquivos">
-            {activeTab === "arquivos" && arquivosLiberado && (
-              <ProjetoArquivosTab projetoId={projeto.id} canEdit={canEdit} />
             )}
           </TabsContent>
 
@@ -583,8 +595,11 @@ export function ProjetoDetailTabs({
             )}
           </TabsContent>
 
-          <TabsContent value="pagamentos">
-            <PagamentosTab projetoId={projeto.id} canEdit={canEdit} />
+          <TabsContent value="financeiro">
+            <div className={cn("grid items-start gap-4", financeiro && "xl:grid-cols-[minmax(0,1fr)_20rem]")}>
+              <PagamentosTab projetoId={projeto.id} canEdit={canEdit} />
+              {financeiro && <CustoDoProjeto projetoId={projeto.id} meta={financeiro.meta} />}
+            </div>
           </TabsContent>
 
           <TabsContent value="escopo">
@@ -596,14 +611,6 @@ export function ProjetoDetailTabs({
               dbDisciplinas={dbDisciplinas}
               podeVerFinanceiro={can("financeiro")}
               aditivoDestacado={aditivoDestacado}
-            />
-          </TabsContent>
-
-          <TabsContent value="historico">
-            <ProjetoHistoricoTab
-              projetoId={projeto.id}
-              abrirAditivos={abrirAditivos}
-              disciplinas={dbDisciplinas.map((d) => ({ id: d.id, nome: d.nome }))}
             />
           </TabsContent>
         </div>

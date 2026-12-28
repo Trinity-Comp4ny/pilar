@@ -10,7 +10,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { isDiscAtrasada, type DisciplinaResponsavel } from "@/types/projetos";
 import { usePagamentosProjeto } from "../hooks/usePagamentosProjeto";
 import { useProjetoTimeline } from "../hooks/useProjetoTimeline";
-import { TIPO_LABEL } from "./ProjetoHistoricoTab";
+import { TIPO_LABEL } from "../lib/linhaDoTempo";
 import { useGrafico } from "@/components/motion/useGrafico";
 
 interface ProjetoVisaoGeralTabProps {

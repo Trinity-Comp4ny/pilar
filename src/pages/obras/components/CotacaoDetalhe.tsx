@@ -68,7 +68,14 @@ export function CotacaoDetalhe({ onFechar, obraId, cotacao, canEdit }: Props) {
           {subtitulo && <p className="mt-0.5 text-sm text-muted-foreground">{subtitulo}</p>}
           {cotacao.observacoes && <p className="mt-0.5 text-sm text-muted-foreground">{cotacao.observacoes}</p>}
         </div>
-        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Fechar cotação" onClick={onFechar}>
+        <Button
+          variant="ghost"
+          size="icon"
+          // Na tela larga a lista está ao lado: não há para onde voltar.
+          className="h-8 w-8 shrink-0 xl:hidden"
+          aria-label="Fechar cotação"
+          onClick={onFechar}
+        >
           <X className="h-4 w-4" />
         </Button>
       </div>

@@ -40,8 +40,8 @@ const stub = vi.hoisted(
       return (
         <div data-testid={nome}>
           {nome}
-          {typeof props.onIrParaDiario === "function" && (
-            <button onClick={props.onIrParaDiario as () => void}>ir-diario</button>
+          {typeof props.onRegistrarDia === "function" && (
+            <button onClick={props.onRegistrarDia as () => void}>registrar-dia</button>
           )}
           {typeof props.aoMontarCronograma === "function" && (
             <button onClick={props.aoMontarCronograma as () => void}>montar-cronograma</button>
@@ -56,10 +56,21 @@ vi.mock("../components/ObraDiarioTab", () => ({ ObraDiarioTab: stub("aba-diario"
 vi.mock("../components/ObraCronogramaTab", () => ({ ObraCronogramaTab: stub("aba-cronograma") }));
 vi.mock("../components/ObraTarefasTab", () => ({ ObraTarefasTab: stub("aba-tarefas") }));
 vi.mock("../components/ObraContaTab", () => ({ ObraContaTab: stub("aba-conta") }));
-vi.mock("../components/ObraCotacoesTab", () => ({ ObraCotacoesTab: stub("aba-cotacoes") }));
+vi.mock("../components/ObraComprasTab", () => ({
+  ObraComprasTab: (p: { comCotacoes: boolean; comEstoque: boolean }) => (
+    <div data-testid="aba-compras">{`cotacoes:${p.comCotacoes} estoque:${p.comEstoque}`}</div>
+  ),
+}));
+vi.mock("../components/RegistrarDia", () => ({
+  RegistrarDia: ({ onFechar }: { onFechar: () => void }) => <button onClick={onFechar}>form-dia</button>,
+}));
+const cliente = vi.hoisted(() => ({ pode: true, ver: vi.fn(), valor: { id: "cli-1", nome: "Helena" } as unknown }));
+vi.mock("@/components/portal/useVerComoCliente", () => ({
+  useVerComoCliente: () => ({ pode: cliente.pode, ver: cliente.ver, abrir: cliente.ver }),
+}));
+vi.mock("@/pages/obras/hooks/useClienteDaObra", () => ({ useClienteDaObra: () => ({ data: cliente.valor }) }));
 vi.mock("../components/ClimaHoje", () => ({ ClimaHoje: () => null }));
 vi.mock("../components/ObraResumoExecutivo", () => ({ ObraResumoExecutivo: () => null }));
-vi.mock("../components/ObraEstoqueTab", () => ({ ObraEstoqueTab: stub("aba-estoque") }));
 vi.mock("../components/ObraRelatoriosTab", () => ({ ObraRelatoriosTab: stub("aba-relatorios") }));
 vi.mock("../components/ObraFormDialog", () => ({
   ObraFormDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">form-obra</div> : null),
@@ -118,7 +129,7 @@ const abas = () =>
 
 async function acaoDaObra(nome: string) {
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Mais ações da obra" }));
+  await user.click(await screen.findByRole("button", { name: "Mais ações" }));
   await user.click(await screen.findByRole("menuitem", { name: nome }));
 }
 
@@ -131,6 +142,8 @@ describe("ObraDetalhePage", () => {
     auth.empresaId = "emp-1";
     mobile.value = false;
     clima.alertas = [];
+    cliente.pode = true;
+    cliente.valor = { id: "cli-1", nome: "Helena" };
   });
 
   it("obra inexistente mostra o aviso e volta para a lista", async () => {
@@ -157,8 +170,7 @@ describe("ObraDetalhePage", () => {
       "Cronograma",
       "Projeto",
       "Tarefas",
-      "Cotações",
-      "Estoque",
+      "Compras",
       "Financeiro",
       "Relatórios",
       "Cliente e acessos",
@@ -187,20 +199,56 @@ describe("ObraDetalhePage", () => {
     await screen.findByRole("heading", { name: "Residência Silva" });
     expect(abas()).toEqual(["Visão geral", "Tarefas"]);
     expect(screen.getByText("Sem responsável")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Mais ações da obra" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
   });
 
-  it("deep link ?tab=cotacoes abre direto na aba", async () => {
+  it.each(["compras", "cotacoes", "estoque"])("o link ?tab=%s abre Compras", async (tab) => {
+    comObra();
+    montar(`/obras/obra-1?tab=${tab}`);
+    expect(await screen.findByTestId("aba-compras")).toHaveTextContent("cotacoes:true estoque:true");
+  });
+
+  it("quem só tem estoque vê Compras sem as cotações", async () => {
+    perms.negadas = new Set(["obras_cotacoes"]);
     comObra();
     montar("/obras/obra-1?tab=cotacoes");
-    expect(await screen.findByTestId("aba-cotacoes")).toBeInTheDocument();
+    expect(await screen.findByTestId("aba-compras")).toHaveTextContent("cotacoes:false estoque:true");
+  });
+
+  it("o topo mostra a situação e registra o dia de qualquer aba", async () => {
+    comObra({ ...obra, avanco: 40, data_fim_prevista: "2027-03-18" });
+    montar();
+    expect(await screen.findByText(/% · entrega 18\/03\/2027/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar dia" }));
+    fireEvent.click(screen.getByRole("button", { name: "form-dia" }));
+    expect(screen.queryByRole("button", { name: "form-dia" })).not.toBeInTheDocument();
+  });
+
+  it("ver como o cliente aparece só com cliente ligado e permissão", async () => {
+    comObra();
+    const { unmount } = montar();
+    fireEvent.click(await screen.findByRole("button", { name: "Ver como o cliente" }));
+    expect(cliente.ver).toHaveBeenCalled();
+    unmount();
+    cliente.valor = null;
+    montar();
+    await screen.findByRole("heading", { name: "Residência Silva" });
+    expect(screen.queryByRole("button", { name: "Ver como o cliente" })).not.toBeInTheDocument();
+  });
+
+  it("no celular, dentro do Diário o botão flutuante é o de gravar", async () => {
+    mobile.value = true;
+    comObra();
+    montar("/obras/obra-1?tab=diario");
+    await screen.findByTestId("aba-diario");
+    expect(screen.queryByRole("button", { name: "Registrar dia" })).not.toBeInTheDocument();
   });
 
   it("atalhos das abas trocam de seção", async () => {
     comObra();
     montar();
-    fireEvent.click(await screen.findByRole("button", { name: "ir-diario" }));
-    expect(await screen.findByTestId("aba-diario")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "registrar-dia" }));
+    expect(screen.getByRole("button", { name: "form-dia" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Tarefas" }));
     fireEvent.click(await screen.findByRole("button", { name: "montar-cronograma" }));
     expect(await screen.findByTestId("aba-cronograma")).toBeInTheDocument();

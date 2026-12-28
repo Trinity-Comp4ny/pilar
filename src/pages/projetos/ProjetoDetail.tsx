@@ -1,10 +1,11 @@
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { CalendarDays, Globe, Pause, Pencil, Play, Eye } from "lucide-react";
+import { Globe, Pause, Pencil, Play, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { StatusBadge } from "@/components/StatusBadge";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useRecentes } from "@/hooks/useRecentes";
@@ -14,7 +15,6 @@ import { ProjetoDetailInfo } from "./components/ProjetoDetailInfo";
 import { useAmbientesDoCliente } from "./hooks/useAmbientesDoCliente";
 import { AvisoFluxoAlterado } from "./components/AvisoFluxoAlterado";
 import { AvisoProjetoDeExemplo } from "./components/AvisoProjetoDeExemplo";
-import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
 import { PainelProjetoCarregando } from "./components/PainelProjeto";
 import { ProjetoDetailTabs } from "./components/ProjetoDetailTabs";
 import { ProjetoFormDialog } from "./components/ProjetoFormDialog";
@@ -71,8 +71,6 @@ export default function ProjetoDetail() {
   } = useProjetoDetail(id);
   const { data: ambientes } = useAmbientesDoCliente(id);
 
-  // Com o menu lateral fixo, Cronograma já é item dele: o botão do topo seria repetido.
-  const { fixo: secoesNoMenu } = useContext(PainelDaPaginaContext);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   // Resumo dos indicadores mascarado como os cards ("ocultar valores").
   const [pausarOpen, setPausarOpen] = useState(false);
@@ -135,18 +133,10 @@ export default function ProjetoDetail() {
         <PageHeader
           title={projeto.nome}
           breadcrumbs={[{ label: "Projetos", to: "/projetos" }]}
+          situacao={<StatusBadge domain="projeto" status={projeto.status} />}
           acoes={[
-            ...(secoesNoMenu
-              ? []
-              : [{ label: "Cronograma", icon: CalendarDays, onClick: () => navigate("#cronograma") }]),
             ...(canEdit && pausado
               ? [{ label: "Retomar projeto", icon: Play, onClick: () => setRetomarOpen(true), destaque: true }]
-              : []),
-            ...(canEdit && podePausar
-              ? [{ label: "Pausar projeto", icon: Pause, onClick: () => setPausarOpen(true) }]
-              : []),
-            ...(podeDarAcessoPortal && projeto.cliente_id
-              ? [{ label: "Portal do cliente", icon: Globe, onClick: () => setPortalOpen(true) }]
               : []),
             ...(verComoCliente.pode && projeto.cliente_id
               ? [
@@ -158,6 +148,12 @@ export default function ProjetoDetail() {
                 ]
               : []),
             ...(canEdit ? [{ label: "Editar", icon: Pencil, onClick: () => setIsEditDialogOpen(true) }] : []),
+            ...(podeDarAcessoPortal && projeto.cliente_id
+              ? [{ label: "Portal do cliente", icon: Globe, onClick: () => setPortalOpen(true), noMenu: true }]
+              : []),
+            ...(canEdit && podePausar
+              ? [{ label: "Pausar projeto", icon: Pause, onClick: () => setPausarOpen(true), noMenu: true }]
+              : []),
           ]}
         />
       }

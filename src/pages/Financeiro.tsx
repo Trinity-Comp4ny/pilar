@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { startOfMonth, endOfMonth, parseISO, format, isValid } from "date-fns";
-import { ArrowLeftRight, LayoutDashboard, Plus, Receipt, Users2, Wallet, FileBarChart } from "lucide-react";
+import { ArrowLeftRight, LayoutDashboard, Plus, Receipt, Users2, Wallet } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { FilterBar } from "@/components/filters/FilterBar";
@@ -26,7 +26,6 @@ const Carteira = lazy(() => import("./financeiro/tabs/Carteira"));
 const Lancamentos = lazy(() => import("./financeiro/tabs/Lancamentos"));
 const Conciliacao = lazy(() => import("./financeiro/tabs/Conciliacao"));
 const FolhaPagamento = lazy(() => import("./financeiro/tabs/FolhaPagamento"));
-const Relatorios = lazy(() => import("./Relatorios"));
 
 const FINANCEIRO_TABS_ALL: SectionTab[] = [
   { id: "visao-geral", label: "Visão Geral", icon: LayoutDashboard },
@@ -34,7 +33,6 @@ const FINANCEIRO_TABS_ALL: SectionTab[] = [
   { id: "conciliacao", label: "Conciliação", icon: ArrowLeftRight },
   { id: "folha-pagamento", label: "Folha de Pagamento", icon: Users2 },
   { id: "carteira", label: "Carteira", icon: Wallet },
-  { id: "relatorios", label: "Relatórios", icon: FileBarChart },
 ];
 
 function parseDateParam(v: string | null): Date | undefined {
@@ -43,7 +41,14 @@ function parseDateParam(v: string | null): Date | undefined {
   return isValid(d) ? d : undefined;
 }
 
+/** Relatórios era uma aba daqui: o endereço antigo leva ao catálogo. */
 export default function Financeiro() {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get("tab") === "relatorios") return <Navigate to="/gestao/relatorios" replace />;
+  return <FinanceiroPagina />;
+}
+
+function FinanceiroPagina() {
   useRegistrarPagina("pagina", "/financeiro", "Financeiro");
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -212,14 +217,6 @@ export default function Financeiro() {
             {activeTab === "carteira" && (
               <Suspense fallback={<Esqueleto forma="painel" />}>
                 <Carteira />
-              </Suspense>
-            )}
-          </TabsContent>
-
-          <TabsContent value="relatorios" className="mt-0 w-full focus-visible:ring-0">
-            {activeTab === "relatorios" && (
-              <Suspense fallback={<Esqueleto forma="painel" />}>
-                <Relatorios />
               </Suspense>
             )}
           </TabsContent>

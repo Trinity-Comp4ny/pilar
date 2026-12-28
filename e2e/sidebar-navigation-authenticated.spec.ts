@@ -28,7 +28,7 @@ const ROTAS_PRINCIPAIS = [
   { path: "/leads", label: "Leads" },
   { path: "/propostas", label: "Propostas" },
   { path: "/pessoas", expectedPath: "/gestao/equipe", label: "Pessoas" },
-  { path: "/relatorios", expectedPath: "/gestao/financeiro", label: "Relatórios" },
+  { path: "/relatorios", expectedPath: "/gestao/relatorios", label: "Relatórios" },
 ];
 
 test.describe("Navegação sidebar — rotas principais", () => {
