@@ -63,6 +63,7 @@ SELECT unnest(ARRAY[
   'mcp_financeiro_definir_permissao', 'mcp_financeiro_permissao', 'mcp_financeiro_revisar',
   'mcp_projetos_definir_permissao', 'mcp_projetos_permissao', 'mcp_projetos_preparar_chat',
   'mcp_projetos_revisar', 'mcp_projetos_desfazer',
+  'mcp_tarefa_edicao_desfazer',
     'mcp_tarefas_definir_permissao',
     'mcp_tarefas_desfazer', 'mcp_tarefas_permissao',
   'mcp_tarefas_revisar', 'mfa_backup_codes_remaining', 'mfa_consume_backup_code',
