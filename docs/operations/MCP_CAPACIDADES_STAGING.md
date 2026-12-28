@@ -68,3 +68,9 @@ A preparação de tarefas **não é liberada** só por autorizar Projetos; o adm
 A homologação autenticada com token externo, conta de segundo escritório e revogação em execução real ainda são exigências antes da ativação da flag. Nenhuma alteração financeira/terceiros é autorizada por este incremento.
 
 **Validacao do incremento:** o arquivo de migration de Tarefas deve usar versao distinta das migrations ja aplicadas; CI local/pgTAP, CodeQL e revisao humana continuam obrigatorios. O workflow temporario de formatacao nao integra esta PR.
+
+## Confirmação pelo próprio aplicativo (MCP 2026-07-28)
+
+Onde a escrita de projetos está ligada, o conector também atende à versão 2026-07-28. Se o aplicativo declara `elicitation`, `confirmar_mudanca` pede o "sim" direto ao usuário, numa pergunta que o aplicativo desenha, e aplica o que ele responder. Aplicativo que não declara segue como antes: a resposta chega pelo modelo, limitada a 5 mudanças e com desfazer na Pilar. O servidor não consegue provar que uma pessoa tocou no botão; confia no aplicativo, não no modelo.
+
+A homologar no Claude (web, desktop e celular): se a pergunta aparece, o sim, o não e fechar sem responder.

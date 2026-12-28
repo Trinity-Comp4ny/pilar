@@ -2,6 +2,14 @@
 // O banco confere dono, app, sessão, permissão, prazo e o limite de mudanças antes de aplicar.
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "../_shared/schemas.ts";
+import {
+  descreverMudanca,
+  pedirSim,
+  type ProtocoloModerno,
+  respostaDoUsuario,
+  selar,
+  seloValido,
+} from "./confirmacao-nativa.ts";
 import { type DescricaoFerramenta, resultadoErro, resultadoOk, type ResultadoFerramenta } from "./protocolo.ts";
 
 export const FERRAMENTA_CONFIRMAR: DescricaoFerramenta = {
@@ -41,18 +49,64 @@ export function orientacao(status: string, podeConfirmarAqui: boolean): string {
 
 type Identidade = { empresaId: string; usuarioId: string; clientId: string | null; sessionId: string | null };
 
+async function lerMudanca(admin: SupabaseClient, quem: Identidade, id: string, tipo: "tarefa" | "projeto") {
+  const { data } = await admin
+    .from("agent_runs")
+    .select("result")
+    .eq("id", id)
+    .eq("empresa_id", quem.empresaId)
+    .eq("created_by", quem.usuarioId)
+    .eq("agent_type", tipo === "tarefa" ? "mcp_tarefa_status" : "mcp_projeto_status")
+    .eq("status", "pending_review")
+    .maybeSingle();
+  const resultado = data?.result as Record<string, unknown> | undefined;
+  if (!resultado) return null;
+  let nome: string | null = null;
+  if (tipo === "projeto") {
+    const { data: projeto } = await admin
+      .from("projetos")
+      .select("nome")
+      .eq("id", String(resultado.projeto_id))
+      .eq("empresa_id", quem.empresaId)
+      .maybeSingle();
+    nome = (projeto?.nome as string | undefined) ?? null;
+  }
+  return descreverMudanca(resultado, nome);
+}
+
 export async function executarConfirmacao(
   admin: SupabaseClient,
   identidade: Identidade,
   permitido: { tarefa: boolean; projeto: boolean },
-  argumentos: unknown
-): Promise<ResultadoFerramenta> {
+  argumentos: unknown,
+  nativa?: { protocolo: ProtocoloModerno; segredo: string }
+): Promise<ResultadoFerramenta | ReturnType<typeof pedirSim>> {
   const validado = entrada.safeParse(argumentos);
   if (!validado.success) return resultadoErro("Informe solicitacao_id, tipo e confirma, sem campos extras.");
-  const { solicitacao_id, tipo, confirma } = validado.data;
+  const { solicitacao_id, tipo } = validado.data;
+  let { confirma } = validado.data;
   if (!identidade.sessionId || !identidade.clientId || !permitido[tipo])
     return resultadoErro("Autorize este aplicativo na Pilar antes de confirmar.");
   try {
+    // Onde o aplicativo sabe perguntar, quem diz sim é o usuário; o `confirma` do modelo só abre a pergunta.
+    if (confirma && nativa?.protocolo.perguntaAoUsuario) {
+      const vinculo = {
+        usuarioId: identidade.usuarioId,
+        clientId: identidade.clientId,
+        sessionId: identidade.sessionId,
+        solicitacaoId: solicitacao_id,
+        tipo,
+      };
+      const acao = respostaDoUsuario(nativa.protocolo.inputResponses);
+      if (!acao || !(await seloValido(nativa.segredo, vinculo, nativa.protocolo.requestState))) {
+        const mensagem = await lerMudanca(admin, identidade, solicitacao_id, tipo);
+        if (!mensagem) return resultadoErro("Este pedido não está mais aguardando. Prepare de novo.");
+        return pedirSim(mensagem, await selar(nativa.segredo, vinculo));
+      }
+      if (acao === "cancel")
+        return resultadoOk({ status: "sem_resposta", mensagem: "O usuário fechou sem responder. Nada mudou." });
+      confirma = acao === "accept";
+    }
     const { data, error } = await admin.rpc(tipo === "tarefa" ? "mcp_tarefas_confirmar" : "mcp_projetos_confirmar", {
       p_run_id: solicitacao_id,
       p_usuario: identidade.usuarioId,

@@ -53,3 +53,55 @@ Deno.test("confirm: over the limit nothing is applied", async () => {
   assertEquals(orientacao("pending_review", false).includes("Pilar"), true);
   assertEquals(FERRAMENTA_CONFIRMAR.annotations.destructiveHint, true);
 });
+
+const pendente = {
+  status_destino: "concluida",
+  itens: [{ titulo: "Revisar planta", status_anterior: "fazendo" }],
+};
+function fakeComPedido() {
+  const f = fake("executed");
+  const consulta: Record<string, unknown> = {};
+  consulta.select = consulta.eq = () => consulta;
+  consulta.maybeSingle = () => Promise.resolve({ data: { result: pendente }, error: null });
+  (f.admin as unknown as Record<string, unknown>).from = () => consulta;
+  return f;
+}
+const perguntar = (protocolo: Record<string, unknown>) => ({
+  protocolo: { perguntaAoUsuario: true, ...protocolo },
+  segredo: "segredo-de-teste",
+});
+
+Deno.test("native confirm: the model's yes only opens the question", async () => {
+  const f = fakeComPedido();
+  const r = (await executarConfirmacao(f.admin, identidade, tudo, pedido, perguntar({}))) as Record<string, never>;
+  assertEquals(r.resultType, "input_required");
+  assertEquals(JSON.stringify(r.inputRequests).includes("Revisar planta: Fazendo → Concluída"), true);
+  assertEquals(f.chamadas.length, 0);
+});
+
+Deno.test("native confirm: applies what the user answered, only with the matching state", async () => {
+  const f = fakeComPedido();
+  const aberta = (await executarConfirmacao(f.admin, identidade, tudo, pedido, perguntar({}))) as {
+    requestState: string;
+  };
+  const responder = (action: string, requestState: string) =>
+    perguntar({ inputResponses: { confirmacao: { action } }, requestState });
+
+  const outroPedido = { ...pedido, solicitacao_id: "66666666-6666-4666-8666-666666666666" };
+  for (const [args, estado] of [
+    [pedido, "1.forjado"],
+    [outroPedido, aberta.requestState],
+  ] as const) {
+    const r = await executarConfirmacao(f.admin, identidade, tudo, args, responder("accept", estado));
+    assertEquals((r as Record<string, unknown>).resultType, "input_required");
+  }
+  await executarConfirmacao(f.admin, identidade, tudo, pedido, responder("cancel", aberta.requestState));
+  assertEquals(f.chamadas.length, 0);
+
+  await executarConfirmacao(f.admin, identidade, tudo, pedido, responder("decline", aberta.requestState));
+  await executarConfirmacao(f.admin, identidade, tudo, pedido, responder("accept", aberta.requestState));
+  assertEquals(
+    f.chamadas.map((c) => (c as [string, { p_aprovar: boolean }])[1].p_aprovar),
+    [false, true]
+  );
+});

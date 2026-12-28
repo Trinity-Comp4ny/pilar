@@ -180,3 +180,18 @@ Deno.test("perguntas prontas: lista sem o roteiro e entrega a mensagem pronta", 
   assertEquals(livre.error?.code, ERRO_PARAMETROS_INVALIDOS);
   assertEquals((await pedir("prompts/get", { name: "outra" })).error?.code, ERRO_PARAMETROS_INVALIDOS);
 });
+
+Deno.test("2026-07-28 só onde está ligado; o caminho antigo não muda", async () => {
+  const pedido = (method: string, params: Record<string, unknown> = {}) => ({ jsonrpc: "2.0", id: 1, method, params });
+  const meta = { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } };
+  const base = { ferramentas: [], executar: () => Promise.resolve(null) };
+
+  const desligado = await processarCorpo(pedido("server/discover", meta), base);
+  assertEquals((desligado as { error?: { code: number } }).error?.code, -32601);
+
+  const ligado = { ...base, moderno: true };
+  const lista = (await processarCorpo(pedido("tools/list", meta), ligado)) as { result: Record<string, unknown> };
+  assertEquals([lista.result.resultType, lista.result.cacheScope], ["complete", "private"]);
+  const antiga = (await processarCorpo(pedido("tools/list"), ligado)) as { result: Record<string, unknown> };
+  assertEquals("resultType" in antiga.result, false);
+});

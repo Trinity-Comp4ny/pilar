@@ -9,9 +9,16 @@
  */
 
 import { LISTA_DE_PERGUNTAS, montarPergunta } from "./perguntas.ts";
+import type { ProtocoloModerno } from "./confirmacao-nativa.ts";
 
 /** Versões do protocolo que este servidor fala, da mais nova para a mais antiga. */
 export const VERSOES_SUPORTADAS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"] as const;
+
+/** Versão sem handshake: cada pedido diz a sua em `_meta`. Só ligada onde há confirmação. */
+export const VERSAO_MODERNA = "2026-07-28";
+export const META_VERSAO = "io.modelcontextprotocol/protocolVersion";
+export const META_CAPACIDADES = "io.modelcontextprotocol/clientCapabilities";
+export const ERRO_VERSAO_NAO_SUPORTADA = -32022;
 
 export const INFO_DO_SERVIDOR = { name: "pilar", title: "Pilar", version: "1.0.0" } as const;
 
@@ -63,11 +70,17 @@ export interface ContextoMcp {
   ferramentas: DescricaoFerramenta[];
   /** Orientação específica quando o beta de preparação está disponível. */
   instrucoes?: string;
+  /** Atende também a 2026-07-28 (server/discover e perguntas ao usuário). */
+  moderno?: boolean;
   /**
    * Executa a ferramenta. Devolve null quando o nome não existe (vira erro de parâmetro).
    * Erro de negócio (sem acesso, entrada inválida) volta como `isError`, para o modelo ler.
    */
-  executar: (nome: string, argumentos: Record<string, unknown>) => Promise<ResultadoFerramenta | null>;
+  executar: (
+    nome: string,
+    argumentos: Record<string, unknown>,
+    moderno?: ProtocoloModerno
+  ) => Promise<ResultadoFerramenta | Record<string, unknown> | null>;
 }
 
 export function resultadoOk(dados: Record<string, unknown>): ResultadoFerramenta {
@@ -110,8 +123,59 @@ export async function processarMensagem(mensagem: unknown, ctx: ContextoMcp): Pr
 
   const id = mensagem.id;
   const params = ehObjeto(mensagem.params) ? mensagem.params : {};
+  const meta = ehObjeto(params._meta) ? params._meta : {};
+  const moderno = !!ctx.moderno && typeof meta[META_VERSAO] === "string" && mensagem.method !== "initialize";
+  if (moderno && meta[META_VERSAO] !== VERSAO_MODERNA && mensagem.method !== "server/discover") {
+    return {
+      jsonrpc: "2.0",
+      id,
+      error: {
+        code: ERRO_VERSAO_NAO_SUPORTADA,
+        message: "Versão do protocolo não suportada",
+        data: { supported: [VERSAO_MODERNA, ...VERSOES_SUPORTADAS], requested: meta[META_VERSAO] },
+      },
+    };
+  }
 
-  switch (mensagem.method) {
+  const resposta = await despachar(mensagem.method, id, params, meta, moderno, ctx);
+  if (!moderno || !ehObjeto(resposta.result)) return resposta;
+  // 2026-07-28 exige resultType em todo resultado e validade de cache nas listas.
+  const listas = ["server/discover", "tools/list", "prompts/list"];
+  return {
+    ...resposta,
+    result: {
+      resultType: "complete",
+      ...(listas.includes(mensagem.method) && { ttlMs: 0, cacheScope: "private" }),
+      ...resposta.result,
+    },
+  };
+}
+
+async function despachar(
+  metodo: string,
+  id: IdJsonRpc,
+  params: Record<string, unknown>,
+  meta: Record<string, unknown>,
+  moderno: boolean,
+  ctx: ContextoMcp
+): Promise<RespostaJsonRpc> {
+  switch (metodo) {
+    case "server/discover":
+      if (!ctx.moderno) return erro(id, ERRO_METODO_DESCONHECIDO, `Método não suportado: ${metodo}`);
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          resultType: "complete",
+          ttlMs: 0,
+          cacheScope: "private",
+          supportedVersions: [VERSAO_MODERNA, ...VERSOES_SUPORTADAS],
+          capabilities: { tools: {}, prompts: {} },
+          instructions: ctx.instrucoes ?? INSTRUCOES,
+          _meta: { "io.modelcontextprotocol/serverInfo": INFO_DO_SERVIDOR },
+        },
+      };
+
     case "initialize":
       return {
         jsonrpc: "2.0",
@@ -151,13 +215,26 @@ export async function processarMensagem(mensagem: unknown, ctx: ContextoMcp): Pr
       if (!ctx.ferramentas.some((f) => f.name === params.name)) {
         return erro(id, ERRO_PARAMETROS_INVALIDOS, "Ferramenta desconhecida");
       }
-      const resultado = await ctx.executar(params.name, argumentos);
+      const capacidades = meta[META_CAPACIDADES];
+      const elicitation = ehObjeto(capacidades) ? capacidades.elicitation : undefined;
+      const resultado = await ctx.executar(
+        params.name,
+        argumentos,
+        moderno
+          ? {
+              // `elicitation: {}` vale como formulário; só `url` não serve.
+              perguntaAoUsuario: ehObjeto(elicitation) && (!!elicitation.form || Object.keys(elicitation).length === 0),
+              inputResponses: params.inputResponses,
+              requestState: params.requestState,
+            }
+          : undefined
+      );
       if (!resultado) return erro(id, ERRO_PARAMETROS_INVALIDOS, "Ferramenta desconhecida");
       return { jsonrpc: "2.0", id, result: resultado };
     }
 
     default:
-      return erro(id, ERRO_METODO_DESCONHECIDO, `Método não suportado: ${mensagem.method}`);
+      return erro(id, ERRO_METODO_DESCONHECIDO, `Método não suportado: ${metodo}`);
   }
 }
 

@@ -50,6 +50,7 @@ import {
   type EnderecosMcp,
   metadadosDoRecurso,
   processarCorpo,
+  META_VERSAO,
   resultadoErro,
   resultadoOk,
 } from "./protocolo.ts";
@@ -80,7 +81,8 @@ function enderecos(): EnderecosMcp {
 // CORS aberto não expõe nada, porque toda resposta com dado exige o token no header.
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type, mcp-protocol-version, mcp-session-id",
+  "Access-Control-Allow-Headers":
+    "authorization, content-type, mcp-protocol-version, mcp-session-id, mcp-method, mcp-name",
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Expose-Headers": "www-authenticate, mcp-session-id",
 };
@@ -134,6 +136,22 @@ async function bloqueioDaEmpresa(admin: SupabaseClient, empresaId: string): Prom
     return "A assinatura da Pilar deste escritório expirou. Regularize no app para voltar a consultar.";
   }
   return null;
+}
+
+function cabecalhosDivergem(headers: Headers, corpo: unknown): boolean {
+  const mensagem = corpo as { method?: unknown; params?: { name?: unknown; _meta?: Record<string, unknown> } } | null;
+  const versao = mensagem?.params?._meta?.[META_VERSAO];
+  if (typeof versao !== "string") return false;
+  // Ausência é tolerada: nada aqui é roteado por cabeçalho.
+  const difere = (nome: string, valor: unknown) => {
+    const recebido = headers.get(nome);
+    return recebido !== null && !recebido.startsWith("=?") && recebido !== valor;
+  };
+  return (
+    difere("mcp-protocol-version", versao) ||
+    difere("mcp-method", mensagem?.method) ||
+    (mensagem?.method === "tools/call" && difere("mcp-name", mensagem.params?.name))
+  );
 }
 
 serve(
@@ -242,8 +260,12 @@ serve(
     const entrada = await lerCorpoMcp(req);
     if (entrada.tipo === "grande") return resposta({ error: "payload_too_large" }, 413);
     const corpo = entrada.corpo;
+    // Transporte 2026-07-28: cabeçalho e corpo têm de dizer a mesma coisa.
+    if (cabecalhosDivergem(req.headers, corpo))
+      return resposta({ jsonrpc: "2.0", id: null, error: { code: -32020, message: "HeaderMismatch" } }, 400);
     const respostas = await processarCorpo(corpo, {
       ferramentas,
+      moderno: projetoHabilitado,
       instrucoes:
         "Consulte consultar_capacidades para saber o que este aplicativo pode realizar. " +
         "Não presuma que o conector é apenas de leitura. Use somente as ferramentas anunciadas. " +
@@ -251,7 +273,7 @@ serve(
         "Acima de 5 mudanças e tudo que envolve dinheiro é aprovado na Pilar. " +
         "Para totais, períodos e comparações use consultar_dados (listar_dados_disponiveis mostra fontes e campos). Use só os números devolvidos, diga o critério e avise sobre as lacunas: são registros que ficaram fora da conta por falta de dado. " +
         "Nunca afirme que um pedido pendente foi executado. Consulte buscar_projetos para resolver nomes ou códigos antes de preparar uma mudança.",
-      async executar(nome, argumentos) {
+      async executar(nome, argumentos, protocolo) {
         if (bloqueio && ferramentas.some((d) => d.name === nome)) return resultadoErro(bloqueio);
         // Cada chamada conta, inclusive quando o cliente envia várias no mesmo POST.
         const limiteFerramenta = await checkDbRateLimit(admin, {
@@ -269,7 +291,8 @@ serve(
                 admin,
                 { empresaId, usuarioId: user.id, clientId, sessionId },
                 { tarefa: capacidades.tarefas === "disponivel", projeto: capacidades.projetos === "disponivel" },
-                argumentos
+                argumentos,
+                protocolo && { protocolo, segredo: SUPABASE_SERVICE_ROLE_KEY }
               )
             : nome === FERRAMENTA_FINANCEIRA.name
               ? capacidades.financeiro === "disponivel"
@@ -318,7 +341,8 @@ serve(
           user_id: user.id,
           empresa_id: empresaId,
           client_id: clientId,
-          erro: resultado?.isError === true,
+          erro: "isError" in resultado && resultado.isError === true,
+          perguntou_ao_usuario: "resultType" in resultado,
           ms: Date.now() - inicio,
         });
         return resultado;
