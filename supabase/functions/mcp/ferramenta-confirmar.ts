@@ -21,7 +21,7 @@ export const FERRAMENTA_CONFIRMAR: DescricaoFerramenta = {
     type: "object",
     properties: {
       solicitacao_id: { type: "string", format: "uuid" },
-      tipo: { type: "string", enum: ["tarefa", "projeto", "edicao_tarefa", "lead"] },
+      tipo: { type: "string", enum: ["tarefa", "projeto", "edicao_tarefa", "lead", "cadastro"] },
       confirma: { type: "boolean", description: "true se o usuário disse sim; false se desistiu." },
     },
     required: ["solicitacao_id", "tipo", "confirma"],
@@ -34,7 +34,7 @@ export const FERRAMENTA_CONFIRMAR: DescricaoFerramenta = {
 const entrada = z
   .object({
     solicitacao_id: z.string().uuid(),
-    tipo: z.enum(["tarefa", "projeto", "edicao_tarefa", "lead"]),
+    tipo: z.enum(["tarefa", "projeto", "edicao_tarefa", "lead", "cadastro"]),
     confirma: z.boolean(),
   })
   .strict();
@@ -56,6 +56,7 @@ const TIPOS = {
   projeto: { rpc: "mcp_projetos_confirmar", agente: "mcp_projeto_status", pode: "projeto" },
   edicao_tarefa: { rpc: "mcp_tarefa_edicao_confirmar", agente: "mcp_tarefa_edicao", pode: "tarefa" },
   lead: { rpc: "mcp_lead_confirmar", agente: "mcp_lead", pode: "lead" },
+  cadastro: { rpc: "mcp_acao_confirmar", agente: "mcp_acao", pode: "cadastro" },
 } as const;
 type Tipo = keyof typeof TIPOS;
 
@@ -89,7 +90,7 @@ async function lerMudanca(admin: SupabaseClient, quem: Identidade, id: string, t
 export async function executarConfirmacao(
   admin: SupabaseClient,
   identidade: Identidade,
-  permitido: { tarefa: boolean; projeto: boolean; lead?: boolean },
+  permitido: { tarefa: boolean; projeto: boolean; lead?: boolean; cadastro?: boolean },
   argumentos: unknown,
   nativa?: { protocolo: ProtocoloModerno; segredo: string }
 ): Promise<ResultadoFerramenta | ReturnType<typeof pedirSim>> {

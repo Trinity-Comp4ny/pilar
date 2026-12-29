@@ -15,6 +15,7 @@ const TIPOS: Record<string, string> = {
   mcp_tarefa_status: "Mudar status de tarefas",
   mcp_tarefa_edicao: "Mudar tarefa",
   mcp_lead: "Mudar lead",
+  mcp_acao: "Cadastro",
   mcp_lancamento_financeiro: "Registrar lançamento",
 };
 const DESFAZER = {
@@ -22,7 +23,12 @@ const DESFAZER = {
   mcp_tarefa_status: "mcp_tarefas_desfazer",
   mcp_tarefa_edicao: "mcp_tarefa_edicao_desfazer",
   mcp_lead: "mcp_lead_desfazer",
+  mcp_acao: "mcp_acao_desfazer",
 } as const;
+const ASSUNTOS: Record<string, string> = {
+  cotacao: "cotação",
+  diario: "diário de obra",
+};
 const ULTIMOS = 3;
 const PAGINA = 20;
 
@@ -45,6 +51,11 @@ function descrever(pedido: Pedido): string {
     return `${r.acao === "criar" ? "Criar" : "Editar"} tarefa: ${depois.titulo ?? antes.titulo ?? ""}`;
   }
   if (pedido.agent_type === "mcp_lead") return `${r.acao === "criar" ? "Criar" : "Mover"} lead: ${r.lead ?? ""}`;
+  if (pedido.agent_type === "mcp_acao") {
+    const [assunto, verbo] = String(r.acao).split("_");
+    const nome = ASSUNTOS[assunto] ?? assunto;
+    return `${verbo === "editar" ? "Editar" : "Registrar"} ${nome}: ${r.titulo ?? ""}`;
+  }
   return TIPOS[pedido.agent_type];
 }
 
@@ -53,7 +64,7 @@ function situacao(pedido: Pedido): [StatusTone, string] {
   if (r.desfeito_em) return ["neutral", "Desfeito"];
   // Tarefa e lead só se confirmam na conversa: não há o que aprovar aqui.
   if (pedido.status === "pending_review")
-    return ["mcp_tarefa_edicao", "mcp_lead"].includes(pedido.agent_type)
+    return ["mcp_tarefa_edicao", "mcp_lead", "mcp_acao"].includes(pedido.agent_type)
       ? ["neutral", "Não confirmado"]
       : ["warning", "Espera você"];
   if (pedido.status === "rejected") return ["neutral", "Recusado"];

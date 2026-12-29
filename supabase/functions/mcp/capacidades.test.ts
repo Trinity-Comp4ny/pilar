@@ -32,12 +32,24 @@ Deno.test("independent grants do not unlock the other domain", () => {
     projetos: "disponivel",
     tarefas: "autorizacao_necessaria",
     leads: "autorizacao_necessaria",
+    clientes: "autorizacao_necessaria",
+    propostas: "autorizacao_necessaria",
+    disciplinas: "autorizacao_necessaria",
+    obras: "autorizacao_necessaria",
+    documentos: "autorizacao_necessaria",
+    pessoas: "autorizacao_necessaria",
   });
   assertEquals(montarCapacidades({ ...base, financeiroAutorizado: true }), {
     financeiro: "disponivel",
     projetos: "autorizacao_necessaria",
     tarefas: "autorizacao_necessaria",
     leads: "autorizacao_necessaria",
+    clientes: "autorizacao_necessaria",
+    propostas: "autorizacao_necessaria",
+    disciplinas: "autorizacao_necessaria",
+    obras: "autorizacao_necessaria",
+    documentos: "autorizacao_necessaria",
+    pessoas: "autorizacao_necessaria",
   });
 });
 Deno.test("environment, real session and company block override grants", () => {
@@ -49,6 +61,12 @@ Deno.test("environment, real session and company block override grants", () => {
     projetos: "escritorio_bloqueado",
     tarefas: "escritorio_bloqueado",
     leads: "escritorio_bloqueado",
+    clientes: "escritorio_bloqueado",
+    propostas: "escritorio_bloqueado",
+    disciplinas: "escritorio_bloqueado",
+    obras: "escritorio_bloqueado",
+    documentos: "escritorio_bloqueado",
+    pessoas: "escritorio_bloqueado",
   });
   assertEquals(FERRAMENTA_CAPACIDADES.annotations.readOnlyHint, true);
 });

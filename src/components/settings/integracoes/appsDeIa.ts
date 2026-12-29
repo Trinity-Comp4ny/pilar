@@ -2,7 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-export type Dominio = "financeiro" | "projetos" | "tarefas" | "leads";
+export const CADASTROS = ["clientes", "propostas", "disciplinas", "obras", "documentos", "pessoas"] as const;
+export type Cadastro = (typeof CADASTROS)[number];
+export type Dominio = "financeiro" | "projetos" | "tarefas" | "leads" | Cadastro;
 export type Conexao = {
   id: string;
   nome: string;
@@ -10,6 +12,7 @@ export type Conexao = {
   projetos: boolean | null;
   tarefas: boolean | null;
   leads: boolean | null;
+  cadastros: Record<Cadastro, boolean | null>;
 };
 /** O mesmo app registra um cliente novo a cada reconexão: para a pessoa é um só. */
 export type AppDeIa = { nome: string; atual: Conexao; antigas: Conexao[] };
@@ -27,6 +30,14 @@ export async function revogarConexao(clientId: string) {
       () => undefined,
       () => undefined
     );
+  }
+  for (const dominio of CADASTROS) {
+    await supabase
+      .rpc("mcp_acao_definir_permissao", { p_client_id: clientId, p_dominio: dominio, p_permitir: false })
+      .then(
+        () => undefined,
+        () => undefined
+      );
   }
   const { error } = await supabase.auth.oauth.revokeGrant({ clientId });
   if (error) throw error;
@@ -50,6 +61,12 @@ export function useAppsDeIa() {
             supabase.rpc("mcp_tarefas_permissao", { p_client_id: client.id }),
             supabase.rpc("mcp_leads_permissao", { p_client_id: client.id }),
           ]);
+          const ligados = await Promise.all(
+            CADASTROS.map(async (dominio) => {
+              const r = await supabase.rpc("mcp_acao_permissao", { p_client_id: client.id, p_dominio: dominio });
+              return [dominio, r.error ? null : r.data === true] as const;
+            })
+          );
           return {
             id: client.id,
             nome: client.name?.trim() || "Aplicativo externo",
@@ -57,6 +74,7 @@ export function useAppsDeIa() {
             projetos: projeto.error ? null : projeto.data === true,
             tarefas: tarefa.error ? null : tarefa.data === true,
             leads: lead.error ? null : lead.data === true,
+            cadastros: Object.fromEntries(ligados) as Conexao["cadastros"],
           };
         })
       );

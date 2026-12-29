@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PedidosDoApp } from "../PedidosDoApp";
-import { type AppDeIa, type Dominio, revogarConexao } from "./appsDeIa";
+import { type AppDeIa, type Cadastro, CADASTROS, type Conexao, type Dominio, revogarConexao } from "./appsDeIa";
 
 type Decisao = { acao: "habilitar" | "revogar"; dominio: Dominio };
 
@@ -15,8 +15,23 @@ const DOMINIOS = [
   { dominio: "projetos", nome: "Projetos", como: "Confirma na conversa" },
   { dominio: "tarefas", nome: "Tarefas", como: "Confirma na conversa" },
   { dominio: "leads", nome: "Leads", como: "Confirma na conversa" },
+  { dominio: "clientes", nome: "Clientes", como: "Confirma na conversa" },
+  { dominio: "propostas", nome: "Propostas", como: "Confirma na conversa" },
+  { dominio: "disciplinas", nome: "Disciplinas", como: "Confirma na conversa" },
+  { dominio: "obras", nome: "Obras e compras", como: "Confirma na conversa" },
+  { dominio: "documentos", nome: "Documentos", como: "Confirma na conversa" },
+  { dominio: "pessoas", nome: "Pessoas", como: "Confirma na conversa" },
   { dominio: "financeiro", nome: "Financeiro", como: "Aprova na Pilar" },
 ] as const;
+
+const cadastro = (dominio: Dominio): dominio is Cadastro => (CADASTROS as readonly string[]).includes(dominio);
+const estadoDe = (c: Conexao, dominio: Dominio) => (cadastro(dominio) ? c.cadastros[dominio] : c[dominio]);
+/** Qual módulo de acesso libera cada linha. */
+const MODULO = {
+  tarefas: "projetos",
+  disciplinas: "projetos",
+  documentos: "projetos",
+} as const;
 
 type Props = {
   app: AppDeIa;
@@ -36,12 +51,18 @@ export function DetalheApp({ app, outras, onMudou, onVerHistorico }: Props) {
     if (!decisao) return;
     setSalvando(true);
     try {
-      const rpc = `mcp_${decisao.dominio}_definir_permissao` as const;
+      const { dominio } = decisao;
       const permitir = decisao.acao === "habilitar";
       // Desligar vale para todas as conexões do app; ligar, só para a atual.
-      const alvos = permitir ? [app.atual] : [app.atual, ...app.antigas.filter((c) => c[decisao.dominio])];
+      const alvos = permitir ? [app.atual] : [app.atual, ...app.antigas.filter((c) => estadoDe(c, dominio))];
       for (const { id } of alvos) {
-        const { error, data } = await supabase.rpc(rpc, { p_client_id: id, p_permitir: permitir });
+        const { error, data } = cadastro(dominio)
+          ? await supabase.rpc("mcp_acao_definir_permissao", {
+              p_client_id: id,
+              p_dominio: dominio,
+              p_permitir: permitir,
+            })
+          : await supabase.rpc(`mcp_${dominio}_definir_permissao`, { p_client_id: id, p_permitir: permitir });
         if (error || data !== permitir) throw error ?? new Error("Permissão não alterada");
       }
       setDecisao(null);
@@ -70,29 +91,33 @@ export function DetalheApp({ app, outras, onMudou, onVerHistorico }: Props) {
   return (
     <div className="space-y-3">
       <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-        {DOMINIOS.map(({ dominio, nome, como }) => (
-          <li key={dominio} className="flex items-center justify-between gap-3 px-3 py-2.5">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-ink">{nome}</p>
-              <p className="text-xs text-muted-foreground">
-                {app.atual[dominio] === null ? "Indisponível" : app.atual[dominio] ? como : "Só consulta"}
-              </p>
-            </div>
-            <Switch
-              aria-label={`${nome}: permitir mudanças`}
-              checked={app.atual[dominio] === true}
-              disabled={
-                app.atual[dominio] === null ||
-                (!app.atual[dominio] &&
-                  (!can(dominio === "tarefas" ? "projetos" : dominio, "edit") ||
-                    isImpersonating ||
-                    ((dominio === "projetos" || dominio === "tarefas") && !isAdmin) ||
-                    (dominio === "tarefas" && app.atual.projetos !== true)))
-              }
-              onCheckedChange={(ligar) => setDecisao({ dominio, acao: ligar ? "habilitar" : "revogar" })}
-            />
-          </li>
-        ))}
+        {DOMINIOS.map(({ dominio, nome, como }) => {
+          const ligado = estadoDe(app.atual, dominio);
+          const modulo = MODULO[dominio as keyof typeof MODULO] ?? dominio;
+          return (
+            <li key={dominio} className="flex items-center justify-between gap-3 px-3 py-2.5">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-ink">{nome}</p>
+                <p className="text-xs text-muted-foreground">
+                  {ligado === null ? "Indisponível" : ligado ? como : "Só consulta"}
+                </p>
+              </div>
+              <Switch
+                aria-label={`${nome}: permitir mudanças`}
+                checked={ligado === true}
+                disabled={
+                  ligado === null ||
+                  (!ligado &&
+                    (!can(modulo, "edit") ||
+                      isImpersonating ||
+                      ((dominio === "projetos" || dominio === "tarefas") && !isAdmin) ||
+                      (dominio === "tarefas" && app.atual.projetos !== true)))
+                }
+                onCheckedChange={(ligar) => setDecisao({ dominio, acao: ligar ? "habilitar" : "revogar" })}
+              />
+            </li>
+          );
+        })}
       </ul>
       <p className="text-xs text-muted-foreground">
         Sempre na Pilar: dinheiro, envio ao cliente, exclusão e mais de 5 mudanças.
@@ -127,7 +152,9 @@ export function DetalheApp({ app, outras, onMudou, onVerHistorico }: Props) {
               ? "O app prepara lançamentos. Você aprova cada um na Pilar."
               : decisao.dominio === "leads"
                 ? "O app cria leads e muda a etapa depois do seu sim na conversa. Dá para desfazer aqui."
-                : "O app muda status depois do seu sim na conversa. Dá para desfazer aqui."
+                : decisao && cadastro(decisao.dominio)
+                  ? "O app cadastra e altera depois do seu sim na conversa. Dá para desfazer aqui."
+                  : "O app muda status depois do seu sim na conversa. Dá para desfazer aqui."
             : "O app volta a só consultar."
         }
         itemName={app.nome}
