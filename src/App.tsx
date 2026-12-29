@@ -82,6 +82,7 @@ const ObraClima = lazy(() => import("./pages/obras/clima"));
 const FluxosObra = lazy(() => import("./pages/obras/fluxos/FluxosObraPage"));
 const FluxoObraEditor = lazy(() => import("./pages/obras/fluxos/FluxoObraEditorPage"));
 const ObraDetalhe = lazy(() => import("./pages/obras/[id]"));
+const PassaporteDaObra = lazy(() => import("./pages/obras/passaporte"));
 // Estimativa de obra (SPEC 136): um chunk só para lista, assistente e resultado.
 const estimativaObra = () => import("./pages/obras/estimativa");
 const EstimativasObra = lazy(() => estimativaObra().then((m) => ({ default: m.Estimativas })));
@@ -393,6 +394,7 @@ const App = () => {
                               <Route path="/obras/fluxos" element={<FluxosObra />} />
                               <Route path="/obras/fluxos/:fluxoId" element={<FluxoObraEditor />} />
                               <Route path="/obras/:id" element={<ObraDetalhe />} />
+                              <Route path="/obras/:id/passaporte" element={<PassaporteDaObra />} />
                             </Route>
 
                             {/* Gestão: /gestao abre a primeira aba; cada aba vive em /gestao/*. */}

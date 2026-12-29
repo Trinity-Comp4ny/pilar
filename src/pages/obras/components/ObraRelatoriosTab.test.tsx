@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { digitarData } from "@/test/digitarData";
+import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fake } from "@/pages/obras/testing/supabaseFake";
 
@@ -20,7 +21,9 @@ const rdos = [
 function montar(props: { financeiro?: boolean; diario?: boolean } = {}) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    <QueryClientProvider client={qc}>
+      <MemoryRouter>{children}</MemoryRouter>
+    </QueryClientProvider>
   );
   render(
     <ObraRelatoriosTab
@@ -43,6 +46,11 @@ describe("ObraRelatoriosTab", () => {
     montar({ financeiro: false });
     expect(screen.queryByText("Prestação de contas")).not.toBeInTheDocument();
     expect(screen.getByText("Diário por período")).toBeInTheDocument();
+  });
+
+  it("leva ao passaporte mesmo sem diário nem financeiro", () => {
+    montar({ financeiro: false, diario: false });
+    expect(screen.getByRole("link", { name: "Abrir passaporte" })).toHaveAttribute("href", "/obras/o-1/passaporte");
   });
 
   it("abre a prestação de contas", () => {

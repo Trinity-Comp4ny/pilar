@@ -6776,6 +6776,201 @@ export type Database = {
           },
         ]
       }
+      obra_passaporte_ambiente: {
+        Row: {
+          area_m2: number | null
+          created_at: string
+          empresa_id: string
+          id: string
+          nome: string
+          obra_id: string
+          observacoes: string | null
+          ordem: number
+          pavimento: string | null
+          updated_at: string
+        }
+        Insert: {
+          area_m2?: number | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome: string
+          obra_id: string
+          observacoes?: string | null
+          ordem?: number
+          pavimento?: string | null
+          updated_at?: string
+        }
+        Update: {
+          area_m2?: number | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome?: string
+          obra_id?: string
+          observacoes?: string | null
+          ordem?: number
+          pavimento?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_passaporte_ambiente_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_ambiente_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obra_passaporte_foto: {
+        Row: {
+          ambiente_id: string | null
+          created_at: string
+          empresa_id: string
+          id: string
+          legenda: string | null
+          obra_id: string
+          ordem: number
+          path: string
+          registro_id: string
+        }
+        Insert: {
+          ambiente_id?: string | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          legenda?: string | null
+          obra_id: string
+          ordem?: number
+          path: string
+          registro_id: string
+        }
+        Update: {
+          ambiente_id?: string | null
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          legenda?: string | null
+          obra_id?: string
+          ordem?: number
+          path?: string
+          registro_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_passaporte_foto_ambiente_id_obra_id_fkey"
+            columns: ["ambiente_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obra_passaporte_ambiente"
+            referencedColumns: ["id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_foto_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_foto_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_foto_registro_id_fkey"
+            columns: ["registro_id"]
+            isOneToOne: false
+            referencedRelation: "obra_registro"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obra_passaporte_item: {
+        Row: {
+          ambiente_id: string | null
+          contato: string | null
+          created_at: string
+          empresa_id: string
+          frequencia: string | null
+          id: string
+          obra_id: string
+          onde: string | null
+          ordem: number
+          referencia: string | null
+          responsavel: string | null
+          tipo: string
+          titulo: string
+          updated_at: string
+          vale_ate: string | null
+        }
+        Insert: {
+          ambiente_id?: string | null
+          contato?: string | null
+          created_at?: string
+          empresa_id?: string
+          frequencia?: string | null
+          id?: string
+          obra_id: string
+          onde?: string | null
+          ordem?: number
+          referencia?: string | null
+          responsavel?: string | null
+          tipo: string
+          titulo: string
+          updated_at?: string
+          vale_ate?: string | null
+        }
+        Update: {
+          ambiente_id?: string | null
+          contato?: string | null
+          created_at?: string
+          empresa_id?: string
+          frequencia?: string | null
+          id?: string
+          obra_id?: string
+          onde?: string | null
+          ordem?: number
+          referencia?: string | null
+          responsavel?: string | null
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          vale_ate?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_passaporte_item_ambiente_id_obra_id_fkey"
+            columns: ["ambiente_id", "obra_id"]
+            isOneToOne: false
+            referencedRelation: "obra_passaporte_ambiente"
+            referencedColumns: ["id", "obra_id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_item_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_item_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_planejamento_mes: {
         Row: {
           created_at: string

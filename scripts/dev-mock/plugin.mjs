@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import {
   agentesRpcs,
   composicoesSinapi,
@@ -267,6 +268,23 @@ export function supabaseMock() {
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
         if (url.pathname.endsWith("/planta.json")) return send(200, plantaDaObra);
+        // Fotos da obra: o endereço assinado aponta para os desenhos de scripts/dev-mock/fotos.
+        if (url.pathname === "/storage/v1/object/sign/obra-campo") {
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () =>
+            send(
+              200,
+              JSON.parse(corpo || "{}").paths.map((path) => ({ path, signedURL: `/foto/${path}`, error: null }))
+            )
+          );
+          return;
+        }
+        const foto = /^\/storage\/v1\/foto\/([\w-]+\.jpg)$/.exec(url.pathname);
+        if (foto) {
+          res.writeHead(200, { ...cors, "content-type": "image/jpeg" });
+          return res.end(readFileSync(new URL(`./fotos/${foto[1]}`, import.meta.url)));
+        }
         const tabela = url.pathname.split("/").pop() ?? "";
         let dados = tabelas(nLeads)[tabela] ?? [];
         // Filtros simples do PostgREST (col=eq.valor, col=in.(a,b)) para a tela achar a linha certa.
