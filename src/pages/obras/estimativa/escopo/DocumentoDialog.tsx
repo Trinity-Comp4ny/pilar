@@ -4,8 +4,8 @@ import { FormDialog } from "@/components/FormDialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { errorMessage } from "@/lib/errors";
 import { formatCurrency } from "@/lib/format";
-import { carregarLogo } from "@/lib/pdfMarca";
-import { gerarDocumentoPdf, montarDocumento, nomeDoArquivo, type DadosDoDocumento } from "./documento";
+import { carregarLogo, nomeDoPdf } from "@/lib/pdfMarca";
+import { gerarDocumentoPdf, montarDocumento, type DadosDoDocumento } from "./documento";
 
 function Lista({ titulo, itens }: { titulo: string; itens: string[] }) {
   if (!itens.length) return null;
@@ -44,7 +44,7 @@ export function DocumentoDialog({ dados, onRegistrar, onFechar }: Props) {
       const url = URL.createObjectURL(pdf);
       const link = document.createElement("a");
       link.href = url;
-      link.download = nomeDoArquivo(c.titulo);
+      link.download = nomeDoPdf("estimativa", c.titulo);
       link.click();
       URL.revokeObjectURL(url);
       toast.success("PDF baixado e versão salva");

@@ -197,7 +197,7 @@ describe("ObraDetalhePage", () => {
     comObra({ ...obra, projeto: null, responsavel: null, cidade: null, data_inicio_prevista: null });
     montar();
     await screen.findByRole("heading", { name: "Residência Silva" });
-    expect(abas()).toEqual(["Visão geral", "Tarefas"]);
+    expect(abas()).toEqual(["Visão geral", "Tarefas", "Relatórios"]);
     expect(screen.getByText("Sem responsável")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mais ações" })).not.toBeInTheDocument();
   });

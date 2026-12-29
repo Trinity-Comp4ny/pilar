@@ -77,3 +77,14 @@ export async function carregarLogo(url?: string | null): Promise<string | undefi
     return undefined;
   }
 }
+
+/** "Casa Lima" vira `estimativa-casa-lima.pdf`. */
+export function nomeDoPdf(prefixo: string, titulo: string): string {
+  const base = titulo
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${prefixo}-${base || "obra"}.pdf`;
+}
