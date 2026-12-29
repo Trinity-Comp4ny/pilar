@@ -1,6 +1,15 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { type PrazoEvento, ESTADO_CHIP, WEEKDAYS, fmtKey, todayKey, startOfWeek, addDays } from "./eventos";
+import {
+  type PrazoEvento,
+  ESTADO_CHIP,
+  WEEKDAYS,
+  fmtKey,
+  todayKey,
+  startOfWeek,
+  addDays,
+  horaDoEvento,
+} from "./eventos";
 import { EventoChip } from "./EventoItem";
 import { ALTURA_HORA, posicionarDia, temHorario, topoDoMinuto } from "./semanaGrade";
 
@@ -12,7 +21,6 @@ interface SemanaViewProps {
 
 const HORAS = Array.from({ length: 24 }, (_, h) => h);
 const COLUNAS = "grid-cols-[3rem_repeat(7,minmax(0,1fr))]";
-const hh = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
 /** Semana em grade por hora (como no Google Agenda): prazos no topo, reuniões posicionadas por horário. */
 export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewProps) {
@@ -120,7 +128,7 @@ export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewP
                     key={b.evento.id}
                     type="button"
                     onClick={() => onEventoClick(b.evento)}
-                    title={`${b.evento.titulo} · ${hh(b.evento.inicio!)}–${hh(b.evento.fim!)}`}
+                    title={`${b.evento.titulo} · ${horaDoEvento(b.evento.inicio!)}–${horaDoEvento(b.evento.fim!)}`}
                     className={cn(
                       "absolute overflow-hidden rounded border-l-2 px-1.5 py-0.5 text-left text-xs leading-tight transition-opacity hover:opacity-80",
                       b.evento.colega ? b.evento.colega.classe : ESTADO_CHIP[b.evento.estado]
@@ -133,7 +141,7 @@ export function SemanaView({ cursor, eventosPorDia, onEventoClick }: SemanaViewP
                     }}
                   >
                     <span className="block truncate font-medium">{b.evento.titulo}</span>
-                    <span className="block truncate text-xs opacity-80">{hh(b.evento.inicio!)}</span>
+                    <span className="block truncate text-xs opacity-80">{horaDoEvento(b.evento.inicio!)}</span>
                   </button>
                 ))}
                 {isToday && (

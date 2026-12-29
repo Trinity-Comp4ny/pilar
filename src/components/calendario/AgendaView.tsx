@@ -22,7 +22,9 @@ export function AgendaView({ cursor, eventos, onEventoClick, renderNovoNoDia }: 
   const grupos = useMemo(() => {
     const de = fmtKey(startOfMonth(cursor));
     const ate = fmtKey(endOfMonth(cursor));
-    const doMes = eventos.filter((e) => e.data >= de && e.data <= ate).sort((a, b) => a.data.localeCompare(b.data));
+    const doMes = eventos
+      .filter((e) => e.data >= de && e.data <= ate)
+      .sort((a, b) => a.data.localeCompare(b.data) || (a.inicio ?? "").localeCompare(b.inicio ?? ""));
 
     const map = new Map<string, PrazoEvento[]>();
     if (renderNovoNoDia) {

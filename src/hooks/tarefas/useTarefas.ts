@@ -57,6 +57,9 @@ export type TarefaItem = {
   obra_id: string | null;
   obra_frente_id: string | null;
   prazo: string | null;
+  /** Horário no dia do prazo ("HH:mm:ss" do banco). Sem início a tarefa é de dia inteiro. */
+  hora_inicio?: string | null;
+  hora_fim?: string | null;
   horas_estimadas: number | null;
   horas_reais: number | null;
   labels: string[];
@@ -87,6 +90,8 @@ export type TarefaInput = {
   /** Serviço do cronograma da obra; precisa ser da mesma obra e não pode ser fase. */
   obra_frente_id?: string | null;
   prazo?: string | null;
+  hora_inicio?: string | null;
+  hora_fim?: string | null;
   horas_estimadas?: number | null;
   horas_reais?: number | null;
   labels?: string[];
@@ -210,7 +215,7 @@ export function useSetDisciplinaStatus() {
 }
 
 const TAREFA_SELECT =
-  "id, numero, titulo, descricao, status, prioridade, created_by, responsavel_id, projeto_id, projeto_disciplina_id, retrabalho, portal_entrega_id, etapa_id, obra_id, obra_frente_id, prazo, horas_estimadas, horas_reais, labels, links, comentarios, projeto:projetos(id, nome), responsaveis:tarefa_responsaveis(pessoa:pessoas(id, nome)), obra:obras(id, nome), servico:obra_frente!tarefas_obra_frente_id_fkey(nome, etapa:parent_id(nome, fase:parent_id(nome)))" as const;
+  "id, numero, titulo, descricao, status, prioridade, created_by, responsavel_id, projeto_id, projeto_disciplina_id, retrabalho, portal_entrega_id, etapa_id, obra_id, obra_frente_id, prazo, hora_inicio, hora_fim, horas_estimadas, horas_reais, labels, links, comentarios, projeto:projetos(id, nome), responsaveis:tarefa_responsaveis(pessoa:pessoas(id, nome)), obra:obras(id, nome), servico:obra_frente!tarefas_obra_frente_id_fkey(nome, etapa:parent_id(nome, fase:parent_id(nome)))" as const;
 
 type TarefaRowSelect = {
   status: string;
@@ -359,6 +364,8 @@ export function useTarefaMutations() {
           obra_id: input.obra_id ?? null,
           obra_frente_id: input.obra_frente_id ?? null,
           prazo: input.prazo ?? null,
+          hora_inicio: input.hora_inicio ?? null,
+          hora_fim: input.hora_fim ?? null,
           horas_estimadas: input.horas_estimadas ?? null,
           horas_reais: input.horas_reais ?? null,
           labels: input.labels ?? [],
@@ -388,6 +395,8 @@ export function useTarefaMutations() {
       if (input.etapa_id !== undefined) patch.etapa_id = input.etapa_id;
       if (input.obra_frente_id !== undefined) patch.obra_frente_id = input.obra_frente_id;
       if (input.prazo !== undefined) patch.prazo = input.prazo;
+      if (input.hora_inicio !== undefined) patch.hora_inicio = input.hora_inicio;
+      if (input.hora_fim !== undefined) patch.hora_fim = input.hora_fim;
       if (input.horas_estimadas !== undefined) patch.horas_estimadas = input.horas_estimadas;
       if (input.horas_reais !== undefined) patch.horas_reais = input.horas_reais;
       if (input.labels !== undefined) patch.labels = input.labels;

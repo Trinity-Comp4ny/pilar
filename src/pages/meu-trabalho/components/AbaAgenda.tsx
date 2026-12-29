@@ -171,6 +171,8 @@ export function AbaAgenda({
         id: t.id,
         titulo: t.titulo,
         prazo: t.prazo,
+        horaInicio: t.hora_inicio,
+        horaFim: t.hora_fim,
         concluida: t.status === "concluida",
         projetoNome: t.projeto?.nome ?? null,
       }))
@@ -252,6 +254,8 @@ export function AbaAgenda({
         status: "a_fazer",
         etapa_id: etapaInicial?.id ?? null,
         prazo: format(dia, "yyyy-MM-dd"),
+        hora_inicio: dados.horaInicio,
+        hora_fim: dados.horaFim,
         responsaveis: dados.responsavelId ? [dados.responsavelId] : [],
         projeto_id: dados.projetoId,
       });

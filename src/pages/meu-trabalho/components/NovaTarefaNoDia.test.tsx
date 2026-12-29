@@ -49,7 +49,9 @@ describe("NovaTarefaNoDia", () => {
     fireEvent.click(screen.getByRole("button", { name: "Criar tarefa" }));
 
     await waitFor(() => expect(props.onFechar).toHaveBeenCalledTimes(1));
-    expect(props.onCriar).toHaveBeenCalledWith({ titulo: "Revisar armadura", responsavelId: "p1", projetoId: null });
+    expect(props.onCriar).toHaveBeenCalledWith(
+      expect.objectContaining({ titulo: "Revisar armadura", horaInicio: null })
+    );
   });
 
   it("se a gravação falha, não fecha e mantém o que foi digitado", async () => {
@@ -77,5 +79,26 @@ describe("NovaTarefaNoDia", () => {
   it("admin troca o responsável", () => {
     abrir({ podeEscolherResponsavel: true });
     expect(screen.getAllByRole("combobox")[0]).toBeEnabled();
+  });
+
+  it("com horário, sugere uma hora de duração e grava início e fim", async () => {
+    const props = abrir();
+    fireEvent.change(nome(), { target: { value: "Visita" } });
+    fireEvent.change(screen.getByLabelText("Hora de início"), { target: { value: "14:00" } });
+    expect(screen.getByLabelText("Hora de fim")).toHaveValue("15:00");
+    fireEvent.click(screen.getByRole("button", { name: "Criar tarefa" }));
+    await waitFor(() =>
+      expect(props.onCriar).toHaveBeenCalledWith(expect.objectContaining({ horaInicio: "14:00", horaFim: "15:00" }))
+    );
+  });
+
+  it("fim antes do início avisa e não grava", () => {
+    const props = abrir();
+    fireEvent.change(nome(), { target: { value: "Visita" } });
+    fireEvent.change(screen.getByLabelText("Hora de início"), { target: { value: "14:00" } });
+    fireEvent.change(screen.getByLabelText("Hora de fim"), { target: { value: "13:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Criar tarefa" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("O fim precisa ser depois do início.");
+    expect(props.onCriar).not.toHaveBeenCalled();
   });
 });
