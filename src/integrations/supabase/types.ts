@@ -5849,6 +5849,68 @@ export type Database = {
           },
         ]
       }
+      obra_ambiente_etapa: {
+        Row: {
+          ambiente_id: string
+          atualizado_por: string | null
+          created_at: string
+          empresa_id: string
+          etapa: string
+          id: string
+          situacao: string
+          updated_at: string
+        }
+        Insert: {
+          ambiente_id: string
+          atualizado_por?: string | null
+          created_at?: string
+          empresa_id?: string
+          etapa: string
+          id?: string
+          situacao: string
+          updated_at?: string
+        }
+        Update: {
+          ambiente_id?: string
+          atualizado_por?: string | null
+          created_at?: string
+          empresa_id?: string
+          etapa?: string
+          id?: string
+          situacao?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_ambiente_etapa_ambiente_id_fkey"
+            columns: ["ambiente_id"]
+            isOneToOne: false
+            referencedRelation: "obra_planta_ambiente"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_ambiente_etapa_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_ambiente_etapa_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "obra_ambiente_etapa_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_antes_fechar: {
         Row: {
           criado_em: string
@@ -16070,6 +16132,18 @@ export type Database = {
       rpc_notificar_proxima_etapa: {
         Args: { p_disciplina_id: string }
         Returns: number
+      }
+      rpc_obra_ambiente_marcar: {
+        Args: {
+          p_etapa: string
+          p_nome_lido: string
+          p_obra_id: string
+          p_pavimento: string
+          p_situacao: string
+          p_x: number
+          p_y: number
+        }
+        Returns: string
       }
       rpc_obra_despesa_excluir: { Args: { p_id: string }; Returns: undefined }
       rpc_obra_despesa_salvar: {

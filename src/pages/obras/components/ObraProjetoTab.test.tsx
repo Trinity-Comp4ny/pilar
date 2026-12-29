@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { toast } from "sonner";
 import { ObraProjetoTab } from "./ObraProjetoTab";
 import { conteudoRecusado, recusaDoArquivo, TAMANHO_MAXIMO } from "@/pages/obras/hooks/useObraProjetoArquivos";
 
@@ -11,12 +12,14 @@ const estado = vi.hoisted(() => ({
   remover: vi.fn(),
   planta: null as unknown,
   renomear: vi.fn(),
+  marcar: vi.fn(),
 }));
 
 const permissoes = vi.hoisted(() => ({ isUltraAdmin: false }));
 vi.mock("@/pages/obras/hooks/useNomesDosAmbientes", () => ({
   useNomesDosAmbientes: () => ({ data: [] }),
   useRenomearAmbiente: () => ({ mutateAsync: estado.renomear }),
+  useMarcarEtapa: () => ({ mutateAsync: estado.marcar }),
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => permissoes }));
 vi.mock("@/pages/obras/hooks/usePlantaDaObra", () => ({
@@ -191,7 +194,7 @@ describe("ObraProjetoTab", () => {
     expect(screen.getByRole("button", { name: "Arquitetura" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("salva o nome do ambiente e aguenta a falha", async () => {
+  it("salva o nome e o andamento do ambiente e aguenta a falha", async () => {
     estado.arquivos = [linha];
     estado.planta = {
       obra: "o1",
@@ -229,6 +232,17 @@ describe("ObraProjetoTab", () => {
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     await waitFor(() =>
       expect(estado.renomear).toHaveBeenCalledWith(expect.objectContaining({ pavimento: "térreo", nome: "Estar" }))
+    );
+
+    Element.prototype.hasPointerCapture = () => false;
+    Element.prototype.scrollIntoView = () => {};
+    const erro = vi.spyOn(toast, "error");
+    estado.marcar.mockReset().mockRejectedValue(new Error("rede"));
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Situação: Pintura" }), { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Pronta" }));
+    await waitFor(() => expect(erro).toHaveBeenCalledWith("O andamento não foi salvo", expect.anything()));
+    expect(estado.marcar).toHaveBeenCalledWith(
+      expect.objectContaining({ pavimento: "térreo", etapa: "pintura", situacao: "pronta" })
     );
   });
 });

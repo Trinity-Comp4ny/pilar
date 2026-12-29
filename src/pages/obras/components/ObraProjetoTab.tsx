@@ -11,7 +11,7 @@ import { Esqueleto } from "@/components/motion/Esqueleto";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeituraDialog } from "./LeituraDialog";
 import { PlantaViewer } from "./PlantaViewer";
-import { useNomesDosAmbientes, useRenomearAmbiente } from "@/pages/obras/hooks/useNomesDosAmbientes";
+import { useMarcarEtapa, useNomesDosAmbientes, useRenomearAmbiente } from "@/pages/obras/hooks/useNomesDosAmbientes";
 import { usePlantaDaObra } from "@/pages/obras/hooks/usePlantaDaObra";
 import {
   DISCIPLINAS_PROJETO,
@@ -113,6 +113,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
   const { data: planta } = usePlantaDaObra(obraId, empresaId, arquivos);
   const { data: nomes = [] } = useNomesDosAmbientes(obraId);
   const renomear = useRenomearAmbiente(obraId);
+  const marcar = useMarcarEtapa(obraId);
   const enviar = useEnviarArquivo(obraId, empresaId);
   const remover = useRemoverArquivo(obraId);
   const [enviando, setEnviando] = useState<DisciplinaProjeto | null>(null);
@@ -318,6 +319,16 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
                     renomear
                       .mutateAsync({ pavimento, ambiente, nome, salvos: nomes })
                       .catch(() => toast.error("O nome não foi salvo", { description: "Tente de novo em instantes." }))
+                : undefined
+            }
+            onMarcar={
+              canEdit
+                ? (pavimento, ambiente, etapa, situacao) =>
+                    marcar
+                      .mutateAsync({ pavimento, ambiente, etapa, situacao })
+                      .catch(() =>
+                        toast.error("O andamento não foi salvo", { description: "Tente de novo em instantes." })
+                      )
                 : undefined
             }
           />

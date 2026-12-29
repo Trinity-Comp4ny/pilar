@@ -64,7 +64,7 @@ export const profile = {
     id: EMPRESA,
     nome: "Escritório Seed",
     onboarding_completed: true,
-    features: { obras: true, estimativa_obra: true, projeto_arquivos: true },
+    features: { obras: true, estimativa_obra: true, projeto_arquivos: true, obras_projeto: true },
   },
 };
 
@@ -1102,6 +1102,44 @@ export function tabelas(nLeads) {
         criado_em: "2026-12-18T13:10:00Z",
       },
     ],
+    obra_projeto_arquivo: [
+      {
+        id: "opa1",
+        obra_id: "ob1",
+        empresa_id: EMPRESA,
+        nome: "arquitetonico-r02.dwg",
+        caminho: "arquitetonico-r02.dwg",
+        disciplina: "arquitetura",
+        formato: "dwg",
+        tamanho_bytes: 4_300_000,
+        status: "pronto",
+        detalhe: null,
+        created_at: "2026-12-05T12:00:00Z",
+      },
+    ],
+    obra_planta_ambiente: AMBIENTES_DA_PLANTA.flatMap(([nome, x0, y0, x1, y1, etapas], i) =>
+      etapas
+        ? [
+            {
+              id: `opam${i}`,
+              obra_id: "ob1",
+              empresa_id: EMPRESA,
+              pavimento: "Térreo",
+              nome_lido: nome,
+              nome,
+              x: (x0 + x1) / 2,
+              y: (y0 + y1) / 2,
+              // uma letra por etapa: p pronta, e em execução, f a fazer, n não se aplica
+              obra_ambiente_etapa: ["alvenaria", "instalacoes", "contrapiso", "revestimento", "pintura"].map(
+                (etapa, n) => ({
+                  etapa,
+                  situacao: { p: "pronta", e: "em_execucao", f: "a_fazer", n: "nao_se_aplica" }[etapas[n]],
+                })
+              ),
+            },
+          ]
+        : []
+    ),
     obra_antes_fechar: [
       ["af1", "Parede da pia", "Cozinha", 1, 1],
       ["af2", "Forro", "Banho social", 4, 0],
@@ -2261,3 +2299,51 @@ export const usoDosCadastros = Object.entries({
   cc1: 21,
   cc2: 17,
 }).map(([cadastro_id, usos]) => ({ cadastro_id, usos }));
+
+/** Planta de exemplo: nome, retângulo em metros e as cinco etapas (vazio = ninguém marcou). */
+const AMBIENTES_DA_PLANTA = [
+  ["Sala de TV", 0, 5, 5, 9.5, "pppef"],
+  ["Cozinha", 5, 5, 9, 9.5, "pppff"],
+  ["Serviço", 9, 5, 12, 9.5, "pefff"],
+  ["Circulação", 0, 3.6, 9, 5, "pppfe"],
+  ["Banho 1", 9, 2.5, 12, 5, "ppeff"],
+  ["Quarto 1", 0, 0, 4, 3.6, "ppppe"],
+  ["Quarto 2", 4, 0, 9, 3.6, "fffff"],
+  ["Banho 2", 9, 0, 12, 2.5, "ppppp"],
+  ["Varanda", 12, 2.5, 14.5, 9.5, ""],
+];
+
+/** Mesmo formato que o servidor de leitura grava. */
+export const plantaDaObra = {
+  obra: "ob1",
+  pavs: [
+    {
+      nome: "Térreo",
+      base: AMBIENTES_DA_PLANTA.flatMap(([, x0, y0, x1, y1]) => [
+        [x0, y0, x1, y0],
+        [x1, y0, x1, y1],
+        [x1, y1, x0, y1],
+        [x0, y1, x0, y0],
+      ]),
+      comodos: AMBIENTES_DA_PLANTA.map(([n, x0, y0, x1, y1]) => ({
+        n,
+        a: (x1 - x0) * (y1 - y0),
+        x: (x0 + x1) / 2,
+        y: (y0 + y1) / 2,
+        poly: [
+          [
+            [x0, y0],
+            [x1, y0],
+            [x1, y1],
+            [x0, y1],
+          ],
+        ],
+      })),
+      rotas: [],
+      equip: [],
+      pilares: [],
+      vigas: [],
+      fontes: [],
+    },
+  ],
+};

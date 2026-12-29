@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { useNomesDosAmbientes, useRenomearAmbiente, type NomeDeAmbiente } from "./useNomesDosAmbientes";
+import { useMarcarEtapa, useNomesDosAmbientes, useRenomearAmbiente, type NomeDeAmbiente } from "./useNomesDosAmbientes";
 
 const select = vi.fn();
 const update = vi.fn();
 const insert = vi.fn();
+const rpc = vi.fn();
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -15,6 +16,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       update: (v: unknown) => ({ eq: (_: string, id: string) => update(v, id) }),
       insert,
     }),
+    rpc: (nome: string, args: unknown) => rpc(nome, args),
   },
 }));
 
@@ -65,5 +67,23 @@ describe("nomes dos ambientes", () => {
     await expect(
       result.current.mutateAsync({ pavimento: "térreo", ambiente, nome: "Estar", salvos: [] })
     ).rejects.toThrow("negado");
+  });
+
+  it("marca a etapa pelo nome e posição lidos, e repassa o erro", async () => {
+    rpc.mockResolvedValueOnce({ error: null });
+    const { result } = renderHook(() => useMarcarEtapa("o1"), { wrapper });
+    const pedido = { pavimento: "térreo", ambiente, etapa: "pintura", situacao: "pronta" } as const;
+    await result.current.mutateAsync(pedido);
+    expect(rpc).toHaveBeenCalledWith("rpc_obra_ambiente_marcar", {
+      p_obra_id: "o1",
+      p_pavimento: "térreo",
+      p_nome_lido: "Sala",
+      p_x: 1,
+      p_y: 2,
+      p_etapa: "pintura",
+      p_situacao: "pronta",
+    });
+    rpc.mockResolvedValueOnce({ error: new Error("negado") });
+    await expect(result.current.mutateAsync(pedido)).rejects.toThrow("negado");
   });
 });

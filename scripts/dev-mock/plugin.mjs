@@ -4,6 +4,7 @@ import {
   resumoSemanal,
   session,
   tabelas,
+  plantaDaObra,
   portalRpcs,
   usoDosCadastros,
 } from "./seed.mjs";
@@ -265,6 +266,7 @@ export function supabaseMock() {
         if (rpc in portalRpcs) return send(200, portalRpcs[rpc]);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 
+        if (url.pathname.endsWith("/planta.json")) return send(200, plantaDaObra);
         const tabela = url.pathname.split("/").pop() ?? "";
         let dados = tabelas(nLeads)[tabela] ?? [];
         // Filtros simples do PostgREST (col=eq.valor, col=in.(a,b)) para a tela achar a linha certa.
