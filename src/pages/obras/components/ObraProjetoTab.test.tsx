@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { ObraProjetoTab } from "./ObraProjetoTab";
+import "./PlantaViewer"; // a aba carrega sob demanda; aqui já fica pronto
 import { conteudoRecusado, recusaDoArquivo, TAMANHO_MAXIMO } from "@/pages/obras/hooks/useObraProjetoArquivos";
 
 const estado = vi.hoisted(() => ({
@@ -154,7 +155,7 @@ describe("ObraProjetoTab", () => {
   it("recusa arquivo acima do limite", () => {
     expect(recusaDoArquivo({ name: "a.dwg", size: TAMANHO_MAXIMO + 1 } as File)).toBe("Passa de 200 MB.");
   });
-  it("com a planta lida, desenha o pavimento e deixa os arquivos ao lado", () => {
+  it("com a planta lida, desenha o pavimento e deixa os arquivos ao lado", async () => {
     estado.arquivos = [linha];
     estado.planta = {
       obra: "o1",
@@ -187,7 +188,7 @@ describe("ObraProjetoTab", () => {
       ],
     };
     tela();
-    expect(screen.getByRole("img", { name: "Planta do pavimento térreo" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Planta do pavimento térreo" })).toBeInTheDocument();
     expect(screen.getByRole("complementary", { name: "Arquivos do projeto" })).toBeInTheDocument();
     // camada sem arquivo enviado fica desligada
     expect(screen.getByRole("button", { name: "Hidráulica" })).toBeDisabled();
@@ -227,6 +228,7 @@ describe("ObraProjetoTab", () => {
     };
     estado.renomear.mockReset().mockRejectedValue(new Error("rede"));
     const { container } = tela();
+    await screen.findByRole("img", { name: "Planta do pavimento térreo" });
     fireEvent.click(container.querySelector("path.cursor-pointer")!);
     fireEvent.change(screen.getByLabelText("Nome do ambiente"), { target: { value: "Estar" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { EtapaId, SituacaoEtapa } from "@/pages/obras/lib/avancoPorAmbiente";
-import { nomeSalvo, type PlantaAmbiente } from "@/pages/obras/lib/planta";
+import { nomeSalvo, type PlantaAmbiente } from "@/lib/planta";
 
 export type NomeDeAmbiente = Tables<"obra_planta_ambiente"> & {
   obra_ambiente_etapa: Pick<Tables<"obra_ambiente_etapa">, "etapa" | "situacao">[];

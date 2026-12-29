@@ -1,12 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { blobParaBase64, lerErro, mimeBase } from "@/lib/registroUpload";
-import { temOrganizacaoEmCurso, type ExtraidoRegistro, type StatusRegistro } from "@/lib/registrosObra";
+import {
+  BUCKET_FOTO_REGISTRO,
+  temOrganizacaoEmCurso,
+  type ExtraidoRegistro,
+  type StatusRegistro,
+} from "@/lib/registrosObra";
 import { otimista, semOItem } from "@/lib/otimista";
 
 /** Mesmos nomes de bucket da edge `campo-registro-criar` (SPEC 135 e ADR 0062). */
 export const BUCKET_AUDIO_REGISTRO = "obra-registro-audio";
-export const BUCKET_FOTO_REGISTRO = "obra-campo";
+export { BUCKET_FOTO_REGISTRO };
 
 /** Validade das URLs assinadas: o suficiente para ouvir ou ver, sem link permanente. */
 const URL_VALIDADE_S = 600;

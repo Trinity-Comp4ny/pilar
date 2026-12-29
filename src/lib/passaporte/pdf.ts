@@ -10,7 +10,7 @@ import {
   textoQueCabe,
   type Planta,
   type PlantaPavimento,
-} from "@/pages/obras/lib/planta";
+} from "@/lib/planta";
 import { SOBRE_O_DOCUMENTO, type ConteudoPassaporte, type GrupoDeFotos } from "./conteudo";
 
 export interface FotoPronta {

@@ -64,6 +64,7 @@ export const TABELAS_EXPORTADAS = [
   "obra_passaporte_ambiente",
   "obra_passaporte_item",
   "obra_passaporte_foto",
+  "obra_passaporte_envio",
   "obra_cotacao",
   "obra_rdo",
   "obra_registro",

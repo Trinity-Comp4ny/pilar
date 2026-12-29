@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PlantaViewer } from "./PlantaViewer";
-import type { Planta } from "@/pages/obras/lib/planta";
+import type { Planta } from "@/lib/planta";
 
 const planta: Planta = {
   obra: "o1",

@@ -49,7 +49,7 @@ serve(
     try {
       const entrada = lerEntrada(await lerJson(req));
       if (!entrada.ok) return safeErrorResponse(400, entrada.error, req);
-      const { session_token, foto_ids, registro_ids } = entrada.data;
+      const { session_token, foto_ids, registro_ids, passaporte_obra_id } = entrada.data;
 
       const anonClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
       const { data: session, error: sessionError } = await anonClient.rpc("portal_sessao_leitura", {
@@ -110,9 +110,24 @@ serve(
         registros = (regs ?? []).filter((r) => obraDoCliente(r.obras)).map((r) => ({ id: r.id, fotos: r.fotos ?? [] }));
       }
 
-      const paths = [...permitidas.map((f) => f.path), ...registros.flatMap((r) => r.fotos)];
+      // Passaporte (SPEC 222): a mesma função que o portal lê confere a obra e devolve só as fotos da cópia enviada.
+      let doPassaporte: string[] = [];
+      if (passaporte_obra_id) {
+        const { data: passaporte, error: passaporteError } = await anonClient.rpc("portal_passaporte_obra", {
+          p_token: session_token,
+          p_obra_id: passaporte_obra_id,
+        });
+        if (passaporteError) {
+          log.error("leitura do passaporte falhou", passaporteError, { empresa_id });
+          return safeErrorResponse(500, "Falha ao buscar fotos", req);
+        }
+        const fotos = (passaporte as { conteudo?: { fotos?: Array<{ path: string }> } } | null)?.conteudo?.fotos ?? [];
+        doPassaporte = [...new Set(fotos.map((f) => f.path))];
+      }
+
+      const paths = [...permitidas.map((f) => f.path), ...registros.flatMap((r) => r.fotos), ...doPassaporte];
       if (paths.length === 0) {
-        return jsonResponse({ fotos: [], registro_fotos: [] }, 200, req);
+        return jsonResponse({ fotos: [], registro_fotos: [], passaporte_fotos: [] }, 200, req);
       }
 
       const { data: signed, error: signError } = await adminClient.storage
@@ -132,7 +147,16 @@ serve(
         urls: r.fotos.map((p) => urlByPath.get(p)).filter((u): u is string => !!u),
       }));
 
-      return jsonResponse({ fotos: resultado, registro_fotos: registroFotos }, 200, req);
+      const passaporteFotos = doPassaporte.flatMap((path) => {
+        const signed_url = urlByPath.get(path);
+        return signed_url ? [{ path, signed_url }] : [];
+      });
+
+      return jsonResponse(
+        { fotos: resultado, registro_fotos: registroFotos, passaporte_fotos: passaporteFotos },
+        200,
+        req
+      );
     } catch (error: unknown) {
       log.error("unexpected error", error);
       return safeErrorResponse(400, "Invalid request", req);

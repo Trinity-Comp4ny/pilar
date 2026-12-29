@@ -5,6 +5,7 @@ import {
   resumoSemanal,
   session,
   tabelas,
+  passaporteNoPortal,
   plantaDaObra,
   portalRpcs,
   usoDosCadastros,
@@ -169,6 +170,34 @@ export function supabaseMock() {
             );
           });
           return;
+        }
+        if (rpc === "obra_passaporte_situacao")
+          return send(200, [
+            {
+              no_portal: true,
+              enviado_em: "2026-12-18T19:00:00Z",
+              mudou: true,
+              planta_lida_em: null,
+              vista_em: "2026-12-19T12:00:00Z",
+              vista_por_nome: "Helena Prado",
+            },
+          ]);
+        if (rpc === "portal_passaporte_obra") {
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => send(200, passaporteNoPortal(JSON.parse(corpo || "{}").p_com_planta)));
+          return;
+        }
+        if (url.pathname.endsWith("/functions/v1/portal-obra-fotos")) {
+          const fotos = passaporteNoPortal(false).conteudo.fotos.map((f) => f.path);
+          return send(200, {
+            fotos: [],
+            registro_fotos: [],
+            passaporte_fotos: [...new Set(fotos)].map((path) => ({
+              path,
+              signed_url: `${MOCK_PREFIX}/storage/v1/foto/${path}`,
+            })),
+          });
         }
         if (rpc === "listar_origens_clientes")
           return send(200, [{ origem: "indicação" }, { origem: "site" }, { origem: "Instagram" }]);

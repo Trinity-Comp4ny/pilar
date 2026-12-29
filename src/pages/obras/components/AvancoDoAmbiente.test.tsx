@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { AmbienteSalvo } from "@/pages/obras/lib/avancoPorAmbiente";
-import type { Planta } from "@/pages/obras/lib/planta";
+import type { Planta } from "@/lib/planta";
 import { PlantaViewer } from "./PlantaViewer";
 
 const quadrado = (x: number): [number, number][] => [

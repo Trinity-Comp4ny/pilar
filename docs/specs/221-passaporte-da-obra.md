@@ -1,7 +1,7 @@
 # SPEC 221: Passaporte da obra
 
 **Data:** 2026-12-29
-**Status:** Implementada (PDF). O passaporte dentro do portal do cliente fica para outra entrega.
+**Status:** Implementada (PDF). O passaporte no portal do cliente é a [SPEC 222](./222-passaporte-no-portal.md).
 **Módulo:** Obras (aba Relatórios, rota `/obras/:id/passaporte`)
 
 ## Problema
@@ -42,4 +42,4 @@ resposta está espalhada em conversas, notas e na memória do mestre.
 
 ## Testes
 
-`supabase/tests/passaporte_da_obra.sql` e `src/pages/obras/passaporte/*.test.ts(x)`.
+`supabase/tests/passaporte_da_obra.sql`, `src/lib/passaporte/*.test.ts` e `src/pages/obras/passaporte/*.test.tsx`.

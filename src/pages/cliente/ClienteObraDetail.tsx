@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { useParams, useOutletContext, useSearchParams } from "react-router-dom";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
 import { KPICard } from "@/components/KPICard";
@@ -6,6 +7,7 @@ import { Building2 } from "lucide-react";
 import { ClienteShell } from "./ClienteShell";
 import { useClienteObraData } from "./useClienteObraData";
 import { usePortalObraFotos, usePortalRegistroFotos, usePortalResumoSemana } from "./usePortalObraFotos";
+import { usePassaportePortal } from "./usePassaportePortal";
 import { PortalAtualizacoes } from "./PortalAtualizacoes";
 import { SemanaNaObra } from "./SemanaNaObra";
 import { RegistrosPortal } from "./RegistrosPortal";
@@ -21,6 +23,9 @@ import { formatDate as formatDateLib } from "@/lib/format";
 import { useNomeDaLista, usePouso } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 
+// Só baixa quando a aba abre: traz junto o que monta o PDF.
+const PassaportePortal = lazy(() => import("./PassaportePortal").then((m) => ({ default: m.PassaportePortal })));
+
 // Fallback próprio ("A definir") preservado: o lib devolve "-" para vazio.
 function formatDate(d: string | null | undefined): string {
   if (!d) return "A definir";
@@ -29,11 +34,12 @@ function formatDate(d: string | null | undefined): string {
 
 const ABAS_OBRA: SectionTab[] = [
   { id: "geral", label: "Visão geral" },
+  { id: "passaporte", label: "Passaporte" },
   { id: "cronograma", label: "Cronograma" },
   { id: "rdo", label: "RDO" },
   { id: "financeiro", label: "Financeiro" },
 ];
-type Aba = "geral" | "cronograma" | "rdo" | "financeiro";
+type Aba = "geral" | "passaporte" | "cronograma" | "rdo" | "financeiro";
 
 export default function ClienteObraDetail() {
   const { id } = useParams<{ id: string }>();
@@ -44,7 +50,10 @@ export default function ClienteObraDetail() {
   usePouso(id);
   const [params, setParams] = useSearchParams();
   const abaParam = params.get("aba");
-  const aba = (ABAS_OBRA.find((a) => a.id === abaParam)?.id ?? "geral") as Aba;
+  const { data: passaporte, isLoading: lendoPassaporte } = usePassaportePortal(id);
+  // A aba só existe depois que o escritório envia o passaporte.
+  const abas = passaporte ? ABAS_OBRA : ABAS_OBRA.filter((a) => a.id !== "passaporte");
+  const aba = (abas.find((a) => a.id === abaParam)?.id ?? "geral") as Aba;
   const fotoIds = (data?.diario ?? []).flatMap((d) => d.fotos.map((f) => f.id));
   const { data: urlPorFoto = {} } = usePortalObraFotos(fotoIds);
   const registros = data?.registros ?? [];
@@ -53,7 +62,7 @@ export default function ClienteObraDetail() {
     registros.filter((r) => r.num_fotos > 0).map((r) => r.id)
   );
 
-  if (loading) {
+  if (loading || (abaParam === "passaporte" && lendoPassaporte)) {
     return (
       <ClienteShell account={account} obraNome={nomeDaLista ?? "Obra"}>
         <Esqueleto forma="detalhe" linhas={4} label="Carregando a obra" />
@@ -81,7 +90,7 @@ export default function ClienteObraDetail() {
     <ClienteShell account={account} obraNome={data.nome} obraId={data.obra_id}>
       <div className="space-y-6">
         <SectionTabs
-          tabs={ABAS_OBRA}
+          tabs={abas}
           value={aba}
           onValueChange={(v) => setParams(v === "geral" ? {} : { aba: v }, { replace: true })}
           ariaLabel="Seções da obra"
@@ -128,6 +137,12 @@ export default function ClienteObraDetail() {
               />
             </div>
           </div>
+        )}
+
+        {aba === "passaporte" && passaporte && (
+          <Suspense fallback={<Esqueleto forma="detalhe" linhas={4} label="Carregando o passaporte" />}>
+            <PassaportePortal obraId={data.obra_id} passaporte={passaporte} previa={account?.previa} />
+          </Suspense>
         )}
 
         {aba === "cronograma" && (

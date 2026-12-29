@@ -46,6 +46,9 @@ WITH allowed(sig) AS (
     ('portal_listar_aditivos(text, uuid)'),
     ('portal_listar_atualizacoes(text, uuid)'),
     ('portal_listar_relatorios_obra(text, uuid)'),
+    -- Passaporte da obra: valida o token no corpo (SPEC 222).
+    ('portal_passaporte_obra(text, uuid, boolean)'),
+    ('portal_passaporte_visto(text, uuid)'),
     ('portal_listar_documentos(text, uuid)'),
     -- Parcelas, propostas e Pix no portal: valida o token no corpo (SPEC 203).
     ('portal_financeiro(text)'),

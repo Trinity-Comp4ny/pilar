@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { cn } from "@/lib/utils";
 import { useObraRegistros } from "@/pages/obras/hooks/useObraRegistros";
-import { useFotosAssinadas, type FotoEscolhida } from "./usePassaporte";
+import { useFotosAssinadas, type FotoEscolhida } from "./useEditarPassaporte";
 
 const POR_VEZ = 24;
 

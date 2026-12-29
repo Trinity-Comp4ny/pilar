@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Planta } from "@/pages/obras/lib/planta";
+import type { Planta } from "@/lib/planta";
 import { montarPassaporte } from "./conteudo";
 import { ambiente, foto, item, obraExemplo } from "./exemplos.fixture";
 import { gerarPassaportePdf, type FotoPronta } from "./pdf";

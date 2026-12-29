@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import type { AmbientePassaporte } from "./conteudo";
-import type { EdicaoDoPassaporte } from "./usePassaporte";
+import type { AmbientePassaporte } from "@/lib/passaporte/conteudo";
+import type { EdicaoDoPassaporte } from "./useEditarPassaporte";
 
 interface Props {
   ambiente: AmbientePassaporte | null;

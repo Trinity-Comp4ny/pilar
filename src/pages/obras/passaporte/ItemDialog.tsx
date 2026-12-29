@@ -5,8 +5,8 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import type { ItemPassaporte, TipoItem } from "./conteudo";
-import type { EdicaoDoPassaporte } from "./usePassaporte";
+import type { ItemPassaporte, TipoItem } from "@/lib/passaporte/conteudo";
+import type { EdicaoDoPassaporte } from "./useEditarPassaporte";
 
 type CampoTexto = "titulo" | "onde" | "referencia" | "responsavel" | "contato" | "frequencia";
 type Campo = { campo: CampoTexto; rotulo: string; exemplo: string; maximo: number };

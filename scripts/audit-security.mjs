@@ -87,6 +87,8 @@ const ANON_ESPERADO = new Set([
   "portal_listar_aditivos",
   "portal_listar_atualizacoes",
   "portal_listar_relatorios_obra",
+  "portal_passaporte_obra",
+  "portal_passaporte_visto",
   "portal_listar_documentos",
   "portal_responder_aditivo",
   "portal_listar_entregas",

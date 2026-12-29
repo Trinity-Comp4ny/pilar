@@ -142,6 +142,26 @@ describe("ClienteObraDetail", () => {
     expect(screen.getByText("Estrutura")).toBeInTheDocument();
   });
 
+  it("a aba Passaporte só aparece depois que o escritório envia", async () => {
+    const { unmount } = renderPage("passaporte");
+    expect(await screen.findByText("Andamento da obra")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Passaporte" })).not.toBeInTheDocument();
+    unmount();
+    h.rpcs.portal_passaporte_obra = {
+      data: {
+        conteudo: { obra: { nome: "Residência Seed", responsavel: null }, ambientes: [], itens: [], fotos: [] },
+        planta: null,
+        planta_lida_em: null,
+        enviado_em: "2026-12-18T15:00:00Z",
+        escritorio: { nome: "Escritório", logo_url: null },
+      },
+      error: null,
+    };
+    renderPage("passaporte");
+    expect(await screen.findByRole("heading", { name: "Passaporte da obra" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Passaporte" })).toHaveAttribute("aria-selected", "true");
+  });
+
   it("aba Cronograma mostra as etapas com período e o Gantt", async () => {
     renderPage();
     await userEvent.setup().click(await screen.findByRole("tab", { name: "Cronograma" }));

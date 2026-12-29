@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { BUCKET_FOTO_REGISTRO } from "@/pages/obras/hooks/useObraRegistros";
+import { BUCKET_FOTO_REGISTRO } from "@/lib/registrosObra";
 import type { FotoPronta } from "./pdf";
 
 const LADO_NO_PDF = 1100;
@@ -32,10 +32,12 @@ async function reduzir(url: string, proporcao?: number): Promise<FotoPronta> {
   return { dataUrl: tela.toDataURL("image/jpeg", 0.78), largura: tela.width, altura: tela.height };
 }
 
+export type AssinarFotos = (paths: string[]) => Promise<Map<string, string>>;
+
 /** Todas as fotos do PDF. Uma que falha derruba tudo: documento de entrega não sai faltando foto sem avisar. */
-export async function carregarFotos(paths: string[], capa: string | null) {
+export async function carregarFotos(paths: string[], capa: string | null, assinar: AssinarFotos = assinarFotos) {
   const unicas = [...new Set(paths)];
-  const urls = await assinarFotos([...new Set([...unicas, ...(capa ? [capa] : [])])]);
+  const urls = await assinar([...new Set([...unicas, ...(capa ? [capa] : [])])]);
   const prontas = new Map<string, FotoPronta>();
   const abrir = async (path: string, proporcao?: number) => {
     const url = urls.get(path);
