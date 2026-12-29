@@ -366,7 +366,7 @@ function CartaoDoRegistro({
         onOpenChange={setConfirmaExcluir}
         onConfirm={() => void apagar()}
         title="Apagar este registro?"
-        description="O texto, as fotos e o áudio guardado são apagados. Não dá para desfazer."
+        description="O texto, as fotos e o áudio guardado são apagados, e as fotos saem do passaporte da obra. Não dá para desfazer."
         confirmText="Apagar"
         variant="destructive"
         loading={excluir.isPending}

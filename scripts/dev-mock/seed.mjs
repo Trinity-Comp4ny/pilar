@@ -1101,7 +1101,28 @@ export function tabelas(nLeads) {
         visivel_cliente: false,
         criado_em: "2026-12-18T13:10:00Z",
       },
+      {
+        id: "or2",
+        empresa_id: EMPRESA,
+        obra_id: "ob1",
+        rdo_id: null,
+        autor_nome: "Carlos Mota",
+        data_registro: "2026-11-26",
+        tipo: "foto",
+        texto_bruto: null,
+        texto_organizado: "Tubulação da pia passada, pronta para fechar.",
+        extraido: {},
+        audio_path: null,
+        audio_duracao_s: null,
+        fotos: ["tubulacao.jpg", "ponto-eletrico.jpg", "bancada.jpg"],
+        status: "pronto",
+        erro: null,
+        visivel_cliente: false,
+        criado_em: "2026-11-26T13:10:00Z",
+        antes_fechar: { o_que: "Parede da pia" },
+      },
     ],
+    ...passaporteDaObra(),
     obra_projeto_arquivo: [
       {
         id: "opa1",
@@ -2301,6 +2322,88 @@ export const usoDosCadastros = Object.entries({
 }).map(([cadastro_id, usos]) => ({ cadastro_id, usos }));
 
 /** Planta de exemplo: nome, retângulo em metros e as cinco etapas (vazio = ninguém marcou). */
+/** Passaporte da ob1 pela metade: Cozinha cheia, Banho 1 começado, Varanda sem nada (SPEC 221). */
+function passaporteDaObra() {
+  const comum = { empresa_id: EMPRESA, obra_id: "ob1", created_at: "2026-12-18T12:00:00Z" };
+  const registro = { data_registro: "2026-11-26" };
+  return {
+    obra_passaporte_ambiente: [
+      ["pa1", "Cozinha", 18, "Três caixas de porcelanato guardadas no depósito."],
+      ["pa2", "Banho 1", 7.5, null],
+      ["pa3", "Varanda", 17.5, null],
+    ].map(([id, nome, area_m2, observacoes], ordem) => ({
+      ...comum,
+      id,
+      nome,
+      area_m2,
+      observacoes,
+      pavimento: "Térreo",
+      ordem,
+    })),
+    obra_passaporte_item: [
+      { tipo: "equipe", titulo: "Hidráulica", responsavel: "Hidro Souza", contato: "(11) 90000-0000" },
+      { tipo: "equipe", titulo: "Marmoraria", responsavel: "Marmoraria Silva", contato: "(11) 90000-0001" },
+      {
+        ambiente_id: "pa1",
+        tipo: "material",
+        titulo: "Porcelanato 60x60 acetinado",
+        onde: "Piso",
+        referencia: "Portobello, lote 2611",
+      },
+      {
+        ambiente_id: "pa1",
+        tipo: "material",
+        titulo: "Tinta acrílica fosca",
+        onde: "Parede",
+        referencia: "Suvinil, Branco Neve",
+      },
+      {
+        ambiente_id: "pa1",
+        tipo: "garantia",
+        titulo: "Bancada em granito",
+        responsavel: "Marmoraria Silva",
+        vale_ate: "2027-12-10",
+      },
+      {
+        ambiente_id: "pa2",
+        tipo: "garantia",
+        titulo: "Impermeabilização do box",
+        responsavel: "Veda Bem",
+        vale_ate: "2031-12-10",
+      },
+      { ambiente_id: "pa2", tipo: "manutencao", titulo: "Revisar o rejunte do box", frequencia: "uma vez por ano" },
+      { tipo: "manutencao", titulo: "Limpar a caixa de gordura", frequencia: "a cada 6 meses" },
+    ].map((i, ordem) => ({
+      ...comum,
+      id: `pi${ordem}`,
+      ambiente_id: null,
+      onde: null,
+      referencia: null,
+      responsavel: null,
+      contato: null,
+      frequencia: null,
+      vale_ate: null,
+      ordem,
+      ...i,
+    })),
+    obra_passaporte_foto: [
+      [null, "bancada.jpg", null],
+      ["pa1", "tubulacao.jpg", "Parede da pia, antes do reboco"],
+      ["pa1", "ponto-eletrico.jpg", "Parede da pia, antes do reboco"],
+      ["pa2", "tubulacao.jpg", "Parede do chuveiro"],
+    ].map(([ambiente_id, path, legenda], ordem) => ({
+      ...comum,
+      id: `pf${ordem}`,
+      ambiente_id,
+      registro_id: "or2",
+      path,
+      legenda,
+      ordem,
+      registro,
+    })),
+  };
+}
+
 const AMBIENTES_DA_PLANTA = [
   ["Sala de TV", 0, 5, 5, 9.5, "pppef"],
   ["Cozinha", 5, 5, 9, 9.5, "pppff"],

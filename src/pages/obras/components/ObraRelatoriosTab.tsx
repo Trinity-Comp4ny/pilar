@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ClipboardList, FileText } from "lucide-react";
+import { BookOpen, ClipboardList, FileText } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
@@ -47,7 +48,7 @@ export function ObraRelatoriosTab({
   return (
     <div className="space-y-4">
       {mostrarSemanal && <RelatorioSemanal obraId={obraId} noPortal={noPortal} />}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {mostrarFinanceiro && (
           <section className="space-y-3 rounded-xl border border-border bg-white p-4">
             <div className="flex items-center gap-2">
@@ -101,6 +102,19 @@ export function ObraRelatoriosTab({
             </div>
           </section>
         )}
+
+        <section className="space-y-3 rounded-xl border border-border bg-white p-4">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-ink">Passaporte da obra</h3>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Para entregar no fim: o que ficou dentro da parede, os materiais e as garantias de cada ambiente.
+          </p>
+          <Button variant="brand" size="sm" asChild>
+            <Link to={`/obras/${obraId}/passaporte`}>Abrir passaporte</Link>
+          </Button>
+        </section>
       </div>
 
       {financeiroAberto && (
