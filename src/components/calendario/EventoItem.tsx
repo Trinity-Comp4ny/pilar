@@ -1,7 +1,15 @@
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { type PrazoEvento, type CamadaId, CAMADA_REGISTRY, ESTADO_CHIP, ESTADO_SIMBOLO, ESTADO_LABEL } from "./eventos";
+import {
+  type PrazoEvento,
+  type CamadaId,
+  CAMADA_REGISTRY,
+  ESTADO_CHIP,
+  ESTADO_SIMBOLO,
+  ESTADO_LABEL,
+  horaDoEvento,
+} from "./eventos";
 
 /** Chip compacto de um evento dentro de uma célula de dia (Mês/Semana).
  * Cor = estado (urgência); ícone (forma) = camada. Uma cor só por chip mantém a
@@ -22,7 +30,10 @@ export function EventoChip({ evento }: { evento: PrazoEvento }) {
         {ESTADO_SIMBOLO[evento.estado]}
       </span>
       <CamadaIcon aria-label={camada.label} className="h-3 w-3 shrink-0" />
-      <span className="truncate">{evento.titulo}</span>
+      <span className="truncate">
+        {evento.inicio && <span className="mr-1 font-medium tabular-nums">{horaDoEvento(evento.inicio)}</span>}
+        {evento.titulo}
+      </span>
     </div>
   );
 }
@@ -62,6 +73,12 @@ export function EventoDetalhe({ evento, onOpen }: { evento: PrazoEvento; onOpen:
               <Badge className="text-xs px-1 py-0 bg-brand hover:bg-brand text-ink">OK</Badge>
             )}
           </div>
+          {/* Reunião já traz o horário no subtítulo. */}
+          {evento.camada === "tarefa" && evento.inicio && evento.fim && (
+            <div className="text-xs tabular-nums text-muted-foreground">
+              {horaDoEvento(evento.inicio)}–{horaDoEvento(evento.fim)}
+            </div>
+          )}
           {evento.subtitulo && <div className="text-xs text-muted-foreground truncate">{evento.subtitulo}</div>}
           {evento.responsavel && <div className="text-xs text-muted-foreground truncate">{evento.responsavel}</div>}
         </div>

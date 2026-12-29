@@ -92,6 +92,10 @@ export function fmtKey(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+export function horaDoEvento(iso: string): string {
+  return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
 export function todayKey(): string {
   return fmtKey(new Date());
 }
@@ -208,6 +212,17 @@ export interface TarefaEventoInput {
   concluida: boolean;
   projetoNome?: string | null;
   responsavel?: string | null;
+  /** Horário no dia do prazo ("HH:mm[:ss]"). Sem início a tarefa é de dia inteiro. */
+  horaInicio?: string | null;
+  horaFim?: string | null;
+}
+
+/** Início e fim em ISO local; sem fim, o bloco dura uma hora. */
+function horarioDoDia(dia: string, inicio?: string | null, fim?: string | null): { inicio?: string; fim?: string } {
+  if (!inicio) return {};
+  const de = new Date(`${dia}T${inicio}`);
+  const ate = fim ? new Date(`${dia}T${fim}`) : new Date(de.getTime() + 60 * 60 * 1000);
+  return { inicio: de.toISOString(), fim: ate.toISOString() };
 }
 
 /** Monta os eventos da camada de tarefas (só as que têm prazo). */
@@ -227,6 +242,7 @@ export function buildEventosTarefas(tarefas: TarefaEventoInput[]): PrazoEvento[]
       subtitulo: t.projetoNome ?? "Tarefa avulsa",
       responsavel: t.responsavel ?? undefined,
       status: t.concluida ? "Concluído" : "",
+      ...horarioDoDia(t.prazo, t.horaInicio, t.horaFim),
     });
   }
 
@@ -282,6 +298,9 @@ export function groupByDia(eventos: PrazoEvento[]): Map<string, PrazoEvento[]> {
     arr.push(e);
     map.set(e.data, arr);
   }
+  // Dia inteiro primeiro, depois por horário (Mês e Agenda listam nesta ordem).
+  const hora = (e: PrazoEvento) => (e.inicio ? Date.parse(e.inicio) : 0);
+  for (const arr of map.values()) arr.sort((a, b) => hora(a) - hora(b));
   return map;
 }
 

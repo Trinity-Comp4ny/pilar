@@ -14,6 +14,8 @@ import { mencionaTodos } from "@/lib/mencoes";
 import { AtividadeComposer } from "@/components/atividades/AtividadeComposerComMencoes";
 import { SeletorResponsaveis } from "@/components/SeletorResponsaveis";
 import { HorasMinutosField } from "@/components/HorasMinutosField";
+import { HorarioTarefa } from "@/components/tarefas/HorarioTarefa";
+import { hhmm, horarioInvalido } from "@/lib/tarefas/horario";
 import {
   Calendar,
   CheckSquare,
@@ -186,6 +188,7 @@ function TarefaFormBody({
   const [retrabalho, setRetrabalho] = useState(tarefa?.retrabalho ?? false);
   const [servicoId, setServicoId] = useState<string | null>(tarefa?.obra_frente_id ?? null);
   const [prazo, setPrazo] = useState(tarefa?.prazo ?? defaultPrazo ?? "");
+  const [horario, setHorario] = useState({ inicio: hhmm(tarefa?.hora_inicio), fim: hhmm(tarefa?.hora_fim) });
   const [horas, setHoras] = useState<number | null>(tarefa?.horas_estimadas ?? null);
   const [horasReais, setHorasReais] = useState<number | null>(tarefa?.horas_reais ?? null);
   const [labels, setLabels] = useState<string[]>(tarefa?.labels ?? []);
@@ -234,6 +237,7 @@ function TarefaFormBody({
       tituloRef.current?.focus();
       return;
     }
+    if (prazo && horarioInvalido(horario.inicio, horario.fim)) return;
     const tarefaId = await onSave({
       titulo: titulo.trim(),
       descricao: descricao.trim() || null,
@@ -247,6 +251,8 @@ function TarefaFormBody({
       // Só manda o serviço quando o formulário o oferece: fora da obra o campo nem existe.
       ...(servicosObra ? { obra_frente_id: servicoId } : {}),
       prazo: prazo || null,
+      hora_inicio: (prazo && horario.inicio) || null,
+      hora_fim: (prazo && horario.inicio && horario.fim) || null,
       horas_estimadas: horas,
       horas_reais: horasReais,
       labels,
@@ -360,6 +366,17 @@ function TarefaFormBody({
 
               <Prop icon={Calendar} label="Prazo">
                 <DatePicker value={prazo || undefined} atalhosDePrazo onChange={setPrazo} placeholder="Sem prazo" />
+              </Prop>
+
+              <Prop icon={Clock} label="Horário" className="md:col-span-2">
+                <div className="md:max-w-xs">
+                  <HorarioTarefa
+                    inicio={horario.inicio}
+                    fim={horario.fim}
+                    disabled={readOnly || !prazo}
+                    onChange={(inicio, fim) => setHorario({ inicio, fim })}
+                  />
+                </div>
               </Prop>
 
               <Prop icon={FolderOpen} label="Projeto" className="md:col-span-2">
