@@ -11,6 +11,15 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-29 · Disciplinas em grupos recolhíveis e fluxo editado no próprio desenho
+
+**Decisão:** as quatro visões de Disciplinas usam o mesmo desenho (grupos recolhidos, linhas curtas, evidência só quando
+existe). O editor de fluxo mostra só o fluxo desenhado; tocar numa caixa abre a edição dela.
+
+Contexto: retorno do dono no app de staging, aprovado sobre prévias de antes e depois.
+
+---
+
 ## 2026-12-28 · Escritório suspenso pela Pilar tem bloqueio total, sem opção de pagar
 
 **Decisão:** suspensão ou arquivamento manual bloqueia app, portal e Campo; o admin pode exportar os dados e falar com o

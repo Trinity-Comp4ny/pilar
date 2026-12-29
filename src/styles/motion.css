@@ -488,3 +488,19 @@
     }
   }
 }
+
+/* Fluxo desenhado: o traço caminha no sentido das etapas. */
+@keyframes fluxo-caminha {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.fluxo-traco {
+  stroke-dasharray: 6 4;
+  animation: fluxo-caminha 1.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fluxo-traco {
+    animation: none;
+  }
+}
