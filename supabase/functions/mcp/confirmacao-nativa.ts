@@ -76,6 +76,22 @@ export function pedirSim(mensagem: string, requestState: string) {
   };
 }
 
+// "nome_do_campo" vira "Nome do campo"; referências mostram o nome, não o UUID.
+function descreverCadastro(resultado: Record<string, unknown>): string {
+  const antes = (resultado.antes ?? null) as Record<string, unknown> | null;
+  const depois = (resultado.depois ?? {}) as Record<string, unknown>;
+  const nomes = (resultado.nomes ?? {}) as Record<string, unknown>;
+  const linhas = Object.entries(depois).map(([campo, valor]) => {
+    const rotulo = campo.replace(/_id$/, "").replaceAll("_", " ");
+    const novo = nomes[campo] ?? valor ?? "vazio";
+    const prefixo = `• ${rotulo.charAt(0).toUpperCase()}${rotulo.slice(1)}: `;
+    return antes ? `${prefixo}${antes[campo] ?? "vazio"} → ${novo}` : `${prefixo}${novo}`;
+  });
+  const [assunto, verbo] = String(resultado.acao).split("_");
+  const titulo = `${verbo === "editar" ? "Alterar" : "Registrar"} ${assunto} "${resultado.titulo ?? ""}"`;
+  return `Confirmar na Pilar?\n${titulo}\n${linhas.join("\n")}`.slice(0, 3900);
+}
+
 const CAMPOS_LEAD = [
   ["empresa_lead", "Empresa"],
   ["email", "E-mail"],
@@ -121,6 +137,7 @@ export function descreverMudanca(resultado: Record<string, unknown>, nomeDoProje
   const destino = String(resultado.status_destino ?? "");
   const rotulo: Record<string, string> = { a_fazer: "A fazer", fazendo: "Fazendo", concluida: "Concluída" };
   const nome = (status: unknown) => rotulo[String(status)] ?? String(status);
+  if (resultado.dominio !== undefined) return descreverCadastro(resultado);
   if (resultado.lead !== undefined) return descreverLead(resultado);
   if (resultado.depois) return descreverEdicao(resultado);
   if (Array.isArray(resultado.itens)) {

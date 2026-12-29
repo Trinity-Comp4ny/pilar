@@ -55,6 +55,14 @@ import {
   FERRAMENTA_NOVO_LEAD,
   permissaoLeadAtiva,
 } from "./ferramenta-lead.ts";
+import {
+  DOMINIOS,
+  executarCadastro,
+  ferramentasCadastro,
+  NOME_BUSCAR,
+  NOME_PREPARAR,
+  permissoesCadastro,
+} from "./ferramenta-cadastro.ts";
 import { executarConfirmacao, FERRAMENTA_CONFIRMAR } from "./ferramenta-confirmar.ts";
 import {
   cabecalhoNaoAutorizado,
@@ -261,6 +269,8 @@ serve(
             leadHabilitado ? permissaoLeadAtiva(comoUsuario, clientId) : false,
           ])
         : [false, false, false, false];
+    const cadastrosAutorizados =
+      !bloqueio && sessionId && leadHabilitado ? await permissoesCadastro(comoUsuario, clientId) : [];
     const capacidades = montarCapacidades({
       bloqueado: !!bloqueio,
       sessao: !!sessionId,
@@ -272,7 +282,9 @@ serve(
       projetoAutorizado,
       tarefaAutorizado,
       leadAutorizado,
+      cadastrosAutorizados,
     });
+    const cadastros = ferramentasCadastro(DOMINIOS.filter((d) => anunciaFerramenta(capacidades[d])));
     const ferramentas = [
       ...DESCRICOES,
       FERRAMENTA_CAPACIDADES,
@@ -282,7 +294,8 @@ serve(
         ? [FERRAMENTA_TAREFA_STATUS, FERRAMENTA_NOVA_TAREFA, FERRAMENTA_EDITAR_TAREFA]
         : []),
       ...(anunciaFerramenta(capacidades.leads) ? [FERRAMENTA_NOVO_LEAD, FERRAMENTA_ETAPA_LEAD] : []),
-      ...(anunciaFerramenta(capacidades.projetos) || anunciaFerramenta(capacidades.leads)
+      ...cadastros,
+      ...(anunciaFerramenta(capacidades.projetos) || anunciaFerramenta(capacidades.leads) || cadastros.length > 0
         ? [FERRAMENTA_CONFIRMAR]
         : []),
     ];
@@ -290,7 +303,8 @@ serve(
     const semAutorizacao = [
       ...(capacidades.financeiro === "disponivel" ? [] : [FERRAMENTA_FINANCEIRA.name]),
       ...(capacidades.projetos === "disponivel" ? [] : [FERRAMENTA_PROJETO_STATUS.name]),
-      ...(capacidades.projetos === "disponivel" || capacidades.leads === "disponivel"
+      ...(cadastrosAutorizados.length > 0 ? [] : [NOME_PREPARAR, NOME_BUSCAR]),
+      ...(capacidades.projetos === "disponivel" || capacidades.leads === "disponivel" || cadastrosAutorizados.length > 0
         ? []
         : [FERRAMENTA_CONFIRMAR.name]),
       ...(capacidades.leads === "disponivel" ? [] : [FERRAMENTA_NOVO_LEAD.name, FERRAMENTA_ETAPA_LEAD.name]),
@@ -311,7 +325,7 @@ serve(
       instrucoes:
         "Consulte consultar_capacidades para saber o que este aplicativo pode realizar. " +
         "Não presuma que o conector é apenas de leitura. Use somente as ferramentas anunciadas. " +
-        "Status de tarefa e de projeto, criar ou editar tarefa, e criar lead ou mudar a etapa dele: prepare, mostre o que vai mudar, pergunte e só confirme com o sim do usuário. " +
+        "Status de tarefa e de projeto, criar ou editar tarefa, criar lead ou mudar a etapa dele, e os cadastros de preparar_cadastro: prepare, mostre o que vai mudar, pergunte e só confirme com o sim do usuário. " +
         "Acima de 5 mudanças e tudo que envolve dinheiro é aprovado na Pilar. " +
         "Para totais, períodos e comparações use consultar_dados (listar_dados_disponiveis mostra fontes e campos). Use só os números devolvidos, diga o critério e avise sobre as lacunas: são registros que ficaram fora da conta por falta de dado. " +
         "Nunca afirme que um pedido pendente foi executado. Consulte buscar_projetos para resolver nomes ou códigos antes de preparar uma mudança.",
@@ -328,78 +342,87 @@ serve(
           return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
         const inicio = Date.now();
         const resultado =
-          nome === FERRAMENTA_NOVO_LEAD.name || nome === FERRAMENTA_ETAPA_LEAD.name
-            ? capacidades.leads === "disponivel"
-              ? await executarPreparacaoLead(
-                  comoUsuario,
-                  admin,
-                  { empresaId, usuarioId: user.id, clientId, sessionId },
-                  nome,
-                  argumentos
-                )
-              : resultadoErro(recusa(capacidades.leads, "Leads"))
-            : nome === FERRAMENTA_NOVA_TAREFA.name || nome === FERRAMENTA_EDITAR_TAREFA.name
-              ? capacidades.tarefas === "disponivel"
-                ? await executarPreparacaoEdicaoTarefa(
+          (nome === NOME_PREPARAR || nome === NOME_BUSCAR) && cadastros.length > 0
+            ? await executarCadastro(
+                admin,
+                { empresaId, usuarioId: user.id, clientId, sessionId },
+                cadastrosAutorizados,
+                nome,
+                argumentos
+              )
+            : nome === FERRAMENTA_NOVO_LEAD.name || nome === FERRAMENTA_ETAPA_LEAD.name
+              ? capacidades.leads === "disponivel"
+                ? await executarPreparacaoLead(
                     comoUsuario,
                     admin,
                     { empresaId, usuarioId: user.id, clientId, sessionId },
                     nome,
                     argumentos
                   )
-                : resultadoErro(recusa(capacidades.tarefas, "Tarefas"))
-              : nome === FERRAMENTA_CONFIRMAR.name
-                ? await executarConfirmacao(
-                    admin,
-                    { empresaId, usuarioId: user.id, clientId, sessionId },
-                    {
-                      tarefa: capacidades.tarefas === "disponivel",
-                      projeto: capacidades.projetos === "disponivel",
-                      lead: capacidades.leads === "disponivel",
-                    },
-                    argumentos,
-                    protocolo && { protocolo, segredo: SUPABASE_SERVICE_ROLE_KEY }
-                  )
-                : nome === FERRAMENTA_FINANCEIRA.name
-                  ? capacidades.financeiro === "disponivel"
-                    ? await executarPreparacaoFinanceira(
-                        comoUsuario,
-                        admin,
-                        { empresaId, usuarioId: user.id, clientId, sessionId },
-                        argumentos
-                      )
-                    : resultadoErro(recusa(capacidades.financeiro, "Financeiro"))
-                  : nome === FERRAMENTA_TAREFA_STATUS.name
-                    ? capacidades.tarefas === "disponivel"
-                      ? await executarPreparacaoTarefaStatus(
+                : resultadoErro(recusa(capacidades.leads, "Leads"))
+              : nome === FERRAMENTA_NOVA_TAREFA.name || nome === FERRAMENTA_EDITAR_TAREFA.name
+                ? capacidades.tarefas === "disponivel"
+                  ? await executarPreparacaoEdicaoTarefa(
+                      comoUsuario,
+                      admin,
+                      { empresaId, usuarioId: user.id, clientId, sessionId },
+                      nome,
+                      argumentos
+                    )
+                  : resultadoErro(recusa(capacidades.tarefas, "Tarefas"))
+                : nome === FERRAMENTA_CONFIRMAR.name
+                  ? await executarConfirmacao(
+                      admin,
+                      { empresaId, usuarioId: user.id, clientId, sessionId },
+                      {
+                        tarefa: capacidades.tarefas === "disponivel",
+                        projeto: capacidades.projetos === "disponivel",
+                        lead: capacidades.leads === "disponivel",
+                        cadastro: cadastrosAutorizados.length > 0,
+                      },
+                      argumentos,
+                      protocolo && { protocolo, segredo: SUPABASE_SERVICE_ROLE_KEY }
+                    )
+                  : nome === FERRAMENTA_FINANCEIRA.name
+                    ? capacidades.financeiro === "disponivel"
+                      ? await executarPreparacaoFinanceira(
                           comoUsuario,
                           admin,
                           { empresaId, usuarioId: user.id, clientId, sessionId },
                           argumentos
                         )
-                      : resultadoErro(recusa(capacidades.tarefas, "Tarefas"))
-                    : nome === FERRAMENTA_PROJETO_STATUS.name
-                      ? capacidades.projetos === "disponivel"
-                        ? await executarPreparacaoProjetoStatus(
+                      : resultadoErro(recusa(capacidades.financeiro, "Financeiro"))
+                    : nome === FERRAMENTA_TAREFA_STATUS.name
+                      ? capacidades.tarefas === "disponivel"
+                        ? await executarPreparacaoTarefaStatus(
                             comoUsuario,
                             admin,
                             { empresaId, usuarioId: user.id, clientId, sessionId },
                             argumentos
                           )
-                        : resultadoErro(recusa(capacidades.projetos, "Projetos"))
-                      : nome === FERRAMENTA_CAPACIDADES.name
-                        ? Object.keys(argumentos).length === 0
-                          ? resultadoOk({
-                              consultas: DESCRICOES.map((d) => d.name),
-                              preparacao: capacidades,
-                              ferramentas_disponiveis: ferramentas
-                                .map((d) => d.name)
-                                .filter((n) => !semAutorizacao.includes(n)),
-                              orientacao:
-                                "Autorize o aplicativo em Configurações > Integrações > Apps de IA. Status, tarefas e leads se confirmam na conversa (até 5); o restante, na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
-                            })
-                          : resultadoErro("Esta ferramenta não recebe argumentos.")
-                        : await executarFerramenta(comoUsuario, nome, argumentos);
+                        : resultadoErro(recusa(capacidades.tarefas, "Tarefas"))
+                      : nome === FERRAMENTA_PROJETO_STATUS.name
+                        ? capacidades.projetos === "disponivel"
+                          ? await executarPreparacaoProjetoStatus(
+                              comoUsuario,
+                              admin,
+                              { empresaId, usuarioId: user.id, clientId, sessionId },
+                              argumentos
+                            )
+                          : resultadoErro(recusa(capacidades.projetos, "Projetos"))
+                        : nome === FERRAMENTA_CAPACIDADES.name
+                          ? Object.keys(argumentos).length === 0
+                            ? resultadoOk({
+                                consultas: DESCRICOES.map((d) => d.name),
+                                preparacao: capacidades,
+                                ferramentas_disponiveis: ferramentas
+                                  .map((d) => d.name)
+                                  .filter((n) => !semAutorizacao.includes(n)),
+                                orientacao:
+                                  "Autorize o aplicativo em Configurações > Integrações > Apps de IA. Status, tarefas, leads e cadastros se confirmam na conversa (até 5); o restante, na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
+                              })
+                            : resultadoErro("Esta ferramenta não recebe argumentos.")
+                          : await executarFerramenta(comoUsuario, nome, argumentos);
         // Trilha de auditoria: quem, de qual app, qual ferramenta. Os argumentos ficam de fora
         // (podem ter nome de cliente) e o resultado também.
         log.info("ferramenta chamada", {

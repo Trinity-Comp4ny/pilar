@@ -52,6 +52,7 @@ function abrir() {
   );
   return userEvent.setup();
 }
+const cadastros = new Set<string>();
 const chave = (nome: string) => screen.findByRole("switch", { name: `${nome}: permitir mudanças` });
 async function decidir(user: ReturnType<typeof userEvent.setup>, acao: string, nome = "Financeiro") {
   await user.click(await chave(nome));
@@ -65,11 +66,12 @@ beforeEach(() => {
   projetosAutorizado = false;
   tarefasAutorizado = false;
   leadsAutorizado = false;
+  cadastros.clear();
   grants = [grant];
   h.isImpersonating = false;
   h.can.mockReturnValue(true);
   h.list.mockImplementation(async () => ({ data: grants, error: null }));
-  h.rpc.mockImplementation(async (nome: string, args: { p_permitir?: boolean }) => {
+  h.rpc.mockImplementation(async (nome: string, args: { p_permitir?: boolean; p_dominio?: string }) => {
     if (nome === "mcp_projetos_permissao") return { data: projetosAutorizado, error: null };
     if (nome === "mcp_tarefas_permissao") return { data: tarefasAutorizado, error: null };
     if (nome === "mcp_leads_permissao") return { data: leadsAutorizado, error: null };
@@ -84,6 +86,12 @@ beforeEach(() => {
     if (nome === "mcp_projetos_definir_permissao") {
       projetosAutorizado = !!args.p_permitir;
       return { data: projetosAutorizado, error: null };
+    }
+    if (nome === "mcp_acao_permissao") return { data: cadastros.has(args.p_dominio!), error: null };
+    if (nome === "mcp_acao_definir_permissao") {
+      if (args.p_permitir) cadastros.add(args.p_dominio!);
+      else cadastros.delete(args.p_dominio!);
+      return { data: !!args.p_permitir, error: null };
     }
     if (nome === "mcp_financeiro_permissao") return { data: autorizado, error: null };
     autorizado = !!args.p_permitir;
@@ -124,6 +132,18 @@ describe("DetalheApp", () => {
     );
   });
 
+  it("cada cadastro tem a própria autorização", async () => {
+    const user = abrir();
+    await decidir(user, "Autorizar", "Clientes");
+    await waitFor(async () => expect(await chave("Clientes")).toBeChecked());
+    expect(h.rpc).toHaveBeenCalledWith("mcp_acao_definir_permissao", {
+      p_client_id: "app1",
+      p_dominio: "clientes",
+      p_permitir: true,
+    });
+    expect(await chave("Propostas")).not.toBeChecked();
+  });
+
   it("tarefas dependem de projetos", async () => {
     const user = abrir();
     expect(await chave("Tarefas")).toBeDisabled();
@@ -139,7 +159,7 @@ describe("DetalheApp", () => {
       { client: { id: "novo", name: "Claude" }, granted_at: "2026-02-03T10:00:00Z" },
     ];
     const user = abrir();
-    expect(await screen.findAllByRole("switch")).toHaveLength(4);
+    expect(await screen.findAllByRole("switch")).toHaveLength(10);
     await user.click(screen.getByRole("button", { name: "Desconectar conexões antigas (1)" }));
     await waitFor(() => expect(h.revoke).toHaveBeenCalledWith({ clientId: "velho" }));
     expect(h.revoke).not.toHaveBeenCalledWith({ clientId: "novo" });

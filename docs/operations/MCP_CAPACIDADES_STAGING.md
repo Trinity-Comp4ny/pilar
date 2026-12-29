@@ -77,6 +77,10 @@ A homologação autenticada com token externo, conta de segundo escritório e re
 
 `preparar_novo_lead` e `preparar_etapa_lead` usam uma autorização própria (Leads), independente de Projetos, e a mesma chave de ambiente de Projetos (só staging). Aplicam depois de `confirmar_mudanca` (tipo `lead`), contam no limite de 5 e podem ser desfeitas na Pilar enquanto o lead não mudar. Ganho, Perdido e valor do lead continuam só na Pilar.
 
+## Cadastros do dia a dia
+
+`preparar_cadastro` e `buscar_cadastro` cobrem clientes, propostas (rascunho, edição e registro de retorno), disciplinas, obras e compras (cotação, material, movimento, diário, impedimento), documentos e pessoas (cargo, telefone, carga semanal). Cada domínio tem a própria autorização. A gravação roda com o papel do usuário, então o RLS da tela vale. Aplica depois de `confirmar_mudanca` (tipo `cadastro`), conta no limite de 5 e pode ser desfeita na Pilar enquanto o registro não mudar. Ficam só na Pilar: preço e valor, envio e aceite de proposta, dados pessoais e de folha, exclusão e o que o cliente enxerga.
+
 ## Confirmação pelo próprio aplicativo (MCP 2026-07-28)
 
 Onde a escrita de projetos está ligada, o conector também atende à versão 2026-07-28. Se o aplicativo declara `elicitation`, `confirmar_mudanca` pede o "sim" direto ao usuário, numa pergunta que o aplicativo desenha, e aplica o que ele responder. Aplicativo que não declara segue como antes: a resposta chega pelo modelo, limitada a 5 mudanças e com desfazer na Pilar. O servidor não consegue provar que uma pessoa tocou no botão; confia no aplicativo, não no modelo.

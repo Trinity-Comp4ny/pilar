@@ -1,3 +1,4 @@
+import { type DominioCadastro, DOMINIOS } from "./ferramenta-cadastro.ts";
 import type { DescricaoFerramenta } from "./protocolo.ts";
 
 export { escritaProjetoStaging } from "../_shared/projeto-status-agentes.ts";
@@ -15,7 +16,8 @@ export function montarCapacidades(p: {
   projetoAutorizado: boolean;
   tarefaAutorizado: boolean;
   leadAutorizado: boolean;
-}): { financeiro: Estado; projetos: Estado; tarefas: Estado; leads: Estado } {
+  cadastrosAutorizados?: readonly DominioCadastro[];
+}): { financeiro: Estado; projetos: Estado; tarefas: Estado; leads: Estado } & Record<DominioCadastro, Estado> {
   const estado = (habilitado: boolean, autorizado: boolean): Estado => {
     if (p.bloqueado) return "escritorio_bloqueado";
     if (!habilitado) return "ambiente_desativado";
@@ -27,6 +29,10 @@ export function montarCapacidades(p: {
     projetos: estado(p.projetoHabilitado, p.projetoAutorizado),
     tarefas: estado(p.tarefaHabilitado, p.tarefaAutorizado),
     leads: estado(p.leadHabilitado, p.leadAutorizado),
+    // Os cadastros seguem a mesma chave de ambiente dos leads.
+    ...(Object.fromEntries(
+      DOMINIOS.map((d) => [d, estado(p.leadHabilitado, p.cadastrosAutorizados?.includes(d) ?? false)])
+    ) as Record<DominioCadastro, Estado>),
   };
 }
 

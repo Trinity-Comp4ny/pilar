@@ -15182,6 +15182,108 @@ export type Database = {
         Returns: undefined
       }
       marcar_novidades_vistas: { Args: never; Returns: undefined }
+      mcp_acao_abrir: {
+        Args: {
+          p_client: string
+          p_dominio: string
+          p_empresa: string
+          p_session: string
+          p_usuario: string
+        }
+        Returns: Json
+      }
+      mcp_acao_buscar: {
+        Args: {
+          p_pai: string
+          p_quem: Json
+          p_session_id: string
+          p_texto: string
+          p_tipo: string
+        }
+        Returns: Json
+      }
+      mcp_acao_concluir: {
+        Args: {
+          p_gravado: Json
+          p_registro: string
+          p_run_id: string
+          p_usuario: string
+        }
+        Returns: undefined
+      }
+      mcp_acao_confirmar: {
+        Args: {
+          p_aprovar?: boolean
+          p_client_id: string
+          p_run_id: string
+          p_session_id: string
+          p_usuario: string
+        }
+        Returns: Json
+      }
+      mcp_acao_def: { Args: { p_acao: string }; Returns: Json }
+      mcp_acao_definir_permissao: {
+        Args: { p_client_id: string; p_dominio: string; p_permitir: boolean }
+        Returns: boolean
+      }
+      mcp_acao_desfazer: { Args: { p_run_id: string }; Returns: Json }
+      mcp_acao_gravar: {
+        Args: {
+          p_acao: string
+          p_dados: Json
+          p_empresa: string
+          p_id: string
+          p_usuario: string
+        }
+        Returns: string
+      }
+      mcp_acao_gravar_documento: {
+        Args: { p_antes: Json; p_id: string }
+        Returns: undefined
+      }
+      mcp_acao_ler: {
+        Args: {
+          p_colunas: string[]
+          p_empresa: string
+          p_id: string
+          p_tabela: string
+        }
+        Returns: Json
+      }
+      mcp_acao_permissao: {
+        Args: { p_client_id: string; p_dominio: string }
+        Returns: boolean
+      }
+      mcp_acao_preparar: {
+        Args: {
+          p_acao: string
+          p_dados: Json
+          p_id: string
+          p_quem: Json
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      mcp_acao_registrar: {
+        Args: {
+          p_chave: string
+          p_empresa: string
+          p_input: Json
+          p_result: Json
+          p_usuario: string
+        }
+        Returns: Json
+      }
+      mcp_acao_travar: {
+        Args: {
+          p_aprovar: boolean
+          p_client_id: string
+          p_run_id: string
+          p_session_id: string
+          p_usuario: string
+        }
+        Returns: Json
+      }
       mcp_financeiro_definir_permissao: {
         Args: { p_client_id: string; p_permitir: boolean }
         Returns: boolean
