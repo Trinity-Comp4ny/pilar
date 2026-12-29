@@ -1,6 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
 import {
   campoProibido,
+  contaPodeExportar,
   iatDoToken,
   limparLinha,
   linhaVisivel,
@@ -101,4 +102,10 @@ Deno.test("lista de tabelas sem duplicata e sem tabela de sistema", () => {
   for (const proibida of ["profiles", "pilar_subscriptions", "audit_logs", "admin_audit_logs", "convites"]) {
     assertEquals((TABELAS_EXPORTADAS as readonly string[]).includes(proibida), false, proibida);
   }
+});
+
+Deno.test("conta desativada não exporta, mesmo com token ainda válido", () => {
+  assertEquals(contaPodeExportar({ desativado_em: null }), true);
+  assertEquals(contaPodeExportar({ desativado_em: "2026-12-29T00:00:00Z" }), false);
+  assertEquals(contaPodeExportar(null), false);
 });
