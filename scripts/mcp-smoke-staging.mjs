@@ -85,6 +85,8 @@ const TASK_WRITE = "preparar_status_tarefa";
 const CONFIRM = "confirmar_mudanca";
 // Criar e editar tarefa: listadas junto com a mudança de status de tarefa.
 const TASK_EDITS = ["preparar_nova_tarefa", "preparar_edicao_tarefa"];
+// Listadas quando Leads pode ser autorizado.
+const LEAD_TOOLS = ["preparar_novo_lead", "preparar_etapa_lead"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function authenticatedChecks(
@@ -119,17 +121,20 @@ async function authenticatedChecks(
   const confirm = list.tools.find((tool) => tool.name === CONFIRM);
   const taskExpected = process.env.PILAR_MCP_SMOKE_EXPECT_TASK_WRITE === "1" && projectExpected;
   check(!!write === listed("financeiro"), "finance preparation listed as the environment allows");
-  check(!!projectWrite === listed("projetos") && !!confirm === listed("projetos"), "project tools listed as allowed");
+  check(!!projectWrite === listed("projetos") && !!confirm === (listed("projetos") || listed("leads")), "project tools listed as allowed");
   check(!!taskWrite === listed("tarefas"), "task preparation listed as the environment allows");
+  const leadTools = list.tools.filter((tool) => LEAD_TOOLS.includes(tool.name));
+  check(leadTools.length === (listed("leads") ? LEAD_TOOLS.length : 0), "lead tools listed as allowed");
   const taskEdits = list.tools.filter((tool) => TASK_EDITS.includes(tool.name));
   check(taskEdits.length === (taskWrite ? TASK_EDITS.length : 0), "task editing listed with task preparation");
   check(
-    list.tools.length === TOOLS.length + [write, projectWrite, taskWrite, confirm, ...taskEdits].filter(Boolean).length,
+    list.tools.length ===
+      TOOLS.length + [write, projectWrite, taskWrite, confirm, ...taskEdits, ...leadTools].filter(Boolean).length,
     "exact allowed tools advertised"
   );
   check(
     list.tools
-      .filter((tool) => ![WRITE, PROJECT_WRITE, TASK_WRITE, CONFIRM, ...TASK_EDITS].includes(tool.name))
+      .filter((tool) => ![WRITE, PROJECT_WRITE, TASK_WRITE, CONFIRM, ...TASK_EDITS, ...LEAD_TOOLS].includes(tool.name))
       .every((tool) => tool.annotations?.readOnlyHint === true),
     "baseline tools are read-only"
   );

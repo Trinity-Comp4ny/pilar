@@ -10,10 +10,12 @@ export function montarCapacidades(p: {
   financeiroHabilitado: boolean;
   projetoHabilitado: boolean;
   tarefaHabilitado: boolean;
+  leadHabilitado: boolean;
   financeiroAutorizado: boolean;
   projetoAutorizado: boolean;
   tarefaAutorizado: boolean;
-}): { financeiro: Estado; projetos: Estado; tarefas: Estado } {
+  leadAutorizado: boolean;
+}): { financeiro: Estado; projetos: Estado; tarefas: Estado; leads: Estado } {
   const estado = (habilitado: boolean, autorizado: boolean): Estado => {
     if (p.bloqueado) return "escritorio_bloqueado";
     if (!habilitado) return "ambiente_desativado";
@@ -24,6 +26,7 @@ export function montarCapacidades(p: {
     financeiro: estado(p.financeiroHabilitado, p.financeiroAutorizado),
     projetos: estado(p.projetoHabilitado, p.projetoAutorizado),
     tarefas: estado(p.tarefaHabilitado, p.tarefaAutorizado),
+    leads: estado(p.leadHabilitado, p.leadAutorizado),
   };
 }
 
@@ -36,7 +39,7 @@ export function anunciaFerramenta(estado: Estado): boolean {
   return estado === "disponivel" || estado === "autorizacao_necessaria";
 }
 
-export function recusa(estado: Estado, area: "Financeiro" | "Projetos" | "Tarefas"): string {
+export function recusa(estado: Estado, area: "Financeiro" | "Projetos" | "Tarefas" | "Leads"): string {
   if (estado !== "autorizacao_necessaria") return "Operação indisponível neste momento. Nada mudou.";
   return `Ligue ${area} para este app na Pilar, em Configurações > Integrações > Apps de IA, e peça de novo. Nada mudou.`;
 }

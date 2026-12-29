@@ -14,12 +14,14 @@ const TIPOS: Record<string, string> = {
   mcp_projeto_status: "Mudar status de projeto",
   mcp_tarefa_status: "Mudar status de tarefas",
   mcp_tarefa_edicao: "Mudar tarefa",
+  mcp_lead: "Mudar lead",
   mcp_lancamento_financeiro: "Registrar lançamento",
 };
 const DESFAZER = {
   mcp_projeto_status: "mcp_projetos_desfazer",
   mcp_tarefa_status: "mcp_tarefas_desfazer",
   mcp_tarefa_edicao: "mcp_tarefa_edicao_desfazer",
+  mcp_lead: "mcp_lead_desfazer",
 } as const;
 const ULTIMOS = 3;
 const PAGINA = 20;
@@ -42,15 +44,18 @@ function descrever(pedido: Pedido): string {
     const antes = (r.antes ?? {}) as Record<string, unknown>;
     return `${r.acao === "criar" ? "Criar" : "Editar"} tarefa: ${depois.titulo ?? antes.titulo ?? ""}`;
   }
+  if (pedido.agent_type === "mcp_lead") return `${r.acao === "criar" ? "Criar" : "Mover"} lead: ${r.lead ?? ""}`;
   return TIPOS[pedido.agent_type];
 }
 
 function situacao(pedido: Pedido): [StatusTone, string] {
   const r = resultado(pedido);
   if (r.desfeito_em) return ["neutral", "Desfeito"];
-  // Edição de tarefa só se confirma na conversa: não há o que aprovar aqui.
+  // Tarefa e lead só se confirmam na conversa: não há o que aprovar aqui.
   if (pedido.status === "pending_review")
-    return pedido.agent_type === "mcp_tarefa_edicao" ? ["neutral", "Não confirmado"] : ["warning", "Espera você"];
+    return ["mcp_tarefa_edicao", "mcp_lead"].includes(pedido.agent_type)
+      ? ["neutral", "Não confirmado"]
+      : ["warning", "Espera você"];
   if (pedido.status === "rejected") return ["neutral", "Recusado"];
   if (pedido.status === "executed") return ["done", r.via === "conversa" ? "Feito pela conversa" : "Aprovado por você"];
   return ["neutral", "Sem retorno"];

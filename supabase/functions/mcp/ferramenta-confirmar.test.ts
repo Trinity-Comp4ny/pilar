@@ -114,3 +114,12 @@ Deno.test("native confirm: describes a task edit before and after", async () => 
   );
   assertEquals(texto.includes('Tarefa "Planta"\n• Prazo: nenhum → 10/01/2027'), true);
 });
+
+Deno.test("native confirm: describes a lead move", async () => {
+  const { descreverMudanca } = await import("./confirmacao-nativa.ts");
+  const texto = descreverMudanca(
+    { acao: "mover", lead: "Marta", antes: { etapa: "Novo" }, depois: { etapa: "Visita" } },
+    null
+  );
+  assertEquals(texto.includes('Lead "Marta"\n• Etapa: Novo → Visita'), true);
+});

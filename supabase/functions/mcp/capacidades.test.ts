@@ -12,9 +12,11 @@ const base = {
   financeiroHabilitado: true,
   projetoHabilitado: true,
   tarefaHabilitado: true,
+  leadHabilitado: true,
   financeiroAutorizado: false,
   projetoAutorizado: false,
   tarefaAutorizado: false,
+  leadAutorizado: false,
 };
 Deno.test("project beta is off by default and never available outside staging", () => {
   const s = "https://rizaklgstyfrwgmdsldf.supabase.co";
@@ -29,11 +31,13 @@ Deno.test("independent grants do not unlock the other domain", () => {
     financeiro: "autorizacao_necessaria",
     projetos: "disponivel",
     tarefas: "autorizacao_necessaria",
+    leads: "autorizacao_necessaria",
   });
   assertEquals(montarCapacidades({ ...base, financeiroAutorizado: true }), {
     financeiro: "disponivel",
     projetos: "autorizacao_necessaria",
     tarefas: "autorizacao_necessaria",
+    leads: "autorizacao_necessaria",
   });
 });
 Deno.test("environment, real session and company block override grants", () => {
@@ -44,6 +48,7 @@ Deno.test("environment, real session and company block override grants", () => {
     financeiro: "escritorio_bloqueado",
     projetos: "escritorio_bloqueado",
     tarefas: "escritorio_bloqueado",
+    leads: "escritorio_bloqueado",
   });
   assertEquals(FERRAMENTA_CAPACIDADES.annotations.readOnlyHint, true);
 });

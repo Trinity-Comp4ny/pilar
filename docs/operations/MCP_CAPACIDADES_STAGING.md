@@ -73,6 +73,10 @@ A homologação autenticada com token externo, conta de segundo escritório e re
 
 `preparar_nova_tarefa` e `preparar_edicao_tarefa` mexem em título, prazo e um responsável, uma tarefa por vez, com a mesma autorização de Tarefas. Só aplicam depois de `confirmar_mudanca` (tipo `edicao_tarefa`), contam no limite de 5 e podem ser desfeitas na Pilar enquanto a tarefa não mudar. Acima do limite não há aprovação na Pilar: nada muda e o usuário tenta depois.
 
+## Criar lead e mudar etapa
+
+`preparar_novo_lead` e `preparar_etapa_lead` usam uma autorização própria (Leads), independente de Projetos, e a mesma chave de ambiente de Projetos (só staging). Aplicam depois de `confirmar_mudanca` (tipo `lead`), contam no limite de 5 e podem ser desfeitas na Pilar enquanto o lead não mudar. Ganho, Perdido e valor do lead continuam só na Pilar.
+
 ## Confirmação pelo próprio aplicativo (MCP 2026-07-28)
 
 Onde a escrita de projetos está ligada, o conector também atende à versão 2026-07-28. Se o aplicativo declara `elicitation`, `confirmar_mudanca` pede o "sim" direto ao usuário, numa pergunta que o aplicativo desenha, e aplica o que ele responder. Aplicativo que não declara segue como antes: a resposta chega pelo modelo, limitada a 5 mudanças e com desfazer na Pilar. O servidor não consegue provar que uma pessoa tocou no botão; confia no aplicativo, não no modelo.

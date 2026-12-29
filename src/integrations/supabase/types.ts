@@ -15136,6 +15136,26 @@ export type Database = {
         Args: { p_aprovar: boolean; p_run_id: string }
         Returns: Json
       }
+      mcp_lead_confirmar: {
+        Args: {
+          p_aprovar?: boolean
+          p_client_id: string
+          p_run_id: string
+          p_session_id: string
+          p_usuario: string
+        }
+        Returns: Json
+      }
+      mcp_lead_desfazer: { Args: { p_run_id: string }; Returns: Json }
+      mcp_lead_preparar: {
+        Args: { p_rascunho: Json; p_session_id: string }
+        Returns: Json
+      }
+      mcp_leads_definir_permissao: {
+        Args: { p_client_id: string; p_permitir: boolean }
+        Returns: boolean
+      }
+      mcp_leads_permissao: { Args: { p_client_id: string }; Returns: boolean }
       mcp_projetos_confirmar: {
         Args: {
           p_aprovar?: boolean

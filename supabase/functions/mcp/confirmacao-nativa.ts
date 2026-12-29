@@ -76,6 +76,25 @@ export function pedirSim(mensagem: string, requestState: string) {
   };
 }
 
+const CAMPOS_LEAD = [
+  ["empresa_lead", "Empresa"],
+  ["email", "E-mail"],
+  ["contato", "Telefone"],
+  ["origem", "Origem"],
+  ["etapa", "Etapa"],
+] as const;
+
+function descreverLead(resultado: Record<string, unknown>): string {
+  const antes = (resultado.antes ?? {}) as Record<string, unknown>;
+  const depois = (resultado.depois ?? {}) as Record<string, unknown>;
+  const criar = resultado.acao === "criar";
+  const linhas = criar
+    ? CAMPOS_LEAD.filter(([campo]) => campo in depois).map(([campo, rotulo]) => `• ${rotulo}: ${depois[campo]}`)
+    : [`• Etapa: ${antes.etapa ?? "nenhuma"} → ${depois.etapa}`];
+  const titulo = `${criar ? "Novo lead" : "Lead"} "${resultado.lead}"`;
+  return `Confirmar na Pilar?\n${titulo}\n${linhas.join("\n")}`.slice(0, 3900);
+}
+
 const CAMPOS = [
   ["titulo", "Título"],
   ["prazo", "Prazo"],
@@ -102,6 +121,7 @@ export function descreverMudanca(resultado: Record<string, unknown>, nomeDoProje
   const destino = String(resultado.status_destino ?? "");
   const rotulo: Record<string, string> = { a_fazer: "A fazer", fazendo: "Fazendo", concluida: "Concluída" };
   const nome = (status: unknown) => rotulo[String(status)] ?? String(status);
+  if (resultado.lead !== undefined) return descreverLead(resultado);
   if (resultado.depois) return descreverEdicao(resultado);
   if (Array.isArray(resultado.itens)) {
     const linhas = (resultado.itens as Record<string, unknown>[]).map(
