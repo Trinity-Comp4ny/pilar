@@ -21,6 +21,8 @@ const DOMINIOS = [
   { dominio: "obras", nome: "Obras e compras", como: "Confirma na conversa" },
   { dominio: "documentos", nome: "Documentos", como: "Confirma na conversa" },
   { dominio: "pessoas", nome: "Pessoas", como: "Confirma na conversa" },
+  { dominio: "novos_projetos", nome: "Novos projetos", como: "Confirma na conversa" },
+  { dominio: "apoio_financeiro", nome: "Fornecedores e categorias", como: "Confirma na conversa" },
   { dominio: "financeiro", nome: "Financeiro", como: "Aprova na Pilar" },
 ] as const;
 
@@ -31,6 +33,8 @@ const MODULO = {
   tarefas: "projetos",
   disciplinas: "projetos",
   documentos: "projetos",
+  novos_projetos: "projetos",
+  apoio_financeiro: "financeiro",
 } as const;
 
 type Props = {

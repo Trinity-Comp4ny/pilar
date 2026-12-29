@@ -27,6 +27,7 @@ const DESFAZER = {
 } as const;
 const ASSUNTOS: Record<string, string> = {
   cotacao: "cotação",
+  centro_custo: "centro de custo",
   diario: "diário de obra",
 };
 const ULTIMOS = 3;
@@ -52,7 +53,9 @@ function descrever(pedido: Pedido): string {
   }
   if (pedido.agent_type === "mcp_lead") return `${r.acao === "criar" ? "Criar" : "Mover"} lead: ${r.lead ?? ""}`;
   if (pedido.agent_type === "mcp_acao") {
-    const [assunto, verbo] = String(r.acao).split("_");
+    const partes = String(r.acao).split("_");
+    const verbo = partes.pop();
+    const assunto = partes.join("_");
     const nome = ASSUNTOS[assunto] ?? assunto;
     return `${verbo === "editar" ? "Editar" : "Registrar"} ${nome}: ${r.titulo ?? ""}`;
   }

@@ -116,6 +116,12 @@ label, aprovar, clicar num link).
 - Imagem para ele ver vai inline (arquivo enviado na conversa ou artifact), não como
   caminho local.
 
+## Chat e conector MCP andam juntos (REGRA DO DONO)
+
+Ação nova ou melhorada no chat (`ai-chat`) sai também no conector (`mcp`), e o contrário, com os mesmos campos e
+regras. Registrar em `supabase/functions/_shared/catalogo-acoes.ts`; diferença que fica precisa de motivo escrito lá.
+`src/lib/catalogoAcoes.test.ts` reprova ação fora do catálogo.
+
 ## Documentação
 
 Toda a documentação vive em `docs/`, organizada por tema com índices navegáveis.
