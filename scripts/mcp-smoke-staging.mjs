@@ -121,7 +121,10 @@ async function authenticatedChecks(
   const confirm = list.tools.find((tool) => tool.name === CONFIRM);
   const taskExpected = process.env.PILAR_MCP_SMOKE_EXPECT_TASK_WRITE === "1" && projectExpected;
   check(!!write === listed("financeiro"), "finance preparation listed as the environment allows");
-  check(!!projectWrite === listed("projetos") && !!confirm === (listed("projetos") || listed("leads")), "project tools listed as allowed");
+  check(
+    !!projectWrite === listed("projetos") && !!confirm === (listed("projetos") || listed("leads")),
+    "project tools listed as allowed"
+  );
   check(!!taskWrite === listed("tarefas"), "task preparation listed as the environment allows");
   const leadTools = list.tools.filter((tool) => LEAD_TOOLS.includes(tool.name));
   check(leadTools.length === (listed("leads") ? LEAD_TOOLS.length : 0), "lead tools listed as allowed");
