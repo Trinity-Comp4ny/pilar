@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Planta } from "@/pages/obras/lib/planta";
+import type { Planta } from "@/lib/planta";
 import { ambientesQueFaltam, montarPassaporte, quemFezDasFrentes, type DadosPassaporte } from "./conteudo";
 import { ambiente, foto, item, obraExemplo } from "./exemplos.fixture";
 
@@ -45,7 +45,10 @@ describe("montarPassaporte", () => {
 
   it("página do ambiente junta fotos de mesma legenda e data", () => {
     expect(c.ambientes[0]).toEqual({
+      id: "a1",
       nome: "Cozinha",
+      rotulo: "Cozinha",
+      resumo: "3 fotos · 2 itens",
       detalhe: "Térreo · 18 m²",
       fotos: [
         { paths: ["1.jpg", "2.jpg"], legenda: "Parede da pia", data: "26/11/2026" },
@@ -53,6 +56,7 @@ describe("montarPassaporte", () => {
       ],
       materiais: [["Piso", "Porcelanato", "Portobello"]],
       garantias: [["Bancada", "", "até 10/12/2027"]],
+      manutencao: [],
       observacoes: "Três caixas no depósito.",
     });
   });

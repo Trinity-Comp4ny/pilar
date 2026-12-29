@@ -2322,6 +2322,30 @@ export const usoDosCadastros = Object.entries({
 }).map(([cadastro_id, usos]) => ({ cadastro_id, usos }));
 
 /** Planta de exemplo: nome, retângulo em metros e as cinco etapas (vazio = ninguém marcou). */
+/** O que o cliente vê e a situação do envio (SPEC 222): uma cópia de 18/12, com a obra mexida depois. */
+export function passaporteNoPortal(comPlanta) {
+  const p = passaporteDaObra();
+  return {
+    conteudo: {
+      obra: {
+        nome: "Reforma Parque das Águas",
+        localizacao: "Rua das Acácias, 120",
+        cidade: "São Paulo",
+        data_fim_real: null,
+        data_fim_prevista: "2027-03-20",
+        responsavel: { nome: "Marina Duarte" },
+      },
+      ambientes: p.obra_passaporte_ambiente,
+      itens: p.obra_passaporte_item,
+      fotos: p.obra_passaporte_foto,
+    },
+    planta: comPlanta ? plantaDaObra : null,
+    planta_lida_em: null,
+    enviado_em: "2026-12-18T19:00:00Z",
+    escritorio: { nome: "Escritório Exemplo", logo_url: null },
+  };
+}
+
 /** Passaporte da ob1 pela metade: Cozinha cheia, Banho 1 começado, Varanda sem nada (SPEC 221). */
 function passaporteDaObra() {
   const comum = { empresa_id: EMPRESA, obra_id: "ob1", created_at: "2026-12-18T12:00:00Z" };

@@ -27,6 +27,12 @@ Deno.test("só registros também vale", () => {
   assertEquals(r.ok && [r.data.foto_ids, r.data.registro_ids], [[], [foto]]);
 });
 
+Deno.test("só o passaporte também vale, com id de obra válido", () => {
+  const r = lerEntrada({ session_token: "s", passaporte_obra_id: foto });
+  assertEquals(r.ok && r.data.passaporte_obra_id, foto);
+  assertEquals(lerEntrada({ session_token: "s", passaporte_obra_id: "x" }).ok, false);
+});
+
 Deno.test("registro_ids grande demais ou com id inválido: registro_ids inválido", () => {
   const muitos = Array.from({ length: MAX_REGISTROS + 1 }, () => foto);
   assertEquals(lerEntrada({ session_token: "s", registro_ids: muitos }), { ok: false, error: "registro_ids inválido" });

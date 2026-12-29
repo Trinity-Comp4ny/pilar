@@ -110,3 +110,6 @@ export function rotuloDoDia(iso: string, hoje: Date = new Date()): string {
   if (diff === 1) return `Ontem, ${curto}`;
   return `${DIAS[dia.getDay()]}, ${curto}`;
 }
+
+/** Bucket privado das fotos do diário de obra. */
+export const BUCKET_FOTO_REGISTRO = "obra-campo";

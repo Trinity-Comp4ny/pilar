@@ -6,8 +6,8 @@ import { RowActions } from "@/components/data/RowActions";
 import { formatNumber } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { BlocoDeFotos, BlocoDeItens } from "./Blocos";
-import type { AmbientePassaporte, DadosPassaporte } from "./conteudo";
-import type { EdicaoDoPassaporte } from "./usePassaporte";
+import type { AmbientePassaporte, DadosPassaporte } from "@/lib/passaporte/conteudo";
+import type { EdicaoDoPassaporte } from "./useEditarPassaporte";
 
 interface Props {
   obraId: string;

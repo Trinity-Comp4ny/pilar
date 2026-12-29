@@ -6830,6 +6830,71 @@ export type Database = {
           },
         ]
       }
+      obra_passaporte_envio: {
+        Row: {
+          conteudo: Json
+          empresa_id: string
+          enviado_em: string
+          enviado_por: string | null
+          obra_id: string
+          planta: Json | null
+          planta_lida_em: string | null
+          vista_em: string | null
+          vista_por_nome: string | null
+        }
+        Insert: {
+          conteudo: Json
+          empresa_id: string
+          enviado_em?: string
+          enviado_por?: string | null
+          obra_id: string
+          planta?: Json | null
+          planta_lida_em?: string | null
+          vista_em?: string | null
+          vista_por_nome?: string | null
+        }
+        Update: {
+          conteudo?: Json
+          empresa_id?: string
+          enviado_em?: string
+          enviado_por?: string | null
+          obra_id?: string
+          planta?: Json | null
+          planta_lida_em?: string | null
+          vista_em?: string | null
+          vista_por_nome?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_passaporte_envio_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_envio_enviado_por_fkey"
+            columns: ["enviado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_envio_enviado_por_fkey"
+            columns: ["enviado_por"]
+            isOneToOne: false
+            referencedRelation: "v_uso_tokens_usuario_ciclo"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "obra_passaporte_envio_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: true
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_passaporte_foto: {
         Row: {
           ambiente_id: string | null
@@ -15673,6 +15738,23 @@ export type Database = {
         Returns: number
       }
       novidades_publicadas: { Args: never; Returns: Json }
+      obra_passaporte_conteudo: { Args: { p_obra: string }; Returns: Json }
+      obra_passaporte_enviar: {
+        Args: { p_obra: string; p_planta?: Json; p_planta_lida_em?: string }
+        Returns: undefined
+      }
+      obra_passaporte_retirar: { Args: { p_obra: string }; Returns: undefined }
+      obra_passaporte_situacao: {
+        Args: { p_obra: string }
+        Returns: {
+          enviado_em: string
+          mudou: boolean
+          no_portal: boolean
+          planta_lida_em: string
+          vista_em: string
+          vista_por_nome: string
+        }[]
+      }
       obra_projeto_bloqueio: { Args: { p_obra_id: string }; Returns: string }
       obra_relatorio_salvar: {
         Args: { p_obra: string; p_publicar?: boolean; p_texto: string }
@@ -15958,6 +16040,14 @@ export type Database = {
           p_projeto_id?: string
           p_token: string
         }
+        Returns: undefined
+      }
+      portal_passaporte_obra: {
+        Args: { p_com_planta?: boolean; p_obra_id: string; p_token: string }
+        Returns: Json
+      }
+      portal_passaporte_visto: {
+        Args: { p_obra_id: string; p_token: string }
         Returns: undefined
       }
       portal_registrar_pagamento_informado: {

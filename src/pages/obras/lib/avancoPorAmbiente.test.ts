@@ -8,7 +8,7 @@ import {
   textoDoAvanco,
   type AmbienteSalvo,
 } from "./avancoPorAmbiente";
-import type { Planta } from "./planta";
+import type { Planta } from "@/lib/planta";
 
 const marca = (o: Record<string, string>) => Object.entries(o).map(([etapa, situacao]) => ({ etapa, situacao }));
 const salvo = (nome_lido: string, x: number, etapas: Record<string, string>): AmbienteSalvo => ({

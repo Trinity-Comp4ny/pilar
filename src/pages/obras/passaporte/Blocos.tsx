@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDate } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
-import type { DadosPassaporte, FotoPassaporte, ItemPassaporte, TipoItem } from "./conteudo";
+import type { DadosPassaporte, FotoPassaporte, ItemPassaporte, TipoItem } from "@/lib/passaporte/conteudo";
 import { EscolherFotos } from "./EscolherFotos";
 import { ItemDialog } from "./ItemDialog";
-import { useFotosAssinadas, type EdicaoDoPassaporte } from "./usePassaporte";
+import { useFotosAssinadas, type EdicaoDoPassaporte } from "./useEditarPassaporte";
 
 export function Bloco({ titulo, acoes, children }: { titulo: string; acoes?: ReactNode; children: ReactNode }) {
   return (

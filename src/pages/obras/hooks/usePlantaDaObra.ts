@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Planta } from "@/pages/obras/lib/planta";
+import type { Planta } from "@/lib/planta";
 import { BUCKET_PROJETO, type ProjetoArquivo } from "./useObraProjetoArquivos";
 
 /**

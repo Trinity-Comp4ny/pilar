@@ -1,29 +1,40 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { carregarLogo, nomeDoPdf } from "@/lib/pdfMarca";
-import type { ObraResumo } from "@/pages/obras/hooks/useObras";
-import { montarPassaporte, type DadosPassaporte } from "./conteudo";
-import { carregarFotos } from "./fotos";
-import { gerarPassaportePdf, type PlantaDoPdf } from "./pdf";
+import { montarPassaporte, type DadosPassaporte, type ObraDoPassaporte } from "@/lib/passaporte/conteudo";
+import { carregarFotos, type AssinarFotos } from "@/lib/passaporte/fotos";
+import { gerarPassaportePdf, type PlantaDoPdf } from "@/lib/passaporte/pdf";
 
 interface Entrada {
-  obra: ObraResumo;
+  obra: ObraDoPassaporte;
   dados: DadosPassaporte;
-  planta: PlantaDoPdf | null;
+  /** Função quando a planta só é buscada na hora de gerar. */
+  planta: PlantaDoPdf | null | (() => Promise<PlantaDoPdf | null>);
   empresa: { nome: string; logoUrl?: string | null };
+  /** Quem dá o endereço das fotos. O portal do cliente passa o dele: lá não há sessão do escritório. */
+  assinar?: AssinarFotos;
 }
 
 /** Gera o PDF no aparelho e baixa. A Pilar não guarda o arquivo. */
 export function useBaixarPassaporte() {
   const [gerando, setGerando] = useState(false);
 
-  const baixar = async ({ obra, dados, planta, empresa }: Entrada) => {
+  const baixar = async ({ obra, dados, planta, empresa, assinar }: Entrada) => {
     setGerando(true);
     try {
       const conteudo = montarPassaporte(obra, dados);
       const paths = conteudo.ambientes.flatMap((a) => a.fotos.flatMap((g) => g.paths));
-      const [logo, imagens] = await Promise.all([carregarLogo(empresa.logoUrl), carregarFotos(paths, conteudo.capa)]);
-      const pdf = await gerarPassaportePdf({ conteudo, escritorio: { nome: empresa.nome, logo }, ...imagens, planta });
+      const [logo, imagens, desenho] = await Promise.all([
+        carregarLogo(empresa.logoUrl),
+        carregarFotos(paths, conteudo.capa, assinar),
+        typeof planta === "function" ? planta() : planta,
+      ]);
+      const pdf = await gerarPassaportePdf({
+        conteudo,
+        escritorio: { nome: empresa.nome, logo },
+        ...imagens,
+        planta: desenho,
+      });
       const url = URL.createObjectURL(pdf);
       const link = document.createElement("a");
       link.href = url;

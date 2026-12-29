@@ -4,9 +4,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { Bloco, BlocoDeItens } from "./Blocos";
-import type { DadosPassaporte } from "./conteudo";
+import type { DadosPassaporte } from "@/lib/passaporte/conteudo";
 import { EscolherFotos } from "./EscolherFotos";
-import { useFotosAssinadas, type EdicaoDoPassaporte } from "./usePassaporte";
+import { useFotosAssinadas, type EdicaoDoPassaporte } from "./useEditarPassaporte";
 
 interface Props {
   obraId: string;

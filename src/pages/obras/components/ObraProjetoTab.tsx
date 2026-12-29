@@ -1,5 +1,5 @@
 import { usePermissions } from "@/hooks/usePermissions";
-import { useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { FileBox, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/EmptyState";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeituraDialog } from "./LeituraDialog";
-import { PlantaViewer } from "./PlantaViewer";
 import { useMarcarEtapa, useNomesDosAmbientes, useRenomearAmbiente } from "@/pages/obras/hooks/useNomesDosAmbientes";
 import { usePlantaDaObra } from "@/pages/obras/hooks/usePlantaDaObra";
 import {
@@ -32,6 +31,9 @@ import {
   useRemoverArquivo,
   type ProjetoArquivo,
 } from "@/pages/obras/hooks/useObraProjetoArquivos";
+
+// O desenho só baixa na obra que tem planta lida.
+const PlantaViewer = lazy(() => import("./PlantaViewer").then((m) => ({ default: m.PlantaViewer })));
 
 type Props = { obraId: string; empresaId: string; canEdit: boolean };
 
@@ -310,28 +312,32 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
     <>
       {temPlanta ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <PlantaViewer
-            planta={planta}
-            nomes={nomes}
-            onRenomear={
-              canEdit
-                ? (pavimento, ambiente, nome) =>
-                    renomear
-                      .mutateAsync({ pavimento, ambiente, nome, salvos: nomes })
-                      .catch(() => toast.error("O nome não foi salvo", { description: "Tente de novo em instantes." }))
-                : undefined
-            }
-            onMarcar={
-              canEdit
-                ? (pavimento, ambiente, etapa, situacao) =>
-                    marcar
-                      .mutateAsync({ pavimento, ambiente, etapa, situacao })
-                      .catch(() =>
-                        toast.error("O andamento não foi salvo", { description: "Tente de novo em instantes." })
-                      )
-                : undefined
-            }
-          />
+          <Suspense fallback={<Esqueleto forma="detalhe" linhas={4} label="Carregando a planta" />}>
+            <PlantaViewer
+              planta={planta}
+              nomes={nomes}
+              onRenomear={
+                canEdit
+                  ? (pavimento, ambiente, nome) =>
+                      renomear
+                        .mutateAsync({ pavimento, ambiente, nome, salvos: nomes })
+                        .catch(() =>
+                          toast.error("O nome não foi salvo", { description: "Tente de novo em instantes." })
+                        )
+                  : undefined
+              }
+              onMarcar={
+                canEdit
+                  ? (pavimento, ambiente, etapa, situacao) =>
+                      marcar
+                        .mutateAsync({ pavimento, ambiente, etapa, situacao })
+                        .catch(() =>
+                          toast.error("O andamento não foi salvo", { description: "Tente de novo em instantes." })
+                        )
+                  : undefined
+              }
+            />
+          </Suspense>
           <aside aria-label="Arquivos do projeto">{painel}</aside>
         </div>
       ) : (

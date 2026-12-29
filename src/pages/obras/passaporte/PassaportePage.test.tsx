@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { fake } from "@/pages/obras/testing/supabaseFake";
-import { ambiente, foto, item, obraExemplo } from "./exemplos.fixture";
+import { ambiente, foto, item, obraExemplo } from "@/lib/passaporte/exemplos.fixture";
 
 vi.mock("@/integrations/supabase/client", async () => ({
   supabase: (await import("@/pages/obras/testing/supabaseFake")).fake.supabase,
@@ -36,13 +36,14 @@ vi.mock("sonner", () => ({ toast }));
 const planta = vi.hoisted(() => ({ valor: null as unknown }));
 vi.mock("@/pages/obras/hooks/usePlantaDaObra", () => ({ usePlantaDaObra: () => ({ data: planta.valor }) }));
 const pdf = vi.hoisted(() => ({ gerar: vi.fn(), fotos: vi.fn() }));
-vi.mock("./pdf", () => ({ gerarPassaportePdf: pdf.gerar }));
-vi.mock("./fotos", () => ({
+vi.mock("@/lib/passaporte/pdf", () => ({ gerarPassaportePdf: pdf.gerar }));
+vi.mock("@/lib/passaporte/fotos", () => ({
   carregarFotos: pdf.fotos,
   assinarFotos: async (paths: string[]) => new Map(paths.map((p) => [p, `https://x/${p}`])),
 }));
 
 import PassaportePage from "./index";
+import "./Montagem"; // a página carrega sob demanda; aqui já fica pronta
 
 const registros = [
   { id: "r2", obra_id: "o1", data_registro: "2026-12-10", fotos: ["solta.jpg"], status: "pronto" },
@@ -290,7 +291,7 @@ describe("Passaporte da obra", () => {
     await waitFor(() => expect(baixar).toBeEnabled());
     fireEvent.click(baixar);
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Passaporte baixado"));
-    expect(pdf.fotos).toHaveBeenCalledWith(["usada.jpg"], null);
+    expect(pdf.fotos).toHaveBeenCalledWith(["usada.jpg"], null, undefined);
     expect(clicar).toHaveBeenCalled();
     clicar.mockRestore();
   });

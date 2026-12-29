@@ -1,5 +1,5 @@
 // Quanto de cada ambiente da planta está pronto, pelas etapas que a equipe marca (spec 220).
-import { nomeSalvo, type Planta, type PlantaAmbiente } from "./planta";
+import { nomeSalvo, type Planta, type PlantaAmbiente } from "@/lib/planta";
 
 export const ETAPAS = [
   { id: "alvenaria", nome: "Alvenaria" },

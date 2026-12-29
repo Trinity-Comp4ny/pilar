@@ -1,6 +1,6 @@
 // Passaporte da obra (SPEC 221): o que o escritório escolheu, na ordem em que o dono vai ler. Função pura, sem PDF.
 import type { Tables } from "@/integrations/supabase/types";
-import { areaDoAmbiente, nomeSalvo, pavimentoComPlanta, type Planta } from "@/pages/obras/lib/planta";
+import { areaDoAmbiente, nomeSalvo, pavimentoComPlanta, type Planta } from "@/lib/planta";
 import { formatDate, formatNumber } from "@/lib/format";
 
 export type AmbientePassaporte = Tables<"obra_passaporte_ambiente">;
@@ -14,7 +14,7 @@ export interface DadosPassaporte {
   fotos: FotoPassaporte[];
 }
 
-interface ObraDoPassaporte {
+export interface ObraDoPassaporte {
   nome: string;
   localizacao: string | null;
   cidade: string | null;
@@ -31,11 +31,18 @@ export interface GrupoDeFotos {
 }
 
 interface PaginaDeAmbiente {
+  id: string;
   nome: string;
+  /** Nome com o pavimento quando há dois iguais. */
+  rotulo: string;
+  /** "2 fotos · 3 itens" */
+  resumo: string;
   detalhe: string;
   fotos: GrupoDeFotos[];
   materiais: string[][];
   garantias: string[][];
+  /** Só na tela: no PDF a manutenção sai junta, numa página só. */
+  manutencao: string[][];
   observacoes: string;
 }
 
@@ -65,7 +72,7 @@ export function nomeDoAmbiente(a: AmbientePassaporte, todos: AmbientePassaporte[
 }
 
 /** Quanto o ambiente já tem. Zero: vai para "Sem registro" em vez de ganhar página. */
-export function contarRegistros(ambiente: AmbientePassaporte, { itens, fotos }: DadosPassaporte) {
+function contarRegistros(ambiente: AmbientePassaporte, { itens, fotos }: DadosPassaporte) {
   const doAmbiente = itens.filter((i) => i.ambiente_id === ambiente.id);
   const nFotos = fotos.filter((f) => f.ambiente_id === ambiente.id).length;
   return {
@@ -73,6 +80,16 @@ export function contarRegistros(ambiente: AmbientePassaporte, { itens, fotos }: 
     itens: doAmbiente.length,
     vazio: !nFotos && !doAmbiente.length && !texto(ambiente.observacoes),
   };
+}
+
+export function resumoDoAmbiente(a: AmbientePassaporte, dados: DadosPassaporte): string {
+  const { fotos, itens, vazio } = contarRegistros(a, dados);
+  if (vazio) return "Sem registro";
+  return (
+    [fotos && `${fotos} ${fotos === 1 ? "foto" : "fotos"}`, itens && `${itens} ${itens === 1 ? "item" : "itens"}`]
+      .filter(Boolean)
+      .join(" · ") || "Só observações"
+  );
 }
 
 function agruparFotos(fotos: FotoPassaporte[]): GrupoDeFotos[] {
@@ -123,7 +140,10 @@ export function montarPassaporte(obra: ObraDoPassaporte, dados: DadosPassaporte)
     ambientes: ambientes.filter(comRegistro).map((a) => {
       const meus = (tipo: TipoItem) => doTipo(tipo).filter((i) => i.ambiente_id === a.id);
       return {
+        id: a.id,
         nome: a.nome,
+        rotulo: nomeDoAmbiente(a, ambientes),
+        resumo: resumoDoAmbiente(a, dados),
         detalhe: junta(a.pavimento, a.area_m2 ? `${formatNumber(Number(a.area_m2), 2)} m²` : ""),
         fotos: agruparFotos(fotos.filter((f) => f.ambiente_id === a.id)),
         materiais: meus("material").map((i) => [texto(i.onde), i.titulo, texto(i.referencia)]),
@@ -132,6 +152,7 @@ export function montarPassaporte(obra: ObraDoPassaporte, dados: DadosPassaporte)
           texto(i.responsavel),
           i.vale_ate ? `até ${validade(i)}` : "",
         ]),
+        manutencao: meus("manutencao").map((i) => [i.titulo, texto(i.frequencia)]),
         observacoes: texto(a.observacoes),
       };
     }),

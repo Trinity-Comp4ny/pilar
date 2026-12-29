@@ -28,7 +28,7 @@ import {
   type Planta,
   type PlantaAmbiente,
   type PlantaPavimento,
-} from "@/pages/obras/lib/planta";
+} from "@/lib/planta";
 import {
   avancosDoPavimento,
   faixaDoAvanco,
