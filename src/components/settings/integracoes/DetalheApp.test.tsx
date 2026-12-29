@@ -28,6 +28,7 @@ const grant = { client: { id: "app1", name: "Assistente" } };
 let autorizado = false;
 let projetosAutorizado = false;
 let tarefasAutorizado = false;
+let leadsAutorizado = false;
 let grants: Array<{ client: { id: string; name?: string }; granted_at?: string }>;
 const historico = vi.fn();
 function Tela() {
@@ -63,6 +64,7 @@ beforeEach(() => {
   autorizado = false;
   projetosAutorizado = false;
   tarefasAutorizado = false;
+  leadsAutorizado = false;
   grants = [grant];
   h.isImpersonating = false;
   h.can.mockReturnValue(true);
@@ -70,6 +72,11 @@ beforeEach(() => {
   h.rpc.mockImplementation(async (nome: string, args: { p_permitir?: boolean }) => {
     if (nome === "mcp_projetos_permissao") return { data: projetosAutorizado, error: null };
     if (nome === "mcp_tarefas_permissao") return { data: tarefasAutorizado, error: null };
+    if (nome === "mcp_leads_permissao") return { data: leadsAutorizado, error: null };
+    if (nome === "mcp_leads_definir_permissao") {
+      leadsAutorizado = !!args.p_permitir;
+      return { data: leadsAutorizado, error: null };
+    }
     if (nome === "mcp_tarefas_definir_permissao") {
       tarefasAutorizado = !!args.p_permitir;
       return { data: tarefasAutorizado, error: null };
@@ -109,6 +116,14 @@ describe("DetalheApp", () => {
     await waitFor(() => expect(screen.queryByText("Aprova na Pilar")).not.toBeInTheDocument());
   });
 
+  it("leads se liga sozinho, sem depender de projetos", async () => {
+    const user = abrir();
+    await decidir(user, "Autorizar", "Leads");
+    await waitFor(() =>
+      expect(h.rpc).toHaveBeenCalledWith("mcp_leads_definir_permissao", { p_client_id: "app1", p_permitir: true })
+    );
+  });
+
   it("tarefas dependem de projetos", async () => {
     const user = abrir();
     expect(await chave("Tarefas")).toBeDisabled();
@@ -124,7 +139,7 @@ describe("DetalheApp", () => {
       { client: { id: "novo", name: "Claude" }, granted_at: "2026-02-03T10:00:00Z" },
     ];
     const user = abrir();
-    expect(await screen.findAllByRole("switch")).toHaveLength(3);
+    expect(await screen.findAllByRole("switch")).toHaveLength(4);
     await user.click(screen.getByRole("button", { name: "Desconectar conexões antigas (1)" }));
     await waitFor(() => expect(h.revoke).toHaveBeenCalledWith({ clientId: "velho" }));
     expect(h.revoke).not.toHaveBeenCalledWith({ clientId: "novo" });

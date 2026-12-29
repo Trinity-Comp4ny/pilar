@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-export type Dominio = "financeiro" | "projetos" | "tarefas";
+export type Dominio = "financeiro" | "projetos" | "tarefas" | "leads";
 export type Conexao = {
   id: string;
   nome: string;
   financeiro: boolean | null;
   projetos: boolean | null;
   tarefas: boolean | null;
+  leads: boolean | null;
 };
 /** O mesmo app registra um cliente novo a cada reconexão: para a pessoa é um só. */
 export type AppDeIa = { nome: string; atual: Conexao; antigas: Conexao[] };
@@ -19,6 +20,7 @@ export async function revogarConexao(clientId: string) {
   for (const rpc of [
     "mcp_financeiro_definir_permissao",
     "mcp_tarefas_definir_permissao",
+    "mcp_leads_definir_permissao",
     "mcp_projetos_definir_permissao",
   ] as const) {
     await supabase.rpc(rpc, { p_client_id: clientId, p_permitir: false }).then(
@@ -42,10 +44,11 @@ export function useAppsDeIa() {
       const recentes = [...data].sort((a, b) => (b.granted_at ?? "").localeCompare(a.granted_at ?? ""));
       const conexoes = await Promise.all(
         recentes.map(async ({ client }): Promise<Conexao> => {
-          const [res, projeto, tarefa] = await Promise.all([
+          const [res, projeto, tarefa, lead] = await Promise.all([
             supabase.rpc("mcp_financeiro_permissao", { p_client_id: client.id }),
             supabase.rpc("mcp_projetos_permissao", { p_client_id: client.id }),
             supabase.rpc("mcp_tarefas_permissao", { p_client_id: client.id }),
+            supabase.rpc("mcp_leads_permissao", { p_client_id: client.id }),
           ]);
           return {
             id: client.id,
@@ -53,6 +56,7 @@ export function useAppsDeIa() {
             financeiro: res.error ? null : res.data === true,
             projetos: projeto.error ? null : projeto.data === true,
             tarefas: tarefa.error ? null : tarefa.data === true,
+            leads: lead.error ? null : lead.data === true,
           };
         })
       );

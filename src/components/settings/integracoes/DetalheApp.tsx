@@ -14,6 +14,7 @@ type Decisao = { acao: "habilitar" | "revogar"; dominio: Dominio };
 const DOMINIOS = [
   { dominio: "projetos", nome: "Projetos", como: "Confirma na conversa" },
   { dominio: "tarefas", nome: "Tarefas", como: "Confirma na conversa" },
+  { dominio: "leads", nome: "Leads", como: "Confirma na conversa" },
   { dominio: "financeiro", nome: "Financeiro", como: "Aprova na Pilar" },
 ] as const;
 
@@ -124,7 +125,9 @@ export function DetalheApp({ app, outras, onMudou, onVerHistorico }: Props) {
           decisao?.acao === "habilitar"
             ? decisao.dominio === "financeiro"
               ? "O app prepara lançamentos. Você aprova cada um na Pilar."
-              : "O app muda status depois do seu sim na conversa. Dá para desfazer aqui."
+              : decisao.dominio === "leads"
+                ? "O app cria leads e muda a etapa depois do seu sim na conversa. Dá para desfazer aqui."
+                : "O app muda status depois do seu sim na conversa. Dá para desfazer aqui."
             : "O app volta a só consultar."
         }
         itemName={app.nome}
