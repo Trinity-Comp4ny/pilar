@@ -108,8 +108,15 @@ function adicionar(nome: string) {
   fireEvent.click(screen.getByRole("combobox", { name: "Adicionar disciplina ao fluxo" }));
   fireEvent.click(screen.getByRole("option", { name: nome }));
 }
-const nomesNaTela = () =>
-  screen.getAllByRole("button", { name: /^Tarefas de / }).map((b) => b.getAttribute("aria-label"));
+/** Disciplinas na ordem em que o desenho as mostra, com a etapa de cada uma. */
+const desenho = () =>
+  screen.getAllByRole("region", { name: /^Etapa / }).map((etapa) =>
+    within(etapa)
+      .getAllByRole("button")
+      .map((b) => b.querySelector("span span")!.textContent)
+  );
+const abrirCaixa = (nome: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${nome}`) }));
+const fechar = () => fireEvent.click(screen.getByRole("button", { name: "Pronto" }));
 
 describe("Fluxos", () => {
   beforeEach(() => {
@@ -184,21 +191,31 @@ describe("Fluxos", () => {
 
   it("monta etapas, paralelas, duração, responsáveis e tarefas e cria", async () => {
     montar("/projetos/fluxos/novo");
-    expect(screen.getByText("Adicione disciplinas para ver o fluxo montado aqui")).toBeInTheDocument();
+    expect(screen.getByText("Adicione a primeira disciplina para desenhar o fluxo")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Nome do fluxo"), { target: { value: "  Comercial " } });
     fireEvent.change(screen.getByLabelText("Descrição"), { target: { value: "Lojas" } });
     adicionar("Arquitetura");
     adicionar("Estrutural");
     adicionar("Elétrica");
     // Sai do fim e passa a começar junto com a primeira.
+    abrirCaixa("Elétrica");
     escolher("Elétrica começa depois de", "Começa o fluxo");
-
-    fireEvent.change(screen.getByLabelText("Dias úteis de Arquitetura"), { target: { value: "10" } });
-    fireEvent.change(screen.getByLabelText("Dias úteis de Estrutural"), { target: { value: "0" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "escolher-responsaveis" })[0]);
     fireEvent.click(screen.getByRole("button", { name: "Tarefas de Elétrica" }));
     fireEvent.click(screen.getByRole("button", { name: "definir-tarefas" }));
+    fechar();
 
+    abrirCaixa("Arquitetura");
+    fireEvent.change(screen.getByLabelText("Dias úteis de Arquitetura"), { target: { value: "10" } });
+    fireEvent.click(screen.getByRole("button", { name: "escolher-responsaveis" }));
+    fechar();
+    abrirCaixa("Estrutural");
+    fireEvent.change(screen.getByLabelText("Dias úteis de Estrutural"), { target: { value: "0" } });
+    fechar();
+
+    // A caixa mostra o que foi definido, sem precisar abrir.
+    expect(screen.getByRole("button", { name: /^Arquitetura/ })).toHaveTextContent("10 dias");
+    expect(screen.getByRole("button", { name: /^Arquitetura/ })).toHaveTextContent("Bruno");
+    expect(desenho()).toEqual([["Arquitetura", "Elétrica"], ["Estrutural"]]);
     fireEvent.click(screen.getByRole("button", { name: "Criar fluxo" }));
     await waitFor(() => expect(fx.criar).toHaveBeenCalled());
     const payload = fx.criar.mock.calls[0][0];
@@ -237,15 +254,19 @@ describe("Fluxos", () => {
     ];
     montar("/projetos/fluxos/f-1");
     const acao = async (nome: string, item: string) => {
-      // Pelo teclado: no jsdom tudo mede zero, e a divisória dos painéis captura o clique.
+      abrirCaixa(nome);
+      // Pelo teclado: no jsdom tudo mede zero e o clique de ponteiro não abre o menu.
       screen.getByRole("button", { name: `Mais ações de ${nome}` }).focus();
       await user.keyboard("{Enter}");
       await user.click(await screen.findByRole("menuitem", { name: item }));
+      // Tirar já fecha a edição; mover a mantém aberta.
+      const pronto = screen.queryByRole("button", { name: "Pronto" });
+      if (pronto) fireEvent.click(pronto);
     };
     await acao("Arquitetura", "Adiar a etapa");
-    expect(nomesNaTela()).toEqual(["Tarefas de Estrutural", "Tarefas de Arquitetura", "Tarefas de Elétrica"]);
+    expect(desenho()).toEqual([["Estrutural"], ["Arquitetura"], ["Elétrica"]]);
     await acao("Elétrica", "Antecipar a etapa");
-    expect(nomesNaTela()).toEqual(["Tarefas de Estrutural", "Tarefas de Elétrica", "Tarefas de Arquitetura"]);
+    expect(desenho()).toEqual([["Estrutural"], ["Elétrica"], ["Arquitetura"]]);
     await acao("Estrutural", "Tirar do fluxo");
     fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
     await waitFor(() => expect(fx.atualizar).toHaveBeenCalled());
@@ -266,7 +287,7 @@ describe("Fluxos", () => {
       fireEvent.click(screen.getByText(/como disciplina nova/));
     };
     digitar("Paisagismo");
-    expect(await screen.findByRole("button", { name: "Tarefas de Paisagismo" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /^Paisagismo/ })).toBeInTheDocument();
     expect(catalogo.criar).toHaveBeenCalledWith("Paisagismo");
     // Já está no fluxo: não cadastra de novo no catálogo.
     digitar("arquitetura");
@@ -274,7 +295,7 @@ describe("Fluxos", () => {
     expect(catalogo.criar).toHaveBeenCalledTimes(1);
   });
 
-  it("dias e pessoas das tarefas mandam na linha", () => {
+  it("dias e pessoas das tarefas mandam na etapa", () => {
     fx.lista = [
       {
         id: "f-1",
@@ -293,10 +314,12 @@ describe("Fluxos", () => {
       },
     ];
     montar("/projetos/fluxos/f-1");
+    expect(screen.getByText("1 disciplina · 7 dias úteis no caminho mais longo")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Arquitetura/ })).toHaveTextContent("7 dias");
+    abrirCaixa("Arquitetura");
     expect(screen.getByLabelText("Dias úteis de Arquitetura")).toHaveValue(7);
     expect(screen.getByLabelText("Dias úteis de Arquitetura")).toBeDisabled();
     expect(screen.getByRole("button", { name: "Tarefas de Arquitetura" })).toHaveTextContent("2 tarefas");
-    expect(screen.getByText("1 disciplina · 7 dias úteis no caminho mais longo")).toBeInTheDocument();
   });
 
   it("editar carrega o fluxo e salva alterações", async () => {
@@ -330,6 +353,27 @@ describe("Fluxos", () => {
     fireEvent.click(screen.getByRole("button", { name: "Criar fluxo" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Erro ao salvar fluxo"));
     expect(screen.getByRole("heading", { name: "Novo fluxo" })).toBeInTheDocument();
+  });
+
+  it("serviço terceirizado aparece na caixa e o desenho arrasta com o mouse", () => {
+    fx.lista = [
+      {
+        id: "f-1",
+        nome: "F",
+        descricao: null,
+        disciplinas: [{ ordem: 1, nome: "Arquitetura", tipo_execucao: "terceirizada" }],
+      },
+    ];
+    montar("/projetos/fluxos/f-1");
+    const caixa = screen.getByRole("button", { name: /^Arquitetura/ });
+    expect(caixa).toHaveTextContent("Serviço terceirizado");
+    expect(caixa).toHaveTextContent("sem prazo");
+    const fundo = caixa.closest("section")!.parentElement!.parentElement!;
+    fundo.scrollBy = vi.fn();
+    fireEvent.pointerMove(fundo, { pointerType: "touch", buttons: 1 });
+    expect(fundo.scrollBy).not.toHaveBeenCalled();
+    fireEvent.pointerMove(fundo, { pointerType: "mouse", buttons: 1 });
+    expect(fundo.scrollBy).toHaveBeenCalled();
   });
 
   it("cancelar volta à lista", () => {

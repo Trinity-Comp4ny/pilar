@@ -1,10 +1,12 @@
+import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FolderOpen } from "lucide-react";
+import { AlertTriangle, ChevronDown, FolderOpen } from "lucide-react";
 import { useAcoesDeConfirmacao } from "@/pages/projetos/components/useAcoesDeConfirmacao";
 import { EvidenciaArquivo, UltimaConfirmacao } from "@/pages/projetos/components/EvidenciaDisciplina";
-import { DataTable, type ColumnDef } from "@/components/data/DataTable";
 import { RowActions } from "@/components/data/RowActions";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { Recolhivel } from "@/components/motion/Recolhivel";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import type { Evidencia } from "@/hooks/useConfirmacoes";
 import { cn } from "@/lib/utils";
 import { DisciplinaStatusBadge } from "@/pages/projetos/components/DisciplinaStatusBadge";
@@ -18,7 +20,7 @@ import { formatDateShort, getDiscDeadlineStatus, getResponsaveisList } from "@/t
 
 function Prazo({ disciplina }: LinhaDisciplina) {
   const prazo = getDiscDeadlineStatus(disciplina);
-  if (!disciplina.data_previsao) return <span className="text-muted-foreground">—</span>;
+  if (!disciplina.data_previsao) return <span className="text-muted-foreground">Sem prazo</span>;
   return (
     <span
       className={cn(
@@ -33,151 +35,132 @@ function Prazo({ disciplina }: LinhaDisciplina) {
   );
 }
 
+const nomesDe = (l: LinhaDisciplina) =>
+  getResponsaveisList(l.disciplina)
+    .map((r) => r.responsavel_nome)
+    .filter(Boolean)
+    .join(", ") || "Sem responsável";
+
 interface Props {
   grupos: GrupoDisciplinas[];
   por: AgrupamentoDisciplina;
   evidencias: Map<string, Evidencia> | undefined;
   canEdit: boolean;
+  abertos: Set<string>;
+  onAlternar: (id: string) => void;
+  /** Ações do grupo (renomear e excluir a disciplina, na visão por disciplina). */
+  acoesDoGrupo?: (grupo: GrupoDisciplinas) => ReactNode;
 }
 
 /**
- * Disciplinas em grupos (por responsável, projeto ou prazo), com a evidência da pasta ligada e quem
- * confirmou por último (SPEC 177). Nada aqui conclui disciplina: a mudança vem de uma pessoa.
+ * Um desenho só para as quatro visões (responsável, projeto, prazo e disciplina): grupos
+ * recolhidos com o andamento à vista e, abertos, uma linha curta por disciplina (SPEC 177).
+ * Evidência e confirmação só aparecem quando existem. Nada aqui conclui disciplina.
  */
-export function DisciplinasAgrupadas({ grupos, por, evidencias, canEdit }: Props) {
+export function DisciplinasAgrupadas({ grupos, por, evidencias, canEdit, abertos, onAlternar, acoesDoGrupo }: Props) {
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
   const confirmacao = useAcoesDeConfirmacao();
 
-  const ev = (l: LinhaDisciplina) => (l.disciplina.id ? evidencias?.get(l.disciplina.id) : undefined);
-
-  const colunas: ColumnDef<LinhaDisciplina>[] = [
-    {
-      key: "disciplina",
-      header: "Disciplina",
-      className: "w-[20%]",
-      mobile: "title",
-      cell: (l) => <span className="font-medium text-foreground">{l.disciplina.disciplina}</span>,
-    },
-    ...(por === "projeto"
-      ? [
-          {
-            key: "responsavel",
-            header: "Responsável",
-            className: "w-[18%] text-ink-soft",
-            mobile: "subtitle" as const,
-            cell: (l: LinhaDisciplina) =>
-              getResponsaveisList(l.disciplina)
-                .map((r) => r.responsavel_nome)
-                .filter(Boolean)
-                .join(", ") || "—",
-          },
-        ]
-      : [
-          {
-            key: "projeto",
-            header: "Projeto",
-            className: "w-[22%]",
-            mobile: "subtitle" as const,
-            cell: (l: LinhaDisciplina) => (
-              <Link
-                to={`/projetos/${l.projeto.id}#disciplinas`}
-                className="text-ink-soft underline-offset-4 hover:text-foreground hover:underline"
-              >
-                {l.projeto.nome}
-              </Link>
-            ),
-          },
-        ]),
-    { key: "prazo", header: "Prazo", className: "w-[110px]", cell: (l) => <Prazo {...l} /> },
-    {
-      key: "status",
-      header: "Status",
-      className: "w-[150px]",
-      mobile: "badge",
-      cell: (l) => (
-        <>
+  const linha = (l: LinhaDisciplina) => {
+    const { id, disciplina } = l.disciplina;
+    const concluida = estaConcluida(l.disciplina);
+    const e = id ? evidencias?.get(id) : undefined;
+    const projeto = (
+      <Link
+        to={`/projetos/${l.projeto.id}#disciplinas`}
+        className="underline-offset-4 hover:text-foreground hover:underline"
+      >
+        {l.projeto.nome}
+      </Link>
+    );
+    const comEvidencia = !concluida && !!e?.fonte;
+    const comConfirmacao = !!(e?.pedido_id || e?.confirmado_em || e?.sem_confirmacao);
+    return (
+      <li
+        key={`${l.projeto.id}-${id ?? disciplina}`}
+        className="grid grid-cols-[minmax(0,1fr)_auto_2rem] items-center gap-x-3 px-4 py-2.5 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_2rem]"
+      >
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-foreground">{por === "disciplina" ? projeto : disciplina}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {por === "projeto" || por === "disciplina" ? nomesDe(l) : projeto}
+            {por === "prazo" && ` · ${nomesDe(l)}`}
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-0.5 text-xs sm:contents">
+          <span className="sm:text-sm">
+            <Prazo {...l} />
+          </span>
           <DisciplinaStatusBadge status={l.disciplina.status} />
-          {isMobile && (
-            <div className="mt-2 space-y-1 text-xs">
-              <p className="text-ink-soft">
-                Prazo: <Prazo {...l} />
-              </p>
-              {!estaConcluida(l.disciplina) && <EvidenciaArquivo e={ev(l)} />}
-              <UltimaConfirmacao e={ev(l)} />
-            </div>
-          )}
-        </>
-      ),
-    },
-    {
-      key: "evidencia",
-      header: "Evidência",
-      className: "w-[18%]",
-      cell: (l) =>
-        estaConcluida(l.disciplina) ? (
-          <span className="text-xs text-muted-foreground">—</span>
-        ) : (
-          <EvidenciaArquivo e={ev(l)} />
-        ),
-    },
-    {
-      key: "confirmado",
-      header: "Última confirmação",
-      className: "w-[18%]",
-      cell: (l) => <UltimaConfirmacao e={ev(l)} />,
-    },
-    {
-      key: "acoes",
-      header: <span className="sr-only">Ações</span>,
-      align: "end",
-      className: "w-12",
-      mobile: "trailing",
-      cell: (l) => {
-        const { id } = l.disciplina;
-        const aberta = canEdit && !!id && !estaConcluida(l.disciplina);
-        return (
-          <RowActions
-            label={`${l.disciplina.disciplina}, ${l.projeto.nome}`}
-            actions={[
-              ...(aberta
-                ? confirmacao.acoes(
-                    { disciplinaId: id, disciplina: l.disciplina.disciplina, projeto: l.projeto.nome },
-                    ev(l)
-                  )
-                : []),
-              {
-                label: "Abrir arquivos do projeto",
-                icon: FolderOpen,
-                onClick: () => navigate(`/projetos/${l.projeto.id}#arquivos`),
-              },
-            ]}
-          />
-        );
-      },
-    },
-  ];
+        </div>
+        <RowActions
+          label={`${disciplina}, ${l.projeto.nome}`}
+          actions={[
+            ...(canEdit && id && !concluida
+              ? confirmacao.acoes({ disciplinaId: id, disciplina, projeto: l.projeto.nome }, e)
+              : []),
+            {
+              label: "Abrir arquivos do projeto",
+              icon: FolderOpen,
+              onClick: () => navigate(`/projetos/${l.projeto.id}#arquivos`),
+            },
+          ]}
+        />
+        {(comEvidencia || comConfirmacao) && (
+          <div className="col-span-full mt-1 flex flex-wrap gap-x-6 gap-y-1">
+            {comEvidencia && <EvidenciaArquivo e={e} />}
+            {comConfirmacao && <UltimaConfirmacao e={e} />}
+          </div>
+        )}
+      </li>
+    );
+  };
 
   return (
-    <div className="space-y-6">
-      {grupos.map((g) => (
-        <section key={g.id} aria-label={g.titulo}>
-          <h3 className="mb-2 flex items-baseline gap-2 px-1 text-sm font-semibold text-foreground">
-            {g.titulo}
-            <span className="text-xs font-normal text-muted-foreground">
-              {g.linhas.length}
-              {g.detalhe && ` · ${g.detalhe}`}
-            </span>
-          </h3>
-          <DataTable
-            columns={colunas}
-            data={{ rows: g.linhas, isPending: false, error: null }}
-            rowKey={(l) => `${g.id}-${l.projeto.id}-${l.disciplina.id ?? l.disciplina.disciplina}`}
-            minWidth="960px"
-            larguraFixa
-          />
-        </section>
-      ))}
+    <div className="space-y-2">
+      {grupos.map((g) => {
+        const aberto = abertos.has(g.id);
+        const total = g.linhas.length;
+        return (
+          <Card key={g.id} role="region" aria-label={g.titulo} className="overflow-hidden">
+            <div className="flex items-center">
+              <button
+                type="button"
+                aria-expanded={aberto}
+                onClick={() => onAlternar(g.id)}
+                className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/30"
+              >
+                <ChevronDown
+                  className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", !aberto && "-rotate-90")}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-foreground">{g.titulo}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {g.concluidas} de {total} {total === 1 ? "concluída" : "concluídas"}
+                  </span>
+                </span>
+                {g.atrasadas > 0 && (
+                  <span className="flex shrink-0 items-center gap-1 rounded-tag bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger-strong">
+                    <AlertTriangle className="h-3 w-3" />
+                    {g.atrasadas} {g.atrasadas === 1 ? "atrasada" : "atrasadas"}
+                  </span>
+                )}
+                {/* O texto "x de y concluídas" já diz isso ao leitor de tela. */}
+                <Progress
+                  aria-hidden
+                  value={(g.concluidas / total) * 100}
+                  className="hidden h-1.5 w-32 shrink-0 sm:block"
+                  indicatorClassName="bg-brand"
+                />
+              </button>
+              {acoesDoGrupo && <div className="pr-3">{acoesDoGrupo(g)}</div>}
+            </div>
+            <Recolhivel aberto={aberto} className="border-t">
+              <ul className="divide-y">{g.linhas.map(linha)}</ul>
+            </Recolhivel>
+          </Card>
+        );
+      })}
       {confirmacao.dialogo}
     </div>
   );

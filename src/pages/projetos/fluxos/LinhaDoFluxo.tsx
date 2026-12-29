@@ -11,9 +11,6 @@ import { TarefasEditor } from "@/pages/projetos/components/TarefasEditor";
 import type { FluxoChecklistItemTemplate, FluxoDisciplinaTemplate } from "@/types/fluxoDisciplinas";
 import type { OpcaoDepoisDe } from "./colunas";
 
-/** Colunas da linha no computador. No celular os campos empilham, cada um com seu rótulo. */
-export const GRADE_DO_FLUXO = "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_6.5rem_minmax(0,1.1fr)_2.25rem] lg:gap-3";
-
 interface Props {
   disciplina: FluxoDisciplinaTemplate;
   dependencia: { opcoes: OpcaoDepoisDe[]; atual: number };
@@ -48,13 +45,13 @@ export function LinhaDoFluxo({
   // Tarefa com dias ou responsável manda na disciplina: o campo da linha vira resultado.
   const duracaoDasTarefas = tarefas.some((t) => (t.duracao_dias_uteis ?? 0) > 0);
   const pessoasDasTarefas = tarefas.some((t) => (t.responsaveis_ids ?? []).length > 0);
-  const rotulo = "text-xs text-muted-foreground lg:sr-only";
+  const rotulo = "text-xs text-muted-foreground";
 
   return (
-    <li className="py-3">
-      <div className={cn("grid grid-cols-2 items-center gap-x-3 gap-y-2 px-1", GRADE_DO_FLUXO)}>
-        <div className="order-1 min-w-0">
-          <p className="text-sm font-medium lg:truncate" title={d.nome}>
+    <li>
+      <div className="grid grid-cols-2 items-center gap-x-3 gap-y-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium " title={d.nome}>
             {d.nome}
           </p>
           <Button
@@ -70,7 +67,7 @@ export function LinhaDoFluxo({
             <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", aberta && "rotate-180")} aria-hidden />
           </Button>
         </div>
-        <div className="order-3 col-span-2 min-w-0 space-y-1 lg:order-2 lg:col-span-1">
+        <div className="order-3 col-span-2 min-w-0 space-y-1">
           <span className={rotulo}>Depois de</span>
           <Select value={String(dependencia.atual)} onValueChange={(v) => onDepoisDe(Number(v))}>
             <SelectTrigger className="h-9 text-left" aria-label={`${d.nome} começa depois de`}>
@@ -85,7 +82,7 @@ export function LinhaDoFluxo({
             </SelectContent>
           </Select>
         </div>
-        <div className="order-4 space-y-1 lg:order-3">
+        <div className="order-4 space-y-1">
           <label htmlFor={`${id}dias`} className={rotulo}>
             Dias úteis<span className="sr-only"> de {d.nome}</span>
           </label>
@@ -109,7 +106,7 @@ export function LinhaDoFluxo({
             </span>
           </div>
         </div>
-        <div className="order-5 min-w-0 space-y-1 lg:order-4">
+        <div className="order-5 min-w-0 space-y-1">
           <span className={rotulo}>Quem faz</span>
           <DisciplinaResponsaveis
             value={pessoasDasTarefas ? responsaveisEfetivos(d).ids : (d.responsaveis_ids ?? [])}
@@ -119,7 +116,7 @@ export function LinhaDoFluxo({
             onChange={onResponsaveis}
           />
         </div>
-        <div className="order-2 lg:order-5">
+        <div className="order-2 justify-self-end">
           <RowActions
             label={d.nome}
             actions={[

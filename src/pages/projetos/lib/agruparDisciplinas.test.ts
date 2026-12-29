@@ -43,7 +43,7 @@ describe("agruparDisciplinas", () => {
       "Sem prazo",
       "Concluídas",
     ]);
-    expect(grupos[0].detalhe).toBeNull();
+    expect(grupos[0].atrasadas).toBe(0);
   });
 
   it("por projeto, ordena por prazo e conta as atrasadas", () => {
@@ -57,7 +57,8 @@ describe("agruparDisciplinas", () => {
       "projeto"
     );
     expect(g.linhas.map((x) => x.disciplina.disciplina)).toEqual(["Hidráulica", "Alfa", "Zeta", "Pronta"]);
-    expect(g.detalhe).toBe("1 atrasada");
+    expect(g.atrasadas).toBe(1);
+    expect(g.concluidas).toBe(1);
   });
 
   it("por responsável, repete a dividida e deixa a sem dono por último", () => {
@@ -69,6 +70,14 @@ describe("agruparDisciplinas", () => {
     } as Partial<DisciplinaResponsavel>);
     const grupos = agruparDisciplinas([l(d("Solta")), l(dividida)], "responsavel");
     expect(grupos.map((g) => g.titulo)).toEqual(["Ana", "Bruno", "Sem responsável"]);
+  });
+
+  it("por disciplina, junta os projetos do mesmo nome", () => {
+    const grupos = agruparDisciplinas([l(d("Elétrica")), l(d("Elétrica")), l(d("Alvenaria"))], "disciplina");
+    expect(grupos.map((g) => [g.titulo, g.linhas.length])).toEqual([
+      ["Alvenaria", 1],
+      ["Elétrica", 2],
+    ]);
   });
 
   it("recortes só valem para disciplina aberta", () => {

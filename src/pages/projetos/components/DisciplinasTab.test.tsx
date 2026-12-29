@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { Projeto } from "@/types/projetos";
 
 // Visão "Disciplinas" da página Projetos: agrupa as atribuições por disciplina, KPIs,
-// busca, filtros por status e projeto, expandir/recolher, cards e tabela, vazio e
+// busca, filtros por status e projeto, expandir/recolher, grupos e linhas, vazio e
 // carregamento; ações de grupo só para quem edita.
 
 vi.mock("@/pages/projetos/components/DisciplinaGrupoAcoes", () => ({
@@ -146,11 +146,28 @@ describe("DisciplinasTab", () => {
     expect(screen.queryByText("Caio")).not.toBeInTheDocument();
   });
 
-  it("separa o status da disciplina do status do projeto", () => {
+  it("a linha mostra o status da disciplina, sem o do projeto", () => {
     montarPorDisciplina();
     fireEvent.click(screen.getByRole("button", { name: /Expandir tudo/ }));
-    expect(screen.getAllByText("Status da disciplina").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Projeto:").length).toBeGreaterThan(0);
+    const eletrica = screen.getByRole("region", { name: "Elétrica" });
+    expect(within(eletrica).getByText("Em andamento")).toBeInTheDocument();
+    expect(screen.queryByText("Projeto:")).not.toBeInTheDocument();
+  });
+
+  it("os grupos começam fechados, com o andamento e as atrasadas à vista", () => {
+    montar();
+    expect(screen.queryByText("Galpão Norte")).not.toBeInTheDocument();
+    const bia = screen.getByRole("region", { name: "Bia" });
+    expect(bia).toHaveTextContent("0 de 1 concluída");
+    expect(bia).toHaveTextContent("1 atrasada");
+  });
+
+  it("trocar de visão fecha os grupos", () => {
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: /Expandir tudo/ }));
+    const visao = screen.getByRole("group", { name: "Agrupar disciplinas por" });
+    fireEvent.click(within(visao).getByRole("button", { name: "Projeto" }));
+    expect(screen.getByRole("button", { name: /Expandir tudo/ })).toBeInTheDocument();
   });
 
   it("expandir um grupo só pelo cabeçalho", () => {
@@ -160,7 +177,7 @@ describe("DisciplinasTab", () => {
     fireEvent.click(screen.getByText("Hidráulica"));
   });
 
-  it("abre por responsável, com uma tabela por pessoa e quem não tem dono no fim", () => {
+  it("abre por responsável, com um grupo por pessoa e quem não tem dono no fim", () => {
     montar();
     expect(screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"))).toEqual([
       "Ana",
@@ -168,6 +185,7 @@ describe("DisciplinasTab", () => {
       "Caio",
       "Sem responsável",
     ]);
+    fireEvent.click(screen.getByRole("button", { name: /^Caio/ }));
     expect(within(screen.getByRole("region", { name: "Caio" })).getByText("Galpão Norte")).toBeInTheDocument();
   });
 
@@ -195,6 +213,7 @@ describe("DisciplinasTab", () => {
       ],
     ]);
     montar();
+    fireEvent.click(screen.getByRole("button", { name: /Expandir tudo/ }));
     expect(screen.getByText("2 arquivos novos")).toBeInTheDocument();
     escolher("Atenção", "Sem confirmação");
     expect(screen.getByText("Elétrica")).toBeInTheDocument();
@@ -211,7 +230,9 @@ describe("DisciplinasTab", () => {
 
   it("pedir confirmação só existe para quem edita e para disciplina aberta", async () => {
     const user = userEvent.setup();
+    const expandir = () => user.click(screen.getByRole("button", { name: /Expandir tudo/ }));
     const { unmount } = montar({ canEdit: true, onChanged: vi.fn() });
+    await expandir();
     await user.click(screen.getByRole("button", { name: "Mais ações de Elétrica, Residência Silva" }));
     await user.click(screen.getByRole("menuitem", { name: "Pedir confirmação" }));
     expect(conf.pedir).toHaveBeenCalledWith("d-Elétrica-Bia");
@@ -219,6 +240,7 @@ describe("DisciplinasTab", () => {
     expect(screen.queryByRole("menuitem", { name: "Pedir confirmação" })).not.toBeInTheDocument();
     unmount();
     montar();
+    await expandir();
     await user.click(screen.getByRole("button", { name: "Mais ações de Elétrica, Residência Silva" }));
     expect(screen.queryByRole("menuitem", { name: "Registrar situação" })).not.toBeInTheDocument();
   });

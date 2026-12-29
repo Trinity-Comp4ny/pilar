@@ -1,9 +1,15 @@
 import type { Evidencia } from "@/hooks/useConfirmacoes";
 import { getDiscDeadlineStatus, getResponsaveisList, type DisciplinaResponsavel, type Projeto } from "@/types/projetos";
 
-export type AgrupamentoDisciplina = "responsavel" | "projeto" | "prazo";
+export type AgrupamentoDisciplina = "responsavel" | "projeto" | "prazo" | "disciplina";
 export type LinhaDisciplina = { projeto: Projeto; disciplina: DisciplinaResponsavel };
-export type GrupoDisciplinas = { id: string; titulo: string; detalhe: string | null; linhas: LinhaDisciplina[] };
+export type GrupoDisciplinas = {
+  id: string;
+  titulo: string;
+  concluidas: number;
+  atrasadas: number;
+  linhas: LinhaDisciplina[];
+};
 
 /** Recortes rápidos por disciplina aberta. */
 export type RecorteDisciplina = "todas" | "atrasadas" | "arquivo_novo" | "sem_confirmacao";
@@ -48,13 +54,14 @@ export function agruparDisciplinas(
 ): GrupoDisciplinas[] {
   const grupos = new Map<string, GrupoDisciplinas & { ordem: number }>();
   const incluir = (id: string, titulo: string, ordem: number, linha: LinhaDisciplina) => {
-    const g = grupos.get(id) ?? { id, titulo, ordem, detalhe: null, linhas: [] };
+    const g = grupos.get(id) ?? { id, titulo, ordem, concluidas: 0, atrasadas: 0, linhas: [] };
     g.linhas.push(linha);
     grupos.set(id, g);
   };
 
   for (const linha of linhas) {
     if (por === "projeto") incluir(linha.projeto.id, linha.projeto.nome, 0, linha);
+    else if (por === "disciplina") incluir(linha.disciplina.disciplina, linha.disciplina.disciplina, 0, linha);
     else if (por === "prazo") {
       const f = faixaDePrazo(linha.disciplina, hoje);
       incluir(f.titulo, f.titulo, f.ordem, linha);
@@ -69,15 +76,11 @@ export function agruparDisciplinas(
 
   return [...grupos.values()]
     .sort((a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo, "pt-BR"))
-    .map(({ ordem: _ordem, ...g }) => {
-      const atrasadas = g.linhas.filter((l) => estaAtrasada(l.disciplina)).length;
-      return {
-        ...g,
-        linhas: [...g.linhas].sort(porPrazo),
-        detalhe:
-          atrasadas > 0 && g.titulo !== "Atrasadas"
-            ? `${atrasadas} ${atrasadas === 1 ? "atrasada" : "atrasadas"}`
-            : null,
-      };
-    });
+    .map(({ ordem: _ordem, ...g }) => ({
+      ...g,
+      linhas: [...g.linhas].sort(porPrazo),
+      concluidas: g.linhas.filter((l) => estaConcluida(l.disciplina)).length,
+      // O grupo "Atrasadas" já diz isso no título.
+      atrasadas: g.titulo === "Atrasadas" ? 0 : g.linhas.filter((l) => estaAtrasada(l.disciplina)).length,
+    }));
 }

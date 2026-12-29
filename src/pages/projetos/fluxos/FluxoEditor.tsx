@@ -1,19 +1,16 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DesenhoDoFluxo } from "./DesenhoDoFluxo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ResponsiveDetailPanels } from "@/components/ui/responsive-detail-panels";
-import { FluxoPipelineGraph, type FluxoPipelineStage } from "@/pages/projetos/components/FluxoPipelineGraph";
 import { toast } from "sonner";
 import type { FluxoDisciplinas, FluxoDisciplinaTemplate, FluxoInsert } from "@/types/fluxoDisciplinas";
-import { duracaoEfetiva, responsaveisEfetivos } from "@/lib/fluxoCascata";
 import { CampoCriavel } from "@/components/forms/CampoCriavel";
 import { useCadastroRapido } from "@/hooks/useCadastroRapido";
 import { normalizar } from "@/lib/ajudaBusca";
-import { cn } from "@/lib/utils";
 import { colocarDepoisDe, colunas, depoisDe, moverEtapa, prazoPrevisto, renumerar } from "./colunas";
-import { GRADE_DO_FLUXO, LinhaDoFluxo } from "./LinhaDoFluxo";
-import { GitBranch } from "lucide-react";
+import { LinhaDoFluxo } from "./LinhaDoFluxo";
 
 interface FluxoEditorProps {
   /** `null` = fluxo novo. O estado nasce daqui: quem monta usa `key` para trocar de fluxo. */
@@ -36,32 +33,6 @@ interface FluxoFormState {
 
 const emptyForm: FluxoFormState = { nome: "", descricao: "", disciplinas: [] };
 
-function buildPreviewStages(disciplinas: FluxoDisciplinaForm[]): FluxoPipelineStage[] {
-  return colunas(disciplinas).map((ordem) => ({
-    key: String(ordem),
-    titulo: `Etapa ${ordem}`,
-    nodes: disciplinas
-      .filter((d) => d.ordem === ordem)
-      .map((d) => {
-        const dias = duracaoEfetiva(d);
-        const resp = responsaveisEfetivos(d);
-        return {
-          key: d._key,
-          titulo: d.nome,
-          status: "nao_iniciado" as const,
-          responsavelNome:
-            d.tipo_execucao === "terceirizada"
-              ? "Serviço terceirizado"
-              : resp.nomes.length
-                ? resp.nomes.join(", ")
-                : undefined,
-          metaLabel: dias ? `${dias} dias úteis` : undefined,
-          checklistLabel: d.checklist_padrao?.length ? `${d.checklist_padrao.length} itens` : undefined,
-        };
-      }),
-  }));
-}
-
 export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, onCancelar }: FluxoEditorProps) {
   const [form, setForm] = useState<FluxoFormState>(() =>
     fluxo
@@ -73,6 +44,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
       : emptyForm
   );
   const criarDisciplina = useCadastroRapido("disciplina");
+  const [aberta, setAberta] = useState<string | null>(null);
 
   const handleSave = () => {
     if (!form.nome.trim()) {
@@ -124,10 +96,7 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
   const selecionaveis = disciplinas.filter((d) => !usedNomes.has(d.nome));
   const ordens = colunas(form.disciplinas);
   const prazo = prazoPrevisto(form.disciplinas);
-  const linhas = form.disciplinas
-    .map((disciplina, indice) => ({ disciplina, indice }))
-    .sort((a, b) => a.disciplina.ordem - b.disciplina.ordem);
-  const previewStages = useMemo(() => buildPreviewStages(form.disciplinas), [form.disciplinas]);
+  const indiceAberto = form.disciplinas.findIndex((d) => d._key === aberta);
 
   return (
     <div className="flex h-[calc(100dvh-8.5rem)] min-h-[32rem] flex-col overflow-hidden rounded-xl border bg-card">
@@ -156,55 +125,25 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
         </div>
       </div>
 
-      <ResponsiveDetailPanels
-        className="flex-1 min-h-0"
-        primaryLabel="Fluxo"
-        secondaryLabel="Prévia"
-        primaryDefaultSize={62}
-        primaryMinSize={40}
-        secondaryDefaultSize={38}
-        secondaryMinSize={25}
-        primary={
-          <div className="h-full space-y-3 overflow-y-auto p-4 md:p-5">
-            {form.disciplinas.length > 0 && (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  {[
-                    `${form.disciplinas.length} ${form.disciplinas.length === 1 ? "disciplina" : "disciplinas"}`,
-                    prazo ? `${prazo} dias úteis no caminho mais longo` : "Informe a duração para ver o prazo",
-                  ].join(" · ")}
-                </p>
-                <div>
-                  <div
-                    aria-hidden
-                    className={cn("hidden border-b px-1 pb-2 text-xs text-muted-foreground lg:grid", GRADE_DO_FLUXO)}
-                  >
-                    <span>Disciplina</span>
-                    <span>Depois de</span>
-                    <span>Duração</span>
-                    <span>Quem faz</span>
-                  </div>
-                  <ul className="divide-y">
-                    {linhas.map(({ disciplina: d, indice }) => (
-                      <LinhaDoFluxo
-                        key={d._key}
-                        disciplina={d}
-                        dependencia={depoisDe(form.disciplinas, indice)}
-                        pessoas={pessoas}
-                        primeira={d.ordem === ordens[0]}
-                        ultima={d.ordem === ordens.at(-1)}
-                        onDepoisDe={(valor) => mudarDisciplinas((atuais) => colocarDepoisDe(atuais, indice, valor))}
-                        onDuracao={(texto) => updateDuracao(d._key, texto)}
-                        onResponsaveis={(ids, externa) => updateResponsaveis(d._key, ids, externa)}
-                        onTarefas={(tarefas) => updateDisciplina(d._key, { checklist_padrao: tarefas })}
-                        onMover={(passo) => mudarDisciplinas((atuais) => moverEtapa(atuais, d.ordem, passo))}
-                        onTirar={() => mudarDisciplinas((atuais) => renumerar(atuais.filter((x) => x._key !== d._key)))}
-                      />
-                    ))}
-                  </ul>
-                </div>
-              </>
-            )}
+      <div
+        className="min-h-0 flex-1 overflow-auto bg-muted/20 p-4 md:cursor-grab md:p-6 md:active:cursor-grabbing"
+        onPointerMove={(e) => {
+          // Arrastar o fundo com o mouse move o desenho; no toque a rolagem já é do navegador.
+          if (e.pointerType === "mouse" && e.buttons === 1) e.currentTarget.scrollBy(-e.movementX, -e.movementY);
+        }}
+      >
+        {form.disciplinas.length > 0 && (
+          <p className="pb-3 text-center text-sm text-muted-foreground md:text-left">
+            {[
+              `${form.disciplinas.length} ${form.disciplinas.length === 1 ? "disciplina" : "disciplinas"}`,
+              prazo ? `${prazo} dias úteis no caminho mais longo` : "Informe a duração para ver o prazo",
+            ].join(" · ")}
+          </p>
+        )}
+        <DesenhoDoFluxo
+          disciplinas={form.disciplinas}
+          onAbrir={setAberta}
+          fim={
             <CampoCriavel
               value=""
               onChange={adicionar}
@@ -221,28 +160,49 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
                   return nome;
                 })
               }
-              className="border-dashed"
+              className="border-dashed bg-card"
             />
-          </div>
-        }
-        secondary={
-          <div className="flex h-full flex-col bg-muted/20">
-            <div className="shrink-0 border-b px-4 py-3">
-              <Label className="font-semibold text-muted-foreground">Prévia ao vivo</Label>
-            </div>
-            <div className="flex-1 min-h-0 overflow-auto p-4">
-              {previewStages.length === 0 || form.disciplinas.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-muted-foreground px-6">
-                  <GitBranch className="h-8 w-8 opacity-30" />
-                  <p className="text-xs max-w-[200px]">Adicione disciplinas para ver o fluxo montado aqui</p>
-                </div>
-              ) : (
-                <FluxoPipelineGraph stages={previewStages} />
-              )}
-            </div>
-          </div>
-        }
-      />
+          }
+        />
+      </div>
+
+      <Dialog open={indiceAberto >= 0} onOpenChange={(o) => !o && setAberta(null)}>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+          {indiceAberto >= 0 &&
+            (() => {
+              const d = form.disciplinas[indiceAberto];
+              return (
+                <>
+                  <DialogHeader>
+                    <DialogTitle>Editar etapa</DialogTitle>
+                  </DialogHeader>
+                  <ul>
+                    <LinhaDoFluxo
+                      key={d._key}
+                      disciplina={d}
+                      dependencia={depoisDe(form.disciplinas, indiceAberto)}
+                      pessoas={pessoas}
+                      primeira={d.ordem === ordens[0]}
+                      ultima={d.ordem === ordens.at(-1)}
+                      onDepoisDe={(valor) => mudarDisciplinas((atuais) => colocarDepoisDe(atuais, indiceAberto, valor))}
+                      onDuracao={(texto) => updateDuracao(d._key, texto)}
+                      onResponsaveis={(ids, externa) => updateResponsaveis(d._key, ids, externa)}
+                      onTarefas={(tarefas) => updateDisciplina(d._key, { checklist_padrao: tarefas })}
+                      onMover={(passo) => mudarDisciplinas((atuais) => moverEtapa(atuais, d.ordem, passo))}
+                      onTirar={() => {
+                        setAberta(null);
+                        mudarDisciplinas((atuais) => renumerar(atuais.filter((x) => x._key !== d._key)));
+                      }}
+                    />
+                  </ul>
+                  <Button variant="brand" onClick={() => setAberta(null)}>
+                    Pronto
+                  </Button>
+                </>
+              );
+            })()}
+        </DialogContent>
+      </Dialog>
 
       <div className="shrink-0 border-t px-5 py-3 flex items-center justify-end gap-2">
         <Button variant="outline" onClick={onCancelar}>
