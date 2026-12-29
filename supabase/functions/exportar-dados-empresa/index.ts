@@ -20,6 +20,7 @@ import { limitarOuResponder } from "../_shared/db-rate-limit.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { withSentry } from "../_shared/sentry.ts";
 import {
+  contaPodeExportar,
   iatDoToken,
   LIMITE_LINHAS_POR_TABELA,
   LIMITE_LINHAS_TOTAL,
@@ -91,10 +92,10 @@ serve(
     // O papel vem do banco, nunca do JWT.
     const { data: profile } = await admin
       .from("profiles")
-      .select("empresa_id, role, email")
+      .select("empresa_id, role, email, desativado_em")
       .eq("id", user.id)
       .maybeSingle();
-    if (!ehAdminDaEmpresa(profile)) {
+    if (!ehAdminDaEmpresa(profile) || !contaPodeExportar(profile)) {
       return jsonResponse({ error: "Apenas admin da empresa pode exportar os dados" }, 403, req);
     }
 

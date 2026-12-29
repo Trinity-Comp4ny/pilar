@@ -8,6 +8,11 @@
 
 type Linha = Record<string, unknown>;
 
+/** Empresa suspensa ainda exporta (leva a cópia dela); conta desativada não exporta. */
+export function contaPodeExportar(perfil: { desativado_em?: string | null } | null | undefined): boolean {
+  return !!perfil && !perfil.desativado_em;
+}
+
 /** Dados de negócio da empresa, por módulo. Tabela de sistema, auditoria e segredo não entra. */
 export const TABELAS_EXPORTADAS = [
   // Cadastros

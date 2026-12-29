@@ -6,7 +6,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(14);
+SELECT plan(15);
 
 SET LOCAL session_replication_role = 'replica';
 
@@ -40,6 +40,17 @@ SELECT ok(NOT has_function_privilege('anon', 'public.campo_login(text,text)', 'E
 SELECT ok(NOT has_function_privilege('authenticated', 'public.segredo_do_conector()', 'EXECUTE'),
   'usuário não lê o segredo do conector');
 
+CREATE OR REPLACE FUNCTION test_detalhe_da_recusa()
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_detalhe text;
+BEGIN
+  PERFORM seguranca.pre_request_app_externo();
+  RETURN NULL;
+EXCEPTION WHEN SQLSTATE 'PGRST' THEN
+  GET STACKED DIAGNOSTICS v_detalhe = PG_EXCEPTION_DETAIL;
+  RETURN v_detalhe::jsonb;
+END; $$;
+
 SELECT test_set_auth('5a000000-0000-0000-0000-00000000a001');
 SELECT throws_ok(
   $$UPDATE public.empresas SET status = 'suspended' WHERE id = '5a000000-0000-0000-0000-0000000000a0'$$,
@@ -58,6 +69,8 @@ SELECT is((SELECT status::text FROM public.empresas WHERE id = '5a000000-0000-00
 SELECT set_config('request.method', 'GET', true);
 SELECT set_config('request.path', '/rpc/get_resumo_semanal', true);
 SELECT throws_ok($$SELECT seguranca.pre_request_app_externo()$$, 'PGRST', NULL, 'RPC é recusada quando suspensa');
+SELECT is(test_detalhe_da_recusa(), '{"status": 403, "headers": {}}'::jsonb,
+  'recusa traz status e headers, senão o PostgREST responde 500');
 SELECT set_config('request.path', '/profiles', true);
 SELECT lives_ok($$SELECT seguranca.pre_request_app_externo()$$, 'leitura do perfil passa quando suspensa');
 
