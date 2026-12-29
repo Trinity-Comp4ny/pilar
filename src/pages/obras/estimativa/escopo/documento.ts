@@ -149,13 +149,3 @@ export async function gerarDocumentoPdf(c: ConteudoDoDocumento, marca: MarcaDoEs
   decorarPaginas(doc);
   return doc.output("blob");
 }
-
-export function nomeDoArquivo(titulo: string): string {
-  const base = titulo
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return `estimativa-${base || "obra"}.pdf`;
-}

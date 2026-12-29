@@ -156,7 +156,7 @@ export default function ObraDetalhePage() {
     { id: "tarefas", label: "Tarefas", icon: ListChecks },
     ...(showCotacoes || showEstoque ? [{ id: "compras", label: "Compras", icon: ShoppingCart }] : []),
     ...(showConta ? [{ id: "conta", label: "Financeiro", icon: Wallet }] : []),
-    ...(showConta || showDiario ? [{ id: "relatorios", label: "Relatórios", icon: FileText }] : []),
+    { id: "relatorios", label: "Relatórios", icon: FileText },
     ...(mostrarCliente ? [{ id: "cliente", label: "Cliente e acessos", icon: Send }] : []),
   ];
 
@@ -313,18 +313,16 @@ export default function ObraDetalhePage() {
             <ObraContaTab obra={obra} canEdit={canEdit} />
           </TabsContent>
         )}
-        {(showConta || showDiario) && (
-          <TabsContent value="relatorios">
-            <ObraRelatoriosTab
-              obraId={obra.id}
-              obraNome={obra.nome}
-              mostrarFinanceiro={showConta}
-              mostrarDiario={showDiario}
-              mostrarSemanal={showDiario && canEdit && can("portal_cliente", "edit")}
-              noPortal={comPedidos && obra.visivel_portal && !!obra.cliente_id}
-            />
-          </TabsContent>
-        )}
+        <TabsContent value="relatorios">
+          <ObraRelatoriosTab
+            obraId={obra.id}
+            obraNome={obra.nome}
+            mostrarFinanceiro={showConta}
+            mostrarDiario={showDiario}
+            mostrarSemanal={showDiario && canEdit && can("portal_cliente", "edit")}
+            noPortal={comPedidos && obra.visivel_portal && !!obra.cliente_id}
+          />
+        </TabsContent>
         {mostrarCliente && (
           <TabsContent value="cliente">
             <ObraClienteTab

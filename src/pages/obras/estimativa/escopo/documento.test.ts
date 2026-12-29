@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FichaEscopo } from "@/schemas/estimativaEscopo";
-import { gerarDocumentoPdf, montarDocumento, nomeDoArquivo } from "./documento";
+import { nomeDoPdf } from "@/lib/pdfMarca";
+import { gerarDocumentoPdf, montarDocumento } from "./documento";
 
 const ficha: FichaEscopo = {
   modo: "escopo",
@@ -77,7 +78,7 @@ describe("documento da estimativa por escopo", () => {
   });
 
   it("nome de arquivo sem acento", () => {
-    expect(nomeDoArquivo("Fundação do Galpão")).toBe("estimativa-fundacao-do-galpao.pdf");
-    expect(nomeDoArquivo("!!!")).toBe("estimativa-obra.pdf");
+    expect(nomeDoPdf("estimativa", "Fundação do Galpão")).toBe("estimativa-fundacao-do-galpao.pdf");
+    expect(nomeDoPdf("estimativa", "!!!")).toBe("estimativa-obra.pdf");
   });
 });
