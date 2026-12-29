@@ -29,22 +29,32 @@ import {
   type PlantaAmbiente,
   type PlantaPavimento,
 } from "@/pages/obras/lib/planta";
-
-type NomeSalvo = { pavimento: string; nome_lido: string; x: number; y: number; nome: string };
+import {
+  avancosDoPavimento,
+  faixaDoAvanco,
+  marcacoesSemAmbiente,
+  textoDoAvanco,
+  type AmbienteSalvo,
+  type EtapaId,
+  type SituacaoEtapa,
+} from "@/pages/obras/lib/avancoPorAmbiente";
+import { AvancoDoPavimento, EtapasDoAmbiente } from "./AvancoDoAmbiente";
 
 type Props = {
   planta: Planta;
-  /** Nomes que a pessoa deu aos ambientes; valem sobre o nome lido. */
-  nomes?: NomeSalvo[];
+  /** Nomes que a pessoa deu aos ambientes (valem sobre o nome lido) e as etapas marcadas em cada um. */
+  nomes?: AmbienteSalvo[];
   /** Ausente: o nome não é editável. Recebe o ambiente como foi lido. */
   onRenomear?: (pavimento: string, ambiente: PlantaAmbiente, nome: string) => Promise<unknown>;
+  /** Ausente: o andamento é só leitura. */
+  onMarcar?: (pavimento: string, ambiente: PlantaAmbiente, etapa: EtapaId, situacao: SituacaoEtapa) => Promise<unknown>;
   className?: string;
 };
 
 const caminho = (pts: number[][]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
 
 /** Planta por pavimento: arquitetura de base e as demais disciplinas como camadas que se liga e desliga. */
-export function PlantaViewer({ planta, nomes, onRenomear, className }: Props) {
+export function PlantaViewer({ planta, nomes, onRenomear, onMarcar, className }: Props) {
   const pavs = useMemo(() => planta.pavs.filter(pavimentoComPlanta), [planta]);
   const [nome, setNome] = useState(pavs.find((p) => p.comodos.length)?.nome ?? pavs[0]?.nome ?? "");
   const original = pavs.find((p) => p.nome === nome) ?? pavs[0];
@@ -66,6 +76,15 @@ export function PlantaViewer({ planta, nomes, onRenomear, className }: Props) {
     new Set(["arquitetura", "estrutura", "elétrica", "hidráulica"]) // detalhes: desligado, a planta abre limpa
   );
   const [selecao, setSelecao] = useState<Selecao>(null);
+  const salvos = useMemo(() => nomes ?? [], [nomes]);
+  const avancos = useMemo(
+    () => (original ? avancosDoPavimento(original.nome, original.comodos, salvos) : []),
+    [original, salvos]
+  );
+  const temMarcacao = salvos.some((s) => !!s.obra_ambiente_etapa?.length);
+  // abre no avanço quando já existe marcação; a pessoa troca quando quiser
+  const [escolha, setEscolha] = useState<boolean | null>(null);
+  const verAvanco = escolha ?? temMarcacao;
 
   if (!pav || !original) return null;
   const tem = camadasDoPavimento(pav);
@@ -75,6 +94,16 @@ export function PlantaViewer({ planta, nomes, onRenomear, className }: Props) {
   return (
     <div className={cn("overflow-hidden rounded-2xl border bg-card", className)}>
       <div className="flex flex-wrap items-center gap-2 border-b p-3">
+        {(temMarcacao || onMarcar) && pav.comodos.length > 0 && (
+          <Button
+            variant={verAvanco ? "brand" : "outline"}
+            size="sm"
+            aria-pressed={verAvanco}
+            onClick={() => setEscolha(!verAvanco)}
+          >
+            Avanço
+          </Button>
+        )}
         <Select
           value={pav.nome}
           onValueChange={(v) => {
@@ -121,7 +150,23 @@ export function PlantaViewer({ planta, nomes, onRenomear, className }: Props) {
           })}
         </div>
       </div>
-      <Desenho key={`${pav.nome}-${celular}`} pav={pav} ligadas={ligadas} selecao={selecao} onSelecionar={setSelecao} />
+      <Desenho
+        key={`${pav.nome}-${celular}`}
+        pav={pav}
+        avancos={verAvanco ? avancos : null}
+        ligadas={ligadas}
+        selecao={selecao}
+        onSelecionar={setSelecao}
+      />
+      {verAvanco && pav.comodos.length > 0 && (
+        <AvancoDoPavimento
+          nomes={pav.comodos.map((c) => c.n)}
+          avancos={avancos}
+          semAmbiente={marcacoesSemAmbiente(planta, salvos)}
+          selecionado={selecao?.tipo === "ambiente" ? selecao.i : undefined}
+          onSelecionar={(i) => setSelecao({ tipo: "ambiente", i })}
+        />
+      )}
       {ambiente && selecao && (
         <Painel>
           <Detalhe
@@ -130,6 +175,14 @@ export function PlantaViewer({ planta, nomes, onRenomear, className }: Props) {
             onRenomear={onRenomear && ((n) => onRenomear(original.nome, original.comodos[selecao.i], n))}
             onFechar={() => setSelecao(null)}
           />
+          {(onMarcar || avancos[selecao.i] !== null) && (
+            <EtapasDoAmbiente
+              marcadas={nomeSalvo(salvos, original.nome, original.comodos[selecao.i])?.obra_ambiente_etapa ?? []}
+              onMarcar={
+                onMarcar && ((etapa, situacao) => onMarcar(original.nome, original.comodos[selecao.i], etapa, situacao))
+              }
+            />
+          )}
         </Painel>
       )}
       {parede && (
@@ -277,12 +330,14 @@ function Detalhe({
 
 type DesenhoProps = {
   pav: PlantaPavimento;
+  /** Um por ambiente, na mesma ordem. null: a cor é a do uso do ambiente e o texto é a área. */
+  avancos: (number | null)[] | null;
   ligadas: Set<CamadaId>;
   selecao: Selecao;
   onSelecionar: (s: Selecao) => void;
 };
 
-function Desenho({ pav, ligadas, selecao, onSelecionar }: DesenhoProps) {
+function Desenho({ pav, avancos, ligadas, selecao, onSelecionar }: DesenhoProps) {
   // y do desenho sobe; o da tela desce: o grupo é espelhado e a caixa acompanha
   const inicial = useMemo(() => {
     const c = caixaDoPavimento(pav);
@@ -350,6 +405,16 @@ function Desenho({ pav, ligadas, selecao, onSelecionar }: DesenhoProps) {
   };
 
   const ambientes = ligada("arquitetura") ? pav.comodos : [];
+  const avancoDe = (i: number) => avancos?.[i] ?? null;
+  const corDe = (i: number, nome: string) => {
+    if (!avancos) return classeDoAmbiente(nome);
+    return avancoDe(i) === null ? "text-muted-foreground" : "text-brand";
+  };
+  const preenchimento = (i: number, padrao: number) => {
+    if (!avancos) return padrao;
+    const pct = avancoDe(i);
+    return pct === null ? 0.06 : faixaDoAvanco(pct).opacidade;
+  };
   const tamanhoTexto = Math.max(vista.w, vista.h) / 85;
   const marcado = (tipo: "ambiente" | "parede", i: number) => selecao?.tipo === tipo && selecao.i === i;
   const clicar = (tipo: "ambiente" | "parede", i: number) => () =>
@@ -388,11 +453,15 @@ function Desenho({ pav, ligadas, selecao, onSelecionar }: DesenhoProps) {
                         vectorEffect="non-scaling-stroke"
                         fill="currentColor"
                         // passeio é calçada, fora da casa: mais claro para não se confundir com a garagem
-                        fillOpacity={marcado("ambiente", i) ? 0.5 : /passeio|cal[cç]ada/i.test(c.n) ? 0.09 : 0.24}
+                        fillOpacity={preenchimento(
+                          i,
+                          marcado("ambiente", i) ? 0.5 : /passeio|cal[cç]ada/i.test(c.n) ? 0.09 : 0.24
+                        )}
                         className={cn(
-                          "cursor-pointer transition-[fill-opacity] hover:[fill-opacity:0.38]",
-                          marcado("ambiente", i) ? "stroke-current" : "stroke-card",
-                          classeDoAmbiente(c.n)
+                          "cursor-pointer transition-[fill-opacity]",
+                          !avancos && "hover:[fill-opacity:0.38]",
+                          marcado("ambiente", i) && !avancos ? "stroke-current" : "stroke-card",
+                          corDe(i, c.n)
                         )}
                         onClick={clicar("ambiente", i)}
                       />
@@ -404,17 +473,32 @@ function Desenho({ pav, ligadas, selecao, onSelecionar }: DesenhoProps) {
                       cy={c.y}
                       r={tamanhoTexto * 1.8}
                       fill="currentColor"
-                      fillOpacity={marcado("ambiente", i) ? 0.4 : 0.12}
+                      fillOpacity={preenchimento(i, marcado("ambiente", i) ? 0.4 : 0.12)}
                       stroke="currentColor"
                       strokeDasharray="4 3"
                       strokeWidth={1}
                       vectorEffect="non-scaling-stroke"
-                      className="cursor-pointer transition-[fill-opacity] hover:[fill-opacity:0.28]"
+                      className={cn(
+                        "cursor-pointer transition-[fill-opacity]",
+                        avancos ? corDe(i, c.n) : "hover:[fill-opacity:0.28]"
+                      )}
                       onClick={clicar("ambiente", i)}
                     />
                   )
                 )}
               </g>
+              {/* por cima dos vizinhos: no modo avanço o contorno é o único sinal do ambiente escolhido */}
+              {avancos &&
+                selecao?.tipo === "ambiente" &&
+                ambientes[selecao.i]?.poly?.map((anel, j) => (
+                  <path
+                    key={`s${j}`}
+                    d={anelParaCaminho(anel)}
+                    strokeWidth={4}
+                    vectorEffect="non-scaling-stroke"
+                    className="pointer-events-none stroke-ink"
+                  />
+                ))}
               <path
                 d={segmentos}
                 stroke="currentColor"
@@ -509,6 +593,10 @@ function Desenho({ pav, ligadas, selecao, onSelecionar }: DesenhoProps) {
         </g>
         {ambientes.map((c, i) => {
           const area = areaDoAmbiente(c);
+          const pct = avancoDe(i);
+          const linha = avancos
+            ? pct !== null && textoDoAvanco(pct)
+            : area && `${area.medida ? "≈ " : ""}${formatDecimal(area.valor, 1)} m²`;
           const cabe =
             textoQueCabe(c, tamanhoTexto) ?? (marcado("ambiente", i) ? { tamanho: tamanhoTexto, comArea: true } : null);
           if (!cabe) return null;
@@ -516,8 +604,8 @@ function Desenho({ pav, ligadas, selecao, onSelecionar }: DesenhoProps) {
             <text
               key={`t-${c.n}-${c.x}-${c.y}`}
               x={c.x}
-              // o conjunto nome + área fica centrado no ponto do ambiente
-              y={-c.y + (area && cabe.comArea ? -cabe.tamanho * 0.2 : cabe.tamanho * 0.35)}
+              // o conjunto nome + segunda linha (área ou avanço) fica centrado no ponto do ambiente
+              y={-c.y + (linha && cabe.comArea ? -cabe.tamanho * 0.2 : cabe.tamanho * 0.35)}
               fontSize={cabe.tamanho}
               textAnchor="middle"
               className="pointer-events-none fill-current text-ink"
@@ -525,10 +613,13 @@ function Desenho({ pav, ligadas, selecao, onSelecionar }: DesenhoProps) {
               <tspan x={c.x} fontWeight={600}>
                 {c.n}
               </tspan>
-              {area && cabe.comArea && (
-                <tspan x={c.x} dy={cabe.tamanho * 1.15} className="fill-current text-muted-foreground">
-                  {area.medida ? "≈ " : ""}
-                  {formatDecimal(area.valor, 1)} m²
+              {linha && cabe.comArea && (
+                <tspan
+                  x={c.x}
+                  dy={cabe.tamanho * 1.15}
+                  className={cn("fill-current", avancos ? "text-ink" : "text-muted-foreground")}
+                >
+                  {linha}
                 </tspan>
               )}
             </text>
