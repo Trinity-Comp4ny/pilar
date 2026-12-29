@@ -109,4 +109,28 @@ describe("PedidosDoApp", () => {
     await userEvent.click(screen.getByRole("button", { name: "Ver mais" }));
     expect(h.limit).toHaveBeenCalledWith(40);
   });
+
+  it("nomeia cadastro, lead e tarefa pelo que mudou", async () => {
+    const feito = (id: string, agent_type: string, result: object) => ({
+      ...pedido(id, "pending_review", agent_type),
+      result,
+    });
+    h.resposta = {
+      data: [
+        feito("1", "mcp_acao", { acao: "diario_criar", titulo: "Obra Casa" }),
+        feito("2", "mcp_acao", { acao: "cliente_editar", titulo: "Ana" }),
+        feito("3", "mcp_lead", { acao: "criar", lead: "Vitta" }),
+        feito("4", "mcp_tarefa_edicao", { acao: "criar", depois: { titulo: "Laje" } }),
+        feito("5", "mcp_tarefa_edicao", { antes: { titulo: "Forro" } }),
+      ],
+      error: null,
+    };
+    abrir();
+    expect(await screen.findByText("Registrar diário de obra: Obra Casa")).toBeInTheDocument();
+    expect(screen.getByText("Editar cliente: Ana")).toBeInTheDocument();
+    expect(screen.getByText("Criar lead: Vitta")).toBeInTheDocument();
+    expect(screen.getByText("Criar tarefa: Laje")).toBeInTheDocument();
+    expect(screen.getByText("Editar tarefa: Forro")).toBeInTheDocument();
+    expect(screen.getAllByText("Não confirmado")).toHaveLength(5);
+  });
 });
