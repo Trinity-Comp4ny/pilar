@@ -159,7 +159,7 @@ describe("DetalheApp", () => {
       { client: { id: "novo", name: "Claude" }, granted_at: "2026-02-03T10:00:00Z" },
     ];
     const user = abrir();
-    expect(await screen.findAllByRole("switch")).toHaveLength(10);
+    expect(await screen.findAllByRole("switch")).toHaveLength(12);
     await user.click(screen.getByRole("button", { name: "Desconectar conexões antigas (1)" }));
     await waitFor(() => expect(h.revoke).toHaveBeenCalledWith({ clientId: "velho" }));
     expect(h.revoke).not.toHaveBeenCalledWith({ clientId: "novo" });

@@ -122,6 +122,7 @@ describe("PedidosDoApp", () => {
         feito("3", "mcp_lead", { acao: "criar", lead: "Vitta" }),
         feito("4", "mcp_tarefa_edicao", { acao: "criar", depois: { titulo: "Laje" } }),
         feito("5", "mcp_tarefa_edicao", { antes: { titulo: "Forro" } }),
+        feito("6", "mcp_acao", { acao: "centro_custo_criar", titulo: "Sede" }),
       ],
       error: null,
     };
@@ -131,6 +132,7 @@ describe("PedidosDoApp", () => {
     expect(screen.getByText("Criar lead: Vitta")).toBeInTheDocument();
     expect(screen.getByText("Criar tarefa: Laje")).toBeInTheDocument();
     expect(screen.getByText("Editar tarefa: Forro")).toBeInTheDocument();
-    expect(screen.getAllByText("Não confirmado")).toHaveLength(5);
+    expect(screen.getByText("Registrar centro de custo: Sede")).toBeInTheDocument();
+    expect(screen.getAllByText("Não confirmado")).toHaveLength(6);
   });
 });

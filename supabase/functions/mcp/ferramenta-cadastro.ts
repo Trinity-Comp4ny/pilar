@@ -4,7 +4,16 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "../_shared/schemas.ts";
 import { type DescricaoFerramenta, resultadoErro, resultadoOk, type ResultadoFerramenta } from "./protocolo.ts";
 
-export const DOMINIOS = ["clientes", "propostas", "disciplinas", "obras", "documentos", "pessoas"] as const;
+export const DOMINIOS = [
+  "clientes",
+  "propostas",
+  "disciplinas",
+  "obras",
+  "documentos",
+  "pessoas",
+  "novos_projetos",
+  "apoio_financeiro",
+] as const;
 export type DominioCadastro = (typeof DOMINIOS)[number];
 
 export const AREAS: Record<DominioCadastro, string> = {
@@ -14,6 +23,8 @@ export const AREAS: Record<DominioCadastro, string> = {
   obras: "Obras e compras",
   documentos: "Documentos",
   pessoas: "Pessoas",
+  novos_projetos: "Novos projetos",
+  apoio_financeiro: "Cadastros do financeiro",
 };
 
 /** ação -> domínio e campos, na ordem em que o modelo lê. O asterisco marca o obrigatório. */
@@ -60,6 +71,13 @@ export const ACOES = {
   documento_criar: ["documentos", "projeto_id*, codigo*, titulo*, disciplina_id"],
   documento_editar: ["documentos", "codigo, titulo"],
   pessoa_editar: ["pessoas", "cargo, telefone, horas_semanais"],
+  projeto_criar: [
+    "novos_projetos",
+    "nome*, cliente_id, codigo_projeto, localizacao, prioridade (Alta|Media|Baixa), area_m2, data_inicio, data_previsao. Sem valor de contrato: isso é na Pilar",
+  ],
+  fornecedor_criar: ["apoio_financeiro", "nome*, cnpj, contato, email, telefone"],
+  categoria_criar: ["apoio_financeiro", "nome*, tipo* (Receita|Despesa)"],
+  centro_custo_criar: ["apoio_financeiro", "nome*, codigo, descricao"],
 } as const satisfies Record<string, readonly [DominioCadastro, string]>;
 
 type Acao = keyof typeof ACOES;

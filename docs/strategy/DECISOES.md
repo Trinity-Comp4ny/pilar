@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-29 · Chat e conector (MCP) fazem as mesmas coisas
+
+**Decisão:** o que o chat da Pilar registra ou altera, o conector MCP também faz, e o contrário; toda melhoria num dos
+dois sai para os dois, com os mesmos campos e as mesmas regras.
+
+Contexto: a lista única é `supabase/functions/_shared/catalogo-acoes.ts`, e o teste reprova ação fora dela. Diferença que
+ainda existe fica escrita lá com o motivo. A forma de confirmar segue o risco (dinheiro aprova na Pilar).
+
+---
+
 ## 2026-12-29 · Disciplinas em grupos recolhíveis e fluxo editado no próprio desenho
 
 **Decisão:** as quatro visões de Disciplinas usam o mesmo desenho (grupos recolhidos, linhas curtas, evidência só quando

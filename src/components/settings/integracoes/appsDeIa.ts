@@ -2,7 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-export const CADASTROS = ["clientes", "propostas", "disciplinas", "obras", "documentos", "pessoas"] as const;
+export const CADASTROS = [
+  "clientes",
+  "propostas",
+  "disciplinas",
+  "obras",
+  "documentos",
+  "pessoas",
+  "novos_projetos",
+  "apoio_financeiro",
+] as const;
 export type Cadastro = (typeof CADASTROS)[number];
 export type Dominio = "financeiro" | "projetos" | "tarefas" | "leads" | Cadastro;
 export type Conexao = {
