@@ -113,7 +113,7 @@ const desenho = () =>
   screen.getAllByRole("region", { name: /^Etapa / }).map((etapa) =>
     within(etapa)
       .getAllByRole("button")
-      .map((b) => b.querySelector("span span")!.textContent)
+      .map((b) => b.querySelector("span")!.textContent)
   );
 const abrirCaixa = (nome: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${nome}`) }));
 const fechar = () => fireEvent.click(screen.getByRole("button", { name: "Pronto" }));

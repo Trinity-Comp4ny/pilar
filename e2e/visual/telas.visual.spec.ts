@@ -788,3 +788,26 @@ test.describe("Aditivo no portal", () => {
     await expect(page).toHaveScreenshot("portal-aditivos.png", opcoes(page));
   });
 });
+
+test.describe("Editor de fluxo", () => {
+  // Fluxo comprido e fixo: é o que corta a primeira etapa e estoura a etiqueta quando o desenho quebra.
+  const etapas = [
+    [1, "Briefing e levantamento", 8],
+    [2, "Estudo preliminar", 16],
+    [3, "Anteprojeto", 16],
+    [4, "Projeto legal (prefeitura)", 21],
+    [4, "Interiores", 32],
+    [5, "Projeto executivo", 36],
+    [6, "Acompanhamento de obra", 28],
+  ].map(([ordem, nome, duracao_dias_uteis]) => ({ ordem, nome, duracao_dias_uteis }));
+
+  test("fluxo-editor", async ({ page }) => {
+    const id = "00000000-0000-0000-0000-0000000000f2";
+    await page.route(/rest\/v1\/fluxos_disciplinas\?select=/, (route) =>
+      route.fulfill({ json: [{ id, nome: "Residencial", descricao: null, ativo: true, etapas }] })
+    );
+    await abrir(page, `/projetos/fluxos/${id}`, { esperarAvisos: true });
+    await expect(page.getByRole("button", { name: "Salvar alterações" })).toBeVisible();
+    await expect(page).toHaveScreenshot("fluxo-editor.png", opcoes(page));
+  });
+});
