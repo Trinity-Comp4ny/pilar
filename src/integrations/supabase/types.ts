@@ -14647,6 +14647,11 @@ export type Database = {
         Args: { p_aprovar: boolean; p_run_id: string; p_usuario: string }
         Returns: Json
       }
+      chat_tarefa_confirmar: {
+        Args: { p_aprovar?: boolean; p_run_id: string; p_usuario: string }
+        Returns: Json
+      }
+      chat_tarefa_preparar: { Args: { p_rascunho: Json }; Returns: Json }
       check_convite_rate_limit: {
         Args: { p_empresa_id: string }
         Returns: undefined

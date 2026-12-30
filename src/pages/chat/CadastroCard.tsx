@@ -45,9 +45,11 @@ const CAMPOS: Record<string, string> = {
   ocorrencias: "Ocorrências",
   pendencias: "Pendências",
   prazo_necessidade: "Precisa até",
+  prazo: "Prazo",
   projeto_id: "Projeto",
   proposta_id: "Proposta",
   quantidade: "Quantidade",
+  responsavel: "Responsável",
   rdo_id: "Diário",
   status: "Situação",
   telefone: "Telefone",
@@ -64,6 +66,8 @@ type Mudanca = {
   depois?: Record<string, unknown>;
   nomes?: Record<string, string>;
   desfeito_em?: string;
+  /** Só na tarefa: nome do projeto. */
+  projeto?: string;
 };
 
 function exibir(valor: unknown): string {
@@ -92,7 +96,11 @@ export function CadastroCard({ runId }: { runId: string }) {
   const { data, isError } = useQuery({
     queryKey: chave,
     queryFn: async () => {
-      const { data, error } = await supabase.from("agent_runs").select("status, result").eq("id", runId).single();
+      const { data, error } = await supabase
+        .from("agent_runs")
+        .select("status, result, agent_type")
+        .eq("id", runId)
+        .single();
       if (error) throw error;
       return data;
     },
@@ -103,7 +111,8 @@ export function CadastroCard({ runId }: { runId: string }) {
   if (!data) return <Esqueleto forma="lista" linhas={3} label="Carregando pedido" />;
 
   const mudanca = (data.result ?? {}) as Mudanca;
-  const campos = Object.entries(mudanca.depois ?? {});
+  const tarefa = data.agent_type === "mcp_tarefa_edicao";
+  const campos = Object.entries(mudanca.depois ?? {}).filter(([campo]) => campo !== "responsavel_id");
 
   const responder = async (aprovar: boolean) => {
     setAgindo(aprovar ? "confirmar" : "cancelar");
@@ -124,7 +133,8 @@ export function CadastroCard({ runId }: { runId: string }) {
   const desfazer = async () => {
     setAgindo("desfazer");
     try {
-      const { error } = await supabase.rpc("mcp_acao_desfazer", { p_run_id: runId });
+      const funcao = tarefa ? "mcp_tarefa_edicao_desfazer" : "mcp_acao_desfazer";
+      const { error } = await supabase.rpc(funcao, { p_run_id: runId });
       if (error) throw error;
       toast.success("Desfeito");
       await cache.invalidateQueries();
@@ -137,16 +147,19 @@ export function CadastroCard({ runId }: { runId: string }) {
     }
   };
 
-  const titulo = TITULOS[mudanca.acao ?? ""] ?? "Pedido";
+  const titulo = tarefa
+    ? mudanca.acao === "criar"
+      ? "Criar tarefa"
+      : "Alterar tarefa"
+    : (TITULOS[mudanca.acao ?? ""] ?? "Pedido");
+  const contexto = tarefa ? mudanca.projeto : mudanca.antes ? mudanca.titulo : undefined;
 
   return (
     <Card className="min-w-0 flex-1">
       <CardContent className="space-y-3 p-4">
         <div className="space-y-0.5">
           <h3 className="text-sm font-semibold text-ink">{titulo}</h3>
-          {mudanca.antes && mudanca.titulo && (
-            <p className="break-words text-xs text-muted-foreground">{exibir(mudanca.titulo)}</p>
-          )}
+          {contexto && <p className="break-words text-xs text-muted-foreground">{exibir(contexto)}</p>}
         </div>
 
         <dl className="divide-y divide-border rounded-lg border border-border-subtle">

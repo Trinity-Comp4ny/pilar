@@ -62,6 +62,30 @@ describe("CadastroCard", () => {
     expect(screen.queryByText(/3e800000/)).not.toBeInTheDocument();
   });
 
+  it("tarefa: mostra projeto e responsável, sem id, e desfaz pelo motor de tarefa", async () => {
+    m.run = {
+      status: "executed",
+      agent_type: "mcp_tarefa_edicao",
+      result: {
+        acao: "criar",
+        projeto: "Casa A",
+        antes: null,
+        depois: {
+          titulo: "Revisar planta",
+          responsavel_id: "3e800000-0000-4000-8000-000000000071",
+          responsavel: "Ana",
+        },
+      },
+    };
+    abrir();
+    expect(await screen.findByText("Criar tarefa")).toBeInTheDocument();
+    expect(screen.getByText("Casa A")).toBeInTheDocument();
+    expect(screen.getByText("Ana")).toBeInTheDocument();
+    expect(screen.queryByText(/3e800000/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+    expect(m.rpc).toHaveBeenCalledWith("mcp_tarefa_edicao_desfazer", { p_run_id: "run-1" });
+  });
+
   it("depois de feito, oferece desfazer", async () => {
     m.run = { status: "executed", result: mudanca };
     abrir();
