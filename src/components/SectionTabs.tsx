@@ -93,7 +93,7 @@ export function SectionTabs({ tabs, value, onValueChange, ariaLabel = "Seções"
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "relative isolate flex gap-1 overflow-x-auto px-1 md:px-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+        "relative isolate flex gap-1 overflow-x-auto px-1 md:px-3 scrollbar-none [&::-webkit-scrollbar]:hidden",
         className
       )}
     >

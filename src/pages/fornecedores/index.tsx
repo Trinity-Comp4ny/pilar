@@ -449,7 +449,7 @@ export default function Fornecedores() {
       toolbar={
         <FilterBar
           // O fundo do bloco fixo vai até a borda: senão os atalhos apareceriam do outro lado dele ao rolar.
-          className="pr-0 md:pr-0"
+          className="pr-0!"
           end={
             <div className="flex items-center gap-2 pr-4 md:pr-6">
               {/* No computador a contagem fica ao lado do título; no celular o título não tem esse espaço. */}

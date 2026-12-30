@@ -82,7 +82,7 @@ export function PainelFornecedor({
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <KPICard
               density="compact"
-              className="max-sm:col-span-2"
+              className="col-span-2 sm:col-span-1"
               label={`Comprado em ${ano}`}
               value={dinheiro(compras?.comprado ?? 0)}
               subtitle={
