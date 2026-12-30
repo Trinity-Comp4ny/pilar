@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import {
@@ -54,8 +54,14 @@ export function useAcoesPendentes() {
   return useQuery({ queryKey: TIME_KEYS.pendentes, queryFn: listarAcoesPendentes, staleTime: 60_000 });
 }
 
-export function useReceita(dias: number) {
-  return useQuery({ queryKey: TIME_KEYS.receita(dias), queryFn: () => buscarReceita(dias), staleTime: 60_000 });
+/** `manterAnterior`: ao trocar o período, os números antigos ficam até os novos chegarem (o retorno diz de quantos `dias` é). */
+export function useReceita(dias: number, { manterAnterior = false }: { manterAnterior?: boolean } = {}) {
+  return useQuery({
+    queryKey: TIME_KEYS.receita(dias),
+    queryFn: () => buscarReceita(dias),
+    staleTime: 60_000,
+    placeholderData: manterAnterior ? keepPreviousData : undefined,
+  });
 }
 
 export function useSaudeEmpresas() {

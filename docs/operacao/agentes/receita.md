@@ -4,17 +4,17 @@
 
 ## Indicadores (RPC `ops_receita`)
 
-| Indicador          | Regra                                                                      |
-| ------------------ | -------------------------------------------------------------------------- |
-| Cadastro           | empresa criada no período (fora a empresa da Pilar, a que tem ultra admin) |
-| Ativado            | cadastro com pelo menos um projeto real (`projetos.exemplo = false`)       |
-| Novo pagante       | `trial_converted_active` no `admin_audit_logs` dentro do período           |
-| Pagante            | assinatura `active` com assinatura no Asaas                                |
-| MRR                | preço do plano no ciclo; anual dividido por 12                             |
-| Teste vencendo     | `trialing` com `trial_ends_at` nas próximas 48 h                           |
-| Em atraso          | assinatura `overdue`                                                       |
-| Checkout sem pagar | `pilar_pending_signups` do período sem `paid_at`                           |
-| Origem             | `utm_source` e `utm_campaign` gravados pelo `/cadastro` no dono da empresa |
+| Indicador          | Regra                                                                        |
+| ------------------ | ---------------------------------------------------------------------------- |
+| Cadastro           | empresa criada no período (fora a empresa da Pilar, a que tem ultra admin)   |
+| Ativado            | cadastro com pelo menos um projeto real (`projetos.exemplo = false`)         |
+| Novo pagante       | virou pagante no período; compra direta, sem teste, usa a data da assinatura |
+| Pagante            | assinatura `active` ou `overdue` no Asaas                                    |
+| MRR                | preço do plano no ciclo; anual dividido por 12; em atraso conta até cancelar |
+| Teste vencendo     | `trialing` com `trial_ends_at` nas próximas 48 h                             |
+| Em atraso          | assinatura `overdue`                                                         |
+| Checkout sem pagar | `pilar_pending_signups` do período sem `paid_at`                             |
+| Origem             | `utm_source` e `utm_campaign` gravados pelo `/cadastro` no dono da empresa   |
 
 Toda variação compara com o período anterior de mesmo tamanho.
 

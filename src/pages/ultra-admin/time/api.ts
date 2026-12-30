@@ -65,6 +65,15 @@ export const ReceitaSchema = z.object({
   novos_pagantes_anterior: numero,
   pagantes: numero,
   mrr: numero,
+  /** Mensalidade de quem entrou e de quem cancelou no período (SPEC 223). */
+  entrou_valor: numero,
+  saiu: numero,
+  saiu_valor: numero,
+  mensalidades: z.array(z.object({ empresa_id: z.string(), valor: numero })),
+  /** Cinco meses fechados. `mrr` null = o agente Receita não rodou naquele mês. */
+  historico: z.array(z.object({ mes: z.string(), mrr: numero.nullable() })),
+  prospeccao: z.object({ empresas: numero, respostas: numero, reunioes: numero }),
+  site: z.object({ contas: numero, ativadas: numero, pagantes: numero }),
   em_teste: numero,
   checkout_pendente: numero,
   testes_vencendo: z.array(
