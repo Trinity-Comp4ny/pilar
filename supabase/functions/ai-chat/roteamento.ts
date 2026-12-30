@@ -70,7 +70,7 @@ const ENTIDADE: PerguntaEscolha = {
     disciplina: "disciplina adicionada a um projeto existente",
     aditivo: "aditivo de escopo (itens extras) de um projeto",
     registro:
-      "criar ou alterar: retorno ou contato de uma proposta, cotação, material de obra e sua entrada ou baixa, diário de obra, impedimento, documento de projeto, dados da obra ou cargo e telefone de uma pessoa",
+      "criar ou alterar: retorno ou contato de uma proposta, cotação, material de obra e sua entrada ou baixa, diário de obra, impedimento, documento de projeto, dados da obra, cargo e telefone de uma pessoa, ou tarefa (criar, ou trocar título e responsável)",
     [NENHUMA]: "o usuário não quer criar nada",
   },
 };

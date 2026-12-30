@@ -11,6 +11,13 @@ import { hojeBR } from "./ferramentas.ts";
 import { recordAndSaldo, respondFinal } from "./resposta.ts";
 import { FEATURE_KEY } from "./schemas.ts";
 
+/** Tarefa tem motor próprio no banco (chat_tarefa_*), o mesmo de preparar_nova_tarefa e preparar_edicao_tarefa. */
+export const ACOES_DE_TAREFA = {
+  tarefa_criar: "titulo*, prazo, responsavel (nome como o usuário disse). Em nomes: projeto*",
+  tarefa_editar:
+    'titulo (o novo), prazo, responsavel; para TIRAR prazo ou responsável escreva "remover". Em nomes: tarefa*, projeto. Status e prioridade não são daqui',
+} as const;
+
 export const ACOES_DO_CHAT = [
   "proposta_retorno",
   "cotacao_criar",
@@ -24,7 +31,9 @@ export const ACOES_DO_CHAT = [
   "documento_criar",
   "documento_editar",
   "pessoa_editar",
-] as const satisfies readonly (keyof typeof ACOES)[];
+  "tarefa_criar",
+  "tarefa_editar",
+] as const satisfies readonly (keyof typeof ACOES | keyof typeof ACOES_DE_TAREFA)[];
 export type AcaoDoChat = (typeof ACOES_DO_CHAT)[number];
 
 const Nome = z.string().max(200).nullish();
@@ -44,19 +53,22 @@ export const PedidoSchema = z.object({
       documento: Nome,
       pessoa: Nome,
       data_do_diario: Nome,
+      tarefa: Nome,
     })
     .nullish(),
 });
 export type Pedido = z.infer<typeof PedidoSchema>;
 type Nomes = NonNullable<Pedido["nomes"]>;
 
+const ehTarefa = (a: string): a is keyof typeof ACOES_DE_TAREFA => Object.hasOwn(ACOES_DE_TAREFA, a);
+
 export const promptDeRegistro = (hoje: string) => `O usuário quer registrar ou alterar um dado do escritório.
 Hoje é ${hoje}. Escolha UMA ação e extraia só o que o usuário disse. Ações e campos (* = obrigatório):
-${ACOES_DO_CHAT.map((a) => `- ${a}: ${ACOES[a][1]}`).join("\n")}
+${ACOES_DO_CHAT.map((a) => `- ${a}: ${ehTarefa(a) ? ACOES_DE_TAREFA[a] : ACOES[a][1]}`).join("\n")}
 
 Regras:
 - "dados" usa somente os nomes de campo da ação. NUNCA preencha campo terminado em _id: escreva o nome citado em "nomes"
-  (obra, projeto, proposta, disciplina, material, cotacao, documento, pessoa; data_do_diario = AAAA-MM-DD do diário).
+  (obra, projeto, proposta, disciplina, material, cotacao, documento, pessoa, tarefa; data_do_diario = AAAA-MM-DD do diário).
 - Use a CONVERSA para resolver referências ("essa obra", "o mesmo material").
 - Não invente valor, quantidade, data, nome nem texto. Datas em AAAA-MM-DD.
 - Faltando um campo obrigatório, devolva a ação e uma "pergunta" curta.
@@ -151,6 +163,19 @@ export const ALVOS: Record<AcaoDoChat, Alvo[]> = {
     },
   ],
   pessoa_editar: [{ chave: "pessoa", destino: "id", tabela: "pessoas", rotulo: "nome", oQue: "a pessoa" }],
+  tarefa_criar: [PROJETO],
+  tarefa_editar: [
+    { ...PROJETO, opcional: true },
+    {
+      chave: "tarefa",
+      destino: "id",
+      tabela: "tarefas",
+      rotulo: "titulo",
+      oQue: "a tarefa",
+      pai: "projeto_id",
+      semLixeira: true,
+    },
+  ],
 };
 
 export type Resolvido =
@@ -181,7 +206,7 @@ export async function resolverAlvos(
     }
     let consulta = db.from(alvo.tabela).select(`id, ${alvo.rotulo}`);
     consulta = ehData ? consulta.eq(alvo.rotulo, nome) : consulta.ilike(alvo.rotulo, `%${literal(nome)}%`);
-    if (alvo.pai) consulta = consulta.eq(alvo.pai, achados[alvo.pai]);
+    if (alvo.pai && achados[alvo.pai]) consulta = consulta.eq(alvo.pai, achados[alvo.pai]);
     if (!alvo.semLixeira) consulta = consulta.is("deleted_at", null);
     const { data, error } = await consulta.limit(6);
     if (error) throw new Error("Falha ao procurar o registro");
@@ -275,6 +300,8 @@ export async function processarRegistro(t: Turno): Promise<Response> {
   const alvos = await resolverAlvos(t.db, acao as AcaoDoChat, dados ?? {}, nomes ?? {});
   if (!alvos.ok) return responder(alvos.pergunta);
 
+  if (ehTarefa(acao)) return prepararTarefa(t, alvos, responder);
+
   const { data, error } = await t.admin.rpc("chat_acao_preparar", {
     p_acao: acao,
     p_id: alvos.id,
@@ -284,6 +311,40 @@ export async function processarRegistro(t: Turno): Promise<Response> {
   if (error?.code === "42501") return responder("Seu acesso não permite registrar isso. Nada mudou.");
   if (error || typeof data?.id !== "string") {
     return responder("Não consegui preparar. Confira os campos obrigatórios e os valores. Nada mudou.");
+  }
+  return responder("Preparei para você confirmar. Nada mudou ainda.", data.id);
+}
+
+async function prepararTarefa(
+  t: Turno,
+  alvos: Extract<Resolvido, { ok: true }>,
+  responder: (resposta: string, runId?: string) => Promise<Response>
+): Promise<Response> {
+  const campos = Object.fromEntries(
+    ["titulo", "prazo", "responsavel"]
+      .filter((c) => c in alvos.dados)
+      .map((c) => [c, alvos.dados[c] === "remover" ? null : alvos.dados[c]])
+  );
+  const { data, error } = await t.admin.rpc("chat_tarefa_preparar", {
+    p_rascunho: {
+      ...campos,
+      ...(alvos.id ? { tarefa_id: alvos.id } : { projeto_id: alvos.dados.projeto_id }),
+      empresa_id: t.empresaId,
+      usuario_id: t.userId,
+      chave_requisicao: crypto.randomUUID(),
+    },
+  });
+  if (error?.code === "42501") return responder("Criar e editar tarefa por aqui é da gestão. Nada mudou.");
+  if (!error && data?.status === "responsavel_indefinido") {
+    const opcoes = (data.opcoes ?? []) as string[];
+    return responder(
+      opcoes.length
+        ? `Há mais de uma pessoa com esse nome: ${opcoes.join(", ")}. Qual delas?`
+        : "Não encontrei essa pessoa no escritório. Qual é o nome?"
+    );
+  }
+  if (error || typeof data?.id !== "string") {
+    return responder("Não consegui preparar. Confira o projeto, que precisa estar ativo, e o prazo. Nada mudou.");
   }
   return responder("Preparei para você confirmar. Nada mudou ainda.", data.id);
 }
@@ -298,7 +359,14 @@ export async function confirmarRegistro(
   userId: string,
   c: { runId: string; aprovar: boolean }
 ): Promise<{ status: number; corpo: Record<string, unknown> }> {
-  const { data, error } = await admin.rpc("chat_acao_confirmar", {
+  const pedido = await admin
+    .from("agent_runs")
+    .select("agent_type")
+    .eq("id", c.runId)
+    .eq("created_by", userId)
+    .maybeSingle();
+  const funcao = pedido.data?.agent_type === "mcp_tarefa_edicao" ? "chat_tarefa_confirmar" : "chat_acao_confirmar";
+  const { data, error } = await admin.rpc(funcao, {
     p_run_id: c.runId,
     p_usuario: userId,
     p_aprovar: c.aprovar,
