@@ -1,3 +1,7 @@
+import logoChatgpt from "@/assets/marcas/chatgpt.svg";
+import logoClaude from "@/assets/marcas/claude.svg";
+import logoAgenda from "@/assets/marcas/google-agenda.svg";
+import logoDrive from "@/assets/marcas/google-drive.svg";
 import { LinhaAutodesk } from "../Autodesk";
 import { PedidosDoApp } from "../PedidosDoApp";
 import { type AppDeIa, revogarConexao, useAppsDeIa } from "../integracoes/appsDeIa";
@@ -38,6 +42,10 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+/** O nome vem do próprio app na conexão: app sem marca conhecida fica com o ícone. */
+const logoDoApp = (nome: string) =>
+  /claude/i.test(nome) ? logoClaude : /chatgpt|openai/i.test(nome) ? logoChatgpt : undefined;
 
 type Tela = { tipo: "lista" } | { tipo: "agenda" } | { tipo: "app" | "historico"; nome: string };
 
@@ -97,6 +105,7 @@ export function IntegracoesPanel() {
             <Linha
               key={app.nome}
               icone={Bot}
+              logo={logoDoApp(app.nome)}
               nome={app.nome}
               tom="done"
               estado="Conectado"
@@ -215,6 +224,7 @@ function LinhaAgenda({ onGerenciar }: { onGerenciar: () => void }) {
     <>
       <Linha
         icone={Video}
+        logo={logoAgenda}
         nome="Google Agenda"
         tom={isError || recusado ? "danger" : conectado ? "done" : "neutral"}
         estado={
@@ -466,6 +476,7 @@ function LinhaDrive() {
     <>
       <Linha
         icone={FolderOpen}
+        logo={logoDrive}
         nome="Google Drive"
         tom={isError ? "danger" : conectado ? "done" : "neutral"}
         estado={
