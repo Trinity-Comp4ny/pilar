@@ -79,7 +79,7 @@ const ULTRA_TIME_BASE = `${ULTRA_ADMIN_BASE}/time`;
 
 export const ULTRA_SECOES: readonly UltraSecao[] = [
   { id: "time", title: "Time", url: ULTRA_TIME_BASE, icon: UsersRound, group: "Time" },
-  { id: "visao-geral", title: "Visão geral", url: ULTRA_ADMIN_BASE, icon: LayoutDashboard, group: "Plataforma" },
+  { id: "visao-geral", title: "Painel", url: ULTRA_ADMIN_BASE, icon: LayoutDashboard, group: "Plataforma" },
   { id: "empresas", title: "Empresas", url: `${ULTRA_ADMIN_BASE}/empresas`, icon: Building2, group: "Plataforma" },
   { id: "usuarios", title: "Usuários", url: `${ULTRA_ADMIN_BASE}/usuarios`, icon: Users, group: "Plataforma" },
   { id: "testes", title: "Testes", url: `${ULTRA_ADMIN_BASE}/testes`, icon: FlaskConical, group: "Plataforma" },
@@ -145,7 +145,7 @@ export function isUltraAdminPath(pathname: string): boolean {
 }
 
 /**
- * Seção ativa da rota. Visão geral só na raiz; as demais pelo prefixo mais longo,
+ * Seção ativa da rota. Painel só na raiz; as demais pelo prefixo mais longo,
  * pra /ultra-admin/empresas/:id manter "Empresas" e /ultra-admin/time/receita manter "Time".
  */
 export function ultraSecaoAtiva(pathname: string): UltraSecaoId | null {

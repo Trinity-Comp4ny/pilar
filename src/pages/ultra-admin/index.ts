@@ -1,6 +1,6 @@
 // Portal ultra admin (SPEC 117): uma rota por seção, montadas em App.tsx.
 export { default as UltraShell } from "./UltraShell";
-export { default as VisaoGeral } from "./VisaoGeral";
+export { default as Painel } from "./Painel";
 export { default as Empresas } from "./Empresas";
 export { default as EmpresaDetalhe } from "./EmpresaDetalhe";
 export { default as Usuarios } from "./Usuarios";

@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-30 · Cliente em atraso conta na receita até cancelar
+
+**Decisão:** na receita recorrente da Pilar, assinatura com pagamento em atraso continua contando como cliente pagante e
+aparece em risco; só sai quando cancela.
+
+Contexto: a página inicial do Ultra virou o Painel (receita, clientes em risco e vendas, SPEC 223). Supera a conta
+anterior, em que o boleto vencido tirava o cliente da receita no mesmo dia.
+
+---
+
 ## 2026-12-29 · Chat e conector (MCP) fazem as mesmas coisas
 
 **Decisão:** o que o chat da Pilar registra ou altera, o conector MCP também faz, e o contrário; toda melhoria num dos
