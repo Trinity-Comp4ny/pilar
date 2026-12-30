@@ -64,6 +64,7 @@ SELECT unnest(ARRAY[
   'mcp_acao_definir_permissao', 'mcp_acao_desfazer', 'mcp_acao_permissao',
   'mcp_consulta_bloqueios', 'mcp_consulta_bloquear',
   'mcp_lead_desfazer', 'mcp_leads_definir_permissao', 'mcp_leads_permissao',
+  'mcp_operacao_revisar',
   'mcp_projetos_definir_permissao', 'mcp_projetos_permissao', 'mcp_projetos_preparar_chat',
   'mcp_projetos_revisar', 'mcp_projetos_desfazer',
   'mcp_tarefa_edicao_desfazer',

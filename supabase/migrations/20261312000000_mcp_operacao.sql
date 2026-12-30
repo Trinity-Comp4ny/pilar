@@ -67,7 +67,7 @@ DECLARE
   v_operacao text;
   v_registro uuid;
   v_criado uuid;
-  v_status text;
+  v_status public.agent_run_status;
 BEGIN
   IF v_usuario IS NULL OR v_empresa IS NULL OR p_run_id IS NULL OR p_aprovar IS NULL
     OR seguranca.eh_app_externo() OR NOT seguranca.mcp_sessao_ativa(NULL)
