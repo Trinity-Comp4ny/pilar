@@ -573,6 +573,50 @@ export const portalRpcs = {
 };
 
 /** Tabelas com dado; qualquer outra responde vazio (200, []). */
+// id, nome, indicador (null = manual), unidade, alvo, atual, demais colunas. "pe1".."pe4" são as pessoas do seed.
+const METAS = [
+  [
+    "mt1",
+    "Propostas enviadas no mês",
+    null,
+    "quantity",
+    10,
+    8,
+    { categoria: "comercial", recorrencia: "nenhuma", prazo: "2026-12-31" },
+  ],
+  ["mt2", "Faturamento do mês", "receita_recebida", "currency", 250000, 180000, {}],
+  ["mt3", "Margem média do trimestre", "margem_media", "percentage", 35, 31, { recorrencia: "trimestral" }],
+  ["mt4", "Projetos concluídos no ano", "projetos_concluidos", "quantity", 24, 24, { recorrencia: "anual" }],
+  [
+    "mt5",
+    "Revisar o padrão de pranchas do escritório",
+    null,
+    "percentage",
+    100,
+    60,
+    { categoria: "operacoes", recorrencia: "nenhuma", prazo: "2026-11-30" },
+  ],
+  ["mt6", "Rafael: 12 tarefas concluídas por mês", "tarefas_concluidas", "quantity", 12, 5, { pessoa_id: "pe2" }],
+];
+
+const JANELAS = {
+  mensal: ["2026-12-01", "2026-12-31"],
+  trimestral: ["2026-10-01", "2026-12-31"],
+  anual: ["2026-01-01", "2026-12-31"],
+};
+
+export const metasRpcs = {
+  rpc_metas_progresso: METAS.map(([meta_id, , , , , atual, { recorrencia = "mensal" }]) => {
+    const [janela_inicio, janela_fim] = JANELAS[recorrencia] ?? [null, null];
+    return { meta_id, atual, janela_inicio, janela_fim, restrito: false };
+  }),
+  rpc_meta_historico: [
+    ["2026-12-01", "2026-12-31", 180000],
+    ["2026-11-01", "2026-11-30", 262000],
+    ["2026-10-01", "2026-10-31", 214000],
+  ].map(([janela_inicio, janela_fim, atual]) => ({ janela_inicio, janela_fim, atual, restrito: false })),
+};
+
 export function tabelas(nLeads) {
   const leads = gerarLeads(nLeads);
   const projeto = {
@@ -2054,6 +2098,25 @@ export function tabelas(nLeads) {
       fornecedores: { nome: fornecedor },
       categorias_financeiras: { nome: categoria },
       contas: { nome: "Itaú" },
+    })),
+    metas: METAS.map(([id, nome, indicador, unidade, alvo, atual, resto]) => ({
+      id,
+      empresa_id: EMPRESA,
+      nome,
+      indicador,
+      unidade,
+      alvo,
+      atual,
+      prazo: null,
+      categoria: null,
+      pessoa_id: null,
+      descricao: null,
+      unidade_rotulo: null,
+      periodo_inicio: null,
+      recorrencia: "mensal",
+      deleted_at: null,
+      created_at: "2026-12-01T12:00:00Z",
+      ...resto,
     })),
     leads_safe: leads,
     lead_atividades: [
