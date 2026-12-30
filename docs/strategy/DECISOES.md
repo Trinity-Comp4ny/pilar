@@ -19,6 +19,13 @@ linha, e Empresa mostra como o escritório vai, sem repetir informação entre o
 Contexto: a fila de decisões chegava a 56 linhas com o mesmo botão em cada uma e o menu mantinha o último módulo
 aberto. O resumo semanal de IA passa a morar em Empresa (SPEC 179).
 
+## 2026-12-30 · A Pilar inteira pelo chat e pelos apps de IA
+
+**Decisão:** tudo o que se faz na Pilar deve poder ser feito pelo chat e pelo conector MCP, com os mesmos campos e regras.
+
+Contexto: entra em lotes, começando pelo que o conector já fazia e o chat não. Ação com dinheiro, envio a terceiro ou
+dado de folha continua pedindo confirmação da pessoa na Pilar; exclusão fica fora por enquanto.
+
 ---
 
 ## 2026-12-30 · Cliente em atraso conta na receita até cancelar

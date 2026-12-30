@@ -23,6 +23,14 @@ export type ChatResponse =
     }
   | {
       sessionId: string;
+      tipo: "cadastro";
+      runId: string;
+      custoCreditos: number;
+      agentes: AgenteMeta[];
+      saldo?: Saldo | null;
+    }
+  | {
+      sessionId: string;
       tipo: "acao";
       operacao: string;
       runId: string;

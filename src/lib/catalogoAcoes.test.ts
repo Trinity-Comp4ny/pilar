@@ -8,9 +8,16 @@ const nomes = (texto: string) => [...texto.matchAll(/"([a-z_]+)"/g)].map((m) => 
 const ordenar = (l: string[]) => [...new Set(l)].sort();
 
 const schemas = ler("supabase/functions/ai-chat/schemas.ts");
-const doChat = ["ENTIDADES_CRIAVEIS", "OPERACOES"]
-  .flatMap((lista) => nomes(trecho(schemas, `export const ${lista} = [`, "] as const")))
-  .filter((n) => n !== "nao_suportada");
+// "registro" é a porta das ações que o chat faz pelo mecanismo do conector, listadas uma a uma em registrar.ts.
+const pelaPorta = nomes(
+  trecho(ler("supabase/functions/ai-chat/registrar.ts"), "export const ACOES_DO_CHAT = [", "] as const")
+);
+const doChat = [
+  ...["ENTIDADES_CRIAVEIS", "OPERACOES"]
+    .flatMap((lista) => nomes(trecho(schemas, `export const ${lista} = [`, "] as const")))
+    .filter((n) => n !== "nao_suportada" && n !== "registro"),
+  ...pelaPorta,
+];
 
 const cadastro = ler("supabase/functions/mcp/ferramenta-cadastro.ts");
 const acoesDoCadastro = [

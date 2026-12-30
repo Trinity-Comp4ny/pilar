@@ -103,7 +103,9 @@ export function PedidosDoApp({ excluir = [], completo = false }: { excluir?: str
         .select("id, agent_type, status, result, created_at")
         .eq("empresa_id", profile!.empresa_id!)
         .eq("created_by", user!.id)
-        .in("agent_type", Object.keys(TIPOS));
+        .in("agent_type", Object.keys(TIPOS))
+        // O chat grava pelo mesmo mecanismo, mas não é pedido de app.
+        .or("input->>origem.is.null,input->>origem.neq.chat");
       if (excluir.length) consulta = consulta.not("input->>client_id", "in", `(${excluir.join(",")})`);
       const { data, error } = await consulta.order("created_at", { ascending: false }).limit(limite);
       if (error) throw error;

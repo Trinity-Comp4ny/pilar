@@ -28,7 +28,7 @@ const DA_AREA: Record<PendenciaArea, Assunto> = {
   planejamento: "planejar",
 };
 
-export type ItemResolver = {
+type ItemResolver = {
   id: string;
   assunto: Assunto;
   titulo: string;

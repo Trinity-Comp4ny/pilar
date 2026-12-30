@@ -18,7 +18,11 @@ export const CATALOGO: AcaoDaPilar[] = [
   { rotulo: "Categoria financeira", chat: ["categoria"], conector: ["categoria_criar"] },
   { rotulo: "Centro de custo", chat: ["centro_custo"], conector: ["centro_custo_criar"] },
   { rotulo: "Receita e despesa", chat: ["receita", "despesa"], conector: ["preparar_lancamento_financeiro"] },
-  { rotulo: "Alterar registro", chat: ["atualizar"], conector: ["pessoa_editar", "obra_editar"] },
+  {
+    rotulo: "Alterar registro",
+    chat: ["atualizar", "pessoa_editar", "obra_editar"],
+    conector: ["pessoa_editar", "obra_editar"],
+  },
 
   {
     rotulo: "Tarefa",
@@ -26,10 +30,18 @@ export const CATALOGO: AcaoDaPilar[] = [
     conector: ["preparar_nova_tarefa", "preparar_edicao_tarefa", "preparar_status_tarefa"],
     falta: NO_CHAT,
   },
-  { rotulo: "Retorno de proposta", chat: [], conector: ["proposta_retorno"], falta: NO_CHAT },
+  { rotulo: "Retorno de proposta", chat: ["proposta_retorno"], conector: ["proposta_retorno"] },
   {
     rotulo: "Obra e compras",
-    chat: [],
+    chat: [
+      "cotacao_criar",
+      "cotacao_editar",
+      "material_criar",
+      "material_movimento",
+      "diario_criar",
+      "diario_editar",
+      "impedimento_criar",
+    ],
     conector: [
       "cotacao_criar",
       "cotacao_editar",
@@ -39,9 +51,12 @@ export const CATALOGO: AcaoDaPilar[] = [
       "diario_editar",
       "impedimento_criar",
     ],
-    falta: NO_CHAT,
   },
-  { rotulo: "Documento", chat: [], conector: ["documento_criar", "documento_editar"], falta: NO_CHAT },
+  {
+    rotulo: "Documento",
+    chat: ["documento_criar", "documento_editar"],
+    conector: ["documento_criar", "documento_editar"],
+  },
 
   { rotulo: "Cadastrar pessoa", chat: ["pessoa"], conector: [], falta: DADOS_PESSOAIS },
   { rotulo: "Folha", chat: ["folha"], conector: [], falta: DADOS_PESSOAIS },

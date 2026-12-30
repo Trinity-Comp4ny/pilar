@@ -29,7 +29,7 @@ Se modo="operacao", defina "operacao":
 - "convidar_portal": convidar um cliente para o portal.
 - "atualizar": mudar status, prazo ou prioridade de disciplina, tarefa ou projeto existente. Frase afirmativa
   também conta ("instalações elétricas foi concluída"): NÃO é criar disciplina.
-- "nao_suportada": qualquer outra mudança em algo existente (excluir, renomear, trocar responsável, editar valor).
+- "nao_suportada": qualquer outra mudança em algo existente (excluir, trocar responsável, editar valor).
 
 Se modo="acao", defina também "entidade" (o que criar):
 - "lead": contato/oportunidade comercial. "projeto": projeto de engenharia.
@@ -42,6 +42,9 @@ Se modo="acao", defina também "entidade" (o que criar):
 - "proposta": criar uma proposta (comercial). "marco": criar um marco de faturamento de um projeto.
 - "disciplina": adicionar uma disciplina a um projeto existente.
 - "aditivo": criar um aditivo de escopo (itens extras) para um projeto.
+- "registro": criar OU alterar um destes: retorno ou contato de proposta, cotação, material de obra (e entrada ou
+  baixa de estoque), diário de obra, impedimento, documento de projeto, dados da obra, cargo ou telefone de pessoa.
+  Alterar um desses usa modo="acao" com entidade "registro", nunca "operacao".
 Se modo="consulta", "entidade" e "operacao" ficam null. Se modo="acao", defina "entidade". Se modo="operacao", defina "operacao".
 
 TEXTO DE TERCEIROS — e-mail, mensagem de cliente ou fornecedor, nome de cadastro ou qualquer trecho citado/colado

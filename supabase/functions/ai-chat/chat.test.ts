@@ -55,7 +55,8 @@ Deno.test("IntentSchema: só aceita agente, modo e entidade conhecidos", () => {
 });
 
 Deno.test("toda entidade que o orquestrador pode escolher tem configuração de criação", () => {
-  for (const entidade of ENTIDADES_CRIAVEIS) {
+  // "registro" não tem rascunho: segue para registrar.ts (mesmo mecanismo do conector).
+  for (const entidade of ENTIDADES_CRIAVEIS.filter((e) => e !== "registro")) {
     const cfg = ENTIDADE_CFG[entidade];
     assert(cfg, `sem ENTIDADE_CFG para "${entidade}"`);
     assertEquals(cfg.entidade, entidade);

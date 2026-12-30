@@ -14631,6 +14631,22 @@ export type Database = {
         }
         Returns: string
       }
+      chat_acao_abrir: {
+        Args: { p_dominio: string; p_empresa: string; p_usuario: string }
+        Returns: undefined
+      }
+      chat_acao_confirmar: {
+        Args: { p_aprovar?: boolean; p_run_id: string; p_usuario: string }
+        Returns: Json
+      }
+      chat_acao_preparar: {
+        Args: { p_acao: string; p_dados: Json; p_id: string; p_quem: Json }
+        Returns: Json
+      }
+      chat_acao_travar: {
+        Args: { p_aprovar: boolean; p_run_id: string; p_usuario: string }
+        Returns: Json
+      }
       check_convite_rate_limit: {
         Args: { p_empresa_id: string }
         Returns: undefined
@@ -15493,6 +15509,16 @@ export type Database = {
         Returns: boolean
       }
       mcp_acao_desfazer: { Args: { p_run_id: string }; Returns: Json }
+      mcp_acao_ensaiar: {
+        Args: {
+          p_acao: string
+          p_dados: Json
+          p_empresa: string
+          p_id: string
+          p_usuario: string
+        }
+        Returns: Json
+      }
       mcp_acao_gravar: {
         Args: {
           p_acao: string
@@ -15549,6 +15575,10 @@ export type Database = {
           p_usuario: string
         }
         Returns: Json
+      }
+      mcp_acao_validar: {
+        Args: { p_acao: string; p_dados: Json; p_id: string }
+        Returns: undefined
       }
       mcp_consulta_bloquear: {
         Args: { p_bloquear: boolean; p_client_id: string; p_dominios: string[] }
