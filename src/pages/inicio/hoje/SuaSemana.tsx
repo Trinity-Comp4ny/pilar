@@ -67,15 +67,15 @@ export function SuaSemana({ data }: { data: PainelGestao }) {
             key={d.chave}
             type="button"
             aria-pressed={i === escolhido}
-            aria-label={`${d.semana} ${d.numero}, ${plural(d.linhas.length, "item", "itens")}`}
             onClick={() => setEscolhido(i)}
             className={cn(
               "flex min-h-14 flex-col items-center justify-center gap-1 rounded-control focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               i === escolhido ? "bg-ink text-white" : "text-foreground hover:bg-muted/60"
             )}
           >
-            <span className="text-xs capitalize">{d.semana}</span>
+            <span className="text-xs capitalize">{d.semana}</span>{" "}
             <span className="text-sm font-semibold tabular-nums">{d.numero}</span>
+            <span className="sr-only">, {plural(d.linhas.length, "item", "itens")}</span>
             <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", d.linhas.length > 0 && "bg-brand")} />
           </button>
         ))}
