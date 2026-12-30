@@ -12,6 +12,8 @@ import type { StatusTone } from "@/lib/status";
 
 type Props = {
   icone: LucideIcon;
+  /** Marca do serviço (arquivo oficial em assets/marcas). Sem ela, vai o ícone. */
+  logo?: string;
   nome: string;
   tom: StatusTone;
   estado: string;
@@ -22,7 +24,7 @@ type Props = {
 };
 
 /** Uma integração por linha: estado à vista, o resto nos três pontinhos. */
-export function Linha({ icone: Icone, nome, tom, estado, onAbrir, acao, menu }: Props) {
+export function Linha({ icone: Icone, logo, nome, tom, estado, onAbrir, acao, menu }: Props) {
   const texto = (
     <>
       <span className="block text-sm font-medium text-ink">{nome}</span>
@@ -34,7 +36,11 @@ export function Linha({ icone: Icone, nome, tom, estado, onAbrir, acao, menu }: 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-paper-alt">
-        <Icone className="h-4 w-4 text-ink-soft" aria-hidden />
+        {logo ? (
+          <img src={logo} alt="" className="h-5 w-5 object-contain" />
+        ) : (
+          <Icone className="h-4 w-4 text-ink-soft" aria-hidden />
+        )}
       </span>
       {onAbrir ? (
         <button type="button" onClick={onAbrir} className="min-h-11 min-w-0 flex-1 text-left">
