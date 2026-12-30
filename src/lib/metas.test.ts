@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import {
   AREAS,
   INDICADORES,
+  areaDaMeta,
   atalhosDePeriodo,
   formatarValor,
   janelaDoPeriodo,
   montarMetaView,
   percentual,
+  periodoDaMeta,
   rotuloDaMeta,
   rotuloJanela,
   statusDaMeta,
@@ -231,5 +233,27 @@ describe("montarMetaView", () => {
 
   it("sem linha de progresso cai no atual gravado", () => {
     expect(montarMetaView(meta({ atual: 2 }), undefined, hoje).atual).toBe(2);
+  });
+});
+
+describe("areaDaMeta", () => {
+  it("usa a área escolhida; sem ela ou com Geral, o grupo do indicador", () => {
+    expect(areaDaMeta({ categoria: "comercial", indicador: "lucro" })).toBe("Comercial");
+    expect(areaDaMeta({ categoria: null, indicador: "lucro" })).toBe("Financeiro");
+    expect(areaDaMeta({ categoria: "geral", indicador: "leads_ganhos" })).toBe("Comercial");
+    expect(areaDaMeta({ categoria: "geral", indicador: null })).toBe("Geral");
+    expect(areaDaMeta({ categoria: null, indicador: null })).toBeNull();
+  });
+});
+
+describe("periodoDaMeta", () => {
+  const periodo = (over: Partial<MetaRow>, janelaInicio: string | null = null) =>
+    periodoDaMeta({ ...montarMetaView(meta(over), undefined, new Date(2026, 11, 1)), janelaInicio });
+
+  it("resume o período em poucas letras", () => {
+    expect(periodo({ indicador: "projetos_ativos", recorrencia: "mensal" }, "2026-12-01")).toBe("hoje");
+    expect(periodo({ indicador: "lucro", recorrencia: "mensal", prazo: null }, "2026-12-01")).toBe("dez/2026");
+    expect(periodo({ indicador: null, recorrencia: "nenhuma", prazo: "2026-12-31" })).toBe("até 31/12/2026");
+    expect(periodo({ indicador: null, recorrencia: "nenhuma", prazo: null })).toBe("");
   });
 });

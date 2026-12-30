@@ -61,6 +61,9 @@ trimestre ou ano, com o histórico de cada período.
 10. O dashboard deixa de ter as 3 colunas por tipo. Agrupa por escopo (Empresa, depois um
     grupo por colaborador), com filtro de escopo e de situação (em andamento, concluída,
     atrasada). O gráfico mostra o progresso médio por escopo.
+    **Revisto em 2026-12-30** (protótipo do dono): a página vira uma grade simples de
+    cartões, empresa primeiro e depois por pessoa, sem indicadores no topo, sem gráfico e
+    sem títulos de grupo. Os dois filtros continuam.
 11. As metas existentes continuam e se comportam igual: financeira com fonte vira indicador
     equivalente com recorrência "Todo ano" (ou "Todo mês" para `receita_mes`); pessoal e
     livre viram manual com a pessoa e a unidade que já tinham; `tipo` deixa de ser lido.

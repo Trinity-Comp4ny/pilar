@@ -8,7 +8,7 @@ const FORMAS: Array<[prefixo: string, forma: FormaEsqueleto]> = [
   ["/gestao/leads", "quadro"],
   ["/gestao/tarefas", "lista"],
   ["/gestao/financeiro", "painel"],
-  ["/gestao/metas", "painel"],
+  ["/gestao/metas", "cards"],
   ["/gestao", "tabela"],
   ["/projetos/fluxos", "cards"],
   ["/projetos/disciplinas", "lista"],
