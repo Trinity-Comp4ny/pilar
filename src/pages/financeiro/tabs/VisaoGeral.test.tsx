@@ -7,8 +7,8 @@ import { sb } from "../testing/supabaseMock";
 import { FinanceFilterProvider, type Visualizacao } from "../contexts/FinanceFilterContext";
 
 // Visão geral do Financeiro: KPIs (lucro e margem primeiro), gráfico de fluxo
-// (comparativo/performance), rosca por categoria com detalhe, top 5, lançamentos
-// recentes e os atalhos de caixa e pendência. Estados de carregamento, erro e vazio.
+// (no período, previsão e margem), pendências, rosca por categoria com detalhe, vencimentos,
+// projetos, contas, clientes e lançamentos recentes. Estados de carregamento, erro e vazio.
 
 const financeState: {
   data: unknown;
@@ -34,11 +34,6 @@ vi.mock("@/integrations/supabase/client", async () => ({
 }));
 vi.mock("@/pages/financeiro/hooks/useFinanceData", () => ({
   useFinanceData: (f?: Date, t?: Date) => useFinanceData(f, t),
-}));
-vi.mock("../components/CaixaPrevistoCard", () => ({
-  CaixaPrevistoCard: ({ onIrParaCarteira }: { onIrParaCarteira?: () => void }) => (
-    <button onClick={onIrParaCarteira}>Previsão de caixa</button>
-  ),
 }));
 vi.mock("../components/PedeAcaoCard", () => ({
   PedeAcaoCard: ({ onAbrirLancamento }: { onAbrirLancamento: (id: string) => void }) => (
@@ -77,15 +72,37 @@ const dadosCheios = {
     aReceber: { total: 15000, count: 3 },
     aPagar: { total: 8000, count: 2 },
   },
-  topReceitas: [{ id: "r1", descricao: "Honorários Casa Verde", data: "2026-10-03", valor: 50000 }],
-  topDespesas: [{ id: "d1", descricao: "Folha outubro", data: "2026-10-05", valor: 30000 }],
-  chartData: [{ mes: "Out", receitas: 100000, despesas: 60000 }],
-  chartDataDiario: [{ dia: "01/10", receitas: 1000, despesas: 500 }],
+  chartData: [
+    { mes: "Set", receitas: 40000, despesas: 50000 },
+    { mes: "Out", receitas: 60000, despesas: 10000 },
+  ],
+  chartDataDiario: [
+    { dia: "01/10", receitas: 1000, despesas: 500 },
+    { dia: "02/10", receitas: 0, despesas: 200 },
+  ],
   categoriaData: [
     { name: "Projetos", value: 70000, color: "#0a0", count: 4 },
     { name: "Consultoria", value: 30000, color: "#0b0", count: 1 },
   ],
   despesasCategoriaData: [{ name: "Pessoal", value: 60000, color: "#a00", count: 6 }],
+};
+
+const visao = {
+  vencido: { receber: 5000, pagar: 0 },
+  vencimentos: [
+    { faixa: "vencido", receber: 5000, pagar: 0 },
+    { faixa: "ate_7", receber: 1000, pagar: 700 },
+  ],
+  projetos: [
+    { id: "p1", nome: "Edifício Aurora", receitas: 1000, despesas: 400 },
+    { id: "p2", nome: "Escola Horizonte", receitas: 0, despesas: 300 },
+  ],
+  projetos_total: 7,
+  clientes: Array.from({ length: 6 }, (_, i) => ({ id: `c${i}`, nome: `Cliente ${i}`, valor: 100 })),
+  contas: [
+    { id: "a", nome: "Principal", saldo: 750 },
+    { id: "b", nome: "Reserva", saldo: 250 },
+  ],
 };
 
 const Busca = () => <output data-testid="busca">{useLocation().search}</output>;
@@ -119,6 +136,7 @@ function setup(
 beforeEach(() => {
   vi.clearAllMocks();
   sb.reset();
+  sb.rpcResultado("financeiro_visao", { data: visao });
   Object.assign(financeState, {
     data: dadosCheios,
     isLoading: false,
@@ -196,8 +214,6 @@ describe("VisaoGeral", () => {
     setup({ onNovoLancamento: vi.fn() });
     expect(screen.getByText("Margem de 0%")).toBeInTheDocument();
     expect(screen.getAllByText("Sem registros no período")).toHaveLength(3);
-    expect(screen.getByText("Sem receitas no período")).toBeInTheDocument();
-    expect(screen.getByText("Sem despesas no período")).toBeInTheDocument();
     expect(await screen.findByText("Nenhum lançamento ainda")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Ver detalhes/ })).not.toBeInTheDocument();
   });
@@ -216,44 +232,103 @@ describe("VisaoGeral", () => {
     expect(screen.getByText("Margem de -20,0%")).toBeInTheDocument();
   });
 
-  it("gráfico alterna entre comparativo mensal/diário e performance", () => {
-    setup({}, "dia");
-    expect(screen.getByText("Comparativo de Receitas x Despesas (Diário)")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Performance" }));
-    expect(screen.getByText("Receitas e despesas acumuladas ao longo do período")).toBeInTheDocument();
+  it("indicadores vêm antes do fluxo e das pendências", () => {
+    setup();
+    const kpi = screen.getByText("Lucro líquido");
+    for (const depois of [screen.getByText("Fluxo financeiro"), screen.getByText("Título vencido")])
+      expect(kpi.compareDocumentPosition(depois) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("comparativo mensal com dados não mostra o aviso de vazio", () => {
+  it("A receber mostra o que venceu; A pagar sem atraso mostra a quantidade", async () => {
     setup();
-    expect(screen.getByText("Comparativo de Receitas x Despesas (Mensal)")).toBeInTheDocument();
-    expect(screen.queryByText("Sem registros no período")).not.toBeInTheDocument();
+    expect(await screen.findByText(/R\$\s?5\.000,00 vencidos/)).toBeInTheDocument();
+    expect(screen.getByText("2 lançamento(s) pendente(s)")).toBeInTheDocument();
   });
 
-  it("performance sem dados diários avisa vazio", () => {
-    financeState.data = { ...dadosCheios, chartDataDiario: [{ dia: "01/10", receitas: 0, despesas: 0 }] };
+  it("fluxo por mês, e por dia quando pedido", () => {
     setup();
-    fireEvent.click(screen.getByRole("button", { name: "Performance" }));
-    expect(screen.getByText("Sem registros no período")).toBeInTheDocument();
+    expect(screen.getByText("Receitas e despesas de cada mês, pagas e em aberto")).toBeInTheDocument();
+    expect(screen.getByText(/^Out: Receitas R\$\s?60\.000,00.*Resultado R\$\s?50\.000,00$/)).toBeInTheDocument();
   });
 
-  it("rosca tem resumo acessível e o detalhe abre a tabela por categoria", () => {
+  it("um mês só abre os dias em vez de uma coluna sozinha", () => {
+    financeState.data = { ...dadosCheios, chartData: dadosCheios.chartData.slice(1) };
     setup();
-    expect(screen.getByText(/Gráfico de rosca, total R\$\s?100\.000,00: Projetos/)).toBeInTheDocument();
+    expect(screen.getByText("Receitas e despesas de cada dia, pagas e em aberto")).toBeInTheDocument();
+    expect(screen.getByText(/^01\/10: Receitas/)).toBeInTheDocument();
+    // A linha soma o período até o dia: 500 menos 200.
+    expect(screen.getByText(/^02\/10:.*Resultado acumulado R\$\s?300,00$/)).toBeInTheDocument();
+  });
+
+  it("margem mostra o período, o melhor e o pior mês", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Margem" }));
+    expect(screen.getByText("Melhor mês").parentElement).toHaveTextContent("83,3%Out");
+    expect(screen.getByText("Pior mês").parentElement).toHaveTextContent("-25,0%Set");
+    expect(screen.getByText("Margem do período").parentElement).toHaveTextContent("40,0%");
+  });
+
+  it("previsão sem conta cadastrada leva à carteira", async () => {
+    sb.rpcResultado("caixa_previsto", {
+      data: { contas: 0, semanas: [], menor: {}, receber_vencido: { qtd: 0, valor: 0 } },
+    });
+    const onNavigateTab = vi.fn();
+    setup({ onNavigateTab });
+    fireEvent.click(screen.getByRole("button", { name: "Previsão" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cadastrar conta" }));
+    expect(onNavigateTab).toHaveBeenCalledWith("carteira");
+  });
+
+  it("vencimentos, projetos, contas e clientes", async () => {
+    setup();
+    expect(await screen.findByText("Em 7 dias")).toBeInTheDocument();
+    expect(screen.getByText(/Os 2 de maior movimento, de 7/)).toBeInTheDocument();
+    expect(screen.getByText("Edifício Aurora").closest("li")).toHaveTextContent(/margem 60%.*600,00/);
+    // Sem receita não há margem, só o prejuízo.
+    expect(screen.getByText("Escola Horizonte").closest("li")).not.toHaveTextContent("margem");
+    expect(screen.getByText("Principal").closest("li")).toHaveTextContent("75%");
+    expect(screen.getByText("Outros 2 clientes").closest("li")).toHaveTextContent("33%");
+  });
+
+  it("conta no negativo aparece com o valor, sem porcentagem", async () => {
+    sb.rpcResultado("financeiro_visao", {
+      data: { ...visao, contas: [...visao.contas, { id: "c", nome: "Garantida", saldo: -100 }] },
+    });
+    setup();
+    expect((await screen.findByText("Garantida")).closest("li")).toHaveTextContent(/-R\$\s?100,00/);
+    expect(screen.getByText("Principal").closest("li")).not.toHaveTextContent("%");
+  });
+
+  it("falha dos painéis não derruba os indicadores e permite tentar de novo", async () => {
+    sb.rpcResultado("financeiro_visao", { error: { message: "x" } });
+    setup();
+    await screen.findByText(/Não foi possível carregar vencimentos/);
+    expect(screen.getByText("Lucro líquido")).toBeInTheDocument();
+    sb.rpcResultado("financeiro_visao", { data: visao });
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(await screen.findByText("Em 7 dias")).toBeInTheDocument();
+  });
+
+  it("rosca mostra a porcentagem sem hover, destaca ao apontar e o detalhe abre a tabela", () => {
+    setup();
+    const linha = within(screen.getByRole("list", { name: "Receitas por categoria" })).getByRole("button", {
+      name: /Projetos/,
+    });
+    expect(linha).toHaveTextContent(/70%R\$\s?70\.000,00/);
+    expect(screen.getAllByText("70%")).toHaveLength(1);
+    fireEvent.mouseEnter(linha);
+    expect(screen.getAllByText("70%")).toHaveLength(2);
+    fireEvent.mouseLeave(linha);
+    expect(screen.getAllByText("70%")).toHaveLength(1);
     fireEvent.click(screen.getAllByRole("button", { name: /Ver detalhes/ })[0]);
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Detalhamento de receitas")).toBeInTheDocument();
-    expect(within(dialog).getByText("70.0%")).toBeInTheDocument();
-    expect(within(dialog).getByText("30.0%")).toBeInTheDocument();
+    expect(within(dialog).getByText("70,0%")).toBeInTheDocument();
+    expect(within(dialog).getByText("30,0%")).toBeInTheDocument();
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: /Ver detalhes/ })[1]);
     expect(within(screen.getByRole("dialog")).getByText("Detalhamento de despesas")).toBeInTheDocument();
-  });
-
-  it("top 5 receitas e despesas", () => {
-    setup();
-    expect(screen.getByText("Honorários Casa Verde")).toBeInTheDocument();
-    expect(screen.getByText("Folha outubro")).toBeInTheDocument();
   });
 
   it("lançamentos recentes com sinal por tipo e atalho Ver todos", async () => {
@@ -267,7 +342,7 @@ describe("VisaoGeral", () => {
     expect(screen.getByText("Entre contas").closest("li")).toHaveTextContent(/^Entre contas.*R\$\s?0,00$/);
     fireEvent.click(screen.getByRole("button", { name: /Ver todos/ }));
     expect(onNavigateTab).toHaveBeenCalledWith("lancamentos");
-    expect(sb.de("lancamentos", "limit")[0].args).toEqual([6]);
+    expect(sb.de("lancamentos", "limit")[0].args).toEqual([5]);
   });
 
   it("erro nos recentes mostra o vazio sem quebrar a tela", async () => {
@@ -277,11 +352,9 @@ describe("VisaoGeral", () => {
     expect(screen.getByText("Lucro líquido")).toBeInTheDocument();
   });
 
-  it("abre com o caixa e o que pede ação; cada um leva à aba certa", () => {
+  it("o que pede ação abre o lançamento", () => {
     const onNavigateTab = vi.fn();
     setup({ onNavigateTab });
-    fireEvent.click(screen.getByText("Previsão de caixa"));
-    expect(onNavigateTab).toHaveBeenCalledWith("carteira");
     fireEvent.click(screen.getByText("Título vencido"));
     expect(onNavigateTab).toHaveBeenLastCalledWith("lancamentos");
     expect(screen.getByTestId("busca")).toHaveTextContent("lancamento=l9");

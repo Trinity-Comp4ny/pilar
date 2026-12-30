@@ -436,13 +436,14 @@ Revisão por componente de `src/pages/inicio/index.tsx`, `KPICard.tsx` e
 3. **Linha secundária escaneável**: receitas / despesas / a receber / a pagar
    numa só faixa (`CollapsibleKpiSection` + resumo recolhível). Porquê (R1):
    apoio comprimido numa linha, sem roubar o primário.
-4. **Gráfico orçado × realizado como terciário** (`FluxoFinanceiroCard`,
-   abaixo dos KPIs, com o mês relevante destacado). Porquê (R1): contexto
-   visual depois dos números, não antes.
-5. **Detalhe por categoria e top 5 como terciário tardio**: rosca + top 5
-   receitas/despesas ficam depois do fluxo, com resumo em texto (`sr-only`)
-   para leitor de tela. Porquê (R2): informação-chave na superfície, detalhe
-   depois — e o gráfico nunca é a única fonte do número.
+4. **Fluxo e pendências logo abaixo dos KPIs** (`FluxoFinanceiroCard` com as
+   abas No período, Previsão e Margem, ao lado de `PedeAcaoCard`). Porquê
+   (R1): contexto visual depois dos números, não antes.
+5. **Detalhe como terciário tardio** (SPEC 224): categorias em rosca com a
+   lista ao lado (`CategoriaRoscaCard`: nome, porcentagem e valor sempre à
+   vista, sem depender do hover), vencimentos, projetos, contas e clientes
+   (`PaineisDaVisao`). Porquê (R2): informação-chave na superfície, detalhe
+   depois, e o gráfico nunca é a única fonte do número. O top 5 saiu.
 
 - A barra "Pergunte aos agentes" segue em 2º lugar no Início — ver S8.
 
@@ -502,7 +503,7 @@ tudo de uma vez.
 
 - **R2:** as 5 mudanças do Dashboard (S7) estão em código (`VisaoGeral.tsx`:
   `emphasis="primary"`, margem no subtítulo, `CollapsibleKpiSection`,
-  `FluxoFinanceiroCard`, top 5). Item fechado.
+  `FluxoFinanceiroCard`; o top 5 saiu na SPEC 224). Item fechado.
 - **R3:** checklist em `docs/design/checklist-revisao-tela.md`.
 - **R5:** método documentado, sem aplicação prevista. A fonte do produto está
   decidida e não há proposta de fonte display no repo.

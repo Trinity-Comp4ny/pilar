@@ -30,8 +30,6 @@ const statsBase = {
   a_receber_count: 3,
   a_pagar_total: 1200,
   a_pagar_count: 2,
-  top_receitas: null,
-  top_despesas: null,
 };
 
 function respostas(stats: Record<string, unknown> = statsBase) {
@@ -126,7 +124,6 @@ describe("useFinanceData", () => {
     const { data } = await carregar(out, fimOut);
     expect(data!.stats).toMatchObject({ saldo: 0, receitasMes: "0.0", despesasMes: "0.0" });
     expect(data!.chartData).toEqual([]);
-    expect(data!.topReceitas).toEqual([]);
   });
 
   it("todo o período não manda datas nem calcula crescimento", async () => {
@@ -137,11 +134,8 @@ describe("useFinanceData", () => {
     expect(data!.stats.despesasMes).toBe("0.0");
   });
 
-  it("monta séries, categorias com cor e tops", async () => {
-    respostas({
-      ...statsBase,
-      top_receitas: [{ id: "r1", descricao: "A", valor: "900", data: "2026-10-02", status: "Recebido" }],
-    });
+  it("monta séries e categorias com cor", async () => {
+    respostas();
     sb.rpcResultado("get_finance_chart_mensal", {
       data: [{ mes: "out/26", receitas: "10000", despesas: 4000 }],
       error: null,
@@ -159,9 +153,6 @@ describe("useFinanceData", () => {
     expect(data!.chartDataDiario).toEqual([{ dia: "01", receitas: 1, despesas: 2 }]);
     expect(data!.categoriaData).toEqual([{ name: "Honorários", value: 8000, count: 4, color: expect.any(String) }]);
     expect(data!.despesasCategoriaData[0]).toMatchObject({ name: "Aluguel", value: 3000 });
-    expect(data!.topReceitas).toEqual([
-      { id: "r1", descricao: "A", valor: 900, data: "2026-10-02", status: "Recebido" },
-    ]);
   });
 
   it("erro em qualquer agregação vira erro da query (não mostra número parcial)", async () => {

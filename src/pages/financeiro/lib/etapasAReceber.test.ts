@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comPrevistas, etapasAReceber, totalSemData, type LinhaMarco } from "./etapasAReceber";
+import { etapasAReceber, type LinhaMarco } from "./etapasAReceber";
 
 const base = { projeto_id: "p1", projeto_nome: "Residencial Alfa", valor_contrato: 10000 };
 const linha = (o: Partial<LinhaMarco>): LinhaMarco => ({
@@ -51,30 +51,5 @@ describe("etapasAReceber", () => {
 
   it("pula projeto sem valor de contrato", () => {
     expect(etapasAReceber([linha({ valor_contrato: 0 })])).toEqual([]);
-  });
-});
-
-describe("totalSemData e comPrevistas", () => {
-  const etapas = etapasAReceber([
-    linha({ id: "a", ordem: 1, percentual: 20 }),
-    linha({ id: "b", ordem: 2, percentual: 40, prazo_limite: "2026-12-05" }),
-    linha({ id: "c", ordem: 3, percentual: 40, prazo_limite: "2026-12-28" }),
-  ]);
-
-  it("soma só as etapas sem data", () => {
-    expect(totalSemData(etapas)).toBe(2000);
-  });
-
-  it("soma o previsto no mês do prazo limite, sem data fica de fora", () => {
-    const r = comPrevistas(
-      [
-        { chave: "2026-11", mes: "Nov/26", aReceber: 0, aPagar: 0 },
-        { chave: "2026-12", mes: "Dez/26", aReceber: 500, aPagar: 0 },
-      ],
-      etapas
-    );
-    expect(r[0].previstas).toBe(0);
-    expect(r[1].previstas).toBe(8000);
-    expect(r[1].aReceber).toBe(500);
   });
 });
