@@ -205,6 +205,8 @@ export type ChatMessage = {
   erro?: boolean;
   draft?: Draft;
   acao?: Acao;
+  /** Cadastro aguardando o sim: o card lê o estado do próprio pedido. */
+  cadastroRunId?: string;
   /** Pedido que o agente não faz: a tela oferece mandar como sugestão. */
   sugerir?: string;
   /** Dados que faltaram na conta e podem ser preenchidos na conversa (SPEC 214). */
@@ -499,6 +501,11 @@ export function useChat() {
                 status: "pendente",
               },
             },
+          ]);
+        } else if (res.tipo === "cadastro") {
+          setMessages((prev) => [
+            ...prev,
+            { id: novoId(), role: "assistant", content: "", agentes: res.agentes, cadastroRunId: res.runId },
           ]);
         } else if (res.tipo === "acao") {
           setMessages((prev) => [
