@@ -31,7 +31,7 @@ type Props = {
   onPrioridade: (item: ItemTrabalho, prioridade: Prioridade) => void;
   onExcluir: (item: ItemTrabalho) => void;
   isDragging?: boolean;
-  /** Celular: sem arraste, a troca de coluna vem do menu "Mover para". */
+  /** Celular: além do arraste, a troca de coluna vem do menu "Mover para". */
   etapas?: Etapa[];
   etapaAtualId?: string;
   onMover?: (item: ItemTrabalho, destinoEtapaId: string) => void;

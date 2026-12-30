@@ -717,6 +717,12 @@ test.describe("Celular (390×844)", () => {
     await expect(page.getByText("Relatório sem a coluna de saldo")).toBeVisible();
     await expect(page).toHaveScreenshot("meus-chamados-celular.png", { ...opcoes(page), mask: [] });
   });
+
+  test("obras-celular", async ({ page }) => {
+    await abrir(page, "/obras", { esperarAvisos: true });
+    await expect(page.getByRole("region", { name: "Quadro de obras" })).toBeVisible();
+    await expect(page).toHaveScreenshot("obras-celular.png", opcoes(page));
+  });
 });
 
 test.describe("Tablet em pé (768×1024)", () => {

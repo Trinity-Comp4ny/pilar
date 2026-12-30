@@ -1,5 +1,7 @@
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { KANBAN_BOARD_CLASS } from "@/components/kanban/kanbanLayout";
+import { KanbanCardToque, KanbanMobile } from "@/components/kanban/KanbanMobile";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { KanbanColumn, KanbanDraggable } from "@/components/kanban/KanbanColumn";
 import type { ObraResumo } from "@/pages/obras/hooks/useObras";
 import type { ResumoCusto } from "@/pages/obras/lib/semaforoCusto";
@@ -26,11 +28,44 @@ export function ObrasQuadro({
   custos?: ReadonlyMap<string, ResumoCusto>;
   pendencias?: ReadonlyMap<string, number>;
 }) {
+  const isMobile = useIsMobile();
+  const mudar = (id: string, status: string) => {
+    const obra = obras.find((o) => o.id === id);
+    if (obra) onMudarStatus(obra, status);
+  };
   const onDragEnd = (r: DropResult) => {
     if (!r.destination || r.destination.droppableId === r.source.droppableId) return;
-    const obra = obras.find((o) => o.id === r.draggableId);
-    if (obra) onMudarStatus(obra, r.destination.droppableId);
+    mudar(r.draggableId, r.destination.droppableId);
   };
+
+  if (isMobile) {
+    return (
+      <KanbanMobile
+        ariaLabel="Quadro de obras"
+        onMover={podeEditar ? mudar : undefined}
+        colunas={STATUS_OBRA.map((col) => {
+          const doStatus = obras.filter((o) => o.status === col.status);
+          return {
+            id: col.status,
+            titulo: col.titulo,
+            cor: COR_COLUNA[col.status],
+            quantidade: doStatus.length,
+            children: doStatus.map((obra) => (
+              <KanbanCardToque key={obra.id} id={obra.id}>
+                <ObraCard
+                  obra={obra}
+                  canEdit={podeEditar}
+                  onMoveStatus={onMudarStatus}
+                  custo={custos?.get(obra.id)}
+                  pendencias={pendencias?.get(obra.id)}
+                />
+              </KanbanCardToque>
+            )),
+          };
+        })}
+      />
+    );
+  }
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>

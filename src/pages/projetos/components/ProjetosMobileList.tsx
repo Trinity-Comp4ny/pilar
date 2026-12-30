@@ -1,6 +1,6 @@
 import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { type Projeto } from "@/types/projetos";
-import { KanbanMobile } from "@/components/kanban/KanbanMobile";
+import { KanbanCardToque, KanbanMobile } from "@/components/kanban/KanbanMobile";
 import { ProjectCard } from "@/pages/projetos/components/ProjectCard";
 import { STATUS_DOT } from "@/pages/projetos/lib/statusDot";
 
@@ -17,7 +17,8 @@ interface ProjetosMobileListProps {
 }
 
 // Quadro de projetos no celular: uma coluna por status, lado a lado, passando com o dedo
-// (KanbanMobile). Sem drag-and-drop; a mudança de status vem do menu do card.
+// (KanbanMobile). Segurar e arrastar
+// o card (ou o menu dele) muda o status.
 export function ProjetosMobileList({
   canEdit,
   rentabilidadeMap,
@@ -35,19 +36,20 @@ export function ProjetosMobileList({
       cor: STATUS_DOT[status] || "bg-status-unknown",
       quantidade: items.length,
       children: items.map((projeto) => (
-        <ProjectCard
-          key={projeto.id}
-          projeto={projeto}
-          onClick={onCardClick}
-          onEdit={onEditClick}
-          onDelete={onDelete}
-          onMoveStatus={canEdit ? onMoveStatus : undefined}
-          canEdit={canEdit}
-          margemBrutaPct={rentabilidadeMap[projeto.id] ?? null}
-        />
+        <KanbanCardToque key={projeto.id} id={projeto.id}>
+          <ProjectCard
+            projeto={projeto}
+            onClick={onCardClick}
+            onEdit={onEditClick}
+            onDelete={onDelete}
+            onMoveStatus={canEdit ? onMoveStatus : undefined}
+            canEdit={canEdit}
+            margemBrutaPct={rentabilidadeMap[projeto.id] ?? null}
+          />
+        </KanbanCardToque>
       )),
     };
   });
 
-  return <KanbanMobile colunas={colunas} ariaLabel="Quadro de projetos" />;
+  return <KanbanMobile colunas={colunas} ariaLabel="Quadro de projetos" onMover={canEdit ? onMoveStatus : undefined} />;
 }
