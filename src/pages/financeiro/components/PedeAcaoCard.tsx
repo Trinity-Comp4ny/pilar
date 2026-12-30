@@ -1,6 +1,7 @@
 import { differenceInCalendarDays } from "date-fns";
 import { ChevronRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
@@ -34,8 +35,13 @@ export function PedeAcaoCard({ onAbrirLancamento, onNavigateTab }: Props) {
 
   return (
     <Card className="w-full">
-      <CardHeader className="pb-2">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
         <CardTitle className="text-base">Pede sua ação</CardTitle>
+        {!!data?.vencidos && (
+          <Badge variant="danger">
+            {data.vencidos} {data.vencidos === 1 ? "vencido" : "vencidos"}
+          </Badge>
+        )}
       </CardHeader>
       <CardContent className="px-4">
         {isError || !data ? (

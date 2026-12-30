@@ -1,6 +1,7 @@
 # SPEC 181: Caixa das próximas 8 semanas e "Pede sua ação"
 
-Status: implementada (dezembro de 2026)
+Status: implementada (dezembro de 2026). A [SPEC 224](./224-visao-geral-do-financeiro.md) mudou o lugar dos
+dois blocos: ficam depois dos indicadores, e o caixa virou a aba "Previsão" do fluxo. As regras seguem valendo.
 
 ## Problema
 

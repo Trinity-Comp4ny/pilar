@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sb } from "../testing/supabaseMock";
-import { CaixaPrevistoCard } from "./CaixaPrevistoCard";
+import { FluxoFinanceiroCard } from "./FluxoFinanceiroCard";
 import { PedeAcaoCard, quandoVence } from "./PedeAcaoCard";
 
 /** Previsão de caixa e pendências da Visão Geral (SPEC 181). */
@@ -18,6 +18,16 @@ const montar = (ui: ReactNode) => {
   render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>);
   return userEvent.setup();
 };
+const Previsao = ({ ir }: { ir?: () => void }) => (
+  <FluxoFinanceiroCard
+    view="previsao"
+    onViewChange={vi.fn()}
+    serie={[]}
+    porDia={false}
+    mensal={[]}
+    onIrParaCarteira={ir}
+  />
+);
 const caixa = (extra: object = {}) => ({
   saldo_hoje: 1000,
   contas: 1,
@@ -45,34 +55,20 @@ globalThis.ResizeObserver ??= class {
 } as unknown as typeof ResizeObserver;
 beforeEach(() => sb.reset());
 
-describe("CaixaPrevistoCard", () => {
+describe("Previsão do fluxo financeiro", () => {
   it("mostra o saldo, o pior dia e o que ficou fora da conta", async () => {
     sb.rpcResultado("caixa_previsto", { data: caixa() });
-    montar(<CaixaPrevistoCard />);
+    montar(<Previsao />);
     expect(await screen.findByText("Menor saldo previsto")).toBeInTheDocument();
     expect(screen.getByText("em 17/12/2026")).toBeInTheDocument();
     expect(screen.getByText(/Fora da conta: R\$\s400,00/)).toBeInTheDocument();
-    expect(screen.getByText(/Semana de 14\/12\/2026: entra/)).toBeInTheDocument();
-  });
-
-  it("no celular ficam os números, sem o gráfico", async () => {
-    const largura = window.innerWidth;
-    window.innerWidth = 390;
-    try {
-      sb.rpcResultado("caixa_previsto", { data: caixa() });
-      montar(<CaixaPrevistoCard />);
-      expect(await screen.findByText("A receber vencido")).toBeInTheDocument();
-      expect(screen.getByText("1 lançamento, fora da previsão")).toBeInTheDocument();
-      expect(screen.queryByText("Saldo no fim da semana")).not.toBeInTheDocument();
-    } finally {
-      window.innerWidth = largura;
-    }
+    expect(screen.getByText(/Semana de 14\/12.*: Entra/)).toBeInTheDocument();
   });
 
   it("sem conta cadastrada, não inventa saldo zero", async () => {
     sb.rpcResultado("caixa_previsto", { data: caixa({ contas: 0, receber_vencido: { qtd: 0, valor: 0 } }) });
     const ir = vi.fn();
-    const user = montar(<CaixaPrevistoCard onIrParaCarteira={ir} />);
+    const user = montar(<Previsao ir={ir} />);
     await user.click(await screen.findByRole("button", { name: "Cadastrar conta" }));
     expect(ir).toHaveBeenCalled();
     expect(screen.queryByText("Saldo hoje")).not.toBeInTheDocument();
@@ -80,7 +76,7 @@ describe("CaixaPrevistoCard", () => {
 
   it("falha oferece tentar de novo", async () => {
     sb.rpcResultado("caixa_previsto", { error: { message: "x" } });
-    const user = montar(<CaixaPrevistoCard />);
+    const user = montar(<Previsao />);
     await user.click(await screen.findByRole("button", { name: "Tentar de novo" }));
     expect(await screen.findByText(/Não foi possível calcular/)).toBeInTheDocument();
   });
@@ -113,6 +109,7 @@ describe("PedeAcaoCard", () => {
     await user.click(await screen.findByRole("button", { name: /Construtora Horizonte/ }));
     expect(abrir).toHaveBeenCalledWith("t1");
     expect(screen.getByRole("button", { name: /Aluguel/ })).toBeInTheDocument();
+    expect(screen.getByText("5 vencidos")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /2 movimentações do extrato/ }));
     expect(aba).toHaveBeenCalledWith("conciliacao");
     await user.click(screen.getByRole("button", { name: "Mais 3 em Lançamentos" }));

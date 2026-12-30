@@ -1,7 +1,6 @@
 // Etapas de cobrança por etapa ainda não concluídas, vistas pelo Financeiro.
 // Concluída vira receita (lançamento) e não entra aqui, para não contar duas vezes.
 import { situacaoDoMarco, valorDoMarco } from "@/lib/marcosCobrancaCalculo";
-import type { PendenciaMes } from "../hooks/usePendenciasMensais";
 
 export interface LinhaMarco {
   id: string;
@@ -60,18 +59,4 @@ export function etapasAReceber(linhas: LinhaMarco[]): EtapaAReceber[] {
     if (b.data) return 1;
     return a.projeto.localeCompare(b.projeto);
   });
-}
-
-export function totalSemData(etapas: EtapaAReceber[]): number {
-  return etapas.filter((e) => e.situacao === "sem_data").reduce((s, e) => s + e.valor, 0);
-}
-
-/** Soma o previsto de cada mês (pelo prazo limite) nas barras do gráfico; "sem data" não tem mês. */
-export function comPrevistas(pendencias: PendenciaMes[], etapas: EtapaAReceber[]): PendenciaMes[] {
-  return pendencias.map((p) => ({
-    ...p,
-    previstas: etapas
-      .filter((e) => e.situacao === "prevista" && e.data?.slice(0, 7) === p.chave)
-      .reduce((s, e) => s + e.valor, 0),
-  }));
 }

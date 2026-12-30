@@ -1747,9 +1747,30 @@ export function tabelas(nLeads) {
         data_efetivacao: mes(-1, 15),
         status: "Recebido",
       },
-      { id: "lc1", tipo: "receita", valor: 26000, data_vencimento: mes(0, 20), status: "Pendente" },
-      { id: "lc2", tipo: "despesa", valor: 9000, data_vencimento: mes(0, 18), status: "Pendente" },
-      { id: "lc3", tipo: "despesa", valor: 9000, data_vencimento: mes(1, 18), status: "Pendente" },
+      {
+        id: "lc1",
+        tipo: "receita",
+        descricao: "Medição de dezembro",
+        valor: 26000,
+        data_vencimento: mes(0, 20),
+        status: "Pendente",
+      },
+      {
+        id: "lc2",
+        tipo: "despesa",
+        descricao: "Projetista terceirizado",
+        valor: 9000,
+        data_vencimento: mes(0, 18),
+        status: "Pendente",
+      },
+      {
+        id: "lc3",
+        tipo: "despesa",
+        descricao: "Projetista terceirizado",
+        valor: 9000,
+        data_vencimento: mes(1, 18),
+        status: "Pendente",
+      },
     ],
     view_financas_resumo: [
       ["cb1", "Bradesco", "Bradesco", 18450],
@@ -2279,7 +2300,7 @@ const conciliada = (tipo, descricao, projeto = null) => ({
   alvo: { tipo, id: "x", descricao, projeto, excluido: false },
 });
 const semanasDeCaixa = () => {
-  let saldo = 180400;
+  let saldo = 60450;
   return [
     [0, 11000],
     [32000, 9400],
@@ -2296,10 +2317,10 @@ const semanasDeCaixa = () => {
 };
 export const agentesRpcs = {
   caixa_previsto: {
-    saldo_hoje: 180400,
+    saldo_hoje: 60450,
     contas: 2,
     semanas: semanasDeCaixa(),
-    menor: { dia: atras(-19).slice(0, 10), saldo: 146200 },
+    menor: { dia: atras(-19).slice(0, 10), saldo: 26250 },
     receber_vencido: { qtd: 1, valor: 80000 },
     pagar_vencido: { qtd: 0, valor: 0 },
   },
@@ -2561,3 +2582,126 @@ export const plantaDaObra = {
     },
   ],
 };
+
+/** Painel financeiro: seis meses quando o período é longo, só o mês atual quando é curto. */
+export function visaoFinanceira(rpc, { p_data_inicio: ini, p_data_fim: fim, p_tipo: tipo } = {}) {
+  const NOMES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const curto = ini && fim && Date.parse(fim) - Date.parse(ini) < 46 * 86400e3;
+  const valores = [
+    [98000, 71000],
+    [112000, 79000],
+    [87000, 82000],
+    [124000, 84000],
+    [131000, 90000],
+    [118000, 86000],
+  ];
+  const agora = new Date();
+  const meses = valores
+    .map(([receitas, despesas], i) => {
+      const d = new Date(agora.getFullYear(), agora.getMonth() - 5 + i, 1);
+      const sort_key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      return { mes: `${NOMES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`, receitas, despesas, sort_key };
+    })
+    .slice(curto ? -1 : 0);
+  const soma = (k) => meses.reduce((s, m) => s + m[k], 0);
+  const receitas = soma("receitas");
+  const despesas = soma("despesas");
+  const f = receitas / 670000;
+
+  if (rpc === "get_finance_chart_mensal") return meses;
+  if (rpc === "get_finance_chart_periodo") {
+    if (!curto) return meses.map(({ mes, ...m }) => ({ bucket_label: mes, ...m }));
+    const total = Math.round((Date.parse(fim) - Date.parse(ini)) / 86400e3) + 1;
+    const entra = { 4: 42000, 9: 24000, 14: 22000, 19: 18000, 25: 12000 };
+    const sai = { 4: 46000, 7: 9800, 11: 12200, 17: 9000, 21: 5200, 27: 3800 };
+    return Array.from({ length: total }, (_, i) => {
+      const dia = new Date(Date.parse(ini) + i * 86400e3).toISOString().slice(0, 10);
+      return {
+        bucket_label: `${dia.slice(8)}/${dia.slice(5, 7)}`,
+        receitas: entra[i] ?? 0,
+        despesas: sai[i] ?? 0,
+        sort_key: dia,
+      };
+    });
+  }
+  if (rpc === "get_finance_categorias") {
+    const [total, partes] =
+      tipo === "receitas"
+        ? [
+            receitas,
+            [
+              ["Projeto estrutural", 36],
+              ["Hidrossanitário", 22],
+              ["Elétrica", 17],
+              ["Compatibilização", 12],
+              ["Consultoria", 8],
+              ["Laudos", 3],
+              ["Vistorias", 1.5],
+              ["Reembolsos", 0.5],
+            ],
+          ]
+        : [
+            despesas,
+            [
+              ["Folha e pró-labore", 52],
+              ["Terceirizados", 16],
+              ["Impostos", 12],
+              ["Software", 9],
+              ["Escritório", 7],
+              ["Viagens", 2],
+              ["Cursos", 1.6],
+              ["Tarifas bancárias", 0.4],
+            ],
+          ];
+    return partes.map(([categoria_nome, pct], i) => ({
+      categoria_nome,
+      valor: (total * pct) / 100,
+      count: 12 - i,
+    }));
+  }
+  if (rpc === "get_finance_stats")
+    return {
+      receitas_total: receitas,
+      despesas_total: despesas,
+      receitas_total_geral: receitas,
+      despesas_total_geral: despesas,
+      receitas_prev_total: receitas / 1.084,
+      despesas_prev_total: despesas / 1.031,
+      a_receber_total: 142600,
+      a_receber_count: 9,
+      a_pagar_total: 89300,
+      a_pagar_count: 11,
+      top_receitas: [],
+      top_despesas: [],
+    };
+  // financeiro_visao
+  return {
+    vencido: { receber: 18400, pagar: 2100 },
+    vencimentos: [
+      ["vencido", 18400, 2100],
+      ["ate_7", 22000, 14200],
+      ["ate_30", 46200, 41000],
+      ["ate_60", 36000, 22000],
+      ["depois", 20000, 10000],
+    ].map(([faixa, receber, pagar]) => ({ faixa, receber, pagar })),
+    projetos: [
+      ["Edifício Aurora", 118000, 71000],
+      ["Galpão Norte", 92000, 60000],
+      ["Clínica Vida", 64000, 45000],
+      ["Residencial Ipê", 58000, 49000],
+      ["Escola Horizonte", 41000, 47000],
+    ].map(([nome, r, d], i) => ({ id: `pv${i}`, nome, receitas: r * f, despesas: d * f })),
+    projetos_total: 12,
+    clientes: [
+      ["Construtora Aurora", 187600],
+      ["Norte Logística", 127300],
+      ["Clínica Vida", 80400],
+      ["Prefeitura Municipal", 60300],
+      ...Array.from({ length: 14 }, (_, i) => [`Cliente ${i + 1}`, 214400 / 14]),
+    ].map(([nome, valor], i) => ({ id: `cv${i}`, nome, valor: valor * f })),
+    contas: [
+      { id: "cb2", nome: "Reserva", saldo: 42000 },
+      { id: "cb1", nome: "Bradesco", saldo: 18450 },
+    ],
+  };
+}

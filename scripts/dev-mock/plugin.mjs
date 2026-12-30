@@ -10,6 +10,7 @@ import {
   plantaDaObra,
   portalRpcs,
   usoDosCadastros,
+  visaoFinanceira,
 } from "./seed.mjs";
 
 const COM_ANEXO = ["lc10", "lc11", "lc12"];
@@ -126,27 +127,12 @@ export function supabaseMock() {
         }
         if (rpc === "get_lancamentos_com_anexo") return send(200, COM_ANEXO);
         if (rpc === "get_resumo_semanal") return send(200, resumoSemanal);
-        if (rpc === "get_finance_stats")
-          return send(200, {
-            receitas_total: 84000,
-            despesas_total: 52000,
-            receitas_total_geral: 84000,
-            despesas_total_geral: 52000,
-            receitas_prev_total: 70000,
-            despesas_prev_total: 50000,
-            a_receber_total: 26000,
-            a_receber_count: 3,
-            a_pagar_total: 18000,
-            a_pagar_count: 4,
-            top_receitas: [],
-            top_despesas: [],
-          });
-        if (
-          rpc === "get_finance_chart_mensal" ||
-          rpc === "get_finance_chart_periodo" ||
-          rpc === "get_finance_categorias"
-        )
-          return send(200, []);
+        if (rpc?.startsWith("get_finance_") || rpc === "financeiro_visao") {
+          let corpo = "";
+          req.on("data", (c) => (corpo += c));
+          req.on("end", () => send(200, visaoFinanceira(rpc, JSON.parse(corpo || "{}"))));
+          return;
+        }
         if (rpc === "listar_clientes_paginado") {
           // Aplica os filtros que a tela manda (o servidor real faz isso no Postgres).
           let corpo = "";
@@ -330,10 +316,25 @@ export function supabaseMock() {
               .map((v) => v.replace(/^"|"$/g, ""));
             dados = dados.filter((l) => vals.includes(String(l[col])));
           }
+          // Só em lançamentos: as outras telas do mock contam com a lista inteira.
+          if (tabela !== "lancamentos") continue;
+          if (cond.startsWith("lte.")) dados = dados.filter((l) => l[col] <= cond.slice(4));
+          else if (cond.startsWith("lt.")) dados = dados.filter((l) => l[col] < cond.slice(3));
+          else if (cond === "is.null") dados = dados.filter((l) => l[col] == null);
+        }
+        const total = dados.length;
+        if (tabela === "lancamentos") {
+          const [col, sentido] = (url.searchParams.get("order") ?? "").split(",")[0].split(".");
+          if (col) {
+            const lado = sentido === "desc" ? -1 : 1;
+            dados = [...dados].sort((a, b) => lado * String(a[col] ?? "").localeCompare(String(b[col] ?? "")));
+          }
+          const limite = Number(url.searchParams.get("limit"));
+          if (limite) dados = dados.slice(0, limite);
         }
         const unico = String(req.headers.accept ?? "").includes("vnd.pgrst.object");
         if (req.method !== "GET" && req.method !== "HEAD") return send(200, []);
-        const faixa = { "content-range": `0-${Math.max(dados.length - 1, 0)}/${dados.length}` };
+        const faixa = { "content-range": `0-${Math.max(dados.length - 1, 0)}/${total}` };
         if (unico) return dados.length ? send(200, dados[0], faixa) : send(406, null, faixa);
         return send(200, dados, faixa);
       });

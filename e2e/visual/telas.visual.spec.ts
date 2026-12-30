@@ -366,6 +366,86 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     await expect(page).toHaveScreenshot("metas.png", opcoes(page));
   });
 
+  // Painel com dados e relógio fixos: os gráficos dependem do mês corrente e o seed anda com o dia.
+  test("financeiro-visao-geral", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1900 });
+    await page.clock.setFixedTime(new Date("2026-12-01T12:00:00Z"));
+    const meses = ["Jul", "Ago", "Set", "Out", "Nov", "Dez"].map((m, i) => ({
+      mes: `${m}/26`,
+      receitas: 90000 + i * 8000,
+      despesas: i === 2 ? 112000 : 70000 + i * 3000,
+    }));
+    const respostas: Record<string, unknown> = {
+      get_finance_stats: {
+        receitas_total: 660000,
+        despesas_total: 501000,
+        receitas_prev_total: 600000,
+        despesas_prev_total: 480000,
+        a_receber_total: 142600,
+        a_receber_count: 9,
+        a_pagar_total: 89300,
+        a_pagar_count: 11,
+      },
+      get_finance_chart_mensal: meses,
+      get_finance_chart_periodo: meses.map(({ mes, ...m }) => ({ bucket_label: mes, ...m })),
+      get_finance_categorias: [36, 22, 17, 12, 8, 4, 1].map((pct, i) => ({
+        categoria_nome: `Categoria ${i + 1}`,
+        valor: pct * 1000,
+        count: 7 - i,
+      })),
+      financeiro_visao: {
+        vencido: { receber: 18400, pagar: 2100 },
+        vencimentos: ["vencido", "ate_7", "ate_30", "ate_60", "depois"].map((faixa, i) => ({
+          faixa,
+          receber: 18000 + i * 4000,
+          pagar: i * 9000,
+        })),
+        projetos: [
+          { id: "p1", nome: "Edifício Aurora", receitas: 118000, despesas: 71000 },
+          { id: "p2", nome: "Galpão Norte", receitas: 92000, despesas: 60000 },
+          { id: "p3", nome: "Escola Horizonte", receitas: 41000, despesas: 47000 },
+        ],
+        projetos_total: 3,
+        clientes: [
+          { id: "c1", nome: "Construtora Aurora", valor: 187600 },
+          { id: null, nome: "Sem cliente", valor: 60300 },
+        ],
+        contas: [
+          { id: "a", nome: "Reserva", saldo: 42000 },
+          { id: "b", nome: "Conta corrente", saldo: 18450 },
+        ],
+      },
+    };
+    for (const [rpc, json] of Object.entries(respostas))
+      await page.route(`**/rest/v1/rpc/${rpc}`, (rota) => rota.fulfill({ json }));
+    const titulo = {
+      id: "t1",
+      tipo: "receita",
+      descricao: "Parcela 2 de 4",
+      contraparte_nome: "Clínica Vida",
+      projeto_nome: "Reforma da clínica",
+      valor: 1000,
+      data_vencimento: "2026-11-20",
+    };
+    await page.route("**/rest/v1/lancamentos?*", (rota) =>
+      rota.fulfill({
+        json: [titulo],
+        headers: { "content-range": "0-0/1", "access-control-expose-headers": "content-range" },
+      })
+    );
+    for (const tabela of ["projeto_marcos_cobranca", "extrato_movimentos", "pagamentos_informados"])
+      await page.route(`**/rest/v1/${tabela}?*`, (rota) =>
+        rota.fulfill({
+          json: [],
+          headers: { "content-range": "*/0", "access-control-expose-headers": "content-range" },
+        })
+      );
+    await abrir(page, "/gestao/financeiro?tab=visao-geral&from=2026-07-01&to=2026-12-31", { esperarAvisos: true });
+    await expect(page.getByText("Resultado por projeto")).toBeVisible();
+    await expect(page.getByText("1 vencido", { exact: true })).toBeVisible();
+    await expect(page).toHaveScreenshot("financeiro-visao-geral.png", opcoes(page));
+  });
+
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
       if (nome === "inicio") {
