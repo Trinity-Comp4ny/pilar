@@ -1,3 +1,4 @@
+import logoAutodesk from "@/assets/marcas/autodesk.png";
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -59,6 +60,7 @@ export function LinhaAutodesk() {
     <>
       <Linha
         icone={Box}
+        logo={logoAutodesk}
         nome="Autodesk"
         tom={tom}
         estado={estado}
