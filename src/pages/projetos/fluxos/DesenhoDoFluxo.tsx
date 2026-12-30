@@ -34,8 +34,8 @@ interface Props {
 
 /**
  * O fluxo desenhado: cada caixa mostra quem faz e quanto dura, e tocar nela abre a edição.
- * `w-fit min-w-full` é o que mantém o desenho centralizado quando cabe e começando na esquerda
- * quando não cabe: centralizar um desenho mais largo que a área corta a primeira etapa.
+ * As margens automáticas das pontas centralizam o desenho só quando ele cabe: `justify-center`
+ * num desenho mais largo que a área corta a primeira etapa, sem rolagem que chegue nela.
  */
 export function DesenhoDoFluxo({ disciplinas, onAbrir, vazio }: Props) {
   if (disciplinas.length === 0) {
@@ -47,13 +47,14 @@ export function DesenhoDoFluxo({ disciplinas, onAbrir, vazio }: Props) {
     );
   }
   return (
-    <div className="flex flex-col items-stretch md:min-h-full md:w-fit md:min-w-full md:flex-row md:items-center md:justify-center">
+    <div className="flex flex-col items-stretch md:min-h-full md:min-w-full md:flex-row md:items-center">
+      <div aria-hidden className="mx-auto" />
       {colunas(disciplinas).map((ordem, i) => (
         <Fragment key={ordem}>
           {i > 0 && <Ligacao />}
           <section
             aria-label={`Etapa ${i + 1}`}
-            className="animate-fade-up space-y-2 md:min-w-36 md:max-w-60 md:flex-1"
+            className="animate-fade-up space-y-2 min-w-36 md:max-w-64 md:flex-1"
             style={{ animationDelay: `${i * 90}ms` }}
           >
             <p className="text-center text-xs font-semibold text-muted-foreground">Etapa {i + 1}</p>
@@ -70,7 +71,7 @@ export function DesenhoDoFluxo({ disciplinas, onAbrir, vazio }: Props) {
                     onClick={() => onAbrir(d._key)}
                     className="flex w-full flex-col gap-2 rounded-xl border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
                   >
-                    <span className="hyphens-auto break-words text-sm font-semibold text-foreground">{d.nome}</span>
+                    <span className="break-words text-sm font-semibold text-foreground">{d.nome}</span>
                     <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                       {nomes ? <Users className="h-3.5 w-3.5 shrink-0" /> : <User className="h-3.5 w-3.5 shrink-0" />}
                       <span className="truncate">{nomes || "Sem responsável"}</span>
@@ -92,6 +93,7 @@ export function DesenhoDoFluxo({ disciplinas, onAbrir, vazio }: Props) {
           </section>
         </Fragment>
       ))}
+      <div aria-hidden className="mx-auto" />
     </div>
   );
 }
