@@ -62,6 +62,7 @@ SELECT unnest(ARRAY[
   'marcar_mensagens_portal_lidas_equipe', 'marcar_novidades_vistas',
   'mcp_financeiro_definir_permissao', 'mcp_financeiro_permissao', 'mcp_financeiro_revisar',
   'mcp_acao_definir_permissao', 'mcp_acao_desfazer', 'mcp_acao_permissao',
+  'mcp_consulta_bloqueios', 'mcp_consulta_bloquear',
   'mcp_lead_desfazer', 'mcp_leads_definir_permissao', 'mcp_leads_permissao',
   'mcp_projetos_definir_permissao', 'mcp_projetos_permissao', 'mcp_projetos_preparar_chat',
   'mcp_projetos_revisar', 'mcp_projetos_desfazer',

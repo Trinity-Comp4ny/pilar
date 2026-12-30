@@ -534,7 +534,7 @@ test("configuracoes-apps-de-ia", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Opções de Claude" })).toBeVisible();
   await expect(page).toHaveScreenshot("configuracoes-integracoes.png", opcoes(page));
   await page.getByRole("button", { name: /^Claude/ }).click();
-  await expect(page.getByRole("switch", { name: /Projetos/ })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Acesso: Projetos" })).toBeVisible();
   await expect(page).toHaveScreenshot("configuracoes-apps-de-ia.png", opcoes(page));
 });
 

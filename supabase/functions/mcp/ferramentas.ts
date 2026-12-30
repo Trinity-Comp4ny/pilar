@@ -16,6 +16,7 @@ import {
   OPERADORES,
   PERIODOS,
 } from "../_shared/consulta-dados/motor.ts";
+import { AREA_DA_FERRAMENTA, type AreaDeConsulta, fonteLiberada, semAcesso } from "./acesso.ts";
 import { z } from "../_shared/schemas.ts";
 import { type DescricaoFerramenta, resultadoErro, resultadoOk, type ResultadoFerramenta } from "./protocolo.ts";
 
@@ -107,7 +108,15 @@ function exigirLinha(resposta: { data: unknown; error: unknown }): Linha | null 
   return (resposta.data as Linha | null) ?? null;
 }
 
-async function nomesDeClientes(db: SupabaseClient, ids: (string | null | undefined)[]): Promise<Map<string, string>> {
+type Bloqueadas = ReadonlySet<AreaDeConsulta>;
+const NADA_BLOQUEADO: Bloqueadas = new Set();
+
+async function nomesDeClientes(
+  db: SupabaseClient,
+  ids: (string | null | undefined)[],
+  bloqueadas: Bloqueadas
+): Promise<Map<string, string>> {
+  if (bloqueadas.has("clientes")) return new Map();
   const unicos = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   if (unicos.length === 0) return new Map();
   const linhas = exigir<Linha[]>(await db.from("clientes").select("id, nome, sobrenome").in("id", unicos));
@@ -123,7 +132,7 @@ async function nomesDeClientes(db: SupabaseClient, ids: (string | null | undefin
 interface Ferramenta<S extends z.ZodTypeAny> {
   descricao: DescricaoFerramenta;
   entrada: S;
-  executar: (db: SupabaseClient, entrada: z.output<S>) => Promise<Record<string, unknown>>;
+  executar: (db: SupabaseClient, entrada: z.output<S>, bloqueadas: Bloqueadas) => Promise<Record<string, unknown>>;
 }
 
 const SO_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -131,7 +140,11 @@ const SO_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint:
 /** Ferramenta pronta para a lista: valida a entrada e executa, sem expor o tipo da entrada. */
 interface FerramentaRegistrada {
   descricao: DescricaoFerramenta;
-  rodar: (db: SupabaseClient, argumentos: Record<string, unknown>) => Promise<ResultadoFerramenta>;
+  rodar: (
+    db: SupabaseClient,
+    argumentos: Record<string, unknown>,
+    bloqueadas: Bloqueadas
+  ) => Promise<ResultadoFerramenta>;
 }
 
 /**
@@ -141,7 +154,9 @@ interface FerramentaRegistrada {
 function definir<S extends z.ZodTypeAny>(f: Ferramenta<S>): FerramentaRegistrada {
   return {
     descricao: f.descricao,
-    async rodar(db, argumentos) {
+    async rodar(db, argumentos, bloqueadas) {
+      const area = AREA_DA_FERRAMENTA[f.descricao.name];
+      if (area && bloqueadas.has(area)) return resultadoErro(semAcesso(area));
       const entrada = f.entrada.safeParse(argumentos);
       if (!entrada.success) {
         const problema = entrada.error.issues[0];
@@ -149,7 +164,7 @@ function definir<S extends z.ZodTypeAny>(f: Ferramenta<S>): FerramentaRegistrada
         return resultadoErro(campo ? `Entrada inválida em "${campo}": ${problema.message}` : problema.message);
       }
       try {
-        return resultadoOk(await f.executar(db, entrada.data));
+        return resultadoOk(await f.executar(db, entrada.data, bloqueadas));
       } catch (e) {
         if (e instanceof ErroDeLeitura || e instanceof ErroDeConsulta) return resultadoErro(e.message);
         throw e;
@@ -184,7 +199,7 @@ const buscarProjetos = definir({
     annotations: { title: "Buscar projetos", ...SO_LEITURA },
   },
   entrada: z.object({ busca, status: z.enum(STATUS_PROJETO).optional(), limite }),
-  async executar(db, { busca, status, limite }) {
+  async executar(db, { busca, status, limite }, bloqueadas) {
     let consulta = db
       .from("projetos_safe")
       .select(
@@ -197,7 +212,8 @@ const buscarProjetos = definir({
     const linhas = exigir<Linha[]>(await consulta.order("updated_at", { ascending: false }).limit(limite));
     const clientes = await nomesDeClientes(
       db,
-      linhas.map((p) => p.cliente_id as string)
+      linhas.map((p) => p.cliente_id as string),
+      bloqueadas
     );
     return {
       quantidade: linhas.length,
@@ -232,7 +248,7 @@ const detalharProjeto = definir({
     annotations: { title: "Detalhar projeto", ...SO_LEITURA },
   },
   entrada: z.object({ projeto_id: z.string().uuid("Informe o id do projeto (use buscar_projetos)") }),
-  async executar(db, { projeto_id }) {
+  async executar(db, { projeto_id }, bloqueadas) {
     const projeto = exigirLinha(
       await db
         .from("projetos_safe")
@@ -247,13 +263,15 @@ const detalharProjeto = definir({
 
     const podeVerValor = projeto.pode_ver_valor === true;
     const [clientes, disciplinas, aditivos, lancamentos] = await Promise.all([
-      nomesDeClientes(db, [projeto.cliente_id as string]),
-      db
-        .from("projeto_disciplinas")
-        .select("nome, codigo, status, data_inicio, data_fim, data_fim_real, horas_estimadas, horas_realizadas")
-        .eq("projeto_id", projeto_id)
-        .order("ordem_etapa", { ascending: true })
-        .limit(LIMITE_MAXIMO),
+      nomesDeClientes(db, [projeto.cliente_id as string], bloqueadas),
+      bloqueadas.has("disciplinas")
+        ? Promise.resolve({ data: [], error: null })
+        : db
+            .from("projeto_disciplinas")
+            .select("nome, codigo, status, data_inicio, data_fim, data_fim_real, horas_estimadas, horas_realizadas")
+            .eq("projeto_id", projeto_id)
+            .order("ordem_etapa", { ascending: true })
+            .limit(LIMITE_MAXIMO),
       db
         .from("escopos_safe")
         .select("tipo, status, descricao, valor_aditivo, impacto_prazo_dias, aprovado_em, created_at, pode_ver_valor")
@@ -261,7 +279,7 @@ const detalharProjeto = definir({
         .is("deleted_at", null)
         .order("created_at", { ascending: false })
         .limit(LIMITE_MAXIMO),
-      podeVerValor
+      podeVerValor && !bloqueadas.has("financeiro")
         ? db
             .from("lancamentos")
             .select("tipo, status, valor")
@@ -315,14 +333,15 @@ const detalharProjeto = definir({
         aprovado_em: a.aprovado_em,
         criado_em: a.created_at,
       })),
-      financeiro_do_projeto: podeVerValor
-        ? {
-            receitas_previstas: doTipo("receita"),
-            recebido: doTipo("receita", ["Recebido", "Pago"]),
-            despesas_previstas: doTipo("despesa"),
-            pago: doTipo("despesa", ["Pago", "Recebido"]),
-          }
-        : null,
+      financeiro_do_projeto:
+        podeVerValor && !bloqueadas.has("financeiro")
+          ? {
+              receitas_previstas: doTipo("receita"),
+              recebido: doTipo("receita", ["Recebido", "Pago"]),
+              despesas_previstas: doTipo("despesa"),
+              pago: doTipo("despesa", ["Pago", "Recebido"]),
+            }
+          : null,
     };
   },
 });
@@ -468,7 +487,7 @@ const buscarPropostas = definir({
     annotations: { title: "Buscar propostas", ...SO_LEITURA },
   },
   entrada: z.object({ busca, status: z.enum(STATUS_PROPOSTA).optional(), limite }),
-  async executar(db, { busca, status, limite }) {
+  async executar(db, { busca, status, limite }, bloqueadas) {
     let consulta = db
       .from("propostas")
       .select(
@@ -481,7 +500,8 @@ const buscarPropostas = definir({
     const linhas = exigir<Linha[]>(await consulta.order("created_at", { ascending: false }).limit(limite));
     const clientes = await nomesDeClientes(
       db,
-      linhas.map((p) => p.cliente_id as string)
+      linhas.map((p) => p.cliente_id as string),
+      bloqueadas
     );
     return {
       quantidade: linhas.length,
@@ -703,6 +723,18 @@ const resumoFinanceiro = definir({
 // ---------------------------------------------------------------------------
 const nomeDeCampo = { type: "string", description: "Nome do campo, como em listar_dados_disponiveis." };
 
+const RELACOES_POR_AREA: [string, AreaDeConsulta][] = [
+  ["projetos", "projetos"],
+  ["clientes", "clientes"],
+  ["fornecedores", "apoio_financeiro"],
+  ["obras", "obras"],
+  ["etapas", "obras"],
+  ["materiais", "obras"],
+  ["cotacoes", "obras"],
+  ["pessoas", "pessoas"],
+  ["disciplinas", "disciplinas"],
+];
+
 const listarDadosDisponiveis = definir({
   descricao: {
     name: "listar_dados_disponiveis",
@@ -728,8 +760,12 @@ const listarDadosDisponiveis = definir({
       .max(30)
       .optional(),
   }),
-  executar: (_db, { fontes }) =>
-    Promise.resolve({ catalogo: descreverCatalogo(fontes?.length ? fontes : undefined), hoje: hojeNoBrasil() }),
+  executar: (_db, { fontes }, bloqueadas) => {
+    const pedidas = fontes?.length ? fontes : NOMES_DAS_FONTES;
+    const liberadas = pedidas.filter((nome) => fonteLiberada(nome, bloqueadas));
+    if (liberadas.length === 0) throw new ErroDeLeitura("O acesso a esses dados está desligado para este app.");
+    return Promise.resolve({ catalogo: descreverCatalogo(liberadas), hoje: hojeNoBrasil() });
+  },
 });
 
 const consultarDadosAbertos = definir({
@@ -801,12 +837,18 @@ const consultarDadosAbertos = definir({
     annotations: { title: "Consultar dados", ...SO_LEITURA },
   },
   entrada: ArgsConsulta,
-  async executar(db, entrada) {
+  async executar(db, entrada, bloqueadas) {
+    if (!fonteLiberada(entrada.fonte, bloqueadas))
+      throw new ErroDeLeitura("O acesso a esses dados está desligado para este app.");
+    const semRelacoes = new Set(RELACOES_POR_AREA.filter(([, area]) => bloqueadas.has(area)).map(([r]) => r));
     // Escritório pelo token de quem conectou, por GET (token de app externo não faz POST).
     const empresa = await db.rpc("get_user_empresa_id", {}, { get: true });
     if (empresa.error || typeof empresa.data !== "string") throw new ErroDeLeitura(ERRO_DE_LEITURA);
     return {
-      ...(await consultarDados({ db, empresaId: empresa.data, semFolha: true, app: ENDERECO_DO_APP }, entrada)),
+      ...(await consultarDados(
+        { db, empresaId: empresa.data, semFolha: true, app: ENDERECO_DO_APP, semRelacoes },
+        entrada
+      )),
     };
   },
 });
@@ -832,8 +874,9 @@ export const NOMES_DAS_FERRAMENTAS = FERRAMENTAS.map((f) => f.descricao.name);
 export function executarFerramenta(
   db: SupabaseClient,
   nome: string,
-  argumentos: Record<string, unknown>
+  argumentos: Record<string, unknown>,
+  bloqueadas: Bloqueadas = NADA_BLOQUEADO
 ): Promise<ResultadoFerramenta | null> {
   const ferramenta = FERRAMENTAS.find((f) => f.descricao.name === nome);
-  return ferramenta ? ferramenta.rodar(db, argumentos) : Promise.resolve(null);
+  return ferramenta ? ferramenta.rodar(db, argumentos, bloqueadas) : Promise.resolve(null);
 }

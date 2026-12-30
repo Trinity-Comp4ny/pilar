@@ -14,6 +14,7 @@ export const CADASTROS = [
 ] as const;
 export type Cadastro = (typeof CADASTROS)[number];
 export type Dominio = "financeiro" | "projetos" | "tarefas" | "leads" | Cadastro;
+export type Area = Exclude<Cadastro, "novos_projetos"> | "financeiro" | "projetos" | "tarefas" | "leads";
 export type Conexao = {
   id: string;
   nome: string;
@@ -22,6 +23,8 @@ export type Conexao = {
   tarefas: boolean | null;
   leads: boolean | null;
   cadastros: Record<Cadastro, boolean | null>;
+  /** Áreas "Sem acesso". Vale para o app inteiro; null = não deu para ler. */
+  bloqueios: string[] | null;
 };
 /** O mesmo app registra um cliente novo a cada reconexão: para a pessoa é um só. */
 export type AppDeIa = { nome: string; atual: Conexao; antigas: Conexao[] };
@@ -64,11 +67,12 @@ export function useAppsDeIa() {
       const recentes = [...data].sort((a, b) => (b.granted_at ?? "").localeCompare(a.granted_at ?? ""));
       const conexoes = await Promise.all(
         recentes.map(async ({ client }): Promise<Conexao> => {
-          const [res, projeto, tarefa, lead] = await Promise.all([
+          const [res, projeto, tarefa, lead, bloqueio] = await Promise.all([
             supabase.rpc("mcp_financeiro_permissao", { p_client_id: client.id }),
             supabase.rpc("mcp_projetos_permissao", { p_client_id: client.id }),
             supabase.rpc("mcp_tarefas_permissao", { p_client_id: client.id }),
             supabase.rpc("mcp_leads_permissao", { p_client_id: client.id }),
+            supabase.rpc("mcp_consulta_bloqueios", { p_client_id: client.id }),
           ]);
           const ligados = await Promise.all(
             CADASTROS.map(async (dominio) => {
@@ -84,6 +88,7 @@ export function useAppsDeIa() {
             tarefas: tarefa.error ? null : tarefa.data === true,
             leads: lead.error ? null : lead.data === true,
             cadastros: Object.fromEntries(ligados) as Conexao["cadastros"],
+            bloqueios: bloqueio.error || !Array.isArray(bloqueio.data) ? null : bloqueio.data,
           };
         })
       );

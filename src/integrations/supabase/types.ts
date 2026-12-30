@@ -15550,6 +15550,14 @@ export type Database = {
         }
         Returns: Json
       }
+      mcp_consulta_bloquear: {
+        Args: { p_bloquear: boolean; p_client_id: string; p_dominios: string[] }
+        Returns: boolean
+      }
+      mcp_consulta_bloqueios: {
+        Args: { p_client_id: string }
+        Returns: string[]
+      }
       mcp_financeiro_definir_permissao: {
         Args: { p_client_id: string; p_permitir: boolean }
         Returns: boolean

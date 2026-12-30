@@ -8,6 +8,8 @@ import {
   NOMES_DAS_FERRAMENTAS,
   termoDeBusca,
 } from "./ferramentas.ts";
+import { AREA_DA_FONTE, AREAS_DE_CONSULTA, areasBloqueadas } from "./acesso.ts";
+import { NOMES_DAS_FONTES } from "../_shared/consulta-dados/catalogo.ts";
 
 /**
  * Banco de mentira: guarda cada chamada do query builder e devolve as linhas da tabela.
@@ -431,4 +433,36 @@ Deno.test("consultar_dados no conector: salário e folha não saem para aplicati
     assertStringIncludes(r!.content[0].text, "dentro da Pilar");
   }
   assertEquals(consultas.length, 0);
+});
+
+Deno.test("área sem acesso não é lida, nem pela consulta aberta", async () => {
+  const { db, consultas } = bancoFalso({ leads_safe: [{ id: "1" }] }, { get_user_empresa_id: "e1" });
+  const bloqueadas = new Set(["leads", "clientes"] as const);
+  assertEquals((await executarFerramenta(db, "buscar_leads", {}, bloqueadas))?.isError, true);
+  assertEquals((await executarFerramenta(db, "consultar_dados", { fonte: "leads" }, bloqueadas))?.isError, true);
+  assertEquals((await executarFerramenta(db, "consultar_dados", { fonte: "clientes" }, bloqueadas))?.isError, true);
+  assertEquals(consultas.length, 0);
+});
+
+Deno.test("toda fonte de consulta pertence a uma área", () => {
+  assertEquals(
+    NOMES_DAS_FONTES.filter((fonte) => !(fonte in AREA_DA_FONTE)),
+    []
+  );
+});
+
+Deno.test("sem acesso a clientes, o projeto sai sem o nome do cliente", async () => {
+  const { db, consultas } = bancoFalso({ projetos_safe: [{ id: "1", cliente_id: "c1" }] });
+  const r = await executarFerramenta(db, "buscar_projetos", {}, new Set(["clientes"] as const));
+  assertEquals((dados(r).projetos as { cliente: unknown }[])[0].cliente, null);
+  assertEquals(
+    consultas.some((c) => c.tabela === "clientes"),
+    false
+  );
+});
+
+Deno.test("erro ao ler o bloqueio fecha tudo", async () => {
+  const db = { rpc: () => Promise.resolve({ data: null, error: { message: "x" } }) } as unknown as SupabaseClient;
+  assertEquals((await areasBloqueadas(db, "app")).size, AREAS_DE_CONSULTA.length);
+  assertEquals((await areasBloqueadas(db, null)).size, 0);
 });

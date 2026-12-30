@@ -493,7 +493,15 @@ function acharLacunas(f: Fonte, testes: Teste[], medidas: Medida[], todos: Regis
 // ---------------------------------------------------------------------------
 export async function consultarDados(
   /** `app`: endereço do app, para o link abrir fora dele. `semFolha`: aplicativo externo não consulta salário, nem quando o usuário vê no app. */
-  ctx: { db: SupabaseClient; empresaId: string; hoje?: string; semFolha?: boolean; app?: string },
+  ctx: {
+    db: SupabaseClient;
+    empresaId: string;
+    hoje?: string;
+    semFolha?: boolean;
+    app?: string;
+    /** Relações cujo nome não pode sair (acesso desligado para o app conectado). */
+    semRelacoes?: ReadonlySet<string>;
+  },
   bruto: unknown
 ): Promise<ResultadoConsulta> {
   const comApp = (link: string) => `${ctx.app ?? ""}${link}`;
@@ -523,6 +531,8 @@ export async function consultarDados(
     ...(f.unidade ? [f.unidade.campo] : []),
     ...(f.entradaESaida ? ["tipo"] : []),
   ]);
+  const negada = [...usados, f.rotulo].map((n) => f.campos[n]?.nomeDe).find((r) => r && ctx.semRelacoes?.has(r));
+  if (negada) throw new ErroDeConsulta(`Esta consulta usa dados de ${negada}, sem acesso para este app.`);
   await exigirAcesso(ctx.db, f, [...usados], ctx.semFolha);
 
   const todos = await carregar(ctx.db, ctx.empresaId, f, usados, hoje);
