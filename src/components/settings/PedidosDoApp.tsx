@@ -139,8 +139,7 @@ export function PedidosDoApp({ excluir = [], completo = false }: { excluir?: str
 
   const linha = (p: (typeof data)[number]) => {
     const [tom, texto] = situacao(p);
-    const podeDesfazer =
-      p.status === "executed" && p.agent_type in DESFAZER && !resultado(p).desfeito_em;
+    const podeDesfazer = p.status === "executed" && p.agent_type in DESFAZER && !resultado(p).desfeito_em;
     return (
       <li key={p.id} className="flex items-center justify-between gap-3 py-2">
         <div className="min-w-0 space-y-0.5">
