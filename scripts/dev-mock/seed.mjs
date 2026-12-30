@@ -1557,7 +1557,26 @@ export function tabelas(nLeads) {
           { ordem: 4, nome: "Elétrico", duracao_dias_uteis: 10 },
         ],
       },
-      { id: "fl2", nome: "Comercial", ativo: true, deleted_at: null, etapas: [] },
+      {
+        id: "fl2",
+        nome: "Arquitetura: projeto residencial",
+        ativo: true,
+        deleted_at: null,
+        etapas: [
+          { ordem: 1, nome: "Briefing e levantamento", duracao_dias_uteis: 8, responsaveis_nomes: ["Camila Duarte"] },
+          { ordem: 2, nome: "Estudo preliminar", duracao_dias_uteis: 16, responsaveis_nomes: ["Camila Duarte"] },
+          { ordem: 3, nome: "Anteprojeto", duracao_dias_uteis: 16, responsaveis_nomes: ["Camila Duarte"] },
+          {
+            ordem: 4,
+            nome: "Projeto legal (prefeitura)",
+            duracao_dias_uteis: 21,
+            responsaveis_nomes: ["Camila Duarte"],
+          },
+          { ordem: 4, nome: "Interiores", duracao_dias_uteis: 32, responsaveis_nomes: ["Camila Duarte"] },
+          { ordem: 5, nome: "Projeto executivo", duracao_dias_uteis: 36, responsaveis_nomes: ["Camila Duarte"] },
+          { ordem: 6, nome: "Acompanhamento de obra", duracao_dias_uteis: 28, responsaveis_nomes: ["Camila Duarte"] },
+        ],
+      },
       { id: "fl3", nome: "Reforma", ativo: true, deleted_at: null, etapas: [] },
     ],
     proposta_disciplinas: [

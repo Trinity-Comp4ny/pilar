@@ -98,6 +98,27 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
   const prazo = prazoPrevisto(form.disciplinas);
   const indiceAberto = form.disciplinas.findIndex((d) => d._key === aberta);
 
+  const adicionarDisciplina = (
+    <CampoCriavel
+      value=""
+      onChange={adicionar}
+      opcoes={selecionaveis.map((d) => ({ id: d.nome, nome: d.nome }))}
+      ariaLabel="Adicionar disciplina ao fluxo"
+      comoNovo="disciplina nova"
+      placeholder="Adicionar disciplina"
+      criar={
+        criarDisciplina &&
+        (async (nome) => {
+          if ([...usedNomes].some((n) => normalizar(n) === normalizar(nome)))
+            throw new Error("Esta disciplina já está no fluxo.");
+          await criarDisciplina(nome);
+          return nome;
+        })
+      }
+      className="border-dashed bg-card"
+    />
+  );
+
   return (
     <div className="flex h-[calc(100dvh-8.5rem)] min-h-[32rem] flex-col overflow-hidden rounded-xl border bg-card">
       <div className="shrink-0 border-b px-5 py-4">
@@ -125,45 +146,26 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
         </div>
       </div>
 
-      <div
-        className="min-h-0 flex-1 overflow-auto bg-muted/20 p-4 md:cursor-grab md:p-6 md:active:cursor-grabbing"
-        onPointerMove={(e) => {
-          // Arrastar o fundo com o mouse move o desenho; no toque a rolagem já é do navegador.
-          if (e.pointerType === "mouse" && e.buttons === 1) e.currentTarget.scrollBy(-e.movementX, -e.movementY);
-        }}
-      >
-        {form.disciplinas.length > 0 && (
-          <p className="pb-3 text-center text-sm text-muted-foreground md:text-left">
+      {form.disciplinas.length > 0 && (
+        <div className="flex shrink-0 flex-col gap-2 border-b px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
             {[
               `${form.disciplinas.length} ${form.disciplinas.length === 1 ? "disciplina" : "disciplinas"}`,
               prazo ? `${prazo} dias úteis no caminho mais longo` : "Informe a duração para ver o prazo",
             ].join(" · ")}
           </p>
-        )}
-        <DesenhoDoFluxo
-          disciplinas={form.disciplinas}
-          onAbrir={setAberta}
-          fim={
-            <CampoCriavel
-              value=""
-              onChange={adicionar}
-              opcoes={selecionaveis.map((d) => ({ id: d.nome, nome: d.nome }))}
-              ariaLabel="Adicionar disciplina ao fluxo"
-              comoNovo="disciplina nova"
-              placeholder="Adicionar disciplina"
-              criar={
-                criarDisciplina &&
-                (async (nome) => {
-                  if ([...usedNomes].some((n) => normalizar(n) === normalizar(nome)))
-                    throw new Error("Esta disciplina já está no fluxo.");
-                  await criarDisciplina(nome);
-                  return nome;
-                })
-              }
-              className="border-dashed bg-card"
-            />
-          }
-        />
+          <div className="sm:w-64">{adicionarDisciplina}</div>
+        </div>
+      )}
+
+      <div
+        className="flex min-h-0 flex-1 flex-col overflow-auto bg-muted/20 p-4 md:cursor-grab md:active:cursor-grabbing"
+        onPointerMove={(e) => {
+          // Arrastar o fundo com o mouse move o desenho; no toque a rolagem já é do navegador.
+          if (e.pointerType === "mouse" && e.buttons === 1) e.currentTarget.scrollBy(-e.movementX, -e.movementY);
+        }}
+      >
+        <DesenhoDoFluxo disciplinas={form.disciplinas} onAbrir={setAberta} vazio={adicionarDisciplina} />
       </div>
 
       <Dialog open={indiceAberto >= 0} onOpenChange={(o) => !o && setAberta(null)}>
