@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 
 export type RecentItem = {
@@ -15,6 +15,9 @@ const MAX_RECENTES = 8;
 
 const recentesKey = (profileId: string) => `pilar:recentes:${profileId}`;
 const favoritosKey = (profileId: string) => `pilar:favoritos:${profileId}`;
+
+/** Avisa as outras instâncias (menu do Início, busca) que os favoritos mudaram. */
+const FAVORITOS_MUDARAM = "pilar:favoritos";
 
 const mesmoItem = (a: { tipo: string; id: string }, b: { tipo: string; id: string }) =>
   a.tipo === b.tipo && a.id === b.id;
@@ -61,6 +64,12 @@ export function useRecentItems() {
   const [recentesState, setRecentesState] = useState<RecentItem[]>(() => ler(keyRecentes));
   const [favoritosState, setFavoritosState] = useState<RecentItem[]>(() => ler(keyFavoritos));
 
+  useEffect(() => {
+    const reler = () => setFavoritosState(ler(keyFavoritos));
+    window.addEventListener(FAVORITOS_MUDARAM, reler);
+    return () => window.removeEventListener(FAVORITOS_MUDARAM, reler);
+  }, [keyFavoritos]);
+
   const record = useCallback(
     (item: RecentItemInput) => {
       setRecentesState((atual) => {
@@ -78,6 +87,8 @@ export function useRecentItems() {
         const existe = atual.some((x) => mesmoItem(x, item));
         const next = existe ? atual.filter((x) => !mesmoItem(x, item)) : [{ ...item, ts: Date.now() }, ...atual];
         gravar(keyFavoritos, next);
+        // Fora do updater: o ouvinte atualiza estado de outros componentes.
+        queueMicrotask(() => window.dispatchEvent(new Event(FAVORITOS_MUDARAM)));
         return next;
       });
     },

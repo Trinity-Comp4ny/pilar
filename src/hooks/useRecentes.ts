@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
  * Persistidos em localStorage POR USUÁRIO para não vazar entre contas no mesmo
  * browser. Máximo de 8, dedupe por rota, mais recente primeiro.
  */
-export type RecenteTipo = "projeto" | "cliente" | "fatura" | "proposta" | "lead" | "pagina";
+export type RecenteTipo = "projeto" | "obra" | "cliente" | "fatura" | "proposta" | "lead" | "pagina";
 
 export type Recente = {
   tipo: RecenteTipo;

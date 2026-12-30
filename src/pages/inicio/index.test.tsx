@@ -27,6 +27,7 @@ const h = vi.hoisted(() => ({
   salvar: vi.fn(),
   restaurar: vi.fn(),
   tentarDeNovo: vi.fn(),
+  menu: "collapsed",
 }));
 
 vi.mock("@/pages/inicio/hooks/usePainelGestao", () => ({ usePainelGestao: () => h.painel }));
@@ -47,13 +48,20 @@ vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: vi.fn() }));
 vi.mock("@/lib/analytics", () => ({ analytics: { track: h.track } }));
 vi.mock("@/components/ui/sidebar", async (orig) => ({
   ...(await orig<typeof import("@/components/ui/sidebar")>()),
-  useSidebar: () => ({ state: "expanded", isMobile: false, open: true, setOpenMobile: vi.fn() }),
+  useSidebar: () => ({ state: h.menu, isMobile: false, open: true, setOpenMobile: vi.fn() }),
 }));
 vi.mock("@/components/ModuleChipNav", () => ({ ModuleChipNav: () => null }));
 // O cartão de boas-vindas tem teste próprio (CartaoBoasVindas.test.tsx).
 vi.mock("./CartaoBoasVindas", () => ({ CartaoBoasVindas: () => null }));
 // A aba Hoje tem teste próprio (hoje/Hoje.test.tsx).
-vi.mock("./hoje/Hoje", () => ({ Hoje: () => <div data-testid="hoje" /> }));
+vi.mock("./hoje/Hoje", () => ({
+  Hoje: (p: { nome: string | null; barra: ReactNode }) => (
+    <div data-testid="hoje">
+      {p.nome}
+      {p.barra}
+    </div>
+  ),
+}));
 vi.mock("./hoje/FaixaIndicadores", () => ({ FaixaIndicadores: () => null }));
 vi.mock("./hero/HeroInicio", () => ({
   HeroInicio: (p: { nome: string | null; tema: string; editando: boolean; acoes: ReactNode }) => (
@@ -106,6 +114,7 @@ function renderInicio(rota = "/inicio?aba=empresa") {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  h.menu = "collapsed";
   h.can = new Set(["ai_chat"]);
   h.profile = { id: "u1", first_name: " Ana " };
   h.painel = {
@@ -129,17 +138,24 @@ describe("Início", () => {
     expect(screen.getByTestId("hoje")).toBeInTheDocument();
   });
 
-  it("Empresa mostra a grade com o layout padrão, sem saudação nem agentes", () => {
+  it("com o menu aberto as abas saem: Hoje e Empresa moram nele", () => {
+    h.menu = "expanded";
+    renderInicio("/inicio");
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+  });
+
+  it("Empresa mostra o resumo da semana e a grade padrão, sem a porta dos agentes", () => {
     renderInicio();
     const grade = screen.getByTestId("grade");
-    expect(grade).toHaveTextContent("projetos_numeros,gestao_propostas_numeros");
-    expect(screen.queryByTestId("hero")).not.toBeInTheDocument();
+    expect(grade).toHaveTextContent("projetos_pontualidade,gestao_motivo_perda");
+    expect(screen.getByTestId("hero")).toHaveTextContent("Ana|verde|false");
     expect(screen.queryByRole("region", { name: "Agentes" })).not.toBeInTheDocument();
   });
 
-  it("Hoje abre com a saudação pelo primeiro nome", () => {
+  it("Hoje recebe o primeiro nome e não traz o resumo da semana", () => {
     renderInicio("/inicio");
-    expect(screen.getByTestId("hero")).toHaveTextContent("Ana|verde|false");
+    expect(screen.getByTestId("hoje")).toHaveTextContent("Ana");
+    expect(screen.queryByTestId("hero")).not.toBeInTheDocument();
   });
 
   it("carregando mostra o cabeçalho sem a grade", () => {

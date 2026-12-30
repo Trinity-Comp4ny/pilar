@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-30 · Início: Hoje é o que fazer, Empresa é como vai
+
+**Decisão:** o Início tem menu lateral próprio; Hoje mostra só o que a pessoa precisa fazer, sem botão repetido por
+linha, e Empresa mostra como o escritório vai, sem repetir informação entre os dois.
+
+Contexto: a fila de decisões chegava a 56 linhas com o mesmo botão em cada uma e o menu mantinha o último módulo
+aberto. O resumo semanal de IA passa a morar em Empresa (SPEC 179).
+
+---
+
 ## 2026-12-30 · Cliente em atraso conta na receita até cancelar
 
 **Decisão:** na receita recorrente da Pilar, assinatura com pagamento em atraso continua contando como cliente pagante e

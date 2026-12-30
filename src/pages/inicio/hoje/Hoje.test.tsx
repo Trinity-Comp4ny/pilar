@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
-/** Aba Hoje (SPEC 179): decisões, entregas, obras, agenda e o que a Pilar fez. */
+/** Aba Hoje (SPEC 179): o que resolver, a semana e o que a Pilar fez. */
 
 const h = vi.hoisted(() => ({
   can: new Set<string>(),
@@ -13,11 +13,13 @@ const h = vi.hoisted(() => ({
   historico: undefined as unknown,
   agenda: { conectado: true } as unknown,
   eventos: [] as unknown[],
+  painel: undefined as unknown,
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ can: (f: string) => h.can.has(f) }) }));
 vi.mock("@/contexts/ValoresOcultosContext", () => ({ useValoresOcultos: () => ({ ocultos: h.ocultos }) }));
 vi.mock("@/hooks/useMoneyMask", () => ({ useMoneyMask: () => (v: number) => `R$ ${v}` }));
 vi.mock("@/hooks/useAgentePendencias", () => ({ useAgentePendencias: () => h.pendencias }));
+vi.mock("@/pages/inicio/hooks/usePainelGestao", () => ({ usePainelGestao: () => ({ data: h.painel }) }));
 vi.mock("@/hooks/useEscopos", () => ({ usePendenciasAgentes: () => h.aditivos }));
 vi.mock("@/hooks/useAgentesServicos", () => ({ useAgentesHistorico: () => ({ data: h.historico }) }));
 vi.mock("@/hooks/useGoogleAgenda", () => ({
@@ -45,6 +47,7 @@ const pend = (id: string, extra: object = {}) => ({
 });
 
 const montar = (data = DADOS_EXEMPLO) => {
+  h.painel = data;
   render(
     <MemoryRouter>
       <FaixaIndicadores data={data} />
@@ -65,43 +68,72 @@ beforeEach(() => {
   h.eventos = [];
 });
 
+const semDiarios = { ...DADOS_EXEMPLO, obras: { ...DADOS_EXEMPLO.obras, rdoPorObra: [] } };
+
 describe("Hoje", () => {
-  it("preparado abre na fila e urgente abre na tela de origem; o que pode esperar fica fora", () => {
+  it("a linha inteira é o link: preparado abre na fila, urgente na origem e o que pode esperar fica fora", () => {
     h.aditivos = { data: [{ id: "a1", projeto_nome: "Vila Rica" }] };
     h.pendencias = {
       data: [
-        pend("1", { acao_sugerida: "enviar_cobranca", dados: { valor: 500 } }),
+        pend("1", { acao_sugerida: "enviar_cobranca", area: "financeiro", dados: { valor: 500 } }),
         pend("2"),
-        pend("3", { link: null }),
+        pend("3", { link: null, detalhe: null }),
         pend("4", { severidade: "low" }),
       ],
     };
-    montar();
-    const b = bloco("Pede sua decisão");
-    expect(b.getByRole("link", { name: "Revisar: Aditivo preparado para Vila Rica" })).toBeInTheDocument();
-    expect(b.getByRole("link", { name: "Revisar: Pendência 1" })).toHaveAttribute("href", "/agentes?aba=pendencias");
-    expect(b.getAllByText("R$ 500").length).toBeGreaterThan(0);
-    expect(b.getByRole("link", { name: "Abrir: Pendência 2" })).toHaveAttribute("href", "/obras");
-    expect(b.getByRole("link", { name: "Abrir: Pendência 3" })).toHaveAttribute("href", "/agentes?aba=pendencias");
+    montar(semDiarios);
+    const b = bloco("Para resolver");
+    expect(b.getByRole("link", { name: /Aditivo de Vila Rica/ })).toHaveAttribute("href", "/agentes?aba=pendencias");
+    expect(b.getByRole("link", { name: /Pendência 1.*R\$ 500/ })).toHaveAttribute("href", "/agentes?aba=pendencias");
+    expect(b.getByRole("link", { name: /Pendência 2/ })).toHaveAttribute("href", "/obras");
+    expect(b.getByRole("link", { name: /Pendência 3.*Nova hoje/ })).toHaveAttribute("href", "/agentes?aba=pendencias");
     expect(b.queryByText("Pendência 4")).not.toBeInTheDocument();
+    expect(b.queryByRole("link", { name: /Revisar|Abrir/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/4 coisas esperam você/)).toBeInTheDocument();
   });
 
-  it("fila longa mostra seis e leva ao resto", () => {
+  it("o filtro por assunto mostra só o que é dele", async () => {
+    h.pendencias = { data: [pend("1", { area: "financeiro" }), pend("2", { area: "prazos" })] };
+    const user = montar(semDiarios);
+    const b = bloco("Para resolver");
+    await user.click(b.getByRole("button", { name: /Dinheiro/ }));
+    expect(b.getAllByRole("listitem")).toHaveLength(1);
+    expect(b.getByText("Pendência 1")).toBeInTheDocument();
+  });
+
+  it("fila longa mostra cinco e leva ao resto", () => {
     h.pendencias = { data: Array.from({ length: 8 }, (_, i) => pend(String(i))) };
-    montar();
-    expect(bloco("Pede sua decisão").getAllByRole("listitem")).toHaveLength(6);
-    expect(screen.getByRole("link", { name: "Ver as 8" })).toBeInTheDocument();
+    montar(semDiarios);
+    expect(bloco("Para resolver").getAllByRole("listitem")).toHaveLength(5);
+    expect(screen.getByRole("link", { name: "Ver os 8" })).toBeInTheDocument();
   });
 
-  it("vazio, carregando e erro têm cada um a sua resposta", async () => {
-    montar();
-    expect(screen.getByText("Nada esperando você agora.")).toBeInTheDocument();
+  it("obra sem diário há mais de três dias entra na lista", () => {
+    const rdo = DADOS_EXEMPLO.obras.rdoPorObra[0];
+    montar({
+      ...DADOS_EXEMPLO,
+      obras: {
+        ...DADOS_EXEMPLO.obras,
+        rdoPorObra: [
+          { ...rdo, obraId: "o1", obra: "Atrasada", diasSemRdo: 6 },
+          { ...rdo, obraId: "o2", obra: "Em dia", diasSemRdo: 0 },
+        ],
+      },
+    });
+    const b = bloco("Para resolver");
+    expect(b.getByRole("link", { name: /Atrasada.*Sem diário há 6 dias/ })).toHaveAttribute("href", "/obras/o1");
+    expect(b.queryByText("Em dia")).not.toBeInTheDocument();
+  });
+
+  it("vazio diz que está vazio", () => {
+    montar(semDiarios);
+    expect(bloco("Para resolver").getByText("Nada esperando você agora.")).toBeInTheDocument();
   });
 
   it("erro na fila não vira fila vazia", async () => {
     const refetch = vi.fn();
     h.pendencias = { isError: true, refetch };
-    const user = montar();
+    const user = montar(semDiarios);
     expect(screen.queryByText("Nada esperando você agora.")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(refetch).toHaveBeenCalledOnce();
@@ -109,57 +141,44 @@ describe("Hoje", () => {
 
   it("carregando não diz que está vazio", () => {
     h.pendencias = { isPending: true };
-    montar();
+    montar(semDiarios);
     expect(screen.queryByText("Nada esperando você agora.")).not.toBeInTheDocument();
   });
 
-  it("entregas e obras dizem o prazo e o último diário por extenso", () => {
+  it("a semana junta agenda e entregas, com o atraso em hoje", async () => {
     const p = DADOS_EXEMPLO.projetos.prazos15Dias[0];
-    const prazos15Dias = [-1, 0, 1].map((dias) => ({ ...p, disciplinaId: `d${dias}`, dias, responsavel: null }));
-    const rdo = DADOS_EXEMPLO.obras.rdoPorObra;
-    montar({
-      ...DADOS_EXEMPLO,
-      projetos: { ...DADOS_EXEMPLO.projetos, prazos15Dias },
-      obras: { ...DADOS_EXEMPLO.obras, rdoPorObra: [rdo[0], rdo[1], { ...rdo[2], diasSemRdo: 0 }] },
-    });
-    const e = bloco("Próximas entregas");
-    for (const t of ["venceu há 1 dia", "hoje", "amanhã"]) expect(e.getByText(t)).toBeInTheDocument();
-    const o = bloco("Obras em execução");
-    for (const t of ["sem diário", "diário há 6 dias", "diário hoje", "85%"])
-      expect(o.getByText(t)).toBeInTheDocument();
-  });
-
-  it("agenda mostra só o dia de hoje e some sem conta conectada", () => {
+    const prazos15Dias = [-2, 1].map((dias) => ({ ...p, disciplinaId: `d${dias}`, disciplina: `D${dias}`, dias }));
     h.eventos = [
       { id: "1", titulo: "Reunião de hoje", inicio: agora(), dia_inteiro: false },
       { id: "2", titulo: "Outro dia", inicio: "2020-01-01T10:00:00Z", dia_inteiro: false },
-      { id: "3", titulo: "Feriado antigo", inicio: "2020-01-01", dia_inteiro: true },
     ];
-    montar();
-    expect(screen.getByText("Reunião de hoje")).toBeInTheDocument();
-    expect(screen.queryByText("Outro dia")).not.toBeInTheDocument();
-    expect(screen.queryByText("Feriado antigo")).not.toBeInTheDocument();
+    const user = montar({ ...semDiarios, projetos: { ...DADOS_EXEMPLO.projetos, prazos15Dias } });
+    const s = bloco("Sua semana");
+    expect(s.getByText("Reunião de hoje")).toBeInTheDocument();
+    expect(s.getByText("há 2 dias")).toBeInTheDocument();
+    expect(s.queryByText("Outro dia")).not.toBeInTheDocument();
+    await user.click(s.getAllByRole("button")[1]);
+    expect(s.getByText(/^D1,/)).toBeInTheDocument();
+    expect(s.queryByText("Reunião de hoje")).not.toBeInTheDocument();
   });
 
-  it("feito pela Pilar lista o histórico com falha visível", () => {
+  it("feito pela Pilar resume a semana e avisa falha", () => {
     h.historico = {
       pages: [[{ id: "h1", titulo: "Elétrica", evento: "pedido", falha: true, quando: agora(), link: null }]],
     };
-    montar();
-    expect(bloco("Feito pela Pilar").getByRole("link", { name: /Elétrica/ })).toHaveAttribute(
+    montar(semDiarios);
+    expect(screen.getByRole("link", { name: /A Pilar fez 1 coisa esta semana.*1 falhou/ })).toHaveAttribute(
       "href",
       "/agentes?aba=historico"
     );
   });
 
-  it("módulo sem permissão não aparece, nem o número dele", () => {
-    h.can = new Set(["projetos"]);
+  it("sem permissão e sem agenda não sobra bloco nem número", () => {
+    h.can = new Set();
     h.agenda = { conectado: false };
-    montar({ ...DADOS_EXEMPLO, projetos: { ...DADOS_EXEMPLO.projetos, prazos15Dias: [] } });
-    expect(screen.getAllByRole("region")).toHaveLength(1);
-    expect(screen.getByText("Nenhuma disciplina vence nos próximos 15 dias.")).toBeInTheDocument();
+    montar();
+    expect(screen.queryAllByRole("region")).toHaveLength(0);
     expect(screen.queryByText("Recebido no mês")).not.toBeInTheDocument();
-    expect(screen.queryByText("Obras em andamento")).not.toBeInTheDocument();
   });
 
   it("com valores ocultos o dinheiro do mês não aparece", () => {

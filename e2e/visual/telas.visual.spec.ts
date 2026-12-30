@@ -212,6 +212,7 @@ const opcoes = (page: Page) => ({
 test.describe("Telas do app (desktop 1280×720)", () => {
   const telas = [
     ["inicio", "/inicio"],
+    ["inicio-empresa", "/inicio?aba=empresa"],
     ["projetos-quadro", "/projetos"],
     ["fluxos", "/projetos/fluxos"],
     ["projeto-detalhe", "/projetos/00000000-0000-0000-0000-000000000401"],
@@ -309,7 +310,7 @@ test.describe("Telas do app (desktop 1280×720)", () => {
 
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
-      if (nome === "inicio") {
+      if (nome.startsWith("inicio")) {
         await fixarResumoSemanal(page);
         await fixarHistoricoDosAgentes(page);
       }

@@ -84,6 +84,15 @@ function dados(): PainelGestao {
   };
 }
 
+/** O padrão mais os blocos que saíram dele por repetir a faixa do mês ou a aba Hoje. */
+const LAYOUT_COM_LISTAS: typeof LAYOUT_PADRAO = [
+  { w: "projetos_numeros", s: "meia", z: "topo" },
+  { w: "gestao_propostas_numeros", s: "meia", z: "topo" },
+  ...LAYOUT_PADRAO,
+  { w: "projetos_prazos_15", s: "meia" },
+  { w: "gestao_aprovacoes", s: "meia" },
+];
+
 function montar(props: Partial<React.ComponentProps<typeof PainelGrid>> = {}) {
   const onSalvar = vi.fn().mockResolvedValue(undefined);
   const onRestaurar = vi.fn().mockResolvedValue(undefined);
@@ -92,7 +101,7 @@ function montar(props: Partial<React.ComponentProps<typeof PainelGrid>> = {}) {
     <MemoryRouter>
       <PainelGrid
         data={dados()}
-        layout={LAYOUT_PADRAO}
+        layout={LAYOUT_COM_LISTAS}
         editando={false}
         salvando={false}
         onEditar={onEditar}
@@ -223,7 +232,7 @@ describe("painel em edição", () => {
     expect(onSalvar).toHaveBeenCalledTimes(1);
     const salvo = onSalvar.mock.calls[0][0] as { w: string; s: string }[];
     expect(salvo.map((i) => i.w)).toContain("gestao_carga_equipe");
-    expect(salvo).toHaveLength(LAYOUT_PADRAO.length + 1);
+    expect(salvo).toHaveLength(LAYOUT_COM_LISTAS.length + 1);
   });
 
   it("troca o tamanho no rascunho, sem tocar no layout salvo", async () => {

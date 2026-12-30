@@ -41,6 +41,9 @@ type MenuItem = ModuleMenuItem;
 
 // Formulário e anotador de print pesados só são usados ao abrir Feedback.
 
+// O menu do Início traz as consultas do Hoje: fora do carregamento inicial.
+const PainelInicio = lazy(() => import("@/components/menu/PainelInicio").then((m) => ({ default: m.PainelInicio })));
+
 // Menu da conta: baixa quando o ponteiro ou o foco chega no botão, antes de o menu abrir.
 const carregarMenuConta = () => import("@/components/menu/MenuConta");
 const MenuConta = lazy(() => carregarMenuConta().then((m) => ({ default: m.MenuConta })));
@@ -95,7 +98,9 @@ export function AppSidebar() {
   const { data: pendenciasObras } = usePendenciasObras();
 
   // No topo do painel vai o módulo aberto: diz de quem são os itens logo abaixo.
-  const tituloPainel = onUltra ? "Portal ultra" : MODULES[activeModule].label;
+  // No Início o painel é dele, e não o do último módulo aberto.
+  const noInicio = currentPath === "/inicio";
+  const tituloPainel = onUltra ? "Portal ultra" : noInicio ? "Início" : MODULES[activeModule].label;
 
   // Painel flutuante: recolhido numa tela estreita, escolher um módulo abre o painel por cima
   // do conteúdo, sem empurrar a página nem mudar a escolha salva. Fecha ao escolher um link
@@ -376,6 +381,10 @@ export function AppSidebar() {
             );
           })}
         </nav>
+      ) : noInicio ? (
+        <Suspense fallback={<div className="flex-1" />}>
+          <PainelInicio />
+        </Suspense>
       ) : ocupadoPelaPagina ? (
         <div ref={setPainelDaPagina} className="-mx-1 flex-1 overflow-y-auto px-1 scrollbar-none" />
       ) : (
