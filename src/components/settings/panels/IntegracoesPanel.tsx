@@ -13,6 +13,15 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -43,9 +52,28 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-/** O nome vem do próprio app na conexão: app sem marca conhecida fica com o ícone. */
-const logoDoApp = (nome: string) =>
-  /claude/i.test(nome) ? logoClaude : /chatgpt|openai/i.test(nome) ? logoChatgpt : undefined;
+// Claude e ChatGPT têm linha fixa; o nome vem do próprio app na conexão.
+const APPS_CONHECIDOS = [
+  {
+    nome: "Claude",
+    logo: logoClaude,
+    padrao: /claude/i,
+    abrir: "https://claude.ai/customize/connectors",
+    passo: "No Claude, abra Personalizar > Conectores, adicione um conector personalizado e cole este endereço.",
+  },
+  {
+    nome: "ChatGPT",
+    logo: logoChatgpt,
+    padrao: /chatgpt|openai/i,
+    abrir: "https://chatgpt.com/",
+    passo: "No ChatGPT, abra as configurações de apps, crie um app com MCP e cole este endereço.",
+  },
+];
+type AppConhecido = (typeof APPS_CONHECIDOS)[number];
+const logoDoApp = (nome: string) => APPS_CONHECIDOS.find((c) => c.padrao.test(nome))?.logo;
+
+/** Endereço do conector MCP, o que a pessoa cola no app de IA. */
+const enderecoDoConector = () => `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mcp`;
 
 type Tela = { tipo: "lista" } | { tipo: "agenda" } | { tipo: "app" | "historico"; nome: string };
 
@@ -54,6 +82,7 @@ export function IntegracoesPanel() {
   const [tela, setTela] = useState<Tela>({ tipo: "lista" });
   const [desconectar, setDesconectar] = useState<AppDeIa | null>(null);
   const [desconectando, setDesconectando] = useState(false);
+  const [conectar, setConectar] = useState<AppConhecido | null>(null);
   const apps = useAppsDeIa();
   const aberto = "nome" in tela ? apps.data?.find((a) => a.nome === tela.nome) : undefined;
   const outras = (apps.data ?? []).filter((a) => a !== aberto).flatMap((a) => [a.atual, ...a.antigas].map((c) => c.id));
@@ -97,40 +126,54 @@ export function IntegracoesPanel() {
       </Sub>
     );
 
+  // Sem a resposta das conexões não dá para saber o estado: a forma da lista espera no lugar.
+  if (apps.isLoading) return <Esqueleto forma="lista" linhas={5} label="Carregando integrações" />;
+
+  const conectadas = apps.data ?? [];
+  const linhaConectada = (app: AppDeIa) => (
+    <Linha
+      key={app.nome}
+      icone={Bot}
+      logo={logoDoApp(app.nome)}
+      nome={app.nome}
+      tom="done"
+      estado="Conectado"
+      onAbrir={() => setTela({ tipo: "app", nome: app.nome })}
+      menu={[
+        { rotulo: "Gerenciar", onSelecionar: () => setTela({ tipo: "app", nome: app.nome }) },
+        { rotulo: "Desconectar", onSelecionar: () => setDesconectar(app) },
+      ]}
+    />
+  );
+
   return (
     <>
       <ul className="divide-y divide-border rounded-xl border border-border bg-card" aria-label="Integrações">
-        {apps.data?.length ? (
-          apps.data.map((app) => (
+        {APPS_CONHECIDOS.map((conhecido) => {
+          const deste = conectadas.filter((a) => conhecido.padrao.test(a.nome));
+          if (deste.length) return deste.map(linhaConectada);
+          return (
             <Linha
-              key={app.nome}
+              key={conhecido.nome}
               icone={Bot}
-              logo={logoDoApp(app.nome)}
-              nome={app.nome}
-              tom="done"
-              estado="Conectado"
-              onAbrir={() => setTela({ tipo: "app", nome: app.nome })}
-              menu={[
-                { rotulo: "Gerenciar", onSelecionar: () => setTela({ tipo: "app", nome: app.nome }) },
-                { rotulo: "Desconectar", onSelecionar: () => setDesconectar(app) },
-              ]}
-            />
-          ))
-        ) : (
-          <Linha
-            icone={Bot}
-            nome="Apps de IA"
-            tom={apps.isError ? "danger" : "neutral"}
-            estado={apps.isLoading ? "Verificando" : apps.isError ? "Sem resposta agora" : "Nenhum conectado"}
-            acao={
-              apps.isError ? (
-                <Button variant="outline" size="sm" onClick={() => void apps.refetch()}>
-                  Tentar novamente
+              logo={conhecido.logo}
+              nome={conhecido.nome}
+              tom={apps.isError ? "danger" : "neutral"}
+              estado={apps.isError ? "Sem resposta agora" : "Não conectado"}
+              acao={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={apps.isError ? `Tentar ${conhecido.nome} novamente` : `Conectar ${conhecido.nome}`}
+                  onClick={() => (apps.isError ? void apps.refetch() : setConectar(conhecido))}
+                >
+                  {apps.isError ? "Tentar novamente" : "Conectar"}
                 </Button>
-              ) : null
-            }
-          />
-        )}
+              }
+            />
+          );
+        })}
+        {conectadas.filter((a) => !APPS_CONHECIDOS.some((c) => c.padrao.test(a.nome))).map(linhaConectada)}
         <LinhaAgenda onGerenciar={() => setTela({ tipo: "agenda" })} />
         <LinhaDrive />
         <LinhaAutodesk />
@@ -149,7 +192,50 @@ export function IntegracoesPanel() {
         keepOpen
         onConfirm={() => void revogar()}
       />
+      <ConectarApp
+        app={conectar}
+        onFechar={() => {
+          setConectar(null);
+          void apps.refetch();
+        }}
+      />
     </>
+  );
+}
+
+/** A conexão começa no app de IA: a Pilar entrega o endereço e abre o app. */
+function ConectarApp({ app, onFechar }: { app: AppConhecido | null; onFechar: () => void }) {
+  const endereco = enderecoDoConector();
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(endereco);
+      toast.success("Endereço copiado");
+    } catch {
+      toast.error("Não foi possível copiar", { description: "Selecione o endereço e copie." });
+    }
+  };
+  return (
+    <Dialog open={!!app} onOpenChange={(open) => !open && onFechar()}>
+      <DialogContent className="max-w-md z-70" overlayClassName="z-70">
+        <DialogHeader>
+          <DialogTitle>Conectar o {app?.nome}</DialogTitle>
+          <DialogDescription>{app?.passo}</DialogDescription>
+        </DialogHeader>
+        <div className="flex gap-2">
+          <Input readOnly value={endereco} aria-label="Endereço do conector" onFocus={(e) => e.target.select()} />
+          <Button variant="outline" onClick={() => void copiar()}>
+            Copiar
+          </Button>
+        </div>
+        <DialogFooter>
+          <Button variant="brand" asChild>
+            <a href={app?.abrir} target="_blank" rel="noopener noreferrer">
+              Abrir o {app?.nome}
+            </a>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

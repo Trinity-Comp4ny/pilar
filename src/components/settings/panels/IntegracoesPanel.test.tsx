@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const h = vi.hoisted(() => ({
   isAdmin: true,
   apps: [] as unknown[],
+  appsEstado: { isLoading: false, isError: false },
+  refetch: vi.fn(),
   revogar: vi.fn(),
   status: { data: { conectado: false, email: null, conectadoEm: null }, isLoading: false, isError: false } as Record<
     string,
@@ -28,7 +30,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("../integracoes/appsDeIa", () => ({
-  useAppsDeIa: () => ({ data: h.apps, isLoading: false, isError: false, refetch: vi.fn() }),
+  useAppsDeIa: () => ({ data: h.apps, ...h.appsEstado, refetch: h.refetch }),
   revogarConexao: h.revogar,
 }));
 vi.mock("../integracoes/DetalheApp", () => ({
@@ -91,6 +93,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.isAdmin = true;
   h.apps = [];
+  h.appsEstado = { isLoading: false, isError: false };
   h.status = { data: { conectado: false, email: null, conectadoEm: null }, isLoading: false, isError: false };
   h.conectar.mockResolvedValue(undefined);
   h.desconectar.mockResolvedValue({ ok: true });
@@ -275,9 +278,41 @@ describe("IntegracoesPanel: apps de IA", () => {
     antigas: [{ id: "velho" }],
   };
 
-  it("sem app, diz que não há nenhum", () => {
+  it("sem app, Claude e ChatGPT aparecem com botão de conectar", async () => {
+    const user = abrir();
+    expect(screen.getByRole("button", { name: "Conectar ChatGPT" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Conectar Claude" }));
+    const endereco = screen.getByRole<HTMLInputElement>("textbox", { name: "Endereço do conector" });
+    expect(endereco.value).toMatch(/\/functions\/v1\/mcp$/);
+    await user.click(screen.getByRole("button", { name: "Copiar" }));
+    await waitFor(() => expect(h.toast.success).toHaveBeenCalledWith("Endereço copiado"));
+    expect(screen.getByRole("link", { name: "Abrir o Claude" })).toHaveAttribute(
+      "href",
+      "https://claude.ai/customize/connectors"
+    );
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(h.refetch).toHaveBeenCalled());
+  });
+
+  it("app conectado troca o botão pelo estado; o outro segue com o botão", () => {
+    h.apps = [app];
     abrir();
-    expect(screen.getByText("Nenhum conectado")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Conectar Claude" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Conectar ChatGPT" })).toBeInTheDocument();
+  });
+
+  it("enquanto carrega não mostra linha nenhuma, só o esqueleto", () => {
+    h.appsEstado = { isLoading: true, isError: false };
+    abrir();
+    expect(screen.getByRole("status")).toHaveTextContent("Carregando integrações");
+    expect(screen.queryByRole("list", { name: "Integrações" })).not.toBeInTheDocument();
+  });
+
+  it("erro ao listar oferece tentar de novo", async () => {
+    h.appsEstado = { isLoading: false, isError: true };
+    const user = abrir();
+    await user.click(screen.getByRole("button", { name: "Tentar Claude novamente" }));
+    expect(h.refetch).toHaveBeenCalled();
   });
 
   it("uma linha por app; abre os detalhes e o histórico, e volta", async () => {
