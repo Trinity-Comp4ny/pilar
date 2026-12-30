@@ -186,7 +186,8 @@ export default function ProjetosKanban() {
       });
       throw error;
     }
-    queryClient.invalidateQueries({ queryKey: ["projetos"] });
+    // Aguarda a releitura: a barra do Gantt só solta a posição nova quando os dados chegam.
+    await queryClient.invalidateQueries({ queryKey: ["projetos"] });
   };
 
   const handleDeleteConfirm = async () => {

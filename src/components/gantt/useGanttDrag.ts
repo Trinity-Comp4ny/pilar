@@ -50,8 +50,18 @@ interface UseGanttDragOptions<K extends DragKey> {
    * `skipCommitWhenSnapping` estiver ligado.
    */
   constrain?: (dates: { start: Date; end: Date; type: GanttDragType }) => ConstrainResult;
-  /** Persiste as novas datas ao soltar. `key` identifica a barra arrastada. */
-  onCommit: (key: K, dates: { start: Date; end: Date }) => Promise<void>;
+  /**
+   * Persiste as novas datas ao soltar. `key` identifica a barra arrastada.
+   * A barra fica onde foi solta até a promise terminar, então ela só deve
+   * resolver depois que a tela já tiver os dados novos (aguarde a releitura),
+   * senão a barra pisca na data antiga. Se gravar datas diferentes das soltas,
+   * chame `exibir` para a barra ir direto para elas.
+   */
+  onCommit: (
+    key: K,
+    dates: { start: Date; end: Date },
+    exibir: (dates: { start: Date; end: Date }) => void
+  ) => Promise<void>;
   /** Não persiste quando a barra foi clampada pela restrição. Padrão: false. */
   skipCommitWhenSnapping?: boolean;
   /**
@@ -90,6 +100,12 @@ export function useGanttDrag<K extends DragKey = DragKey>({
   // Marca que a barra realmente mudou de data no arraste, pra o clique de soltar
   // não disparar a navegação/edição logo em seguida.
   const draggedRef = useRef(false);
+  // Datas já soltas e ainda sendo salvas, por barra.
+  const [pendentes, setPendentes] = useState<ReadonlyMap<K, { start: Date; end: Date }>>(() => new Map());
+  const pendentesRef = useRef(pendentes);
+  pendentesRef.current = pendentes;
+  // Último arraste salvo de cada barra: um salvamento antigo não apaga o mais novo.
+  const versaoRef = useRef(new Map<K, number>());
 
   // Refs espelham props/estado mutáveis para os listeners não re-assinarem a cada render.
   const zoomRef = useRef(zoom);
@@ -112,13 +128,15 @@ export function useGanttDrag<K extends DragKey = DragKey>({
   const startDrag = useCallback(
     (clientX: number, key: K, type: GanttDragType, base: { start: Date; end: Date } | null) => {
       if (!enabled || !base) return;
+      // Arrastar de novo antes de terminar de salvar parte de onde a barra está na tela.
+      const atual = pendentesRef.current.get(key) ?? base;
       draggedRef.current = false;
       dragRef.current = {
         key,
         type,
         startX: clientX,
-        origStart: new Date(base.start),
-        origEnd: new Date(base.end),
+        origStart: new Date(atual.start),
+        origEnd: new Date(atual.end),
       };
     },
     [enabled]
@@ -187,10 +205,24 @@ export function useGanttDrag<K extends DragKey = DragKey>({
       }
       if (toIso(ov.start) === toIso(drag.origStart) && toIso(ov.end) === toIso(drag.origEnd)) return;
 
+      const versao = (versaoRef.current.get(ov.key) ?? 0) + 1;
+      versaoRef.current.set(ov.key, versao);
+      const exibir = (dates: { start: Date; end: Date } | null) => {
+        if (versaoRef.current.get(ov.key) !== versao) return;
+        setPendentes((anteriores) => {
+          const proximas = new Map(anteriores);
+          if (dates) proximas.set(ov.key, dates);
+          else proximas.delete(ov.key);
+          return proximas;
+        });
+      };
+
+      exibir({ start: ov.start, end: ov.end });
       setIsSaving(true);
       try {
-        await onCommitRef.current(ov.key, { start: ov.start, end: ov.end });
+        await onCommitRef.current(ov.key, { start: ov.start, end: ov.end }, exibir);
       } finally {
+        exibir(null);
         setIsSaving(false);
       }
     };
@@ -215,11 +247,11 @@ export function useGanttDrag<K extends DragKey = DragKey>({
 
   /**
    * Geometria (%) de uma barra, com a sobreposição do arraste quando é a barra
-   * sendo arrastada. `base` são as datas atuais; `null` quando a barra não tem
+   * sendo arrastada ou ainda salvando. `base` são as datas atuais; `null` quando a barra não tem
    * período (não renderiza).
    */
   const getBarGeometry = (key: K, base: { start: Date; end: Date } | null) => {
-    const ov = override?.key === key ? override : null;
+    const ov = override?.key === key ? override : pendentes.get(key);
     const start = ov ? ov.start : base?.start;
     const end = ov ? ov.end : base?.end;
     if (!start || !end) return null;
