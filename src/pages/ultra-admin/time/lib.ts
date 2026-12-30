@@ -173,12 +173,17 @@ export function mensagemTesteVencendo(p: {
   return `${saudacao(p.contato, p.remetente)} Vi que vocês já cadastraram ${projetos} no teste, que termina ${quando}. Quer que eu ajude a deixar tudo pronto para seguir? Em 15 minutos te mostro como ver a margem de cada projeto.`;
 }
 
-function mensagemAtraso(p: { contato: string | null; remetente: string; empresa: string }): string {
+export function mensagemAtraso(p: { contato: string | null; remetente: string; empresa: string }): string {
   return `${saudacao(p.contato, p.remetente)} O pagamento da assinatura da ${p.empresa} ficou em aberto. Se ajudar, te mando o link de novo ou vemos outra forma de pagamento.`;
 }
 
-function mensagemSemAcesso(p: { contato: string | null; remetente: string; dias: number }): string {
+export function mensagemSemAcesso(p: { contato: string | null; remetente: string; dias: number }): string {
   return `${saudacao(p.contato, p.remetente)} Faz ${p.dias} dias que vocês não entram no sistema. Travou em alguma coisa? Se quiser, marco 15 minutos para ajustar a Pilar ao jeito do escritório.`;
+}
+
+/** Entrou há pouco tempo, mas o uso caiu: não dá para dizer que sumiu. */
+export function mensagemPoucoUso(p: { contato: string | null; remetente: string }): string {
+  return `${saudacao(p.contato, p.remetente)} Vi que o time tem usado pouco o sistema nas últimas semanas. Tem algo atrapalhando? Se quiser, marco 15 minutos para ver com vocês.`;
 }
 
 // ─── Fila de decisões (fase 0: por regra) ─────────────────────────────────────

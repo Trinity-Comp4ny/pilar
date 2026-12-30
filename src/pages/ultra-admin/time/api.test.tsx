@@ -59,6 +59,13 @@ const RECEITA_OK = {
   novos_pagantes_anterior: 0,
   pagantes: 4,
   mrr: "1600.50",
+  entrou_valor: "490.00",
+  saiu: 0,
+  saiu_valor: 0,
+  mensalidades: [{ empresa_id: "e1", valor: "490.00" }],
+  historico: [{ mes: "2026-10", mrr: null }],
+  prospeccao: { empresas: 0, respostas: 0, reunioes: 0 },
+  site: { contas: 5, ativadas: 2, pagantes: 1 },
   em_teste: 3,
   checkout_pendente: 0,
   testes_vencendo: [

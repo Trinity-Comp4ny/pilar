@@ -4,6 +4,7 @@ import { PilarPage } from "@/components/PilarPage";
 import { Button } from "@/components/ui/button";
 import { SectionTabs } from "@/components/SectionTabs";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { OrigemDemos } from "./components/OrigemDemos";
 import { ImportarLeadsDialog } from "./ImportarLeadsDialog";
 import { ProspeccaoHoje } from "./ProspeccaoHoje";
 import { ProspeccaoLeads } from "./ProspeccaoLeads";
@@ -39,7 +40,12 @@ export default function Prospeccao() {
     >
       {aba === "hoje" && <ProspeccaoHoje />}
       {aba === "leads" && <ProspeccaoLeads />}
-      {aba === "resultados" && <ProspeccaoResultados />}
+      {aba === "resultados" && (
+        <>
+          <ProspeccaoResultados />
+          <OrigemDemos />
+        </>
+      )}
       {aba === "mapeador" && <ProspeccaoMapeador />}
       <ImportarLeadsDialog open={importando} onOpenChange={setImportando} />
     </PilarPage>

@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-30 · Cliente em atraso conta na receita até cancelar
+
+**Decisão:** na receita recorrente da Pilar, assinatura com pagamento em atraso continua contando como cliente pagante e
+aparece em risco; só sai quando cancela.
+
+Contexto: a página inicial do Ultra virou o Painel (receita, clientes em risco e vendas, SPEC 223). Supera a conta
+anterior, em que o boleto vencido tirava o cliente da receita no mesmo dia.
+
+---
+
 ## 2026-12-29 · Acesso dos apps de IA em três níveis por área
 
 **Decisão:** cada área do app conectado tem "Sem acesso", "Consultar" ou "Editar", com uma linha "Tudo"; "Sem acesso"

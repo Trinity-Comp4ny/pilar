@@ -133,7 +133,7 @@ const Admin = lazy(() => import("./pages/admin"));
 // Portal ultra admin (SPEC 117): um chunk só, carregado na 1ª rota /ultra-admin.
 const ultraAdmin = () => import("./pages/ultra-admin");
 const UltraShell = lazy(() => ultraAdmin().then((m) => ({ default: m.UltraShell })));
-const UltraVisaoGeral = lazy(() => ultraAdmin().then((m) => ({ default: m.VisaoGeral })));
+const UltraPainel = lazy(() => ultraAdmin().then((m) => ({ default: m.Painel })));
 const UltraEmpresas = lazy(() => ultraAdmin().then((m) => ({ default: m.Empresas })));
 const UltraEmpresaDetalhe = lazy(() => ultraAdmin().then((m) => ({ default: m.EmpresaDetalhe })));
 const UltraUsuarios = lazy(() => ultraAdmin().then((m) => ({ default: m.Usuarios })));
@@ -535,7 +535,7 @@ const App = () => {
 
                             <Route element={<UltraAdminRoute />}>
                               <Route path="/ultra-admin" element={<UltraShell />}>
-                                <Route index element={<UltraVisaoGeral />} />
+                                <Route index element={<UltraPainel />} />
                                 <Route path="empresas" element={<UltraEmpresas />} />
                                 <Route path="empresas/:id" element={<UltraEmpresaDetalhe />} />
                                 <Route path="usuarios" element={<UltraUsuarios />} />

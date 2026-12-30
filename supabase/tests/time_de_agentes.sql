@@ -1,4 +1,4 @@
--- pgTAP: time de agentes no Ultra, fases 0 e 1 (SPEC 126, ADR 0060), SPEC 129, 130 e 131.
+-- pgTAP: time de agentes no Ultra, fases 0 e 1 (SPEC 126, ADR 0060), SPEC 129, 130, 131 e 223.
 --
 -- 1. As tabelas ops_* só abrem para ultra admin com MFA; admin de empresa e anon não
 --    leem nada e ninguém grava pela API.
@@ -11,7 +11,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(51);
+SELECT plan(61);
 
 -- =============================================================================
 -- Fixture: empresa da Pilar (ultra admin) e escritório cliente em teste
@@ -312,6 +312,73 @@ SELECT is(
   (SELECT ativo::text || ':' || cron || ':' || (autonomia ->> 'whatsapp') FROM public.ops_agentes WHERE id = 'qualidade'),
   'true:3 10 * * *:N1',
   'Qualidade ligado todo dia às 7h03 de Brasília, aviso a cliente em N1 (SPEC 131)');
+
+-- =============================================================================
+-- 8. SPEC 223: painel do Ultra. Tudo por diferença contra o que o banco já tinha.
+-- =============================================================================
+CREATE TEMP TABLE antes_painel AS SELECT public.ops_receita(30) AS r WHERE false;
+GRANT ALL ON antes_painel TO authenticated;
+SELECT test_time_auth('a9000000-0000-0000-0000-00000000a001');
+INSERT INTO antes_painel SELECT public.ops_receita(30);
+RESET ROLE;
+
+SET LOCAL session_replication_role = 'replica';
+INSERT INTO public.pilar_subscription_plans (id, slug, nome, preco_mensal, preco_anual, max_projetos, tokens_mensais, ativo, ordem)
+VALUES ('a9000000-0000-0000-0000-0000000000b1', 'painel-teste', 'Plano do teste', 600, 6000, 10, 1, FALSE, 99);
+INSERT INTO public.empresas (id, nome, owner_id, features, created_at)
+VALUES
+  ('a9000000-0000-0000-0000-0000000001c1', 'Em Atraso', NULL, '{}'::jsonb, now() - interval '100 days'),
+  ('a9000000-0000-0000-0000-0000000001c2', 'Anual Nova', NULL, '{}'::jsonb, now() - interval '3 days'),
+  ('a9000000-0000-0000-0000-0000000001c3', 'Saiu', NULL, '{}'::jsonb, now() - interval '100 days'),
+  ('a9000000-0000-0000-0000-0000000001c4', 'Convidada', NULL, '{}'::jsonb, now() - interval '3 days');
+INSERT INTO public.pilar_subscriptions (empresa_id, plan_id, status, billing_cycle, asaas_subscription_id, created_at, canceled_at)
+VALUES
+  ('a9000000-0000-0000-0000-0000000001c1', 'a9000000-0000-0000-0000-0000000000b1', 'overdue', 'monthly', 'sub_p1', now() - interval '100 days', NULL),
+  ('a9000000-0000-0000-0000-0000000001c2', 'a9000000-0000-0000-0000-0000000000b1', 'active', 'yearly', 'sub_p2', now() - interval '3 days', NULL),
+  ('a9000000-0000-0000-0000-0000000001c3', 'a9000000-0000-0000-0000-0000000000b1', 'canceled', 'monthly', 'sub_p3', now() - interval '100 days', now() - interval '5 days'),
+  ('a9000000-0000-0000-0000-0000000001c4', 'a9000000-0000-0000-0000-0000000000b1', 'active', NULL, NULL, now() - interval '3 days', NULL);
+-- A convidada foi aberta à mão pelo ultra admin: não é conta do site.
+INSERT INTO public.admin_audit_logs (actor_email, actor_role, action, category, empresa_id, target_type)
+VALUES ('ultra@time.test', 'ultra_admin', 'create_company', 'empresa', 'a9000000-0000-0000-0000-0000000001c4', 'empresa');
+-- Prospecção: respondeu, marcou reunião, sem resposta, e uma antiga que só recebeu o lembrete agora.
+INSERT INTO public.prospec_leads (id, nome, segmento)
+SELECT ('a9000000-0000-0000-0000-0000000002c' || i)::uuid, 'Lead ' || i, 'engenharia' FROM generate_series(1, 4) i;
+INSERT INTO public.prospec_envios (lead_id, resultado, created_at)
+VALUES
+  ('a9000000-0000-0000-0000-0000000002c1', 'enviei', now() - interval '9 days'),
+  ('a9000000-0000-0000-0000-0000000002c1', 'enviei', now() - interval '4 days'),
+  ('a9000000-0000-0000-0000-0000000002c1', 'respondeu', now() - interval '3 days'),
+  ('a9000000-0000-0000-0000-0000000002c2', 'enviei', now() - interval '9 days'),
+  ('a9000000-0000-0000-0000-0000000002c2', 'reuniao_marcada', now() - interval '3 days'),
+  ('a9000000-0000-0000-0000-0000000002c3', 'enviei', now() - interval '9 days'),
+  ('a9000000-0000-0000-0000-0000000002c4', 'enviei', now() - interval '60 days'),
+  ('a9000000-0000-0000-0000-0000000002c4', 'enviei', now() - interval '2 days');
+-- Dois retratos no mês passado: vale o último.
+DELETE FROM public.ops_metricas_diarias WHERE chave = 'receita.mrr';
+INSERT INTO public.ops_metricas_diarias (data, fonte, chave, dimensao, valor)
+SELECT (date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - interval '1 month')::date + d.dia, 'pilar',
+       'receita.mrr', '', d.valor
+FROM (VALUES (2, 100), (20, 250)) AS d(dia, valor);
+SET LOCAL session_replication_role = 'origin';
+
+CREATE FUNCTION pg_temp.subiu(p_campo text) RETURNS numeric LANGUAGE sql AS $$
+  SELECT (public.ops_receita(30) #>> string_to_array(p_campo, '.'))::numeric
+       - (SELECT (r #>> string_to_array(p_campo, '.'))::numeric FROM antes_painel)
+$$;
+SELECT test_time_auth('a9000000-0000-0000-0000-00000000a001');
+SELECT is(pg_temp.subiu('mrr'), 1100::numeric, 'receita soma quem está em atraso (600) e o anual por 12 (500), sem a convidada');
+SELECT is(pg_temp.subiu('pagantes'), 2::numeric, 'em atraso continua cliente; cancelado e convidada não contam');
+SELECT is(pg_temp.subiu('entrou_valor'), 500::numeric, 'compra direta, sem conversão no log, entra pela data da assinatura');
+SELECT is(pg_temp.subiu('novos_pagantes'), 1::numeric, 'novos pagantes conta a mesma entrada');
+SELECT is(pg_temp.subiu('saiu') || ':' || pg_temp.subiu('saiu_valor'), '1:600.00', 'cancelamento no período sai com o valor');
+SELECT is(pg_temp.subiu('site.contas') || ':' || pg_temp.subiu('site.pagantes'), '1:1', 'conta aberta à mão pelo ultra admin não é do site');
+SELECT is(
+  pg_temp.subiu('prospeccao.empresas') || ':' || pg_temp.subiu('prospeccao.respostas') || ':' || pg_temp.subiu('prospeccao.reunioes'),
+  '3:2:1', 'cada empresa conta uma vez, na primeira mensagem; reunião também é resposta');
+SELECT is(jsonb_array_length(public.ops_receita(30) -> 'historico'), 5, 'histórico sempre traz os cinco meses fechados');
+SELECT is(public.ops_receita(30) #>> '{historico,4,mrr}', '250', 'o mês vale o último retrato dele');
+SELECT is(public.ops_receita(30) #>> '{historico,3,mrr}', NULL, 'mês sem retrato vem vazio, não zero');
+RESET ROLE;
 
 -- =============================================================================
 -- 2. Nota de saúde (função pura)
