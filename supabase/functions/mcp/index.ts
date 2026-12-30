@@ -21,6 +21,7 @@ import { lerBearer, verificarUsuarioOAuth } from "./auth-bearer.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { claimsDoToken, clientIdDoAppExterno } from "../_shared/app-externo.ts";
 import { DESCRICOES, executarFerramenta } from "./ferramentas.ts";
+import { areasBloqueadas, NOME_DA_AREA } from "./acesso.ts";
 import { escritaFinanceiraStaging, sessaoExternaVerificada } from "./ativacao-financeira.ts";
 import {
   montarCapacidades,
@@ -260,7 +261,8 @@ serve(
       projetoHabilitado && escritaProjetoStaging(SUPABASE_URL, Deno.env.get("MCP_TAREFAS_WRITE_ENABLED"));
     // Leads usa a mesma chave de ambiente de projetos: só existe em staging.
     const leadHabilitado = projetoHabilitado;
-    const [financeiroAutorizado, projetoAutorizado, tarefaAutorizado, leadAutorizado] =
+    const bloqueadas = await areasBloqueadas(comoUsuario, clientId);
+    const [financeiroConcedido, projetoConcedido, tarefaConcedido, leadConcedido] =
       !bloqueio && sessionId
         ? await Promise.all([
             financeiroHabilitado ? permissaoFinanceiraAtiva(comoUsuario, clientId) : false,
@@ -269,8 +271,14 @@ serve(
             leadHabilitado ? permissaoLeadAtiva(comoUsuario, clientId) : false,
           ])
         : [false, false, false, false];
-    const cadastrosAutorizados =
-      !bloqueio && sessionId && leadHabilitado ? await permissoesCadastro(comoUsuario, clientId) : [];
+    // "Sem acesso" vale mais que uma permissão de editar que tenha sobrado.
+    const financeiroAutorizado = financeiroConcedido && !bloqueadas.has("financeiro");
+    const projetoAutorizado = projetoConcedido && !bloqueadas.has("projetos");
+    const tarefaAutorizado = tarefaConcedido && !bloqueadas.has("tarefas");
+    const leadAutorizado = leadConcedido && !bloqueadas.has("leads");
+    const cadastrosAutorizados = (
+      !bloqueio && sessionId && leadHabilitado ? await permissoesCadastro(comoUsuario, clientId) : []
+    ).filter((d) => !bloqueadas.has(d === "novos_projetos" ? "projetos" : d));
     const capacidades = montarCapacidades({
       bloqueado: !!bloqueio,
       sessao: !!sessionId,
@@ -415,6 +423,7 @@ serve(
                             ? resultadoOk({
                                 consultas: DESCRICOES.map((d) => d.name),
                                 preparacao: capacidades,
+                                sem_acesso: [...bloqueadas].map((a) => NOME_DA_AREA[a]),
                                 ferramentas_disponiveis: ferramentas
                                   .map((d) => d.name)
                                   .filter((n) => !semAutorizacao.includes(n)),
@@ -422,7 +431,7 @@ serve(
                                   "Autorize o aplicativo em Configurações > Integrações > Apps de IA. Status, tarefas, leads e cadastros se confirmam na conversa (até 5); o restante, na aba Pendências. Se a operação estiver desativada no ambiente, ela não pode ser autorizada pelo agente.",
                               })
                             : resultadoErro("Esta ferramenta não recebe argumentos.")
-                          : await executarFerramenta(comoUsuario, nome, argumentos);
+                          : await executarFerramenta(comoUsuario, nome, argumentos, bloqueadas);
         // Trilha de auditoria: quem, de qual app, qual ferramenta. Os argumentos ficam de fora
         // (podem ter nome de cliente) e o resultado também.
         log.info("ferramenta chamada", {

@@ -11,6 +11,16 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-29 · Acesso dos apps de IA em três níveis por área
+
+**Decisão:** cada área do app conectado tem "Sem acesso", "Consultar" ou "Editar", com uma linha "Tudo"; "Sem acesso"
+bloqueia a leitura no servidor, e não só na tela.
+
+Contexto: o dono pediu ligar tudo de uma vez e separar consulta de edição, como nos softwares de referência. Documentos
+não tem leitura pelo conector, então só oferece "Sem acesso" e "Editar".
+
+---
+
 ## 2026-12-29 · Chat e conector (MCP) fazem as mesmas coisas
 
 **Decisão:** o que o chat da Pilar registra ou altera, o conector MCP também faz, e o contrário; toda melhoria num dos

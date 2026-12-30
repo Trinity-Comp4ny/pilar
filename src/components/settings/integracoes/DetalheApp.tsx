@@ -1,41 +1,12 @@
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { usePermissions } from "@/hooks/usePermissions";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PedidosDoApp } from "../PedidosDoApp";
-import { type AppDeIa, type Cadastro, CADASTROS, type Conexao, type Dominio, revogarConexao } from "./appsDeIa";
-
-type Decisao = { acao: "habilitar" | "revogar"; dominio: Dominio };
-
-const DOMINIOS = [
-  { dominio: "projetos", nome: "Projetos", como: "Confirma na conversa" },
-  { dominio: "tarefas", nome: "Tarefas", como: "Confirma na conversa" },
-  { dominio: "leads", nome: "Leads", como: "Confirma na conversa" },
-  { dominio: "clientes", nome: "Clientes", como: "Confirma na conversa" },
-  { dominio: "propostas", nome: "Propostas", como: "Confirma na conversa" },
-  { dominio: "disciplinas", nome: "Disciplinas", como: "Confirma na conversa" },
-  { dominio: "obras", nome: "Obras e compras", como: "Confirma na conversa" },
-  { dominio: "documentos", nome: "Documentos", como: "Confirma na conversa" },
-  { dominio: "pessoas", nome: "Pessoas", como: "Confirma na conversa" },
-  { dominio: "novos_projetos", nome: "Novos projetos", como: "Confirma na conversa" },
-  { dominio: "apoio_financeiro", nome: "Fornecedores e categorias", como: "Confirma na conversa" },
-  { dominio: "financeiro", nome: "Financeiro", como: "Aprova na Pilar" },
-] as const;
-
-const cadastro = (dominio: Dominio): dominio is Cadastro => (CADASTROS as readonly string[]).includes(dominio);
-const estadoDe = (c: Conexao, dominio: Dominio) => (cadastro(dominio) ? c.cadastros[dominio] : c[dominio]);
-/** Qual módulo de acesso libera cada linha. */
-const MODULO = {
-  tarefas: "projetos",
-  disciplinas: "projetos",
-  documentos: "projetos",
-  novos_projetos: "projetos",
-  apoio_financeiro: "financeiro",
-} as const;
+import { type AppDeIa, revogarConexao } from "./appsDeIa";
+import { NIVEIS, NivelSeletor } from "./NivelSeletor";
+import { type Linha, GRUPOS, LINHAS, nivelDe, useNiveis } from "./niveis";
 
 type Props = {
   app: AppDeIa;
@@ -46,38 +17,20 @@ type Props = {
 };
 
 export function DetalheApp({ app, outras, onMudou, onVerHistorico }: Props) {
-  const { can, isImpersonating, isAdmin } = usePermissions();
-  const [decisao, setDecisao] = useState<Decisao | null>(null);
-  const [salvando, setSalvando] = useState(false);
+  const { pode, mudar, salvando } = useNiveis(app, onMudou);
+  /** Só "Editar" pede confirmação: baixar o acesso vale na hora. */
+  const [editar, setEditar] = useState<{ nome: string; linhas: Linha[] } | null>(null);
   const [limpando, setLimpando] = useState(false);
 
-  const confirmar = async () => {
-    if (!decisao) return;
-    setSalvando(true);
-    try {
-      const { dominio } = decisao;
-      const permitir = decisao.acao === "habilitar";
-      // Desligar vale para todas as conexões do app; ligar, só para a atual.
-      const alvos = permitir ? [app.atual] : [app.atual, ...app.antigas.filter((c) => estadoDe(c, dominio))];
-      for (const { id } of alvos) {
-        const { error, data } = cadastro(dominio)
-          ? await supabase.rpc("mcp_acao_definir_permissao", {
-              p_client_id: id,
-              p_dominio: dominio,
-              p_permitir: permitir,
-            })
-          : await supabase.rpc(`mcp_${dominio}_definir_permissao`, { p_client_id: id, p_permitir: permitir });
-        if (error || data !== permitir) throw error ?? new Error("Permissão não alterada");
-      }
-      setDecisao(null);
-      toast.success("Conexão atualizada");
-    } catch {
-      toast.error("Não foi possível atualizar a conexão", { description: "Confira as permissões e tente novamente." });
-    } finally {
-      await onMudou();
-      setSalvando(false);
-    }
+  const escolher = (nome: string, linhas: Linha[], nivel: number) => {
+    if (nivel === 2) setEditar({ nome, linhas });
+    else void mudar(linhas, nivel);
   };
+  const niveis = LINHAS.map((linha) => nivelDe(app.atual, linha));
+  // "Tudo" só marca um nível quando todas as linhas estão nele (ou no mais próximo que têm).
+  const geral = NIVEIS.map((_, n) => n).find((n) =>
+    LINHAS.every((linha, i) => niveis[i] === (n === 1 && linha.semConsulta ? 0 : n))
+  );
 
   const limpar = async () => {
     setLimpando(true);
@@ -94,38 +47,54 @@ export function DetalheApp({ app, outras, onMudou, onVerHistorico }: Props) {
 
   return (
     <div className="space-y-3">
-      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-        {DOMINIOS.map(({ dominio, nome, como }) => {
-          const ligado = estadoDe(app.atual, dominio);
-          const modulo = MODULO[dominio as keyof typeof MODULO] ?? dominio;
-          return (
-            <li key={dominio} className="flex items-center justify-between gap-3 px-3 py-2.5">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-ink">{nome}</p>
-                <p className="text-xs text-muted-foreground">
-                  {ligado === null ? "Indisponível" : ligado ? como : "Só consulta"}
-                </p>
-              </div>
-              <Switch
-                aria-label={`${nome}: permitir mudanças`}
-                checked={ligado === true}
-                disabled={
-                  ligado === null ||
-                  (!ligado &&
-                    (!can(modulo, "edit") ||
-                      isImpersonating ||
-                      ((dominio === "projetos" || dominio === "tarefas") && !isAdmin) ||
-                      (dominio === "tarefas" && app.atual.projetos !== true)))
-                }
-                onCheckedChange={(ligar) => setDecisao({ dominio, acao: ligar ? "habilitar" : "revogar" })}
-              />
-            </li>
-          );
-        })}
-      </ul>
-      <p className="text-xs text-muted-foreground">
-        Sempre na Pilar: dinheiro, envio ao cliente, exclusão e mais de 5 mudanças.
-      </p>
+      <div className="flex flex-col gap-2 rounded-xl border border-border bg-card px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm font-medium text-ink">Tudo</p>
+        <NivelSeletor
+          nome="Tudo"
+          nivel={geral ?? null}
+          bloqueados={[salvando, salvando, salvando || !LINHAS.some(pode)]}
+          onMudar={(n) => escolher("tudo", LINHAS, n)}
+        />
+      </div>
+      <div className="divide-y divide-border rounded-xl border border-border bg-card">
+        {GRUPOS.map((grupo) => (
+          <section key={grupo.nome} aria-label={grupo.nome} className="px-3 py-1.5">
+            <h3 className="pt-1 text-xs text-muted-foreground">{grupo.nome}</h3>
+            <ul className="divide-y divide-border">
+              {grupo.linhas.map((linha) => {
+                const i = LINHAS.indexOf(linha);
+                return (
+                  <li
+                    key={linha.area}
+                    className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-ink">{linha.nome}</p>
+                      {(niveis[i] === null || linha.nota) && (
+                        <p className="text-xs text-muted-foreground">
+                          {niveis[i] === null ? "Indisponível" : linha.nota}
+                        </p>
+                      )}
+                    </div>
+                    <NivelSeletor
+                      nome={linha.nome}
+                      nivel={niveis[i]}
+                      semConsulta={linha.semConsulta}
+                      bloqueados={[
+                        salvando || niveis[i] === null,
+                        salvando || niveis[i] === null,
+                        salvando || niveis[i] === null || !pode(linha),
+                      ]}
+                      onMudar={(n) => escolher(linha.nome.toLowerCase(), [linha], n)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">Exclusão e envio ao cliente: só na Pilar.</p>
       <div className="rounded-xl border border-border bg-card px-4">
         <PedidosDoApp excluir={outras} />
         <button
@@ -143,30 +112,20 @@ export function DetalheApp({ app, outras, onMudou, onVerHistorico }: Props) {
         </Button>
       )}
       <ConfirmDialog
-        open={!!decisao}
+        open={!!editar}
         onOpenChange={(open) => {
-          if (!open && !salvando) setDecisao(null);
+          if (!open && !salvando) setEditar(null);
         }}
-        title={`${decisao?.acao === "habilitar" ? "Permitir" : "Desligar"} ${
-          DOMINIOS.find((d) => d.dominio === decisao?.dominio)?.nome.toLowerCase() ?? "mudanças"
-        }?`}
-        description={
-          decisao?.acao === "habilitar"
-            ? decisao.dominio === "financeiro"
-              ? "O app prepara lançamentos. Você aprova cada um na Pilar."
-              : decisao.dominio === "leads"
-                ? "O app cria leads e muda a etapa depois do seu sim na conversa. Dá para desfazer aqui."
-                : decisao && cadastro(decisao.dominio)
-                  ? "O app cadastra e altera depois do seu sim na conversa. Dá para desfazer aqui."
-                  : "O app muda status depois do seu sim na conversa. Dá para desfazer aqui."
-            : "O app volta a só consultar."
-        }
+        title={`Permitir editar ${editar?.nome ?? ""}?`}
+        description="O app pede seu sim na conversa. Lançamentos você aprova na Pilar."
         itemName={app.nome}
-        confirmText={decisao?.acao === "habilitar" ? "Autorizar" : "Revogar"}
-        variant={decisao?.acao === "habilitar" ? "default" : "destructive"}
+        confirmText="Autorizar"
+        variant="default"
         loading={salvando}
         keepOpen
-        onConfirm={() => void confirmar()}
+        onConfirm={() => {
+          if (editar) void mudar(editar.linhas, 2).then(() => setEditar(null));
+        }}
       />
     </div>
   );
