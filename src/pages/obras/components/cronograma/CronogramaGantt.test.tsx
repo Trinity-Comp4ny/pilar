@@ -12,6 +12,7 @@ import type { CronogramaAcoes } from "./useCronogramaAcoes";
 type Commit = (chave: string, p: { start: Date; end: Date }) => Promise<void>;
 const g = vi.hoisted(() => ({
   commit: null as null | Commit,
+  exibir: vi.fn(),
   startDrag: vi.fn(),
   suprimir: false,
   isSaving: false,
@@ -21,8 +22,11 @@ const g = vi.hoisted(() => ({
   mobile: false,
 }));
 vi.mock("@/components/gantt/useGanttDrag", () => ({
-  useGanttDrag: (o: { onCommit: Commit; enabled: boolean }) => {
-    g.commit = o.onCommit;
+  useGanttDrag: (o: {
+    onCommit: (...a: [...Parameters<Commit>, typeof g.exibir]) => Promise<void>;
+    enabled: boolean;
+  }) => {
+    g.commit = (chave, p) => o.onCommit(chave, p, g.exibir);
     g.enabled = o.enabled;
     return {
       isSaving: g.isSaving,
@@ -147,6 +151,8 @@ describe("CronogramaGantt: o filho fica dentro do pai", () => {
     montar({ fases: [fasePai] });
     await act(() => g.commit!("no:s9", { start: dia(-3), end: dia(12) }));
     expect(acoes.atualizarNo).toHaveBeenCalledWith({ id: "s9", data_inicio: iso(0), data_fim: iso(10) });
+    // A barra vai direto para a borda, sem esperar o salvamento.
+    expect(g.exibir).toHaveBeenLastCalledWith({ start: dia(0), end: dia(10) });
   });
 
   it("etapa que encolhe deixando o serviço de fora é esticada para cobri-lo", async () => {
