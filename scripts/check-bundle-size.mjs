@@ -80,7 +80,8 @@ const BUDGETS = {
   // propósito: a catraca segura o ganho.
   // 2026-12-28: +128 B. Relatórios virou página própria (SPEC 215): rota, item de menu e a
   // lista de chunks dela entram no boot; a página em si é lazy.
-  entry: 84 * 1024 + 128,
+  // 2026-12-30: +312 B (84,4 kB). O mesmo menu do Início (ver `initialLoad`): 84,3 kB medidos no CI.
+  entry: 84 * 1024 + 440,
   // Tudo que o navegador baixa antes da primeira tela: a entrada mais os chunks que o
   // index.html pré-carrega (modulepreload) e o CSS. O limite só da entrada não via o
   // vendor-pdf e o vendor-charts sendo pré-carregados em toda página (~860 kB brutos),
