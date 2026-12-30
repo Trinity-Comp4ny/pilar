@@ -4,6 +4,7 @@ import { HeroBackdrop } from "./hero/HeroBackdrop";
 import { RotatingWord } from "./RotatingWord";
 import { EASE } from "../lib/motion";
 import { BotoesCta } from "./BotoesCta";
+import { PergunteIa } from "./PergunteIa";
 
 /**
  * Hero.
@@ -47,6 +48,8 @@ export function HeroSection() {
 
           {/* Lado a lado também no celular: empilhados, comiam um terço da primeira tela. */}
           <BotoesCta local="hero" className="justify-center" demoPrimeiro />
+
+          <PergunteIa className="mt-8 md:mt-10" />
         </div>
       </div>
 

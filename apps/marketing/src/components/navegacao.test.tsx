@@ -70,6 +70,8 @@ function confereDestinos(raiz: HTMLElement) {
       href === DEMO_URL ||
       href.startsWith(`${APP_URL}/`) ||
       href.startsWith("https://wa.me/") ||
+      href.startsWith("https://chatgpt.com/?q=") ||
+      href.startsWith("https://claude.ai/new?q=") ||
       COMPARATIVOS.some((c) => c.fonte === href) ||
       COMPARATIVOS.some((c) => c.comparacaoDireta?.fontes.some((fonte) => fonte.url === href)) ||
       REDES_SOCIAIS.some((r) => r.url === href);
