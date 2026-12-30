@@ -32,6 +32,7 @@ export const ENTIDADES_CRIAVEIS = [
   "marco",
   "disciplina",
   "aditivo",
+  "registro",
 ] as const;
 
 export const OPERACOES = [

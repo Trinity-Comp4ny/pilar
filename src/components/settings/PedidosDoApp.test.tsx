@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   eq: vi.fn(),
   not: vi.fn(),
   limit: vi.fn(),
+  or: vi.fn(),
   rpc: vi.fn(),
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1" }, profile: { empresa_id: "e1" } }) }));
@@ -15,6 +16,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {
     eq: (...a: unknown[]) => (h.eq(...a), chain),
     not: (...a: unknown[]) => (h.not(...a), chain),
+    or: (...a: unknown[]) => (h.or(...a), chain),
     limit: async (n: number) => (h.limit(n), h.resposta),
   };
   for (const m of ["select", "in", "order"]) chain[m] = () => chain;
@@ -57,6 +59,8 @@ describe("PedidosDoApp", () => {
     expect(screen.getByText("Registrar lançamento")).toBeInTheDocument();
     expect(h.not).not.toHaveBeenCalled();
     expect(h.limit).toHaveBeenCalledWith(3);
+    // O chat grava pelo mesmo mecanismo, mas não é pedido de app.
+    expect(h.or).toHaveBeenCalledWith("input->>origem.is.null,input->>origem.neq.chat");
   });
 
   it("vazio e erro são ditos", async () => {

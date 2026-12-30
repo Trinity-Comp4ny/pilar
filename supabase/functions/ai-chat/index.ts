@@ -37,6 +37,7 @@ import { carregarFoco, carregarHistorico, SEM_HISTORICO } from "./contexto.ts";
 import { filaDeGravacao } from "./fila.ts";
 import { processarAtualizacao, responderIndisponivel } from "./atualizar.ts";
 import { processarCriacao } from "./criacao.ts";
+import { ConfirmacaoSchema, confirmarRegistro, processarRegistro } from "./registrar.ts";
 import { ENTIDADE_CFG } from "./entidades.ts";
 import { logAction, recordAndSaldo, respondFinal } from "./resposta.ts";
 import { classificarIntencao } from "./roteamento.ts";
@@ -76,6 +77,12 @@ serve(
       setSentryUser({ id: user.id, empresa_id: empresaId });
 
       const body = await req.json().catch(() => ({}));
+      // O sim do card de cadastro não é mensagem: não passa por modelo nem gasta token.
+      const confirmacao = ConfirmacaoSchema.safeParse(body);
+      if (confirmacao.success) {
+        const r = await confirmarRegistro(adminClient, user.id, confirmacao.data.confirmacao);
+        return jsonResponse(r.corpo, r.status, req);
+      }
       const parsed = RequestSchema.safeParse(body);
       if (!parsed.success) {
         return jsonResponse({ error: parsed.error.issues[0]?.message ?? "payload inválido" }, 400, req);
@@ -149,6 +156,9 @@ serve(
 
       // ─── MODO AÇÃO ─── Dispatch por entidade (config em ENTIDADE_CFG).
       if (modo === "acao") {
+        if (rota.data.entidade === "registro") {
+          return await processarRegistro({ ...turno, historico, focoProjeto });
+        }
         const cfg = rota.data.entidade ? ENTIDADE_CFG[rota.data.entidade] : undefined;
         if (cfg) {
           return await processarCriacao({

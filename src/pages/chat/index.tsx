@@ -42,6 +42,7 @@ import { CartaoCard } from "./CartaoCard";
 import { FolhaCard } from "./FolhaCard";
 import { SimpleEntityCard } from "./SimpleEntityCard";
 import { AditivoCard } from "./AditivoCard";
+import { CadastroCard } from "./CadastroCard";
 import { AcaoCard } from "./AcaoCard";
 import { SugerirRecurso } from "./SugerirRecurso";
 import { CompletarCadastro } from "./CompletarCadastro";
@@ -331,6 +332,8 @@ export default function ChatPage() {
                               return <LeadConfirmationCard {...cardProps} />;
                           }
                         })()
+                      ) : m.cadastroRunId ? (
+                        <CadastroCard runId={m.cadastroRunId} />
                       ) : m.acao ? (
                         <AcaoCard index={i} acao={m.acao} onExecutar={executarAcao} onCancelar={cancelarAcao} />
                       ) : (
