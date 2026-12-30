@@ -13,7 +13,6 @@ import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { type Projeto, getDeadlineStatus, getProjectProgress, getResponsaveisList } from "@/types/projetos";
-import { formatPercent } from "@/lib/format";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { usePermissions } from "@/hooks/usePermissions";
 import { PROJECT_PRIORITY_CONFIG, type ProjectPriority } from "@/constants";
@@ -29,6 +28,35 @@ interface ProjectCardProps {
   canEdit?: boolean;
   isDragging?: boolean;
   margemBrutaPct?: number | null;
+}
+
+/** Prazo do card. Projeto parado ou entregue não tem contagem de dias, então
+ *  o selo diz a situação por extenso em vez de "0d". */
+function SeloPrazo({ prazo }: { prazo: NonNullable<ReturnType<typeof getDeadlineStatus>> }) {
+  const { status_data, days, color } = prazo;
+  const selo = {
+    pausado: { texto: "Pausado", dica: "Projeto paralisado: o prazo não está correndo" },
+    concluido_no_prazo: { texto: "No prazo", dica: "Concluído dentro do prazo" },
+    concluido_com_atraso: { texto: "Com atraso", dica: "Concluído depois do prazo" },
+    em_atraso: { texto: `-${days}d`, dica: `Em atraso há ${days} dia(s)` },
+    atencao: { texto: `${days}d`, dica: `Vence em ${days} dia(s)` },
+    no_prazo: { texto: `${days}d`, dica: `No prazo, faltam ${days} dia(s)` },
+  }[status_data];
+
+  return (
+    <Badge
+      className={cn(
+        "inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap px-1.5 py-0 text-xs font-normal",
+        color
+      )}
+      title={selo?.dica}
+    >
+      {(status_data === "em_atraso" || status_data === "atencao") && (
+        <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
+      )}
+      {selo?.texto}
+    </Badge>
+  );
 }
 
 export function ProjectCard({
@@ -155,41 +183,8 @@ export function ProjectCard({
             <span />
           )}
           <div className="flex items-center gap-2">
-            {/* R31: dado de confiança à direita — a margem bruta, ao lado do
-                prazo. Só com acesso a financeiro (mesma trava do valor do
-                contrato) e só quando a rentabilidade já foi calculada. */}
-            {podeVerValor && margemBrutaPct !== null && (
-              <span className="font-medium tabular-nums text-foreground/80" title="Margem bruta do projeto">
-                Margem {formatPercent(margemBrutaPct)}
-              </span>
-            )}
             {nomesResponsaveis.length > 0 && <AvatarStack pessoas={nomesResponsaveis} max={3} size="xs" />}
-            {deadline && (
-              <Badge
-                className={cn("inline-flex items-center gap-0.5 px-1.5 py-0 text-xs font-normal", deadline.color)}
-                title={
-                  deadline.status_data === "em_atraso"
-                    ? `Em atraso há ${deadline.days} dia(s)`
-                    : deadline.status_data === "atencao"
-                      ? `Vence em ${deadline.days} dia(s)`
-                      : `No prazo, faltam ${deadline.days} dia(s)`
-                }
-              >
-                {deadline.status_data === "em_atraso" ? (
-                  <>
-                    <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
-                    {`-${deadline.days}d`}
-                  </>
-                ) : deadline.status_data === "atencao" ? (
-                  <>
-                    <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
-                    {`${deadline.days}d`}
-                  </>
-                ) : (
-                  `${deadline.days}d`
-                )}
-              </Badge>
-            )}
+            {deadline && <SeloPrazo prazo={deadline} />}
           </div>
         </>
       }

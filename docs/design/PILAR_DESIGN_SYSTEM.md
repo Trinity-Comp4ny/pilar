@@ -530,9 +530,9 @@ Regras no `SKILL.md` §12. Cada item diz onde foi implementado.
 
 - Preço visível + dado de confiança à direita (leitura em F). Aplicado:
   `ObraCard.tsx` mostra o orçado (previsto) compacto no rodapé, com o
-  exato (previsto/realizado) no tooltip; `ProjectCard.tsx` mostra a margem
-  bruta à direita, só com acesso a financeiro (mesma trava do valor do
-  contrato) e só quando a rentabilidade já foi calculada. O resto do card
+  exato (previsto/realizado) no tooltip; `ProjectCard.tsx` mostra o prazo
+  à direita (dias, ou "Pausado", "No prazo" e "Com atraso"); a margem saiu do
+  card a pedido do dono (29/12/2026) e fica na lista e no detalhe. O resto do card
   já cumpria a regra (`KanbanCard`: título em até 2 linhas, subtítulo em 1,
   `rounded-lg`, `shadow-sm`/`hover:shadow-md`, sem botões desnecessários).
 

@@ -398,8 +398,8 @@ Status em `staging` no commit `4d10375a` (10/12/2026).
 - **Fontes:** <https://www.instagram.com/reel/C1sBIzKtPUV/> e
   <https://www.instagram.com/reel/DAaZKcFg6N5/>
 - **Status:** aplicada no PR #1208. Conferido: `ObraCard` mostra "Orçado"
-  compacto no rodapé e `ProjectCard` mostra "Margem X%" (só com acesso a
-  financeiro e com a rentabilidade já calculada).
+  compacto no rodapé e `ProjectCard` mostra o prazo (a margem saiu do card
+  em 29/12/2026, a pedido do dono).
 
 ## R32 — Sidebar sem painel cinza
 
