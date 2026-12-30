@@ -151,7 +151,7 @@ export function CadastroCard({ runId }: { runId: string }) {
 
         <dl className="divide-y divide-border rounded-lg border border-border-subtle">
           {campos.map(([campo, valor]) => (
-            <div key={campo} className="grid grid-cols-[9rem_1fr] gap-3 p-2.5 text-sm">
+            <div key={campo} className="grid grid-cols-[7rem_1fr] gap-3 sm:grid-cols-[9rem_1fr] p-2.5 text-sm">
               <dt className="text-muted-foreground">{CAMPOS[campo] ?? campo}</dt>
               <dd className="break-words text-ink">
                 {mudanca.antes && (
