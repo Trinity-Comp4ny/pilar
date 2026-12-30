@@ -5,7 +5,6 @@ export type AcaoDaPilar = { rotulo: string; chat: string[]; conector: string[]; 
 
 const DADOS_PESSOAIS = "dado pessoal ou de folha: no conector depende de decisão do dono";
 const DINHEIRO = "mexe em dinheiro: no conector precisa de aprovação na Pilar, ainda não construída para este caso";
-const NO_CHAT = "o chat ainda não faz";
 const NO_CONECTOR = "o conector ainda não faz";
 
 export const CATALOGO: AcaoDaPilar[] = [
@@ -26,9 +25,9 @@ export const CATALOGO: AcaoDaPilar[] = [
 
   {
     rotulo: "Tarefa",
-    chat: [],
+    // No chat, o status da tarefa muda por "atualizar".
+    chat: ["tarefa_criar", "tarefa_editar"],
     conector: ["preparar_nova_tarefa", "preparar_edicao_tarefa", "preparar_status_tarefa"],
-    falta: NO_CHAT,
   },
   { rotulo: "Retorno de proposta", chat: ["proposta_retorno"], conector: ["proposta_retorno"] },
   {

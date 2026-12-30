@@ -43,7 +43,8 @@ Se modo="acao", defina também "entidade" (o que criar):
 - "disciplina": adicionar uma disciplina a um projeto existente.
 - "aditivo": criar um aditivo de escopo (itens extras) para um projeto.
 - "registro": criar OU alterar um destes: retorno ou contato de proposta, cotação, material de obra (e entrada ou
-  baixa de estoque), diário de obra, impedimento, documento de projeto, dados da obra, cargo ou telefone de pessoa.
+  baixa de estoque), diário de obra, impedimento, documento de projeto, dados da obra, cargo ou telefone de pessoa,
+  tarefa (criar, ou trocar o título e o responsável; status, prazo e prioridade de tarefa são "atualizar").
   Alterar um desses usa modo="acao" com entidade "registro", nunca "operacao".
 Se modo="consulta", "entidade" e "operacao" ficam null. Se modo="acao", defina "entidade". Se modo="operacao", defina "operacao".
 

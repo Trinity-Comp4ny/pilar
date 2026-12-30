@@ -60,6 +60,28 @@ Deno.test("sem nome ou sem achado, pergunta em vez de adivinhar", async () => {
   assert(!semAchado.ok && semAchado.pergunta.startsWith("Não achei a obra"));
 });
 
+const pedido = (agent_type: string) => {
+  const q: Record<string, unknown> = { maybeSingle: () => Promise.resolve({ data: { agent_type }, error: null }) };
+  for (const m of ["select", "eq"]) q[m] = () => q;
+  return q;
+};
+
+Deno.test("tarefa: a confirmação vai para o motor de tarefa", async () => {
+  let chamada = "";
+  const admin = {
+    from: () => pedido("mcp_tarefa_edicao"),
+    rpc: (nome: string) => ((chamada = nome), Promise.resolve({ data: { status: "executed" }, error: null })),
+  } as unknown as SupabaseClient;
+  await confirmarRegistro(admin, "u", { runId: "r", aprovar: true });
+  assertEquals(chamada, "chat_tarefa_confirmar");
+});
+
+Deno.test("tarefa: editar acha pela tarefa, com ou sem o projeto", async () => {
+  const { db } = banco({ tarefas: [{ id: "t1", titulo: "Revisar planta" }] });
+  const r = await resolverAlvos(db, "tarefa_editar", { responsavel: "Ana" }, { tarefa: "revisar planta" });
+  assertEquals(r, { ok: true, id: "t1", dados: { responsavel: "Ana" } });
+});
+
 Deno.test("confirmação: formato fechado", () => {
   const ok = { confirmacao: { runId: crypto.randomUUID(), aprovar: true } };
   assert(ConfirmacaoSchema.safeParse(ok).success);
@@ -68,7 +90,10 @@ Deno.test("confirmação: formato fechado", () => {
 
 Deno.test("confirmação: cada recusa do banco vira um aviso claro", async () => {
   const resposta = (data: unknown, code?: string) =>
-    ({ rpc: () => Promise.resolve({ data, error: code ? { code } : null }) }) as unknown as SupabaseClient;
+    ({
+      from: () => pedido("mcp_acao"),
+      rpc: () => Promise.resolve({ data, error: code ? { code } : null }),
+    }) as unknown as SupabaseClient;
   const c = { runId: "r", aprovar: true };
   assertEquals((await confirmarRegistro(resposta({ status: "executed" }), "u", c)).status, 200);
   assertEquals((await confirmarRegistro(resposta({ status: "limite" }), "u", c)).status, 429);
