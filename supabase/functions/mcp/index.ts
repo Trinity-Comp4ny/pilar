@@ -65,6 +65,7 @@ import {
   permissoesCadastro,
 } from "./ferramenta-cadastro.ts";
 import { executarConfirmacao, FERRAMENTA_CONFIRMAR } from "./ferramenta-confirmar.ts";
+import { executarOperacao, ferramentasOperacao } from "./ferramenta-operacao.ts";
 import {
   cabecalhoNaoAutorizado,
   type EnderecosMcp,
@@ -293,6 +294,8 @@ serve(
       cadastrosAutorizados,
     });
     const cadastros = ferramentasCadastro(DOMINIOS.filter((d) => anunciaFerramenta(capacidades[d])));
+    const operacoes = ferramentasOperacao(DOMINIOS.filter((d) => anunciaFerramenta(capacidades[d])));
+    const nomesDeOperacao = operacoes.map((f) => f.name);
     const ferramentas = [
       ...DESCRICOES,
       FERRAMENTA_CAPACIDADES,
@@ -303,6 +306,7 @@ serve(
         : []),
       ...(anunciaFerramenta(capacidades.leads) ? [FERRAMENTA_NOVO_LEAD, FERRAMENTA_ETAPA_LEAD] : []),
       ...cadastros,
+      ...operacoes,
       ...(anunciaFerramenta(capacidades.projetos) || anunciaFerramenta(capacidades.leads) || cadastros.length > 0
         ? [FERRAMENTA_CONFIRMAR]
         : []),
@@ -312,6 +316,7 @@ serve(
       ...(capacidades.financeiro === "disponivel" ? [] : [FERRAMENTA_FINANCEIRA.name]),
       ...(capacidades.projetos === "disponivel" ? [] : [FERRAMENTA_PROJETO_STATUS.name]),
       ...(cadastrosAutorizados.length > 0 ? [] : [NOME_PREPARAR, NOME_BUSCAR]),
+      ...ferramentasOperacao(cadastrosAutorizados).length ? [] : nomesDeOperacao,
       ...(capacidades.projetos === "disponivel" || capacidades.leads === "disponivel" || cadastrosAutorizados.length > 0
         ? []
         : [FERRAMENTA_CONFIRMAR.name]),
@@ -334,7 +339,7 @@ serve(
         "Consulte consultar_capacidades para saber o que este aplicativo pode realizar. " +
         "Não presuma que o conector é apenas de leitura. Use somente as ferramentas anunciadas. " +
         "Status de tarefa e de projeto, criar ou editar tarefa, criar lead ou mudar a etapa dele, e os cadastros de preparar_cadastro: prepare, mostre o que vai mudar, pergunte e só confirme com o sim do usuário. " +
-        "Acima de 5 mudanças e tudo que envolve dinheiro é aprovado na Pilar. " +
+        "Acima de 5 mudanças, tudo que envolve dinheiro, conversões e convites são aprovados na Pilar. " +
         "Para totais, períodos e comparações use consultar_dados (listar_dados_disponiveis mostra fontes e campos). Use só os números devolvidos, diga o critério e avise sobre as lacunas: são registros que ficaram fora da conta por falta de dado. " +
         "Nunca afirme que um pedido pendente foi executado. Consulte buscar_projetos para resolver nomes ou códigos antes de preparar uma mudança.",
       async executar(nome, argumentos, protocolo) {
@@ -350,7 +355,15 @@ serve(
           return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
         const inicio = Date.now();
         const resultado =
-          (nome === NOME_PREPARAR || nome === NOME_BUSCAR) && cadastros.length > 0
+          nomesDeOperacao.includes(nome)
+            ? await executarOperacao(
+                admin,
+                { empresaId, usuarioId: user.id, clientId, sessionId },
+                cadastrosAutorizados,
+                nome,
+                argumentos
+              )
+            : (nome === NOME_PREPARAR || nome === NOME_BUSCAR) && cadastros.length > 0
             ? await executarCadastro(
                 admin,
                 { empresaId, usuarioId: user.id, clientId, sessionId },
