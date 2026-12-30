@@ -1464,6 +1464,11 @@ export function tabelas(nLeads) {
       empresa_id: EMPRESA,
       prazo: new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10),
       sensivel_clima,
+      // Algumas com horário, para a grade da semana; as demais seguem de dia inteiro.
+      ...({
+        t1: { hora_inicio: "09:00:00", hora_fim: "11:00:00" },
+        t3: { hora_inicio: "14:00:00", hora_fim: "15:30:00" },
+      }[id] ?? {}),
       data_inicio: sensivel_clima && new Date(Date.now() + (dias - 3) * 864e5).toISOString().slice(0, 10),
       created_at: "2026-12-01T12:00:00Z",
       updated_at: "2026-12-10T12:00:00Z",

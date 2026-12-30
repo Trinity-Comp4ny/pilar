@@ -3,6 +3,7 @@ import {
   buildEventosTarefas,
   buildEventosDisciplinas,
   filtrarVisiveis,
+  groupByDia,
   addDays,
   fmtKey,
   todayKey,
@@ -90,5 +91,36 @@ describe("prazo congelado (spec 141)", () => {
       { id: "x", titulo: "Fundação", prazo: ontem, concluida: true, pausada: true, projetoId: "p1" },
     ]);
     expect(e.estado).toBe("concluido");
+  });
+});
+
+describe("tarefa com horário", () => {
+  const base = { titulo: "t", prazo: em3dias, concluida: false };
+
+  it("sem hora continua de dia inteiro", () => {
+    const [e] = buildEventosTarefas([{ ...base, id: "1" }]);
+    expect(e.inicio).toBeUndefined();
+    expect(e.fim).toBeUndefined();
+  });
+
+  it("usa início e fim no dia do prazo; sem fim, dura uma hora", () => {
+    const eventos = buildEventosTarefas([
+      { ...base, id: "1", horaInicio: "14:00:00", horaFim: "16:30:00" },
+      { ...base, id: "2", horaInicio: "09:00" },
+    ]);
+    const local = (iso?: string) => new Date(iso!).getHours() * 60 + new Date(iso!).getMinutes();
+    expect([local(eventos[0].inicio), local(eventos[0].fim)]).toEqual([840, 990]);
+    expect([local(eventos[1].inicio), local(eventos[1].fim)]).toEqual([540, 600]);
+  });
+
+  it("no dia, ordena dia inteiro primeiro e depois por hora", () => {
+    const porDia = groupByDia(
+      buildEventosTarefas([
+        { ...base, id: "tarde", horaInicio: "15:00" },
+        { ...base, id: "manha", horaInicio: "08:00" },
+        { ...base, id: "dia-todo" },
+      ])
+    );
+    expect(porDia.get(em3dias)?.map((e) => e.id)).toEqual(["dia-todo", "manha", "tarde"]);
   });
 });

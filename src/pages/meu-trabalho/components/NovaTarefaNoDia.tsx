@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { HorarioTarefa } from "@/components/tarefas/HorarioTarefa";
+import { horarioInvalido } from "@/lib/tarefas/horario";
 import type { PessoaOpcao } from "@/hooks/tarefas/useTarefas";
 
 const SEM = "__none__";
@@ -11,6 +13,8 @@ export type NovaTarefaNoDiaDados = {
   titulo: string;
   responsavelId: string | null;
   projetoId: string | null;
+  horaInicio?: string | null;
+  horaFim?: string | null;
 };
 
 type Props = {
@@ -48,6 +52,7 @@ export function NovaTarefaNoDia({
   const [titulo, setTitulo] = useState("");
   const [responsavelId, setResponsavelId] = useState<string | null>(minhaPessoaId);
   const [projetoId, setProjetoId] = useState<string | null>(null);
+  const [horario, setHorario] = useState({ inicio: "", fim: "" });
   const [tentou, setTentou] = useState(false);
   const [salvando, setSalvando] = useState(false);
 
@@ -60,8 +65,15 @@ export function NovaTarefaNoDia({
       setTentou(true);
       return;
     }
+    if (horarioInvalido(horario.inicio, horario.fim)) return;
     setSalvando(true);
-    const gravou = await onCriar({ titulo: titulo.trim(), responsavelId, projetoId });
+    const gravou = await onCriar({
+      titulo: titulo.trim(),
+      responsavelId,
+      projetoId,
+      horaInicio: horario.inicio || null,
+      horaFim: horario.fim || null,
+    });
     setSalvando(false);
     if (gravou) onFechar();
   };
@@ -89,6 +101,15 @@ export function NovaTarefaNoDia({
             Dê um nome à tarefa para criar.
           </p>
         )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-muted-foreground">Horário (opcional)</Label>
+        <HorarioTarefa
+          inicio={horario.inicio}
+          fim={horario.fim}
+          onChange={(inicio, fim) => setHorario({ inicio, fim })}
+        />
       </div>
 
       <div className="space-y-1.5">

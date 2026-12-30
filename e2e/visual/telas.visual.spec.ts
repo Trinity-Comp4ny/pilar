@@ -272,6 +272,41 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     await expect(dialogo).toHaveScreenshot("lancamento-novo.png", opcoes(page));
   });
 
+  // Grade da semana com tarefa com e sem horário. Relógio e tarefas fixos: a tela não depende do dia.
+  test("agenda-semana", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-01T12:00:00Z"));
+    const tarefa = (n: number, titulo: string, prazo: string, hora_inicio?: string, hora_fim?: string) => ({
+      id: `00000000-0000-0000-0000-00000000ag0${n}`,
+      numero: n,
+      titulo,
+      status: "a_fazer",
+      prioridade: "media",
+      prazo,
+      hora_inicio: hora_inicio ?? null,
+      hora_fim: hora_fim ?? null,
+      labels: [],
+      links: [],
+      comentarios: [],
+      responsaveis: [],
+      projeto: null,
+      obra: null,
+    });
+    const tarefas = [
+      tarefa(1, "Revisar prancha estrutural", "2026-12-01", "09:00:00", "11:00:00"),
+      tarefa(2, "Visita à obra", "2026-12-03", "14:00:00", "15:30:00"),
+      tarefa(3, "Enviar memorial", "2026-12-02"),
+    ];
+    await page.route("**/rest/v1/tarefa_responsaveis?*", (rota) =>
+      rota.fulfill({ json: tarefas.map((t) => ({ tarefa_id: t.id })) })
+    );
+    await page.route("**/rest/v1/tarefas?*", (rota) => rota.fulfill({ json: tarefas }));
+    await page.route("**/rest/v1/rpc/get_minhas_disciplinas", (rota) => rota.fulfill({ json: [] }));
+    await abrir(page, "/gestao/agenda", { esperarAvisos: true });
+    await page.getByText("Semana", { exact: true }).click();
+    await expect(page.getByText("Revisar prancha estrutural")).toBeVisible();
+    await expect(page).toHaveScreenshot("agenda-semana.png", opcoes(page));
+  });
+
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
       if (nome === "inicio") {

@@ -12595,6 +12595,8 @@ export type Database = {
           descricao: string | null
           empresa_id: string
           etapa_id: string | null
+          hora_fim: string | null
+          hora_inicio: string | null
           horas_estimadas: number | null
           horas_reais: number | null
           id: string
@@ -12624,6 +12626,8 @@ export type Database = {
           descricao?: string | null
           empresa_id: string
           etapa_id?: string | null
+          hora_fim?: string | null
+          hora_inicio?: string | null
           horas_estimadas?: number | null
           horas_reais?: number | null
           id?: string
@@ -12653,6 +12657,8 @@ export type Database = {
           descricao?: string | null
           empresa_id?: string
           etapa_id?: string | null
+          hora_fim?: string | null
+          hora_inicio?: string | null
           horas_estimadas?: number | null
           horas_reais?: number | null
           id?: string

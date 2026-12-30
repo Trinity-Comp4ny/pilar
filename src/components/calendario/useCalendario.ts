@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { type CamadaId, type CamadasVisiveis, MESES, startOfMonth, startOfWeek, addDays } from "./eventos";
+import { type CamadaId, type CamadasVisiveis, MESES, startOfWeek, addDays } from "./eventos";
 
 export type CalendarioView = "mes" | "semana" | "agenda";
 
@@ -22,7 +22,7 @@ export function labelPeriodo(view: CalendarioView, cursor: Date): string {
 
 /** Estado de navegação do calendário (cursor + visão), partilhado pelos mounts. */
 export function useCalendarioNav(inicial?: Partial<{ view: CalendarioView }>) {
-  const [cursor, setCursor] = useState<Date>(startOfMonth(new Date()));
+  const [cursor, setCursor] = useState<Date>(() => new Date());
   const [view, setView] = useState<CalendarioView>(inicial?.view ?? "mes");
 
   const step = useCallback(
@@ -32,9 +32,8 @@ export function useCalendarioNav(inicial?: Partial<{ view: CalendarioView }>) {
     [view]
   );
 
-  const goHoje = useCallback(() => {
-    setCursor(view === "semana" ? new Date() : startOfMonth(new Date()));
-  }, [view]);
+  // O cursor é o dia de hoje, não o dia 1: assim a Semana abre na semana atual.
+  const goHoje = useCallback(() => setCursor(new Date()), []);
 
   return { cursor, setCursor, view, setView, step, goHoje };
 }
