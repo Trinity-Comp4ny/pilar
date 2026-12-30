@@ -251,7 +251,7 @@ describe("Fornecedores: lista, busca e estados", () => {
     const user = userEvent.setup();
     abrir();
     await screen.findByText("Concreto Forte");
-    const busca = screen.getAllByPlaceholderText("Buscar fornecedores")[0];
+    const busca = screen.getAllByPlaceholderText("Buscar por nome ou CNPJ")[0];
 
     await user.type(busca, "22.333");
     expect(screen.getByText("Concreto Forte")).toBeInTheDocument();
@@ -331,5 +331,84 @@ describe("Fornecedores: compras e nota", () => {
     expect(await screen.findByText(/1\.500/)).toBeInTheDocument();
     expect(screen.getByText("2 obras")).toBeInTheDocument();
     expect(screen.getByText("4,5")).toBeInTheDocument();
+  });
+});
+
+describe("Fornecedores: categorias, ordem e painel", () => {
+  const AREIA = { ...ACO, id: "f3", nome: "Areia Fina", categorias: ["Agregados", "Frete", "Locação"] };
+  beforeEach(() => {
+    supabaseFake.respond("fornecedores", "select", {
+      data: [ACO, AREIA, { ...CONCRETO, categorias: ["Concreto"] }],
+    });
+    supabaseFake.respond("obra_conta_lancamento", "select", {
+      data: [{ fornecedor_id: "f1", obra_id: "o1", valor: 900 }],
+    });
+  });
+  const nomes = () =>
+    screen
+      .getAllByRole("row")
+      .map((l) => /Concreto Forte|Aço Bom|Areia Fina/.exec(l.textContent ?? "")?.[0])
+      .filter(Boolean);
+
+  it("abre por comprado no ano; o menu e o cabeçalho mudam a mesma ordem", async () => {
+    const user = userEvent.setup();
+    abrir();
+    await screen.findByText("Concreto Forte");
+    expect(nomes()).toEqual(["Concreto Forte", "Aço Bom", "Areia Fina"]);
+    expect(screen.getByText("3 fornecedores")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Ordenar: comprado no ano" }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "nome" }));
+    expect(nomes()).toEqual(["Aço Bom", "Areia Fina", "Concreto Forte"]);
+
+    await user.click(screen.getByRole("button", { name: "Fornecedor" }));
+    expect(nomes()).toEqual(["Concreto Forte", "Areia Fina", "Aço Bom"]);
+    expect(screen.getByRole("button", { name: "Ordenar: pela coluna" })).toBeInTheDocument();
+  });
+
+  it("o atalho de categoria liga e desliga o filtro; a linha resume o que não cabe", async () => {
+    const user = userEvent.setup();
+    abrir();
+    const linha = (await screen.findByText("Areia Fina")).closest("tr")!;
+    expect(within(linha).getByText("+1")).toHaveAttribute("title", "Locação");
+    expect(within(screen.getByText("Aço Bom").closest("tr")!).getByText("Sem categoria")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Agregados", pressed: false }));
+    expect(nomes()).toEqual(["Areia Fina"]);
+    expect(screen.getAllByText("1 de 3").length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "Agregados", pressed: true }));
+    expect(nomes()).toHaveLength(3);
+  });
+
+  it("a linha abre o painel; Editar troca o painel pelo formulário", async () => {
+    const user = userEvent.setup();
+    abrir();
+    await user.click(await screen.findByText("Concreto Forte"));
+    const painel = await screen.findByRole("dialog", { name: "Concreto Forte" });
+    expect(within(painel).getByText(/11\.222\.333\/0001-81/)).toBeInTheDocument();
+    expect(within(painel).getByRole("button", { name: /Abrir ficha completa/ })).toBeInTheDocument();
+    await user.click(within(painel).getByRole("button", { name: "Editar" }));
+    expect(await screen.findByRole("dialog", { name: "Editar fornecedor" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Concreto Forte" })).not.toBeInTheDocument();
+  });
+
+  it("avisa das cotações com nome solto e abre a reconciliação; sem edição, não avisa", async () => {
+    supabaseFake.respond("obra_cotacao_proposta", "select", {
+      data: [
+        { fornecedor_nome: "Casa X", cotacao: null },
+        { fornecedor_nome: "Casa X", cotacao: null },
+      ],
+    });
+    const user = userEvent.setup();
+    const { unmount } = abrir();
+    expect(await screen.findByText(/2 cotações estão com o nome/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reconciliar" }));
+    expect(await screen.findByRole("dialog", { name: "Reconciliar cotações" })).toBeInTheDocument();
+    unmount();
+
+    permitido = { edit: false };
+    abrir();
+    await screen.findByText("Concreto Forte");
+    expect(screen.queryByText(/com o nome/)).not.toBeInTheDocument();
   });
 });
