@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { PontoStatus } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatDateTimeCurto } from "@/lib/format";
-import { ehStatusTarefa, tituloTarefas } from "@/lib/pedidosMcp";
+import { ehStatusTarefa, tituloOperacao, tituloTarefas } from "@/lib/pedidosMcp";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import type { StatusTone } from "@/lib/status";
 
@@ -17,6 +17,7 @@ const TIPOS: Record<string, string> = {
   mcp_lead: "Mudar lead",
   mcp_acao: "Cadastro",
   mcp_lancamento_financeiro: "Registrar lançamento",
+  mcp_operacao: "Converter ou convidar",
 };
 const DESFAZER = {
   mcp_projeto_status: "mcp_projetos_desfazer",
@@ -59,6 +60,7 @@ function descrever(pedido: Pedido): string {
     const nome = ASSUNTOS[assunto] ?? assunto;
     return `${verbo === "editar" ? "Editar" : "Registrar"} ${nome}: ${r.titulo ?? ""}`;
   }
+  if (pedido.agent_type === "mcp_operacao") return tituloOperacao(String(r.operacao), String(r.titulo ?? ""));
   return TIPOS[pedido.agent_type];
 }
 
@@ -138,7 +140,7 @@ export function PedidosDoApp({ excluir = [], completo = false }: { excluir?: str
   const linha = (p: (typeof data)[number]) => {
     const [tom, texto] = situacao(p);
     const podeDesfazer =
-      p.status === "executed" && p.agent_type !== "mcp_lancamento_financeiro" && !resultado(p).desfeito_em;
+      p.status === "executed" && p.agent_type in DESFAZER && !resultado(p).desfeito_em;
     return (
       <li key={p.id} className="flex items-center justify-between gap-3 py-2">
         <div className="min-w-0 space-y-0.5">
