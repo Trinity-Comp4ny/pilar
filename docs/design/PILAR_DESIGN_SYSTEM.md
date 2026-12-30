@@ -160,7 +160,7 @@ O celular tem casca própria, não é o desktop encolhido. O desktop não muda.
 
 - **`KanbanCard`** (`src/components/kanban/KanbanCard.tsx`): único card dos quadros de Tarefas, Projetos e Leads. Slots `eyebrow`, `tag`, `menu`, `title`, `subtitle`, `meta`, `footer`; raio, padding e posição das peças são fixos. Sem "#N" na face. Prioridade via `KanbanPriority`, etiqueta do usuário via `KanbanChip`.
 - **`KanbanColumn` + `KanbanDraggable`** (`src/components/kanban/KanbanColumn.tsx`): cabeçalho, menu da coluna, minimizar, superfície de soltar e vazio ("Nada aqui"). Medidas em `kanbanLayout.ts`.
-- **`KanbanMobile`** (`src/components/kanban/KanbanMobile.tsx`): o quadro abaixo de `md`. Colunas lado a lado que passam com o dedo (uma por tela, a ponta da próxima aparecendo) e uma faixa com o nome das colunas no alto. Sem arrastar: mover de coluna é pelo menu do card. Não empilhar colunas em acordeão no celular.
+- **`KanbanMobile`** (`src/components/kanban/KanbanMobile.tsx`): o quadro abaixo de `md`. Colunas lado a lado que passam com o dedo (uma por tela, a ponta da próxima aparecendo) e uma faixa com o nome das colunas no alto. Segurar o card arrasta para outra coluna (cada card dentro de `KanbanCardToque`, `onMover` no quadro); a lateral da tela passa de coluna. O menu "Mover para" do card continua. Não empilhar colunas em acordeão no celular.
 - **Ordenação** (`src/lib/kanbanSort.ts` + `KanbanSortControl`): cada quadro declara as chaves que suporta e como ler o valor; o controle e os rótulos são um só.
 
 ### Números e KPIs

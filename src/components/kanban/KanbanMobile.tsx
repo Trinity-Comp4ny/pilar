@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useArrasteToque } from "./useArrasteToque";
 
 interface KanbanMobileColuna {
   id: string;
@@ -9,7 +10,7 @@ interface KanbanMobileColuna {
   quantidade: number;
   /** Total da coluna (ex.: valor na etapa). */
   resumo?: string;
-  /** Cards da coluna, já com o menu "Mover para" (no celular não há arraste). */
+  /** Cards da coluna, cada um dentro de um `KanbanCardToque`. */
   children: ReactNode;
 }
 
@@ -17,6 +18,8 @@ interface KanbanMobileProps {
   colunas: KanbanMobileColuna[];
   /** Nome do quadro para leitor de tela (ex.: "Quadro de projetos"). */
   ariaLabel: string;
+  /** Soltou um card em outra coluna. Omitir quando a pessoa não edita: sem arraste. */
+  onMover?: (cardId: string, colunaId: string) => void;
 }
 
 const ehClasse = (cor: string) => cor.startsWith("bg-");
@@ -25,19 +28,25 @@ const ehClasse = (cor: string) => cor.startsWith("bg-");
  * Quadro Kanban no celular (< md): colunas lado a lado que passam com o dedo, uma por
  * tela com a ponta da próxima aparecendo, como o quadro do ClickUp no app. Sem faixa de
  * filtro por coluna: o título de cada coluna já diz onde a pessoa está (feedback do dono,
- * 14/11). Substitui as colunas empilhadas em acordeão (12/11). Sem arrastar:
- * mover de coluna é pelo menu do card, como antes.
+ * 14/11). Substitui as colunas empilhadas em acordeão (12/11). Segurar o card arrasta
+ * para outra coluna (`useArrasteToque`); o menu "Mover para" do card continua valendo.
  */
-export function KanbanMobile({ colunas, ariaLabel }: KanbanMobileProps) {
+export function KanbanMobile({ colunas, ariaLabel, onMover }: KanbanMobileProps) {
+  const trilho = useRef<HTMLDivElement>(null);
+  useArrasteToque(trilho, onMover);
   return (
     <section aria-label={ariaLabel} className="md:hidden">
-      <div className="chega-cascata -mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={trilho}
+        className="chega-cascata -mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {colunas.map((c) => (
           <div
             key={c.id}
             role="group"
+            data-coluna={c.id}
             aria-label={`${c.titulo}, ${c.quantidade}`}
-            className="flex w-[86vw] max-w-[380px] shrink-0 snap-start flex-col rounded-2xl bg-muted/50 p-2"
+            className="flex w-[86vw] max-w-[380px] shrink-0 snap-start flex-col rounded-2xl bg-muted/50 p-2 transition-colors data-[alvo=true]:bg-brand/5 data-[alvo=true]:ring-2 data-[alvo=true]:ring-inset data-[alvo=true]:ring-brand/40"
           >
             <header className="flex items-center gap-2 px-1.5 pb-2 pt-1">
               <span
@@ -66,5 +75,14 @@ export function KanbanMobile({ colunas, ariaLabel }: KanbanMobileProps) {
         ))}
       </div>
     </section>
+  );
+}
+
+/** Marca um card do quadro do celular como arrastável por toque. */
+export function KanbanCardToque({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <div data-card-id={id} className="select-none [-webkit-touch-callout:none]">
+      {children}
+    </div>
   );
 }
