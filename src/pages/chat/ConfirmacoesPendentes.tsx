@@ -6,7 +6,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ListaViva } from "@/components/motion/ListaViva";
 import { ConfirmarDisciplinaDialog, type AlvoConfirmacao } from "@/components/confirmacao/ConfirmarDisciplinaDialog";
 import { useConfirmarDisciplina } from "@/hooks/useConfirmacoes";
-import { useRecusarPrevisao, type PedidoSemAcesso, type PrevisaoAlemDoPrazo } from "@/hooks/useConfirmacoesSemAcesso";
+import {
+  useRecusarPrevisao,
+  type PedidoSemAcesso,
+  type PrevisaoAlemDoPrazo,
+} from "@/pages/chat/hooks/useConfirmacoesSemAcesso";
 import { formatDateLocal } from "@/lib/businessDays";
 import { RESPOSTAS, type Resposta } from "@/lib/confirmacao";
 import { formatDate } from "@/lib/format";

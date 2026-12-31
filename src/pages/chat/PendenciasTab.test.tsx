@@ -77,7 +77,7 @@ const confirmacoes = vi.hoisted(() => ({
   recusar: vi.fn(async (_: unknown) => {}),
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: true, isImpersonating: false }) }));
-vi.mock("@/hooks/useConfirmacoesSemAcesso", () => ({
+vi.mock("@/pages/chat/hooks/useConfirmacoesSemAcesso", () => ({
   useConfirmacoesSemAcesso: () => ({ data: confirmacoes.semAcesso }),
   usePrevisoesAlemDoPrazo: () => ({ data: confirmacoes.previsoes }),
   useRecusarPrevisao: () => ({ mutateAsync: confirmacoes.recusar, isPending: false }),

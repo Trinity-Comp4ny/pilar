@@ -17,7 +17,7 @@ import { AditivoReviewCard } from "@/components/AditivoReviewCard";
 import { usePendenciasAgentes, useRejeitarEscopo, useAdiarEscopo, type PendenciaAditivo } from "@/hooks/useEscopos";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useConfirmacoesSemAcesso, usePrevisoesAlemDoPrazo } from "@/hooks/useConfirmacoesSemAcesso";
+import { useConfirmacoesSemAcesso, usePrevisoesAlemDoPrazo } from "@/pages/chat/hooks/useConfirmacoesSemAcesso";
 import { ConfirmarSemAcesso, PrevisoesAlemDoPrazo } from "./ConfirmacoesPendentes";
 import { useAgentHeartbeat } from "@/pages/chat/hooks/useAgentHeartbeat";
 import {
