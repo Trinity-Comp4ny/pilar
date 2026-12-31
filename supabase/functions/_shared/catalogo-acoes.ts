@@ -5,7 +5,6 @@ export type AcaoDaPilar = { rotulo: string; chat: string[]; conector: string[]; 
 
 const DADOS_PESSOAIS = "dado pessoal ou de folha: no conector depende de decisão do dono";
 const DINHEIRO = "mexe em dinheiro: no conector precisa de aprovação na Pilar, ainda não construída para este caso";
-const NO_CONECTOR = "o conector ainda não faz";
 
 export const CATALOGO: AcaoDaPilar[] = [
   { rotulo: "Lead", chat: ["lead"], conector: ["preparar_novo_lead", "preparar_etapa_lead"] },
@@ -70,13 +69,11 @@ export const CATALOGO: AcaoDaPilar[] = [
   {
     rotulo: "Converter lead ou proposta",
     chat: ["converter_lead", "converter_proposta"],
-    conector: [],
-    falta: NO_CONECTOR,
+    conector: ["preparar_conversao"],
   },
   {
     rotulo: "Convidar para o portal",
     chat: ["convidar_portal"],
-    conector: [],
-    falta: "envia mensagem ao cliente: no conector precisa de aprovação na Pilar",
+    conector: ["preparar_convite_portal"],
   },
 ];

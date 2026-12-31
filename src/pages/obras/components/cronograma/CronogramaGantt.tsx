@@ -192,7 +192,7 @@ export function CronogramaGantt({
     enabled: canEdit,
     timelineRef,
     scrollRef,
-    onCommit: async (chave, intervaloNovo) => {
+    onCommit: async (chave, intervaloNovo, exibir) => {
       let { start, end } = intervaloNovo;
       const lim = limitesDe.get(chave);
       // O filho fica dentro do pai: fora do período dele, a barra volta para a borda.
@@ -220,6 +220,7 @@ export function CronogramaGantt({
           });
         }
       }
+      exibir({ start, end });
       const [tipo, id] = chave.split(":");
       if (tipo === "no") await acoes.atualizarNo({ id, data_inicio: toIso(start), data_fim: toIso(end) });
       else await acoes.atualizarTarefa({ id, data_inicio: toIso(start), prazo: toIso(end) });

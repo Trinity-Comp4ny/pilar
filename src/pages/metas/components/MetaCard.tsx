@@ -1,170 +1,144 @@
 import { useState } from "react";
-import {
-  ChevronDown,
-  FolderKanban,
-  Handshake,
-  ListChecks,
-  Lock,
-  Pencil,
-  Target,
-  Trash2,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { History, Lock, Pencil, Trash2 } from "lucide-react";
+import { RowActions } from "@/components/data/RowActions";
+import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { cn } from "@/lib/utils";
 import { useMetaHistorico } from "@/hooks/useMetas";
+import { formatCurrency } from "@/lib/format";
 import {
   INDICADOR_POR_CHAVE,
-  RECORRENCIAS,
+  STATUS_LABEL,
+  areaDaMeta,
   formatarValor,
   percentual,
+  periodoDaMeta,
   rotuloDaMeta,
   rotuloJanela,
-  type IndicadorGrupo,
   type MetaView,
   type RotuloUnidade,
 } from "@/lib/metas";
+import { cn } from "@/lib/utils";
 
 interface MetaCardProps {
   view: MetaView;
+  /** Nome de quem responde pela meta; null quando é da empresa toda. */
+  pessoa: string | null;
   onEdit: () => void;
   onDelete: () => void;
 }
 
-const ICONE_POR_GRUPO: Record<IndicadorGrupo, LucideIcon> = {
-  Financeiro: Wallet,
-  Projetos: FolderKanban,
-  Entregas: ListChecks,
-  Comercial: Handshake,
+/** "R$ 180 mil": o formato compacto sempre traz uma casa, que aqui só atrapalha quando é zero. */
+const dinheiroCurto = (v: number): string => formatCurrency(v, { compact: true }).replace(/,0(?!\d)/, "");
+
+/** "8 de 10 projetos", "R$ 180 mil de R$ 250 mil", "85% de 90%". */
+const andamento = ({ meta, atual }: MetaView): string => {
+  const valor = (v: number, rotulo?: RotuloUnidade | null) =>
+    meta.unidade === "currency" ? dinheiroCurto(v) : formatarValor(v, meta.unidade, rotulo);
+  return `${valor(atual ?? 0)} de ${valor(meta.alvo, rotuloDaMeta(meta))}`;
 };
 
-/** "Projetos concluídos · Todo mês" ou "Manual · até 31/12/2027". */
-const subtituloDaMeta = (view: MetaView): string => {
-  const { meta } = view;
+export function MetaCard({ view, pessoa, onEdit, onDelete }: MetaCardProps) {
+  const [historicoAberto, setHistoricoAberto] = useState(false);
+  const { meta, restrito, percent, status } = view;
   const def = meta.indicador ? INDICADOR_POR_CHAVE[meta.indicador] : undefined;
-  const periodo = def?.pontual
-    ? "hoje"
-    : meta.recorrencia !== "nenhuma"
-      ? (RECORRENCIAS.find((r) => r.value === meta.recorrencia)?.label ?? "")
-      : rotuloJanela("nenhuma", meta.periodo_inicio, meta.prazo);
-  return [def?.label ?? "Manual", periodo].filter(Boolean).join(" · ");
-};
-
-export function MetaCard({ view, onEdit, onDelete }: MetaCardProps) {
-  const { meta, atual, restrito, percent } = view;
-  const isCompleted = view.status === "concluida";
-  const recorrente = meta.recorrencia !== "nenhuma" && !!meta.indicador;
-  const rotulo = rotuloDaMeta(meta);
-  const grupo = meta.indicador ? INDICADOR_POR_CHAVE[meta.indicador]?.grupo : undefined;
-  // Meta manual não tem indicador: usa o alvo.
-  const Icon = grupo ? ICONE_POR_GRUPO[grupo] : Target;
+  const temHistorico = !!def && !def.pontual && meta.recorrencia !== "nenhuma";
+  const area = areaDaMeta(meta);
+  const contexto = [pessoa, periodoDaMeta(view)].filter(Boolean).join(" · ");
+  const alvoExato = formatarValor(meta.alvo, meta.unidade, rotuloDaMeta(meta));
 
   return (
-    <Card className={cn("border-2 transition-all", isCompleted && "border-status-done bg-positive/10")}>
-      <CardContent className="p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className={cn("p-2 rounded-lg", isCompleted ? "bg-positive/10" : "bg-muted")}>
-            <Icon className={cn("h-5 w-5", isCompleted ? "text-positive-strong" : "text-ink-muted")} />
-          </div>
-          <div className="flex gap-0.5">
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onEdit} aria-label="Editar meta">
-              <Pencil className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-danger-mid hover:text-danger-strong"
-              onClick={onDelete}
-              aria-label="Excluir meta"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
-          </div>
+    <article className="rounded-lg border border-border bg-card p-4" aria-label={meta.nome}>
+      <div className="mb-3 flex items-start gap-2">
+        <h2 className="min-w-0 flex-1 text-sm font-semibold leading-snug text-ink line-clamp-2">{meta.nome}</h2>
+        {area && (
+          <Badge variant="neutral" className="shrink-0">
+            {area}
+          </Badge>
+        )}
+        <div className="-my-1.5 -mr-2 shrink-0">
+          <RowActions
+            label={meta.nome}
+            actions={[
+              { label: "Editar", icon: Pencil, onClick: onEdit },
+              {
+                label: historicoAberto ? "Ocultar histórico" : "Ver histórico",
+                icon: History,
+                onClick: () => setHistoricoAberto((v) => !v),
+                hidden: !temHistorico,
+              },
+              { label: "Excluir", icon: Trash2, onClick: onDelete, destructive: true },
+            ]}
+          />
         </div>
+      </div>
 
-        <div className="flex items-end justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-sm leading-snug line-clamp-2">{meta.nome}</p>
-            <p className="text-xs text-muted-foreground truncate">{subtituloDaMeta(view)}</p>
-          </div>
-          {!restrito && (
-            <span
-              className={cn(
-                "text-xl font-semibold tabular-nums leading-none shrink-0",
-                isCompleted ? "text-positive-strong" : "text-foreground"
-              )}
-            >
-              {percent}%
+      <Progress
+        value={restrito ? 0 : percent}
+        aria-label={`Progresso de ${meta.nome}`}
+        className="h-1.5 bg-muted"
+        indicatorClassName={status === "atrasada" ? "bg-danger-mid" : "bg-positive"}
+      />
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+        {restrito ? (
+          <span className="flex items-center gap-1">
+            <Lock className="h-3 w-3" aria-hidden />
+            Sem acesso ao valor
+          </span>
+        ) : (
+          <span
+            className="tabular-nums"
+            title={
+              meta.unidade === "currency" ? `${formatarValor(view.atual ?? 0, "currency")} de ${alvoExato}` : undefined
+            }
+          >
+            {andamento(view)}
+          </span>
+        )}
+        <span>
+          {contexto}
+          {status !== "em_andamento" && (
+            <span className={cn("font-medium", status === "atrasada" ? "text-danger-strong" : "text-positive-strong")}>
+              {contexto && " · "}
+              {STATUS_LABEL[status]}
             </span>
           )}
-        </div>
+        </span>
+      </div>
 
-        <Progress value={restrito ? 0 : percent} className="h-1.5 bg-muted" indicatorClassName="bg-brand" />
-
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-xs text-muted-foreground mb-0.5">Atual</p>
-            {restrito ? (
-              <p className="text-sm font-semibold text-muted-foreground flex items-center gap-1">
-                <Lock className="h-3 w-3" aria-hidden="true" />
-                Sem acesso ao valor
-              </p>
-            ) : (
-              <p className="text-sm font-semibold whitespace-nowrap">
-                {formatarValor(atual ?? 0, meta.unidade, rotulo)}
-              </p>
-            )}
-          </div>
-          <div className="text-right">
-            <p className="text-xs text-muted-foreground mb-0.5">{recorrente ? "Alvo por período" : "Alvo"}</p>
-            <p className="text-sm font-semibold whitespace-nowrap">{formatarValor(meta.alvo, meta.unidade, rotulo)}</p>
-          </div>
-        </div>
-
-        {recorrente && <Historico view={view} rotulo={rotulo} />}
-      </CardContent>
-    </Card>
+      {temHistorico && historicoAberto && <Historico view={view} />}
+    </article>
   );
 }
 
-function Historico({ view, rotulo }: { view: MetaView; rotulo: RotuloUnidade | null }) {
-  const [open, setOpen] = useState(false);
-  const { meta } = view;
-  const { data, isLoading, isError } = useMetaHistorico(meta.id, open);
+function Historico({ view: { meta } }: { view: MetaView }) {
+  const { data, isLoading, isError } = useMetaHistorico(meta.id, true);
+  const rotulo = rotuloDaMeta(meta);
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="border-t pt-2">
-      <CollapsibleTrigger className="flex w-full items-center justify-between text-xs text-muted-foreground hover:text-foreground">
-        <span>Período atual: {rotuloJanela(meta.recorrencia, view.janelaInicio, view.janelaFim)}</span>
-        <span className="flex items-center gap-1">
-          Histórico
-          <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden="true" />
-        </span>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="pt-2 space-y-2">
-        {isLoading && <p className="text-xs text-muted-foreground">Carregando histórico...</p>}
-        {isError && <p className="text-xs text-danger-strong">Não foi possível carregar o histórico.</p>}
-        {(data ?? []).map((p) => {
-          const pct = percentual(p.atual, meta.alvo);
-          return (
-            <div key={p.janela_inicio} className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">
-                  {rotuloJanela(meta.recorrencia, p.janela_inicio, p.janela_fim)}
-                </span>
-                <span className="font-medium tabular-nums">
-                  {p.restrito ? "Sem acesso" : `${formatarValor(p.atual ?? 0, meta.unidade, rotulo)} (${pct}%)`}
-                </span>
-              </div>
-              <Progress value={p.restrito ? 0 : pct} className="h-1 bg-muted" indicatorClassName="bg-brand" />
+    <div className="mt-3 space-y-2 border-t pt-3 text-xs">
+      {isLoading && <p className="text-muted-foreground">Carregando histórico...</p>}
+      {isError && <p className="text-danger-strong">Não foi possível carregar o histórico.</p>}
+      {(data ?? []).map((p) => {
+        const janela = rotuloJanela(meta.recorrencia, p.janela_inicio, p.janela_fim);
+        const pct = percentual(p.atual, meta.alvo);
+        return (
+          <div key={p.janela_inicio} className="space-y-1">
+            <div className="flex justify-between gap-3">
+              <span className="text-muted-foreground">{janela}</span>
+              <span className="tabular-nums">
+                {p.restrito ? "Sem acesso" : `${formatarValor(p.atual ?? 0, meta.unidade, rotulo)} (${pct}%)`}
+              </span>
             </div>
-          );
-        })}
-      </CollapsibleContent>
-    </Collapsible>
+            <Progress
+              value={p.restrito ? 0 : pct}
+              aria-label={`Progresso em ${janela}`}
+              className="h-1 bg-muted"
+              indicatorClassName="bg-positive"
+            />
+          </div>
+        );
+      })}
+    </div>
   );
 }

@@ -66,6 +66,9 @@ vi.mock("./hooks/useMcpProjetos", () => ({
   useMcpProjetosPendencias: () => ({ data: mcpProjetos.pedidos, isLoading: false, isError: false }),
   useMcpProjetosRevisar: () => ({ mutateAsync: mcpProjetos.revisar, isPending: false }),
 }));
+vi.mock("./hooks/useMcpOperacoes", () => ({
+  useMcpOperacoesPendencias: () => ({ data: [], isLoading: false }),
+}));
 vi.mock("sonner", () => ({ toast: toastMock }));
 const usePendencias = vi.fn();
 const useAditivos = vi.fn();

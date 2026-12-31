@@ -197,6 +197,57 @@ async function abrir(page: Page, rota: string, { esperarAvisos = false } = {}) {
   await fixarTextoVariavel(page);
 }
 
+async function fixarMetas(page: Page) {
+  const PESSOA = "00000000-0000-0000-0000-0000000fe001";
+  const metas = [
+    { id: "m1", nome: "Propostas enviadas no mês", alvo: 10, atual: 8, categoria: "comercial", prazo: "2099-12-31" },
+    {
+      id: "m2",
+      nome: "Faturamento do mês",
+      alvo: 250000,
+      atual: 180000,
+      unidade: "currency",
+      indicador: "receita_recebida",
+      recorrencia: "mensal",
+    },
+    {
+      id: "m3",
+      nome: "Revisar o padrão de pranchas",
+      alvo: 100,
+      atual: 60,
+      unidade: "percentage",
+      prazo: "2020-01-31",
+    },
+    { id: "m4", nome: "Projetos concluídos no ano", alvo: 24, atual: 24, indicador: "projetos_concluidos" },
+    { id: "m5", nome: "Tarefas concluídas por mês", alvo: 12, atual: 5, categoria: "operacoes", pessoa_id: PESSOA },
+  ].map((m) => ({
+    unidade: "quantity",
+    unidade_rotulo: null,
+    indicador: null,
+    recorrencia: "nenhuma",
+    categoria: null,
+    prazo: null,
+    pessoa_id: null,
+    descricao: null,
+    periodo_inicio: null,
+    created_at: "2026-12-01T12:00:00Z",
+    ...m,
+  }));
+  await page.route("**/rest/v1/metas?*", (rota) => rota.fulfill({ json: metas }));
+  await page.route("**/rest/v1/pessoas?*", (rota) => rota.fulfill({ json: [{ id: PESSOA, nome: "Rafael Mendes" }] }));
+  await page.route("**/rest/v1/rpc/rpc_metas_progresso", (rota) =>
+    rota.fulfill({
+      json: metas.map((m) => ({
+        meta_id: m.id,
+        atual: m.atual,
+        janela_inicio: m.recorrencia === "mensal" ? "2026-12-01" : null,
+        janela_fim: m.recorrencia === "mensal" ? "2026-12-31" : null,
+        restrito: false,
+      })),
+    })
+  );
+}
+
 const opcoes = (page: Page) => ({
   mask: mascaras(page),
   animations: "disabled" as const,
@@ -306,6 +357,14 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     await page.getByText("Semana", { exact: true }).click();
     await expect(page.getByText("Revisar prancha estrutural")).toBeVisible();
     await expect(page).toHaveScreenshot("agenda-semana.png", opcoes(page));
+  });
+
+  // Metas não têm seed: respostas fixas com cada estado do cartão (andamento, dinheiro, atrasada, batida, por pessoa).
+  test("metas", async ({ page }) => {
+    await fixarMetas(page);
+    await abrir(page, "/gestao/metas", { esperarAvisos: true });
+    await expect(page.getByRole("article", { name: "Faturamento do mês" })).toBeVisible();
+    await expect(page).toHaveScreenshot("metas.png", opcoes(page));
   });
 
   for (const [nome, rota] of telas) {
@@ -787,5 +846,28 @@ test.describe("Aditivo no portal", () => {
     await abrir(page, "/cliente/projeto/00000000-0000-0000-0000-000000000401");
     await expect(page.getByText("Aditivo para você responder")).toBeVisible();
     await expect(page).toHaveScreenshot("portal-aditivos.png", opcoes(page));
+  });
+});
+
+test.describe("Editor de fluxo", () => {
+  // Fluxo comprido e fixo: é o que corta a primeira etapa e estoura a etiqueta quando o desenho quebra.
+  const etapas = [
+    [1, "Briefing e levantamento", 8],
+    [2, "Estudo preliminar", 16],
+    [3, "Anteprojeto", 16],
+    [4, "Projeto legal (prefeitura)", 21],
+    [4, "Interiores", 32],
+    [5, "Projeto executivo", 36],
+    [6, "Acompanhamento de obra", 28],
+  ].map(([ordem, nome, duracao_dias_uteis]) => ({ ordem, nome, duracao_dias_uteis }));
+
+  test("fluxo-editor", async ({ page }) => {
+    const id = "00000000-0000-0000-0000-0000000000f2";
+    await page.route(/rest\/v1\/fluxos_disciplinas\?select=/, (route) =>
+      route.fulfill({ json: [{ id, nome: "Residencial", descricao: null, ativo: true, etapas }] })
+    );
+    await abrir(page, `/projetos/fluxos/${id}`, { esperarAvisos: true });
+    await expect(page.getByRole("button", { name: "Salvar alterações" })).toBeVisible();
+    await expect(page).toHaveScreenshot("fluxo-editor.png", opcoes(page));
   });
 });

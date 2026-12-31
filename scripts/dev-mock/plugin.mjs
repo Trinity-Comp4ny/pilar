@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import {
   agentesRpcs,
+  metasRpcs,
   composicoesSinapi,
   resumoSemanal,
   session,
@@ -293,6 +294,7 @@ export function supabaseMock() {
           });
           return;
         }
+        if (rpc in metasRpcs) return send(200, metasRpcs[rpc]);
         if (rpc in portalRpcs) return send(200, portalRpcs[rpc]);
         if (url.pathname.startsWith("/rest/v1/rpc/")) return send(200, null);
 

@@ -289,6 +289,19 @@ export function rotuloJanela(
   return "sem prazo";
 }
 
+/** Quando a meta vale, em poucas letras: "dez/2026", "hoje", "até 31/12/2026". Vazio quando não tem prazo. */
+export function periodoDaMeta({ meta, janelaInicio, janelaFim }: MetaView): string {
+  if (meta.indicador && INDICADOR_POR_CHAVE[meta.indicador]?.pontual) return "hoje";
+  if (meta.recorrencia !== "nenhuma" && janelaInicio) return rotuloJanela(meta.recorrencia, janelaInicio, janelaFim);
+  return meta.prazo ? `até ${formatDate(meta.prazo)}` : "";
+}
+
+/** Área escolhida na meta; sem ela (ou "Geral"), o grupo do indicador. */
+export function areaDaMeta(meta: Pick<MetaRow, "categoria" | "indicador">): string | null {
+  if (meta.categoria && meta.categoria !== "geral") return areaLabel(meta.categoria);
+  return (meta.indicador && INDICADOR_POR_CHAVE[meta.indicador]?.grupo) || areaLabel(meta.categoria);
+}
+
 /** Quanto vale o alvo: "R$ 500.000", "35%", "5" (ou "5 projetos" quando há rótulo). */
 export function formatarValor(
   valor: number,

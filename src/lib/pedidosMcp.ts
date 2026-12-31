@@ -10,3 +10,10 @@ export function tituloTarefas(quantidade: number, destino: StatusTarefa): string
   const tarefas = quantidade === 1 ? "1 tarefa" : `${quantidade} tarefas`;
   return destino === "concluida" ? `Concluir ${tarefas}` : `Mover ${tarefas} para ${STATUS_TAREFA[destino]}`;
 }
+
+/** Título do pedido de converter ou convidar, igual em Pendências e em Integrações. */
+export function tituloOperacao(operacao: string, nome: string): string {
+  if (operacao === "converter_lead") return `Virar cliente: ${nome}`;
+  if (operacao === "converter_proposta") return `Virar projeto: ${nome}`;
+  return `Convidar para o portal: ${nome}`;
+}

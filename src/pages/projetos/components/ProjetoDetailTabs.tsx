@@ -1,5 +1,6 @@
 import { ProjetoIndicadoresOperacionais, type IndicadoresProjetoProps } from "./ProjetoIndicadoresOperacionais";
 import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEvidencias } from "@/hooks/useConfirmacoes";
 import { useApontamentos } from "../hooks/useApontamentos";
 import { estaAberto } from "../lib/apontamentos";
@@ -130,6 +131,7 @@ export function ProjetoDetailTabs({
   const segueFluxo = dbDisciplinas.some((d) => d.ordem_etapa != null);
   const podeAplicarFluxo = canEdit && fluxos.length > 0 && !segueFluxo;
 
+  const queryClient = useQueryClient();
   const handleCronogramaDatesChange = async (
     discIdx: number,
     updates: { data_inicio?: string; data_previsao?: string }
@@ -141,6 +143,9 @@ export function ProjetoDetailTabs({
       ...(updates.data_inicio !== undefined && { data_inicio: updates.data_inicio }),
       ...(updates.data_previsao !== undefined && { data_fim: updates.data_previsao }),
     });
+    // Aguarda a releitura já disparada pelo salvamento (sem refazê-la): a barra do
+    // Gantt só solta a posição nova quando os dados chegam.
+    await queryClient.invalidateQueries({ queryKey: ["projeto-disciplinas", projeto.id] }, { cancelRefetch: false });
   };
 
   const location = useLocation();
