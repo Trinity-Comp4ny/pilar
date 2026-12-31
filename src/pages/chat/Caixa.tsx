@@ -15,7 +15,7 @@ type Props = {
   projetos: { id: string; label: string }[];
   projetoAtivo: string | null;
   onProjeto: (id: string | null) => void;
-  anexo: ArquivoDaMensagem | null;
+  anexo: (ArquivoDaMensagem & { arquivo?: File }) | null;
   onAnexo: (arquivo: File | undefined) => void;
   onTirarAnexo: () => void;
   /** No computador dá para soltar o arquivo na conversa. */
@@ -63,7 +63,7 @@ export function Caixa({
     <div className="rounded-[26px] border border-border bg-card p-1.5 shadow-elegant transition-colors focus-within:border-ink/30">
       {anexo && (
         <div className="chega flex px-1 pb-1.5 pt-0.5">
-          <ArquivoChip arquivo={anexo} onTirar={onTirarAnexo} />
+          <ArquivoChip arquivo={anexo} conteudo={anexo.arquivo} onTirar={onTirarAnexo} />
         </div>
       )}
       {projeto && (
@@ -123,7 +123,7 @@ export function Caixa({
           }}
           placeholder={
             anexo
-              ? "O que fazer com o arquivo?"
+              ? "Pergunte ou diga o que fazer"
               : projeto
                 ? "Pergunte sobre o projeto"
                 : podeSoltar

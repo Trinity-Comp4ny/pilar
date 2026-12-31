@@ -14,11 +14,12 @@ export async function abrirPdf(arquivo: Blob): Promise<PDFDocumentProxy> {
 export async function desenharFolha(
   pdf: PDFDocumentProxy,
   numero: number,
-  tamanho?: { width: number; height: number }
+  tamanho?: { width: number; height: number },
+  ladoMaior = LADO_MAIOR
 ): Promise<HTMLCanvasElement> {
   const pagina = await pdf.getPage(numero);
   const base = pagina.getViewport({ scale: 1 });
-  const escala = tamanho ? tamanho.width / base.width : LADO_MAIOR / Math.max(base.width, base.height);
+  const escala = tamanho ? tamanho.width / base.width : ladoMaior / Math.max(base.width, base.height);
   const viewport = pagina.getViewport({ scale: escala });
   const canvas = document.createElement("canvas");
   canvas.width = tamanho?.width ?? Math.round(viewport.width);
