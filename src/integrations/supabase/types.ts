@@ -1689,24 +1689,30 @@ export type Database = {
         Row: {
           created_at: string
           empresa_id: string
+          fixada_em: string | null
           id: string
           titulo: string | null
+          ultima_mensagem_em: string
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
           empresa_id: string
+          fixada_em?: string | null
           id?: string
           titulo?: string | null
+          ultima_mensagem_em?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
           empresa_id?: string
+          fixada_em?: string | null
           id?: string
           titulo?: string | null
+          ultima_mensagem_em?: string
           updated_at?: string
           user_id?: string
         }

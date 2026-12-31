@@ -19,7 +19,6 @@ const TETO: Record<string, number> = {
   "pages/leads/index.tsx": 901,
   "pages/projetos/components/useProjetoForm.ts": 865,
   "pages/projetos/components/DisciplinaDetailDialog.tsx": 744,
-  "pages/chat/useChat.ts": 740,
   "pages/projetos/components/CronogramaTab.tsx": 731,
 };
 

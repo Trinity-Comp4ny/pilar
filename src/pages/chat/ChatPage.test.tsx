@@ -3,11 +3,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ChatMessage, Saldo } from "./useChat";
+import type { ChatMessage, Etapa, Saldo } from "./useChat";
+import type { Conversa } from "./conversas";
 
-// Tela dos agentes: saudação no vazio, envio por Enter (Shift+Enter quebra linha), projeto em
-// foco, prompt vindo do Início enviado uma vez, cada rascunho no card certo, nova conversa pede
-// confirmação quando há algo criado, e a aba de pendências.
+// Tela dos agentes: time e sugestões no vazio, envio por Enter (Shift+Enter quebra linha), projeto em
+// foco, prompt vindo do Início enviado uma vez, cada rascunho no card certo, histórico no
+// painel, ações da resposta e a aba de pendências.
 
 const h = vi.hoisted(() => ({
   messages: [] as ChatMessage[],
@@ -19,6 +20,14 @@ const h = vi.hoisted(() => ({
   pendencias: [] as unknown[],
   fila: [] as unknown[],
   patchMensagem: vi.fn(),
+  etapa: null as Etapa | null,
+  sessionId: undefined as string | undefined,
+  abrirConversa: vi.fn(),
+  responderDeNovo: vi.fn(),
+  conversas: [] as Conversa[],
+  gravarVoto: vi.fn(),
+  mudar: vi.fn(),
+  apagar: vi.fn(),
 }));
 vi.mock("./useChat", () => ({
   useChat: () => ({
@@ -29,6 +38,11 @@ vi.mock("./useChat", () => ({
     reset: h.reset,
     saldo: h.saldo,
     patchMensagem: h.patchMensagem,
+    etapa: h.etapa,
+    abrindo: false,
+    sessionId: h.sessionId,
+    abrirConversa: h.abrirConversa,
+    responderDeNovo: h.responderDeNovo,
     confirmarDraft: vi.fn(),
     cancelarDraft: vi.fn(),
     desfazer: vi.fn(),
@@ -37,6 +51,12 @@ vi.mock("./useChat", () => ({
     cancelarAcao: vi.fn(),
   }),
 }));
+vi.mock("./useConversas", () => ({
+  useConversas: () => ({ data: h.conversas, isLoading: false, isError: false, refetch: vi.fn() }),
+  useMudarConversa: () => ({ mutate: h.mudar }),
+  useApagarConversa: () => ({ mutate: h.apagar }),
+}));
+vi.mock("./conversas", async (real) => ({ ...(await real<object>()), gravarVoto: h.gravarVoto }));
 vi.mock("@/components/ui/sidebar", () => ({ useSidebar: () => ({ state: "expanded", isMobile: false }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ profile: { first_name: "Matheus" } }) }));
 vi.mock("@/hooks/useMcpFinanceiroCount", () => ({ useMcpFinanceiroCount: () => 0 }));
@@ -92,13 +112,18 @@ vi.mock("./FolhaCard", () => ({ FolhaCard: card("folha") }));
 vi.mock("./SimpleEntityCard", () => ({ SimpleEntityCard: card("simples") }));
 vi.mock("./AditivoCard", () => ({ AditivoCard: card("aditivo") }));
 vi.mock("./AcaoCard", () => ({ AcaoCard: () => <p>acao</p> }));
-const toast = vi.hoisted(() => vi.fn());
+const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.scrollIntoView ??= () => {};
 Element.prototype.scrollTo ??= () => {};
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 import ChatPage from "./index";
 
@@ -143,19 +168,24 @@ beforeEach(() => {
   h.saldo = null;
   h.pendencias = [];
   h.fila = [];
+  h.etapa = null;
+  h.sessionId = undefined;
+  h.conversas = [];
+  h.gravarVoto.mockResolvedValue(undefined);
+  h.abrirConversa.mockResolvedValue(undefined);
 });
 
 describe("ChatPage", () => {
-  it("vazio: saudação com o primeiro nome e envio por Enter", async () => {
+  it("vazio: convida a perguntar e envia por Enter", async () => {
     const user = userEvent.setup();
     montar();
-    expect(screen.getByRole("heading", { name: /(Bom dia|Boa tarde|Boa noite), Matheus/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "O que você precisa hoje?" })).toBeInTheDocument();
     const caixa = screen.getByLabelText("Mensagem para os agentes");
     expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
     await user.type(caixa, "Quanto entrou{Shift>}{Enter}{/Shift}este mês?");
     expect(h.send).not.toHaveBeenCalled();
     await user.type(caixa, "{Enter}");
-    expect(h.send).toHaveBeenCalledWith("Quanto entrou\neste mês?", undefined);
+    expect(h.send).toHaveBeenCalledWith("Quanto entrou\neste mês?", {});
     expect(caixa).toHaveValue("");
   });
 
@@ -164,12 +194,12 @@ describe("ChatPage", () => {
     montar();
     await user.click(screen.getByRole("combobox", { name: "Escolher projeto em foco" }));
     await user.click(await screen.findByRole("option", { name: "Galpão Norte" }));
-    const caixa = screen.getByPlaceholderText("Pergunte sobre Galpão Norte…");
+    const caixa = screen.getByPlaceholderText("Pergunte sobre o projeto");
     await user.type(caixa, "qual o prazo?");
     await user.click(screen.getByRole("button", { name: "Enviar" }));
-    expect(h.send).toHaveBeenCalledWith("qual o prazo?", "p2");
+    expect(h.send).toHaveBeenCalledWith("qual o prazo?", { projetoId: "p2" });
     await user.click(screen.getByRole("button", { name: "Remover projeto em foco" }));
-    expect(screen.getByPlaceholderText("Pergunte alguma coisa…")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Pergunte aos agentes")).toBeInTheDocument();
   });
 
   it("prompt vindo do Início é enviado uma vez e o state é limpo", async () => {
@@ -227,41 +257,108 @@ describe("ChatPage", () => {
     h.loading = true;
     h.messages = [{ id: "1", role: "user", content: "oi" }];
     montar();
-    expect(screen.getByRole("status")).toHaveTextContent("agentes trabalhando");
+    expect(screen.getByRole("status")).toHaveTextContent("Entendendo o pedido");
     await user.click(screen.getByRole("button", { name: "Parar geração" }));
     expect(h.stop).toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: /Nova conversa/ })).toBeDisabled();
   });
 
-  it("nova conversa sem nada criado reseta direto", async () => {
+  it("a etapa que o servidor conta aparece no lugar da espera", () => {
+    h.loading = true;
+    h.etapa = { texto: "Consultando recebimentos", agente: "financeiro" };
+    h.messages = [{ id: "1", role: "user", content: "oi" }];
+    montar();
+    expect(screen.getByRole("status")).toHaveTextContent("Consultando recebimentos");
+  });
+
+  it("agente escolhido troca as sugestões e vai junto no envio", async () => {
+    montar();
+    const comercial = screen.getByRole("button", { name: "Comercial" });
+    await userEvent.click(comercial);
+    expect(comercial).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Cadastrar um lead" }));
+    expect(h.send).toHaveBeenCalledWith("Cadastrar um lead", { agente: "comercial" });
+  });
+
+  it("nova conversa começa direto: a anterior fica no histórico", async () => {
     h.messages = [{ id: "1", role: "user", content: "oi" }];
     montar();
     await userEvent.click(screen.getByRole("button", { name: /Nova conversa/ }));
     expect(h.reset).toHaveBeenCalled();
-    expect(toast).not.toHaveBeenCalled();
   });
 
-  it("nova conversa com algo criado pede confirmação", async () => {
-    h.messages = [{ id: "1", role: "assistant", content: "", draft: draft("lead", "criado") as ChatMessage["draft"] }];
-    montar();
-    await userEvent.click(screen.getByRole("button", { name: /Nova conversa/ }));
-    expect(h.reset).not.toHaveBeenCalled();
-    expect(toast).toHaveBeenCalledWith(
-      "Começar uma nova conversa?",
-      expect.objectContaining({ action: expect.objectContaining({ label: "Nova conversa", onClick: h.reset }) })
-    );
-  });
-
-  it("aba de pendências mostra a contagem e a fila", async () => {
+  it("pendências abrem pela gaveta, com a contagem", async () => {
     h.pendencias = [{}, {}];
     montar();
-    const aba = screen.getByRole("tab", { name: /Pendências/ });
-    expect(aba).toHaveTextContent("2");
-    await userEvent.click(aba);
+    await userEvent.click(screen.getByRole("button", { name: "Abrir conversas, 2 pendências" }));
+    const item = screen.getByRole("button", { name: /^Pendências/ });
+    expect(item).toHaveTextContent("2");
+    await userEvent.click(item);
     expect(screen.getByText("Fila de pendências")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Nova conversa/ })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Pergunte à Pilar" }));
-    expect(screen.getByLabelText("Mensagem para os agentes")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Mensagem para os agentes")).not.toBeInTheDocument();
+  });
+});
+
+describe("ChatPage: histórico", () => {
+  const agora = new Date().toISOString();
+  const lista: Conversa[] = [
+    { id: "c1", titulo: "Recebimentos atrasados", fixada_em: null, ultima_mensagem_em: agora },
+    { id: "c2", titulo: "Prazo do galpão", fixada_em: agora, ultima_mensagem_em: agora },
+  ];
+  const abrirGaveta = async () => {
+    h.conversas = lista;
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Abrir conversas" }));
+  };
+  const opcao = async (titulo: string, nome: string) => {
+    await userEvent.click(screen.getByRole("button", { name: `Opções de ${titulo}` }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: nome }));
+  };
+
+  it("agrupa, busca e abre a conversa", async () => {
+    await abrirGaveta();
+    expect(screen.getByRole("region", { name: "Fixadas" })).toHaveTextContent("Prazo do galpão");
+    expect(screen.getByRole("region", { name: "Hoje" })).toHaveTextContent("Recebimentos atrasados");
+    await userEvent.type(screen.getByLabelText("Buscar conversas"), "receb");
+    expect(screen.queryByText("Prazo do galpão")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Recebimentos atrasados" }));
+    expect(h.abrirConversa).toHaveBeenCalledWith("c1");
+  });
+
+  it("falha ao abrir avisa", async () => {
+    h.abrirConversa.mockRejectedValue(new Error("x"));
+    await abrirGaveta();
+    await userEvent.click(screen.getByRole("button", { name: "Recebimentos atrasados" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+  });
+
+  it("fixa e desafixa", async () => {
+    await abrirGaveta();
+    await opcao("Prazo do galpão", "Desafixar");
+    expect(h.mudar).toHaveBeenCalledWith({ id: "c2", fixada_em: null });
+    await opcao("Recebimentos atrasados", "Fixar");
+    expect(h.mudar).toHaveBeenLastCalledWith({ id: "c1", fixada_em: expect.any(String) });
+  });
+
+  it("renomeia com Enter; Esc desiste", async () => {
+    await abrirGaveta();
+    await opcao("Recebimentos atrasados", "Renomear");
+    await userEvent.type(await screen.findByLabelText("Novo nome da conversa"), "{Escape}");
+    expect(h.mudar).not.toHaveBeenCalled();
+    await opcao("Recebimentos atrasados", "Renomear");
+    const campo = await screen.findByLabelText("Novo nome da conversa");
+    await userEvent.clear(campo);
+    await userEvent.type(campo, "Cobranças de dezembro{Enter}");
+    expect(h.mudar).toHaveBeenCalledWith({ id: "c1", titulo: "Cobranças de dezembro" });
+  });
+
+  it("apagar pede confirmação e limpa a tela quando é a conversa aberta", async () => {
+    h.sessionId = "c1";
+    await abrirGaveta();
+    await opcao("Recebimentos atrasados", "Apagar");
+    expect(h.apagar).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole("button", { name: "Apagar" }));
+    expect(h.apagar).toHaveBeenCalledWith("c1");
+    expect(h.reset).toHaveBeenCalled();
   });
 });
 
@@ -310,29 +407,49 @@ describe("ChatPage: conversa útil (SPEC 214)", () => {
     ];
     montar();
     await userEvent.click(screen.getByText("2 contas a pagar vencidas"));
-    expect(h.send).toHaveBeenCalledWith("Quais contas a pagar estão vencidas?", undefined);
+    expect(h.send).toHaveBeenCalledWith("Quais contas a pagar estão vencidas?", {});
   });
 
-  it("não ajudou abre o chamado com a pergunta e a resposta à vista", async () => {
-    h.messages = resposta();
+  it("joinha para baixo guarda o voto, pergunta o motivo e leva ao chamado", async () => {
+    h.messages = resposta({ mensagemId: "m2" });
     montar();
-    await userEvent.click(screen.getByRole("button", { name: "Não ajudou" }));
+    await userEvent.click(screen.getByRole("button", { name: "Resposta ruim" }));
     expect(h.patchMensagem.mock.calls[0][0]).toBe("2");
     expect(h.patchMensagem.mock.calls[0][1]({})).toEqual({ avaliacao: "nao" });
+    expect(h.gravarVoto).toHaveBeenCalledWith("m2", { avaliacao: "nao" });
+    await userEvent.click(screen.getByRole("button", { name: "Contar para a Pilar" }));
     expect(screen.getByTestId("chamado")).toHaveTextContent("Pergunta: quantos m² este ano?");
     expect(screen.getByTestId("chamado")).toHaveTextContent("Foram 1.450,5 m²");
+    await userEvent.click(screen.getByRole("button", { name: "Número errado" }));
+    expect(h.gravarVoto).toHaveBeenLastCalledWith("m2", { avaliacao: "nao", motivo_voto: "Número errado" });
+    expect(screen.getByText(/Obrigado/)).toBeInTheDocument();
+  });
+
+  it("tocar de novo no joinha tira o voto", async () => {
+    h.messages = resposta({ mensagemId: "m2", avaliacao: "sim" });
+    montar();
+    await userEvent.click(screen.getByRole("button", { name: "Resposta boa" }));
+    expect(h.gravarVoto).toHaveBeenCalledWith("m2", { avaliacao: null });
+  });
+
+  it("copiar fica nas duas mensagens; responder de novo, só na última resposta", async () => {
+    h.messages = [...resposta(), ...resposta().map((m) => ({ ...m, id: `b${m.id}` }))];
+    montar();
+    expect(screen.getAllByRole("button", { name: "Copiar mensagem" })).toHaveLength(4);
+    await userEvent.click(screen.getByRole("button", { name: "Responder de novo" }));
+    expect(h.responderDeNovo).toHaveBeenCalledTimes(1);
   });
 
   it("depois de preencher, refazer a conta manda a mesma pergunta", async () => {
     h.messages = resposta({ preencheu: true, completar: [] });
     montar();
     await userEvent.click(screen.getByRole("button", { name: "Refazer a conta" }));
-    expect(h.send).toHaveBeenCalledWith("quantos m² este ano?", undefined);
+    expect(h.send).toHaveBeenCalledWith("quantos m² este ano?", {});
   });
 
   it("erro e aviso de indisponível não pedem avaliação", () => {
     h.messages = [...resposta({ erro: true }), ...resposta({ sugerir: "x" }).map((m) => ({ ...m, id: `b${m.id}` }))];
     montar();
-    expect(screen.queryByText("Essa resposta ajudou?")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Resposta boa" })).not.toBeInTheDocument();
   });
 });

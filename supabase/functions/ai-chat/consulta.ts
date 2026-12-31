@@ -5,6 +5,7 @@ import { captureException } from "../_shared/sentry.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { comContexto } from "./contexto.ts";
 import { type Completar, paraCompletar } from "./conferencia.ts";
+import { ESCREVENDO, fontesUsadas, quemAssumiu, AJUSTANDO, CONFERINDO } from "./etapas.ts";
 import type { FilaDeGravacao } from "./fila.ts";
 import { hojeBR } from "./ferramentas.ts";
 import { instrucaoDeResposta, type Observacao } from "./investigar.ts";
@@ -20,6 +21,8 @@ export type ChatMeta = {
   model: string;
   ferramentas?: string[];
   conferencia?: Conferencia["situacao"];
+  /** De onde saíram os números, como a pessoa chama ("projetos", "lançamentos financeiros"). */
+  fontes?: string[];
 };
 
 export type TurnoDeConsulta = PedidoConsulta & {
@@ -35,6 +38,8 @@ type RespostaDaConsulta = {
   sessionId: string;
   tipo: "resposta";
   resposta: string;
+  /** Linha gravada no histórico: é nela que o voto e o "responder de novo" mexem. */
+  mensagemId: string;
   /** Dados que faltaram na conta e que a pessoa pode preencher na conversa. */
   completar?: Completar[];
   agentes: ChatMeta[];
@@ -67,6 +72,7 @@ export async function responderConsulta(
     hoje: hojeBR(),
     observacoes: preparo.observacoes,
     redigir: async (obs, correcao) => {
+      o.aoEtapa?.(correcao ? AJUSTANDO : ESCREVENDO);
       const r = await callGeminiStructured(
         {
           ...base,
@@ -79,6 +85,7 @@ export async function responderConsulta(
       return r.data.resposta;
     },
     revisar: async (obs, texto) => {
+      o.aoEtapa?.(CONFERINDO);
       const r = await callGeminiStructured(
         {
           ...base,
@@ -101,9 +108,12 @@ export async function responderConsulta(
   aoResponder?.(resposta);
 
   const usadas = [...new Set(observacoes.filter((x) => !x.erro).map((x) => x.ferramenta))];
+  const fontes = fontesUsadas(observacoes);
+  const mensagemId = crypto.randomUUID();
   const meta: ChatMeta = {
     ...o.meta,
     ...(usadas.length > 0 && { ferramentas: usadas }),
+    ...(fontes.length > 0 && { fontes }),
     conferencia: conferencia.situacao,
   };
   registrar(
@@ -119,6 +129,7 @@ export async function responderConsulta(
   const [saldo] = await Promise.all([
     recordAndSaldo(o.admin, o.empresaId, o.userId, runId, uso.in, uso.out, uso.calls),
     o.db.from("chat_messages").insert({
+      id: mensagemId,
       session_id: o.sessionId,
       role: "assistant",
       content: resposta,
@@ -139,6 +150,7 @@ export async function responderConsulta(
     sessionId: o.sessionId,
     tipo: "resposta",
     resposta,
+    mensagemId,
     ...(completar.length > 0 && { completar }),
     agentes: [meta],
     saldo,
@@ -150,9 +162,20 @@ export function streamConsulta(o: TurnoDeConsulta, req: Request): Response {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
-      const emit = (event: string, data: unknown) => controller.enqueue(encoder.encode(sseEvent(event, data)));
+      // Quem fechou a tela no meio não derruba o turno: a resposta ainda entra no histórico.
+      let aberto = true;
+      const emit = (event: string, data: unknown) => {
+        if (!aberto) return;
+        try {
+          controller.enqueue(encoder.encode(sseEvent(event, data)));
+        } catch {
+          aberto = false;
+        }
+      };
+      const aoEtapa = (texto: string) => emit("etapa", { texto, agente: o.agente, sessionId: o.sessionId });
       try {
-        emit("final", await responderConsulta(o, (text) => emit("token", { text })));
+        aoEtapa(quemAssumiu(o.agente));
+        emit("final", await responderConsulta({ ...o, aoEtapa }, (text) => emit("token", { text })));
       } catch (e) {
         const corpo = corpoErroIa(e);
         console.error(`[ai-chat stream] ${corpo.tipo}`, e);
@@ -163,7 +186,11 @@ export function streamConsulta(o: TurnoDeConsulta, req: Request): Response {
         emit("error", corpo);
       } finally {
         await o.fila.esperar();
-        controller.close();
+        try {
+          controller.close();
+        } catch {
+          // já fechada do outro lado
+        }
       }
     },
   });

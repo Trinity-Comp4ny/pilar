@@ -42,6 +42,7 @@ import { ENTIDADE_CFG } from "./entidades.ts";
 import { logAction, recordAndSaldo, respondFinal } from "./resposta.ts";
 import { classificarIntencao } from "./roteamento.ts";
 import { AGENTE_LABEL, FEATURE_KEY, RequestSchema } from "./schemas.ts";
+import { tituloDaConversa } from "./titulo.ts";
 
 // ---------------------------------------------------------------------------
 // Handler
@@ -115,7 +116,7 @@ serve(
       if (!sessionId) {
         const { data: sess, error: sessErr } = await authClient
           .from("chat_sessions")
-          .insert({ empresa_id: empresaId, user_id: user.id, titulo: message.slice(0, 60) })
+          .insert({ empresa_id: empresaId, user_id: user.id, titulo: tituloDaConversa(message) })
           .select("id")
           .single();
         if (sessErr || !sess) return jsonResponse({ error: "Falha ao criar sessão" }, 500, req);
@@ -136,8 +137,8 @@ serve(
         conversationId: sessionId,
       });
       await fila.esperar();
-      const agente = rota.data.agente;
       const modo = rota.data.modo;
+      const agente = (modo === "consulta" && parsed.data.agente) || rota.data.agente;
 
       const turno = {
         db: authClient,

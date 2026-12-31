@@ -105,7 +105,7 @@ describe("useChat: envio por stream", () => {
       ])
     );
     const { result } = renderHook(() => useChat());
-    await act(() => result.current.send("  quantos projetos?  ", "proj-1"));
+    await act(() => result.current.send("  quantos projetos?  ", { projetoId: "proj-1" }));
     const [user, resp] = result.current.messages;
     expect(user).toMatchObject({ role: "user", content: "quantos projetos?" });
     expect(resp).toMatchObject({
@@ -500,5 +500,94 @@ describe("useChat: rascunhos e ações", () => {
     const { result } = await comRascunho();
     await act(() => result.current.cancelarAcao("r2"));
     expect(result.current.messages[1].acao!.status).toBe("cancelado");
+  });
+});
+
+describe("useChat: histórico e etapas", () => {
+  const final = (resposta: string, sessionId = "s1") =>
+    ev("final", { sessionId, tipo: "resposta", resposta, mensagemId: "m1", agentes: [] });
+  const linhas = (id: string) => ({
+    data: [
+      { id: `${id}-r`, role: "assistant", content: `resposta ${id}`, meta: null },
+      { id: `${id}-p`, role: "user", content: `pergunta ${id}`, meta: null },
+    ],
+  });
+
+  it("a etapa do servidor aparece enquanto espera e some no fim", async () => {
+    let soltar = () => {};
+    const espera = new Promise<void>((ok) => (soltar = ok));
+    const enc = new TextEncoder();
+    const partes = [ev("etapa", { texto: "Consultando projetos", agente: "projetos", sessionId: "s1" }), final("Ok")];
+    let i = 0;
+    h.fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: {
+        getReader: () => ({
+          read: async () => {
+            if (i === 1) await espera;
+            return i < partes.length ? { done: false, value: enc.encode(partes[i++]) } : { done: true };
+          },
+        }),
+      },
+    });
+    const { result } = renderHook(() => useChat());
+    let envio: Promise<unknown> = Promise.resolve();
+    act(() => {
+      envio = result.current.send("oi");
+    });
+    await waitFor(() => expect(result.current.etapa).toEqual({ texto: "Consultando projetos", agente: "projetos" }));
+    soltar();
+    await act(async () => void (await envio));
+    expect(result.current.etapa).toBeNull();
+    expect(result.current.messages.at(-1)).toMatchObject({ content: "Ok", mensagemId: "m1" });
+  });
+
+  it("abre uma conversa do histórico e continua nela", async () => {
+    h.resolve = () => linhas("c9");
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.abrirConversa("c9"));
+    expect(result.current.messages.map((m) => m.content)).toEqual(["pergunta c9", "resposta c9"]);
+    h.fetch.mockResolvedValue(sse([final("Ok", "c9")]));
+    await act(() => result.current.send("e agora?"));
+    expect(JSON.parse(h.fetch.mock.calls[0][1].body).sessionId).toBe("c9");
+  });
+
+  it("resposta que chega depois de trocar de conversa não invade a nova", async () => {
+    let entregar: (r: unknown) => void = () => {};
+    h.fetch.mockReturnValue(new Promise((ok) => (entregar = ok)));
+    h.resolve = () => linhas("c9");
+    const { result } = renderHook(() => useChat());
+    let envio: Promise<unknown> = Promise.resolve();
+    act(() => {
+      envio = result.current.send("pergunta velha");
+    });
+    await act(() => result.current.abrirConversa("c9"));
+    entregar(sse([final("resposta velha")]));
+    await act(async () => void (await envio));
+    expect(result.current.sessionId).toBe("c9");
+    expect(result.current.messages.map((m) => m.content)).toEqual(["pergunta c9", "resposta c9"]);
+  });
+
+  it("falha ao abrir mantém a conversa atual", async () => {
+    h.fetch.mockResolvedValue(sse([final("Ok")]));
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.send("oi"));
+    h.resolve = () => ({ data: null, error: { message: "x" } });
+    await act(async () => {
+      await expect(result.current.abrirConversa("c9")).rejects.toBeTruthy();
+    });
+    expect(result.current.sessionId).toBe("s1");
+    expect(result.current.messages).toHaveLength(2);
+  });
+
+  it("responder de novo troca a última resposta e repete a pergunta", async () => {
+    h.fetch.mockResolvedValue(sse([final("primeira")]));
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.send("quantos projetos?"));
+    h.fetch.mockResolvedValue(sse([final("segunda")]));
+    await act(() => result.current.responderDeNovo());
+    expect(result.current.messages.map((m) => m.content)).toEqual(["quantos projetos?", "segunda"]);
+    expect(JSON.parse(h.fetch.mock.calls[1][1].body).message).toBe("quantos projetos?");
   });
 });

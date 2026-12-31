@@ -5,15 +5,17 @@ export const FEATURE_KEY = "ai_chat";
 // ---------------------------------------------------------------------------
 // Schemas
 // ---------------------------------------------------------------------------
+export const AGENTES = ["financeiro", "projetos", "comercial", "obras", "equipe", "geral"] as const;
+export type Agente = (typeof AGENTES)[number];
+
 export const RequestSchema = z.object({
   message: z.string().trim().min(1, "mensagem vazia").max(2000),
   sessionId: z.string().uuid().optional(),
   // Projeto em foco (spec 007): escopa a conversa a um projeto real do escritório.
   projetoId: z.string().uuid().optional(),
+  // Quem a pessoa escolheu no time, na tela vazia: vale para a consulta (a ação segue o pedido).
+  agente: z.enum(AGENTES).optional(),
 });
-
-export const AGENTES = ["financeiro", "projetos", "comercial", "obras", "equipe", "geral"] as const;
-export type Agente = (typeof AGENTES)[number];
 
 export const ENTIDADES_CRIAVEIS = [
   "lead",
