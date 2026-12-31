@@ -1,36 +1,44 @@
 import { ImportarContatosDialog } from "@/components/ImportarContatosDialog";
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { Plus, Pencil, Trash2, Truck, Link2, Download, FileSpreadsheet } from "lucide-react";
+import { ArrowUpDown, Download, FileSpreadsheet, Link2, Pencil, Plus, Star, Trash2, Truck, X } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RowActions } from "@/components/data/RowActions";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { FormDialog } from "@/components/FormDialog";
 import { DataTable, type ColumnDef } from "@/components/data/DataTable";
-import { PageLayout } from "@/components/PageLayout";
-import { PageHeader } from "@/components/PageHeader";
+import { PilarPage } from "@/components/PilarPage";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { MultiSelectFilter } from "@/components/filters/MultiSelectFilter";
 import { FilterBar } from "@/components/filters/FilterBar";
+import { filterTriggerClass } from "@/components/filters/filterStyles";
 import { Badge } from "@/components/ui/badge";
 import type { LinhaFornecedor } from "./exportarFornecedores";
 import { ExportarFornecedoresDialog } from "./ExportarFornecedoresDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { useFiltrosNaUrl } from "@/hooks/useFiltrosNaUrl";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePermissions } from "@/hooks/usePermissions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { getRawErrorMessage, getSafeErrorMessage } from "@/lib/safeError";
-import { formatCNPJ, formatPhone, onlyDigits, validateEmail } from "@/lib/maskUtils";
-import { isValidCNPJ } from "@/lib/brasilApi";
+import { getSafeErrorMessage } from "@/lib/safeError";
+import { formatCNPJ, formatPhone, onlyDigits } from "@/lib/maskUtils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { usePropostasNaoVinculadas } from "@/hooks/useFornecedorDetalhe";
+import { formatarNota } from "@/lib/cotacaoConvite";
 import { useResumoFornecedores } from "./useResumoFornecedores";
 import { useResumoEntregas } from "./entregas";
 import { EntregaResumida } from "./EntregaResumida";
+import { PainelFornecedor } from "./PainelFornecedor";
 import { ReconciliarDialog } from "./ReconciliarDialog";
-import { CATEGORIAS_SUGERIDAS, chaveCategoria, EMPTY_FORM, SEM_CATEGORIA, type FormState } from "./formulario";
+import { FornecedorFormDialog } from "./FornecedorFormDialog";
+import { CATEGORIAS_SUGERIDAS, juntarCategorias, SEM_CATEGORIA } from "./formulario";
 import { softDelete, restaurar } from "@/lib/softDelete";
 
 import { useAbrirCard, useAcomodar, useAdiantarDetalhe } from "@/components/motion/cardVoador";
@@ -39,6 +47,21 @@ import { CONTAINER_TELA_DADOS } from "@/lib/shellLayout";
 interface Fornecedor extends LinhaFornecedor {
   id: string;
 }
+
+/** Ordens do menu. O clique no cabeçalho usa o mesmo estado e pode inverter qualquer uma. */
+const ORDENS: Record<string, string> = {
+  "comprado.desc": "comprado no ano",
+  "nome.asc": "nome",
+  "entrega.desc": "maior atraso",
+  "nota.desc": "melhor nota",
+};
+const ORDEM_PADRAO = "comprado.desc";
+const ORDENS_VALIDAS = ["comprado", "nome", "entrega", "nota"].flatMap((c) => [`${c}.asc`, `${c}.desc`]);
+
+/** Categorias com atalho na barra; as outras ficam no filtro "Categorias". */
+const ATALHOS = 4;
+/** Chips por linha da tabela: acima disso, "+n". */
+const CHIPS_NA_LINHA = 2;
 
 const carregarDetalhe = () => import("@/pages/fornecedores/[id]");
 
@@ -57,25 +80,29 @@ export default function Fornecedores() {
   const [importando, setImportando] = useState(false);
 
   const ano = new Date().getFullYear();
-  const { data: compras } = useResumoFornecedores(ano);
+  const { data: compras, isPending: somandoCompras } = useResumoFornecedores(ano);
   const entregas = useResumoEntregas();
   const dinheiro = useMoneyMask();
   const [catalogo, setCatalogo] = useState<string[]>([]);
-  const [filtros, mudarFiltros] = useFiltrosNaUrl({ q: "", cat: "" });
+  const [filtros, mudarFiltros] = useFiltrosNaUrl(
+    { q: "", cat: "", ordem: ORDEM_PADRAO },
+    { validos: { ordem: ORDENS_VALIDAS } }
+  );
+  const isMobile = useIsMobile();
+  const [vendo, setVendo] = useState<Fornecedor | null>(null);
+  const { data: nomesSoltos = [] } = usePropostasNaoVinculadas();
+  const cotacoesSoltas = nomesSoltos.reduce((total, n) => total + n.propostas, 0);
   const searchTerm = filtros.q;
   const categoriasFiltro = useMemo(() => (filtros.cat ? filtros.cat.split("|") : []), [filtros.cat]);
-  const [novaCategoria, setNovaCategoria] = useState("");
   const [exportarOpen, setExportarOpen] = useState(false);
   const [fornecedores, setFornecedores] = useState<Fornecedor[]>([]);
   const [carregou, setCarregou] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [currentId, setCurrentId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  const [cnpjError, setCnpjError] = useState("");
-  const [emailError, setEmailError] = useState("");
+  const [formulario, setFormulario] = useState<{ vez: number; fornecedor: Fornecedor | null }>({
+    vez: 0,
+    fornecedor: null,
+  });
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [toDelete, setToDelete] = useState<{ id: string; nome: string } | null>(null);
 
@@ -132,125 +159,11 @@ export default function Fornecedores() {
 
   useAcomodar(carregou);
 
-  const resetForm = () => {
-    setForm(EMPTY_FORM);
-    setNovaCategoria("");
-    setCurrentId(null);
-    setIsEditMode(false);
-    setCnpjError("");
-    setEmailError("");
-  };
-
-  const handleOpenNew = () => {
-    resetForm();
+  const abrirFormulario = (fornecedor: Fornecedor | null) => {
+    setFormulario(({ vez }) => ({ vez: vez + 1, fornecedor }));
     setIsDialogOpen(true);
   };
-
-  const handleEditClick = (f: Fornecedor, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setNovaCategoria("");
-    setForm({
-      nome: f.nome,
-      cnpj: f.cnpj ? formatCNPJ(f.cnpj) : "",
-      contato: f.contato ?? "",
-      email: f.email ?? "",
-      telefone: f.telefone ? formatPhone(f.telefone) : "",
-      categorias: f.categorias,
-    });
-    setCnpjError("");
-    setEmailError("");
-    setCurrentId(f.id);
-    setIsEditMode(true);
-    setIsDialogOpen(true);
-  };
-
-  const handleCnpjChange = (value: string) => {
-    const formatted = formatCNPJ(value);
-    setForm((prev) => ({ ...prev, cnpj: formatted }));
-    if (cnpjError) setCnpjError("");
-  };
-
-  const handleTelefoneChange = (value: string) => {
-    const formatted = formatPhone(value);
-    setForm((prev) => ({ ...prev, telefone: formatted }));
-  };
-
-  const validateForm = (): boolean => {
-    if (!form.nome.trim()) {
-      toast.error("O nome do fornecedor é obrigatório");
-      return false;
-    }
-    let valid = true;
-    const cnpjDigits = onlyDigits(form.cnpj);
-    if (cnpjDigits.length > 0 && !isValidCNPJ(form.cnpj)) {
-      setCnpjError("CNPJ inválido");
-      valid = false;
-    } else {
-      setCnpjError("");
-    }
-    if (form.email.trim() && !validateEmail(form.email.trim())) {
-      setEmailError("E-mail inválido");
-      valid = false;
-    } else {
-      setEmailError("");
-    }
-    return valid;
-  };
-
-  const handleSave = async () => {
-    if (!validateForm()) return;
-
-    setIsSaving(true);
-    try {
-      const cnpjRaw = onlyDigits(form.cnpj) || null;
-      const telefoneRaw = onlyDigits(form.telefone) || null;
-
-      if (isEditMode && currentId) {
-        const { error } = await supabase
-          .from("fornecedores")
-          .update({
-            nome: form.nome.trim(),
-            cnpj: cnpjRaw,
-            contato: form.contato.trim() || null,
-            email: form.email.trim() || null,
-            telefone: telefoneRaw,
-            categorias: form.categorias,
-          })
-          .eq("id", currentId);
-        if (error) throw error;
-        toast.success("Fornecedor atualizado");
-      } else {
-        const { error } = await supabase.from("fornecedores").insert({
-          nome: form.nome.trim(),
-          cnpj: cnpjRaw,
-          contato: form.contato.trim() || null,
-          email: form.email.trim() || null,
-          telefone: telefoneRaw,
-          categorias: form.categorias,
-          empresa_id: (await supabase.rpc("get_user_empresa_id")).data,
-        } as never);
-        if (error) throw error;
-        toast.success("Fornecedor adicionado");
-      }
-      resetForm();
-      setIsDialogOpen(false);
-      void fetchFornecedores();
-      void buscarCatalogo();
-    } catch (err) {
-      // PostgrestError é objeto plano (não `instanceof Error`): ler a mensagem por getRawErrorMessage,
-      // senão o CNPJ duplicado (fornecedores_unique_empresa_cnpj) caía no aviso genérico.
-      const message = getRawErrorMessage(err);
-      if (message.includes("unique") || message.includes("duplicate") || message.includes("fornecedores_cnpj")) {
-        toast.error("CNPJ já cadastrado para outro fornecedor");
-      } else {
-        toast.error("Não foi possível salvar o fornecedor", {
-          description: getSafeErrorMessage(err, "Confira os dados e tente de novo."),
-        });
-      }
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const handleOpenNew = () => abrirFormulario(null);
 
   const handleDeleteClick = (f: Fornecedor, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -314,29 +227,29 @@ export default function Fornecedores() {
     });
   }, [fornecedores, searchTerm, categoriasFiltro]);
 
-  const categorias = useMemo(() => {
-    const opcoes = new Map<string, string>();
-    for (const nome of [
-      ...CATEGORIAS_SUGERIDAS,
-      ...catalogo,
-      ...fornecedores.flatMap((f) => f.categorias),
-      ...form.categorias,
-    ]) {
-      opcoes.set(chaveCategoria(nome), nome);
-    }
-    return [...opcoes.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  }, [catalogo, fornecedores, form.categorias]);
+  const categorias = useMemo(
+    () => juntarCategorias([...CATEGORIAS_SUGERIDAS, ...catalogo, ...fornecedores.flatMap((f) => f.categorias)]),
+    [catalogo, fornecedores]
+  );
   const opcoesCategoria = categorias.map((categoria) => ({ value: categoria, label: categoria }));
 
-  function adicionarCategoria() {
-    const nome = novaCategoria.trim().replace(/\s+/g, " ");
-    if (!nome) return;
-    const categoria = categorias.find((item) => chaveCategoria(item) === chaveCategoria(nome)) ?? nome;
-    setForm((prev) =>
-      prev.categorias.includes(categoria) ? prev : { ...prev, categorias: [...prev.categorias, categoria] }
-    );
-    setNovaCategoria("");
-  }
+  // As mais usadas primeiro. A posição não muda ao marcar, para o atalho não fugir do cursor.
+  const atalhos = useMemo(() => {
+    const usos = new Map<string, number>();
+    for (const c of fornecedores.flatMap((f) => f.categorias)) usos.set(c, (usos.get(c) ?? 0) + 1);
+    return [...usos]
+      .sort(([a, x], [b, y]) => y - x || a.localeCompare(b, "pt-BR"))
+      .slice(0, ATALHOS)
+      .map(([categoria]) => categoria);
+  }, [fornecedores]);
+
+  const alternarCategoria = (categoria: string) =>
+    mudarFiltros({
+      cat: (categoriasFiltro.includes(categoria)
+        ? categoriasFiltro.filter((c) => c !== categoria)
+        : [...categoriasFiltro, categoria]
+      ).join("|"),
+    });
 
   const columns: ColumnDef<Fornecedor>[] = [
     {
@@ -360,15 +273,25 @@ export default function Fornecedores() {
       key: "categorias",
       header: "Categorias",
       mobile: "subtitle",
-      className: "text-[13px] text-ink-soft",
-      cell: (f) => f.categorias.join(", ") || <span className="text-muted-foreground">Sem categoria</span>,
-    },
-    {
-      key: "cnpj",
-      header: "CNPJ",
-      className: "hidden xl:table-cell whitespace-nowrap text-[13px] tabular-nums text-ink-soft",
-      getSortValue: (f) => f.cnpj ?? "",
-      cell: (f) => (f.cnpj ? formatCNPJ(f.cnpj) : "—"),
+      cell: (f) =>
+        f.categorias.length ? (
+          <span className="flex flex-wrap gap-1">
+            {f.categorias.slice(0, CHIPS_NA_LINHA).map((categoria) => (
+              <Badge key={categoria} variant="secondary" className="font-medium">
+                {categoria}
+              </Badge>
+            ))}
+            {f.categorias.length > CHIPS_NA_LINHA && (
+              <Badge variant="neutral" className="font-medium" title={f.categorias.slice(CHIPS_NA_LINHA).join(", ")}>
+                +{f.categorias.length - CHIPS_NA_LINHA}
+              </Badge>
+            )}
+          </span>
+        ) : (
+          <Badge variant="warning" className="font-medium">
+            Sem categoria
+          </Badge>
+        ),
     },
     {
       key: "comprado",
@@ -396,7 +319,21 @@ export default function Fornecedores() {
       header: "Entrega x prometido",
       // Quem nunca entregou fica no fim; o pior atraso aparece primeiro na ordem decrescente.
       getSortValue: (f) => entregas.get(f.id)?.atrasoMedio ?? -1,
-      cell: (f) => <EntregaResumida resumo={entregas.get(f.id)} />,
+      cell: (f) => {
+        const comprado = compras?.get(f.id)?.comprado;
+        // O cartão do celular não tem a coluna de compras, e é por ela que a lista abre ordenada.
+        return (
+          <span className="flex gap-8">
+            {isMobile && !!comprado && (
+              <span>
+                <span className="block text-xs text-muted-foreground">Comprado em {ano}</span>
+                <span className="tabular-nums">{dinheiro(comprado)}</span>
+              </span>
+            )}
+            <EntregaResumida resumo={entregas.get(f.id)} />
+          </span>
+        );
+      },
     },
     {
       key: "nota",
@@ -407,7 +344,10 @@ export default function Fornecedores() {
       cell: (f) => {
         const nota = compras?.get(f.id)?.nota;
         return nota != null ? (
-          nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+          <span className="inline-flex items-center gap-1">
+            <Star className="h-3.5 w-3.5 fill-current text-warning-mid" aria-hidden />
+            {formatarNota(nota)}
+          </span>
         ) : (
           <span className="text-muted-foreground">—</span>
         );
@@ -424,7 +364,7 @@ export default function Fornecedores() {
               <RowActions
                 label={f.nome}
                 actions={[
-                  { label: "Editar", icon: Pencil, onClick: () => handleEditClick(f) },
+                  { label: "Editar", icon: Pencil, onClick: () => abrirFormulario(f) },
                   {
                     label: "Excluir",
                     icon: Trash2,
@@ -439,6 +379,21 @@ export default function Fornecedores() {
         ]
       : []),
   ];
+
+  const [colunaOrdem, direcao] = filtros.ordem.split(".");
+  const valorOrdem = columns.find((c) => c.key === colunaOrdem)?.getSortValue;
+  const ordenados = valorOrdem
+    ? [...filtered].sort((a, b) => {
+        const [x, y] = [valorOrdem(a), valorOrdem(b)];
+        const dif = typeof x === "string" ? x.localeCompare(String(y), "pt-BR") : x - Number(y);
+        return (direcao === "desc" ? -dif : dif) || a.nome.localeCompare(b.nome, "pt-BR");
+      })
+    : filtered;
+  const rotuloOrdem = ORDENS[filtros.ordem] ?? "pela coluna";
+  const recortado = searchTerm.trim() !== "" || categoriasFiltro.length > 0;
+  const contagem = recortado
+    ? `${filtered.length} de ${fornecedores.length}`
+    : `${fornecedores.length} ${fornecedores.length === 1 ? "fornecedor" : "fornecedores"}`;
 
   const emptyState = loadError ? (
     <EmptyState
@@ -470,183 +425,102 @@ export default function Fornecedores() {
   );
 
   return (
-    <PageLayout
+    <PilarPage
       className="md:overflow-y-hidden"
       containerClassName={CONTAINER_TELA_DADOS}
+      title="Fornecedores"
+      situacao={carregou && !loadError && <span className="tabular-nums">{contagem}</span>}
+      acoes={
+        canEdit
+          ? [
+              { label: "Importar planilha", icon: FileSpreadsheet, onClick: () => setImportando(true), noMenu: true },
+              { label: "Reconciliar cotações", icon: Link2, onClick: () => setReconciliarOpen(true), noMenu: true },
+            ]
+          : undefined
+      }
+      search={{ value: searchTerm, onChange: (q) => mudarFiltros({ q }), placeholder: "Buscar por nome ou CNPJ" }}
+      primaryAction={{
+        label: "Novo fornecedor",
+        onClick: handleOpenNew,
+        icon: Plus,
+        feature: "obras",
+        dataTour: "onb-novo-fornecedor",
+      }}
       toolbar={
-        <FilterBar>
+        <FilterBar
+          // O fundo do bloco fixo vai até a borda: senão os atalhos apareceriam do outro lado dele ao rolar.
+          className="pr-0!"
+          end={
+            <div className="flex items-center gap-2 pr-4 md:pr-6">
+              {/* No computador a contagem fica ao lado do título; no celular o título não tem esse espaço. */}
+              {recortado && <span className="text-xs tabular-nums text-muted-foreground lg:hidden">{contagem}</span>}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" aria-label={`Ordenar: ${rotuloOrdem}`}>
+                    <ArrowUpDown className="h-4 w-4 sm:mr-1.5" />
+                    <span className="max-sm:hidden">Ordenar: {rotuloOrdem}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuRadioGroup value={filtros.ordem} onValueChange={(ordem) => mudarFiltros({ ordem })}>
+                    {Object.entries(ORDENS).map(([valor, rotulo]) => (
+                      <DropdownMenuRadioItem key={valor} value={valor}>
+                        {rotulo}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Exportar lista"
+                disabled={!filtered.length || loadError}
+                onClick={() => setExportarOpen(true)}
+              >
+                <Download className="h-4 w-4" aria-hidden />
+                <span className="max-sm:hidden">Exportar</span>
+              </Button>
+            </div>
+          }
+        >
           <MultiSelectFilter
             label="Categorias"
             options={[{ value: SEM_CATEGORIA, label: "Sem categoria" }, ...opcoesCategoria]}
             selected={categoriasFiltro}
             onChange={(cats) => mudarFiltros({ cat: cats.join("|") })}
           />
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!filtered.length || loadError}
-            onClick={() => setExportarOpen(true)}
-          >
-            <Download className="h-4 w-4" /> Exportar lista
-          </Button>
+          {atalhos.map((categoria) => {
+            const ativo = categoriasFiltro.includes(categoria);
+            return (
+              <Button
+                key={categoria}
+                variant="outline"
+                aria-pressed={ativo}
+                className={filterTriggerClass(ativo)}
+                onClick={() => alternarCategoria(categoria)}
+              >
+                <span className="truncate">{categoria}</span>
+                {ativo && <X className="h-3 w-3" aria-hidden />}
+              </Button>
+            );
+          })}
         </FilterBar>
       }
-      header={
-        <PageHeader
-          title="Fornecedores"
-          acoes={
-            canEdit
-              ? [
-                  { label: "Importar planilha", icon: FileSpreadsheet, onClick: () => setImportando(true) },
-                  { label: "Reconciliar", icon: Link2, onClick: () => setReconciliarOpen(true) },
-                ]
-              : undefined
-          }
-          search={{ value: searchTerm, onChange: (q) => mudarFiltros({ q }), placeholder: "Buscar fornecedores" }}
-          primaryAction={{
-            label: "Novo fornecedor",
-            onClick: handleOpenNew,
-            icon: Plus,
-            feature: "obras",
-            dataTour: "onb-novo-fornecedor",
-          }}
-          children={
-            <>
-              {/* Sem linha de barra só para a contagem (a lista não tem filtro além da busca):
-                  ela aparece aqui quando a busca recorta (auditoria de espaço, 2026-11). */}
-              {searchTerm.trim() !== "" && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {filtered.length} de {fornecedores.length}
-                </span>
-              )}
-              <FormDialog
-                open={isDialogOpen}
-                onOpenChange={(open) => {
-                  setIsDialogOpen(open);
-                  if (!open) resetForm();
-                }}
-                title={isEditMode ? "Editar fornecedor" : "Novo fornecedor"}
-                description={isEditMode ? "Atualize os dados do fornecedor" : "Cadastre um novo fornecedor"}
-                onSubmit={() => void handleSave()}
-                isPending={isSaving}
-                submitLabel={isEditMode ? "Atualizar" : "Salvar"}
-              >
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="nome">Nome / Razão Social *</Label>
-                    <Input
-                      id="nome"
-                      value={form.nome}
-                      onChange={(e) => setForm({ ...form, nome: e.target.value })}
-                      placeholder="Razão social ou nome fantasia"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cnpj">CNPJ</Label>
-                    <Input
-                      id="cnpj"
-                      value={form.cnpj}
-                      onChange={(e) => handleCnpjChange(e.target.value)}
-                      placeholder="00.000.000/0000-00"
-                      aria-invalid={!!cnpjError}
-                      aria-describedby={cnpjError ? "fornecedor-cnpj-error" : undefined}
-                      className={cnpjError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
-                    />
-                    {cnpjError && (
-                      <p id="fornecedor-cnpj-error" role="alert" className="text-xs text-danger-mid">
-                        {cnpjError}
-                      </p>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="contato">Contato</Label>
-                      <Input
-                        id="contato"
-                        value={form.contato}
-                        onChange={(e) => setForm({ ...form, contato: e.target.value })}
-                        placeholder="Nome do contato"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="telefone">Telefone</Label>
-                      <Input
-                        id="telefone"
-                        value={form.telefone}
-                        onChange={(e) => handleTelefoneChange(e.target.value)}
-                        placeholder="(00) 00000-0000"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => {
-                        setForm({ ...form, email: e.target.value });
-                        if (emailError) setEmailError("");
-                      }}
-                      placeholder="email@exemplo.com"
-                      aria-invalid={!!emailError}
-                      aria-describedby={emailError ? "fornecedor-email-error" : undefined}
-                      className={emailError ? "border-danger-mid focus-visible:ring-danger-mid" : ""}
-                    />
-                    {emailError && (
-                      <p id="fornecedor-email-error" role="alert" className="text-xs text-danger-mid">
-                        {emailError}
-                      </p>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <MultiSelectFilter
-                      label="Categorias"
-                      options={opcoesCategoria}
-                      selected={form.categorias}
-                      onChange={(categorias) => setForm((prev) => ({ ...prev, categorias }))}
-                    />
-                    {!!form.categorias.length && (
-                      <div className="flex flex-wrap gap-1">
-                        {form.categorias.map((categoria) => (
-                          <Badge key={categoria} variant="secondary">
-                            {categoria}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                    <Label htmlFor="fornecedor-nova-categoria">Nova categoria</Label>
-                    <div className="flex gap-2">
-                      <Input
-                        id="fornecedor-nova-categoria"
-                        maxLength={80}
-                        value={novaCategoria}
-                        onChange={(e) => setNovaCategoria(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            adicionarCategoria();
-                          }
-                        }}
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={!novaCategoria.trim()}
-                        onClick={adicionarCategoria}
-                      >
-                        Adicionar
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </FormDialog>
-            </>
-          }
-        />
-      }
     >
+      {canEdit && cotacoesSoltas > 0 && (
+        <div className="mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-warning-soft px-4 py-2 text-sm text-warning-strong">
+          <Link2 className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">
+            {cotacoesSoltas === 1
+              ? "1 cotação está com o nome do fornecedor solto, fora do cadastro."
+              : `${cotacoesSoltas} cotações estão com o nome do fornecedor solto, fora do cadastro.`}
+          </span>
+          <Button variant="outline" size="sm" onClick={() => setReconciliarOpen(true)}>
+            Reconciliar
+          </Button>
+        </div>
+      )}
       <Card className="rounded-2xl border border-black/5 bg-white w-full flex flex-col flex-1 min-h-0 overflow-hidden max-md:border-0 max-md:bg-transparent max-md:shadow-none">
         <CardContent className="flex-1 min-h-0 flex flex-col p-0 pb-2">
           {/* O main está com overflow-y-hidden (página de altura fixa), então o
@@ -654,14 +528,57 @@ export default function Fornecedores() {
           <div className="overflow-x-auto overflow-y-auto w-full flex-1 min-h-0">
             <DataTable
               columns={columns}
-              data={{ rows: filtered, isPending: !carregou, error: null }}
+              // A lista abre ordenada pelas compras: sem elas, as linhas trocariam de lugar logo depois.
+              data={{ rows: ordenados, isPending: !carregou || somandoCompras, error: null }}
+              sortingState={[{ id: colunaOrdem, desc: direcao === "desc" }]}
+              onSortingChange={([nova]) => nova && mudarFiltros({ ordem: `${nova.id}.${nova.desc ? "desc" : "asc"}` })}
               rowKey={(f) => f.id}
-              onRowClick={(f) => abrirCard(`/gestao/fornecedores/${f.id}`, f.id, f.nome)}
+              rowLabel={(f) => `Ver ${f.nome}`}
+              onRowClick={setVendo}
               emptyState={emptyState}
             />
           </div>
         </CardContent>
       </Card>
+      {fornecedores.length > 0 && (
+        <p className="shrink-0 pt-2 text-xs text-muted-foreground">
+          A entrega vem dos pedidos confirmados nas obras. A nota é a média das avaliações da equipe.
+        </p>
+      )}
+
+      {vendo && (
+        <PainelFornecedor
+          fornecedor={vendo}
+          ano={ano}
+          compras={compras?.get(vendo.id)}
+          entregas={entregas.get(vendo.id)}
+          onFechar={() => setVendo(null)}
+          onEditar={
+            canEdit
+              ? () => {
+                  setVendo(null);
+                  abrirFormulario(vendo);
+                }
+              : undefined
+          }
+          onAbrirFicha={() => {
+            setVendo(null);
+            abrirCard(`/gestao/fornecedores/${vendo.id}`, vendo.id, vendo.nome);
+          }}
+        />
+      )}
+
+      <FornecedorFormDialog
+        key={formulario.vez}
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        fornecedor={formulario.fornecedor}
+        categoriasConhecidas={categorias}
+        onSalvo={() => {
+          void fetchFornecedores();
+          void buscarCatalogo();
+        }}
+      />
 
       <ConfirmDialog
         open={confirmDeleteOpen}
@@ -690,6 +607,6 @@ export default function Fornecedores() {
           onImportado={() => void fetchFornecedores()}
         />
       )}
-    </PageLayout>
+    </PilarPage>
   );
 }
