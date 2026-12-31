@@ -242,7 +242,7 @@
   },
   "clima-obras-cron": {
     "dominio": "jobs",
-    "descricao": "Cron diário: cruza quatro modelos de previsão e grava, por obra em aberto, quantos indicam chuva em cada dia (SPEC 225)."
+    "descricao": "Cron diário: cruza quatro modelos de previsão e grava, por obra em aberto, quantos indicam chuva em cada dia (SPEC 226)."
   },
   "reconciliar-assinaturas": {
     "dominio": "jobs",

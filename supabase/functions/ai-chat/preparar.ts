@@ -5,6 +5,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callGeminiStructured } from "../_shared/ai-client.ts";
 import { captureException } from "../_shared/sentry.ts";
 import { coletarDados } from "./coleta.ts";
+import { textoDaConsulta } from "./etapas.ts";
 import type { FilaDeGravacao } from "./fila.ts";
 import { catalogoDoPlanejador, FERRAMENTA_POR_NOME, FERRAMENTAS } from "./ferramentas.ts";
 import { investigar, mensagemPlanejador, type Observacao, PassoSchema, promptPlanejador } from "./investigar.ts";
@@ -24,6 +25,8 @@ export type PedidoConsulta = {
   runId?: string;
   /** Passos da timeline entram aqui, sem segurar a resposta. */
   fila?: FilaDeGravacao;
+  /** O que está sendo feito agora, para a tela mostrar enquanto a pessoa espera. */
+  aoEtapa?: (texto: string) => void;
 };
 
 const ferramentasLigadas = () => Deno.env.get("AI_CHAT_FERRAMENTAS") !== "0";
@@ -76,6 +79,10 @@ export async function buscarDados(
         PassoSchema,
         { semRaciocinio: true, maxRetries: 1 }
       ),
+    aoConsultar: (chamadas) => {
+      const texto = textoDaConsulta(chamadas);
+      if (texto) o.aoEtapa?.(texto);
+    },
     aoObservar: (obs) => registrar(o, `ferramenta_${obs.ferramenta}`, obs.args, resumoDoResultado(obs)),
   });
 }

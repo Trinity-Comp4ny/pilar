@@ -100,7 +100,15 @@ export function AppSidebar() {
   // No topo do painel vai o módulo aberto: diz de quem são os itens logo abaixo.
   // No Início o painel é dele, e não o do último módulo aberto.
   const noInicio = currentPath === "/inicio";
-  const tituloPainel = onUltra ? "Portal ultra" : noInicio ? "Início" : MODULES[activeModule].label;
+  // Em Agentes o painel é o histórico de conversas, que a própria página põe ali.
+  const emAgentes = currentPath.startsWith("/agentes");
+  const tituloPainel = onUltra
+    ? "Portal ultra"
+    : noInicio
+      ? "Início"
+      : emAgentes
+        ? "Agentes"
+        : MODULES[activeModule].label;
 
   // Painel flutuante: recolhido numa tela estreita, escolher um módulo abre o painel por cima
   // do conteúdo, sem empurrar a página nem mudar a escolha salva. Fecha ao escolher um link
@@ -116,23 +124,33 @@ export function AppSidebar() {
   useEffect(() => {
     if (!flutuante) return;
     const fora = (e: MouseEvent) => {
-      if (raizRef.current && !raizRef.current.contains(e.target as Node)) setFlutuante(false);
+      const alvo = e.target as Element;
+      // Menu e confirmação abertos a partir do painel vivem fora dele na página, mas são dele.
+      if (alvo.closest?.("[role=menu],[role$=dialog]")) return;
+      if (raizRef.current && !raizRef.current.contains(alvo)) setFlutuante(false);
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setFlutuante(false);
+    // Esc já usado por um menu ou campo do painel não fecha o painel junto.
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setFlutuante(false);
+    // Conteúdo que a página põe no painel (portal) avisa por atributo quando a escolha encerra o menu.
+    const escolheu = (e: MouseEvent) => (e.target as Element).closest?.("[data-fecha-painel]") && setFlutuante(false);
     document.addEventListener("mousedown", fora);
     document.addEventListener("keydown", esc);
+    document.addEventListener("click", escolheu);
     return () => {
       document.removeEventListener("mousedown", fora);
       document.removeEventListener("keydown", esc);
+      document.removeEventListener("click", escolheu);
     };
   }, [flutuante]);
 
   // Trocar de módulo pelo trilho mostra o painel: quem clica quer ver os itens dele.
+  const mostrarPainel = () => {
+    if (!collapsed) return;
+    if (telaEstreitaParaPainel()) setFlutuante(true);
+    else setOpen(true);
+  };
   const handleSelectModule = (id: ModuleId) => {
-    if (collapsed) {
-      if (telaEstreitaParaPainel()) setFlutuante(true);
-      else setOpen(true);
-    }
+    mostrarPainel();
     selectModule(id);
   };
 
@@ -286,6 +304,8 @@ export function AppSidebar() {
                 rotulo={item.title}
                 nome={pendencias > 0 ? `${item.title}, ${pendencias} pendências` : undefined}
                 to={item.url}
+                // Agentes tem painel próprio (as conversas): abre junto, como nos módulos.
+                onClick={item.url === "/agentes" ? mostrarPainel : undefined}
                 ativo={currentPath.startsWith(item.url)}
                 aviso={pendencias > 0 && <ContadorAviso total={pendencias} />}
               />
@@ -385,7 +405,7 @@ export function AppSidebar() {
         <Suspense fallback={<div className="flex-1" />}>
           <PainelInicio />
         </Suspense>
-      ) : ocupadoPelaPagina ? (
+      ) : ocupadoPelaPagina || emAgentes ? (
         <div ref={setPainelDaPagina} className="-mx-1 flex-1 overflow-y-auto px-1 scrollbar-none" />
       ) : (
         /* Itens do módulo ativo, agrupados por seção (Empresa/Comercial) */

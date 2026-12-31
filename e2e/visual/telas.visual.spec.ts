@@ -727,6 +727,72 @@ test.describe("Chuva nas obras", () => {
   });
 });
 
+// Conversas com os agentes: o seed não tem, e a resposta de verdade é texto de IA, que muda a cada vez.
+test.describe("agentes", () => {
+  const DIA = 86_400_000;
+  const conversa = (n: number, titulo: string, dias: number, fixada = false) => {
+    const quando = new Date(Date.now() - dias * DIA).toISOString();
+    return {
+      id: `00000000-0000-0000-0000-0000000000c${n}`,
+      titulo,
+      fixada_em: fixada ? quando : null,
+      ultima_mensagem_em: quando,
+    };
+  };
+  const mensagem = (n: number, role: string, content: string, meta: object | null = null) => ({
+    id: `00000000-0000-0000-0000-0000000000e${n}`,
+    role,
+    content,
+    meta,
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.route(/\/rest\/v1\/chat_sessions\?/, (route) =>
+      route.fulfill({
+        json: [
+          conversa(1, "Recebimentos atrasados e de quem", 0),
+          conversa(2, "Resumo para a reunião de sócios", 3, true),
+          conversa(3, "Prazo da Residência Lima", 5),
+        ],
+      })
+    );
+    // A tela lê da mais nova para a mais antiga.
+    await page.route(/\/rest\/v1\/chat_messages\?/, (route) =>
+      route.fulfill({
+        json: [
+          mensagem(2, "assistant", "Dois recebimentos estão atrasados:\n\n- **Clínica Vida**\n- **Residência Lima**", {
+            agente: "financeiro",
+            agente_label: "Agente Financeiro",
+            fontes: ["recebimentos"],
+          }),
+          mensagem(1, "user", "Quais recebimentos estão atrasados e de quem?"),
+        ],
+      })
+    );
+    await page.route(/\/rest\/v1\/agente_pendencias\?/, (route) => route.fulfill({ json: [] }));
+  });
+
+  const abrirPainel = async (page: Page) => {
+    const botao = page.getByRole("button", { name: /^Abrir conversas/ });
+    if (await botao.isVisible()) await botao.click();
+  };
+
+  test("agentes-inicio", async ({ page }) => {
+    await abrir(page, "/agentes");
+    // O título não serve de espera: a máscara de datas troca o "hoje" dele.
+    await expect(page.getByRole("group", { name: "Time de agentes" })).toBeVisible();
+    await expect(page).toHaveScreenshot("agentes-inicio.png", opcoes(page));
+  });
+
+  test("agentes-conversa", async ({ page }) => {
+    await abrir(page, "/agentes");
+    await abrirPainel(page);
+    await page.getByRole("button", { name: "Recebimentos atrasados e de quem", exact: true }).click();
+    await expect(page.getByText("Clínica Vida")).toBeVisible();
+    await expect(page).toHaveScreenshot("agentes-conversa.png", opcoes(page));
+  });
+});
+
 // Pedido que um app de IA preparou: o seed não tem, e a fila precisa dele para o card aparecer.
 test("agentes-pedido-de-app", async ({ page }) => {
   const projeto = "00000000-0000-0000-0000-000000000401";

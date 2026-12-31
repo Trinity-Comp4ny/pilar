@@ -132,6 +132,45 @@
   }
 }
 
+/* Chat dos agentes: quem assumiu "salta", o anel pulsa e a frase da etapa sobe. */
+@keyframes agente-assume {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes agente-pulsa {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes etapa-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes etapa-brilha {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0% 0;
+  }
+}
+
 @keyframes veil-in {
   from {
     opacity: 0;
@@ -175,6 +214,22 @@
   }
   .pilar-mark--rhythm .pm-f3 {
     animation-delay: 0.42s;
+  }
+
+  .agente-assume {
+    animation: agente-assume 0.42s var(--ease-out-quint) backwards;
+  }
+  .agente-pulsa {
+    animation: agente-pulsa 1.5s ease-out infinite;
+  }
+  .etapa-sobe {
+    animation: etapa-sobe 0.35s var(--ease-out-quint) backwards;
+  }
+  /* A luz passa pelo texto, da esquerda para a direita. */
+  .etapa-brilha {
+    mask-image: linear-gradient(100deg, #000 40%, rgb(0 0 0 / 0.35) 50%, #000 60%);
+    mask-size: 300% 100%;
+    animation: etapa-brilha 1.8s linear infinite;
   }
 
   /* PilarLoader: a marca apagada por baixo, o traço verde por cima. */
@@ -440,6 +495,10 @@
     .pilar-mark--rhythm path,
     .pilar-mark--draw path,
     .pilar-mark--build path,
+    .agente-assume,
+    .agente-pulsa,
+    .etapa-sobe,
+    .etapa-brilha,
     .pilar-loader,
     .entry-veil,
     .esqueleto-entra,
@@ -457,8 +516,12 @@
     .pilar-mark--build path {
       stroke-dashoffset: 0;
     }
+    .agente-pulsa,
     .esqueleto::after {
       display: none;
+    }
+    .etapa-brilha {
+      mask-image: none;
     }
     .pilar-mark .pm-fl,
     .icone-copiar > *,

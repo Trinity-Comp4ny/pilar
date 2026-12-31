@@ -214,7 +214,7 @@ export function PendenciasTab() {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Clock className="h-3 w-3" />
-          Fila atualizada ao abrir esta aba
+          Fila atualizada ao abrir esta tela
           {acompanhamento.data && ` · rotina diária em ${formatDateTime(acompanhamento.data.last_run_at)}`}
         </span>
       </div>

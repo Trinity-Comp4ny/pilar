@@ -19,9 +19,17 @@ tela de Clima.
 
 Contexto: no teste com seis meses de dados em oito capitais, o aviso de um modelo só acertava 35% das vezes; com 3
 modelos, 73%. Sugerir data nova fica para depois. A Open-Meteo exige plano pago para uso comercial: contratar antes de
-ir para produção. Supera o aviso por chance de chuva das SPECs 040 e 216 (SPEC 225).
+ir para produção. Supera o aviso por chance de chuva das SPECs 040 e 216 (SPEC 226).
 
 ---
+
+## 2026-12-31 · O chat dos agentes no padrão dos bons apps de conversa
+
+**Decisão:** o chat tem histórico com título no menu lateral, caixa que acompanha o teclado, ações discretas embaixo da
+mensagem e o time de agentes à vista; formulário do chat e do app saem da mesma fonte, nunca de duas listas de campos.
+
+Contexto: protótipo aprovado pelo dono. Primeira entrega: visual, teclado, histórico e ações (SPEC 225). Segunda:
+arquivos no chat e formulários compartilhados.
 
 ## 2026-12-30 · Início: Hoje é o que fazer, Empresa é como vai
 

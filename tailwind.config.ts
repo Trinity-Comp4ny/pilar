@@ -105,6 +105,14 @@ export default {
             DEFAULT: "hsl(var(--modulo-obra) / <alpha-value>)",
             strong: "hsl(var(--modulo-obra-strong) / <alpha-value>)",
           },
+          comercial: {
+            DEFAULT: "hsl(var(--modulo-comercial) / <alpha-value>)",
+            strong: "hsl(var(--modulo-comercial-strong) / <alpha-value>)",
+          },
+          equipe: {
+            DEFAULT: "hsl(var(--modulo-equipe) / <alpha-value>)",
+            strong: "hsl(var(--modulo-equipe-strong) / <alpha-value>)",
+          },
         },
         // DEFAULT = fill (bg/barras); strong = texto (WCAG AA). Ver tokens.css.
         positive: {

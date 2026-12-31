@@ -586,7 +586,7 @@ const detalheDaChuva = (a: AcordoChuva) => `${a.modelos} de ${a.total} previsõe
 /**
  * Cruza tarefas sensíveis a clima com os próximos dias (DIAS_DE_AVISO) e devolve, por tarefa,
  * o dia que mais ameaça a janela (data_inicio→prazo):
- * - chuva: acordo entre os quatro modelos (SPEC 225), chuva provável na frente da possível;
+ * - chuva: acordo entre os quatro modelos (SPEC 226), chuva provável na frente da possível;
  * - vento (içamento): primeiro dia com vento máx ≥ VENTO_FORTE_KMH.
  * Puro e sem rede. Tarefa concluída, sem tipo ou sem janela não gera alerta.
  * Datas em "YYYY-MM-DD" comparam corretamente como string.

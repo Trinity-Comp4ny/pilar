@@ -190,7 +190,7 @@ verify_jwt = false
 [functions.reconciliar-assinaturas]
 verify_jwt = false
 
-# Chuva das obras (SPEC 225): cron por segredo, sem JWT.
+# Chuva das obras (SPEC 226): cron por segredo, sem JWT.
 [functions.clima-obras-cron]
 verify_jwt = false
 

@@ -1,4 +1,4 @@
--- pgTAP: pendência de chuva das obras (SPEC 225, migration 20261316000000).
+-- pgTAP: pendência de chuva das obras (SPEC 226, migration 20261317000000).
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;

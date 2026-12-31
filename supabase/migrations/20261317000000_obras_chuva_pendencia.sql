@@ -1,4 +1,4 @@
--- SPEC 225: chuva das obras conferida todo dia no servidor e avisada em Pendências.
+-- SPEC 226: chuva das obras conferida todo dia no servidor e avisada em Pendências.
 --
 -- 1. obra_previsao_dia: quantos modelos de previsão indicam chuva em cada dia, por obra.
 -- 2. Disparo diário da edge clima-obras-cron, antes da varredura da fila (6h25 UTC).
@@ -21,7 +21,7 @@ CREATE TABLE public.obra_previsao_dia (
 );
 
 COMMENT ON TABLE public.obra_previsao_dia IS
-  'SPEC 225. Acordo entre modelos de previsão por obra e dia, gravado pela edge clima-obras-cron. Fonte das pendências de chuva.';
+  'SPEC 226. Acordo entre modelos de previsão por obra e dia, gravado pela edge clima-obras-cron. Fonte das pendências de chuva.';
 COMMENT ON COLUMN public.obra_previsao_dia.modelos_chuva IS 'Quantos modelos indicam 5 mm ou mais no dia.';
 
 CREATE INDEX idx_obra_previsao_dia_empresa ON public.obra_previsao_dia (empresa_id);
@@ -118,7 +118,7 @@ DECLARE
       AND (p_empresa IS NULL OR t.empresa_id = p_empresa)$x$;
 BEGIN
   IF (length(v_def) - length(replace(v_def, v_de, ''))) / length(v_de) <> 1 THEN
-    RAISE EXCEPTION 'SPEC 225: não achei o fim da lista de regras em agente_pendencias_detectar';
+    RAISE EXCEPTION 'SPEC 226: não achei o fim da lista de regras em agente_pendencias_detectar';
   END IF;
   EXECUTE replace(v_def, v_de, v_novo || v_de);
 END;

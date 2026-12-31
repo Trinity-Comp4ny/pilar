@@ -1,5 +1,5 @@
 /**
- * Chuva por acordo entre modelos de previsão (SPEC 225).
+ * Chuva por acordo entre modelos de previsão (SPEC 226).
  *
  * Um modelo só avisa demais: quase toda semana de verão tem "chuva" em algum dia. A regra
  * pergunta a quatro centros de previsão independentes e conta quantos indicam chuva que

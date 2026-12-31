@@ -1,5 +1,5 @@
 /**
- * clima-obras-cron: SPEC 225.
+ * clima-obras-cron: SPEC 226.
  *
  * Deploy: supabase functions deploy clima-obras-cron --no-verify-jwt
  * Agendado por clima_obras_disparar() (pg_cron, 5h50 UTC), com

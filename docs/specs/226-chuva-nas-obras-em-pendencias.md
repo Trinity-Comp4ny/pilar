@@ -1,4 +1,4 @@
-# SPEC 225: Chuva nas obras em Pendências
+# SPEC 226: Chuva nas obras em Pendências
 
 **Data:** 2026-12-31  
 **Status:** Em revisão  
