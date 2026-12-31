@@ -18,8 +18,11 @@ interface KanbanMobileProps {
   colunas: KanbanMobileColuna[];
   /** Nome do quadro para leitor de tela (ex.: "Quadro de projetos"). */
   ariaLabel: string;
-  /** Soltou um card em outra coluna. Omitir quando a pessoa não edita: sem arraste. */
-  onMover?: (cardId: string, colunaId: string) => void;
+  /**
+   * Soltou um card em outro lugar, na mesma coluna ou em outra. `antesDe` é o card que fica
+   * depois dele (`null` = fim). Omitir quando a pessoa não edita: sem arraste.
+   */
+  onMover?: (cardId: string, colunaId: string, antesDe: string | null) => void;
 }
 
 const ehClasse = (cor: string) => cor.startsWith("bg-");
@@ -29,7 +32,7 @@ const ehClasse = (cor: string) => cor.startsWith("bg-");
  * tela com a ponta da próxima aparecendo, como o quadro do ClickUp no app. Sem faixa de
  * filtro por coluna: o título de cada coluna já diz onde a pessoa está (feedback do dono,
  * 14/11). Substitui as colunas empilhadas em acordeão (12/11). Segurar o card arrasta
- * para outra coluna (`useArrasteToque`); o menu "Mover para" do card continua valendo.
+ * e solta na posição desejada (`useArrasteToque`); o menu "Mover para" do card continua valendo.
  */
 export function KanbanMobile({ colunas, ariaLabel, onMover }: KanbanMobileProps) {
   const trilho = useRef<HTMLDivElement>(null);
@@ -66,11 +69,15 @@ export function KanbanMobile({ colunas, ariaLabel, onMover }: KanbanMobileProps)
                 {c.quantidade}
               </span>
             </header>
-            {c.quantidade === 0 ? (
-              <p className="px-1 py-8 text-center text-sm text-muted-foreground">Nada aqui</p>
-            ) : (
-              <div className="flex flex-col gap-2">{c.children}</div>
-            )}
+            <div data-lista className="flex flex-col gap-2">
+              {c.quantidade === 0 ? (
+                <p data-vazio className="px-1 py-8 text-center text-sm text-muted-foreground">
+                  Nada aqui
+                </p>
+              ) : (
+                c.children
+              )}
+            </div>
           </div>
         ))}
       </div>

@@ -6,9 +6,10 @@ import { KANBAN_ADD_COLUMN_CLASSES, KANBAN_BOARD_CLASS } from "@/components/kanb
 import { KanbanColumn, KanbanDraggable } from "@/components/kanban/KanbanColumn";
 import { KanbanCardToque, KanbanMobile } from "@/components/kanban/KanbanMobile";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { ordenarKanban, type KanbanSort } from "@/lib/kanbanSort";
-import { TAREFAS_SORT_ACESSORES } from "../ordenacao";
-import { agruparPorEtapa, type ItemTrabalho } from "../useItensTrabalho";
+import { useOrdemQuadro } from "@/hooks/useOrdemQuadro";
+import type { KanbanSort } from "@/lib/kanbanSort";
+import { TAREFAS_SORT_ACESSORES, TAREFAS_SORT_DA_ORDEM } from "../ordenacao";
+import { agruparPorEtapa, colunaDaEtapa, type ItemTrabalho } from "../useItensTrabalho";
 import type { Etapa } from "@/hooks/tarefas/useEtapas";
 import { corDaEtapa, CORES_ETAPA, type Prioridade } from "@/lib/tarefas/status";
 import { CardTrabalho } from "./CardTrabalho";
@@ -26,6 +27,9 @@ export type EtapaControls = {
 type Props = {
   itens: ItemTrabalho[];
   sort: KanbanSort;
+  onSort: (sort: KanbanSort) => void;
+  /** Todos os itens, sem filtro: a ordem é guardada sobre a coluna inteira. */
+  todos: ItemTrabalho[];
   onAbrir: (item: ItemTrabalho) => void;
   onPrioridade: (item: ItemTrabalho, prioridade: Prioridade) => void;
   onExcluir: (item: ItemTrabalho) => void;
@@ -35,6 +39,8 @@ type Props = {
   onCriarNoGrupo?: (etapaId: string) => void;
   etapaControls: EtapaControls;
 };
+
+const chaveDoItem = (i: ItemTrabalho) => i.key;
 
 const LS_RECOLHIDAS = "pilar.meu-trabalho.quadro-recolhidas";
 
@@ -50,6 +56,8 @@ function lerRecolhidas(): Set<string> {
 export function QuadroTrabalho({
   itens,
   sort,
+  onSort,
+  todos,
   onAbrir,
   onPrioridade,
   onExcluir,
@@ -73,18 +81,35 @@ export function QuadroTrabalho({
       return next;
     });
   }, []);
+  const { ordenar, soltar } = useOrdemQuadro<ItemTrabalho>({
+    quadro: "tarefas",
+    sort,
+    setSort: onSort,
+    padrao: TAREFAS_SORT_DA_ORDEM,
+    acessores: TAREFAS_SORT_ACESSORES,
+    idDe: chaveDoItem,
+  });
   const grupos = useMemo(
-    () => agruparPorEtapa(ordenarKanban(itens, sort, TAREFAS_SORT_ACESSORES), etapas),
-    [itens, sort, etapas]
+    () => agruparPorEtapa(itens, etapas).map((g) => ({ ...g, itens: ordenar(g.chave, g.itens) })),
+    [itens, etapas, ordenar]
   );
+
+  const mover = (key: string, etapaId: string, antesDe: string | null) => {
+    const item = itens.find((i) => i.key === key);
+    if (!item) return;
+    const origem = colunaDaEtapa(item, etapas);
+    const naColuna = todos.filter((i) => colunaDaEtapa(i, etapas) === etapaId);
+    soltar(etapaId, key, antesDe, naColuna);
+    if (origem !== etapaId) onMover(item, etapaId);
+  };
 
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId } = result;
     if (!destination) return;
-    if (source.droppableId === destination.droppableId) return;
-    const item = itens.find((i) => i.key === draggableId);
-    if (!item) return;
-    onMover(item, destination.droppableId);
+    if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+    const coluna = grupos.find((g) => g.chave === destination.droppableId);
+    const outros = (coluna?.itens ?? []).map((i) => i.key).filter((k) => k !== draggableId);
+    mover(draggableId, destination.droppableId, outros[destination.index] ?? null);
   };
 
   // Celular: colunas que passam com o dedo; mover é arrastando ou pelo menu do card.
@@ -92,10 +117,7 @@ export function QuadroTrabalho({
     return (
       <KanbanMobile
         ariaLabel="Quadro de tarefas"
-        onMover={(key, etapaId) => {
-          const item = itens.find((i) => i.key === key);
-          if (item) onMover(item, etapaId);
-        }}
+        onMover={mover}
         colunas={grupos.map((grupo) => {
           const etapa = etapas.find((e) => e.id === grupo.chave);
           return {

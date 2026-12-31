@@ -416,13 +416,19 @@ describe("ListaProjetos", () => {
 });
 
 describe("ProjetosMobileList", () => {
-  it("agrupa por status e permite mover pelo menu do card", async () => {
+  it("agrupa pelas colunas do quadro", async () => {
     const onMoveStatus = vi.fn();
     render(
       <ProjetosMobileList
         canEdit
         rentabilidadeMap={{}}
-        getProjetosByStatus={(s) => projetos.filter((p) => p.status === s)}
+        etapas={[
+          { id: "e-1", nome: "Planejamento", ordem: 0, cor: null, bucket: "Planejamento" },
+          { id: "e-2", nome: "Em andamento", ordem: 1, cor: null, bucket: "Em andamento" },
+        ]}
+        getProjetosByEtapa={(e) => projetos.filter((p) => p.etapa_id === e)}
+        orfaos={[]}
+        onSoltar={vi.fn()}
         onCardClick={vi.fn()}
         onEditClick={vi.fn()}
         onDelete={vi.fn()}

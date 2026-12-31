@@ -7,10 +7,10 @@ import {
   type DateField,
   type RecorteProjetos,
 } from "@/pages/projetos/components/ProjetosFilterBar";
-import { formatKanbanSort, parseKanbanSort, type KanbanSort } from "@/lib/kanbanSort";
+import { formatKanbanSort, ORDEM_DO_QUADRO, parseKanbanSort, type KanbanSort } from "@/lib/kanbanSort";
 
-/** Ordenação padrão do quadro de Projetos: prioridade alta primeiro. */
-const PROJETOS_SORT_PADRAO: KanbanSort = { key: "priority", dir: "asc" };
+/** Ordenação padrão do quadro de Projetos: a ordem em que os cards foram arrastados. */
+const PROJETOS_SORT_PADRAO: KanbanSort = ORDEM_DO_QUADRO;
 
 // Lente ativa da tela de projetos. As lentes de recorte (disciplinas/cronograma/
 // mapa) são rotas próprias (/disciplinas, /cronograma, /mapa); dentro de /projetos

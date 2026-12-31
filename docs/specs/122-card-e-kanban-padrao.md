@@ -47,6 +47,13 @@ os espaços; raio, padding, posição das peças e rótulos vêm do componente.
 5. **Filtro de pessoa**: sem opção "Eu". A pessoa do usuário aparece uma vez, no topo, com
    "(você)". Link antigo com `pessoas=eu` continua valendo.
 
+6. **Ordem do quadro** (31/12): é a ordenação padrão dos quatro quadros (Tarefas, Projetos, Leads,
+   Obras). O card fica onde foi solto, e a ordem vale para a empresa toda (`kanban_posicoes`, uma
+   posição por coluna, sem tocar no registro). Card sem posição vai para o fim da coluna, na ordem
+   padrão da tela. Soltar com outra ordenação ligada volta o quadro para a ordem manual e avisa.
+   No celular, os cards abrem uma vaga enquanto o dedo arrasta. O quadro de Projetos no celular
+   usa as mesmas colunas (etapas) do computador.
+
 ## Critérios de aceite
 
 - [x] Dado um card de tarefa com número, então a face não mostra "#N".
@@ -60,7 +67,7 @@ os espaços; raio, padding, posição das peças e rótulos vêm do componente.
 
 ## Dados e contratos
 
-Sem banco. `usePessoasEmpresa` passa a devolver `profileId` por pessoa, para achar a pessoa
+Tabela `kanban_posicoes` (RLS por empresa) para o requisito 6. Fora dela, sem banco. `usePessoasEmpresa` passa a devolver `profileId` por pessoa, para achar a pessoa
 do usuário quando a consulta de "minha pessoa" não resolve.
 
 ## Decisões e riscos

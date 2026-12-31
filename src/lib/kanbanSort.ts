@@ -2,13 +2,14 @@
 // declara quais chaves suporta e como ler o valor de cada uma; o resto (rótulos,
 // direção, vazio por último, empate estável) é daqui, para o controle ser igual
 // em todo lugar. Ver SPEC 122.
-export type KanbanSortKey = "priority" | "dueDate" | "value" | "name" | "created";
+export type KanbanSortKey = "manual" | "priority" | "dueDate" | "value" | "name" | "created";
 export type KanbanSortDir = "asc" | "desc";
 export type KanbanSort = { key: KanbanSortKey; dir: KanbanSortDir };
 
-const KANBAN_SORT_KEYS: readonly KanbanSortKey[] = ["priority", "dueDate", "value", "name", "created"];
+const KANBAN_SORT_KEYS: readonly KanbanSortKey[] = ["manual", "priority", "dueDate", "value", "name", "created"];
 
 export const KANBAN_SORT_LABELS: Record<KanbanSortKey, string> = {
+  manual: "Ordem do quadro",
   priority: "Prioridade",
   dueDate: "Previsão",
   value: "Valor",
@@ -18,6 +19,8 @@ export const KANBAN_SORT_LABELS: Record<KanbanSortKey, string> = {
 
 /** Rótulo de cada direção, na linguagem da chave ("Alta primeiro", não "Crescente"). */
 export const KANBAN_SORT_DIR_LABELS: Record<KanbanSortKey, Record<KanbanSortDir, string>> = {
+  // A ordem do quadro é a que as pessoas arrastaram: não tem direção.
+  manual: { asc: "", desc: "" },
   priority: { asc: "Alta primeiro", desc: "Baixa primeiro" },
   dueDate: { asc: "Mais próxima primeiro", desc: "Mais distante primeiro" },
   value: { asc: "Menor primeiro", desc: "Maior primeiro" },
@@ -57,11 +60,16 @@ function comparar(a: number | string, b: number | string): number {
   return String(a).localeCompare(String(b), "pt-BR");
 }
 
+/** O padrão de todo quadro: a ordem em que as pessoas arrastaram os cards. */
+export const ORDEM_DO_QUADRO: KanbanSort = { key: "manual", dir: "asc" };
+
 /**
  * Ordena sem mutar. Valor vazio (sem data, sem valor) vai para o fim nas duas
  * direções. Empate preserva a ordem de entrada.
  */
 export function ordenarKanban<T>(items: readonly T[], sort: KanbanSort, accessors: KanbanSortAccessors<T>): T[] {
+  // Sem as posições do quadro (ver `lib/kanbanOrdem`), a ordem de entrada já é a resposta.
+  if (sort.key === "manual") return [...items];
   const ler = accessors[sort.key];
   const sinal = sort.dir === "asc" ? 1 : -1;
 

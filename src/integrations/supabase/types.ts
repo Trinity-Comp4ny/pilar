@@ -5079,6 +5079,38 @@ export type Database = {
           },
         ]
       }
+      kanban_posicoes: {
+        Row: {
+          coluna: string
+          empresa_id: string
+          item_id: string
+          posicao: number
+          quadro: string
+        }
+        Insert: {
+          coluna: string
+          empresa_id?: string
+          item_id: string
+          posicao: number
+          quadro: string
+        }
+        Update: {
+          coluna?: string
+          empresa_id?: string
+          item_id?: string
+          posicao?: number
+          quadro?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kanban_posicoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       lancamento_anexos: {
         Row: {
           caminho: string

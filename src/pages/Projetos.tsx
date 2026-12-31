@@ -11,7 +11,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useAbrirCriacaoPelaUrl } from "@/hooks/useAbrirCriacaoPelaUrl";
 import { useEvidencias } from "@/hooks/useConfirmacoes";
 import { useMinhaPessoa } from "@/hooks/useMinhaPessoa";
-import { PROJECT_PRIORITY_CONFIG, type ProjectPriority } from "@/constants";
+import {} from "@/constants";
 import { type Projeto, getDeadlineStatus } from "@/types/projetos";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ProjetoFormDialog } from "@/pages/projetos/components/ProjetoFormDialog";
@@ -37,7 +37,8 @@ import { ProjetosMobileList } from "@/pages/projetos/components/ProjetosMobileLi
 import { KanbanSortControl } from "@/components/kanban/KanbanSortControl";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { FilterBar } from "@/components/filters/FilterBar";
-import { ordenarKanban, type KanbanSortAccessors, type KanbanSortKey } from "@/lib/kanbanSort";
+import { useQuadroProjetos } from "@/pages/projetos/hooks/useQuadroProjetos";
+import { type KanbanSortKey } from "@/lib/kanbanSort";
 import { ReopenProjetoDialog } from "@/pages/projetos/components/ProjetoStatusDialogs";
 import { useProjetosData } from "@/pages/projetos/hooks/useProjetosData";
 import {
@@ -63,13 +64,6 @@ import { type ProjectStatus } from "@/constants";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useQueryClient } from "@tanstack/react-query";
-
-const PROJETOS_SORT_ACESSORES: KanbanSortAccessors<Projeto> = {
-  priority: (p) => PROJECT_PRIORITY_CONFIG[p.prioridade as ProjectPriority]?.sortWeight ?? 1,
-  dueDate: (p) => p.data_previsao,
-  value: (p) => p.valor_contrato,
-  name: (p) => p.nome,
-};
 
 const VISAO_OPCOES: ViewOption<"quadro" | "lista">[] = [
   { value: "quadro", label: "Quadro", icon: LayoutGrid },
@@ -99,8 +93,8 @@ export default function ProjetosKanban() {
   }, [canViewMapa]);
   // Sem acesso a financeiro o valor do contrato vem mascarado: não oferece ordenar por ele.
   const sortKeys: KanbanSortKey[] = can("financeiro")
-    ? ["priority", "dueDate", "value", "name", "created"]
-    : ["priority", "dueDate", "name", "created"];
+    ? ["manual", "priority", "dueDate", "value", "name", "created"]
+    : ["manual", "priority", "dueDate", "name", "created"];
   // Disciplina é um nome: mudar o catálogo muda os projetos, então recarrega os dois.
   const refreshDisciplinas = () => {
     queryClient.invalidateQueries({ queryKey: ["disciplinas"] });
@@ -291,8 +285,6 @@ export default function ProjetosKanban() {
     return true;
   };
 
-  const sortProjetos = (lista: Projeto[]): Projeto[] => ordenarKanban(lista, sort, PROJETOS_SORT_ACESSORES);
-
   const filteredProjetos = useMemo(
     () => projetos.filter(matchesFilters),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -319,34 +311,16 @@ export default function ProjetosKanban() {
     [filteredProjetos, criteriosDisciplina]
   );
 
-  // Agrupa e ordena por etapa (coluna) uma única vez por render, em vez de rodar
-  // filter().sort() para cada coluna. Projetos sem etapa correspondente caem em
-  // `orfaos` (status legado sem coluna) para não sumirem da vista.
-  const etapaIds = useMemo(() => new Set(etapas.map((e) => e.id)), [etapas]);
-  const { projetosByEtapa, orfaos } = useMemo(() => {
-    const groups: Record<string, Projeto[]> = {};
-    const semColuna: Projeto[] = [];
-    for (const p of filteredProjetos) {
-      if (p.etapa_id && etapaIds.has(p.etapa_id)) (groups[p.etapa_id] ||= []).push(p);
-      else semColuna.push(p);
-    }
-    const ordenados: Record<string, Projeto[]> = {};
-    for (const key of Object.keys(groups)) ordenados[key] = sortProjetos(groups[key]);
-    return { projetosByEtapa: ordenados, orfaos: sortProjetos(semColuna) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredProjetos, sort, etapaIds]);
-
-  const getProjetosByEtapa = (etapaId: string) => projetosByEtapa[etapaId] || [];
-
-  // Mobile agrupa pelos 6 status canônicos (o status deriva do bucket da etapa).
-  const projetosByStatus = useMemo(() => {
-    const groups: Record<string, Projeto[]> = {};
-    for (const p of filteredProjetos) (groups[p.status] ||= []).push(p);
-    for (const key of Object.keys(groups)) groups[key] = sortProjetos(groups[key]);
-    return groups;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredProjetos, sort]);
-  const getProjetosByStatus = (status: string) => projetosByStatus[status] || [];
+  const { getProjetosByEtapa, orfaos, aoSoltarNoQuadro, soltarNoCelular } = useQuadroProjetos({
+    projetos,
+    filtrados: filteredProjetos,
+    etapas,
+    sort,
+    setSort,
+    canEdit,
+    moverParaEtapa,
+    onDragEnd,
+  });
 
   // ---------- Colunas (etapas) personalizáveis ----------
   const criarEtapa = async (nome: string, cor: string, bucket: ProjectStatus): Promise<boolean> => {
@@ -539,7 +513,7 @@ export default function ProjetosKanban() {
             />
           </div>
         ) : (
-          <DragDropContext onDragEnd={onDragEnd}>
+          <DragDropContext onDragEnd={aoSoltarNoQuadro}>
             <div className="flex-1 min-h-0">
               <KanbanBoard
                 etapas={etapas}
@@ -566,7 +540,10 @@ export default function ProjetosKanban() {
               <ProjetosMobileList
                 canEdit={canEdit}
                 rentabilidadeMap={rentabilidadeMap}
-                getProjetosByStatus={getProjetosByStatus}
+                etapas={etapas}
+                getProjetosByEtapa={getProjetosByEtapa}
+                orfaos={orfaos}
+                onSoltar={soltarNoCelular}
                 onCardClick={handleCardClick}
                 onEditClick={handleEditClick}
                 onDelete={handleDelete}

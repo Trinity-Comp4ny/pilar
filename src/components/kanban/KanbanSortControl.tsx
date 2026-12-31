@@ -54,17 +54,18 @@ export function KanbanSortControl({ sort, onChange, keys }: Props) {
             {sort.key === key && <Check className="ml-auto h-4 w-4 text-positive-strong" />}
           </DropdownMenuItem>
         ))}
-        <DropdownMenuSeparator />
-        {dirs.map((dir) => (
-          <DropdownMenuItem
-            key={dir}
-            onClick={() => onChange({ ...sort, dir })}
-            className={cn("text-[13px]", sort.dir === dir && "font-medium")}
-          >
-            {KANBAN_SORT_DIR_LABELS[sort.key][dir]}
-            {sort.dir === dir && <Check className="ml-auto h-4 w-4 text-positive-strong" />}
-          </DropdownMenuItem>
-        ))}
+        {sort.key !== "manual" && <DropdownMenuSeparator />}
+        {sort.key !== "manual" &&
+          dirs.map((dir) => (
+            <DropdownMenuItem
+              key={dir}
+              onClick={() => onChange({ ...sort, dir })}
+              className={cn("text-[13px]", sort.dir === dir && "font-medium")}
+            >
+              {KANBAN_SORT_DIR_LABELS[sort.key][dir]}
+              {sort.dir === dir && <Check className="ml-auto h-4 w-4 text-positive-strong" />}
+            </DropdownMenuItem>
+          ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -56,7 +56,7 @@ describe("arraste por toque no quadro do celular", () => {
     fireEvent.touchMove(card, toque(200, 900));
     fireEvent.touchEnd(card);
     fireEvent.click(card);
-    expect(onMover).toHaveBeenCalledWith("c1", "b");
+    expect(onMover).toHaveBeenCalledWith("c1", "b", null);
     expect(onClick).not.toHaveBeenCalled();
     expect(document.querySelector("[data-fantasma]")).toBeNull();
   });
@@ -110,5 +110,71 @@ describe("arraste por toque no quadro do celular", () => {
     fireEvent.touchStart(screen.getByText("Card"), toque(100, 300));
     act(() => void vi.advanceTimersByTime(ESPERA_MS));
     expect(document.querySelector("[data-fantasma]")).toBeNull();
+  });
+});
+
+describe("vaga onde o card vai cair", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const lista = (onMover: (id: string, coluna: string, antesDe: string | null) => void) => {
+    render(
+      <KanbanMobile
+        ariaLabel="Quadro"
+        onMover={onMover}
+        colunas={[
+          {
+            id: "a",
+            titulo: "A fazer",
+            cor: "bg-muted",
+            quantidade: 3,
+            children: ["c1", "c2", "c3"].map((id) => (
+              <KanbanCardToque key={id} id={id}>
+                <span>{id}</span>
+              </KanbanCardToque>
+            )),
+          },
+        ]}
+      />
+    );
+    const coluna = screen.getByRole("group", { name: "A fazer, 3" });
+    coluna.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+    // Um card a cada 100 px.
+    ["c1", "c2", "c3"].forEach((id, i) => {
+      screen.getByText(id).parentElement!.getBoundingClientRect = () =>
+        ({ top: i * 100, height: 80, left: 0, width: 300 }) as DOMRect;
+    });
+    // Referência antes de levantar: o card no ar é uma cópia com o mesmo texto.
+    const primeiro = screen.getByText("c1");
+    fireEvent.touchStart(primeiro, toque(100, 40));
+    act(() => void vi.advanceTimersByTime(ESPERA_MS));
+    return primeiro;
+  };
+
+  it("abre entre os cards e solta na segunda posição da mesma coluna", () => {
+    const onMover = vi.fn();
+    const card = lista(onMover);
+    fireEvent.touchMove(card, toque(100, 200));
+    const vaga = document.querySelector("[data-vaga]")!;
+    expect(vaga.previousElementSibling?.textContent).toBe("c2");
+    fireEvent.touchEnd(card);
+    expect(onMover).toHaveBeenCalledWith("c1", "a", "c3");
+    expect(document.querySelector("[data-vaga]")).toBeNull();
+  });
+
+  it("levar ao fim da coluna solta por último", () => {
+    const onMover = vi.fn();
+    const card = lista(onMover);
+    fireEvent.touchMove(card, toque(100, 600));
+    fireEvent.touchEnd(card);
+    expect(onMover).toHaveBeenCalledWith("c1", "a", null);
+  });
+
+  it("soltar onde já estava não move", () => {
+    const onMover = vi.fn();
+    const card = lista(onMover);
+    fireEvent.touchMove(card, toque(100, 60));
+    fireEvent.touchEnd(card);
+    expect(onMover).not.toHaveBeenCalled();
   });
 });

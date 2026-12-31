@@ -5,6 +5,11 @@ import type { ItemTrabalho } from "../useItensTrabalho";
 import type { Etapa } from "@/hooks/tarefas/useEtapas";
 import { QuadroTrabalho, type EtapaControls } from "./QuadroTrabalho";
 
+// A ordem gravada tem teste próprio (useOrdemQuadro); aqui a coluna mostra o que recebe.
+vi.mock("@/hooks/useOrdemQuadro", () => ({
+  useOrdemQuadro: () => ({ ordenar: (_: string, itens: unknown[]) => itens, soltar: vi.fn() }),
+}));
+
 /**
  * Quadro de Tarefas: colunas = etapas, cards com prioridade editável só na
  * tarefa, menu de editar/excluir, prazo atrasado destacado e ações de coluna
@@ -85,7 +90,14 @@ function renderQuadro() {
     onReordenar: vi.fn(),
   };
   render(
-    <QuadroTrabalho itens={ITENS} sort={{ key: "dueDate", dir: "asc" }} etapaControls={etapaControls} {...handlers} />
+    <QuadroTrabalho
+      itens={ITENS}
+      todos={ITENS}
+      sort={{ key: "dueDate", dir: "asc" }}
+      onSort={vi.fn()}
+      etapaControls={etapaControls}
+      {...handlers}
+    />
   );
   return { ...handlers, etapaControls, user: userEvent.setup() };
 }

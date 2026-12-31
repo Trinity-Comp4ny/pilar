@@ -21,6 +21,7 @@ type Props = {
   onEdit: (lead: Lead) => void;
   onDelete: (id: string) => void;
   onMover: (leadId: string, etapa: LeadEtapa) => void;
+  onSoltar: (leadId: string, etapaId: string, antesDe: string | null) => void;
 };
 
 /** Funil no celular: colunas lado a lado, passando com o dedo, com "Mover para" no menu do card. */
@@ -37,6 +38,7 @@ export function LeadsMobile({
   onEdit,
   onDelete,
   onMover,
+  onSoltar,
 }: Props) {
   const formatarValor = useMoneyMask();
   const colunas = etapas.map((etapa) => {
@@ -67,18 +69,5 @@ export function LeadsMobile({
     };
   });
 
-  return (
-    <KanbanMobile
-      colunas={colunas}
-      ariaLabel="Funil de leads"
-      onMover={
-        canEdit
-          ? (leadId, etapaId) => {
-              const etapa = etapas.find((e) => e.id === etapaId);
-              if (etapa) onMover(leadId, etapa);
-            }
-          : undefined
-      }
-    />
-  );
+  return <KanbanMobile colunas={colunas} ariaLabel="Funil de leads" onMover={canEdit ? onSoltar : undefined} />;
 }
