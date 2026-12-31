@@ -26,12 +26,14 @@ export function NovoAditivoProjeto({
   projetoId,
   disciplinas = [],
   origem,
+  valorInicial,
   fechar,
   criado,
 }: {
   projetoId: string;
   disciplinas?: DisciplinaAditivo[];
   origem: OrigemAditivo;
+  valorInicial?: number;
   fechar: () => void;
   criado?: (id: string) => void;
 }) {
@@ -39,7 +41,7 @@ export function NovoAditivoProjeto({
   const [descricao, setDescricao] = useState(origem.descricao ?? "");
   const [motivo, setMotivo] = useState(origem.motivo ?? "");
   const [disciplinaId, setDisciplina] = useState(origem.disciplinaId ?? "");
-  const [valor, setValor] = useState("");
+  const [valor, setValor] = useState(valorInicial ? formatCurrency(valorInicial) : "");
   const valorNumerico = parseCurrencyString(valor);
   const podeSalvar = !!descricao.trim() && !!motivo.trim() && valorNumerico > 0;
 

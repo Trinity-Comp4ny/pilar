@@ -36,6 +36,8 @@ type Props = {
   onResponderDeNovo?: () => void;
   /** De onde saíram os números. */
   fontes?: string[];
+  /** Resposta tirada de um arquivo: "do PDF". */
+  lidoDe?: string;
 };
 
 /** Barra da resposta: copiar, joinhas e responder de novo. O voto fica guardado com a mensagem. */
@@ -47,6 +49,7 @@ export function AcoesDaResposta({
   onAvaliar,
   onResponderDeNovo,
   fontes,
+  lidoDe,
 }: Props) {
   const [perguntando, setPerguntando] = useState(false);
   const [agradeceu, setAgradeceu] = useState(false);
@@ -80,6 +83,8 @@ export function AcoesDaResposta({
     </button>
   );
 
+  const origem = lidoDe ? `Lido ${lidoDe}` : fontes?.length ? `Consultou ${fontes.join(", ")}` : null;
+
   return (
     <div>
       <div className="-ml-2 flex items-center max-md:-ml-3">
@@ -91,9 +96,7 @@ export function AcoesDaResposta({
             <RotateCw className="h-4 w-4" />
           </button>
         )}
-        {fontes && fontes.length > 0 && (
-          <span className="ml-1.5 min-w-0 truncate text-xs text-muted-foreground">Consultou {fontes.join(", ")}</span>
-        )}
+        {origem && <span className="ml-1.5 min-w-0 truncate text-xs text-muted-foreground">{origem}</span>}
       </div>
       {perguntando && (
         <div ref={motivosRef} className="chega mt-1 flex flex-wrap items-center gap-2 pb-1">

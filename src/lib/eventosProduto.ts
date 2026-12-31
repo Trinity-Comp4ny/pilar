@@ -87,6 +87,7 @@ export type EventoProduto =
   | "inicio_agentes_abrir"
   | "inicio_resumo_exibido"
   | "ia_mensagem_enviada"
+  | "ia_arquivo_enviado"
   | "ia_acao_confirmada"
   | "ia_acao_cancelada"
   | "ia_sugestao_usada"

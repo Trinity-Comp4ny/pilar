@@ -3,18 +3,14 @@ import { NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
-  Building2,
   Check,
   Coins,
   FileText,
   Flag,
-  Landmark,
   Layers,
   LayoutGrid,
   RotateCcw,
   Tag,
-  Truck,
-  User,
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -25,25 +21,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
-import { formatCNPJ, formatCPF, formatDocument, formatPhone } from "@/lib/maskUtils";
 import { formatCurrency, formatCurrencyInput, parseCurrencyString } from "@/lib/currencyUtils";
+import type { EntidadeComFormulario } from "@/components/cadastro/FormulariosDoApp";
 import { msgErro } from "./erros";
 import type { Draft, DraftCampos, Entidade } from "./useChat";
 
 import { BusyMark } from "@/components/motion/BusyMark";
 
-type FieldType =
-  | "text"
-  | "textarea"
-  | "number"
-  | "currency"
-  | "phone"
-  | "cpf"
-  | "cnpj"
-  | "cpfcnpj"
-  | "date"
-  | "select"
-  | "selectSource";
+type FieldType = "text" | "textarea" | "number" | "currency" | "date" | "select" | "selectSource";
 type SourceKey = "clientes" | "leads" | "projetos";
 
 type Field = {
@@ -64,36 +49,13 @@ function tituloCriado(titulo: string): string {
 
 type EntConfig = { titulo: string; icon: LucideIcon; verbo: string; link: string; fields: Field[] };
 
-const CONFIG: Partial<Record<Entidade, EntConfig>> = {
-  cliente: {
-    titulo: "Novo cliente",
-    icon: Building2,
-    verbo: "Criar cliente",
-    link: "/clientes",
-    fields: [
-      { key: "nome", label: "Nome", type: "text", required: true },
-      { key: "sobrenome", label: "Sobrenome", type: "text" },
-      { key: "cpf_cnpj", label: "CPF/CNPJ", type: "cpfcnpj" },
-      { key: "email", label: "E-mail", type: "text" },
-      { key: "contato", label: "Contato", type: "phone" },
-      { key: "tipo_nf", label: "Tipo NF", type: "select", options: ["servico", "produto", "misto"] },
-      { key: "origem", label: "Origem", type: "text" },
-      { key: "endereco", label: "Endereço", type: "text", full: true },
-    ],
-  },
-  fornecedor: {
-    titulo: "Novo fornecedor",
-    icon: Truck,
-    verbo: "Criar fornecedor",
-    link: "/fornecedores",
-    fields: [
-      { key: "nome", label: "Nome", type: "text", required: true },
-      { key: "cnpj", label: "CNPJ", type: "cnpj" },
-      { key: "contato", label: "Contato", type: "phone" },
-      { key: "telefone", label: "Telefone", type: "phone" },
-      { key: "email", label: "E-mail", type: "text" },
-    ],
-  },
+/**
+ * Só o que não tem formulário próprio no app. Entidade com formulário (`InicialPorEntidade`) fica
+ * de fora pelo tipo: campo escrito à mão aqui descasaria da tela no primeiro ajuste.
+ */
+export type EntidadeSimples = Exclude<Entidade, EntidadeComFormulario | "folha">;
+
+const CONFIG: Record<EntidadeSimples, EntConfig> = {
   categoria: {
     titulo: "Nova categoria",
     icon: Tag,
@@ -102,18 +64,6 @@ const CONFIG: Partial<Record<Entidade, EntConfig>> = {
     fields: [
       { key: "nome", label: "Nome", type: "text", required: true },
       { key: "tipo", label: "Tipo", type: "select", options: ["Receita", "Despesa"], required: true },
-    ],
-  },
-  conta: {
-    titulo: "Nova conta bancária",
-    icon: Landmark,
-    verbo: "Cadastrar conta",
-    link: "/financeiro",
-    fields: [
-      { key: "nome", label: "Nome", type: "text", required: true },
-      { key: "banco", label: "Banco", type: "text", required: true },
-      { key: "saldo_inicial", label: "Saldo inicial", type: "currency" },
-      { key: "chave_pix", label: "Chave PIX", type: "text" },
     ],
   },
   centro_custo: {
@@ -125,23 +75,6 @@ const CONFIG: Partial<Record<Entidade, EntConfig>> = {
       { key: "nome", label: "Nome", type: "text", required: true },
       { key: "codigo", label: "Código", type: "text" },
       { key: "descricao", label: "Descrição", type: "textarea", full: true },
-    ],
-  },
-  pessoa: {
-    titulo: "Nova pessoa",
-    icon: User,
-    verbo: "Cadastrar pessoa",
-    link: "/equipe",
-    fields: [
-      { key: "primeiro_nome", label: "Primeiro nome", type: "text", required: true },
-      { key: "sobrenome", label: "Sobrenome", type: "text", required: true },
-      { key: "email", label: "E-mail", type: "text", required: true },
-      { key: "cargo", label: "Cargo", type: "text" },
-      { key: "cpf", label: "CPF", type: "cpf" },
-      { key: "telefone", label: "Telefone", type: "phone" },
-      { key: "tipo_contrato", label: "Contrato", type: "select", options: ["PJ", "CLT", "estagio", "freelancer"] },
-      { key: "salario_fixo", label: "Salário fixo", type: "currency" },
-      { key: "valor_m2", label: "Valor por m²", type: "currency" },
     ],
   },
   proposta: {
@@ -209,7 +142,7 @@ const CONFIG: Partial<Record<Entidade, EntConfig>> = {
 type Props = {
   index: number;
   draft: Draft;
-  entidade: Entidade;
+  entidade: EntidadeSimples;
   onConfirmar: (runId: string, entidade: Entidade, campos: DraftCampos) => Promise<string | undefined>;
   onCancelar: (runId: string) => Promise<void>;
   onDesfazer: (runId: string, entidade: Entidade, entityId: string) => Promise<void>;
@@ -226,7 +159,7 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
   const [desfazendo, setDesfazendo] = useState(false);
 
   const sources = useMemo(
-    () => new Set((cfg?.fields ?? []).filter((f) => f.type === "selectSource").map((f) => f.source!)),
+    () => new Set(cfg.fields.filter((f) => f.type === "selectSource").map((f) => f.source!)),
     [cfg]
   );
 
@@ -257,7 +190,7 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
   // Inicializa displays de moeda e resolve dicas *_nome -> *_id quando as listas chegam.
   useEffect(() => {
     const d: Record<string, string> = {};
-    for (const f of cfg?.fields ?? []) {
+    for (const f of cfg.fields) {
       if (f.type === "currency" && campos[f.key] != null) d[f.key] = formatCurrency(Number(campos[f.key]));
     }
     setDisplay(d);
@@ -268,7 +201,7 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
     if (!listas.data) return;
     setForm((prev) => {
       const next = { ...prev };
-      for (const f of cfg?.fields ?? []) {
+      for (const f of cfg.fields) {
         if (f.type === "selectSource" && !next[f.key] && f.hintKey && f.source) {
           const hint = String(campos[f.hintKey] ?? "").toLowerCase();
           if (hint) {
@@ -284,7 +217,6 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listas.data]);
 
-  if (!cfg) return null;
   const Icon = cfg.icon;
 
   const criar = async () => {
@@ -371,10 +303,6 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
   }
 
   const setMasked = (f: Field, raw: string) => {
-    if (f.type === "phone") return setForm((p) => ({ ...p, [f.key]: formatPhone(raw) }));
-    if (f.type === "cpf") return setForm((p) => ({ ...p, [f.key]: formatCPF(raw) }));
-    if (f.type === "cnpj") return setForm((p) => ({ ...p, [f.key]: formatCNPJ(raw) }));
-    if (f.type === "cpfcnpj") return setForm((p) => ({ ...p, [f.key]: formatDocument(raw) }));
     if (f.type === "number") return setForm((p) => ({ ...p, [f.key]: raw === "" ? undefined : Number(raw) }));
     if (f.type === "currency") {
       const masked = raw ? formatCurrencyInput(raw) : "";
@@ -467,15 +395,7 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
             <Input
               id={fieldId(f.key)}
               type={f.type === "number" ? "number" : "text"}
-              inputMode={
-                f.type === "currency" ||
-                f.type === "cpf" ||
-                f.type === "cnpj" ||
-                f.type === "cpfcnpj" ||
-                f.type === "phone"
-                  ? "numeric"
-                  : undefined
-              }
+              inputMode={f.type === "currency" ? "numeric" : undefined}
               value={displayVal}
               onChange={(e) => setMasked(f, e.target.value)}
               disabled={salvando}

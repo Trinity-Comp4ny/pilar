@@ -16,7 +16,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { type Projeto, type ProjetoDisciplinaDB } from "@/types/projetos";
 import { type TemplateProjeto } from "@/hooks/useTemplates";
 import type { FluxoDisciplinas } from "@/types/fluxoDisciplinas";
-import { useProjetoForm } from "./useProjetoForm";
+import { useProjetoForm, type ProjetoInicial } from "./useProjetoForm";
 import { EstadoSelectItems } from "./EstadoSelectItems";
 import { PrioridadeSelect } from "./PrioridadeSelect";
 import { PlacaSelect } from "@/components/placa/PlacaSelect";
@@ -41,7 +41,9 @@ interface ProjetoFormDialogProps {
   templatesData: TemplateProjeto[];
   fluxosData?: FluxoDisciplinas[];
   currentUser: { name: string; email: string } | null;
-  onSaved: () => void;
+  /** Projeto novo que já nasce preenchido (vem do chat dos agentes). */
+  inicial?: ProjetoInicial;
+  onSaved: (id?: string) => void;
   /** Disciplinas existentes do banco (usadas em modo edição para exibição read-only) */
   existingDisciplinas?: ProjetoDisciplinaDB[];
 }
@@ -64,6 +66,7 @@ export function ProjetoFormDialog({
   templatesData,
   fluxosData = [],
   currentUser,
+  inicial,
   onSaved,
   existingDisciplinas: existingDisciplinasProp,
 }: ProjetoFormDialogProps) {
@@ -102,6 +105,7 @@ export function ProjetoFormDialog({
     templatesData,
     fluxosData,
     currentUser,
+    inicial,
     onSaved,
   });
   const porEtapa = !form.isEditMode && form.tipoCobranca === "etapas";

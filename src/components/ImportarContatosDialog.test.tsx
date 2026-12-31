@@ -44,6 +44,18 @@ beforeEach(() => {
 });
 
 describe("ImportarContatosDialog", () => {
+  it("arquivo que veio da conversa já abre conferido", async () => {
+    const csv = "Nome;CNPJ\nBeto;";
+    const arquivo = new File([csv], "lista.csv");
+    Object.defineProperty(arquivo, "arrayBuffer", { value: async () => new TextEncoder().encode(csv).buffer });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ImportarContatosDialog tipo="clientes" onClose={onClose} arquivoInicial={arquivo} />
+      </QueryClientProvider>
+    );
+    expect(await screen.findByText(/Vai entrar: 1 cliente/)).toBeInTheDocument();
+  });
+
   it("mostra o que entra e grava tudo num insert só", async () => {
     montar("clientes");
     subir("clientes", "Nome;CNPJ\nAna;\nHorizonte;11.222.333/0001-81\nBeto;");

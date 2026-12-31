@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { DesbloqueioNivel } from "@/components/trial/DesbloqueioNivel";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
+import { useArquivoInicial } from "@/hooks/useArquivoInicial";
 import { usePermissions } from "@/hooks/usePermissions";
 import { analytics } from "@/lib/analytics";
 import { formatDateLocal } from "@/lib/businessDays";
@@ -32,10 +33,13 @@ interface Props {
   /** Nomes dos projetos que já existem, para apontar repetidos. */
   existentes: string[];
   fluxos: FluxoDisciplinaTemplate[][];
+  /** Planilha ou proposta já escolhida em outra tela: abre lida. */
+  arquivoInicial?: File;
+  onImportado?: () => void;
 }
 
 /** Trazer o que já existe (SPEC 202): planilha de projetos ou proposta em PDF. A pessoa confere e só então cria. */
-export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos }: Props) {
+export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos, arquivoInicial, onImportado }: Props) {
   const entrada = useRef<HTMLInputElement>(null);
   const { can, isAdmin } = usePermissions();
   const veValor = can("financeiro");
@@ -91,6 +95,8 @@ export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos 
     }
   };
 
+  useArquivoInicial(arquivoInicial, true, escolher);
+
   const alternar = (ids: string[], marcar: boolean) =>
     setMarcados((atual) => {
       const novo = new Set(atual);
@@ -126,6 +132,7 @@ export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos 
         limite_atingido: Boolean(r.capacidade),
       });
       avisar(r);
+      if (r.criados.length > 0) onImportado?.();
       // O que já entrou sai da lista: tentar de novo não duplica.
       const restam = projetos.filter((p) => !r.criados.includes(p.id));
       if (r.capacidade) {

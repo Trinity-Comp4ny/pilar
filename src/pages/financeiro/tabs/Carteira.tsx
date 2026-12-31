@@ -5,9 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useState } from "react";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { formatValorToInput } from "@/lib/currencyUtils";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { FinanceErrorState } from "../components/FinanceErrorState";
@@ -23,13 +21,8 @@ import { FaturasCartaoTable } from "../components/FaturasCartaoTable";
 import { FaturaDetailDialog } from "../components/FaturaDetailDialog";
 import { FaturaPagamentoDialog } from "../components/FaturaPagamentoDialog";
 import { vencimentoRelativo } from "../components/faturaHelpers";
-import {
-  useContasResumo,
-  useCartoesResumoDetalhado,
-  useContasCartoesMutations,
-  type ContaItem,
-  type CartaoItem,
-} from "../hooks/useContasCartoes";
+import { useContasResumo, useCartoesResumoDetalhado, useContasCartoesMutations } from "../hooks/useContasCartoes";
+import { useCarteiraForm } from "../hooks/useCarteiraForm";
 import { useMaquininhas } from "@/hooks/useMaquininhas";
 import type { Maquininha } from "@/lib/maquininha";
 import { useCaixaDasObras } from "../hooks/useCaixaDasObras";
@@ -54,7 +47,7 @@ export default function Carteira() {
   const cartoesQuery = useCartoesResumoDetalhado();
   const faturasPendentesQuery = useFaturasPendentes();
   const { data: contasSimples = [] } = useContas();
-  const { saveConta, saveCartao, deleteConta, deleteCartao } = useContasCartoesMutations();
+  const { deleteConta, deleteCartao } = useContasCartoesMutations();
 
   const contas = contasQuery.data ?? [];
   const cartoes = cartoesQuery.data ?? [];
@@ -69,12 +62,6 @@ export default function Carteira() {
     void faturasPendentesQuery.refetch();
     if (veObras) void obrasQuery.refetch();
   };
-
-  const [isNewCartaoOpen, setIsNewCartaoOpen] = useState(false);
-  const [isNewContaOpen, setIsNewContaOpen] = useState(false);
-
-  const [selectedCartao, setSelectedCartao] = useState<CartaoItem | null>(null);
-  const [selectedConta, setSelectedConta] = useState<ContaItem | null>(null);
 
   // Pelo id: depois de editar, o painel mostra o que acabou de ser salvo.
   const [painel, setPainel] = useState<{ tipo: keyof typeof EXCLUSAO; id: string } | null>(null);
@@ -107,68 +94,7 @@ export default function Carteira() {
     setIsFaturaPagamentoOpen(true);
   };
 
-  // Form States
-  const [nome, setNome] = useState("");
-  const [banco, setBanco] = useState("");
-  const [saldoInicial, setSaldoInicial] = useState("");
-  const [chavePix, setChavePix] = useState("");
-  const [contaErrors, setContaErrors] = useState<Record<string, boolean>>({});
-  const [diaFechamento, setDiaFechamento] = useState("");
-  const [diaVencimento, setDiaVencimento] = useState("");
-  const [limite, setLimite] = useState("");
-  const [contaPagamentoId, setContaPagamentoId] = useState("");
-  const [tipoCartao, setTipoCartao] = useState<"credito" | "debito">("credito");
-
-  const resetForm = () => {
-    setNome("");
-    setBanco("");
-    setSaldoInicial("");
-    setChavePix("");
-    setContaErrors({});
-    setDiaFechamento("");
-    setDiaVencimento("");
-    setLimite("");
-    setContaPagamentoId("");
-    setTipoCartao("credito");
-    setSelectedConta(null);
-    setSelectedCartao(null);
-  };
-
-  const handleSaveConta = () => {
-    const errors = { nome: !nome, banco: !banco, saldoInicial: false };
-    setContaErrors(errors);
-    if (errors.nome || errors.banco) {
-      toast.error("Campos obrigatórios", { description: "Preencha todos os campos marcados com *" });
-      return;
-    }
-
-    saveConta.mutate(
-      { selected: selectedConta, nome, banco, saldoInicial, chavePix },
-      {
-        onSuccess: () => {
-          setIsNewContaOpen(false);
-          resetForm();
-        },
-      }
-    );
-  };
-
-  const handleSaveCartao = () => {
-    if (!nome || !diaFechamento || !diaVencimento) {
-      toast.error("Campos obrigatórios", { description: "Preencha nome, fechamento e vencimento" });
-      return;
-    }
-
-    saveCartao.mutate(
-      { selected: selectedCartao, nome, tipoCartao, diaFechamento, diaVencimento, limite, contaPagamentoId },
-      {
-        onSuccess: () => {
-          setIsNewCartaoOpen(false);
-          resetForm();
-        },
-      }
-    );
-  };
+  const { conta: contaForm, cartao: cartaoForm } = useCarteiraForm();
 
   const confirmDelete = () => {
     if (!deleteTarget) return;
@@ -182,33 +108,6 @@ export default function Carteira() {
     } else {
       deleteCartao.mutate(id, { onSuccess: fecharPainel });
     }
-  };
-
-  const openEditConta = (conta: ContaItem) => {
-    setSelectedConta(conta);
-    setNome(conta.nome);
-    setBanco(conta.banco);
-    setChavePix(conta.chave_pix ?? "");
-    setSaldoInicial(formatValorToInput(conta.saldo_inicial ?? 0));
-    setIsNewContaOpen(true);
-  };
-
-  // Criar cartão a partir de uma conta: já vincula a conta de pagamento.
-  const openNewCartaoParaConta = (conta: ContaItem) => {
-    resetForm();
-    setContaPagamentoId(conta.id);
-    setIsNewCartaoOpen(true);
-  };
-
-  const openEditCartao = (cartao: CartaoItem) => {
-    setSelectedCartao(cartao);
-    setNome(cartao.nome);
-    setDiaFechamento(cartao.dia_fechamento.toString());
-    setDiaVencimento(cartao.dia_vencimento.toString());
-    setLimite(formatValorToInput(cartao.limite ?? 0));
-    setContaPagamentoId(cartao.conta_pagamento_id || "__none__");
-    setTipoCartao((cartao.tipo as "credito" | "debito") ?? "credito");
-    setIsNewCartaoOpen(true);
   };
 
   // Cartões pagos pela conta selecionada (mini-lista no painel da conta)
@@ -233,33 +132,7 @@ export default function Carteira() {
             maquininhas={maquininhas}
             onConta={(id) => setPainel({ tipo: "conta", id })}
             onMaquininha={(id) => setPainel({ tipo: "maquininha", id })}
-            adicionarConta={
-              canEdit ? (
-                <ContaFormDialog
-                  open={isNewContaOpen}
-                  onOpenChange={(open) => {
-                    setIsNewContaOpen(open);
-                    if (!open) resetForm();
-                  }}
-                  onAddClick={() => {
-                    resetForm();
-                    setIsNewContaOpen(true);
-                  }}
-                  selectedConta={selectedConta}
-                  nome={nome}
-                  setNome={setNome}
-                  banco={banco}
-                  setBanco={setBanco}
-                  saldoInicial={saldoInicial}
-                  setSaldoInicial={setSaldoInicial}
-                  chavePix={chavePix}
-                  setChavePix={setChavePix}
-                  contaErrors={contaErrors}
-                  setContaErrors={setContaErrors}
-                  onSave={handleSaveConta}
-                />
-              ) : null
-            }
+            adicionarConta={canEdit ? <ContaFormDialog {...contaForm.props} onAddClick={contaForm.nova} /> : null}
             adicionarMaquininha={
               canEdit ? (
                 <Button variant="outline" size="sm" onClick={() => setMaquininhaForm({ aberto: true, alvo: null })}>
@@ -277,15 +150,7 @@ export default function Carteira() {
             onPagar={openFaturaPagamento}
             adicionar={
               canEdit ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  data-tour="onb-novo-cartao"
-                  onClick={() => {
-                    resetForm();
-                    setIsNewCartaoOpen(true);
-                  }}
-                >
+                <Button variant="outline" size="sm" data-tour="onb-novo-cartao" onClick={() => cartaoForm.novo()}>
                   <Plus className="mr-1 h-4 w-4" /> Adicionar cartão
                 </Button>
               ) : null
@@ -317,7 +182,7 @@ export default function Carteira() {
               <ContaDetailPanel
                 conta={panelConta}
                 canEdit={canEdit}
-                onEdit={() => openEditConta(panelConta)}
+                onEdit={() => contaForm.editar(panelConta)}
                 onDelete={() => setDeleteTarget({ type: "conta", id: panelConta.id, nome: panelConta.nome })}
               />
               <div className="border-t pt-5">
@@ -330,7 +195,7 @@ export default function Carteira() {
                       variant="outline"
                       size="xs"
                       className="text-sm"
-                      onClick={() => openNewCartaoParaConta(panelConta)}
+                      onClick={() => cartaoForm.novo(panelConta.id)}
                     >
                       <Plus className="h-4 w-4 mr-1" /> Adicionar cartão
                     </Button>
@@ -383,7 +248,7 @@ export default function Carteira() {
                 cartao={panelCartao}
                 contas={contas}
                 canEdit={canEdit}
-                onEdit={() => openEditCartao(panelCartao)}
+                onEdit={() => cartaoForm.editar(panelCartao)}
                 onDelete={() => setDeleteTarget({ type: "cartao", id: panelCartao.id, nome: panelCartao.nome })}
               />
               <div className="border-t pt-5">
@@ -401,30 +266,7 @@ export default function Carteira() {
         </SheetContent>
       </Sheet>
 
-      {canEdit && (
-        <CartaoFormDialog
-          open={isNewCartaoOpen}
-          onOpenChange={(open) => {
-            setIsNewCartaoOpen(open);
-            if (!open) resetForm();
-          }}
-          selectedCartao={selectedCartao}
-          contas={contas}
-          nome={nome}
-          setNome={setNome}
-          tipoCartao={tipoCartao}
-          setTipoCartao={setTipoCartao}
-          diaFechamento={diaFechamento}
-          setDiaFechamento={setDiaFechamento}
-          diaVencimento={diaVencimento}
-          setDiaVencimento={setDiaVencimento}
-          limite={limite}
-          setLimite={setLimite}
-          contaPagamentoId={contaPagamentoId}
-          setContaPagamentoId={setContaPagamentoId}
-          onSave={handleSaveCartao}
-        />
-      )}
+      {canEdit && <CartaoFormDialog {...cartaoForm.props} contas={contas} />}
 
       {canEdit && (
         <MaquininhaFormDialog

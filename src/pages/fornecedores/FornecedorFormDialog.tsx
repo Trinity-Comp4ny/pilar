@@ -19,11 +19,20 @@ interface Props {
   /** Sem fornecedor, o formulário cadastra um novo. */
   fornecedor: (LinhaFornecedor & { id: string }) | null;
   categoriasConhecidas: string[];
-  onSalvo: () => void;
+  /** Cadastro novo que já nasce preenchido (vem do chat dos agentes). */
+  inicial?: Partial<FormState>;
+  onSalvo: (id?: string) => void;
 }
 
 /** Cadastro e edição. Quem abre troca a `key` a cada abertura: o formulário nasce preenchido e limpo de erro. */
-export function FornecedorFormDialog({ open, onOpenChange, fornecedor, categoriasConhecidas, onSalvo }: Props) {
+export function FornecedorFormDialog({
+  open,
+  onOpenChange,
+  fornecedor,
+  categoriasConhecidas,
+  inicial,
+  onSalvo,
+}: Props) {
   const [form, setForm] = useState<FormState>(() =>
     fornecedor
       ? {
@@ -34,7 +43,12 @@ export function FornecedorFormDialog({ open, onOpenChange, fornecedor, categoria
           telefone: fornecedor.telefone ? formatPhone(fornecedor.telefone) : "",
           categorias: fornecedor.categorias,
         }
-      : EMPTY_FORM
+      : {
+          ...EMPTY_FORM,
+          ...inicial,
+          cnpj: formatCNPJ(inicial?.cnpj ?? ""),
+          telefone: formatPhone(inicial?.telefone ?? ""),
+        }
   );
   const [novaCategoria, setNovaCategoria] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -84,6 +98,7 @@ export function FornecedorFormDialog({ open, onOpenChange, fornecedor, categoria
     if (!validateForm()) return;
 
     setIsSaving(true);
+    let id = fornecedor?.id;
     try {
       const cnpjRaw = onlyDigits(form.cnpj) || null;
       const telefoneRaw = onlyDigits(form.telefone) || null;
@@ -103,20 +118,25 @@ export function FornecedorFormDialog({ open, onOpenChange, fornecedor, categoria
         if (error) throw error;
         toast.success("Fornecedor atualizado");
       } else {
-        const { error } = await supabase.from("fornecedores").insert({
-          nome: form.nome.trim(),
-          cnpj: cnpjRaw,
-          contato: form.contato.trim() || null,
-          email: form.email.trim() || null,
-          telefone: telefoneRaw,
-          categorias: form.categorias,
-          empresa_id: (await supabase.rpc("get_user_empresa_id")).data,
-        } as never);
+        const { data: criado, error } = await supabase
+          .from("fornecedores")
+          .insert({
+            nome: form.nome.trim(),
+            cnpj: cnpjRaw,
+            contato: form.contato.trim() || null,
+            email: form.email.trim() || null,
+            telefone: telefoneRaw,
+            categorias: form.categorias,
+            empresa_id: (await supabase.rpc("get_user_empresa_id")).data,
+          } as never)
+          .select("id")
+          .single();
         if (error) throw error;
+        id = criado?.id;
         toast.success("Fornecedor adicionado");
       }
       onOpenChange(false);
-      onSalvo();
+      onSalvo(id);
     } catch (err) {
       // PostgrestError é objeto plano (não `instanceof Error`): ler a mensagem por getRawErrorMessage,
       // senão o CNPJ duplicado (fornecedores_unique_empresa_cnpj) caía no aviso genérico.

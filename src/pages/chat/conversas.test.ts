@@ -70,3 +70,16 @@ describe("paraMensagem", () => {
     expect(paraMensagem(linha({ cadastro_run_id: "r9" }), new Map()).cadastroRunId).toBe("r9");
   });
 });
+
+it("arquivo da conversa volta como nome, sem as opções", () => {
+  const arquivo = { nome: "a.pdf", tipo: "pdf", detalhe: "PDF, 1 KB" };
+  expect(paraMensagem({ id: "1", role: "user", content: "x", meta: { arquivo } } as never, new Map())).toMatchObject({
+    arquivo,
+  });
+  const resposta = paraMensagem(
+    { id: "2", role: "assistant", content: "y", meta: { lido_de: "do PDF" } } as never,
+    new Map()
+  );
+  expect(resposta.lidoDe).toBe("do PDF");
+  expect(resposta.leitura).toBeUndefined();
+});

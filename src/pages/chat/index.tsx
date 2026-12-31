@@ -28,8 +28,10 @@ import { PendenciasTab } from "./PendenciasTab";
 import { Pensando } from "./Pensando";
 import { RascunhoCard } from "./RascunhoCard";
 import { ServicosTab } from "./ServicosTab";
+import { useArquivos } from "./useArquivos";
 import { useChat } from "./useChat";
 import { useConversas } from "./useConversas";
+import { useSoltarArquivo } from "./useSoltarArquivo";
 
 /** Espaço da barra flutuante do celular (BottomNav), que fica por cima desta tela fixa. */
 const FOLGA_DA_BARRA = "max-md:pb-[calc(5.25rem+env(safe-area-inset-bottom))]";
@@ -46,6 +48,8 @@ export default function ChatPage() {
   const chat = useChat();
   const { messages, loading, etapa, abrindo, saldo, sessionId } = chat;
   const { data: conversas } = useConversas();
+  const arquivos = useArquivos(chat);
+  const { arrastando, eventos } = useSoltarArquivo(arquivos.anexar);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const pedida = searchParams.get("aba");
@@ -100,12 +104,17 @@ export default function ChatPage() {
   const pertoDoFimRef = useRef(true);
   const [mostrarDescer, setMostrarDescer] = useState(false);
 
+  const topoRef = useRef(0);
+
   const aoRolar = () => {
     const el = scrollRef.current;
     if (!el) return;
     const perto = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
-    pertoDoFimRef.current = perto;
-    setMostrarDescer(!perto);
+    // Só subir solta do fim: a descida automática passa por aqui no caminho, antes de chegar.
+    if (perto) pertoDoFimRef.current = true;
+    else if (el.scrollTop < topoRef.current) pertoDoFimRef.current = false;
+    topoRef.current = el.scrollTop;
+    setMostrarDescer(!perto && !pertoDoFimRef.current);
   };
 
   const descer = (behavior: ScrollBehavior = "smooth") => {
@@ -118,7 +127,7 @@ export default function ChatPage() {
     if (pertoDoFimRef.current) descer();
   }, [messages, loading]);
 
-  // Teclado abrindo ou caixa crescendo encolhem a conversa: quem estava no fim continua no fim.
+  // Teclado abrindo encolhe a conversa, e card que carrega depois a faz crescer: quem estava no fim continua no fim.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -126,6 +135,7 @@ export default function ChatPage() {
       if (pertoDoFimRef.current) el.scrollTo({ top: el.scrollHeight, behavior: "instant" });
     });
     observador.observe(el);
+    if (el.firstElementChild) observador.observe(el.firstElementChild);
     return () => observador.disconnect();
   }, [aba]);
   // Trocar de conversa cai direto no fim, sem percorrer a conversa inteira.
@@ -136,9 +146,19 @@ export default function ChatPage() {
     pertoDoFimRef.current = true;
     void chat.send(texto, contexto);
   };
+  /** Quem tocou numa opção do arquivo quer ver a ficha que ela abre. */
+  const chatDaTela = {
+    ...chat,
+    responderLocal: (resposta: Parameters<typeof chat.responderLocal>[0]) => {
+      pertoDoFimRef.current = true;
+      chat.responderLocal(resposta);
+    },
+  };
   const enviarCaixa = () => {
-    if (!input.trim() || loading) return;
-    enviar(input);
+    if (loading || !(input.trim() || arquivos.anexo)) return;
+    pertoDoFimRef.current = true;
+    if (arquivos.anexo) arquivos.enviar(input);
+    else enviar(input);
     setInput("");
   };
 
@@ -148,6 +168,7 @@ export default function ChatPage() {
   };
   const nova = () => {
     chat.reset();
+    arquivos.tirar();
     setAgente(null);
     irParaConversa();
   };
@@ -199,6 +220,10 @@ export default function ChatPage() {
       projetos={projetos}
       projetoAtivo={projetoAtivo}
       onProjeto={setProjetoAtivo}
+      anexo={arquivos.anexo && { nome: arquivos.anexo.arquivo.name, ...arquivos.anexo }}
+      onAnexo={arquivos.anexar}
+      onTirarAnexo={arquivos.tirar}
+      podeSoltar={!isMobile}
     />
   );
 
@@ -224,8 +249,14 @@ export default function ChatPage() {
         left: sidebarOffset(state, isMobile),
         ...(comTeclado ? { top: area.top, height: area.height, bottom: "auto" } : { top: "var(--faixas-h, 0px)" }),
       }}
+      {...(aba === "conversar" && eventos)}
     >
       <PainelDaPagina>{painel}</PainelDaPagina>
+      {arrastando && aba === "conversar" && (
+        <div className="pointer-events-none absolute inset-3 z-10 grid place-items-center rounded-lg border-2 border-dashed border-ink/40 bg-background/90">
+          <p className="text-base font-medium text-ink">Solte o arquivo aqui</p>
+        </div>
+      )}
 
       {isMobile ? (
         <header className="flex h-14 shrink-0 items-center gap-1 px-1.5">
@@ -303,7 +334,7 @@ export default function ChatPage() {
               >
                 {messages.map((m, i) =>
                   m.role === "user" ? (
-                    <MensagemDoUsuario key={m.id} texto={m.content} />
+                    <MensagemDoUsuario key={m.id} texto={m.content} arquivo={m.arquivo} />
                   ) : (
                     <MensagemDoAgente
                       key={m.id}
@@ -312,11 +343,14 @@ export default function ChatPage() {
                       pergunta={perguntaDe(i)}
                       ocupado={loading}
                       chegando={textoChegando && m === ultima}
-                      rascunho={m.draft && <RascunhoCard indice={i} draft={m.draft} chat={chat} />}
-                      chat={chat}
+                      rascunho={m.draft && <RascunhoCard indice={i} draft={m.draft} chat={chatDaTela} />}
+                      chat={chatDaTela}
                       onRefazer={() => enviar(perguntaDe(i))}
                       onResponderDeNovo={
-                        m === ultima && !loading ? () => void chat.responderDeNovo(contexto) : undefined
+                        // Arquivo já lido não tem o que refazer: o conteúdo não foi para o agente.
+                        m === ultima && !loading && !m.lidoDe && !m.leitura
+                          ? () => void chat.responderDeNovo(contexto)
+                          : undefined
                       }
                     />
                   )

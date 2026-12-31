@@ -27,7 +27,10 @@ vi.mock("@/integrations/supabase/client", async () => {
       from: chain.from,
       rpc: h.rpc,
       functions: { invoke: h.invoke },
-      auth: { getSession: async () => ({ data: { session: h.token ? { access_token: h.token } : null } }) },
+      auth: {
+        getUser: async () => ({ data: { user: { id: "u1" } } }),
+        getSession: async () => ({ data: { session: h.token ? { access_token: h.token } : null } }),
+      },
     },
   };
 });
@@ -589,5 +592,86 @@ describe("useChat: histórico e etapas", () => {
     await act(() => result.current.responderDeNovo());
     expect(result.current.messages.map((m) => m.content)).toEqual(["quantos projetos?", "segunda"]);
     expect(JSON.parse(h.fetch.mock.calls[1][1].body).message).toBe("quantos projetos?");
+  });
+});
+
+describe("turno local (arquivo lido na tela)", () => {
+  const pedido = { content: "O que dá?", arquivo: { nome: "a.pdf", tipo: "pdf" as const, detalhe: "PDF, 1 KB" } };
+  const gravados = () => h.calls.filter((c) => c.op === "insert").map((c) => [c.table, c.payload]);
+
+  it("mostra a etapa, responde e grava a troca no histórico sem chamar o agente", async () => {
+    h.rpc.mockResolvedValue({ data: "emp-1", error: null });
+    h.resolve = (q) => ({ data: q.op === "insert" ? { id: q.table === "chat_sessions" ? "s9" : "m9" } : null });
+    const { result } = renderHook(() => useChat());
+    let soltar!: () => void;
+    let turno!: Promise<void>;
+    act(() => {
+      turno = result.current.turnoLocal(pedido, async (contar) => {
+        contar({ texto: "Lendo" });
+        await new Promise<void>((ok) => (soltar = ok));
+        return { content: "Li.", lidoDe: "do PDF" };
+      });
+    });
+    expect(result.current.etapa?.texto).toBe("Lendo");
+    expect(result.current.loading).toBe(true);
+    await act(async () => {
+      soltar();
+      await turno;
+    });
+    expect(result.current.messages).toMatchObject([
+      { role: "user", arquivo: { nome: "a.pdf" } },
+      { role: "assistant", content: "Li.", mensagemId: "m9" },
+    ]);
+    expect(result.current.sessionId).toBe("s9");
+    expect(gravados()).toMatchObject([
+      ["chat_sessions", { empresa_id: "emp-1", user_id: "u1", titulo: "a.pdf" }],
+      ["chat_messages", { role: "user", meta: { arquivo: pedido.arquivo } }],
+      ["chat_messages", { role: "assistant", meta: { lido_de: "do PDF" } }],
+    ]);
+    expect(h.fetch).not.toHaveBeenCalled();
+  });
+
+  it("parar encerra a leitura sem esperar por ela", async () => {
+    const { result } = renderHook(() => useChat());
+    let turno!: Promise<void>;
+    act(() => {
+      turno = result.current.turnoLocal(pedido, () => new Promise(() => undefined));
+    });
+    await act(async () => {
+      result.current.stop();
+      await turno;
+    });
+    expect(result.current.messages.at(-1)?.content).toBe("Leitura interrompida.");
+    expect(result.current.loading).toBe(false);
+  });
+
+  it("histórico fora do ar: a resposta fica na tela e o erro é reportado", async () => {
+    h.resolve = () => ({ error: { message: "falhou" } });
+    h.rpc.mockResolvedValue({ data: "emp-1", error: null });
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.turnoLocal(pedido, async () => ({ content: "Li." })));
+    expect(result.current.messages.at(-1)?.content).toBe("Li.");
+    expect(h.report).toHaveBeenCalledWith(expect.anything(), "chat-gravar-turno");
+  });
+});
+
+describe("registrarCriado (salvo pelo formulário do app)", () => {
+  const marcados = () => h.calls.filter((c) => c.table === "agent_runs" && c.op === "update");
+
+  it("marca o pedido como executado, com o grupo quando é parcelado", async () => {
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.registrarCriado("r1", "despesa", { valor: 10 }, "d1", "g1"));
+    expect(marcados()[0].payload).toMatchObject({
+      status: "executed",
+      entity_type: "grupo_despesa",
+      entity_id: "g1",
+      result: { valor: 10, pelo_formulario: true, em_grupo: true },
+    });
+  });
+
+  it("ficha que nasceu na tela não tem pedido no banco", async () => {
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.registrarCriado("local:1", "despesa", {}, "d1"));
+    expect(marcados()).toHaveLength(0);
   });
 });

@@ -18,8 +18,6 @@ const RAIZ = join(process.cwd(), "src");
 // Medido em 13/10, depois de descer 11 arquivos para o módulo e subir usePlans e CycleToggle.
 const CRUZADOS_ACEITOS: Record<string, number> = {
   "admin -> company": 6,
-  "chat -> financeiro": 1,
-  "chat -> projetos": 2,
   "cliente -> obras": 1,
   "cliente -> portal": 6,
   "clientes -> cliente": 1,
@@ -40,6 +38,7 @@ const GENERICOS = new Set([
   "components/MargemPropostaBadge.tsx", // SPEC 168: selo da margem prometida, vai ao lead e ao projeto sem leads importar de pages/propostas
   "lib/margemLiquida.ts", // SPEC 168: cálculo puro de margem líquida; Propostas calcula e lib/margemProposta.ts o lê para Leads e Projetos
   "components/billing/TrocarPlano.ts", // ponte para a troca de plano: Admin e o aviso de limite a usam sem importar de pages/billing
+  "components/cadastro", // SPEC 225: ponte para o chat abrir os formulários das telas sem importar de outra página nem copiar campos
   "components/DuplicateWarningDialog.tsx",
   "components/filters/FilterBar.tsx", // SPEC 124: toolbar padrão, vai a todas as listas (fase 2 em diante)
   "components/filters/filterStyles.ts",
