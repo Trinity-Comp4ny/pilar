@@ -13,6 +13,9 @@ export async function comprimirFoto(file: File): Promise<Blob> {
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas indisponível");
+  // JPEG não tem transparência: sem o fundo branco, o PNG transparente sai preto e o texto escuro some.
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
   ctx.drawImage(bitmap, 0, 0, w, h);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), "image/jpeg", 0.8));
   if (!blob) throw new Error("não deu para comprimir a foto");
