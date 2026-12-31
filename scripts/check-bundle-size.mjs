@@ -81,7 +81,9 @@ const BUDGETS = {
   // 2026-12-28: +128 B. Relatórios virou página própria (SPEC 215): rota, item de menu e a
   // lista de chunks dela entram no boot; a página em si é lazy.
   // 2026-12-30: +312 B (84,4 kB). O mesmo menu do Início (ver `initialLoad`): 84,3 kB medidos no CI.
-  entry: 84 * 1024 + 440,
+  // 2026-12-31: +72 B (84,5 kB). Painel das conversas na lateral (ver `initialLoad`): 6 B acima do
+  // teto no CI, e o tamanho oscila alguns bytes com o hash dos chunks.
+  entry: 84 * 1024 + 512,
   // Tudo que o navegador baixa antes da primeira tela: a entrada mais os chunks que o
   // index.html pré-carrega (modulepreload) e o CSS. O limite só da entrada não via o
   // vendor-pdf e o vendor-charts sendo pré-carregados em toda página (~860 kB brutos),
