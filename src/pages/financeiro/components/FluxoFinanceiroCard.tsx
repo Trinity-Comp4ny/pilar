@@ -33,7 +33,7 @@ const OPCOES: ViewOption<GraficoView>[] = [
   { value: "margem", label: "Margem" },
 ];
 
-export interface SerieFluxo {
+interface SerieFluxo {
   rotulo: string;
   receitas: number;
   despesas: number;
