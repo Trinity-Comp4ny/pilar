@@ -5,7 +5,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Layers, AlertTriangle } from "lucide-react";
+import { Layers, AlertTriangle, Lock } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { cn } from "@/lib/utils";
@@ -54,6 +54,8 @@ interface CronogramaProjetosTabProps {
   onDatesChange?: (projetoId: string, updates: { data_inicio: string; data_previsao: string }) => Promise<void>;
   /** Quem edita projetos arrasta a alça para mudar a ordem de prioridade (SPEC 143). */
   canReorder?: boolean;
+  /** Os filtros da página esconderam algum projeto: a ordem trava. */
+  listaFiltrada?: boolean;
   /** Onde pôr os controles (barra de filtros da página). Sem isto, ficam numa linha acima do Gantt. */
   toolbarSlot?: HTMLElement | null;
   /** Filtros da página que também valem para as obras. */
@@ -79,6 +81,7 @@ export function CronogramaProjetosTab({
   projetos,
   onDatesChange,
   canReorder = false,
+  listaFiltrada = false,
   toolbarSlot,
   filtroObras = SEM_FILTRO_OBRAS,
 }: CronogramaProjetosTabProps) {
@@ -130,8 +133,12 @@ export function CronogramaProjetosTab({
   const obrasVisiveis = useMemo(() => obrasDoRecorte.filter((o) => periodoDaObra(o)), [obrasDoRecorte]);
 
   // A alça só aparece sem filtro ativo: reordenar uma lista filtrada renumeraria só uma parte dos projetos.
-  const semFiltro = statusFilter === "all" && !meus;
-  const podeReordenar = canReorder && !isMobile && semFiltro && !reordenarMut.isPending;
+  const filtrosAtivos = [
+    listaFiltrada && "os filtros da página",
+    statusFilter !== "all" && "o filtro de status",
+    meus && "“Meus projetos”",
+  ].filter((f): f is string => !!f);
+  const podeReordenar = canReorder && filtrosAtivos.length === 0;
   const reordenar = (de: number, para: number) => {
     const novaOrdem = moverNaLista(visibleProjetos, de, para);
     if (novaOrdem !== visibleProjetos) reordenarMut.mutate(idsParaGravar(novaOrdem, projetos));
@@ -347,6 +354,14 @@ export function CronogramaProjetosTab({
         </div>
       )}
 
+      {visao === "linha" && canReorder && filtrosAtivos.length > 0 && visibleProjetos.length > 0 && (
+        <p className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          Para arrastar e mudar a prioridade, tire {filtrosAtivos.join(" e ")}: com filtro, só parte dos projetos
+          aparece.
+        </p>
+      )}
+
       {meus && carregandoPessoa ? (
         <Esqueleto forma="tabela" linhas={7} label="Carregando seus projetos" />
       ) : visao === "calendario" ? (
@@ -385,6 +400,7 @@ export function CronogramaProjetosTab({
                 onToggleExpand={toggleExpandDisciplinas}
                 onOpen={(id) => navigate(`/projetos/${id}#cronograma`)}
                 podeReordenar={podeReordenar}
+                salvandoOrdem={reordenarMut.isPending}
                 onReordenar={reordenar}
                 pessoaId={pessoaDoFiltro}
                 outrasAbertas={outrasAbertas}
