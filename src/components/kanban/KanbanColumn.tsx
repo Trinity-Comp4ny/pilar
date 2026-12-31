@@ -60,7 +60,10 @@ export function KanbanColumn({
         type="button"
         onClick={onCollapse}
         aria-label={`Expandir coluna ${title} · ${count}`}
-        className="flex min-h-0 w-10 shrink-0 cursor-pointer flex-col rounded-xl bg-muted/40 transition-colors hover:bg-muted/70"
+        className={cn(
+          "flex min-h-0 w-10 shrink-0 cursor-pointer flex-col rounded-xl bg-muted/40 transition-colors hover:bg-muted/70",
+          posicao != null && "flex-1"
+        )}
       >
         <span className="flex flex-col items-center gap-2 py-3">
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -76,7 +79,7 @@ export function KanbanColumn({
         </span>
       </button>
     ) : (
-      <section className={cn("flex min-h-0 shrink-0 flex-col", KANBAN_COLUMN_WIDTH)}>
+      <section className={cn("flex min-h-0 shrink-0 flex-col", KANBAN_COLUMN_WIDTH, posicao != null && "flex-1")}>
         <header
           {...alca}
           className={cn("flex h-10 items-center gap-2 px-1", alca && "cursor-grab active:cursor-grabbing")}

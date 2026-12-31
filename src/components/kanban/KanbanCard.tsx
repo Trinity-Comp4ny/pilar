@@ -5,6 +5,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,6 @@ export function KanbanCard({
   const itens =
     menu || irPara ? (
       <>
-        {menu}
         {irPara && (
           <>
             <DropdownMenuItem onClick={() => irPara("topo")}>
@@ -62,8 +62,11 @@ export function KanbanCard({
             <DropdownMenuItem onClick={() => irPara("fim")}>
               <ArrowDownToLine className="mr-2 h-4 w-4" /> Mover para o fim
             </DropdownMenuItem>
+            {menu && <DropdownMenuSeparator />}
           </>
         )}
+        {/* Depois: "Excluir" continua sendo o último item. */}
+        {menu}
       </>
     ) : null;
   const menuNoTitulo = !temCabecalho && !!itens;

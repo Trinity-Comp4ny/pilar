@@ -1,4 +1,5 @@
 // Etapas (colunas) de tarefa por empresa (spec 014 · Kanban customizável).
+import { ordemOtimista } from "@/lib/ordemOtimista";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -68,7 +69,7 @@ export function useEtapaMutations() {
         if (error) throw error;
       }
     },
-    onSuccess: invalidate,
+    ...ordemOtimista(qc, KEY),
   });
 
   const excluir = useMutation({

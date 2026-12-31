@@ -1,6 +1,7 @@
 // Colunas do funil de leads por empresa (SPEC 120). Espelha useProjetoEtapas:
 // cada coluna declara um `bucket` (status canônico do lead) e o leads.status
 // deriva dele por trigger, então conversão, motivo de perda e KPIs seguem iguais.
+import { ordemOtimista } from "@/lib/ordemOtimista";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -78,7 +79,7 @@ export function useLeadEtapaMutations() {
         if (error) throw error;
       }
     },
-    onSuccess: invalidate,
+    ...ordemOtimista(qc, KEY),
   });
 
   // O banco recusa coluna com lead ativo e a última de Ganho/Perdido; o front
