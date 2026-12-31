@@ -69,17 +69,22 @@ function Numeros({ itens }: { itens: Numero[] }) {
   );
 }
 
+const ALTURA_MINIMA = 240;
+
 /** Ocupa a altura que sobra no card, sem encolher abaixo do legível. */
 function Quadro({ children }: { children: ReactNode }) {
   return (
-    <div aria-hidden="true" className="relative min-h-[240px] flex-1">
+    <div aria-hidden="true" className="relative flex-1" style={{ minHeight: ALTURA_MINIMA }}>
       <div className="absolute inset-0">{children}</div>
     </div>
   );
 }
 
 const Vazio = () => (
-  <p className="flex min-h-[240px] flex-1 items-center justify-center text-sm text-muted-foreground">
+  <p
+    className="flex flex-1 items-center justify-center text-sm text-muted-foreground"
+    style={{ minHeight: ALTURA_MINIMA }}
+  >
     Sem registros no período
   </p>
 );

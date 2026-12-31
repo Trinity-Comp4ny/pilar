@@ -16,6 +16,9 @@ interface Props {
   onVerDetalhes: () => void;
 }
 
+/** Estilos só desta tela ficam aqui, e não em classe: classe nova pesa no CSS do carregamento inicial. */ const LADO = 184;
+const COLUNAS = "10px minmax(0, 1fr) 40px auto";
+
 /** Rosca com a lista ao lado: porcentagem e valor sempre à vista. Apontar para uma parte destaca a fatia. */
 export function CategoriaRoscaCard({ id, titulo, descricao, data, onVerDetalhes }: Props) {
   const formatCurrency = useMoneyMask();
@@ -41,13 +44,13 @@ export function CategoriaRoscaCard({ id, titulo, descricao, data, onVerDetalhes 
       </CardHeader>
       <CardContent className="@container">
         {partes.length === 0 ? (
-          <p className="flex min-h-[184px] items-center justify-center text-sm text-muted-foreground">
+          <p className="flex items-center justify-center text-sm text-muted-foreground" style={{ minHeight: LADO }}>
             Sem registros no período
           </p>
         ) : (
           <div className="flex flex-col items-center gap-4 @md:flex-row @md:gap-6">
             {/* O desenho repete a lista: fica fora do leitor de tela. */}
-            <div aria-hidden="true" className="relative h-[184px] w-[184px] shrink-0">
+            <div aria-hidden="true" className="relative shrink-0" style={{ width: LADO, height: LADO }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart accessibilityLayer={false}>
                   <Pie
@@ -75,7 +78,10 @@ export function CategoriaRoscaCard({ id, titulo, descricao, data, onVerDetalhes 
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-9 flex flex-col items-center justify-center text-center">
+              <div
+                style={{ inset: 36 }}
+                className="pointer-events-none absolute flex flex-col items-center justify-center text-center"
+              >
                 <span className="text-xl font-semibold tabular-nums text-foreground">
                   {destaque ? participacao(destaque.value, total) : formatCurrency(total, { compact: true })}
                 </span>
@@ -94,8 +100,9 @@ export function CategoriaRoscaCard({ id, titulo, descricao, data, onVerDetalhes 
                     onFocus={() => setAtiva(p.name)}
                     onBlur={() => setAtiva(null)}
                     onClick={() => setAtiva(p.name)}
+                    style={{ gridTemplateColumns: COLUNAS }}
                     className={cn(
-                      "grid w-full grid-cols-[10px_minmax(0,1fr)_40px_auto] items-center gap-2.5 rounded-md px-2 py-2.5 text-left text-[13px] transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring @md:py-1.5",
+                      "grid w-full items-center gap-2.5 rounded-md px-2 py-2.5 text-left text-[13px] transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring @md:py-1.5",
                       destaque === p && "bg-muted"
                     )}
                   >
@@ -104,7 +111,7 @@ export function CategoriaRoscaCard({ id, titulo, descricao, data, onVerDetalhes 
                       {p.name}
                     </span>
                     <span className="text-right font-semibold tabular-nums">{participacao(p.value, total)}</span>
-                    <span className="min-w-[88px] text-right tabular-nums text-muted-foreground">
+                    <span className="text-right tabular-nums text-muted-foreground" style={{ minWidth: 88 }}>
                       {formatCurrency(p.value)}
                     </span>
                   </button>
