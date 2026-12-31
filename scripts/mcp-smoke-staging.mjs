@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 
 const BASE = "https://rizaklgstyfrwgmdsldf.supabase.co";
-const MCP = BASE + "/functions/v1/mcp";
+// PILAR_MCP_SMOKE_PROPRIO=1 testa pelo endereço próprio em vez do endereço do projeto.
+const PROPRIO = process.env.PILAR_MCP_SMOKE_PROPRIO === "1";
+const MCP = PROPRIO ? "https://staging.mcp.pilarsoft.com.br" : BASE + "/functions/v1/mcp";
 const METADATA = MCP + "/.well-known/oauth-protected-resource";
 const ISSUER = BASE + "/auth/v1";
 const TOOLS = [

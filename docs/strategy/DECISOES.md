@@ -11,6 +11,15 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-31 · O MCP atende em mcp.pilarsoft.com.br, um endereço por ambiente
+
+**Decisão:** o conector usa `mcp.pilarsoft.com.br` em produção e `staging.mcp.pilarsoft.com.br` em staging, por um
+repasse no Google Cloud de cada ambiente; começa por staging.
+
+Contexto: a URL com `supabase.co` ficava estranha para o cliente. O domínio customizado do Supabase custa US$ 10 por mês
+e não esconde o emissor do login. A Vercel gratuita não permite uso comercial. Supera o `api.pilarsoft.com.br` de
+2026-11-10 para o conector.
+
 ## 2026-12-31 · O chat dos agentes no padrão dos bons apps de conversa
 
 **Decisão:** o chat tem histórico com título no menu lateral, caixa que acompanha o teclado, ações discretas embaixo da
