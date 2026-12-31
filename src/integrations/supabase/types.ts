@@ -5108,7 +5108,7 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "empresas"
             referencedColumns: ["id"]
-          }
+          },
         ]
       }
       lancamento_anexos: {
