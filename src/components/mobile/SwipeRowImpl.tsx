@@ -7,6 +7,7 @@ import { haptico } from "@/lib/haptico";
 // `rotulo` é o que a ação é; `solte` completa "Solte para ..." quando soltar já executa.
 const TIPOS = {
   lida: { rotulo: "Lida", solte: "marcar", Icone: CheckCheck, className: "bg-chart-success text-white" },
+  concluir: { rotulo: "Concluir", solte: "concluir", Icone: Check, className: "bg-chart-success text-white" },
   arquivar: { rotulo: "Arquivar", solte: "arquivar", Icone: Archive, className: "bg-primary text-white" },
   baixa: { rotulo: "Dar baixa", solte: "dar baixa", Icone: Check, className: "bg-brand text-ink" },
   excluir: {
@@ -31,20 +32,24 @@ export interface SwipeRowProps {
   acaoEsquerda?: AcaoDeslize;
   /** Revelada ao arrastar para a esquerda. */
   acaoDireita?: AcaoDeslize;
+  /** A linha também se arrasta com o dedo parado (dnd): gesto que começa depois disso é arraste. */
+  segurarArrasta?: boolean;
   className?: string;
 }
 
 const LARGURA_ACAO = 88;
+/** Tempo de toque parado em que o @hello-pangea/dnd levanta o item. */
+const MS_PARA_ARRASTAR = 120;
 
 /**
  * Linha de lista deslizável (celular): arrasta para um lado e solta para executar a ação
  * (arquivar, marcar como lida, aprovar). Só reage a toque; mouse e teclado seguem usando os
  * botões da própria linha, que continuam sendo o caminho acessível. Gesto vertical rola a página.
  */
-export function SwipeRowImpl({ children, acaoEsquerda, acaoDireita, className }: SwipeRowProps) {
+export function SwipeRowImpl({ children, acaoEsquerda, acaoDireita, segurarArrasta, className }: SwipeRowProps) {
   const [dx, setDx] = useState(0);
   const [solto, setSolto] = useState(true);
-  const inicio = useRef<{ x: number; y: number } | null>(null);
+  const inicio = useRef<{ x: number; y: number; t: number } | null>(null);
   const travado = useRef(false);
   const passouLimiar = useRef(false);
   const arrastou = useRef(false);
@@ -55,7 +60,7 @@ export function SwipeRowImpl({ children, acaoEsquerda, acaoDireita, className }:
 
   const aoTocar = (e: React.PointerEvent) => {
     if (e.pointerType !== "touch") return;
-    inicio.current = { x: e.clientX, y: e.clientY };
+    inicio.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
     travado.current = false;
     passouLimiar.current = false;
     arrastou.current = false;
@@ -66,6 +71,10 @@ export function SwipeRowImpl({ children, acaoEsquerda, acaoDireita, className }:
     const ddx = e.clientX - inicio.current.x;
     const ddy = e.clientY - inicio.current.y;
     if (!travado.current) {
+      if (segurarArrasta && e.timeStamp - inicio.current.t >= MS_PARA_ARRASTAR) {
+        inicio.current = null;
+        return;
+      }
       if (Math.abs(ddy) > 12 && !ehHorizontal(ddx, ddy)) {
         inicio.current = null;
         return;

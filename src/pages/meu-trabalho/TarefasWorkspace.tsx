@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EditColumnDialog, type ColunaEditavel } from "@/components/kanban/EditColumnDialog";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { QuadroTrabalho } from "./components/QuadroTrabalho";
+import { criarConcluir } from "./concluirTarefa";
 import { TAREFAS_SORT_ACESSORES, TAREFAS_SORT_KEYS, TAREFAS_SORT_DA_ORDEM, TAREFAS_SORT_PADRAO } from "./ordenacao";
 import { KanbanSortControl } from "@/components/kanban/KanbanSortControl";
 import { useKanbanSort } from "@/hooks/useKanbanSort";
@@ -98,6 +100,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
   const { data: projetos } = useProjetosLite();
   const { data: etapas } = useEtapas();
   const etapaMut = useEtapaMutations();
+  const isMobile = useIsMobile();
   const { reordenarEtapa, arrastarEtapa } = useOrdemDasColunas(etapas ?? [], etapaMut.reordenar);
   const colunas = useColunasLista();
   const [agrupar, setAgrupar] = useAgrupamento(!!obra);
@@ -236,6 +239,16 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
       toast.error("Não deu para mover o card.");
     }
   };
+
+  const podeAlterar = (item: ItemTrabalho) => item.tipo === "tarefa" && !!item.tarefa && podeEditarTarefa(item.tarefa);
+
+  const concluirItem = criarConcluir({
+    etapas: etapas ?? [],
+    bloqueado,
+    patchTarefa,
+    atualizar: atualizar.mutateAsync,
+    recarregar: () => void qc.invalidateQueries({ queryKey: ["meu-trabalho", "tarefas"] }),
+  });
 
   const mudarPrioridade = async (item: ItemTrabalho, prioridade: Prioridade) => {
     if (item.tipo !== "tarefa" || bloqueado(item)) return;
@@ -545,7 +558,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
           <>
             <AgruparTarefas value={agrupar} onChange={setAgrupar} />
             <KanbanSortControl sort={ordem} onChange={setOrdem} keys={TAREFAS_SORT_KEYS} />
-            <SeletorColunas colunas={colunas} />
+            {!isMobile && <SeletorColunas colunas={colunas} />}
           </>
         ) : undefined
       }
@@ -610,6 +623,8 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
           onHoras={mudarHoras}
           onHorasReais={mudarHorasReais}
           onExcluir={(item) => !bloqueado(item) && setAExcluir(item)}
+          onConcluir={concluirItem}
+          podeAlterar={podeAlterar}
           onMover={moverItem}
           onCriarNoGrupo={abrirNova}
           etapaControls={etapaControls}
