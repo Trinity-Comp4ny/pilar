@@ -12,7 +12,9 @@ const h = vi.hoisted(() => ({
   historico: vi.fn((_: unknown) => {}),
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: h.admin, isImpersonating: false }) }));
-vi.mock("@/hooks/useConfirmacoesSemAcesso", () => ({ useConfirmacoesSemAcesso: () => ({ data: h.semAcesso }) }));
+vi.mock("@/pages/chat/hooks/useConfirmacoesSemAcesso", () => ({
+  useConfirmacoesSemAcesso: () => ({ data: h.semAcesso }),
+}));
 vi.mock("@/hooks/useAgentesServicos", () => ({
   useAgentesServicos: () => ({
     data: [

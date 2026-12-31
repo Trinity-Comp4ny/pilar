@@ -55,6 +55,7 @@ export const AREA_DA_FONTE: Record<string, AreaDeConsulta> = {
   apontamentos: "projetos",
   horas_trabalhadas: "projetos",
   disciplinas: "disciplinas",
+  confirmacoes_de_disciplina: "disciplinas",
   tarefas: "tarefas",
   lancamentos: "financeiro",
   contas: "financeiro",

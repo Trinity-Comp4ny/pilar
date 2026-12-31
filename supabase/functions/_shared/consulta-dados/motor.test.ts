@@ -268,3 +268,33 @@ Deno.test("filtro de sim ou não aceita as palavras que o próprio resultado mos
   assertEquals([sim > 0, nao > 0, sim !== nao], [true, true, true]);
   assertEquals([await quitados("sim"), await quitados("Não"), await quitados("true")], [sim, nao, sim]);
 });
+
+Deno.test("confirmações de disciplina: com quem está, o que falta responder e nada de projeto excluído", async () => {
+  const base = { empresa_id: "e1", origem: "pilar", pedido_em: "2026-12-21" };
+  const tabelas = {
+    ...escritorioDeTeste(),
+    disciplina_confirmacoes: [
+      { ...base, id: "k1", disciplina_id: "d1", projeto_id: "p5", pedido_a: null },
+      {
+        ...base,
+        id: "k2",
+        disciplina_id: "d2",
+        projeto_id: "p5",
+        pedido_a: "u1",
+        respondido_em: "2026-12-22T15:00:00Z",
+        resposta: "em_revisao",
+      },
+      { ...base, id: "k3", disciplina_id: "d3", projeto_id: "p7", pedido_a: null },
+    ],
+  };
+  const r = await rodar(
+    { fonte: "confirmacoes_de_disciplina", listar: { campos: ["situacao", "com_quem", "resposta"] } },
+    {},
+    tabelas
+  ).r;
+  assertEquals(r.total, 2);
+  assertEquals((r.linhas ?? []).map((l) => [l.situacao, l.com_quem, l.resposta]).sort(), [
+    ["aguardando", "administrador", null],
+    ["respondida", "responsavel", "em_revisao"],
+  ]);
+});
