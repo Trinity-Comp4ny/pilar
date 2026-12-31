@@ -136,6 +136,7 @@ export function RegistroGravarDialog({
       onSubmit={() => void enviar()}
       submitLabel="Enviar registro"
       isPending={criar.isPending}
+      temAlteracao={temConteudo || gravando}
       submitDisabled={!temConteudo || gravando}
     >
       <div className="space-y-4">

@@ -162,6 +162,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
       description="Relate um problema, sugira uma melhoria ou tire uma dúvida."
       size={imagem ? "lg" : "md"}
       isPending={isSubmitting}
+      temAlteracao={Boolean(mensagem.trim() || titulo.trim() || imagem)}
       submitDisabled={!canSubmit}
       submitLabel="Enviar"
       onSubmit={handleSubmit}

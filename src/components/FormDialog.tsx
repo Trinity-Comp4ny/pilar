@@ -9,6 +9,8 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { useAlteracoesNaoSalvas } from "@/hooks/useAlteracoesNaoSalvas";
 import { useMedirFormulario } from "@/hooks/useMedirFormulario";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +44,10 @@ interface FormDialogProps {
   zClassName?: string;
   /** "painel": abre na lateral no computador, para escrever sem perder a página de vista. */
   forma?: "modal" | "painel";
+  /** Fecha direto mesmo com campo mexido: só para escolha sem nada a perder (exportar, filtrar). */
+  semAvisoDeDescarte?: boolean;
+  /** Para o que não está em campo (áudio gravado, foto, print): a tela diz que há algo a perder. */
+  temAlteracao?: boolean;
   children: React.ReactNode;
 }
 
@@ -77,13 +83,28 @@ export function FormDialog({
   submitDisabled = false,
   zClassName,
   forma,
+  semAvisoDeDescarte = false,
+  temAlteracao = false,
   children,
 }: FormDialogProps) {
   const rolagem = useRolagemNoModal();
   const medir = useMedirFormulario(open, typeof title === "string" ? title : null);
 
+  const alteracoes = useAlteracoesNaoSalvas(open);
+  const [perguntando, setPerguntando] = React.useState(false);
+
+  // Todo fechamento à mão (fora, Esc, X, Cancelar, alça) passa por aqui; salvar fecha pela tela e não passa.
+  const alternar = (next: boolean) => {
+    if (isPending) return;
+    if (!next && !semAvisoDeDescarte && (temAlteracao || alteracoes.mudou())) {
+      setPerguntando(true);
+      return;
+    }
+    medir.aoAlternar(next, onOpenChange);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(next) => !isPending && medir.aoAlternar(next, onOpenChange)}>
+    <Dialog open={open} onOpenChange={alternar}>
       {/* max-w vem por último no cn: tailwind-merge sobrepõe o default do DialogContent. */}
       <DialogContent forma={forma} className={cn(SIZE[size], zClassName)} overlayClassName={zClassName}>
         <DialogHeader>
@@ -92,18 +113,23 @@ export function FormDialog({
         </DialogHeader>
         <form
           ref={rolagem.ref}
+          {...alteracoes.campos}
           onSubmit={(e) => {
             e.preventDefault();
             medir.aoEnviar();
             onSubmit();
           }}
-          onChange={medir.aoMexer}
+          onChange={(e) => {
+            medir.aoMexer(e);
+            alteracoes.aoMudar(e);
+          }}
           // min-w-0: o DialogContent é grid; sem isso um filho largo (tabela, grafo) estoura o modal.
           className="space-y-4 min-w-0"
         >
           {children}
           {/* Celular (SPEC 134): botões presos ao fim do painel, acima do teclado e da safe area. */}
           <DialogFooter
+            data-rodape-formulario
             className={cn(
               rolagem.rola &&
                 "md:sticky md:-bottom-6 md:z-10 md:-mx-6 md:-mb-6 md:border-t md:bg-background md:px-6 md:pb-6 md:pt-4",
@@ -121,6 +147,18 @@ export function FormDialog({
           </DialogFooter>
         </form>
       </DialogContent>
+      <ConfirmDialog
+        open={open && perguntando}
+        onOpenChange={setPerguntando}
+        onConfirm={() => {
+          setPerguntando(false);
+          medir.aoAlternar(false, onOpenChange);
+        }}
+        title="Descartar alterações?"
+        description="O que foi preenchido ainda não foi salvo."
+        confirmText="Descartar alterações"
+        cancelText="Continuar editando"
+      />
     </Dialog>
   );
 }

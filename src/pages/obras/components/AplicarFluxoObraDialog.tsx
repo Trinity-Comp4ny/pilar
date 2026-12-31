@@ -56,6 +56,7 @@ export function AplicarFluxoObraDialog({
 
   return (
     <FormDialog
+      semAvisoDeDescarte
       open={open}
       onOpenChange={onOpenChange}
       title="Aplicar fluxo no cronograma"
