@@ -87,7 +87,8 @@ describe("onboarding/tour", () => {
 
 describe("comprimirFoto", () => {
   function prepararCanvas(ctx: unknown, blob: Blob | null) {
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as CanvasRenderingContext2D);
+    const completo = ctx && { fillRect: vi.fn(), ...(ctx as object) };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(completo as CanvasRenderingContext2D);
     vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb: BlobCallback) => cb(blob));
   }
 
@@ -107,6 +108,23 @@ describe("comprimirFoto", () => {
     prepararCanvas({ drawImage }, new Blob(["j"]));
     await comprimirFoto(new File(["x"], "foto.jpg"));
     expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 800, 600);
+  });
+
+  it("pinta o fundo de branco antes de desenhar, para o PNG transparente não sair preto", async () => {
+    vi.stubGlobal("createImageBitmap", vi.fn().mockResolvedValue({ width: 800, height: 600 }));
+    const passos: string[] = [];
+    const ctx = {
+      fillStyle: "",
+      fillRect: () => passos.push(`fundo ${ctx.fillStyle}`),
+      drawImage: () => passos.push("imagem"),
+    };
+    // O próprio ctx, sem cópia: o fillStyle gravado precisa ser lido no fillRect.
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as never);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb: BlobCallback) => cb(new Blob(["j"])));
+
+    await comprimirFoto(new File(["x"], "recibo.png", { type: "image/png" }));
+
+    expect(passos).toEqual(["fundo #ffffff", "imagem"]);
   });
 
   it("falha sem canvas ou sem blob", async () => {
