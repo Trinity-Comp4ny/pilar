@@ -9,7 +9,7 @@ const FOLGA = 8;
 const BORDA = 48;
 /** Primeira passada de coluna e intervalo entre as seguintes, com o dedo parado na borda. */
 export const PRIMEIRA_PASSADA_MS = 350;
-export const PROXIMA_PASSADA_MS = 700;
+const PROXIMA_PASSADA_MS = 700;
 /** Faixa no alto e embaixo que rola a página, e o passo por quadro. */
 const BORDA_VERTICAL = 96;
 const PASSO_VERTICAL = 10;
