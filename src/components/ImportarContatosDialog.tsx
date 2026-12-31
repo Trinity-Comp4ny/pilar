@@ -3,6 +3,7 @@ import { Download, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
+import { useArquivoInicial } from "@/hooks/useArquivoInicial";
 import { lerExistentes, useImportarContatos } from "@/hooks/useImportarContatos";
 import { MODELO_CONTATOS, planejarContatos, type PlanoContatos, type TipoContato } from "@/lib/importarContatos";
 import { baixarCsv, lerPlanilha } from "@/lib/planilha";
@@ -19,10 +20,13 @@ const ILEGIVEL = "Não deu para ler esse arquivo. Use .xlsx, .xls ou .csv.";
 /** Traz clientes ou fornecedores de uma planilha. Mostra o que entra antes de gravar. */
 export function ImportarContatosDialog({
   tipo,
+  arquivoInicial,
   onClose,
   onImportado,
 }: {
   tipo: TipoContato;
+  /** Planilha já escolhida em outra tela: abre lida. */
+  arquivoInicial?: File;
   onClose: () => void;
   onImportado?: () => void;
 }) {
@@ -54,6 +58,8 @@ export function ImportarContatosDialog({
       setLendo(false);
     }
   };
+
+  useArquivoInicial(arquivoInicial, true, escolher);
 
   const confirmar = async () => {
     try {

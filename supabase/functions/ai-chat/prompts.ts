@@ -153,7 +153,7 @@ Responda APENAS em JSON: {"tem_nome": <bool>, "pergunta": "<texto se faltar>", "
 export const EXTRAIR_CLIENTE_PROMPT = promptCadastro(
   "CADASTRAR UM CLIENTE",
   "cliente",
-  'nome (pessoa/empresa), sobrenome, cpf_cnpj, email, contato (telefone), tipo_nf ("servico"|"produto"|"misto"), origem, endereco',
+  "nome (pessoa/empresa), sobrenome, cpf_cnpj, email, contato (telefone), origem, endereco",
   "nome"
 );
 export const EXTRAIR_FORNECEDOR_PROMPT = promptCadastro(
@@ -171,7 +171,7 @@ export const EXTRAIR_CATEGORIA_PROMPT = promptCadastro(
 export const EXTRAIR_CONTA_PROMPT = promptCadastro(
   "CADASTRAR UMA CONTA BANCÁRIA",
   "conta",
-  "nome (apelido da conta), banco, saldo_inicial (número), chave_pix, tipo_chave_pix",
+  "nome (apelido da conta), banco, saldo_inicial (número), chave_pix",
   "nome e banco"
 );
 export const EXTRAIR_CENTRO_CUSTO_PROMPT = promptCadastro(
@@ -183,7 +183,7 @@ export const EXTRAIR_CENTRO_CUSTO_PROMPT = promptCadastro(
 export const EXTRAIR_PESSOA_PROMPT = promptCadastro(
   "CADASTRAR UMA PESSOA da equipe",
   "pessoa",
-  'primeiro_nome, sobrenome, email, cargo, cpf, telefone, tipo_contrato ("PJ"|"CLT"|"estagio"...), salario_fixo (número), valor_m2 (número), cnpj, razao_social, pis_nit',
+  'primeiro_nome, sobrenome, email, cargo, cpf, telefone, tipo_contrato ("PJ"|"CLT"|"estagio"...), salario_fixo (número), valor_m2 (número), cnpj, razao_social',
   "primeiro_nome, sobrenome e email"
 );
 export const EXTRAIR_PROPOSTA_PROMPT = promptCadastro(

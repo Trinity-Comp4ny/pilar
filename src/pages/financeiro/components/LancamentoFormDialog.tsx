@@ -44,12 +44,18 @@ import { montarLinhasNovas, statusEmAberto } from "../lib/lancamentoLinhas";
 const paraIso = (d: Date | undefined) => (d ? format(d, "yyyy-MM-dd") : undefined);
 const deIso = (iso: string) => new Date(`${iso}T12:00:00`);
 
+export type LancamentoCriado = { id: string; grupoParcela: string | null };
+
 export interface LancamentoFormDialogProps {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   tipo: TipoLancamento;
   lancamento?: Lancamento | null;
-  onSaved: () => void;
+  /** Lançamento novo que já nasce preenchido, com o arquivo anexado (vem do chat dos agentes). */
+  inicial?: Partial<FormData>;
+  anexosIniciais?: AnexoPendente[];
+  /** Em criação, diz o que foi criado; parcelado traz também o grupo. */
+  onSaved: (criado?: LancamentoCriado) => void;
   /** Em "novo": mostra as abas de tipo e avisa a troca (quem abre decide o que montar). */
   onTipoChange?: (tipo: NovoLancamentoEscolha) => void;
 }
@@ -59,6 +65,8 @@ export function LancamentoFormDialog({
   onOpenChange,
   tipo,
   lancamento,
+  inicial,
+  anexosIniciais,
   onSaved,
   onTipoChange,
 }: LancamentoFormDialogProps) {
@@ -122,7 +130,7 @@ export function LancamentoFormDialog({
       jaEstavaAberto.current = false;
       return;
     }
-    if (!jaEstavaAberto.current) setAnexos([]);
+    if (!jaEstavaAberto.current) setAnexos(anexosIniciais ?? []);
     if (lancamento) {
       form.reset({
         descricao: lancamento.descricao,
@@ -182,6 +190,7 @@ export function LancamentoFormDialog({
       form.reset(
         {
           ...defaultValues(tipo),
+          ...inicial,
           ...(trocouDeTipo && {
             valorTotal: atual.valorTotal,
             descricao: atual.descricao,
@@ -194,12 +203,13 @@ export function LancamentoFormDialog({
         },
         { keepFieldsRef: true }
       );
-      if (!trocouDeTipo) setAdvancedOpen(false);
+      // Veio preenchido: os campos de "Mais detalhes" também precisam de conferência.
+      if (!trocouDeTipo) setAdvancedOpen(!!inicial);
       setRateioOn(false);
       setRateios([]);
     }
     jaEstavaAberto.current = true;
-  }, [open, lancamento, tipo]);
+  }, [open, lancamento, tipo, inicial, anexosIniciais]);
 
   const persistRateio = async (lancamentoId: string, tipoLanc: TipoLancamento) => {
     const validRateios = rateiosValidos(rateioOn, rateios);
@@ -221,6 +231,7 @@ export function LancamentoFormDialog({
 
   const save = async (data: FormData) => {
     setSaving(true);
+    let criado: LancamentoCriado | undefined;
     try {
       rateiosValidos(rateioOn, rateios); // valida antes de gravar (ver rateiosValidos)
       const venda = vendaCom(data);
@@ -316,7 +327,10 @@ export function LancamentoFormDialog({
         });
         if (error) throw new Error(error.message + (error.details ? ` (${error.details})` : ""));
 
-        if (ids?.[0]) await subirAnexos(ids[0], grupoParcela);
+        if (ids?.[0]) {
+          criado = { id: ids[0], grupoParcela };
+          await subirAnexos(ids[0], grupoParcela);
+        }
         registrarLancamentoCriado(tipo, numParcelas, rateioOn);
         toast.success(isReceita ? "Receita cadastrada" : "Despesa cadastrada", {
           description: `${numParcelas} registro(s) criado(s)`,
@@ -325,7 +339,7 @@ export function LancamentoFormDialog({
       // As próximas da série aparecem já; se falhar, a rotina diária cria.
       if (recorrenteApplicable && data.recorrente) await supabase.rpc("rpc_gerar_despesas_recorrentes");
       onOpenChange(false);
-      onSaved();
+      onSaved(criado);
     } catch (e) {
       const msg = e instanceof Error ? e.message : ((e as { message?: string })?.message ?? "Erro desconhecido");
       toast.error("Erro ao salvar", { description: msg });

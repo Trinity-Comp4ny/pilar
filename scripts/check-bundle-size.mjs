@@ -83,7 +83,9 @@ const BUDGETS = {
   // 2026-12-30: +312 B (84,4 kB). O mesmo menu do Início (ver `initialLoad`): 84,3 kB medidos no CI.
   // 2026-12-31: +72 B (84,5 kB). Painel das conversas na lateral (ver `initialLoad`): 6 B acima do
   // teto no CI, e o tamanho oscila alguns bytes com o hash dos chunks.
-  entry: 84 * 1024 + 512,
+  // 2026-12-31: +512 B. Formulários e importadores passaram a ser chunks próprios, usados pela tela e
+  // pelo chat dos agentes (SPEC 225): 16 nomes a mais no mapa de rotas, nenhum código a mais no boot.
+  entry: 85 * 1024,
   // Tudo que o navegador baixa antes da primeira tela: a entrada mais os chunks que o
   // index.html pré-carrega (modulepreload) e o CSS. O limite só da entrada não via o
   // vendor-pdf e o vendor-charts sendo pré-carregados em toda página (~860 kB brutos),
@@ -142,7 +144,8 @@ const BUDGETS = {
   // staging já estava em 297,1 de 297,1.
   // 2026-12-31: 298 kB (era 297,4). Histórico do chat no menu lateral (SPEC 225): a lista é lazy,
   // mas abrir e fechar o painel dela fica na lateral, que vai no boot. 297,9 kB medidos no CI.
-  initialLoad: 298 * 1024,
+  // 2026-12-31: +512 B, o mesmo mapa de rotas (ver `entry`).
+  initialLoad: 298 * 1024 + 512,
   // Qualquer chunk individual (vendor-*, página lazy)
   perChunk: 600 * 1024,
   // Soma de todos JS gzipped — proxy pra peso total app

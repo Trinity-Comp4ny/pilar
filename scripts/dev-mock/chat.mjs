@@ -73,6 +73,43 @@ const RESPOSTAS = [
   },
 ];
 
+/** Pedidos que viram rascunho: a tela resume e abre o formulário do app. */
+const RASCUNHOS = [
+  {
+    quando: /lan[çc]ar.*despesa|despesa de/i,
+    agente: ["financeiro", "Agente Financeiro"],
+    entidade: "despesa",
+    campos: {
+      descricao: "Plotagem das pranchas",
+      valor: 380,
+      data_vencimento: "2027-01-08",
+      forma_pagamento: "PIX",
+      fornecedor_nome: "Papelaria Central",
+    },
+  },
+  {
+    quando: /cadastrar.*lead|novo lead/i,
+    agente: ["comercial", "Agente Comercial"],
+    entidade: "lead",
+    campos: { nome: "Marina", sobrenome: "Prado", contato: "11987654321", origem: "Indicação", valor_estimado: 42000 },
+  },
+];
+
+/** Leitura de comprovante: sempre o mesmo documento fictício. */
+const COMPROVANTE = {
+  valor: 248.9,
+  data: "2026-12-28",
+  descricao: "Material de escritório",
+  fornecedor_id: null,
+  fornecedor_nome: "Papelaria Central",
+  forma_pagamento: "PIX",
+  pago: true,
+  nota_fiscal: null,
+  categoria_id: null,
+};
+
+const runs = [];
+
 let n = 0;
 const mensagens = [];
 const gravar = (session_id, role, content, m = null, created_at = new Date().toISOString()) => {
@@ -86,7 +123,7 @@ for (const c of conversas) {
   gravar(c.id, "assistant", r.texto, meta(...r.agente, r.fontes), c.ultima_mensagem_em);
 }
 
-const TABELAS = { chat_sessions: conversas, chat_messages: mensagens };
+const TABELAS = { chat_sessions: conversas, chat_messages: mensagens, agent_runs: runs };
 
 const filtrar = (lista, params) => {
   let dados = [...lista];
@@ -123,7 +160,8 @@ async function responder(req, res, cors) {
   gravar(sessao.id, "user", message);
   sessao.ultima_mensagem_em = new Date().toISOString();
 
-  const r = RESPOSTAS.find((x) => x.agente[0] === agente) ?? RESPOSTAS.find((x) => x.quando.test(message));
+  const rascunho = RASCUNHOS.find((x) => x.quando.test(message));
+  const r = rascunho ?? RESPOSTAS.find((x) => x.agente[0] === agente) ?? RESPOSTAS.find((x) => x.quando.test(message));
   let aberto = true;
   res.on("close", () => (aberto = false));
   res.writeHead(200, { ...cors, "content-type": "text/event-stream", "cache-control": "no-cache" });
@@ -131,14 +169,32 @@ async function responder(req, res, cors) {
 
   await espera(900);
   const nome = r.agente[1].replace(/^Agente (de )?/, "");
-  for (const texto of [
-    `${nome} assumiu`,
-    `Consultando ${r.fontes.join(" e ")}`,
-    "Escrevendo a resposta",
-    "Conferindo os números",
-  ]) {
+  const passos = rascunho
+    ? ["Preenchendo os campos"]
+    : [`Consultando ${r.fontes.join(" e ")}`, "Escrevendo a resposta", "Conferindo os números"];
+  for (const texto of [`${nome} assumiu`, ...passos]) {
     emitir("etapa", { texto, agente: r.agente[0], sessionId: sessao.id });
     await espera(1100);
+  }
+  const saldo = { tokens_plano: 1_840_000, tokens_comprado: 0, tokens_restantes: 1_840_000 };
+  if (rascunho) {
+    const { entidade, campos } = rascunho;
+    const run = { id: `00000000-0000-4000-a000-${String(++n).padStart(12, "0")}`, status: "pending", result: campos };
+    runs.push({ ...run, entity_id: null, created_at: new Date().toISOString() });
+    const m = meta(...r.agente);
+    gravar(sessao.id, "assistant", "", { ...m, draft_run_id: run.id, entity_type: entidade });
+    emitir("final", {
+      sessionId: sessao.id,
+      tipo: "draft",
+      runId: run.id,
+      entidade,
+      campos,
+      custoCreditos: 1,
+      agentes: [m],
+      saldo,
+    });
+    res.end();
+    return;
   }
   for (const pedaco of r.texto.match(/[\s\S]{1,14}/g)) {
     emitir("token", { text: pedaco });
@@ -152,7 +208,7 @@ async function responder(req, res, cors) {
     resposta: r.texto,
     mensagemId,
     agentes: [m],
-    saldo: { tokens_plano: 1_840_000, tokens_comprado: 0, tokens_restantes: 1_840_000 },
+    saldo,
   });
   res.end();
 }
@@ -161,6 +217,25 @@ async function responder(req, res, cors) {
 export function atenderChat(req, res, url, cors) {
   if (url.pathname.endsWith("/functions/v1/ai-chat")) {
     void responder(req, res, cors);
+    return true;
+  }
+  if (url.pathname.endsWith("/functions/v1/comprovante-ler")) {
+    void corpoDe(req)
+      .then(() => espera(2600))
+      .then(() => res.writeHead(200, cors).end(JSON.stringify({ lido: COMPROVANTE })));
+    return true;
+  }
+  if (url.pathname.endsWith("/rpc/get_user_empresa_id")) {
+    res.writeHead(200, cors).end(JSON.stringify(EMPRESA));
+    return true;
+  }
+  if (/\/rpc\/criar_\w+_agente$/.test(url.pathname)) {
+    void corpoDe(req).then(({ p_run_id }) => {
+      const run = runs.find((x) => x.id === p_run_id);
+      const entidade = /criar_(\w+)_agente$/.exec(url.pathname)[1];
+      if (run) Object.assign(run, { status: "executed", entity_id: p_run_id });
+      res.writeHead(200, cors).end(JSON.stringify({ [`${entidade}_id`]: p_run_id }));
+    });
     return true;
   }
   const lista = TABELAS[/^\/rest\/v1\/(\w+)$/.exec(url.pathname)?.[1]];
@@ -172,6 +247,22 @@ export function atenderChat(req, res, url, cors) {
     void corpoDe(req).then((campos) => {
       for (const linha of alvo) Object.assign(linha, campos);
       json([]);
+    });
+    return true;
+  }
+  if (req.method === "POST") {
+    void corpoDe(req).then((corpo) => {
+      const agora = new Date().toISOString();
+      const linha = {
+        id: crypto.randomUUID(),
+        created_at: agora,
+        ultima_mensagem_em: agora,
+        fixada_em: null,
+        ...corpo,
+      };
+      lista.push(linha);
+      const um = String(req.headers.accept ?? "").includes("vnd.pgrst.object");
+      res.writeHead(201, cors).end(JSON.stringify(um ? linha : [linha]));
     });
     return true;
   }

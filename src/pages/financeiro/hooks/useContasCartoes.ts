@@ -160,7 +160,7 @@ async function saveContaImpl({ selected, nome, banco, saldoInicial, chavePix }: 
 
     if (error) throw new MutationToastError("Erro ao atualizar conta", error.message);
     if (!data?.length) throw new MutationToastError("Erro ao atualizar conta", SEM_PERMISSAO);
-    return { isEdit: true };
+    return { isEdit: true, id: selected.id };
   }
 
   // saldo_atual não é definido aqui — é calculado pela view_financas_resumo
@@ -173,9 +173,9 @@ async function saveContaImpl({ selected, nome, banco, saldoInicial, chavePix }: 
     chave_pix: chavePix || null,
     tipo_chave_pix: pixTipo,
   };
-  const { error } = await supabase.from("contas").insert(payload);
+  const { data: criada, error } = await supabase.from("contas").insert(payload).select("id").single();
   if (error) throw new MutationToastError("Erro ao criar conta", error.message);
-  return { isEdit: false };
+  return { isEdit: false, id: criada?.id };
 }
 
 async function saveCartaoImpl({
@@ -207,7 +207,7 @@ async function saveCartaoImpl({
 
     if (error) throw new MutationToastError("Erro ao atualizar");
     if (!data?.length) throw new MutationToastError("Erro ao atualizar", SEM_PERMISSAO);
-    return { isEdit: true };
+    return { isEdit: true, id: selected.id };
   }
 
   const payload = {
@@ -220,9 +220,13 @@ async function saveCartaoImpl({
     usado: 0,
     conta_pagamento_id: contaPagId,
   };
-  const { error } = await supabase.from("cartoes").insert(payload as never);
+  const { data: criado, error } = await supabase
+    .from("cartoes")
+    .insert(payload as never)
+    .select("id")
+    .single();
   if (error) throw new MutationToastError("Erro ao criar cartão");
-  return { isEdit: false };
+  return { isEdit: false, id: criado?.id };
 }
 
 async function deleteContaImpl(id: string) {

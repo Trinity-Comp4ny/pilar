@@ -17,6 +17,9 @@ export type ComprovanteLido = {
   categoria_id: string | null;
 };
 
+/** O arquivo abriu, mas não é um gasto: quem chama pode oferecer outro caminho. */
+export class NaoEComprovante extends Error {}
+
 /** Manda a foto do comprovante para leitura (SPEC 196). Nada é gravado: devolve os campos para conferir. */
 export function useLerComprovante() {
   return useMutation({
@@ -26,7 +29,7 @@ export function useLerComprovante() {
       });
       if (error) throw new Error((await lerErro(error)).mensagem);
       const lido = (data as { lido: ComprovanteLido | null } | null)?.lido;
-      if (!lido) throw new Error("Não parece um comprovante. Tente outra foto ou preencha à mão.");
+      if (!lido) throw new NaoEComprovante("Não parece um comprovante. Tente outra foto ou preencha à mão.");
       return lido;
     },
   });

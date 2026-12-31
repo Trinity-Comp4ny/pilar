@@ -25,6 +25,25 @@ espera mostrava sempre a mesma frase.
 `chat_sessions.fixada_em` e `chat_sessions.ultima_mensagem_em` (gatilho em `chat_messages`). A RLS já é por dono.
 Apagar a conversa apaga as mensagens; o que foi criado na Pilar fica.
 
+## Arquivos
+
+A pessoa anexa planilha, PDF ou imagem (botão, soltar ou colar). O chat lê com os leitores que o app já tem, diz o que
+encontrou e oferece o que dá para fazer. Cada opção abre a tela do próprio app, já com o arquivo.
+
+- Planilha: lida no navegador, sem IA. Vira clientes, fornecedores, lançamentos ou projetos, com os repetidos à parte.
+- PDF e imagem: leitura de comprovante (`comprovante-ler`, usa créditos). Dá para lançar a despesa ou anexar a uma que
+  já existe; se há despesa do mesmo valor, anexar vem primeiro. Proposta e contrato vão para o importador de projetos.
+- O chat não guarda o arquivo: ele fica na memória da aba e só é salvo quando anexado a um lançamento. A conversa
+  reaberta mostra o nome e pede o arquivo de novo.
+- Só aparecem as opções que o acesso da pessoa permite.
+
+## Formulários
+
+A ficha do chat resume o que o agente preencheu e abre o formulário do app (`src/components/cadastro`, ADR 0055).
+Campo novo entra no formulário e aparece nos dois lugares. O teste `preencher.test.ts` reprova se o agente devolver um
+campo que o formulário não lê.
+
 ## Fora desta entrega
 
-Arquivos no chat e formulários compartilhados com o app.
+Guardar arquivo em um projeto (o app não tem onde). Categoria, centro de custo, marco e folha seguem com card próprio,
+porque não têm formulário no app.

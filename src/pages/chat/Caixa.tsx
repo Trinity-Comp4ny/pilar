@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
 import { ArrowUp, FolderKanban, Square, X } from "lucide-react";
+import { ArquivoChip } from "./ArquivoChip";
+import { Anexar } from "./Anexar";
+import type { ArquivoDaMensagem } from "./useChat";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 
 type Props = {
@@ -12,6 +15,11 @@ type Props = {
   projetos: { id: string; label: string }[];
   projetoAtivo: string | null;
   onProjeto: (id: string | null) => void;
+  anexo: ArquivoDaMensagem | null;
+  onAnexo: (arquivo: File | undefined) => void;
+  onTirarAnexo: () => void;
+  /** No computador dá para soltar o arquivo na conversa. */
+  podeSoltar?: boolean;
 };
 
 const ALTURA_MAXIMA = 160;
@@ -27,8 +35,17 @@ export function Caixa({
   projetos,
   projetoAtivo,
   onProjeto,
+  anexo,
+  onAnexo,
+  onTirarAnexo,
+  podeSoltar,
 }: Props) {
-  const podeEnviar = value.trim().length > 0 && !loading;
+  // Arquivo escolhido no computador: o foco vai ao texto, e o Enter já envia. No celular abriria o teclado.
+  useEffect(() => {
+    if (anexo && podeSoltar) ref.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!anexo]);
+  const podeEnviar = (value.trim().length > 0 || !!anexo) && !loading;
   const projeto = projetos.find((p) => p.id === projetoAtivo)?.label;
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -44,6 +61,11 @@ export function Caixa({
 
   return (
     <div className="rounded-[26px] border border-border bg-card p-1.5 shadow-elegant transition-colors focus-within:border-ink/30">
+      {anexo && (
+        <div className="chega flex px-1 pb-1.5 pt-0.5">
+          <ArquivoChip arquivo={anexo} onTirar={onTirarAnexo} />
+        </div>
+      )}
       {projeto && (
         <div className="flex px-1.5 pb-1 pt-1">
           <span className="flex min-w-0 items-center gap-1.5 rounded-tag bg-muted py-1 pl-2.5 pr-1 text-xs text-ink">
@@ -60,7 +82,8 @@ export function Caixa({
           </span>
         </div>
       )}
-      <div className="flex items-end gap-1">
+      <div className="flex items-end gap-0.5">
+        <Anexar onArquivo={onAnexo} desabilitado={loading} />
         <Select value="" onValueChange={(v) => onProjeto(v || null)}>
           <SelectTrigger
             aria-label="Escolher projeto em foco"
@@ -91,7 +114,22 @@ export function Caixa({
               onSend();
             }
           }}
-          placeholder={projeto ? "Pergunte sobre o projeto" : "Pergunte aos agentes"}
+          onPaste={(e) => {
+            // Print colado vira anexo; texto colado segue normal.
+            const colado = e.clipboardData.files[0];
+            if (!colado) return;
+            e.preventDefault();
+            onAnexo(colado);
+          }}
+          placeholder={
+            anexo
+              ? "O que fazer com o arquivo?"
+              : projeto
+                ? "Pergunte sobre o projeto"
+                : podeSoltar
+                  ? "Pergunte aos agentes ou solte um arquivo aqui"
+                  : "Pergunte aos agentes"
+          }
           aria-label="Mensagem para os agentes"
           rows={1}
           autoFocus={autoFocus}

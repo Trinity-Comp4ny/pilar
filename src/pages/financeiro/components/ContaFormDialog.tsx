@@ -11,7 +11,8 @@ import type { ContaItem } from "../hooks/useContasCartoes";
 interface ContaFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAddClick: () => void;
+  /** Sem ela, quem abre é o pai e o botão não aparece (chat dos agentes). */
+  onAddClick?: () => void;
   selectedConta: ContaItem | null;
   nome: string;
   setNome: (v: string) => void;
@@ -45,9 +46,11 @@ export function ContaFormDialog({
 }: ContaFormDialogProps) {
   return (
     <>
-      <Button variant="outline" size="sm" onClick={onAddClick} data-tour="onb-nova-conta">
-        <Plus className="mr-1 h-4 w-4" /> Adicionar conta
-      </Button>
+      {onAddClick && (
+        <Button variant="outline" size="sm" onClick={onAddClick} data-tour="onb-nova-conta">
+          <Plus className="mr-1 h-4 w-4" /> Adicionar conta
+        </Button>
+      )}
       <FormDialog
         open={open}
         onOpenChange={onOpenChange}

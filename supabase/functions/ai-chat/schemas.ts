@@ -174,7 +174,6 @@ export const ClienteExtractionSchema = z.object({
     cpf_cnpj: S(),
     email: S(),
     contato: S(),
-    tipo_nf: z.enum(["servico", "produto", "misto"]).nullish(),
     origem: S(),
     endereco: S(),
   }),
@@ -192,7 +191,7 @@ export const CategoriaExtractionSchema = z.object({
 export const ContaExtractionSchema = z.object({
   tem_nome: z.boolean(),
   pergunta: z.string().max(300).nullish(),
-  conta: z.object({ nome: S(), banco: S(), saldo_inicial: N(), chave_pix: S(), tipo_chave_pix: S() }),
+  conta: z.object({ nome: S(), banco: S(), saldo_inicial: N(), chave_pix: S() }),
 });
 export const CentroCustoExtractionSchema = z.object({
   tem_nome: z.boolean(),
@@ -214,7 +213,6 @@ export const PessoaExtractionSchema = z.object({
     valor_m2: N(),
     cnpj: S(),
     razao_social: S(),
-    pis_nit: S(),
   }),
 });
 export const PropostaExtractionSchema = z.object({

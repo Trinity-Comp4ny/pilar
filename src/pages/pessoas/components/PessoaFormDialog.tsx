@@ -45,11 +45,14 @@ interface PessoaFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editPessoa: Pessoa | null;
-  onSaved: () => void;
+  /** Cadastro novo que já nasce preenchido (vem do chat dos agentes). */
+  inicial?: Partial<PessoaFormData>;
+  onSaved: (id?: string) => void;
   podeConvidar?: boolean; // admin convida a pessoa nova já no cadastro
 }
 
-export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, podeConvidar }: PessoaFormDialogProps) {
+export function PessoaFormDialog(props: PessoaFormDialogProps) {
+  const { open, onOpenChange, editPessoa, inicial, onSaved, podeConvidar } = props;
   const isEditMode = editPessoa !== null;
   const medir = useMedirFormulario(open, isEditMode ? "Editar pessoa" : "Nova pessoa");
   const cancelar = () => {
@@ -113,7 +116,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
       setChavesPix(pix);
       setBankOpen(contas.length > 0 || pix.length > 0);
     } else {
-      form.reset(pessoaDefaultValues);
+      form.reset({ ...pessoaDefaultValues, ...inicial });
       setContasBancarias([]);
       setChavesPix([]);
       setBankOpen(false);
@@ -121,7 +124,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
 
     setNewConta({ banco: "", agencia: "", conta: "", tipo: "corrente" });
     setNewChavePix("");
-  }, [open, editPessoa, form]);
+  }, [open, editPessoa, inicial, form]);
 
   const handleAddConta = () => {
     if (!newConta.banco || !newConta.agencia || !newConta.conta) {
@@ -199,6 +202,7 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
       setNewChavePix("");
     }
 
+    let id = editPessoa?.id;
     try {
       const primeiroNome = formData.primeiro_nome.trim();
       const sobrenome = formData.sobrenome.trim();
@@ -254,11 +258,12 @@ export function PessoaFormDialog({ open, onOpenChange, editPessoa, onSaved, pode
         const { data: criada, error } = await supabase.from("pessoas").insert(ins).select("id").single();
         if (error) throw error;
         toast.success("Pessoa cadastrada", { description: "Nova pessoa adicionada com sucesso" });
+        id = criada?.id;
         if (podeConvidar && enviarConvite && criada?.id) await convidarNovaPessoa({ ...payload, id: criada.id });
       }
 
       onOpenChange(false);
-      onSaved();
+      onSaved(id);
     } catch (err) {
       toast.error(parseSupabaseError(err));
     }

@@ -12,7 +12,7 @@ interface CartaoFormDialogProps {
   // Quando false, o dialog vira controlado sem botão-gatilho próprio (o pai
   // abre via `open`). Usado na Carteira, onde "adicionar cartão" mora na conta.
   selectedCartao: CartaoItem | null;
-  contas: ContaItem[];
+  contas: Pick<ContaItem, "id" | "nome">[];
   nome: string;
   setNome: (v: string) => void;
   tipoCartao: "credito" | "debito";

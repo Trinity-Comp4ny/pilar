@@ -22,15 +22,12 @@ import { useAbrirCard, useAcomodar } from "@/components/motion/cardVoador";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { LeadFormDialog, EMPTY_LEAD_FORM, type LeadFormData } from "./components/LeadFormDialog";
 import { LeadsMobile } from "./components/LeadsMobile";
+import { NovoLeadDialog } from "./components/NovoLeadDialog";
 import { QuadroLeads } from "./components/QuadroLeads";
 import { ListaLeads } from "./components/ListaLeads";
 import { LeadMotivoPerdasDialog } from "./components/LeadActionDialogs";
 import { LeadCnpjConvertDialog, type ConvertEnrichment } from "./components/LeadCnpjConvertDialog";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
-import { useNivelConfianca } from "@/hooks/useNivelConfianca";
-import { DesbloqueioNivel } from "@/components/trial/DesbloqueioNivel";
-import { parseCapacidadeError, type CapacidadeErro } from "@/lib/capacidade";
-import { analytics } from "@/lib/analytics";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useAbrirCriacaoPelaUrl } from "@/hooks/useAbrirCriacaoPelaUrl";
 import { useLeadEtapas, type LeadEtapa } from "@/pages/leads/hooks/useLeadEtapas";
@@ -42,7 +39,6 @@ import { useKanbanSort } from "@/hooks/useKanbanSort";
 import { ordenarKanban, type KanbanSort, type KanbanSortAccessors, type KanbanSortKey } from "@/lib/kanbanSort";
 import {
   useLeads,
-  useCreateLead,
   useUpdateLeadStatus,
   useConvertLeadToClient,
   useDeleteLead,
@@ -87,7 +83,6 @@ export default function Leads() {
   const { data: leads = [], isLoading, isError, refetch } = useLeads();
   const { data: etapas = [], isLoading: etapasLoading, isError: etapasError, refetch: refetchEtapas } = useLeadEtapas();
   const { data: propostas = [] } = usePropostas();
-  const createLead = useCreateLead();
   const updateStatus = useUpdateLeadStatus();
   const convertToClient = useConvertLeadToClient();
   const converterProposta = useConverterProposta();
@@ -127,8 +122,6 @@ export default function Leads() {
   useAbrirCriacaoPelaUrl(can("leads", "edit"), () => setIsDialogOpen(true));
   // Faixa de leads ativos do plano (DECISOES.md 2026-11-06): o trigger recusa o
   // lead novo e aqui abre o mesmo diálogo de limite de projetos e obras.
-  const [capacidadeErro, setCapacidadeErro] = useState<CapacidadeErro | null>(null);
-  const { isAdmin } = useNivelConfianca();
   // /gestao/leads/:id é a página do lead; sem id, é o quadro.
   const { id: paginaId } = useParams();
   const abrirCard = useAbrirCard();
@@ -139,7 +132,6 @@ export default function Leads() {
   // Lead em edição, separado do selectedLead (detalhe): o "Editar" do menu do
   // card abre o formulário sem passar pelo detalhe.
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
-  const [formData, setFormData] = useState<LeadFormData>(EMPTY_LEAD_FORM);
   const [editFormData, setEditFormData] = useState<LeadFormData>(EMPTY_LEAD_FORM);
   const [pendingDrop, setPendingDrop] = useState<{ leadId: string; etapa: LeadEtapa } | null>(null);
   const [isMotivoPerdasOpen, setIsMotivoPerdasOpen] = useState(false);
@@ -246,44 +238,6 @@ export default function Leads() {
 
   const handleCardClick = (lead: Lead) => {
     abrirCard(`/gestao/leads/${lead.id}`, lead.id, leadNome(lead));
-  };
-
-  const handleSubmit = () => {
-    if (formData.email) {
-      const emailLower = formData.email.toLowerCase();
-      const duplicate = leads.find((l) => (l.email ?? "").toLowerCase() === emailLower);
-      if (duplicate) {
-        toast.error("Email duplicado", { description: "Já existe um lead com este email." });
-        return;
-      }
-    }
-    createLead.mutate(
-      {
-        nome: formData.nome,
-        sobrenome: formData.sobrenome || undefined,
-        email: formData.email,
-        contato: formData.contato,
-        origem: formData.origem,
-        valor_estimado: formData.valor_estimado ? parseCurrencyString(formData.valor_estimado) : undefined,
-        empresa_lead: formData.empresa_lead || undefined,
-        cnpj: formData.cnpj || undefined,
-        previsao_fechamento: formData.previsao_fechamento || undefined,
-        responsavel_id: formData.responsavel_id || undefined,
-        notas: formData.notas || undefined,
-      },
-      {
-        onSuccess: () => {
-          setFormData(EMPTY_LEAD_FORM);
-          setIsDialogOpen(false);
-        },
-        onError: (err) => {
-          const capacidade = parseCapacidadeError(err);
-          if (!capacidade) return;
-          analytics.track("trial_limite_atingido", { recurso: capacidade.recurso, limite: capacidade.limite });
-          setCapacidadeErro(capacidade);
-        },
-      }
-    );
   };
 
   const handleEditSubmit = () => {
@@ -574,26 +528,7 @@ export default function Leads() {
 
   const dialogos = (
     <>
-      {capacidadeErro && (
-        <DesbloqueioNivel
-          open
-          onOpenChange={(o) => !o && setCapacidadeErro(null)}
-          recurso={capacidadeErro.recurso}
-          limite={capacidadeErro.limite}
-          isAdmin={isAdmin}
-        />
-      )}
-
-      <LeadFormDialog
-        open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
-        mode="create"
-        formData={formData}
-        onFormChange={setFormData}
-        onSubmit={handleSubmit}
-        isPending={createLead.isPending}
-        members={members}
-      />
+      <NovoLeadDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
 
       <LeadFormDialog
         open={isEditOpen}

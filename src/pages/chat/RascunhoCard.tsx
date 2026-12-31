@@ -1,57 +1,49 @@
-import { AditivoCard } from "./AditivoCard";
-import { CartaoCard } from "./CartaoCard";
+import { lazy, Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { FolhaCard } from "./FolhaCard";
-import { LancamentoCard } from "./LancamentoCard";
-import { LeadConfirmationCard } from "./LeadConfirmationCard";
-import { ProjetoConfirmationCard } from "./ProjetoConfirmationCard";
+import { temFormulario } from "./preencher";
 import { SimpleEntityCard } from "./SimpleEntityCard";
 import type { Draft, useChat } from "./useChat";
+
+// Traz os formulários do app junto: só carrega quando há ficha na conversa.
+const FichaCard = lazy(() => import("./FichaCard").then((m) => ({ default: m.FichaCard })));
 
 type Props = {
   indice: number;
   draft: Draft;
-  chat: Pick<ReturnType<typeof useChat>, "confirmarDraft" | "cancelarDraft" | "desfazer" | "desfazerFolha">;
+  chat: Pick<
+    ReturnType<typeof useChat>,
+    "confirmarDraft" | "registrarCriado" | "cancelarDraft" | "desfazer" | "desfazerFolha"
+  >;
 };
 
 /** O card de conferência de cada tipo de registro que o agente prepara. */
 export function RascunhoCard({ indice, draft, chat }: Props) {
-  const props = {
-    index: indice,
-    draft,
-    onConfirmar: chat.confirmarDraft,
-    onCancelar: chat.cancelarDraft,
-    onDesfazer: chat.desfazer,
-  };
-  switch (draft.entidade) {
-    case "projeto":
-      return <ProjetoConfirmationCard {...props} />;
-    case "receita":
-    case "despesa":
-      return <LancamentoCard {...props} tipo={draft.entidade} />;
-    case "cartao":
-      return <CartaoCard {...props} />;
-    case "folha":
-      return (
-        <FolhaCard
-          draft={draft}
-          onConfirmar={chat.confirmarDraft}
-          onCancelar={chat.cancelarDraft}
-          onDesfazerFolha={chat.desfazerFolha}
-        />
-      );
-    case "cliente":
-    case "fornecedor":
-    case "categoria":
-    case "conta":
-    case "centro_custo":
-    case "pessoa":
-    case "proposta":
-    case "marco":
-    case "disciplina":
-      return <SimpleEntityCard {...props} entidade={draft.entidade} />;
-    case "aditivo":
-      return <AditivoCard {...props} />;
-    default:
-      return <LeadConfirmationCard {...props} />;
-  }
+  const { entidade } = draft;
+  // Tem formulário no app: a conversa resume e abre o mesmo formulário.
+  if (temFormulario(entidade))
+    return (
+      <Suspense fallback={<Skeleton className="h-40 w-full rounded-md" />}>
+        <FichaCard draft={draft} entidade={entidade} chat={chat} />
+      </Suspense>
+    );
+  if (entidade === "folha")
+    return (
+      <FolhaCard
+        draft={draft}
+        onConfirmar={chat.confirmarDraft}
+        onCancelar={chat.cancelarDraft}
+        onDesfazerFolha={chat.desfazerFolha}
+      />
+    );
+  return (
+    <SimpleEntityCard
+      index={indice}
+      draft={draft}
+      entidade={entidade}
+      onConfirmar={chat.confirmarDraft}
+      onCancelar={chat.cancelarDraft}
+      onDesfazer={chat.desfazer}
+    />
+  );
 }

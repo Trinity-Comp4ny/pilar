@@ -12,7 +12,7 @@ const chamadas: Array<{ tabela: string; metodo: string; args: unknown[] }> = [];
 function builder(tabela: string) {
   let op = "";
   const b: Record<string, unknown> = {};
-  for (const metodo of ["insert", "update", "select", "eq", "is", "or", "in"]) {
+  for (const metodo of ["insert", "update", "select", "eq", "is", "or", "in", "single"]) {
     b[metodo] = (...args: unknown[]) => {
       if (!op && ["insert", "update", "select"].includes(metodo)) op = metodo;
       chamadas.push({ tabela, metodo, args });

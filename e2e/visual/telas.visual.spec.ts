@@ -692,6 +692,25 @@ test.describe("agentes", () => {
     await expect(page.getByText("Clínica Vida")).toBeVisible();
     await expect(page).toHaveScreenshot("agentes-conversa.png", opcoes(page));
   });
+
+  // Planilha lida no navegador: sem IA, então o texto é sempre o mesmo.
+  test("agentes-arquivo", async ({ page }) => {
+    await page.route(/\/rest\/v1\/fornecedores\?/, (route) => route.fulfill({ json: [] }));
+    await page.route(/\/rest\/v1\/(chat_sessions|chat_messages)(\?|$)/, (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 201, json: { id: "00000000-0000-0000-0000-0000000000f1" } })
+        : route.fallback()
+    );
+    await abrir(page, "/agentes");
+    await page.getByLabel("Arquivo para os agentes").setInputFiles({
+      name: "fornecedores.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("Nome;Telefone\nPapelaria Central;1\nGráfica Modelo;2\nPapelaria Central;1"),
+    });
+    await page.getByRole("button", { name: "Enviar" }).click();
+    await expect(page.getByRole("button", { name: "Conferir e importar 2" })).toBeVisible();
+    await expect(page).toHaveScreenshot("agentes-arquivo.png", opcoes(page));
+  });
 });
 
 // Pedido que um app de IA preparou: o seed não tem, e a fila precisa dele para o card aparecer.

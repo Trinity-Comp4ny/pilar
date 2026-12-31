@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -99,18 +99,16 @@ vi.mock("@/components/PageHeader", () => ({
   ),
 }));
 vi.mock("./PendenciasTab", () => ({ PendenciasTab: () => <p>Fila de pendências</p> }));
+const arq = vi.hoisted(() => ({ anexo: null as unknown, anexar: vi.fn(), tirar: vi.fn(), enviar: vi.fn() }));
+vi.mock("./useArquivos", () => ({ useArquivos: () => arq }));
 // Cada card vira um marcador "card:entidade" para conferir o roteamento.
 const card = vi.hoisted(
   () => (nome: string) => (p: { draft?: { entidade: string }; entidade?: string; tipo?: string }) =>
     `${nome}:${p.tipo ?? p.entidade ?? p.draft?.entidade ?? ""}`
 );
-vi.mock("./LeadConfirmationCard", () => ({ LeadConfirmationCard: card("lead") }));
-vi.mock("./ProjetoConfirmationCard", () => ({ ProjetoConfirmationCard: card("projeto") }));
-vi.mock("./LancamentoCard", () => ({ LancamentoCard: card("lancamento") }));
-vi.mock("./CartaoCard", () => ({ CartaoCard: card("cartao") }));
+vi.mock("./FichaCard", () => ({ FichaCard: card("ficha") }));
 vi.mock("./FolhaCard", () => ({ FolhaCard: card("folha") }));
 vi.mock("./SimpleEntityCard", () => ({ SimpleEntityCard: card("simples") }));
-vi.mock("./AditivoCard", () => ({ AditivoCard: card("aditivo") }));
 vi.mock("./AcaoCard", () => ({ AcaoCard: () => <p>acao</p> }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
@@ -199,7 +197,7 @@ describe("ChatPage", () => {
     await user.click(screen.getByRole("button", { name: "Enviar" }));
     expect(h.send).toHaveBeenCalledWith("qual o prazo?", { projetoId: "p2" });
     await user.click(screen.getByRole("button", { name: "Remover projeto em foco" }));
-    expect(screen.getByPlaceholderText("Pergunte aos agentes")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/^Pergunte aos agentes/)).toBeInTheDocument();
   });
 
   it("prompt vindo do Início é enviado uma vez e o state é limpo", async () => {
@@ -209,7 +207,7 @@ describe("ChatPage", () => {
     await waitFor(() => expect(screen.getByTestId("state")).toHaveTextContent("null"));
   });
 
-  it("cada rascunho abre o card da entidade; resposta mostra o agente sem emoji", () => {
+  it("cada rascunho abre o card da entidade; resposta mostra o agente sem emoji", async () => {
     h.messages = [
       { id: "1", role: "user", content: "oi" },
       {
@@ -219,7 +217,7 @@ describe("ChatPage", () => {
         agentes: [{ agente: "projetos", agente_label: "📁 Projetos" }],
       },
       { id: "3", role: "assistant", content: "Falhou", erro: true },
-      ...["projeto", "receita", "despesa", "cartao", "folha", "cliente", "aditivo", "lead"].map((e, i) => ({
+      ...["projeto", "receita", "despesa", "cartao", "folha", "cliente", "aditivo", "lead", "marco"].map((e, i) => ({
         id: `d${i}`,
         role: "assistant" as const,
         content: "",
@@ -237,16 +235,18 @@ describe("ChatPage", () => {
     expect(screen.getByText("Projetos")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
     expect(screen.getByText("Falhou")).toBeInTheDocument();
+    // A ficha carrega sob demanda.
+    await screen.findByText("ficha:projeto");
     for (const t of [
-      "projeto:projeto",
-      "lancamento:receita",
-      "lancamento:despesa",
-      "cartao:cartao",
+      "ficha:projeto",
+      "ficha:receita",
+      "ficha:despesa",
+      "ficha:cartao",
       "folha:folha",
-      "simples:cliente",
-      "aditivo:aditivo",
-      "lead:lead",
-      "acao",
+      "ficha:cliente",
+      "ficha:aditivo",
+      "ficha:lead",
+      "simples:marco",
     ]) {
       expect(screen.getByText(t)).toBeInTheDocument();
     }
@@ -451,5 +451,59 @@ describe("ChatPage: conversa útil (SPEC 214)", () => {
     h.messages = [...resposta({ erro: true }), ...resposta({ sugerir: "x" }).map((m) => ({ ...m, id: `b${m.id}` }))];
     montar();
     expect(screen.queryByRole("button", { name: "Resposta boa" })).not.toBeInTheDocument();
+  });
+});
+
+describe("arquivos", () => {
+  const pdf = new File(["x"], "pix.pdf", { type: "application/pdf" });
+  const montarPagina = () =>
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/agentes"]}>
+          <ChatPage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+  afterEach(() => {
+    arq.anexo = null;
+    h.messages = [];
+  });
+
+  it("solta, cola e escolhe: o arquivo vai para a caixa", () => {
+    montarPagina();
+    const caixa = screen.getByLabelText("Mensagem para os agentes");
+    fireEvent.dragOver(caixa, { dataTransfer: { types: ["Files"], files: [pdf] } });
+    expect(screen.getByText("Solte o arquivo aqui")).toBeInTheDocument();
+    fireEvent.drop(caixa, { dataTransfer: { types: ["Files"], files: [pdf] } });
+    expect(screen.queryByText("Solte o arquivo aqui")).not.toBeInTheDocument();
+    fireEvent.paste(caixa, { clipboardData: { files: [pdf] } });
+    fireEvent.change(screen.getByLabelText("Arquivo para os agentes"), { target: { files: [pdf] } });
+    expect(arq.anexar.mock.calls).toEqual([[pdf], [pdf], [pdf]]);
+  });
+
+  it("com anexo dá para enviar sem texto, e o agente de texto não é chamado", () => {
+    arq.anexo = { arquivo: pdf, tipo: "pdf", detalhe: "PDF, 1 KB" };
+    montarPagina();
+    expect(screen.getByText("pix.pdf")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    expect(arq.enviar).toHaveBeenCalledWith("");
+    fireEvent.click(screen.getByRole("button", { name: "Tirar arquivo" }));
+    expect(arq.tirar).toHaveBeenCalled();
+  });
+
+  it("resposta lida de arquivo diz a origem e não oferece refazer", () => {
+    h.messages = [
+      { id: "1", role: "user", content: "O que dá?", arquivo: { nome: "pix.pdf", tipo: "pdf", detalhe: "PDF, 1 KB" } },
+      {
+        id: "2",
+        role: "assistant",
+        content: "É um comprovante.",
+        lidoDe: "do PDF",
+        agentes: [{ agente: "financeiro", agente_label: "Financeiro" }],
+      },
+    ] as never;
+    montarPagina();
+    expect(screen.getByText("Lido do PDF")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Responder de novo" })).not.toBeInTheDocument();
   });
 });

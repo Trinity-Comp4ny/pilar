@@ -1,19 +1,27 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { AcoesDaResposta, Copiar } from "./AcoesDaMensagem";
 import { AcaoCard } from "./AcaoCard";
 import { AgenteIcone } from "./AgenteIcone";
+import { ArquivoChip } from "./ArquivoChip";
 import { CadastroCard } from "./CadastroCard";
 import { CompletarCadastro } from "./CompletarCadastro";
 import { MarkdownResposta } from "./MarkdownResposta";
 import { SugerirRecurso } from "./SugerirRecurso";
 import { semPreenchidos } from "./completar";
 import { agenteDe } from "./time";
-import type { ChatMessage, useChat } from "./useChat";
+import type { ArquivoDaMensagem, ChatMessage, useChat } from "./useChat";
 
-export function MensagemDoUsuario({ texto }: { texto: string }) {
+const OpcoesDoArquivo = lazy(() => import("./OpcoesDoArquivo").then((m) => ({ default: m.OpcoesDoArquivo })));
+
+export function MensagemDoUsuario({ texto, arquivo }: { texto: string; arquivo?: ArquivoDaMensagem }) {
   return (
     <div className="flex flex-col items-end">
+      {arquivo && (
+        <div className="mb-1.5 flex max-w-[86%] md:max-w-[78%]">
+          <ArquivoChip arquivo={arquivo} />
+        </div>
+      )}
       <p className="max-w-[86%] whitespace-pre-wrap break-words rounded-[20px] rounded-br-md bg-muted px-4 py-2.5 text-base leading-relaxed text-ink md:max-w-[78%] md:text-[15px]">
         {texto}
       </p>
@@ -31,7 +39,7 @@ type Props = {
   chegando: boolean;
   /** Card do rascunho, já montado pela página. */
   rascunho?: ReactNode;
-  chat: Pick<ReturnType<typeof useChat>, "patchMensagem" | "executarAcao" | "cancelarAcao">;
+  chat: Pick<ReturnType<typeof useChat>, "patchMensagem" | "executarAcao" | "cancelarAcao" | "responderLocal">;
   onRefazer: () => void;
   onResponderDeNovo?: () => void;
 };
@@ -66,6 +74,11 @@ export function MensagemDoAgente({
           <span className="text-sm font-semibold text-ink">{nome}</span>
         </div>
       )}
+      {card && m.content && (
+        <div className="mb-3">
+          <MarkdownResposta>{m.content}</MarkdownResposta>
+        </div>
+      )}
       {card ?? (
         <>
           <div
@@ -76,6 +89,15 @@ export function MensagemDoAgente({
           >
             <MarkdownResposta>{m.content}</MarkdownResposta>
           </div>
+          {m.leitura && (
+            <Suspense fallback={null}>
+              <OpcoesDoArquivo
+                leitura={m.leitura}
+                onFeito={(feito) => chat.patchMensagem(m.id, (atual) => ({ leitura: { ...atual.leitura!, feito } }))}
+                onResponder={chat.responderLocal}
+              />
+            </Suspense>
+          )}
           {m.sugerir && <SugerirRecurso pedido={m.sugerir} />}
           {(m.completar?.length || m.preencheu) && (
             <CompletarCadastro
@@ -101,6 +123,7 @@ export function MensagemDoAgente({
                 onAvaliar={(avaliacao) => chat.patchMensagem(m.id, () => ({ avaliacao }))}
                 onResponderDeNovo={onResponderDeNovo}
                 fontes={meta?.fontes}
+                lidoDe={m.lidoDe}
               />
             </div>
           ) : null}
