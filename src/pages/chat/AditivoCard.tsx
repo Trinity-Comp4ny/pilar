@@ -104,7 +104,10 @@ export function AditivoCard({ index, draft, onConfirmar, onCancelar, onDesfazer 
   };
 
   const desfazer = async () => {
-    if (!draft.entityId) return;
+    if (!draft.entityId) {
+      toast.error("Não foi possível desfazer", { description: "Exclua pela tela correspondente." });
+      return;
+    }
     setDesfazendo(true);
     try {
       await onDesfazer(draft.runId, "aditivo", draft.entityId);
@@ -150,7 +153,7 @@ export function AditivoCard({ index, draft, onConfirmar, onCancelar, onDesfazer 
   if (draft.status === "cancelado") {
     return (
       <div className="w-full max-w-lg rounded-2xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-        Rascunho de aditivo descartado.
+        {draft.desfeito ? "Aditivo desfeito." : "Rascunho de aditivo descartado."}
       </div>
     );
   }

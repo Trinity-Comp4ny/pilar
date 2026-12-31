@@ -141,7 +141,10 @@ export function LancamentoCard({ index, draft, tipo, onConfirmar, onCancelar, on
   };
 
   const desfazer = async () => {
-    if (!draft.entityId) return;
+    if (!draft.entityId) {
+      toast.error("Não foi possível desfazer", { description: "Exclua pela tela correspondente." });
+      return;
+    }
     setDesfazendo(true);
     try {
       await onDesfazer(draft.runId, tipo, draft.entityId, parcelado);
@@ -194,7 +197,7 @@ export function LancamentoCard({ index, draft, tipo, onConfirmar, onCancelar, on
   if (draft.status === "cancelado") {
     return (
       <div className="w-full max-w-lg rounded-2xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-        Rascunho descartado.
+        {draft.desfeito ? "Lançamento desfeito." : "Rascunho descartado."}
       </div>
     );
   }

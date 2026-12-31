@@ -155,7 +155,7 @@ export function FolhaCard({ draft, onConfirmar, onCancelar, onDesfazerFolha }: P
   if (draft.status === "cancelado") {
     return (
       <div className="w-full max-w-2xl rounded-2xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-        Fechamento de folha descartado.
+        {draft.desfeito ? "Fechamento de folha desfeito." : "Fechamento de folha descartado."}
       </div>
     );
   }

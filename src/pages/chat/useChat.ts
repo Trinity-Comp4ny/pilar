@@ -194,6 +194,8 @@ export type Draft = {
   custoCreditos: number;
   status: "pendente" | "criado" | "cancelado";
   entityId?: string;
+  /** Cancelado depois de criado (Desfazer), e não descartado ainda como rascunho. */
+  desfeito?: boolean;
 };
 
 export type ChatMessage = {
@@ -603,16 +605,9 @@ export function useChat() {
       const { data, error } = await supabase.rpc(rpcName, { p_run_id: runId });
       if (error) throw error;
 
-      const res = data as {
-        lead_id?: string;
-        projeto_id?: string;
-        receita_id?: string;
-        despesa_id?: string;
-        cartao_id?: string;
-        grupo_id?: string;
-      } | null;
-      const entityId =
-        res?.grupo_id ?? res?.projeto_id ?? res?.lead_id ?? res?.receita_id ?? res?.despesa_id ?? res?.cartao_id;
+      // Cada RPC devolve `<entidade>_id`; lançamento parcelado devolve `grupo_id`.
+      const res = data as Record<string, string | undefined> | null;
+      const entityId = res?.grupo_id ?? res?.[`${entidade}_id`];
       if (entityId && onAfterCreate) await onAfterCreate(entityId);
       patchDraft(runId, { status: "criado", campos, entityId });
       return entityId;
@@ -637,10 +632,16 @@ export function useChat() {
       // O helper decide entre RPC e UPDATE direto: as tabelas cuja policy de
       // SELECT esconde deletado precisam da RPC, o resto não (ver softDelete.ts).
       const table = TABELA_BY_ENTIDADE[entidade];
-      const error = porGrupo ? await softDeleteGrupo(table, entityId) : await softDelete(table, entityId);
+      // projeto_disciplinas não tem deleted_at: exclui a linha, como a tela do projeto.
+      const error =
+        entidade === "disciplina"
+          ? (await supabase.from("projeto_disciplinas").delete().eq("id", entityId)).error
+          : porGrupo
+            ? await softDeleteGrupo(table, entityId)
+            : await softDelete(table, entityId);
       if (error) throw error;
       await supabase.from("agent_runs").update({ status: "rejected" }).eq("id", runId);
-      patchDraft(runId, { status: "cancelado" });
+      patchDraft(runId, { status: "cancelado", desfeito: true });
     },
     [patchDraft]
   );
@@ -669,7 +670,7 @@ export function useChat() {
         if (error) throw error;
       }
       await supabase.from("agent_runs").update({ status: "rejected" }).eq("id", runId);
-      patchDraft(runId, { status: "cancelado" });
+      patchDraft(runId, { status: "cancelado", desfeito: true });
     },
     [patchDraft]
   );

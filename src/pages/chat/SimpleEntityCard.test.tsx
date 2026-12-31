@@ -202,14 +202,22 @@ describe("SimpleEntityCard", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível desfazer"));
   });
 
-  it("criado sem id não desfaz; cancelado mostra descartado e não busca listas", async () => {
+  it("criado sem id avisa em vez de ficar mudo", async () => {
     const user = userEvent.setup();
-    const { unmount } = montar("cliente", {}, { status: "criado" });
+    montar("cliente", {}, { status: "criado" });
     await user.click(screen.getByRole("button", { name: /Desfazer/ }));
     expect(onDesfazer).not.toHaveBeenCalled();
-    unmount();
-    montar("marco", {}, { status: "cancelado" });
+    expect(toast.error).toHaveBeenCalledWith("Não foi possível desfazer", {
+      description: "Exclua pela tela correspondente.",
+    });
+  });
+
+  it("cancelado distingue rascunho descartado de criação desfeita", () => {
+    const { unmount } = montar("marco", {}, { status: "cancelado" });
     expect(screen.getByText("Rascunho descartado.")).toBeInTheDocument();
     expect(h.calls).toHaveLength(0);
+    unmount();
+    montar("marco", {}, { status: "cancelado", desfeito: true });
+    expect(screen.getByText("Criação desfeita.")).toBeInTheDocument();
   });
 });
