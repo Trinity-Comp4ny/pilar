@@ -56,6 +56,7 @@ export interface Lead {
 export type LeadUpdate = { [K in keyof LeadInsert]?: LeadInsert[K] | null };
 
 export interface LeadInsert {
+  etapa_id?: string;
   nome: string;
   sobrenome?: string;
   email?: string;
@@ -162,6 +163,8 @@ export const useCreateLead = () => {
           cnpj: lead.cnpj ?? null,
           notas: lead.notas ?? null,
           status: "Novo",
+          // Coluna escolhida no quadro; o gatilho do banco deriva o status dela.
+          ...(lead.etapa_id ? { etapa_id: lead.etapa_id } : {}),
           empresa_id: empresaId,
         } as never)
         // Lista explícita: leads.valor_estimado não é legível pela API (só via leads_safe,

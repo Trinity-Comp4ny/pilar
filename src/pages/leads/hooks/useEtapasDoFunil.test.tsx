@@ -109,6 +109,30 @@ describe("useEtapasDoFunil", () => {
     expect(reordenar.mutateAsync).not.toHaveBeenCalled();
   });
 
+  it("arrastar a coluna redistribui as ordens; soltar no mesmo lugar não grava", async () => {
+    const { result } = setup();
+    await act(async () => {
+      await result.current.arrastarEtapa(2, 0);
+    });
+    expect(reordenar.mutateAsync).toHaveBeenCalledWith([
+      { id: "perdido", ordem: 0 },
+      { id: "novo", ordem: 1 },
+      { id: "ganho", ordem: 2 },
+    ]);
+
+    reordenar.mutateAsync.mockClear();
+    await act(async () => {
+      await result.current.arrastarEtapa(1, 1);
+    });
+    expect(reordenar.mutateAsync).not.toHaveBeenCalled();
+
+    reordenar.mutateAsync.mockRejectedValue(new Error("x"));
+    await act(async () => {
+      await result.current.arrastarEtapa(0, 1);
+    });
+    expect(toastError).toHaveBeenCalledWith("Não deu para reordenar as colunas", expect.anything());
+  });
+
   it("avisa quando reordenar falha", async () => {
     reordenar.mutateAsync.mockRejectedValue(new Error("x"));
     const { result } = setup();

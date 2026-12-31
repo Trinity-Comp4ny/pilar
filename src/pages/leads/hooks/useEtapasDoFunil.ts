@@ -1,5 +1,6 @@
 // Ações de gerenciar as colunas do funil de leads (SPEC 120): criar, editar,
 // reordenar e excluir, com o estado dos dois diálogos (editar e confirmar exclusão).
+import { reordenarColunas } from "@/lib/kanbanOrdem";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { ColunaEditavel } from "@/components/kanban/EditColumnDialog";
@@ -43,6 +44,16 @@ export function useEtapasDoFunil(etapas: LeadEtapa[], totalLeadsNaEtapa: (etapaI
     }
   };
 
+  const arrastarEtapa = async (de: number, para: number) => {
+    const pares = reordenarColunas(etapas, de, para);
+    if (pares.length === 0) return;
+    try {
+      await etapaMut.reordenar.mutateAsync(pares);
+    } catch {
+      toast.error("Não deu para reordenar as colunas", { description: "Tente de novo." });
+    }
+  };
+
   const pedirExcluirEtapa = (etapa: LeadEtapa) => {
     const motivo = motivoNaoExcluir(etapa, etapas, totalLeadsNaEtapa(etapa.id));
     if (motivo) {
@@ -75,6 +86,7 @@ export function useEtapasDoFunil(etapas: LeadEtapa[], totalLeadsNaEtapa: (etapaI
     criarEtapa,
     salvarEtapa,
     reordenarEtapa,
+    arrastarEtapa,
     pedirExcluirEtapa,
     confirmarExcluirEtapa,
   };

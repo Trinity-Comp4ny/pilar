@@ -1,3 +1,4 @@
+import { reordenarColunas } from "@/lib/kanbanOrdem";
 import { useEffect, useMemo, useState } from "react";
 import { LayoutGrid, List, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -311,7 +312,7 @@ export default function ProjetosKanban() {
     [filteredProjetos, criteriosDisciplina]
   );
 
-  const { getProjetosByEtapa, orfaos, aoSoltarNoQuadro, soltarNoCelular } = useQuadroProjetos({
+  const { getProjetosByEtapa, orfaos, aoSoltarNoQuadro, soltarNoCelular, irPara } = useQuadroProjetos({
     projetos,
     filtrados: filteredProjetos,
     etapas,
@@ -356,6 +357,16 @@ export default function ProjetosKanban() {
         { id: lista[i].id, ordem: lista[j].ordem },
         { id: lista[j].id, ordem: lista[i].ordem },
       ]);
+    } catch {
+      toast.error("Não deu para reordenar as colunas");
+    }
+  };
+
+  const arrastarEtapa = async (de: number, para: number) => {
+    const pares = reordenarColunas(etapas, de, para);
+    if (pares.length === 0) return;
+    try {
+      await etapaMut.reordenar.mutateAsync(pares);
     } catch {
       toast.error("Não deu para reordenar as colunas");
     }
@@ -513,7 +524,13 @@ export default function ProjetosKanban() {
             />
           </div>
         ) : (
-          <DragDropContext onDragEnd={aoSoltarNoQuadro}>
+          <DragDropContext
+            onDragEnd={(r) =>
+              r.type === "coluna"
+                ? r.destination && void arrastarEtapa(r.source.index, r.destination.index)
+                : aoSoltarNoQuadro(r)
+            }
+          >
             <div className="flex-1 min-h-0">
               <KanbanBoard
                 etapas={etapas}
@@ -529,6 +546,7 @@ export default function ProjetosKanban() {
                 onCriarEtapa={criarEtapa}
                 criandoEtapa={etapaMut.criar.isPending}
                 onEditarEtapa={(e) => setEditandoEtapa({ id: e.id, nome: e.nome, cor: corDaEtapaProjeto(e.cor) })}
+                onIrPara={irPara}
                 onReordenarEtapa={reordenarEtapa}
                 onExcluirEtapa={pedirExcluirEtapa}
                 onCardClick={handleCardClick}
@@ -544,6 +562,12 @@ export default function ProjetosKanban() {
                 getProjetosByEtapa={getProjetosByEtapa}
                 orfaos={orfaos}
                 onSoltar={soltarNoCelular}
+                onIrPara={irPara}
+                clientes={clientes}
+                onQuickAddCreated={() => queryClient.invalidateQueries({ queryKey: ["projetos"] })}
+                onEditarEtapa={(e) => setEditandoEtapa({ id: e.id, nome: e.nome, cor: corDaEtapaProjeto(e.cor) })}
+                onReordenarEtapa={reordenarEtapa}
+                onExcluirEtapa={pedirExcluirEtapa}
                 onCardClick={handleCardClick}
                 onEditClick={handleEditClick}
                 onDelete={handleDelete}

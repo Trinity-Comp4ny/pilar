@@ -1,8 +1,14 @@
-import type { HTMLAttributes, ReactNode } from "react";
-import { MoreVertical } from "lucide-react";
+import { useContext, type HTMLAttributes, type ReactNode } from "react";
+import { ArrowDownToLine, ArrowUpToLine, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { ExtremosDoCard } from "./extremos";
 
 type Props = {
   /** Canto esquerdo da primeira linha: prioridade, alerta, status. */
@@ -43,7 +49,24 @@ export function KanbanCard({
 }: Props) {
   const temCabecalho = !!eyebrow || !!tag;
   // Sem eyebrow nem tag, o menu divide a linha com o título em vez de abrir uma linha vazia.
-  const menuNoTitulo = !temCabecalho && !!menu;
+  const irPara = useContext(ExtremosDoCard);
+  const itens =
+    menu || irPara ? (
+      <>
+        {menu}
+        {irPara && (
+          <>
+            <DropdownMenuItem onClick={() => irPara("topo")}>
+              <ArrowUpToLine className="mr-2 h-4 w-4" /> Mover para o topo
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => irPara("fim")}>
+              <ArrowDownToLine className="mr-2 h-4 w-4" /> Mover para o fim
+            </DropdownMenuItem>
+          </>
+        )}
+      </>
+    ) : null;
+  const menuNoTitulo = !temCabecalho && !!itens;
   return (
     <div
       {...rest}
@@ -66,7 +89,7 @@ export function KanbanCard({
               {tag}
             </span>
           )}
-          {menu && <KanbanCardMenu>{menu}</KanbanCardMenu>}
+          {itens && <KanbanCardMenu>{itens}</KanbanCardMenu>}
         </div>
       )}
 
@@ -89,7 +112,7 @@ export function KanbanCard({
           )}
           {subtitle && <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{subtitle}</p>}
         </div>
-        {menuNoTitulo && <KanbanCardMenu>{menu}</KanbanCardMenu>}
+        {menuNoTitulo && <KanbanCardMenu>{itens}</KanbanCardMenu>}
       </div>
 
       {meta && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">{meta}</div>}

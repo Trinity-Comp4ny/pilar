@@ -86,10 +86,12 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   obra?: ObraResumo | null;
+  /** Status com que a obra nova nasce (botão no pé da coluna do quadro). */
+  statusInicial?: string;
   onSaved?: () => void;
 }
 
-export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
+export function ObraFormDialog({ open, onOpenChange, obra, onSaved, statusInicial }: Props) {
   const isEdit = !!obra;
   const { can } = usePermissions();
   const mostrarProjeto = can("projetos", "view");
@@ -150,10 +152,10 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
           : null
       );
     } else {
-      reset(VAZIO);
+      reset(statusInicial ? { ...VAZIO, status: statusInicial as FormData["status"] } : VAZIO);
       setLocal(null);
     }
-  }, [open, obra, reset]);
+  }, [open, obra, reset, statusInicial]);
 
   // CEP → endereço (BrasilAPI) → coordenadas (Open-Meteo). Mesmo gesto do projeto.
   const buscarCep = async (cepRaw: string) => {

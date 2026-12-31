@@ -1,3 +1,4 @@
+import { acoesDaEtapa } from "@/pages/projetos/lib/acoesDaEtapa";
 import { KanbanColumn as ColunaPadrao, KanbanDraggable } from "@/components/kanban/KanbanColumn";
 import { type Projeto } from "@/types/projetos";
 import { corDaEtapaProjeto, type ProjetoEtapa } from "@/pages/projetos/hooks/useProjetoEtapas";
@@ -19,6 +20,7 @@ interface KanbanColumnProps {
   onToggleColumn: (etapaId: string) => void;
   onEditar: (etapa: ProjetoEtapa) => void;
   onReordenar: (etapaId: string, dir: -1 | 1) => void;
+  onIrPara: (projetoId: string, etapaId: string, onde: "topo" | "fim") => void;
   onExcluir: (etapa: ProjetoEtapa) => void;
   onCardClick: (projeto: Projeto) => void;
   onEditClick: (projeto: Projeto) => void;
@@ -41,6 +43,7 @@ export function KanbanColumn({
   onToggleColumn,
   onEditar,
   onReordenar,
+  onIrPara,
   onExcluir,
   onCardClick,
   onEditClick,
@@ -55,17 +58,8 @@ export function KanbanColumn({
       count={items.length}
       collapsed={isCollapsed}
       onCollapse={() => onToggleColumn(etapa.id)}
-      actions={
-        canEdit
-          ? {
-              primeira: index === 0,
-              ultima: index >= total - 1,
-              onEditar: () => onEditar(etapa),
-              onMover: (dir) => onReordenar(etapa.id, dir),
-              onExcluir: () => onExcluir(etapa),
-            }
-          : undefined
-      }
+      posicao={canEdit ? index : undefined}
+      actions={canEdit ? acoesDaEtapa(etapa, index, total, { onEditar, onReordenar, onExcluir }) : undefined}
       loading={loadingProjetos ? <ProjetoColumnSkeleton count={2} /> : undefined}
       footer={
         canEdit && !loadingProjetos ? (
@@ -74,7 +68,12 @@ export function KanbanColumn({
       }
     >
       {items.map((projeto, idx) => (
-        <KanbanDraggable key={projeto.id} id={projeto.id} index={idx}>
+        <KanbanDraggable
+          key={projeto.id}
+          id={projeto.id}
+          index={idx}
+          onExtremo={canEdit && items.length > 1 ? (onde) => onIrPara(projeto.id, etapa.id, onde) : undefined}
+        >
           {(isDragging) => (
             <ProjectCard
               projeto={projeto}

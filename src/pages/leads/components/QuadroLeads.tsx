@@ -1,6 +1,6 @@
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { KanbanColumn, KanbanDraggable } from "@/components/kanban/KanbanColumn";
+import { AdicionarNaColuna } from "@/components/kanban/AdicionarNaColuna";
+import { aceitaLeadNovo, acoesDaEtapa } from "@/pages/leads/lib/acoesDaEtapa";
+import { KanbanColumn, KanbanColunas, KanbanDraggable } from "@/components/kanban/KanbanColumn";
 import { KANBAN_BOARD_CLASS } from "@/components/kanban/kanbanLayout";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import type { Lead } from "@/hooks/useLeads";
@@ -29,7 +29,9 @@ type Props = {
   onAbrir: (lead: Lead) => void;
   onEdit: (lead: Lead) => void;
   onDelete: (id: string) => void;
-  onNovo: () => void;
+  onNovo: (etapaId: string) => void;
+  /** Mesmo caminho do arraste: usado por "Mover para o topo/fim". */
+  onSoltar: (leadId: string, etapaId: string, antesDe: string | null) => void;
 };
 
 /** Funil no desktop. Ganho e Perdido começam minimizadas; cada coluna soma o que tem. */
@@ -49,70 +51,71 @@ export function QuadroLeads({
   onEdit,
   onDelete,
   onNovo,
+  onSoltar,
 }: Props) {
   const formatarValor = useMoneyMask();
   return (
     <div className={`hidden md:flex ${KANBAN_BOARD_CLASS}`}>
-      {etapas.map((etapa, idx) => {
-        const items = leadsDaEtapa(etapa.id);
-        const fechada = etapa.bucket === "Ganho" || etapa.bucket === "Perdido";
-        return (
-          <KanbanColumn
-            key={etapa.id}
-            id={etapa.id}
-            title={etapa.nome}
-            color={corDaEtapaLead(etapa.cor, etapa.bucket)}
-            count={items.length}
-            resumo={
-              podeVerValor ? formatarValor(items.reduce((t, l) => t + valorNoFunil(l, proposta(l.id)), 0)) : undefined
-            }
-            collapsed={alternadas.has(etapa.id) !== fechada}
-            onCollapse={() => onAlternar(etapa.id)}
-            footer={
-              idx === 0 && canEdit ? (
-                <Button variant="ghost" size="sm" onClick={onNovo}>
-                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Adicionar lead
-                </Button>
-              ) : undefined
-            }
-            actions={
-              canEdit
-                ? {
-                    primeira: idx === 0,
-                    ultima: idx >= etapas.length - 1,
-                    onEditar: () =>
-                      gestao.setEditandoEtapa({
-                        id: etapa.id,
-                        nome: etapa.nome,
-                        cor: corDaEtapaLead(etapa.cor, etapa.bucket),
-                      }),
-                    onMover: (dir) => gestao.reordenarEtapa(etapa.id, dir),
-                    onExcluir: () => gestao.pedirExcluirEtapa(etapa),
+      <KanbanColunas>
+        {etapas.map((etapa, idx) => {
+          const items = leadsDaEtapa(etapa.id);
+          const fechada = etapa.bucket === "Ganho" || etapa.bucket === "Perdido";
+          return (
+            <KanbanColumn
+              key={etapa.id}
+              id={etapa.id}
+              title={etapa.nome}
+              color={corDaEtapaLead(etapa.cor, etapa.bucket)}
+              count={items.length}
+              resumo={
+                podeVerValor ? formatarValor(items.reduce((t, l) => t + valorNoFunil(l, proposta(l.id)), 0)) : undefined
+              }
+              collapsed={alternadas.has(etapa.id) !== fechada}
+              onCollapse={() => onAlternar(etapa.id)}
+              posicao={canEdit ? idx : undefined}
+              footer={
+                canEdit && aceitaLeadNovo(etapa) ? (
+                  <AdicionarNaColuna rotulo="Adicionar lead" coluna={etapa.nome} onClick={() => onNovo(etapa.id)} />
+                ) : undefined
+              }
+              actions={canEdit ? acoesDaEtapa(etapa, idx, etapas.length, gestao) : undefined}
+            >
+              {items.map((lead, index) => (
+                <KanbanDraggable
+                  key={lead.id}
+                  id={lead.id}
+                  index={index}
+                  onExtremo={
+                    canEdit && items.length > 1
+                      ? (onde) =>
+                          onSoltar(
+                            lead.id,
+                            etapa.id,
+                            onde === "topo" ? (items.find((l) => l.id !== lead.id)?.id ?? null) : null
+                          )
+                      : undefined
                   }
-                : undefined
-            }
-          >
-            {items.map((lead, index) => (
-              <KanbanDraggable key={lead.id} id={lead.id} index={index}>
-                {(isDragging) => (
-                  <LeadKanbanCard
-                    lead={lead}
-                    leadNome={leadNome}
-                    onClick={() => onAbrir(lead)}
-                    canEdit={canEdit}
-                    onEdit={onEdit}
-                    onDelete={onDelete}
-                    dragging={isDragging}
-                    proposta={proposta(lead.id)}
-                    responsavelNome={responsavelNome(lead.responsavel_id)}
-                    situacao={situacao(lead)}
-                  />
-                )}
-              </KanbanDraggable>
-            ))}
-          </KanbanColumn>
-        );
-      })}
+                >
+                  {(isDragging) => (
+                    <LeadKanbanCard
+                      lead={lead}
+                      leadNome={leadNome}
+                      onClick={() => onAbrir(lead)}
+                      canEdit={canEdit}
+                      onEdit={onEdit}
+                      onDelete={onDelete}
+                      dragging={isDragging}
+                      proposta={proposta(lead.id)}
+                      responsavelNome={responsavelNome(lead.responsavel_id)}
+                      situacao={situacao(lead)}
+                    />
+                  )}
+                </KanbanDraggable>
+              ))}
+            </KanbanColumn>
+          );
+        })}
+      </KanbanColunas>
 
       {canEdit && <NovaEtapaInline busy={gestao.criando} onCreate={gestao.criarEtapa} />}
     </div>

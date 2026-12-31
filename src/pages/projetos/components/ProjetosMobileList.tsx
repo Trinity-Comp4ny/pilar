@@ -1,3 +1,6 @@
+import type { ComponentProps } from "react";
+import { QuickAddCard } from "@/pages/projetos/components/QuickAddCard";
+import { acoesDaEtapa } from "@/pages/projetos/lib/acoesDaEtapa";
 import { type Projeto } from "@/types/projetos";
 import { KanbanCardToque, KanbanMobile } from "@/components/kanban/KanbanMobile";
 import { corDaEtapaProjeto, type ProjetoEtapa } from "@/pages/projetos/hooks/useProjetoEtapas";
@@ -14,6 +17,12 @@ interface ProjetosMobileListProps {
   onDelete: (id: string) => void;
   onMoveStatus: (projetoId: string, newStatus: string) => void;
   onSoltar: (projetoId: string, etapaId: string, antesDe: string | null) => void;
+  onIrPara: (projetoId: string, etapaId: string, onde: "topo" | "fim") => void;
+  clientes: { id: string; nome: string }[];
+  onQuickAddCreated: () => void;
+  onEditarEtapa: (etapa: ProjetoEtapa) => void;
+  onReordenarEtapa: (etapaId: string, dir: -1 | 1) => void;
+  onExcluirEtapa: (etapa: ProjetoEtapa) => void;
 }
 
 // Quadro de projetos no celular: as mesmas colunas (etapas) do computador, lado a lado,
@@ -30,9 +39,23 @@ export function ProjetosMobileList({
   onDelete,
   onMoveStatus,
   onSoltar,
+  onIrPara,
+  clientes,
+  onQuickAddCreated,
+  onEditarEtapa,
+  onReordenarEtapa,
+  onExcluirEtapa,
 }: ProjetosMobileListProps) {
-  const card = (projeto: Projeto) => (
-    <KanbanCardToque key={projeto.id} id={projeto.id}>
+  const card = (projeto: Projeto, etapaId?: string) => (
+    <KanbanCardToque
+      key={projeto.id}
+      id={projeto.id}
+      onExtremo={
+        canEdit && etapaId && getProjetosByEtapa(etapaId).length > 1
+          ? (onde) => onIrPara(projeto.id, etapaId, onde)
+          : undefined
+      }
+    >
       <ProjectCard
         projeto={projeto}
         onClick={onCardClick}
@@ -44,14 +67,24 @@ export function ProjetosMobileList({
       />
     </KanbanCardToque>
   );
-  const colunas = etapas.map((etapa) => {
+  const colunas: ComponentProps<typeof KanbanMobile>["colunas"] = etapas.map((etapa, idx) => {
     const items = getProjetosByEtapa(etapa.id);
     return {
       id: etapa.id,
       titulo: etapa.nome,
       cor: corDaEtapaProjeto(etapa.cor),
       quantidade: items.length,
-      children: items.map(card),
+      acoes: canEdit
+        ? acoesDaEtapa(etapa, idx, etapas.length, {
+            onEditar: onEditarEtapa,
+            onReordenar: onReordenarEtapa,
+            onExcluir: onExcluirEtapa,
+          })
+        : undefined,
+      rodape: canEdit ? (
+        <QuickAddCard etapaId={etapa.id} clientes={clientes} onCreated={onQuickAddCreated} />
+      ) : undefined,
+      children: items.map((p) => card(p, etapa.id)),
     };
   });
   // Status legado sem coluna: aparece para não sumir, como no computador.
@@ -61,7 +94,7 @@ export function ProjetosMobileList({
       titulo: "Sem coluna",
       cor: "#94a3b8",
       quantidade: orfaos.length,
-      children: orfaos.map(card),
+      children: orfaos.map((p) => card(p)),
     });
   }
 

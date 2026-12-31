@@ -56,3 +56,20 @@ export function reposicionar(
   const nova = [...resto.slice(0, indice), id, ...resto.slice(indice)];
   return nova.map((c, i) => ({ id: c, posicao: (i + 1) * PASSO }));
 }
+
+/**
+ * Coluna arrastada de `de` para `para`: redistribui as ordens que já existem na sequência nova
+ * e devolve só o que mudou.
+ */
+export function reordenarColunas(
+  colunas: { id: string; ordem: number }[],
+  de: number,
+  para: number
+): { id: string; ordem: number }[] {
+  const lista = [...colunas].sort((a, b) => a.ordem - b.ordem);
+  if (de === para || !lista[de] || !lista[para]) return [];
+  const ordens = lista.map((c) => c.ordem);
+  const [movida] = lista.splice(de, 1);
+  lista.splice(para, 0, movida);
+  return lista.flatMap((c, i) => (c.ordem === ordens[i] ? [] : [{ id: c.id, ordem: ordens[i] }]));
+}
