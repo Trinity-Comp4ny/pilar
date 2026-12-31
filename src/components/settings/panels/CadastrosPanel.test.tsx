@@ -164,6 +164,7 @@ describe("CadastrosPanel", () => {
     await acao(user, "Parado", "Juntar com outro centro de custo");
     await escolher(user, "Obras");
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    await user.click(await screen.findByRole("button", { name: "Descartar alterações" }));
     await acao(user, "Obras", "Renomear");
     await user.type(screen.getByLabelText("Código (opcional)"), "A");
     await user.click(screen.getByRole("button", { name: "Salvar" }));

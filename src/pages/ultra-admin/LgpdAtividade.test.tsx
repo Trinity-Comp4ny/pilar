@@ -203,6 +203,7 @@ describe("PedidosLgpd", () => {
     await user.click(await screen.findByRole("button", { name: "Recusar" }));
     await user.type(within(await screen.findByRole("dialog")).getByLabelText("Motivo"), "x");
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+    await user.click(await screen.findByRole("button", { name: "Descartar alterações" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await user.click(screen.getByRole("button", { name: "Recusar" }));
     expect(within(await screen.findByRole("dialog")).getByLabelText("Motivo")).toHaveValue("");

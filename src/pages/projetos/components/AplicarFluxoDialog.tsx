@@ -109,6 +109,7 @@ export function AplicarFluxoDialog({
 
   return (
     <FormDialog
+      semAvisoDeDescarte
       open={open}
       onOpenChange={onOpenChange}
       title="Aplicar fluxo de disciplinas"

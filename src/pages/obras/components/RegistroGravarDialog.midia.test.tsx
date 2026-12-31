@@ -176,6 +176,7 @@ describe("RegistroGravarDialog: foto", () => {
     fireEvent.click(screen.getByRole("button", { name: "Foto" }));
     await act(async () => anexar([new File(["x"], "a.jpg")]));
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Descartar alterações" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(g.cancelar).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: /Começar a gravar/ })).toBeInTheDocument();

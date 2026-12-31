@@ -47,6 +47,7 @@ export function ExportarFornecedoresDialog({
       title="Exportar fornecedores"
       description={`O arquivo inclui ${fornecedores.length} fornecedor(es) do resultado atual.`}
       size="sm"
+      semAvisoDeDescarte
       onSubmit={baixarArquivo}
       submitLabel={`Baixar ${formato.toUpperCase()}`}
       isPending={exportando}

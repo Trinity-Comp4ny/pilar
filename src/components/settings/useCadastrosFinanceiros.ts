@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -85,13 +86,15 @@ export function useMudarCadastro(tabela: TabelaCadastro) {
       if (error) throw error;
     },
     onSuccess: async (_r, m) => {
-      toast.success(FEITO[m.acao]);
-      // Juntar mexe em lançamentos: tudo que mostra categoria ou centro precisa reler.
-      if (m.acao === "juntar") await queryClient.invalidateQueries();
-      else {
+      const reler = async () => {
         await queryClient.invalidateQueries({ queryKey: [CHAVE] });
         await queryClient.invalidateQueries({ queryKey: ["finance-aux-data"] });
-      }
+      };
+      if (m.acao === "excluir") avisarExclusao(FEITO.excluir, tabela, m.id, reler);
+      else toast.success(FEITO[m.acao]);
+      // Juntar mexe em lançamentos: tudo que mostra categoria ou centro precisa reler.
+      if (m.acao === "juntar") await queryClient.invalidateQueries();
+      else await reler();
     },
     onError: (e) =>
       toast.error("Não foi possível salvar", { description: getSafeErrorMessage(e, "Tente de novo em instantes.") }),

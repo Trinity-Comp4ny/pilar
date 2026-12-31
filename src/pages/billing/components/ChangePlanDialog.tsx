@@ -45,6 +45,7 @@ export function ChangePlanDialog({ open, onOpenChange, current }: ChangePlanDial
 
   return (
     <FormDialog
+      semAvisoDeDescarte
       open={open}
       onOpenChange={onOpenChange}
       title="Mudar plano"

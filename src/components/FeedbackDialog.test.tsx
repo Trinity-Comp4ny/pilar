@@ -222,6 +222,8 @@ describe("FeedbackDialog", () => {
     const user = abrir();
     await user.type(screen.getByLabelText("O que aconteceu?"), "rascunho");
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole("button", { name: "Descartar alterações" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(screen.getByLabelText("O que aconteceu?")).toHaveValue("");
   });
