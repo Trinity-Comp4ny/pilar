@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -103,7 +104,11 @@ export function useDeleteCotacao(obraId: string) {
       if (error) throw error;
     },
     ...otimista<string>(qc, cotacoesKey(obraId), semOItem, "Não foi possível excluir a cotação"),
-    onSuccess: () => qc.invalidateQueries({ queryKey: cotacoesKey(obraId) }),
+    onSuccess: (_data, id) => {
+      const reler = () => qc.invalidateQueries({ queryKey: cotacoesKey(obraId) });
+      avisarExclusao("Cotação excluída", "obra_cotacao", id, reler);
+      return reler();
+    },
   });
 }
 
@@ -199,7 +204,11 @@ export function useDeleteProposta(obraId: string) {
       const error = await softDelete("obra_cotacao_proposta", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: cotacoesKey(obraId) }),
+    onSuccess: (_data, id) => {
+      const reler = () => qc.invalidateQueries({ queryKey: cotacoesKey(obraId) });
+      avisarExclusao("Proposta removida", "obra_cotacao_proposta", id, reler);
+      return reler();
+    },
   });
 }
 

@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -132,9 +133,14 @@ export function useDeleteLancamento(obraId: string) {
       const error = await softDelete("obra_conta_lancamento", id);
       if (error) throw error;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: contaKey(obraId) });
-      invalidarFinancas(qc);
+    onSuccess: (_data, { id, tipo }) => {
+      const reler = () => {
+        qc.invalidateQueries({ queryKey: contaKey(obraId) });
+        invalidarFinancas(qc);
+      };
+      reler();
+      // Despesa sai pela RPC que também mexe no financeiro do escritório: não tem volta por aqui.
+      if (tipo !== "despesa") avisarExclusao("Lançamento excluído", "obra_conta_lancamento", id, reler);
     },
   });
 }

@@ -179,7 +179,7 @@ describe("Fluxos de obra: lista", () => {
     await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith("Não foi possível excluir", expect.anything()));
     await menu(user, "Excluir");
     await user.click(await screen.findByRole("button", { name: "Excluir" }));
-    await waitFor(() => expect(h.toast.success).toHaveBeenCalledWith("Fluxo excluído"));
+    await waitFor(() => expect(h.excluir).toHaveBeenCalledTimes(2));
     expect(h.excluir).toHaveBeenCalledWith("x1");
   });
 });

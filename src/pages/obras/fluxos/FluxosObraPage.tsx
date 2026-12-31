@@ -47,7 +47,6 @@ export default function FluxosObraPage() {
     if (!aExcluir) return;
     try {
       await excluir.mutateAsync(aExcluir.id);
-      toast.success("Fluxo excluído");
       setAExcluir(null);
     } catch {
       toast.error("Não foi possível excluir", { description: "Tente de novo." });

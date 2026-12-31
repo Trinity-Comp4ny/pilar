@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ErroDeDocx } from "@/lib/erroDeDocx";
@@ -126,8 +127,10 @@ export const useDeleteTemplate = () => {
 
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["proposta-templates"] });
+    onSuccess: (_data, id) => {
+      const reler = () => queryClient.invalidateQueries({ queryKey: ["proposta-templates"] });
+      avisarExclusao("Template removido", "proposta_templates", id, reler);
+      return reler();
     },
   });
 };

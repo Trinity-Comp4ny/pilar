@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { MAQUININHAS_KEY } from "@/hooks/useMaquininhas";
@@ -50,8 +51,8 @@ export function useExcluirMaquininha() {
       const error = await softDelete("maquininhas", id);
       if (error) throw error;
     },
-    onSuccess: () => {
-      toast.success("Maquininha excluída");
+    onSuccess: (_data, id) => {
+      avisarExclusao("Maquininha excluída", "maquininhas", id, atualizar);
       atualizar();
     },
     onError: (e) => {

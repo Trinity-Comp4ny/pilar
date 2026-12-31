@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -80,7 +81,11 @@ export function useDeleteMaterial(obraId: string) {
       if (error) throw error;
     },
     ...otimista<string>(qc, estoqueKey(obraId), semOItem, "Não foi possível excluir o material"),
-    onSuccess: () => qc.invalidateQueries({ queryKey: estoqueKey(obraId) }),
+    onSuccess: (_data, id) => {
+      const reler = () => qc.invalidateQueries({ queryKey: estoqueKey(obraId) });
+      avisarExclusao("Material excluído", "obra_material", id, reler);
+      return reler();
+    },
   });
 }
 
@@ -125,6 +130,10 @@ export function useDeleteMovimento(obraId: string) {
       const error = await softDelete("obra_material_mov", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: estoqueKey(obraId) }),
+    onSuccess: (_data, id) => {
+      const reler = () => qc.invalidateQueries({ queryKey: estoqueKey(obraId) });
+      avisarExclusao("Movimento excluído", "obra_material_mov", id, reler);
+      return reler();
+    },
   });
 }

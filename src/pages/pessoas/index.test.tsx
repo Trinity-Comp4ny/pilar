@@ -134,7 +134,7 @@ describe("Equipe (página)", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
     expect(await screen.findByText(/^Excluir pessoa “.+”\?$/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Excluir" }));
-    await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Pessoa excluída"));
+    await waitFor(() => expect(h.toastSuccess).toHaveBeenCalledWith("Pessoa excluída", expect.anything()));
     const up = h.calls.find((c) => c.op === "update");
     expect(up?.table).toBe("pessoas");
     expect(up?.payload).toEqual({ deleted_at: expect.any(String) });

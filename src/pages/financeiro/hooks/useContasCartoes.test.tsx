@@ -208,7 +208,7 @@ describe("useContasCartoesMutations", () => {
 
       await waitFor(() => expect(result.current.deleteConta.isSuccess).toBe(true));
       expect(softDelete).toHaveBeenCalledWith("contas", "conta-1");
-      expect(toastSuccess).toHaveBeenCalledWith("Conta desativada");
+      expect(toastSuccess).toHaveBeenCalledWith("Conta desativada", expect.anything());
     });
   });
 
