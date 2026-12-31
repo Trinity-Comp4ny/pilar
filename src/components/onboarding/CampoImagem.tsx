@@ -1,3 +1,4 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { useRef, useState, type ReactNode } from "react";
 import { Camera } from "lucide-react";
 import { toast } from "sonner";
@@ -24,9 +25,7 @@ export function CampoImagem({ alvo, url, reserva, rotulo, ajuda, enviar, onEnvia
   const input = useRef<HTMLInputElement>(null);
   const [enviando, setEnviando] = useState(false);
 
-  const escolher = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const arquivo = e.target.files?.[0];
-    e.target.value = "";
+  const escolher = async (arquivo: File | undefined) => {
     if (!arquivo) return;
     setEnviando(true);
     try {
@@ -48,7 +47,13 @@ export function CampoImagem({ alvo, url, reserva, rotulo, ajuda, enviar, onEnvia
   };
 
   return (
-    <div className="flex items-center gap-4">
+    <AreaDeSoltar
+      accept={(alvo === "logo" ? TIPOS_LOGO : TIPOS_FOTO).join(",")}
+      disabled={enviando}
+      aviso="Solte a imagem"
+      onArquivos={([a]) => void escolher(a)}
+      className="flex items-center gap-4"
+    >
       <span
         className={cn(
           "flex h-16 shrink-0 items-center justify-center overflow-hidden border border-paper-border bg-surface-card text-lg font-semibold text-ink-soft",
@@ -77,8 +82,12 @@ export function CampoImagem({ alvo, url, reserva, rotulo, ajuda, enviar, onEnvia
         accept={(alvo === "logo" ? TIPOS_LOGO : TIPOS_FOTO).join(",")}
         aria-label={rotulo}
         className="hidden"
-        onChange={(e) => void escolher(e)}
+        onChange={(e) => {
+          const arquivo = e.target.files?.[0];
+          e.target.value = "";
+          void escolher(arquivo);
+        }}
       />
-    </div>
+    </AreaDeSoltar>
   );
 }

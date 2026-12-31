@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { Download, FileSpreadsheet } from "lucide-react";
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
+import { useState } from "react";
+import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,6 @@ export function ImportarContatosDialog({
 }) {
   const texto = TEXTO[tipo];
   const importar = useImportarContatos(tipo);
-  const entrada = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<string | null>(null);
   const [plano, setPlano] = useState<PlanoContatos | null>(null);
   const [lendo, setLendo] = useState(false);
@@ -85,32 +85,23 @@ export function ImportarContatosDialog({
       submitDisabled={!plano?.novos.length}
     >
       <div className="space-y-4">
-        <input
-          ref={entrada}
-          type="file"
+        <CampoArquivo
           accept=".xlsx,.xls,.csv"
-          className="sr-only"
-          aria-label={`Planilha de ${texto.varios}`}
-          onChange={(e) => {
-            void escolher(e.target.files?.[0]);
-            e.target.value = "";
-          }}
+          rotulo={arquivo ?? "Escolher planilha"}
+          nome={`Planilha de ${texto.varios}`}
+          ajuda="XLSX, XLS ou CSV, até 5 MB"
+          ocupado={lendo}
+          onArquivos={([a]) => void escolher(a)}
         />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" onClick={() => entrada.current?.click()} loading={lendo}>
-            <FileSpreadsheet className="mr-1.5 h-4 w-4" aria-hidden />
-            <span className="max-w-56 truncate">{arquivo ?? "Escolher planilha"}</span>
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => baixarCsv(`modelo-${tipo}.csv`, MODELO_CONTATOS[tipo])}
-          >
-            <Download className="mr-1.5 h-4 w-4" aria-hidden />
-            Baixar modelo
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => baixarCsv(`modelo-${tipo}.csv`, MODELO_CONTATOS[tipo])}
+        >
+          <Download className="mr-1.5 h-4 w-4" aria-hidden />
+          Baixar modelo
+        </Button>
 
         {plano?.erro && (
           <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger-strong">

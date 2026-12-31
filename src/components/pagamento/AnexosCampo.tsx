@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
+import { useRef, type ReactNode } from "react";
 import { FileText, ImageIcon, Paperclip, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,44 @@ import {
   type AnexoPendente,
   type TipoAnexo,
 } from "@/lib/anexosLancamento";
+
+/** Separa o que serve do que não serve; avisa o que ficou de fora. */
+function receberAnexos(arquivos: File[], pago: boolean, onEscolher: (novos: AnexoPendente[]) => void) {
+  const erros = arquivos.map(erroDoArquivo).filter(Boolean);
+  if (erros.length > 0) toast.error("Arquivo não aceito", { description: erros.join(" ") });
+  const novos = arquivos
+    .filter((a) => !erroDoArquivo(a))
+    .map((arquivo) => ({ id: crypto.randomUUID(), arquivo, tipo: palpiteTipo(arquivo.name, pago) }));
+  if (novos.length > 0) onEscolher(novos);
+}
+
+/** Bloco de anexos que também aceita arquivo arrastado. */
+export function SoltarAnexos({
+  onEscolher,
+  pago,
+  disabled,
+  className,
+  children,
+}: {
+  onEscolher: (novos: AnexoPendente[]) => void;
+  pago: boolean;
+  disabled?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <AreaDeSoltar
+      accept={ANEXO_ACCEPT}
+      multiple
+      disabled={disabled}
+      className={className}
+      aviso="Solte para anexar"
+      onArquivos={(arquivos) => receberAnexos(arquivos, pago, onEscolher)}
+    >
+      {children}
+    </AreaDeSoltar>
+  );
+}
 
 /** Botão que abre câmera, galeria ou arquivos (o aparelho decide) e devolve só o que serve. */
 export function BotaoAnexar({
@@ -39,12 +78,7 @@ export function BotaoAnexar({
         onChange={(e) => {
           const arquivos = [...(e.target.files ?? [])];
           e.target.value = ""; // permite escolher o mesmo arquivo de novo
-          const erros = arquivos.map(erroDoArquivo).filter(Boolean);
-          if (erros.length > 0) toast.error("Arquivo não aceito", { description: erros.join(" ") });
-          const novos = arquivos
-            .filter((a) => !erroDoArquivo(a))
-            .map((arquivo) => ({ id: crypto.randomUUID(), arquivo, tipo: palpiteTipo(arquivo.name, pago) }));
-          if (novos.length > 0) onEscolher(novos);
+          receberAnexos(arquivos, pago, onEscolher);
         }}
       />
       <Button type="button" variant="outline" size="sm" loading={loading} onClick={() => input.current?.click()}>
@@ -101,7 +135,12 @@ export function AnexosCampo({
   disabled?: boolean;
 }) {
   return (
-    <div className="space-y-2">
+    <SoltarAnexos
+      pago={pago}
+      disabled={disabled}
+      className="space-y-2"
+      onEscolher={(novos) => onChange([...value, ...novos])}
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <Label>Anexos</Label>
@@ -141,6 +180,6 @@ export function AnexosCampo({
           ))}
         </ul>
       )}
-    </div>
+    </SoltarAnexos>
   );
 }

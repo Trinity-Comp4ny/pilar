@@ -1,8 +1,8 @@
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PropostaLinkVersao } from "@/components/propostas/PropostaLinkVersao";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePropostaVersoes } from "@/hooks/usePropostaVersoes";
 
@@ -58,11 +58,14 @@ export function PropostaLinksPanel({
       {anexando && (
         <div className="space-y-1.5">
           <Label htmlFor="proposta-link-arquivo">PDF com o escopo e as condições desta versão</Label>
-          <Input
+          <CampoArquivo
             id="proposta-link-arquivo"
-            type="file"
             accept=".pdf,application/pdf"
-            onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+            rotulo="Escolher PDF"
+            nome="PDF com o escopo e as condições desta versão"
+            arquivos={arquivo ? [arquivo] : []}
+            onRemover={() => setArquivo(null)}
+            onArquivos={([a]) => setArquivo(a)}
           />
           <div className="flex gap-2">
             <Button size="sm" disabled={!arquivo} loading={versoes.adicionar.isPending} onClick={() => void anexar()}>

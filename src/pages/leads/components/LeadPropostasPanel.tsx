@@ -1,3 +1,4 @@
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
 import { PropostaLinkVersao } from "@/components/propostas/PropostaLinkVersao";
 import { useRef, useState } from "react";
 import { Download, FilePlus2 } from "lucide-react";
@@ -217,11 +218,14 @@ export function LeadPropostasPanel({ lead, canEdit }: { lead: Lead; canEdit: boo
           )}
           <div className="space-y-1.5">
             <Label htmlFor="pdf-arquivo">Arquivo PDF (até 15 MB)</Label>
-            <Input
+            <CampoArquivo
               id="pdf-arquivo"
-              type="file"
               accept=".pdf,application/pdf"
-              onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+              rotulo="Escolher PDF"
+              nome="Arquivo PDF (até 15 MB)"
+              arquivos={arquivo ? [arquivo] : []}
+              onRemover={() => setArquivo(null)}
+              onArquivos={([a]) => setArquivo(a)}
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

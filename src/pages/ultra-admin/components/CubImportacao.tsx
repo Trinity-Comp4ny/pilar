@@ -1,3 +1,4 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { useMemo, useRef, useState } from "react";
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { FileSpreadsheet, Info } from "lucide-react";
@@ -174,171 +175,182 @@ export function CubImportacao() {
         onChange={(e) => void escolherArquivo(e.target.files?.[0])}
       />
 
-      {semNada ? (
-        <div className="rounded-2xl border bg-card">
-          <EmptyState
-            icon={FileSpreadsheet}
-            iconTone="brand"
-            title="Nenhum CUB importado"
-            description="Sem o CUB, nenhuma empresa consegue gerar estimativa. Envie a planilha do mês (UF, código do CUB e valor por m²) e a Pilar confere antes de gravar."
-            action={{ label: "Escolher a planilha", onClick: () => entrada.current?.click(), variant: "brand" }}
-          >
-            <p className="mt-3 text-xs text-ink-soft">Aceita .xlsx e .csv, até 5 MB.</p>
-          </EmptyState>
-        </div>
-      ) : (
-        <section className="space-y-4 rounded-2xl border bg-card p-4 md:p-5" aria-labelledby="cub-importar">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="cub-importar" className="text-base font-semibold text-ink">
-                Importar o CUB de um mês
-              </h2>
-              <p className="text-sm text-ink-soft">
-                Planilha com UF, código do CUB (ex.: R1-A) e valor por m². Uma planilha por regime.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-end gap-2">
-              <div>
-                <p className="mb-1 block text-xs font-medium text-ink-soft">Regime</p>
-                <EscolhaChips
-                  ariaLabel="Regime"
-                  opcoes={REGIMES.map((r) => ({ value: r, label: REGIME_ROTULO[r] }))}
-                  value={regime}
-                  onChange={(v) => setRegime(v as Regime)}
-                />
-              </div>
-              <div className="w-40">
-                <label htmlFor="cub-mes" className="mb-1 block text-xs font-medium text-ink-soft">
-                  Mês-base
-                </label>
-                <Select value={mes} onValueChange={setMes}>
-                  <SelectTrigger id="cub-mes">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {opcoes.map((o) => (
-                      <SelectItem key={o.valor} value={o.valor}>
-                        {o.rotulo}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button variant={arquivo ? "outline" : "brand"} loading={lendo} onClick={() => entrada.current?.click()}>
-                {arquivo ? "Trocar a planilha" : "Escolher a planilha"}
-              </Button>
-            </div>
+      <AreaDeSoltar
+        accept=".xlsx,.xls,.csv,.txt"
+        disabled={lendo}
+        aviso="Solte a planilha do CUB"
+        onArquivos={([a]) => void escolherArquivo(a)}
+      >
+        {semNada ? (
+          <div className="rounded-2xl border bg-card">
+            <EmptyState
+              icon={FileSpreadsheet}
+              iconTone="brand"
+              title="Nenhum CUB importado"
+              description="Sem o CUB, nenhuma empresa consegue gerar estimativa. Envie a planilha do mês (UF, código do CUB e valor por m²) e a Pilar confere antes de gravar."
+              action={{ label: "Escolher a planilha", onClick: () => entrada.current?.click(), variant: "brand" }}
+            >
+              <p className="mt-3 text-xs text-ink-soft">Aceita .xlsx e .csv, até 5 MB.</p>
+            </EmptyState>
           </div>
-
-          {mesJaImportado && (
-            <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-sm text-info-strong">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                {rotuloMesBase(mes)} ({rotuloRegime(regime)}) já tem {formatNumber(mesJaImportado.linhas)}{" "}
-                {mesJaImportado.linhas === 1 ? "linha" : "linhas"}. Importar de novo corrige os valores desse mês; as
-                estimativas já salvas guardam o valor da versão e não mudam.
-              </span>
-            </p>
-          )}
-
-          {resultado && arquivo && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <FileSpreadsheet className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-                <span className="text-sm font-medium text-ink">{arquivo.nome}</span>
-                <Badge variant="info">
-                  {REGIME_ROTULO[regime]}, {rotuloMesBase(mes)}
-                </Badge>
-                {!resultado.erroGeral && (
-                  <>
-                    <Badge variant="success">
-                      {formatNumber(resultado.linhas.length)} {resultado.linhas.length === 1 ? "pronta" : "prontas"}
-                    </Badge>
-                    {resultado.erros.length > 0 && (
-                      <Badge variant="warning">
-                        {formatNumber(resultado.erros.length)} com {resultado.erros.length === 1 ? "erro" : "erros"}
-                      </Badge>
-                    )}
-                  </>
-                )}
+        ) : (
+          <section className="space-y-4 rounded-2xl border bg-card p-4 md:p-5" aria-labelledby="cub-importar">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 id="cub-importar" className="text-base font-semibold text-ink">
+                  Importar o CUB de um mês
+                </h2>
+                <p className="text-sm text-ink-soft">
+                  Planilha com UF, código do CUB (ex.: R1-A) e valor por m². Uma planilha por regime.
+                </p>
               </div>
-
-              {regimeDoNome && regimeDoNome !== regime && (
-                <p
-                  className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-2 text-sm text-warning-strong"
-                  role="alert"
-                >
-                  O nome do arquivo sugere CUB {rotuloRegime(regimeDoNome)}, mas o regime escolhido é{" "}
-                  {rotuloRegime(regime)}. Confira antes de importar.
-                </p>
-              )}
-
-              {resultado.erroGeral && (
-                <p
-                  className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-2 text-sm text-warning-strong"
-                  role="alert"
-                >
-                  {resultado.erroGeral}
-                </p>
-              )}
-
-              {resultado.erros.length > 0 && (
-                <div
-                  className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-3 text-sm text-warning-strong"
-                  role="alert"
-                >
-                  <p className="font-medium">Não gravamos nada enquanto houver erro.</p>
-                  <p className="mb-2">Corrija as linhas na planilha e envie de novo.</p>
-                  <ul className="space-y-0.5">
-                    {resultado.erros.slice(0, ERROS_VISIVEIS).map((e) => (
-                      <li key={e.linha}>
-                        <span className="tabular-nums font-medium">Linha {e.linha}:</span> {e.mensagem}
-                      </li>
-                    ))}
-                  </ul>
-                  {resultado.erros.length > ERROS_VISIVEIS && (
-                    <p className="mt-1">e mais {formatNumber(resultado.erros.length - ERROS_VISIVEIS)}.</p>
-                  )}
-                </div>
-              )}
-
-              {resultado.linhas.length > 0 && (
-                <div className="space-y-2">
-                  <DataTable
-                    columns={colunasPrevia}
-                    data={toDataSourceResult<LinhaCubLida>({ data: resultado.linhas.slice(0, LINHAS_NA_PREVIA) })}
-                    rowKey={(l) => `${l.uf}-${l.subtipo}-${l.padrao}`}
-                    density="compact"
+              <div className="flex flex-wrap items-end gap-2">
+                <div>
+                  <p className="mb-1 block text-xs font-medium text-ink-soft">Regime</p>
+                  <EscolhaChips
+                    ariaLabel="Regime"
+                    opcoes={REGIMES.map((r) => ({ value: r, label: REGIME_ROTULO[r] }))}
+                    value={regime}
+                    onChange={(v) => setRegime(v as Regime)}
                   />
-                  {resultado.linhas.length > LINHAS_NA_PREVIA && (
-                    <p className="text-xs text-ink-soft">
-                      Mostrando {LINHAS_NA_PREVIA} de {formatNumber(resultado.linhas.length)} linhas.
-                    </p>
-                  )}
                 </div>
-              )}
-
-              <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                <div className="w-40">
+                  <label htmlFor="cub-mes" className="mb-1 block text-xs font-medium text-ink-soft">
+                    Mês-base
+                  </label>
+                  <Select value={mes} onValueChange={setMes}>
+                    <SelectTrigger id="cub-mes">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {opcoes.map((o) => (
+                        <SelectItem key={o.valor} value={o.valor}>
+                          {o.rotulo}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <Button
-                  variant="brand"
-                  disabled={!podeImportar}
-                  loading={importar.isPending}
-                  onClick={() =>
-                    importar.mutate(
-                      { linhas: resultado.linhas, fonte: `Planilha importada: ${arquivo.nome}`.slice(0, 200) },
-                      { onSuccess: () => setArquivo(null) }
-                    )
-                  }
+                  variant={arquivo ? "outline" : "brand"}
+                  loading={lendo}
+                  onClick={() => entrada.current?.click()}
                 >
-                  {podeImportar
-                    ? `Importar ${formatNumber(resultado.linhas.length)} ${resultado.linhas.length === 1 ? "linha" : "linhas"} ${rotuloRegime(regime)}`
-                    : "Importar"}
+                  {arquivo ? "Trocar a planilha" : "Escolher a planilha"}
                 </Button>
               </div>
             </div>
-          )}
-        </section>
-      )}
+
+            {mesJaImportado && (
+              <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-sm text-info-strong">
+                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {rotuloMesBase(mes)} ({rotuloRegime(regime)}) já tem {formatNumber(mesJaImportado.linhas)}{" "}
+                  {mesJaImportado.linhas === 1 ? "linha" : "linhas"}. Importar de novo corrige os valores desse mês; as
+                  estimativas já salvas guardam o valor da versão e não mudam.
+                </span>
+              </p>
+            )}
+
+            {resultado && arquivo && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <FileSpreadsheet className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+                  <span className="text-sm font-medium text-ink">{arquivo.nome}</span>
+                  <Badge variant="info">
+                    {REGIME_ROTULO[regime]}, {rotuloMesBase(mes)}
+                  </Badge>
+                  {!resultado.erroGeral && (
+                    <>
+                      <Badge variant="success">
+                        {formatNumber(resultado.linhas.length)} {resultado.linhas.length === 1 ? "pronta" : "prontas"}
+                      </Badge>
+                      {resultado.erros.length > 0 && (
+                        <Badge variant="warning">
+                          {formatNumber(resultado.erros.length)} com {resultado.erros.length === 1 ? "erro" : "erros"}
+                        </Badge>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                {regimeDoNome && regimeDoNome !== regime && (
+                  <p
+                    className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-2 text-sm text-warning-strong"
+                    role="alert"
+                  >
+                    O nome do arquivo sugere CUB {rotuloRegime(regimeDoNome)}, mas o regime escolhido é{" "}
+                    {rotuloRegime(regime)}. Confira antes de importar.
+                  </p>
+                )}
+
+                {resultado.erroGeral && (
+                  <p
+                    className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-2 text-sm text-warning-strong"
+                    role="alert"
+                  >
+                    {resultado.erroGeral}
+                  </p>
+                )}
+
+                {resultado.erros.length > 0 && (
+                  <div
+                    className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-3 text-sm text-warning-strong"
+                    role="alert"
+                  >
+                    <p className="font-medium">Não gravamos nada enquanto houver erro.</p>
+                    <p className="mb-2">Corrija as linhas na planilha e envie de novo.</p>
+                    <ul className="space-y-0.5">
+                      {resultado.erros.slice(0, ERROS_VISIVEIS).map((e) => (
+                        <li key={e.linha}>
+                          <span className="tabular-nums font-medium">Linha {e.linha}:</span> {e.mensagem}
+                        </li>
+                      ))}
+                    </ul>
+                    {resultado.erros.length > ERROS_VISIVEIS && (
+                      <p className="mt-1">e mais {formatNumber(resultado.erros.length - ERROS_VISIVEIS)}.</p>
+                    )}
+                  </div>
+                )}
+
+                {resultado.linhas.length > 0 && (
+                  <div className="space-y-2">
+                    <DataTable
+                      columns={colunasPrevia}
+                      data={toDataSourceResult<LinhaCubLida>({ data: resultado.linhas.slice(0, LINHAS_NA_PREVIA) })}
+                      rowKey={(l) => `${l.uf}-${l.subtipo}-${l.padrao}`}
+                      density="compact"
+                    />
+                    {resultado.linhas.length > LINHAS_NA_PREVIA && (
+                      <p className="text-xs text-ink-soft">
+                        Mostrando {LINHAS_NA_PREVIA} de {formatNumber(resultado.linhas.length)} linhas.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                  <Button
+                    variant="brand"
+                    disabled={!podeImportar}
+                    loading={importar.isPending}
+                    onClick={() =>
+                      importar.mutate(
+                        { linhas: resultado.linhas, fonte: `Planilha importada: ${arquivo.nome}`.slice(0, 200) },
+                        { onSuccess: () => setArquivo(null) }
+                      )
+                    }
+                  >
+                    {podeImportar
+                      ? `Importar ${formatNumber(resultado.linhas.length)} ${resultado.linhas.length === 1 ? "linha" : "linhas"} ${rotuloRegime(regime)}`
+                      : "Importar"}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+      </AreaDeSoltar>
 
       {cobertura && maisRecenteDoRegime && maisRecente && (
         <section className="space-y-3 rounded-2xl border bg-card p-4 md:p-5" aria-labelledby="cub-cobertura">

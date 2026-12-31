@@ -115,11 +115,13 @@ describe("ObraProjetoTab", () => {
     estado.remover.mockRejectedValue(new Error("rede"));
     tela();
     const area = screen.getByText("Projeto arquitetônico");
-    fireEvent.dragOver(area);
+    const dataTransfer = {
+      types: ["Files"],
+      files: [new File(["AC1032"], "terreo.dwg"), new File(["AC1032"], "novo-ARQ.dwg")],
+    };
+    fireEvent.dragOver(area, { dataTransfer });
     fireEvent.dragLeave(area);
-    fireEvent.drop(area, {
-      dataTransfer: { files: [new File(["AC1032"], "terreo.dwg"), new File(["AC1032"], "novo-ARQ.dwg")] },
-    });
+    fireEvent.drop(area, { dataTransfer });
     await waitFor(() => expect(estado.enviar).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole("button", { name: "Remover terreo.dwg" }));
     fireEvent.click(screen.getByRole("button", { name: "Remover" }));

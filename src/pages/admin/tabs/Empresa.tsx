@@ -78,14 +78,10 @@ export function EmpresaTab({ companyId, companyData, setCompanyData, usersCount,
     }
   };
 
-  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleLogoFile = (file: File) => {
     const problema = problemaDaImagem(file, "logo");
     if (problema) {
       toast.error(problema.titulo, { description: problema.descricao });
-      e.target.value = "";
       return;
     }
     setPendingLogoFile(file);
@@ -148,7 +144,7 @@ export function EmpresaTab({ companyId, companyData, setCompanyData, usersCount,
                 setPendingLogoFile(null);
               }}
               onSave={handleSaveVisual}
-              onLogoFileChange={handleLogoFileChange}
+              onLogoFile={handleLogoFile}
               onLogoPreview={() => setIsLogoPreviewOpen(true)}
             />
           </TabsContent>

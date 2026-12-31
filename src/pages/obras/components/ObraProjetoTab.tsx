@@ -1,5 +1,6 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { usePermissions } from "@/hooks/usePermissions";
-import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { FileBox, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import {
   type DisciplinaProjeto,
 } from "@/pages/obras/lib/disciplinaDoArquivo";
 import { formatDateTime, formatDecimal } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import {
   conteudoRecusado,
   emLeitura,
@@ -51,7 +51,7 @@ type EnvioProps = {
   rotulo: string;
   destaque?: boolean;
   ocupado: boolean;
-  onEscolher: (lista: FileList | null) => void;
+  onEscolher: (lista: FileList | File[] | null) => void;
 };
 
 /** O campo já diz a disciplina: não se pergunta de novo. */
@@ -84,29 +84,6 @@ function Envio({ nome, rotulo, destaque, ocupado, onEscolher }: EnvioProps) {
   );
 }
 
-type SoltarProps = { ativo: boolean; onSoltar: (lista: FileList) => void; className?: string; children: ReactNode };
-
-function Soltar({ ativo, onSoltar, className, children }: SoltarProps) {
-  const [arrastando, setArrastando] = useState(false);
-  return (
-    <div
-      onDragOver={(e) => {
-        e.preventDefault();
-        setArrastando(ativo);
-      }}
-      onDragLeave={() => setArrastando(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setArrastando(false);
-        if (ativo) onSoltar(e.dataTransfer.files);
-      }}
-      className={cn(className, arrastando && "bg-brand/5")}
-    >
-      {children}
-    </div>
-  );
-}
-
 export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
   // empresa de Ultra Admin não tem limite de leitura (migration obra_projeto_cota_ultra)
   const { isUltraAdmin } = usePermissions();
@@ -123,7 +100,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
   const [aRemover, setARemover] = useState<ProjetoArquivo | null>(null);
 
   // Um por vez: arquivo grande em paralelo derruba conexão de canteiro.
-  const enviarPara = async (disciplina: DisciplinaProjeto, lista: FileList | null) => {
+  const enviarPara = async (disciplina: DisciplinaProjeto, lista: FileList | File[] | null) => {
     const escolhidos = Array.from(lista ?? []);
     if (!escolhidos.length) return;
     setEnviando(disciplina);
@@ -235,7 +212,12 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
         )}
       </div>
 
-      <Soltar ativo={canEdit && !enviando} onSoltar={(l) => void enviarPara("arquitetura", l)}>
+      <AreaDeSoltar
+        accept=".dwg,.ifc"
+        multiple
+        disabled={!canEdit || !!enviando}
+        onArquivos={(l) => void enviarPara("arquitetura", l)}
+      >
         {temBase ? (
           <Card className="rounded-2xl">
             <CardContent className="space-y-2 p-4">
@@ -261,7 +243,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
             )}
           </div>
         )}
-      </Soltar>
+      </AreaDeSoltar>
 
       <Card className="rounded-2xl">
         <CardContent className="p-4">
@@ -276,10 +258,12 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
               const lista = de(id);
               const liberado = canEdit && temBase;
               return (
-                <Soltar
+                <AreaDeSoltar
                   key={id}
-                  ativo={liberado && !enviando}
-                  onSoltar={(l) => void enviarPara(id, l)}
+                  accept=".dwg,.ifc"
+                  multiple
+                  disabled={!liberado || !!enviando}
+                  onArquivos={(l) => void enviarPara(id, l)}
                   className="py-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -293,7 +277,7 @@ export function ObraProjetoTab({ obraId, empresaId, canEdit }: Props) {
                     {canEdit && !temBase && <Badge variant="secondary">Depois do arquitetônico</Badge>}
                   </div>
                   {linhas(lista)}
-                </Soltar>
+                </AreaDeSoltar>
               );
             })}
             {outros.length > 0 && (

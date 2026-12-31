@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { Download, FileUp } from "lucide-react";
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
+import { useState } from "react";
+import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { DesbloqueioNivel } from "@/components/trial/DesbloqueioNivel";
 import { FormDialog } from "@/components/FormDialog";
@@ -40,7 +41,6 @@ interface Props {
 
 /** Trazer o que já existe (SPEC 202): planilha de projetos ou proposta em PDF. A pessoa confere e só então cria. */
 export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos, arquivoInicial, onImportado }: Props) {
-  const entrada = useRef<HTMLInputElement>(null);
   const { can, isAdmin } = usePermissions();
   const veValor = can("financeiro");
   const lerProposta = useLerProposta();
@@ -176,66 +176,39 @@ export function ImportarProjetosDialog({ open, onOpenChange, existentes, fluxos,
         isPending={importar.isPending}
         submitDisabled={total === 0 || semNome || lendo !== null}
       >
-        <input
-          ref={entrada}
-          type="file"
+        <CampoArquivo
           accept=".xlsx,.xls,.csv,application/pdf,image/*"
-          className="sr-only"
-          tabIndex={-1}
-          aria-label="Planilha de projetos ou proposta"
-          onChange={(e) => {
-            const arquivo = e.target.files?.[0];
-            e.target.value = "";
-            void escolher(arquivo);
-          }}
+          rotulo={origem || erro ? "Outro arquivo" : "Escolher arquivo"}
+          nome="Planilha de projetos ou proposta"
+          ajuda="Excel, CSV, PDF ou foto. A planilha é lida aqui no navegador. PDF e foto são lidos pela IA, usam créditos e não ficam guardados."
+          ocupado={lendo !== null}
+          disabled={importar.isPending}
+          onArquivos={([a]) => void escolher(a)}
         />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-border bg-muted/30 p-4 text-sm">
-          <div role="status" className="min-w-0 flex-1 basis-60">
-            {lendo ? (
-              <p className="truncate font-medium">Lendo {lendo}</p>
-            ) : erro ? (
-              <p className="text-danger-strong">{erro}</p>
-            ) : origem === "planilha" ? (
-              <p className="font-medium">
-                {projetos.length === 1 ? "1 projeto na planilha" : `${projetos.length} projetos na planilha`}
-              </p>
-            ) : origem === "proposta" ? (
-              <p className="font-medium">Lido da proposta. Confira antes de criar.</p>
-            ) : (
-              <>
-                <p className="font-medium">Excel, CSV, PDF ou foto</p>
-                <p className="text-xs text-muted-foreground">
-                  A planilha é lida aqui no navegador. PDF e foto são lidos pela IA, usam créditos e não ficam
-                  guardados.
-                </p>
-              </>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {!origem && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => baixarCsv("modelo-projetos.csv", MODELO_PROJETOS_CSV)}
-              >
-                <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                Modelo de planilha
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              loading={lendo !== null}
-              disabled={importar.isPending}
-              onClick={() => entrada.current?.click()}
-            >
-              {!lendo && <FileUp className="mr-1.5 h-4 w-4" aria-hidden="true" />}
-              {origem || erro ? "Outro arquivo" : "Escolher arquivo"}
-            </Button>
-          </div>
+        <div role="status" className="text-sm empty:hidden">
+          {lendo ? (
+            <p className="truncate font-medium">Lendo {lendo}</p>
+          ) : erro ? (
+            <p className="text-danger-strong">{erro}</p>
+          ) : origem === "planilha" ? (
+            <p className="font-medium">
+              {projetos.length === 1 ? "1 projeto na planilha" : `${projetos.length} projetos na planilha`}
+            </p>
+          ) : origem === "proposta" ? (
+            <p className="font-medium">Lido da proposta. Confira antes de criar.</p>
+          ) : null}
         </div>
+        {!origem && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => baixarCsv("modelo-projetos.csv", MODELO_PROJETOS_CSV)}
+          >
+            <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            Modelo de planilha
+          </Button>
+        )}
 
         {origem === "planilha" && (
           <ConferirPlanilha projetos={projetos} marcados={marcados} onAlternar={alternar} veValor={veValor} />

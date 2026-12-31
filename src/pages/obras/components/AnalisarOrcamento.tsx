@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
+import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, Sparkles, X } from "lucide-react";
 import { BusyMark } from "@/components/motion/BusyMark";
@@ -38,10 +39,15 @@ export function AnalisarOrcamento({
   obraId,
   cotacaoId,
   contexto,
+  podeEnviar,
+  children,
 }: {
   obraId: string;
   cotacaoId: string;
   contexto: string;
+  podeEnviar: boolean;
+  /** O detalhe da cotação inteiro aceita o arquivo arrastado; o botão entra onde a tela quiser. */
+  children: (botao: ReactNode) => ReactNode;
 }) {
   const importar = useImportarOrcamento();
   const salvarLote = useSalvarPropostasEmLote(obraId, cotacaoId);
@@ -62,9 +68,7 @@ export function AnalisarOrcamento({
   const setLinha = (idx: number, patch: Partial<PropostaDraft>) =>
     setPropostas((prev) => prev.map((p, i) => (i === idx ? { ...p, ...patch } : p)));
 
-  const onArquivo = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const analisar = async (file: File | undefined) => {
     if (!file) return;
     setTipoPreview(null);
     setClassificacao(null);
@@ -184,11 +188,30 @@ export function AnalisarOrcamento({
 
   return (
     <>
-      <input ref={fileRef} type="file" accept={ACCEPT_ORCAMENTO} className="hidden" onChange={onArquivo} />
-      <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} disabled={importar.isPending}>
-        {importar.isPending ? <BusyMark className="mr-1.5 h-4 w-4" /> : <Sparkles className="mr-1.5 h-4 w-4" />}
-        Analisar orçamento (PDF)
-      </Button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept={ACCEPT_ORCAMENTO}
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          void analisar(file);
+        }}
+      />
+      <AreaDeSoltar
+        accept={ACCEPT_ORCAMENTO}
+        disabled={!podeEnviar || importar.isPending}
+        aviso="Solte o orçamento para analisar"
+        onArquivos={([a]) => void analisar(a)}
+      >
+        {children(
+          <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} disabled={importar.isPending}>
+            {importar.isPending ? <BusyMark className="mr-1.5 h-4 w-4" /> : <Sparkles className="mr-1.5 h-4 w-4" />}
+            Analisar orçamento (PDF)
+          </Button>
+        )}
+      </AreaDeSoltar>
 
       <Dialog open={open} onOpenChange={(v) => !v && fecha()}>
         <DialogContent className="sm:max-w-2xl">

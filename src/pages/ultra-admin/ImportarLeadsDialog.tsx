@@ -1,7 +1,7 @@
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
 import { useState } from "react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useImportarLeads } from "./prospeccaoApi";
 import { lerPlanilha, ROTULO_DESCARTE, type PlanilhaLida } from "./prospeccaoImport";
@@ -64,11 +64,14 @@ export function ImportarLeadsDialog({ open, onOpenChange }: Props) {
     >
       <div className="space-y-1.5">
         <Label htmlFor="prospec-arquivo">Arquivo</Label>
-        <Input
+        <CampoArquivo
           id="prospec-arquivo"
-          type="file"
           accept=".xlsx,.xls,.csv"
-          onChange={(e) => void escolher(e.target.files?.[0])}
+          rotulo="Escolher planilha"
+          nome="Arquivo"
+          ajuda="XLSX ou CSV"
+          ocupado={lendo}
+          onArquivos={([a]) => void escolher(a)}
         />
       </div>
       {lendo && <p className="text-sm text-ink-muted">Lendo o arquivo...</p>}

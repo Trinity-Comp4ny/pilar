@@ -1,3 +1,4 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { useMemo, useRef, useState } from "react";
 import { FileSpreadsheet, Info } from "lucide-react";
 import { toast } from "sonner";
@@ -189,150 +190,157 @@ export function SinapiImportacao() {
         onChange={(e) => void escolherArquivo(e.target.files?.[0])}
       />
 
-      {semNada ? (
-        <div className="rounded-2xl border bg-card">
-          <EmptyState
-            icon={FileSpreadsheet}
-            iconTone="brand"
-            title="Nenhum SINAPI importado"
-            description="Sem o SINAPI, os itens do catálogo que dependem dele ficam sem preço de referência. Envie o relatório do mês e a Pilar confere antes de gravar."
-            action={{ label: "Escolher o relatório", onClick: () => entrada.current?.click(), variant: "brand" }}
-          >
-            <p className="mt-3 text-xs text-ink-soft">
-              O zip SINAPI-AAAA-MM-formato-xlsx que a Caixa publica perto do dia 9, ou a planilha SINAPI_Referência de
-              dentro dele.
-            </p>
-          </EmptyState>
-        </div>
-      ) : (
-        <section className="space-y-4 rounded-2xl border bg-card p-4 md:p-5" aria-labelledby="sinapi-importar">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="sinapi-importar" className="text-base font-semibold text-ink">
-                Importar o SINAPI de um mês
-              </h2>
-              <p className="max-w-xl text-sm text-ink-soft">
-                O mês e o regime vêm das abas ISD e ICD (insumos) e CSD e CCD (composições). Dos insumos ficam os itens
-                do catálogo; das composições fica a base inteira do mês, usada na busca por escopo.
+      <AreaDeSoltar
+        accept=".xlsx,.zip"
+        disabled={lendo}
+        aviso="Solte o relatório do SINAPI"
+        onArquivos={([a]) => void escolherArquivo(a)}
+      >
+        {semNada ? (
+          <div className="rounded-2xl border bg-card">
+            <EmptyState
+              icon={FileSpreadsheet}
+              iconTone="brand"
+              title="Nenhum SINAPI importado"
+              description="Sem o SINAPI, os itens do catálogo que dependem dele ficam sem preço de referência. Envie o relatório do mês e a Pilar confere antes de gravar."
+              action={{ label: "Escolher o relatório", onClick: () => entrada.current?.click(), variant: "brand" }}
+            >
+              <p className="mt-3 text-xs text-ink-soft">
+                O zip SINAPI-AAAA-MM-formato-xlsx que a Caixa publica perto do dia 9, ou a planilha SINAPI_Referência de
+                dentro dele.
               </p>
-            </div>
-            <Button variant={arquivo ? "outline" : "brand"} loading={lendo} onClick={() => entrada.current?.click()}>
-              {arquivo ? "Trocar o relatório" : "Escolher o relatório"}
-            </Button>
+            </EmptyState>
           </div>
-
-          {resultado && arquivo && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <FileSpreadsheet className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-                <span className="text-sm font-medium text-ink">{arquivo.nome}</span>
-                {!resultado.erroGeral && resultado.mesBase && (
-                  <>
-                    <Badge variant="info">{rotuloMesBase(resultado.mesBase)}</Badge>
-                    {resultado.regimes.map((r) => (
-                      <Badge key={r} variant="info">
-                        {REGIME_ROTULO[r]}
-                      </Badge>
-                    ))}
-                    <Badge variant="success">
-                      {formatNumber(resultado.linhas.length)} {resultado.linhas.length === 1 ? "preço" : "preços"}
-                    </Badge>
-                    {resultado.erros.length > 0 && (
-                      <Badge variant="warning">
-                        {formatNumber(resultado.erros.length)} com {resultado.erros.length === 1 ? "erro" : "erros"}
-                      </Badge>
-                    )}
-                  </>
-                )}
-              </div>
-
-              {resultado.erroGeral && (
-                <p
-                  className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-2 text-sm text-warning-strong"
-                  role="alert"
-                >
-                  {resultado.erroGeral}
+        ) : (
+          <section className="space-y-4 rounded-2xl border bg-card p-4 md:p-5" aria-labelledby="sinapi-importar">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 id="sinapi-importar" className="text-base font-semibold text-ink">
+                  Importar o SINAPI de um mês
+                </h2>
+                <p className="max-w-xl text-sm text-ink-soft">
+                  O mês e o regime vêm das abas ISD e ICD (insumos) e CSD e CCD (composições). Dos insumos ficam os
+                  itens do catálogo; das composições fica a base inteira do mês, usada na busca por escopo.
                 </p>
-              )}
+              </div>
+              <Button variant={arquivo ? "outline" : "brand"} loading={lendo} onClick={() => entrada.current?.click()}>
+                {arquivo ? "Trocar o relatório" : "Escolher o relatório"}
+              </Button>
+            </div>
 
-              {resultado.erros.length > 0 && (
-                <div
-                  className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-3 text-sm text-warning-strong"
-                  role="alert"
-                >
-                  <p className="font-medium">Não gravamos nada enquanto houver erro.</p>
-                  <p className="mb-2">Confira o arquivo da Caixa e envie de novo.</p>
-                  <ul className="space-y-0.5">
-                    {resultado.erros.slice(0, ERROS_VISIVEIS).map((e, i) => (
-                      <li key={`${e.aba}-${e.linha}-${i}`}>
-                        <span className="tabular-nums font-medium">
-                          Aba {e.aba}, linha {e.linha}:
-                        </span>{" "}
-                        {e.mensagem}
-                      </li>
-                    ))}
-                  </ul>
-                  {resultado.erros.length > ERROS_VISIVEIS && (
-                    <p className="mt-1">e mais {formatNumber(resultado.erros.length - ERROS_VISIVEIS)}.</p>
+            {resultado && arquivo && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <FileSpreadsheet className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+                  <span className="text-sm font-medium text-ink">{arquivo.nome}</span>
+                  {!resultado.erroGeral && resultado.mesBase && (
+                    <>
+                      <Badge variant="info">{rotuloMesBase(resultado.mesBase)}</Badge>
+                      {resultado.regimes.map((r) => (
+                        <Badge key={r} variant="info">
+                          {REGIME_ROTULO[r]}
+                        </Badge>
+                      ))}
+                      <Badge variant="success">
+                        {formatNumber(resultado.linhas.length)} {resultado.linhas.length === 1 ? "preço" : "preços"}
+                      </Badge>
+                      {resultado.erros.length > 0 && (
+                        <Badge variant="warning">
+                          {formatNumber(resultado.erros.length)} com {resultado.erros.length === 1 ? "erro" : "erros"}
+                        </Badge>
+                      )}
+                    </>
                   )}
                 </div>
-              )}
 
-              {jaImportado.length > 0 && (
-                <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-sm text-info-strong">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {rotuloMesBase(jaImportado[0].mesBase)} já foi importado. Importar de novo corrige os preços desse
-                    mês; as estimativas já salvas guardam o valor da versão e não mudam.
-                  </span>
-                </p>
-              )}
+                {resultado.erroGeral && (
+                  <p
+                    className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-2 text-sm text-warning-strong"
+                    role="alert"
+                  >
+                    {resultado.erroGeral}
+                  </p>
+                )}
 
-              {!resultado.erroGeral && resultado.cobertura.length > 0 && (
-                <DataTable
-                  columns={colunasCobertura}
-                  data={toDataSourceResult<CoberturaDoCodigo>({ data: resultado.cobertura })}
-                  rowKey={(c) => `${c.codigo}-${c.regime}`}
-                  density="compact"
-                />
-              )}
+                {resultado.erros.length > 0 && (
+                  <div
+                    className="rounded-lg border border-warning-mid bg-warning-soft px-3 py-3 text-sm text-warning-strong"
+                    role="alert"
+                  >
+                    <p className="font-medium">Não gravamos nada enquanto houver erro.</p>
+                    <p className="mb-2">Confira o arquivo da Caixa e envie de novo.</p>
+                    <ul className="space-y-0.5">
+                      {resultado.erros.slice(0, ERROS_VISIVEIS).map((e, i) => (
+                        <li key={`${e.aba}-${e.linha}-${i}`}>
+                          <span className="tabular-nums font-medium">
+                            Aba {e.aba}, linha {e.linha}:
+                          </span>{" "}
+                          {e.mensagem}
+                        </li>
+                      ))}
+                    </ul>
+                    {resultado.erros.length > ERROS_VISIVEIS && (
+                      <p className="mt-1">e mais {formatNumber(resultado.erros.length - ERROS_VISIVEIS)}.</p>
+                    )}
+                  </div>
+                )}
 
-              {resultado.semPreco.length > 0 && (
-                <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-sm text-info-strong">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    Sem preço em nenhuma UF neste mês:{" "}
-                    {resultado.semPreco.map((s) => `${s.rotulo} (${s.codigo})`).join(", ")}. Esses itens ficam "a
-                    definir" ou com o valor da empresa ou do usuário.
-                  </span>
-                </p>
-              )}
+                {jaImportado.length > 0 && (
+                  <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-sm text-info-strong">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {rotuloMesBase(jaImportado[0].mesBase)} já foi importado. Importar de novo corrige os preços desse
+                      mês; as estimativas já salvas guardam o valor da versão e não mudam.
+                    </span>
+                  </p>
+                )}
 
-              <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
-                <Button
-                  variant="brand"
-                  disabled={!podeImportar}
-                  loading={importar.isPending}
-                  onClick={() =>
-                    importar.mutate(
-                      {
-                        linhas: resultado.linhas,
-                        composicoes: resultado.composicoes,
-                        fonte: `SINAPI ${rotuloMesBase(resultado.mesBase ?? "")} (${arquivo.nome})`.slice(0, 200),
-                      },
-                      { onSuccess: () => setArquivo(null) }
-                    )
-                  }
-                >
-                  {podeImportar
-                    ? `Importar ${formatNumber(resultado.linhas.length)} ${resultado.linhas.length === 1 ? "preço" : "preços"}`
-                    : "Importar"}
-                </Button>
+                {!resultado.erroGeral && resultado.cobertura.length > 0 && (
+                  <DataTable
+                    columns={colunasCobertura}
+                    data={toDataSourceResult<CoberturaDoCodigo>({ data: resultado.cobertura })}
+                    rowKey={(c) => `${c.codigo}-${c.regime}`}
+                    density="compact"
+                  />
+                )}
+
+                {resultado.semPreco.length > 0 && (
+                  <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-sm text-info-strong">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      Sem preço em nenhuma UF neste mês:{" "}
+                      {resultado.semPreco.map((s) => `${s.rotulo} (${s.codigo})`).join(", ")}. Esses itens ficam "a
+                      definir" ou com o valor da empresa ou do usuário.
+                    </span>
+                  </p>
+                )}
+
+                <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                  <Button
+                    variant="brand"
+                    disabled={!podeImportar}
+                    loading={importar.isPending}
+                    onClick={() =>
+                      importar.mutate(
+                        {
+                          linhas: resultado.linhas,
+                          composicoes: resultado.composicoes,
+                          fonte: `SINAPI ${rotuloMesBase(resultado.mesBase ?? "")} (${arquivo.nome})`.slice(0, 200),
+                        },
+                        { onSuccess: () => setArquivo(null) }
+                      )
+                    }
+                  >
+                    {podeImportar
+                      ? `Importar ${formatNumber(resultado.linhas.length)} ${resultado.linhas.length === 1 ? "preço" : "preços"}`
+                      : "Importar"}
+                  </Button>
+                </div>
               </div>
-            </div>
-          )}
-        </section>
-      )}
+            )}
+          </section>
+        )}
+      </AreaDeSoltar>
 
       {resumos.length > 0 && (
         <section className="space-y-2" aria-labelledby="sinapi-meses">

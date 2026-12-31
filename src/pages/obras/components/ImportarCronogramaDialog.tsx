@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { Download, FileSpreadsheet } from "lucide-react";
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
+import { useState } from "react";
+import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,6 @@ export function ImportarCronogramaDialog({
   fasesExistentes: number;
 }) {
   const importar = useImportarCronograma(obraId, projetoId, fasesExistentes);
-  const entrada = useRef<HTMLInputElement>(null);
   const [nomeArquivo, setNomeArquivo] = useState<string | null>(null);
   const [plano, setPlano] = useState<PlanoImportacao | null>(null);
   const [lendo, setLendo] = useState(false);
@@ -83,27 +83,18 @@ export function ImportarCronogramaDialog({
       submitDisabled={!plano || !!plano.erro}
     >
       <div className="space-y-4">
-        <input
-          ref={entrada}
-          type="file"
+        <CampoArquivo
           accept=".xlsx,.xls,.csv"
-          className="sr-only"
-          aria-label="Planilha do cronograma"
-          onChange={(e) => {
-            void escolher(e.target.files?.[0]);
-            e.target.value = "";
-          }}
+          rotulo={nomeArquivo ?? "Escolher planilha"}
+          nome="Planilha do cronograma"
+          ajuda="XLSX, XLS ou CSV"
+          ocupado={lendo}
+          onArquivos={([a]) => void escolher(a)}
         />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" onClick={() => entrada.current?.click()} loading={lendo}>
-            <FileSpreadsheet className="mr-1.5 h-4 w-4" aria-hidden="true" />
-            {nomeArquivo ?? "Escolher planilha"}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={baixarModelo}>
-            <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
-            Baixar modelo
-          </Button>
-        </div>
+        <Button type="button" variant="ghost" size="sm" onClick={baixarModelo}>
+          <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
+          Baixar modelo
+        </Button>
 
         {plano?.erro && (
           <div role="alert" className="rounded-xl bg-danger-soft px-3 py-2.5 text-sm text-danger-strong">

@@ -1,3 +1,4 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { useEffect, useRef, useState } from "react";
 import { Camera, Mic, Pencil, RotateCcw, Square, X } from "lucide-react";
 import { toast } from "sonner";
@@ -88,7 +89,7 @@ export function RegistroGravarDialog({
     onOpenChange(v);
   };
 
-  const adicionarFotos = async (arquivos: FileList | null) => {
+  const adicionarFotos = async (arquivos: FileList | File[] | null) => {
     if (!arquivos) return;
     const vagas = MAX_FOTOS - fotos.length;
     const novas: Foto[] = [];
@@ -197,7 +198,14 @@ export function RegistroGravarDialog({
         )}
 
         {modo === "foto" && (
-          <div className="space-y-3">
+          <AreaDeSoltar
+            accept="image/*"
+            multiple
+            disabled={fotos.length >= MAX_FOTOS}
+            aviso="Solte as fotos"
+            onArquivos={(arquivos) => void adicionarFotos(arquivos)}
+            className="space-y-3"
+          >
             <input
               ref={entradaFoto}
               type="file"
@@ -239,7 +247,7 @@ export function RegistroGravarDialog({
               <Camera className="mr-1.5 h-4 w-4" aria-hidden="true" />
               {fotos.length === 0 ? "Escolher fotos" : `Adicionar foto (${fotos.length} de ${MAX_FOTOS})`}
             </Button>
-          </div>
+          </AreaDeSoltar>
         )}
 
         <div className={cn(modo === "texto" ? "block" : "hidden")}>
