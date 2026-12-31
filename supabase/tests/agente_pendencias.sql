@@ -6,7 +6,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 
-SELECT plan(21);
+SELECT plan(25);
 
 INSERT INTO public.empresas (id, nome, owner_id, onboarding_completed, features)
 VALUES
@@ -224,6 +224,46 @@ SELECT is(
 SELECT pg_temp.como('a1460000-0000-0000-0000-000000000003');
 SELECT is((public.agente_pendencias_atualizar()->>'achadas')::int, 2,
   'atualizar() varre só a empresa de quem chamou');
+
+-- Linha antiga apontando projeto de outra empresa não entra nem derruba a rodada.
+RESET ROLE;
+SET LOCAL session_replication_role = 'replica';
+INSERT INTO public.receitas (id, empresa_id, descricao, valor, data_vencimento, status, projeto_id)
+VALUES ('a1460000-0000-0000-0000-00000000e003', 'a1460000-0000-0000-0000-0000000000a1',
+        'Receita cruzada', 1, CURRENT_DATE - 5, 'Pendente', 'a1460000-0000-0000-0000-00000000f003');
+SET LOCAL session_replication_role = 'origin';
+
+SELECT lives_ok(
+  $$ SELECT public.agente_pendencias_varrer('a1460000-0000-0000-0000-0000000000a1') $$,
+  'linha cruzada não derruba a varredura');
+SELECT is(
+  (SELECT count(*)::int FROM public.agente_pendencias WHERE referencia_id = 'a1460000-0000-0000-0000-00000000e003'),
+  0, 'linha cruzada não vira pendência');
+
+-- Falha em uma empresa não para as outras, e o heartbeat conta a falha.
+DO $$ BEGIN
+  PERFORM set_config('request.jwt.claims',
+    '{"sub": "a1460000-0000-0000-0000-000000000001", "role": "authenticated"}', true);
+END $$;
+CREATE FUNCTION pg_temp.falhar_empresa_b() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.empresa_id = 'a1460000-0000-0000-0000-0000000000b1' THEN RAISE EXCEPTION 'falha forçada'; END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER aa_falha_forcada BEFORE INSERT ON public.agente_pendencias
+  FOR EACH ROW EXECUTE FUNCTION pg_temp.falhar_empresa_b();
+INSERT INTO public.despesas (id, empresa_id, descricao, valor, data_vencimento, status)
+VALUES ('a1460000-0000-0000-0000-00000000d009', 'a1460000-0000-0000-0000-0000000000a1',
+        'Conta nova', 10, CURRENT_DATE + 1, 'Pendente');
+
+SELECT public.agente_pendencias_varrer_cron();
+SELECT is(
+  (SELECT count(*)::int FROM public.agente_pendencias WHERE referencia_id = 'a1460000-0000-0000-0000-00000000d009'),
+  1, 'a empresa A é varrida mesmo com a B falhando');
+SELECT is(
+  (SELECT last_status FROM public.agent_cron_heartbeats WHERE agent_type = 'acompanhamento_cron'),
+  'failed', 'heartbeat registra a falha de uma empresa');
+DROP TRIGGER aa_falha_forcada ON public.agente_pendencias;
 
 SELECT * FROM finish();
 ROLLBACK;
