@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { DataFrescor } from "@/components/DataFrescor";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSidebar } from "@/components/ui/sidebar";
 import { CartaoBoasVindas } from "./CartaoBoasVindas";
 import { ConviteInstalarApp } from "@/components/instalar/ConviteInstalarApp";
 import { PainelGrid } from "./painel/PainelGrid";
@@ -41,7 +42,7 @@ const ABAS: SectionTab[] = [
  *
  * Duas abas (SPEC 179): Hoje abre com o que pede a pessoa; Empresa é o painel personalizável.
  *
- * O cabeçalho (SPEC 121) abre a tela com a saudação e o resumo da semana escrito por IA:
+ * O cabeçalho (SPEC 121) abre Empresa com a saudação e o resumo da semana escrito por IA:
  * da empresa inteira para quem vê dinheiro, só do que é seu para os demais.
  */
 
@@ -49,6 +50,9 @@ export default function Inicio() {
   usePageTitle("Início");
   const navigate = useNavigate();
   const { can } = usePermissions();
+  // Com o menu aberto no computador, Hoje e Empresa moram nele; as abas ficam para o resto.
+  const { state: menu, isMobile } = useSidebar();
+  const abasNoMenu = !isMobile && menu === "expanded";
 
   const { profile } = useAuth();
   const painel = usePainelGestao();
@@ -103,25 +107,23 @@ export default function Inicio() {
     </section>
   );
 
+  // Saudação com o resumo da semana: fala do escritório, por isso mora em Empresa.
   const renderHero = (acoes: React.ReactNode) => (
-    <>
-      <HeroInicio
-        nome={profile?.first_name?.trim() || null}
-        tema={cabecalho.tema}
-        mostrarResumo={cabecalho.mostrarResumo}
-        editando={editando}
-        acoes={acoes}
-        onTema={cabecalho.setTema}
-        onMostrarResumo={cabecalho.setMostrarResumo}
-        resumo={{
-          estado: resumo.estado,
-          resumo: resumo.resumo,
-          erro: resumo.erro,
-          onTentarDeNovo: resumo.tentarDeNovo,
-        }}
-      />
-      {barraAgentes}
-    </>
+    <HeroInicio
+      nome={profile?.first_name?.trim() || null}
+      tema={cabecalho.tema}
+      mostrarResumo={cabecalho.mostrarResumo}
+      editando={editando}
+      acoes={acoes}
+      onTema={cabecalho.setTema}
+      onMostrarResumo={cabecalho.setMostrarResumo}
+      resumo={{
+        estado: resumo.estado,
+        resumo: resumo.resumo,
+        erro: resumo.erro,
+        onTentarDeNovo: resumo.tentarDeNovo,
+      }}
+    />
   );
 
   return (
@@ -153,12 +155,14 @@ export default function Inicio() {
         </PageHeader>
       }
       tabs={
-        <SectionTabs
-          tabs={ABAS}
-          value={aba}
-          onValueChange={(v) => setParams(v === "empresa" ? { aba: v } : {}, { replace: true })}
-          ariaLabel="Seções do início"
-        />
+        abasNoMenu ? undefined : (
+          <SectionTabs
+            tabs={ABAS}
+            value={aba}
+            onValueChange={(v) => setParams(v === "empresa" ? { aba: v } : {}, { replace: true })}
+            ariaLabel="Seções do início"
+          />
+        )
       }
     >
       <div className="flex flex-col gap-5">
@@ -170,7 +174,7 @@ export default function Inicio() {
 
         {painel.isLoading ? (
           <>
-            {renderHero(null)}
+            {aba === "empresa" && renderHero(null)}
             <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
               {["inteira", "meia", "meia"].map((tamanho, i) => (
                 <div key={i} className={tamanho === "inteira" ? "lg:col-span-12" : "lg:col-span-6"}>
@@ -181,7 +185,7 @@ export default function Inicio() {
           </>
         ) : painel.isError ? (
           <>
-            {renderHero(null)}
+            {aba === "empresa" && renderHero(null)}
             <div className="rounded-lg border border-danger-soft-border bg-danger-soft px-4 py-3 text-sm text-danger-strong">
               Não foi possível carregar o painel.{" "}
               <button type="button" onClick={() => void painel.refetch()} className="underline">
@@ -190,13 +194,11 @@ export default function Inicio() {
             </div>
           </>
         ) : painel.data && aba === "hoje" ? (
-          <>
-            {renderHero(null)}
-            <Hoje data={painel.data} />
-          </>
+          <Hoje data={painel.data} nome={profile?.first_name?.trim() || null} barra={barraAgentes} />
         ) : painel.data ? (
           <>
-            {/* Os números do mês moram em Empresa; a saudação e os agentes, só em Hoje. */}
+            {/* Os números do mês e o resumo da semana moram em Empresa; os agentes, só em Hoje. */}
+            {!editando && renderHero(null)}
             {!editando && <FaixaIndicadores data={painel.data} />}
             <PainelGrid
               key={editando ? "edicao" : "leitura"}

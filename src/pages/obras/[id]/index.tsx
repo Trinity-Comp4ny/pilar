@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -28,6 +28,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { SectionTabs, type SectionTab } from "@/components/SectionTabs";
 import { useVerComoCliente } from "@/components/portal/useVerComoCliente";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useRecentes } from "@/hooks/useRecentes";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePermissions } from "@/hooks/usePermissions";
 import { PainelDaPaginaContext } from "@/components/menu/painelDaPaginaContext";
@@ -80,6 +81,10 @@ export default function ObraDetalhePage() {
 
   const { data: obra, isLoading } = useObra(id);
   usePageTitle(obra?.nome ?? "Obra");
+  const { registrar } = useRecentes();
+  useEffect(() => {
+    if (id && obra?.nome) registrar({ tipo: "obra", rota: `/obras/${id}`, label: obra.nome });
+  }, [id, obra?.nome, registrar]);
 
   const [searchParams, setSearchParams] = useSearchParams();
   // Abas que viraram parte de outra: o endereço antigo (e-mail, aviso, favorito) abre a seção que a recebeu.
