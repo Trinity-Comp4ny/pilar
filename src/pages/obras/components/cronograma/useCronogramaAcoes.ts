@@ -65,24 +65,42 @@ export function useCronogramaAcoes(obraId: string, projetoId: string | null, nos
     }
   };
 
-  /** Sobe ou desce o nó entre os irmãos, renumerando a ordem de todos. */
-  const moverNo = async (id: string, direcao: -1 | 1) => {
+  const irmaosEmOrdem = (parentId: string | null) =>
+    irmaos(parentId).sort((a, b) => a.ordem - b.ordem || a.created_at.localeCompare(b.created_at));
+
+  /**
+   * Leva o nó para outra posição entre os irmãos, renumerando a ordem de todos. A lista já
+   * mostra o lugar novo enquanto grava (senão a linha solta voltaria e pularia depois).
+   */
+  const reordenarNo = async (id: string, para: number) => {
     const no = nos.find((n) => n.id === id);
     if (!no) return;
-    const lista = irmaos(no.parent_id ?? null).sort(
-      (a, b) => a.ordem - b.ordem || a.created_at.localeCompare(b.created_at)
+    const lista = irmaosEmOrdem(no.parent_id ?? null);
+    const de = lista.findIndex((n) => n.id === id);
+    if (para === de || para < 0 || para >= lista.length) return;
+    lista.splice(para, 0, ...lista.splice(de, 1));
+    const chave = ["obra_frente", obraId];
+    const ordens = new Map(lista.map((n, ordem) => [n.id, ordem]));
+    await qc.cancelQueries({ queryKey: chave });
+    qc.setQueryData<ObraFrenteRow[]>(chave, (atuais) =>
+      atuais?.map((n) => (ordens.has(n.id) ? { ...n, ordem: ordens.get(n.id)! } : n))
     );
-    const i = lista.findIndex((n) => n.id === id);
-    const j = i + direcao;
-    if (j < 0 || j >= lista.length) return;
-    [lista[i], lista[j]] = [lista[j], lista[i]];
     try {
       await Promise.all(
         lista.map((n, ordem) => (n.ordem === ordem ? null : updateNo.mutateAsync({ id: n.id, ordem }))).filter(Boolean)
       );
     } catch (e) {
       toast.error("Não foi possível reordenar", { description: mensagem(e) });
+      await qc.invalidateQueries({ queryKey: chave });
     }
+  };
+
+  /** Sobe ou desce o nó uma posição (menu da linha). */
+  const moverNo = async (id: string, direcao: -1 | 1) => {
+    const no = nos.find((n) => n.id === id);
+    if (!no) return;
+    const i = irmaosEmOrdem(no.parent_id ?? null).findIndex((n) => n.id === id);
+    await reordenarNo(id, i + direcao);
   };
 
   const excluirNo = async (id: string) => {
@@ -144,6 +162,7 @@ export function useCronogramaAcoes(obraId: string, projetoId: string | null, nos
     criarNo,
     atualizarNo,
     moverNo,
+    reordenarNo,
     excluirNo,
     criarTarefa,
     atualizarTarefa,

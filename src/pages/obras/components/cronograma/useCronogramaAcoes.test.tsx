@@ -129,6 +129,19 @@ describe("useCronogramaAcoes: nós", () => {
     expect(m.updateNo).toHaveBeenCalledWith({ id: "e2", ordem: 2 });
   });
 
+  it("soltar arrastado leva o nó direto ao lugar e já mostra a ordem nova", async () => {
+    const r = montar();
+    qc.setQueryData(["obra_frente", "obra-1"], nos);
+    await act(() => r.current.reordenarNo("e3", 0));
+    expect(m.updateNo.mock.calls.map(([c]) => c)).toEqual([
+      { id: "e3", ordem: 0 },
+      { id: "e1", ordem: 1 },
+      { id: "e2", ordem: 2 },
+    ]);
+    const cache = qc.getQueryData<ObraFrenteRow[]>(["obra_frente", "obra-1"])!;
+    expect(cache.find((n) => n.id === "e3")?.ordem).toBe(0);
+  });
+
   it("mover além das pontas ou nó inexistente não grava; falha avisa", async () => {
     const r = montar();
     await act(() => r.current.moverNo("e1", -1));
