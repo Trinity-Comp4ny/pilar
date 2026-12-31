@@ -1,3 +1,5 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 
 /**
@@ -11,8 +13,34 @@ import { test, expect } from "./fixtures";
  *   npx playwright test --project=authenticated e2e/financeiro-basico-authenticated.spec.ts
  */
 
+/**
+ * Monta a exclusão da receita criada pelo teste, com a sessão do próprio usuário de teste.
+ * Este spec também roda contra o staging: sem isto, cada execução do CI deixava uma receita
+ * pendente, que vencia e virava pendência de "recebimento atrasado" (454 em 31/12).
+ * A exclusão é a mesma do app (rpc_soft_delete), então é reversível.
+ */
+async function excluirDepois(page: Page, descricao: string) {
+  const token = await page.evaluate(() => {
+    const chave = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k));
+    return chave ? (JSON.parse(localStorage.getItem(chave)!) as { access_token: string }).access_token : null;
+  });
+  return async () => {
+    if (!token) throw new Error("sem sessão para limpar a receita de teste");
+    const supabase = createClient(process.env.VITE_SUPABASE_URL!, process.env.VITE_SUPABASE_PUBLISHABLE_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data, error } = await supabase.from("receitas").select("id").eq("descricao", descricao);
+    if (error) throw error;
+    for (const { id } of data) {
+      const { error: erroExclusao } = await supabase.rpc("rpc_soft_delete", { p_tabela: "receitas", p_id: id });
+      if (erroExclusao) throw erroExclusao;
+    }
+  };
+}
+
 test.describe("Financeiro — criar receita", () => {
-  test("criar receita aparece na lista de lançamentos", async ({ page, cleanupAfter: _cleanup }) => {
+  test("criar receita aparece na lista de lançamentos", async ({ page, cleanupAfter }) => {
     // Descrição única por execução — achado real, 17/08: com texto fixo, toda
     // reexecução (inclusive no CI a cada push) encontra o lançamento da rodada
     // anterior e a detecção de duplicata abre um alertdialog de confirmação em
@@ -29,6 +57,8 @@ test.describe("Financeiro — criar receita", () => {
 
     // Verificar que estamos no financeiro autenticado
     await expect(page).not.toHaveURL(/^\//);
+    // Registrada antes de salvar: a receita é excluída mesmo se uma verificação abaixo falhar.
+    cleanupAfter.push(await excluirDepois(page, descricaoUnica));
 
     // 2. Navegar para aba de Lançamentos para criar receita
     // O SecondSidebar renderiza links com texto dos labels
