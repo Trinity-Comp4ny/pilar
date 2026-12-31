@@ -61,6 +61,15 @@ export function useArrasteToque(
 
     const colunas = () => Array.from(el.querySelectorAll<HTMLElement>("[data-coluna]"));
 
+    // Só classes que o app já usa: variante nova entra no CSS do carregamento inicial.
+    const destacar = (coluna: HTMLElement | null, ligar: boolean) => {
+      if (!coluna) return;
+      for (const c of ["bg-brand/5", "ring-2", "ring-inset", "ring-brand/40"]) coluna.classList.toggle(c, ligar);
+      coluna.classList.toggle("bg-muted/50", !ligar);
+      if (ligar) coluna.dataset.alvo = "true";
+      else delete coluna.dataset.alvo;
+    };
+
     const marcarAlvo = () => {
       if (!arraste) return;
       // Só a horizontal decide: soltar abaixo de uma coluna curta vale para ela.
@@ -71,10 +80,10 @@ export function useArrasteToque(
           return x >= r.left && x <= r.right;
         }) ?? null;
       if (sob === arraste.alvo) return;
-      delete arraste.alvo?.dataset.alvo;
+      destacar(arraste.alvo, false);
       arraste.alvo = sob;
       if (sob && sob.dataset.coluna !== arraste.origem) {
-        sob.dataset.alvo = "true";
+        destacar(sob, true);
         haptico("leve");
       }
     };
@@ -155,7 +164,7 @@ export function useArrasteToque(
       if (!arraste) return;
       clearTimeout(arraste.relogioLado);
       if (arraste.quadro) cancelAnimationFrame(arraste.quadro);
-      delete arraste.alvo?.dataset.alvo;
+      destacar(arraste.alvo, false);
       arraste.fantasma.remove();
       arraste.card.style.removeProperty("opacity");
       el.style.removeProperty("scroll-snap-type");
