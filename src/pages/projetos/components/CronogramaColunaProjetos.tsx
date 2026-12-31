@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { GANTT_LABEL_W } from "@/components/gantt/ganttStyle";
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
-import { AlertTriangle, ChevronRight, GripVertical } from "lucide-react";
+import { AlertTriangle, ChevronRight } from "lucide-react";
+import { AlcaArraste } from "@/components/data/AlcaArraste";
+import { haptico } from "@/lib/haptico";
 import { cn } from "@/lib/utils";
 import { PROJECT_STATUS_CONFIG } from "@/constants";
 import { type Projeto } from "@/types/projetos";
@@ -21,6 +23,8 @@ interface CronogramaColunaProjetosProps {
   onOpen: (projetoId: string) => void;
   /** Coordenador sem filtro ativo: a alça de arraste aparece (SPEC 143). */
   podeReordenar: boolean;
+  /** Gravando a ordem anterior: a alça fica, mas não levanta outra linha. */
+  salvandoOrdem?: boolean;
   onReordenar: (de: number, para: number) => void;
   /** Modo "Meus projetos": só as disciplinas dessa pessoa, as outras ficam atrás de um "+N". */
   pessoaId?: string;
@@ -40,6 +44,7 @@ export function CronogramaColunaProjetos({
   onToggleExpand,
   onOpen,
   podeReordenar,
+  salvandoOrdem = false,
   onReordenar,
   pessoaId,
   outrasAbertas,
@@ -48,16 +53,16 @@ export function CronogramaColunaProjetos({
   faixa,
   children,
 }: CronogramaColunaProjetosProps) {
-  // A alça é um div, não um button: o hello-pangea não inicia arraste a partir de elemento interativo.
   const aoSoltar = (r: DropResult) => {
     if (!r.destination || r.destination.index === r.source.index) return;
+    haptico("sucesso");
     onReordenar(r.source.index, r.destination.index);
   };
 
   return (
     // Mobile: a coluna fixa de 260px sozinha consumia 66% de uma tela de 390px; some o status e o
-    // cliente e a alça de arraste, e fica só o nome truncado.
-    <div className={cn("shrink-0 border-r bg-muted/30", GANTT_LABEL_W)}>
+    // cliente, e fica só o nome truncado (um pouco mais larga quando há alça de arraste).
+    <div className={cn("shrink-0 border-r bg-muted/30", GANTT_LABEL_W, podeReordenar && "w-[132px]")}>
       <div className="h-10 border-b px-3 flex items-center">
         <span className="text-[11px] font-semibold text-muted-foreground">{pessoaId ? "Meus projetos" : rotulo}</span>
       </div>
@@ -71,7 +76,12 @@ export function CronogramaColunaProjetos({
                 const cfg = PROJECT_STATUS_CONFIG[projeto.status];
                 const aberto = isExpanded(projeto.id);
                 return (
-                  <Draggable key={projeto.id} draggableId={projeto.id} index={index} isDragDisabled={!podeReordenar}>
+                  <Draggable
+                    key={projeto.id}
+                    draggableId={projeto.id}
+                    index={index}
+                    isDragDisabled={!podeReordenar || salvandoOrdem}
+                  >
                     {(drag, snap) => (
                       <div
                         ref={drag.innerRef}
@@ -83,13 +93,11 @@ export function CronogramaColunaProjetos({
                             colunas desalinhavam. */}
                         <div className="w-full h-11 border-b flex items-stretch">
                           {podeReordenar && (
-                            <div
-                              {...drag.dragHandleProps}
-                              aria-label={`Arrastar para reordenar ${projeto.nome}`}
-                              className="shrink-0 w-5 flex items-center justify-center text-muted-foreground hover:bg-muted/50 cursor-grab"
-                            >
-                              <GripVertical className="h-3.5 w-3.5" aria-hidden />
-                            </div>
+                            <AlcaArraste
+                              alca={drag.dragHandleProps}
+                              rotulo={`Arrastar para reordenar ${projeto.nome}`}
+                              className="w-5"
+                            />
                           )}
                           <button
                             type="button"

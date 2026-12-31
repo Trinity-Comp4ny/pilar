@@ -223,11 +223,17 @@ describe("CronogramaProjetosTab", () => {
     expect(barra("Residência Silva")).toBeTruthy();
   });
 
-  it("no celular a coluna fica enxuta mas as barras continuam", () => {
+  it("no celular também dá para arrastar a ordem", () => {
     mobile.value = true;
     montar({ canReorder: true });
     expect(barra("Residência Silva")).toBeTruthy();
+    expect(screen.getAllByLabelText(/Arrastar para reordenar/).length).toBe(2);
+  });
+
+  it("com filtro da página a ordem trava e a tela diz por quê", () => {
+    montar({ canReorder: true, listaFiltrada: true });
     expect(screen.queryByLabelText(/Arrastar para reordenar/)).not.toBeInTheDocument();
+    expect(screen.getByText(/tire os filtros da página/)).toBeInTheDocument();
   });
 
   it("quem pode reordenar vê a alça sem filtros", () => {

@@ -593,6 +593,7 @@ export default function ProjetosKanban() {
             projetos={filteredProjetos}
             onDatesChange={canEdit ? handleCronogramaProjetoDates : undefined}
             canReorder={canEdit}
+            listaFiltrada={filteredProjetos.length < projetos.length}
             toolbarSlot={slotDaAba}
             filtroObras={filtroObras}
           />
