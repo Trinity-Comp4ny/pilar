@@ -103,6 +103,8 @@ jobs:
       VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
       VITE_STATUS_URL: ${{ vars.VITE_STATUS_URL }}
       VITE_MARKETING_APP_URL: ${{ vars.VITE_MARKETING_APP_URL }}
+      # Endereço que a pessoa copia para conectar o app de IA. Preencher só com o endereço já no ar.
+      VITE_MCP_URL: ${{ vars.VITE_MCP_URL }}
       # Upload de sourcemap só em produção (igual à Vercel). Sem token o plugin pula.
       SENTRY_AUTH_TOKEN: ${{ ((github.event_name == 'workflow_dispatch' && inputs.canal == 'live') || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main')) && secrets.SENTRY_AUTH_TOKEN || '' }}
       SENTRY_ORG: ${{ vars.SENTRY_ORG }}
@@ -192,3 +194,53 @@ jobs:
           E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
           E2E_TEST_TOTP_SECRET: ${{ secrets.E2E_TEST_TOTP_SECRET }}
         run: npx playwright test --config=playwright.firebase.config.ts
+
+  # Endereço próprio do conector MCP (SPEC 151): repasse no Cloud Run + site do Hosting, um por
+  # ambiente, cada um no seu projeto GCP. Desligado enquanto MCP_PUBLIC_URL e FIREBASE_SITE_MCP
+  # não existirem no Environment; produção exige também a variável de repositório MCP_PRODUCAO=true,
+  # para não pedir aprovação à toa. Runbook: docs/operations/MCP_ENDERECO_PROPRIO.md.
+  mcp:
+    if: >-
+      (vars.MCP_PRODUCAO == 'true' && github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.event == 'push'
+        && github.event.workflow_run.head_branch == 'main'
+        && github.event.workflow_run.head_repository.full_name == github.repository)
+      || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.event_name == 'workflow_run' && 'production' || 'staging' }}
+    env:
+      SITE_ID: ${{ vars.FIREBASE_SITE_MCP }}
+      MCP_PUBLIC_URL: ${{ vars.MCP_PUBLIC_URL }}
+      MCP_DESTINO: ${{ vars.VITE_SUPABASE_URL }}/functions/v1/mcp
+      PROJETO: ${{ vars.FIREBASE_PROJECT_ID }}
+      REGIAO: southamerica-east1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.SITE_ID != '' && env.MCP_PUBLIC_URL != ''
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        if: env.SITE_ID != '' && env.MCP_PUBLIC_URL != ''
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Publicar o repasse e o site
+        if: env.SITE_ID != '' && env.MCP_PUBLIC_URL != ''
+        working-directory: infra/mcp-endereco
+        run: |
+          gcloud run deploy pilar-mcp --source . --project "$PROJETO" --region "$REGIAO" \
+            --set-env-vars "MCP_DESTINO=$MCP_DESTINO,MCP_PUBLIC_URL=$MCP_PUBLIC_URL" \
+            --no-invoker-iam-check --max-instances 5 --quiet
+          jq -n --arg site "$SITE_ID" --arg regiao "$REGIAO" '{hosting: {site: $site, public: "public",
+            rewrites: [{source: "**", run: {serviceId: "pilar-mcp", region: $regiao, pinTag: true}}]}}' > firebase.json
+          npx --yes firebase-tools@14 deploy --only hosting --project "$PROJETO" --non-interactive
+          # Sem token, o conector tem de responder 401 (é o começo do login), nunca 200 nem 5xx.
+          for i in 1 2 3 4 5 6; do
+            STATUS=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "https://$SITE_ID.web.app/") || true
+            [ "$STATUS" = 401 ] && exit 0
+            sleep 5
+          done
+          echo "::error::O endereço do MCP respondeu $STATUS em vez de 401."; exit 1

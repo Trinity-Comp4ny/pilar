@@ -11,6 +11,23 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-31 · O MCP atende em mcp.pilarsoft.com.br, um endereço por ambiente
+
+**Decisão:** o conector usa `mcp.pilarsoft.com.br` em produção e `staging.mcp.pilarsoft.com.br` em staging, por um
+repasse no Google Cloud de cada ambiente; começa por staging.
+
+Contexto: a URL com `supabase.co` ficava estranha para o cliente. O domínio customizado do Supabase custa US$ 10 por mês
+e não esconde o emissor do login. A Vercel gratuita não permite uso comercial. Supera o `api.pilarsoft.com.br` de
+2026-11-10 para o conector.
+
+## 2026-12-31 · O chat dos agentes no padrão dos bons apps de conversa
+
+**Decisão:** o chat tem histórico com título no menu lateral, caixa que acompanha o teclado, ações discretas embaixo da
+mensagem e o time de agentes à vista; formulário do chat e do app saem da mesma fonte, nunca de duas listas de campos.
+
+Contexto: protótipo aprovado pelo dono. Primeira entrega: visual, teclado, histórico e ações (SPEC 225). Segunda:
+arquivos no chat e formulários compartilhados.
+
 ## 2026-12-31 · Chuva na obra só vira aviso quando as previsões concordam
 
 **Decisão:** o aviso de chuva compara 4 modelos de previsão. Com 2 deles a Pilar diz "pode chover, acompanhe"; com 3 ou
@@ -20,16 +37,6 @@ tela de Clima.
 Contexto: no teste com seis meses de dados em oito capitais, o aviso de um modelo só acertava 35% das vezes; com 3
 modelos, 73%. Sugerir data nova fica para depois. A Open-Meteo exige plano pago para uso comercial: contratar antes de
 ir para produção. Supera o aviso por chance de chuva das SPECs 040 e 216 (SPEC 226).
-
----
-
-## 2026-12-31 · O chat dos agentes no padrão dos bons apps de conversa
-
-**Decisão:** o chat tem histórico com título no menu lateral, caixa que acompanha o teclado, ações discretas embaixo da
-mensagem e o time de agentes à vista; formulário do chat e do app saem da mesma fonte, nunca de duas listas de campos.
-
-Contexto: protótipo aprovado pelo dono. Primeira entrega: visual, teclado, histórico e ações (SPEC 225). Segunda:
-arquivos no chat e formulários compartilhados.
 
 ## 2026-12-30 · Início: Hoje é o que fazer, Empresa é como vai
 
