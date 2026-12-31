@@ -329,12 +329,17 @@ vi.mock("@/pages/projetos/components/KanbanBoard", () => ({
   ),
 }));
 vi.mock("@/pages/projetos/components/ProjetosMobileList", () => ({
-  ProjetosMobileList: ({ getProjetosByStatus }: { getProjetosByStatus: (s: string) => P[] }) => (
+  ProjetosMobileList: ({
+    etapas,
+    getProjetosByEtapa,
+    orfaos,
+  }: {
+    etapas: { id: string }[];
+    getProjetosByEtapa: (id: string) => P[];
+    orfaos: P[];
+  }) => (
     <div data-testid="mobile">
-      {getProjetosByStatus("Em andamento")
-        .concat(getProjetosByStatus("Inexistente"))
-        .map((x) => x.nome)
-        .join(",")}
+      {[...etapas.flatMap((e) => getProjetosByEtapa(e.id)), ...orfaos].map((x) => x.nome).join(",")}
     </div>
   ),
 }));
@@ -506,14 +511,14 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("Projetos: quadro e filtros", () => {
-  it("agrupa por coluna, guarda os órfãos e agrupa por status no celular", () => {
+  it("agrupa por coluna, guarda os órfãos e usa as mesmas colunas no celular", () => {
     abrir();
     expect(
       within(screen.getByRole("region", { name: "coluna Planejamento" })).getByText("Torre Alfa")
     ).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "coluna Execução" })).getByText("Casa Beta")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "orfaos" })).getByText("Galpão Órfão")).toBeInTheDocument();
-    expect(screen.getByTestId("mobile")).toHaveTextContent("Galpão Órfão,Torre Alfa");
+    expect(screen.getByTestId("mobile")).toHaveTextContent("Torre Alfa,Casa Beta");
   });
 
   it("busca por nome ou cliente", () => {

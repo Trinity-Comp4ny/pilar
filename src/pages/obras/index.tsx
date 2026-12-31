@@ -212,6 +212,7 @@ export default function ObrasPage() {
         <div className="min-h-0 flex-1">
           <ObrasQuadro
             obras={filtradas}
+            todas={obras}
             podeEditar={can("obras", "edit")}
             onMudarStatus={mudarStatus}
             custos={custos}

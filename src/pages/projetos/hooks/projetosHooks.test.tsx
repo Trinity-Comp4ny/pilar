@@ -321,7 +321,7 @@ describe("filtros na URL", () => {
   });
 
   it("padrões não poluem a URL e campo de data inválido volta ao padrão", () => {
-    expect(filtersToParams(vazio, { key: "priority", dir: "asc" } as never, new Set()).toString()).toBe("");
+    expect(filtersToParams(vazio, { key: "manual", dir: "asc" } as never, new Set()).toString()).toBe("");
     expect(parseFiltersFromParams(new URLSearchParams("dc=xpto")).filters.dataCampo).toBe("previsao");
   });
 

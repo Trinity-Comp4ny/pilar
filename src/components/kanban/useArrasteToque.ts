@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { haptico } from "@/lib/haptico";
+import { reduzMovimento } from "@/components/motion/useRouteEnter";
 
 /** Tempo segurando o card até ele levantar. Abaixo disso o toque é clique ou rolagem. */
 export const ESPERA_MS = 300;
@@ -21,6 +22,10 @@ type Arraste = {
   dx: number;
   dy: number;
   alvo: HTMLElement | null;
+  /** Card que vinha logo depois na coluna de origem (`null` = era o último). */
+  vizinho: string | null;
+  /** O espaço que abre na lista onde o card vai cair. */
+  vaga: HTMLElement;
   lado: -1 | 0 | 1;
   relogioLado?: ReturnType<typeof setTimeout>;
   quadro?: number;
@@ -39,12 +44,14 @@ function paginaRolavel(el: HTMLElement): HTMLElement {
 /**
  * Arraste de card no quadro do celular, como no Trello e no ClickUp: segurar levanta o
  * card, levar o dedo à lateral passa de coluna e soltar move. Deslizar sem segurar
- * continua rolando o quadro. Os cards são marcados com `data-card-id` e as colunas com
- * `data-coluna`. Sem `onMover`, nada é ligado.
+ * continua rolando o quadro. Enquanto o card está no ar, os outros abrem uma vaga no lugar
+ * em que ele vai cair, dentro da mesma coluna ou em outra. Os cards são marcados com
+ * `data-card-id`, as colunas com `data-coluna` e a lista de cada uma com `data-lista`.
+ * `antesDe` é o card que fica depois do solto (`null` = fim). Sem `onMover`, nada é ligado.
  */
 export function useArrasteToque(
   trilho: RefObject<HTMLElement | null>,
-  onMover?: (cardId: string, colunaId: string) => void
+  onMover?: (cardId: string, colunaId: string, antesDe: string | null) => void
 ) {
   const mover = useRef(onMover);
   mover.current = onMover;
@@ -70,6 +77,55 @@ export function useArrasteToque(
       else delete coluna.dataset.alvo;
     };
 
+    const cardsDe = (lista: Element, fora: HTMLElement) =>
+      Array.from(lista.querySelectorAll<HTMLElement>(":scope > [data-card-id]")).filter((c) => c !== fora);
+
+    const proximoCard = (el: Element | null, fora: HTMLElement) => {
+      for (let n = el; n; n = n.nextElementSibling) {
+        if (n !== fora && n instanceof HTMLElement && n.dataset.cardId) return n.dataset.cardId;
+      }
+      return null;
+    };
+
+    // Os vizinhos deslizam até o novo lugar em vez de pular (MOVIMENTO.md).
+    const abrirVaga = (lista: Element, antes: HTMLElement | null) => {
+      if (!arraste) return;
+      const { vaga, card } = arraste;
+      const anima = typeof card.animate === "function" && !reduzMovimento();
+      const listas = new Set([lista, vaga.parentElement ?? lista]);
+      const cards = anima ? [...listas].flatMap((l) => cardsDe(l, card)) : [];
+      const topos = cards.map((c) => c.getBoundingClientRect().top);
+      lista.insertBefore(vaga, antes);
+      cards.forEach((c, i) => {
+        const y = topos[i] - c.getBoundingClientRect().top;
+        if (y) c.animate({ transform: [`translateY(${y}px)`, "none"] }, { duration: 180, easing: "ease-out" });
+      });
+    };
+
+    const mostrarVazio = () => {
+      for (const vazio of el.querySelectorAll<HTMLElement>("[data-vazio]")) {
+        vazio.style.display = arraste && vazio.parentElement === arraste.vaga.parentElement ? "none" : "";
+      }
+    };
+
+    const posicionarVaga = () => {
+      if (!arraste?.alvo) return;
+      const lista = arraste.alvo.querySelector("[data-lista]");
+      if (!lista) return;
+      const { y, card, vaga } = arraste;
+      const antes =
+        cardsDe(lista, card).find((c) => {
+          const r = c.getBoundingClientRect();
+          return y < r.top + r.height / 2;
+        }) ?? null;
+      const jaEsta =
+        vaga.parentElement === lista && proximoCard(vaga.nextElementSibling, card) === (antes?.dataset.cardId ?? null);
+      if (jaEsta) return;
+      abrirVaga(lista, antes);
+      mostrarVazio();
+      haptico("leve");
+    };
+
     const marcarAlvo = () => {
       if (!arraste) return;
       // Só a horizontal decide: soltar abaixo de uma coluna curta vale para ela.
@@ -79,13 +135,12 @@ export function useArrasteToque(
           const r = c.getBoundingClientRect();
           return x >= r.left && x <= r.right;
         }) ?? null;
-      if (sob === arraste.alvo) return;
-      destacar(arraste.alvo, false);
-      arraste.alvo = sob;
-      if (sob && sob.dataset.coluna !== arraste.origem) {
-        destacar(sob, true);
-        haptico("leve");
+      if (sob !== arraste.alvo) {
+        destacar(arraste.alvo, false);
+        arraste.alvo = sob;
+        if (sob && sob.dataset.coluna !== arraste.origem) destacar(sob, true);
       }
+      posicionarVaga();
     };
 
     const passarColuna = (lado: -1 | 1) => {
@@ -149,10 +204,18 @@ export function useArrasteToque(
         filter: "drop-shadow(0 12px 18px rgb(0 0 0 / 0.22))",
       });
       document.body.appendChild(fantasma);
-      card.style.opacity = "0.35";
+      const vaga = document.createElement("div");
+      vaga.dataset.vaga = "";
+      vaga.setAttribute("aria-hidden", "true");
+      vaga.className = "shrink-0 rounded-lg border-2 border-dashed border-brand/40 bg-brand/5";
+      vaga.style.height = `${r.height}px`;
+      // O card sai da lista e a vaga entra no lugar dele: nada se mexe até o dedo andar.
+      card.parentElement?.insertBefore(vaga, card);
+      const vizinho = proximoCard(card.nextElementSibling, card);
+      card.style.display = "none";
       // Com o encaixe ligado, o navegador briga com a passagem de coluna pela borda.
       el.style.scrollSnapType = "none";
-      arraste = { card, origem, fantasma, dx: x - r.left, dy: y - r.top, alvo: null, lado: 0, x, y };
+      arraste = { card, origem, vaga, vizinho, fantasma, dx: x - r.left, dy: y - r.top, alvo: null, lado: 0, x, y };
       posicionar();
       haptico("leve");
       arraste.quadro = requestAnimationFrame(quadro);
@@ -166,9 +229,11 @@ export function useArrasteToque(
       if (arraste.quadro) cancelAnimationFrame(arraste.quadro);
       destacar(arraste.alvo, false);
       arraste.fantasma.remove();
-      arraste.card.style.removeProperty("opacity");
+      arraste.card.style.removeProperty("display");
+      arraste.vaga.remove();
       el.style.removeProperty("scroll-snap-type");
       arraste = null;
+      mostrarVazio();
     };
 
     const tocar = (e: TouchEvent) => {
@@ -203,13 +268,15 @@ export function useArrasteToque(
       e.preventDefault();
       engolirClique = true;
       marcarAlvo();
-      const { card, origem, alvo } = arraste;
+      const { card, origem, alvo, vaga, vizinho } = arraste;
       const destino = alvo?.dataset.coluna;
       const id = card.dataset.cardId;
+      const naVaga = !!alvo && alvo.contains(vaga);
+      const antesDe = naVaga ? proximoCard(vaga.nextElementSibling, card) : null;
       encerrar();
-      if (id && destino && destino !== origem) {
+      if (id && destino && (destino !== origem || (naVaga && antesDe !== vizinho))) {
         haptico("sucesso");
-        mover.current?.(id, destino);
+        mover.current?.(id, destino, antesDe);
       }
     };
 

@@ -10,7 +10,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { QuadroTrabalho } from "./components/QuadroTrabalho";
-import { TAREFAS_SORT_ACESSORES, TAREFAS_SORT_KEYS, TAREFAS_SORT_PADRAO } from "./ordenacao";
+import { TAREFAS_SORT_ACESSORES, TAREFAS_SORT_KEYS, TAREFAS_SORT_DA_ORDEM, TAREFAS_SORT_PADRAO } from "./ordenacao";
 import { KanbanSortControl } from "@/components/kanban/KanbanSortControl";
 import { useKanbanSort } from "@/hooks/useKanbanSort";
 import { ordenarKanban } from "@/lib/kanbanSort";
@@ -182,7 +182,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
 
   // A lista usa a mesma ordenação do quadro (o controle "Ordenar" vale para as duas visões).
   const itensOrdenados = useMemo(
-    () => ordenarKanban(itensFiltrados, ordem, TAREFAS_SORT_ACESSORES),
+    () => ordenarKanban(itensFiltrados, ordem.key === "manual" ? TAREFAS_SORT_DA_ORDEM : ordem, TAREFAS_SORT_ACESSORES),
     [itensFiltrados, ordem]
   );
 
@@ -629,6 +629,8 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
         <QuadroTrabalho
           itens={itensFiltrados}
           sort={ordem}
+          onSort={setOrdem}
+          todos={itens}
           onAbrir={abrirItem}
           onPrioridade={mudarPrioridade}
           onExcluir={(item) => !bloqueado(item) && setAExcluir(item)}

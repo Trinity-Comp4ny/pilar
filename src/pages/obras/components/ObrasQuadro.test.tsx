@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { ObraResumo } from "@/pages/obras/hooks/useObras";
 import { ObrasQuadro } from "./ObrasQuadro";
 
+// A ordem gravada tem teste próprio (useOrdemQuadro); aqui a coluna mostra o que recebe.
+vi.mock("@/hooks/useOrdemQuadro", () => ({
+  useOrdemQuadro: () => ({ ordenar: (_: string, itens: unknown[]) => itens, soltar: vi.fn() }),
+}));
+
 const obra = (id: string, nome: string, status: string) =>
   ({
     id,

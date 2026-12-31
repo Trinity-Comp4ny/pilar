@@ -36,7 +36,14 @@ import { KanbanSkeleton } from "./components/KanbanSkeleton";
 import { EtapaDialogs } from "./components/EtapaDialogs";
 import { KanbanSortControl } from "@/components/kanban/KanbanSortControl";
 import { useKanbanSort } from "@/hooks/useKanbanSort";
-import { ordenarKanban, type KanbanSort, type KanbanSortAccessors, type KanbanSortKey } from "@/lib/kanbanSort";
+import { useOrdemQuadro } from "@/hooks/useOrdemQuadro";
+import {
+  ORDEM_DO_QUADRO,
+  ordenarKanban,
+  type KanbanSort,
+  type KanbanSortAccessors,
+  type KanbanSortKey,
+} from "@/lib/kanbanSort";
 import {
   useLeads,
   useUpdateLeadStatus,
@@ -68,7 +75,10 @@ const PERIODO_OPTIONS: { value: PeriodoFilter; label: string }[] = [
   { value: "mes", label: "Fecham este mês" },
 ];
 
-const LEADS_SORT_PADRAO: KanbanSort = { key: "created", dir: "desc" };
+const LEADS_SORT_PADRAO: KanbanSort = ORDEM_DO_QUADRO;
+/** Lead que ninguém arrastou entra com os mais recentes primeiro; a lista usa o mesmo. */
+const LEADS_SORT_DA_ORDEM: KanbanSort = { key: "created", dir: "desc" };
+const idDoLead = (l: Lead) => l.id;
 
 const VISAO_OPCOES: ViewOption<"quadro" | "lista">[] = [
   { value: "quadro", label: "Quadro", icon: LayoutGrid },
@@ -149,9 +159,9 @@ export default function Leads() {
   const setOrigemFilter = (origem: string) => mudarFiltros({ origem });
   const setResponsavelFilter = (resp: string) => mudarFiltros({ resp });
   const sortKeys: KanbanSortKey[] = podeVerValor
-    ? ["dueDate", "value", "name", "created"]
-    : ["dueDate", "name", "created"];
-  const [sort, setSort] = useKanbanSort("leads", LEADS_SORT_PADRAO, ["dueDate", "value", "name", "created"]);
+    ? ["manual", "dueDate", "value", "name", "created"]
+    : ["manual", "dueDate", "name", "created"];
+  const [sort, setSort] = useKanbanSort("leads", LEADS_SORT_PADRAO, ["manual", "dueDate", "value", "name", "created"]);
 
   const leadNome = (lead: Lead) => (lead.sobrenome ? `${lead.nome} ${lead.sobrenome}` : lead.nome);
   const leadSortAccessors: KanbanSortAccessors<Lead> = {
@@ -195,7 +205,16 @@ export default function Leads() {
     return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
   };
 
-  const sortLeads = (items: Lead[]) => ordenarKanban(items, sort, leadSortAccessors);
+  const { ordenar: ordenarEtapa, soltar } = useOrdemQuadro<Lead>({
+    quadro: "leads",
+    sort,
+    setSort,
+    padrao: LEADS_SORT_DA_ORDEM,
+    acessores: leadSortAccessors,
+    idDe: idDoLead,
+  });
+  const sortLeads = (items: Lead[]) =>
+    ordenarKanban(items, sort.key === "manual" ? LEADS_SORT_DA_ORDEM : sort, leadSortAccessors);
 
   const matchesFilters = (lead: Lead) => {
     const q = searchQuery.trim().toLowerCase();
@@ -219,7 +238,7 @@ export default function Leads() {
 
   const filtrados = leads.filter(matchesFilters);
   const leadsPorEtapa = agruparPorEtapa(filtrados, etapas);
-  const getLeadsByEtapa = (etapaId: string) => sortLeads(leadsPorEtapa.get(etapaId) ?? []);
+  const getLeadsByEtapa = (etapaId: string) => ordenarEtapa(etapaId, leadsPorEtapa.get(etapaId) ?? []);
 
   const getAllFilteredLeads = () => sortLeads(leads.filter(matchesFilters));
 
@@ -317,13 +336,23 @@ export default function Leads() {
     updateStatus.mutate({ leadId, etapa: destino });
   };
 
+  // Soltou num ponto do quadro: guarda o lugar e, se mudou de coluna, move.
+  const soltarLead = (leadId: string, etapaId: string, antesDe: string | null) => {
+    const destino = etapas.find((e) => e.id === etapaId);
+    if (!destino || !canEdit) return;
+    const origem = etapas.find((e) => leadsPorEtapa.get(e.id)?.some((l) => l.id === leadId));
+    soltar(etapaId, leadId, antesDe, agruparPorEtapa(leads, etapas).get(etapaId) ?? []);
+    if (origem?.id !== etapaId) moverLead(leadId, destino);
+  };
+
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId } = result;
     if (!destination) return;
-    if (source.droppableId === destination.droppableId) return;
-    const destino = etapas.find((e) => e.id === destination.droppableId);
-    if (!destino) return;
-    moverLead(draggableId, destino);
+    if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+    const outros = getLeadsByEtapa(destination.droppableId)
+      .map(idDoLead)
+      .filter((id) => id !== draggableId);
+    soltarLead(draggableId, destination.droppableId, outros[destination.index] ?? null);
   };
 
   const handleConfirmMotivoPerdas = (motivo: string) => {
@@ -754,6 +783,7 @@ export default function Leads() {
               onEdit={handleOpenEdit}
               onDelete={handleDelete}
               onMover={moverLead}
+              onSoltar={soltarLead}
             />
           </div>
         </DragDropContext>
