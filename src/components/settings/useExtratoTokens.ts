@@ -15,6 +15,7 @@ const AGENT_LABEL: Record<string, string> = {
   resumo_semanal: "Resumo semanal do Início",
   "projeto-perguntar": "Pergunta sobre o projeto",
   "comprovante-ler": "Leitura de comprovante",
+  "arquivo-ler": "Leitura de arquivo no chat",
   "proposta-ler": "Leitura de proposta",
   "proposta-rascunho": "Escopo pelo briefing",
   "ata-analisar": "Leitura de ata de projeto",

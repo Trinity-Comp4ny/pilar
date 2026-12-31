@@ -78,16 +78,20 @@ export function lerCsv(conteudo: string): string[][] {
   return linhas;
 }
 
-/** Células da primeira aba. */
-export async function lerPlanilha(arquivo: File): Promise<Celula[][]> {
+/** Células de cada aba, na ordem do arquivo. CSV é uma aba só. */
+export async function lerAbas(arquivo: File, quantas = Infinity): Promise<{ nome: string; linhas: Celula[][] }[]> {
   // CSV não passa pelo leitor de Excel: ele lê 01/03/2026 como 3 de janeiro.
-  if (/\.csv$/i.test(arquivo.name)) return lerCsv(await textoDoCsv(arquivo));
+  if (/\.csv$/i.test(arquivo.name)) return [{ nome: "", linhas: lerCsv(await textoDoCsv(arquivo)) }];
   const XLSX = await import("xlsx");
   const livro = XLSX.read(await arquivo.arrayBuffer(), { type: "array", cellDates: true });
-  const aba = livro.Sheets[livro.SheetNames[0]];
-  if (!aba) return [];
-  return XLSX.utils.sheet_to_json<Celula[]>(aba, { header: 1, raw: true, defval: "" });
+  return livro.SheetNames.slice(0, quantas).map((nome) => ({
+    nome,
+    linhas: XLSX.utils.sheet_to_json<Celula[]>(livro.Sheets[nome], { header: 1, raw: true, defval: "" }),
+  }));
 }
+
+/** Células da primeira aba. */
+export const lerPlanilha = async (arquivo: File): Promise<Celula[][]> => (await lerAbas(arquivo, 1))[0]?.linhas ?? [];
 
 /** O Excel brasileiro salva CSV em Windows-1252: lido como UTF-8, "Início" viraria "In�cio" e não seria achado. */
 async function textoDoCsv(arquivo: File): Promise<string> {

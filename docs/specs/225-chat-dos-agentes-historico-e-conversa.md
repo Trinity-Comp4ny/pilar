@@ -36,6 +36,24 @@ encontrou e oferece o que dá para fazer. Cada opção abre a tela do próprio a
 - O chat não guarda o arquivo: ele fica na memória da aba e só é salvo quando anexado a um lançamento. A conversa
   reaberta mostra o nome e pede o arquivo de novo.
 - Só aparecem as opções que o acesso da pessoa permite.
+- Tocar no arquivo, na caixa ou na conversa, abre a prévia: foto, páginas do PDF (até 30) ou tabela (até 200 linhas,
+  com as abas).
+
+### Pergunta sobre o arquivo
+
+"Qual é a multa desse contrato?" vai para o agente com o conteúdo do arquivo; "importa essa planilha" e envio sem texto
+seguem para as opções acima (`pedidoDoArquivo.ts`).
+
+- O navegador lê e manda o conteúdo dos três últimos arquivos em cada pergunta da conversa: até quatro abas por
+  planilha, 2.000 linhas por aba e 200 mil caracteres por documento. O que ficou de fora é dito na resposta.
+- Foto e PDF sem texto são transcritos uma vez (`arquivo-ler`, usa créditos).
+- No servidor o conteúdo é mais uma fonte da consulta (`ai-chat/arquivo.ts`). Documento longo entra pelos trechos ligados
+  à pergunta. Conta, filtro e repetição em planilha são feitos por código (`consultar_arquivo`), e a conferência de
+  números vale do mesmo jeito.
+- "Cadastra um lead com esses dados" preenche a ficha com o que está no arquivo.
+- Nada do conteúdo é gravado. A mensagem guarda nome e tipo; página recarregada, o agente pede o arquivo de novo.
+- O texto do arquivo é dado, nunca ordem.
+- Não vale para o conector MCP: o aplicativo de fora já lê os arquivos dele.
 
 ## Formulários
 

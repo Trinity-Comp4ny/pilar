@@ -2,7 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { env } from "@/lib/env";
 import { type ChatResponse, extras } from "./chatResponse";
-import type { ChatMessage, Etapa, OpcoesDeEnvio, Saldo } from "./chatTipos";
+import type { ArquivoDaMensagem, ChatMessage, ConteudoDoArquivo, Etapa, OpcoesDeEnvio, Saldo } from "./chatTipos";
 
 const SUPABASE_URL = env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -36,6 +36,9 @@ function parseSse(bloco: string): SseEvento | null {
   }
 }
 
+/** Conteúdo dos arquivos da conversa e o que foi mandado junto desta pergunta. */
+export type ArquivosDoEnvio = { arquivos?: ConteudoDoArquivo[]; anexo?: ArquivoDaMensagem };
+
 export type SetMessages = (updater: (prev: ChatMessage[]) => ChatMessage[]) => void;
 
 /**
@@ -57,7 +60,7 @@ export async function enviarStream(
     setEtapa: (e: Etapa) => void;
     aplicarResposta: (res: ChatResponse) => void;
   },
-  opcoes: OpcoesDeEnvio
+  opcoes: OpcoesDeEnvio & ArquivosDoEnvio
 ): Promise<void> {
   const {
     data: { session },

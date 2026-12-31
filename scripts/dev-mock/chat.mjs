@@ -108,6 +108,38 @@ const COMPROVANTE = {
   categoria_id: null,
 };
 
+/** Resposta sobre o arquivo mandado, tirada do conteúdo que o navegador enviou. */
+function sobreOArquivo(message, arquivos) {
+  const a = arquivos.findLast((x) => x.formato !== "ausente");
+  const agente = ["gestao", "Agente de Gestão"];
+  if (!a) return { agente, fontes: [], texto: `Não tenho mais o conteúdo de **${arquivos[0].nome}**. Mande de novo.` };
+  if (a.formato === "tabela") {
+    const valor = a.colunas.findIndex((_, i) => a.linhas.some((l) => typeof l[i] === "number"));
+    if (/som(a|e|ar)|total|quanto/i.test(message) && valor >= 0) {
+      const [nome, serve] = /despesa|gasto|sa[ií]da/i.test(message)
+        ? ["despesas", (n) => n < 0]
+        : /receita|entrada|recebi/i.test(message)
+          ? ["receitas", (n) => n > 0]
+          : ["linhas", () => true];
+      const usadas = a.linhas.filter((l) => typeof l[valor] === "number" && serve(l[valor]));
+      const reais = (n) => Math.abs(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const itens = usadas.map((l) => `- ${l.find((c) => /[a-z]{3}/i.test(c))}: ${reais(l[valor])}`).join("\n");
+      const soma = reais(usadas.reduce((s, l) => s + l[valor], 0));
+      const texto = `As ${usadas.length} ${nome} da planilha somam **${soma}**:\n\n${itens}`;
+      return { agente: ["financeiro", "Agente Financeiro"], fontes: [a.nome], texto };
+    }
+    const texto = `A planilha **${a.nome}** tem **${a.total_linhas} linhas**, com as colunas ${a.colunas.join(", ")}.`;
+    return { agente, fontes: [a.nome], texto };
+  }
+  const palavras = message.toLowerCase().match(/[\p{L}]{4,}/gu) ?? [];
+  const nota = (l) => palavras.filter((p) => l.toLowerCase().includes(p.slice(0, 5))).length;
+  const [linha] = a.texto.split(/\n|(?<=\.)\s+/).sort((x, y) => nota(y) - nota(x) || y.length - x.length);
+  return { agente, fontes: [a.nome], texto: `No arquivo **${a.nome}** está escrito:\n\n${linha}` };
+}
+
+/** Transcrição de foto ou PDF escaneado: sempre o mesmo recibo fictício. */
+const TRANSCRICAO = "RECIBO\nPapelaria Central\nData: 28/12/2026\nTotal: R$ 248,90\nPago com PIX";
+
 const runs = [];
 
 let n = 0;
@@ -144,7 +176,7 @@ const corpoDe = (req) =>
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 async function responder(req, res, cors) {
-  const { message, sessionId, agente } = await corpoDe(req);
+  const { message, sessionId, agente, arquivos, anexo } = await corpoDe(req);
   let sessao = conversas.find((c) => c.id === sessionId);
   if (!sessao) {
     const agora = new Date().toISOString();
@@ -157,11 +189,15 @@ async function responder(req, res, cors) {
     };
     conversas.push(sessao);
   }
-  gravar(sessao.id, "user", message);
+  gravar(sessao.id, "user", message, anexo ? { arquivo: anexo } : null);
   sessao.ultima_mensagem_em = new Date().toISOString();
 
   const rascunho = RASCUNHOS.find((x) => x.quando.test(message));
-  const r = rascunho ?? RESPOSTAS.find((x) => x.agente[0] === agente) ?? RESPOSTAS.find((x) => x.quando.test(message));
+  const r =
+    rascunho ??
+    (arquivos?.length ? sobreOArquivo(message, arquivos) : null) ??
+    RESPOSTAS.find((x) => x.agente[0] === agente) ??
+    RESPOSTAS.find((x) => x.quando.test(message));
   let aberto = true;
   res.on("close", () => (aberto = false));
   res.writeHead(200, { ...cors, "content-type": "text/event-stream", "cache-control": "no-cache" });
@@ -223,6 +259,12 @@ export function atenderChat(req, res, url, cors) {
     void corpoDe(req)
       .then(() => espera(2600))
       .then(() => res.writeHead(200, cors).end(JSON.stringify({ lido: COMPROVANTE })));
+    return true;
+  }
+  if (url.pathname.endsWith("/functions/v1/arquivo-ler")) {
+    void corpoDe(req)
+      .then(() => espera(2600))
+      .then(() => res.writeHead(200, cors).end(JSON.stringify({ texto: TRANSCRICAO, cortado: false })));
     return true;
   }
   if (url.pathname.endsWith("/rpc/get_user_empresa_id")) {

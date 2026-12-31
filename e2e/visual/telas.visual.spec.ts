@@ -814,6 +814,35 @@ test.describe("agentes", () => {
     await expect(page.getByRole("button", { name: "Conferir e importar 2" })).toBeVisible();
     await expect(page).toHaveScreenshot("agentes-arquivo.png", opcoes(page));
   });
+
+  // Pergunta mandada com o arquivo: o conteúdo lido no navegador tem que chegar ao agente.
+  test("agentes-pergunta-do-arquivo", async ({ page }) => {
+    await page.route("**/functions/v1/ai-chat", (route) => {
+      const { arquivos, anexo } = route.request().postDataJSON();
+      expect(anexo.nome).toBe("despesas.csv");
+      expect(arquivos[0]).toMatchObject({ colunas: ["Descrição", "Valor"], total_linhas: 2 });
+      const final = {
+        sessionId: "00000000-0000-0000-0000-0000000000c9",
+        tipo: "resposta",
+        resposta: "As duas despesas da planilha somam **R$ 609,00**.",
+        agentes: [{ agente: "financeiro", agente_label: "Agente Financeiro", fontes: ["despesas.csv"] }],
+      };
+      return route.fulfill({
+        contentType: "text/event-stream",
+        body: `event: final\ndata: ${JSON.stringify(final)}\n\n`,
+      });
+    });
+    await abrir(page, "/agentes");
+    await page.getByLabel("Arquivo para os agentes").setInputFiles({
+      name: "despesas.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("Descrição;Valor\nLicença;389,00\nCombustível;220,00"),
+    });
+    await page.getByLabel("Mensagem para os agentes").fill("Quanto dá a soma?");
+    await page.getByRole("button", { name: "Enviar" }).click();
+    await expect(page.getByText("R$ 609,00")).toBeVisible();
+    await expect(page).toHaveScreenshot("agentes-pergunta-do-arquivo.png", opcoes(page));
+  });
 });
 
 // Pedido que um app de IA preparou: o seed não tem, e a fila precisa dele para o card aparecer.

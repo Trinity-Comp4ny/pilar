@@ -157,8 +157,8 @@ export default function ChatPage() {
   const enviarCaixa = () => {
     if (loading || !(input.trim() || arquivos.anexo)) return;
     pertoDoFimRef.current = true;
-    if (arquivos.anexo) arquivos.enviar(input);
-    else enviar(input);
+    if (arquivos.anexo) arquivos.enviar(input, contexto);
+    else if (!arquivos.reusar(input)) enviar(input);
     setInput("");
   };
 
@@ -216,7 +216,8 @@ export default function ChatPage() {
       onStop={chat.stop}
       loading={loading}
       // No celular, focar sozinho abriria o teclado por cima do time e das sugestões.
-      autoFocus={vazio && !isMobile}
+      // No computador vale também na troca do centro para o rodapé: a segunda pergunta já sai digitando.
+      autoFocus={!isMobile}
       projetos={projetos}
       projetoAtivo={projetoAtivo}
       onProjeto={setProjetoAtivo}
@@ -347,7 +348,7 @@ export default function ChatPage() {
                       chat={chatDaTela}
                       onRefazer={() => enviar(perguntaDe(i))}
                       onResponderDeNovo={
-                        // Arquivo já lido não tem o que refazer: o conteúdo não foi para o agente.
+                        // Resposta da própria tela (opções do arquivo) não tem o que refazer.
                         m === ultima && !loading && !m.lidoDe && !m.leitura
                           ? () => void chat.responderDeNovo(contexto)
                           : undefined

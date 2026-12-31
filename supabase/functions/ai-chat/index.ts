@@ -32,6 +32,7 @@ import {
   releaseAtual,
   respostaDeErroIa,
 } from "../_shared/ai-client.ts";
+import { comAvisoDeArquivos, comConteudoDosArquivos } from "./arquivo.ts";
 import { responderConsulta, streamConsulta } from "./consulta.ts";
 import { carregarFoco, carregarHistorico, SEM_HISTORICO } from "./contexto.ts";
 import { filaDeGravacao } from "./fila.ts";
@@ -88,7 +89,7 @@ serve(
       if (!parsed.success) {
         return jsonResponse({ error: parsed.error.issues[0]?.message ?? "payload inválido" }, 400, req);
       }
-      const { message, projetoId } = parsed.data;
+      const { message, projetoId, arquivos = [], anexo } = parsed.data;
 
       // Quatro leituras que não dependem uma da outra: em fila, somavam mais de 2 s de espera.
       const [dentroDoLimite, gateTokens, historico, focoProjeto] = await Promise.all([
@@ -125,12 +126,19 @@ serve(
 
       // Grava a mensagem do usuário enquanto o orquestrador decide.
       const sessao = sessionId;
-      fila.por(() => authClient.from("chat_messages").insert({ session_id: sessao, role: "user", content: message }));
+      fila.por(() =>
+        authClient.from("chat_messages").insert({
+          session_id: sessao,
+          role: "user",
+          content: message,
+          ...(anexo && { meta: { arquivo: anexo } }),
+        })
+      );
 
       // 1) Orquestrador classifica a intenção (considerando o contexto da conversa):
       //    modelo de decisão quando configurado, modelo de texto quando ele hesita (SPEC 109).
       const rota = await classificarIntencao({
-        historico,
+        historico: comAvisoDeArquivos(historico, arquivos),
         message,
         focoProjeto,
         empresaId,
@@ -155,10 +163,13 @@ serve(
         tokens: { in: rota.tokensEntrada, out: rota.tokensSaida, calls: rota.attempts },
       };
 
+      // "Cadastra esse cliente" com o arquivo na conversa: os dados saem dele.
+      const historicoComDados = comConteudoDosArquivos(historico, arquivos);
+
       // ─── MODO AÇÃO ─── Dispatch por entidade (config em ENTIDADE_CFG).
       if (modo === "acao") {
         if (rota.data.entidade === "registro") {
-          return await processarRegistro({ ...turno, historico, focoProjeto });
+          return await processarRegistro({ ...turno, historico: historicoComDados, focoProjeto });
         }
         const cfg = rota.data.entidade ? ENTIDADE_CFG[rota.data.entidade] : undefined;
         if (cfg) {
@@ -170,7 +181,8 @@ serve(
             sessionId,
             empresaId,
             userId: user.id,
-            historico,
+            historico: historicoComDados,
+            arquivo: anexo?.chave ?? arquivos.at(-1)?.nome,
             message,
             motivo: rota.data.motivo,
             rotaTok: { in: rota.tokensEntrada, out: rota.tokensSaida, calls: rota.attempts },
@@ -282,6 +294,7 @@ serve(
         historico,
         message,
         focoProjeto,
+        arquivos,
         sessionId,
         runId,
         runGravado: () => runGravado,

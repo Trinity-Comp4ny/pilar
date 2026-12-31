@@ -21,6 +21,8 @@ type Chamada = Pick<Observacao, "ferramenta" | "args">;
 
 function fonteDe({ ferramenta, args }: Chamada): string | undefined {
   if (ferramenta === "consultar_dados") return FONTES[String(args.fonte)]?.titulo;
+  if (ferramenta === "ler_arquivo") return String(args.arquivo);
+  if (ferramenta === "consultar_arquivo") return args.arquivo ? String(args.arquivo) : "a planilha";
   if (ferramenta === "resumo_da_area") return args.area ? `resumo de ${args.area}` : undefined;
   return FONTE_DA_FERRAMENTA[ferramenta];
 }
@@ -40,4 +42,9 @@ export function textoDaConsulta(chamadas: Chamada[]): string | null {
   return chamadas.some((c) => c.ferramenta === "calcular") ? "Fazendo a conta" : null;
 }
 
-export const fontesUsadas = (observacoes: Observacao[]) => nomesDe(observacoes.filter((o) => !o.erro)).slice(0, 3);
+/** O arquivo da conversa vai em toda pergunta: só conta como fonte quando nada mais foi consultado. */
+export function fontesUsadas(observacoes: Observacao[]): string[] {
+  const certas = observacoes.filter((o) => !o.erro);
+  const consultas = certas.filter((o) => o.ferramenta !== "ler_arquivo");
+  return nomesDe(consultas.length > 0 ? consultas : certas).slice(0, 3);
+}

@@ -6,6 +6,7 @@
 // argumento inválido vira observação de erro, chamada repetida é ignorada, e o laço tem teto.
 
 import { z } from "../_shared/schemas.ts";
+import { REGRAS_DA_RESPOSTA, REGRAS_DO_PLANEJADOR, temArquivo } from "./arquivo.ts";
 import { comContexto } from "./contexto.ts";
 import { type ContextoFerramenta, type Ferramenta, hojeBR } from "./ferramentas.ts";
 
@@ -101,7 +102,7 @@ export function mensagemPlanejador(o: {
   return comContexto(
     o.historico,
     o.message,
-    `Rodada ${o.passo} de ${MAX_PASSOS}. Hoje é ${hojeBR()}. Decida a próxima ação para responder à mensagem atual.\n\n${feitas}${o.focoProjeto}${o.pedidoExtra ? `\n\nA conferência apontou que falta buscar: ${o.pedidoExtra}` : ""}`
+    `Rodada ${o.passo} de ${MAX_PASSOS}. Hoje é ${hojeBR()}. Decida a próxima ação para responder à mensagem atual.\n\n${feitas}${o.focoProjeto}${temArquivo(o.observacoes) ? REGRAS_DO_PLANEJADOR : ""}${o.pedidoExtra ? `\n\nA conferência apontou que falta buscar: ${o.pedidoExtra}` : ""}`
   );
 }
 
@@ -198,5 +199,5 @@ export function instrucaoDeResposta(observacoes: Observacao[], focoProjeto: stri
     temContasSeparadas(observacoes)
       ? '\n\nHá mais de uma conta, com filtros diferentes. Dê cada uma em sua própria frase, terminada em ponto. Não as ligue com "sendo", "dos quais" ou "desses", mesmo que uma resposta anterior da conversa tenha feito isso.'
       : ""
-  }`;
+  }${temArquivo(observacoes) ? REGRAS_DA_RESPOSTA : ""}`;
 }

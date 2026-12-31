@@ -3,6 +3,7 @@ import type { TipoDeArquivo } from "./chatTipos";
 
 /**
  * Arquivos em uso na conversa aberta. Ficam só na memória da aba: o chat lê o arquivo e não guarda.
+ * O conteúdo que vai para o agente sai daqui, a cada pergunta (ver conteudo.ts).
  * Ele só é salvo quando a pessoa o anexa a um lançamento.
  */
 const memoria = new Map<string, File>();

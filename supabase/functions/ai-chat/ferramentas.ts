@@ -14,6 +14,7 @@ import { catalogoPara } from "../_shared/consulta-dados/catalogo.ts";
 import { ArgsConsulta, consultarDados } from "../_shared/consulta-dados/motor.ts";
 import { ArgsCalcular, calcular } from "./calcular.ts";
 import { coletarDados, STATUS_ATIVOS } from "./coleta.ts";
+import type { Arquivo } from "./arquivo.ts";
 import type { Observacao } from "./investigar.ts";
 
 export const LIMITE_LINHAS = 25;
@@ -24,6 +25,8 @@ export type ContextoFerramenta = {
   /** Pergunta do usuário e consultas das rodadas anteriores: é de onde a conta pode tirar número. */
   pergunta?: string;
   anteriores?: Observacao[];
+  /** Arquivos que a pessoa mandou nesta conversa. */
+  arquivos?: Arquivo[];
 };
 
 export interface Ferramenta {
