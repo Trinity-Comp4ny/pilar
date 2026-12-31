@@ -46,7 +46,7 @@ export function KanbanMobile({ colunas, ariaLabel, onMover }: KanbanMobileProps)
             role="group"
             data-coluna={c.id}
             aria-label={`${c.titulo}, ${c.quantidade}`}
-            className="flex w-[86vw] max-w-[380px] shrink-0 snap-start flex-col rounded-2xl bg-muted/50 p-2 transition-colors data-[alvo=true]:bg-brand/5 data-[alvo=true]:ring-2 data-[alvo=true]:ring-inset data-[alvo=true]:ring-brand/40"
+            className="flex w-[86vw] max-w-[380px] shrink-0 snap-start flex-col rounded-2xl bg-muted/50 p-2 transition-colors"
           >
             <header className="flex items-center gap-2 px-1.5 pb-2 pt-1">
               <span
@@ -81,7 +81,7 @@ export function KanbanMobile({ colunas, ariaLabel, onMover }: KanbanMobileProps)
 /** Marca um card do quadro do celular como arrastável por toque. */
 export function KanbanCardToque({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <div data-card-id={id} className="select-none [-webkit-touch-callout:none]">
+    <div data-card-id={id} className="select-none" style={{ WebkitTouchCallout: "none" }}>
       {children}
     </div>
   );
