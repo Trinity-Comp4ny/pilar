@@ -24,6 +24,12 @@ const NOVO_PLACEHOLDER: Record<NivelCronograma | "tarefa", string> = {
 
 const SEM_PRESTADOR = "__nenhum__";
 
+/** Colunas da lista no desktop; no mobile a linha vira nome + prazo + menu. */
+const GRID = "md:grid md:grid-cols-[minmax(220px,1fr)_140px_110px_136px_136px_96px_32px] md:items-center md:gap-2";
+/** Com o financeiro ligado, entram as colunas Orçado e Realizado depois das Etiquetas. */
+const GRID_FIN =
+  "md:grid md:grid-cols-[minmax(220px,1fr)_140px_110px_108px_108px_136px_136px_96px_32px] md:items-center md:gap-2";
+export const gridDe = (comFinanceiro: boolean) => (comFinanceiro ? GRID_FIN : GRID);
 /** Padding à esquerda da linha pelo nível na árvore. */
 export const recuo = (profundidade: number, extra = 0) => `calc(var(--recuo) * ${profundidade} + ${extra}px)`;
 

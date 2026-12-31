@@ -195,6 +195,7 @@ beforeEach(() => {
     criarNo: vi.fn().mockResolvedValue(true),
     atualizarNo: vi.fn().mockResolvedValue(undefined),
     moverNo: vi.fn().mockResolvedValue(undefined),
+    reordenarNo: vi.fn().mockResolvedValue(undefined),
     excluirNo: vi.fn().mockResolvedValue(true),
     criarTarefa: vi.fn().mockResolvedValue(true),
     atualizarTarefa: vi.fn().mockResolvedValue(undefined),

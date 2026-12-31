@@ -1,41 +1,32 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
-  ArrowDown,
-  ArrowUp,
-  ChevronRight,
-  CloudRain,
-  ExternalLink,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+  DragDropContext,
+  Draggable,
+  Droppable,
+  type DraggableProvidedDragHandleProps,
+  type DropResult,
+} from "@hello-pangea/dnd";
+import { toast } from "sonner";
+import { ArrowDown, ArrowUp, ChevronRight, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { AlcaArraste } from "@/components/data/AlcaArraste";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
-import { estadoTarefaCronograma, SENSIVEL_CLIMA_OPCOES } from "@/lib/obras";
+import { haptico } from "@/lib/haptico";
 import { NIVEL_FILHO, NIVEL_LABEL, type NivelCronograma, type NoArvore } from "@/pages/obras/lib/obraArvore";
 import type { ObraFrenteRow } from "@/pages/obras/hooks/useObraFrentes";
 import type { ObraTarefa } from "@/pages/obras/hooks/useObraTarefas";
 import type { PessoaOpcao } from "@/hooks/tarefas/useTarefas";
-import { EtiquetasCell, ResponsavelCell } from "@/pages/meu-trabalho/components/CelulasLista";
 import { ESTADO_FILL, ESTADO_LABEL, NIVEL_COR } from "./estado";
 import type { CronogramaAcoes } from "./useCronogramaAcoes";
 import {
@@ -45,24 +36,19 @@ import {
   NovoItem,
   PrestadorDoServico,
   ValoresDoNo,
+  gridDe,
   recuo,
 } from "./CronogramaListaPartes";
+import { TarefaLinha } from "./CronogramaTarefaLinha";
 
 type Arvore = NoArvore<ObraFrenteRow, ObraTarefa>;
 
-/** Colunas da lista no desktop; no mobile a linha vira nome + prazo + menu. */
-const GRID = "md:grid md:grid-cols-[minmax(220px,1fr)_140px_110px_136px_136px_96px_32px] md:items-center md:gap-2";
-/** Com o financeiro ligado, entram as colunas Orçado e Realizado depois das Etiquetas. */
-const GRID_FIN =
-  "md:grid md:grid-cols-[minmax(220px,1fr)_140px_110px_108px_108px_136px_136px_96px_32px] md:items-center md:gap-2";
-const gridDe = (comFinanceiro: boolean) => (comFinanceiro ? GRID_FIN : GRID);
 /** Recuo por nível: menor no mobile, senão o nome some em 390px. */
-const SEM_CLIMA = "__nenhum__";
 
 /** Onde o campo "novo item" está aberto: id do pai (null = nova fase). */
 type Adicionando = { parentId: string | null } | null;
 
-interface ListaProps {
+export interface ListaProps {
   fases: Arvore[];
   soltas: ObraTarefa[];
   servicos: ObraFrenteRow[];
@@ -84,9 +70,30 @@ export function CronogramaLista(props: ListaProps) {
   const [excluir, setExcluir] = useState<
     { tipo: "no"; arvore: Arvore } | { tipo: "tarefa"; tarefa: ObraTarefa } | null
   >(null);
+  const [arrastando, setArrastando] = useState<string | null>(null);
+  const quadro = useRef<HTMLDivElement>(null);
+
+  // Antes de a biblioteca medir a lista: recolhe o que vai junto com a linha (a vaga fica do
+  // tamanho de uma linha) e, sem nada para rolar de lado, desliga a rolagem do quadro, para
+  // a página rolar sozinha quando o arraste chega na borda (rolagem dentro de rolagem não vale).
+  const prepararArraste = ({ draggableId }: { draggableId: string }) => {
+    const el = quadro.current;
+    if (el && el.scrollWidth <= el.clientWidth) el.style.overflow = "visible";
+    flushSync(() => setArrastando(draggableId));
+  };
+  const soltar = ({ draggableId, source, destination }: DropResult) => {
+    quadro.current?.style.removeProperty("overflow");
+    setArrastando(null);
+    if (!destination || destination.index === source.index) return;
+    haptico("sucesso");
+    props.acoes.reordenarNo(draggableId, destination.index);
+  };
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-black/5 bg-white [--recuo:10px] md:[--recuo:20px]">
+    <div
+      ref={quadro}
+      className="overflow-x-auto rounded-2xl border border-black/5 bg-white [--recuo:10px] md:[--recuo:20px]"
+    >
       {/* Largura mínima da grade: sem ela a coluna do nome encolhe até zero e o conteúdo vaza para a vizinha. */}
       <div className={props.financeiro ? "md:min-w-[1180px]" : "md:min-w-[950px]"}>
         <div className={cn(gridDe(!!props.financeiro), "hidden border-b bg-muted/30 px-3 py-2")}>
@@ -106,9 +113,9 @@ export function CronogramaLista(props: ListaProps) {
           ))}
         </div>
 
-        {fases.map((f) => (
-          <NoBloco key={f.no.id} arvore={f} profundidade={0} {...props} onExcluir={setExcluir} />
-        ))}
+        <DragDropContext onBeforeCapture={prepararArraste} onDragEnd={soltar}>
+          <Irmaos paiId={null} nos={fases} profundidade={0} arrastando={arrastando} {...props} onExcluir={setExcluir} />
+        </DragDropContext>
 
         {canEdit &&
           (adicionando?.parentId === null ? (
@@ -197,17 +204,61 @@ function descricaoExclusao(a: Arvore): string {
 
 // --- Nó (fase, etapa, serviço) ---------------------------------------------
 
-type ComExcluir = {
+export type ComExcluir = {
   onExcluir: (alvo: { tipo: "no"; arvore: Arvore } | { tipo: "tarefa"; tarefa: ObraTarefa }) => void;
 };
+
+type ComArraste = {
+  /** Nó que está no ar, se houver. */
+  arrastando: string | null;
+};
+
+/** Nós do mesmo pai: só se arrasta entre eles, a hierarquia não muda. */
+function Irmaos({
+  paiId,
+  nos,
+  ...props
+}: ListaProps & ComExcluir & ComArraste & { paiId: string | null; nos: Arvore[]; profundidade: number }) {
+  const grupo = paiId ?? "raiz";
+  return (
+    <Droppable droppableId={grupo} type={grupo}>
+      {(drop, area) => (
+        <div ref={drop.innerRef} {...drop.droppableProps} className={cn(area.isDraggingOver && "bg-brand/10")}>
+          {nos.map((f, index) => (
+            <Draggable
+              key={f.no.id}
+              draggableId={f.no.id}
+              index={index}
+              isDragDisabled={!props.canEdit || nos.length < 2}
+            >
+              {(drag, snap) => (
+                <div
+                  ref={drag.innerRef}
+                  {...drag.draggableProps}
+                  className={cn("bg-white", snap.isDragging && "rounded-lg shadow-lg ring-1 ring-brand/40")}
+                >
+                  <NoBloco arvore={f} alca={drag.dragHandleProps} {...props} />
+                </div>
+              )}
+            </Draggable>
+          ))}
+          {drop.placeholder}
+        </div>
+      )}
+    </Droppable>
+  );
+}
 
 function NoBloco({
   arvore,
   profundidade,
+  alca,
   ...props
-}: ListaProps & ComExcluir & { arvore: Arvore; profundidade: number }) {
+}: ListaProps &
+  ComExcluir &
+  ComArraste & { arvore: Arvore; profundidade: number; alca: DraggableProvidedDragHandleProps | null }) {
   const { recolhidos, canEdit, adicionando, setAdicionando, acoes, onExpandir } = props;
-  const aberto = !recolhidos.has(arvore.no.id);
+  const aberto = !recolhidos.has(arvore.no.id) && props.arrastando !== arvore.no.id;
   const filho = NIVEL_FILHO[arvore.nivel];
 
   const abrirNovo = () => {
@@ -217,12 +268,19 @@ function NoBloco({
 
   return (
     <>
-      <NoLinha arvore={arvore} profundidade={profundidade} aberto={aberto} onNovoFilho={abrirNovo} {...props} />
+      <NoLinha
+        arvore={arvore}
+        profundidade={profundidade}
+        aberto={aberto}
+        alca={alca}
+        onNovoFilho={abrirNovo}
+        {...props}
+      />
       {aberto && (
         <>
-          {arvore.filhos.map((f) => (
-            <NoBloco key={f.no.id} arvore={f} profundidade={profundidade + 1} {...props} />
-          ))}
+          {arvore.filhos.length > 0 && (
+            <Irmaos paiId={arvore.no.id} nos={arvore.filhos} profundidade={profundidade + 1} {...props} />
+          )}
           {arvore.tarefas.map((t) => (
             <TarefaLinha key={t.id} tarefa={t} profundidade={profundidade + 1} {...props} />
           ))}
@@ -267,7 +325,15 @@ function NoLinha({
   acoes,
   onExcluir,
   financeiro,
-}: ListaProps & ComExcluir & { arvore: Arvore; profundidade: number; aberto: boolean; onNovoFilho: () => void }) {
+  alca,
+}: ListaProps &
+  ComExcluir & {
+    arvore: Arvore;
+    profundidade: number;
+    aberto: boolean;
+    alca: DraggableProvidedDragHandleProps | null;
+    onNovoFilho: () => void;
+  }) {
   const { no, nivel } = arvore;
   const [editando, setEditando] = useState(false);
   const temFilhos = arvore.filhos.length > 0 || arvore.tarefas.length > 0;
@@ -303,6 +369,7 @@ function NoLinha({
       data-testid={`no-${no.id}`}
     >
       <div className="relative flex min-w-0 flex-1 items-center gap-1" style={{ paddingLeft: recuo(profundidade) }}>
+        {canEdit && <AlcaArraste alca={alca} rotulo={`Arrastar ${no.nome}`} className="h-8 w-5" />}
         <button
           type="button"
           onClick={() => onToggle(no.id)}
@@ -429,201 +496,3 @@ function NoLinha({
     </div>
   );
 }
-
-// --- Tarefa -----------------------------------------------------------------
-
-function TarefaLinha({
-  tarefa,
-  profundidade,
-  canEdit,
-  acoes,
-  pessoas,
-  servicos,
-  caminho,
-  onExcluir,
-  financeiro,
-}: ListaProps & ComExcluir & { tarefa: ObraTarefa; profundidade: number }) {
-  const navigate = useNavigate();
-  const [editando, setEditando] = useState(false);
-  const concluida = tarefa.status === "concluida";
-  const estado = estadoTarefaCronograma(tarefa);
-  const responsaveis = tarefa.responsaveis
-    .map((r) => r.pessoa)
-    .filter((p): p is { id: string; nome: string } => !!p)
-    .map((p) => ({ ...p, avatarUrl: pessoas.find((x) => x.id === p.id)?.avatarUrl ?? null }));
-
-  const salvarInicio = (v: string) => {
-    if (v && tarefa.prazo && v > tarefa.prazo) {
-      toast.error("O início não pode ser depois do prazo");
-      return;
-    }
-    acoes.atualizarTarefa({ id: tarefa.id, data_inicio: v || null });
-  };
-  const salvarPrazo = (v: string) => {
-    if (v && tarefa.data_inicio && v < tarefa.data_inicio) {
-      toast.error("O prazo não pode ser antes do início");
-      return;
-    }
-    acoes.atualizarTarefa({ id: tarefa.id, prazo: v || null });
-  };
-
-  return (
-    <div
-      className={cn(gridDe(!!financeiro), "group flex min-h-10 items-center gap-2 border-b border-l-4 px-3 py-1")}
-      style={{ borderLeftColor: NIVEL_COR.tarefa }}
-      data-testid={`tarefa-${tarefa.id}`}
-    >
-      <div className="flex min-w-0 flex-1 items-center gap-2" style={{ paddingLeft: recuo(profundidade, 4) }}>
-        <Checkbox
-          checked={concluida}
-          disabled={!canEdit}
-          onCheckedChange={(v) =>
-            acoes.atualizarTarefa({ id: tarefa.id, status: v === true ? "concluida" : "a_fazer" })
-          }
-          aria-label={concluida ? `Reabrir ${tarefa.titulo}` : `Concluir ${tarefa.titulo}`}
-        />
-        {editando ? (
-          <NomeEditavel
-            valor={tarefa.titulo}
-            onSalvar={(titulo) => {
-              setEditando(false);
-              if (titulo !== tarefa.titulo) acoes.atualizarTarefa({ id: tarefa.id, titulo });
-            }}
-            onCancelar={() => setEditando(false)}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => canEdit && setEditando(true)}
-            className={cn(
-              "min-w-0 truncate text-left text-[13px]",
-              concluida ? "text-muted-foreground line-through" : "text-ink",
-              canEdit && "hover:underline"
-            )}
-            title={canEdit ? "Clique para renomear" : tarefa.titulo}
-          >
-            {tarefa.titulo}
-          </button>
-        )}
-        {tarefa.sensivel_clima && (
-          <CloudRain className="h-3.5 w-3.5 shrink-0 text-info-mid" aria-label="Sensível ao clima" />
-        )}
-      </div>
-
-      <div className="hidden min-w-0 md:block">
-        <ResponsavelCell
-          responsaveis={responsaveis}
-          pessoas={pessoas}
-          editavel={canEdit}
-          onChange={(ids) => acoes.definirResponsaveis(tarefa.id, ids)}
-        />
-      </div>
-      <div className="hidden min-w-0 md:block">
-        <EtiquetasCell
-          labels={tarefa.labels ?? []}
-          editavel={canEdit}
-          onChange={(labels) => acoes.atualizarTarefa({ id: tarefa.id, labels })}
-        />
-      </div>
-      {financeiro && (
-        <>
-          <span className="hidden md:block" />
-          <span className="hidden md:block" />
-        </>
-      )}
-      <div className="hidden md:block">
-        <DatePicker
-          value={tarefa.data_inicio ?? ""}
-          onChange={salvarInicio}
-          placeholder="Início"
-          disabled={!canEdit}
-          maxDate={tarefa.prazo ?? undefined}
-          className="h-7 w-full px-2 text-xs"
-        />
-      </div>
-      <div className="w-[128px] shrink-0 md:w-auto">
-        <DatePicker
-          value={tarefa.prazo ?? ""}
-          onChange={salvarPrazo}
-          placeholder="Prazo"
-          disabled={!canEdit}
-          minDate={tarefa.data_inicio ?? undefined}
-          className={cn("h-7 w-full px-2 text-xs", estado === "atrasada" && "font-medium text-negative-strong")}
-        />
-      </div>
-      <div className="hidden min-w-0 items-center gap-1.5 md:flex">
-        <span className={cn("h-2 w-2 shrink-0 rounded-full", ESTADO_FILL[estado])} aria-hidden />
-        <span className="truncate text-xs text-muted-foreground">{ESTADO_LABEL[estado]}</span>
-      </div>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" aria-label={`Ações de ${tarefa.titulo}`}>
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => navigate(`/gestao/tarefas?tarefa=${tarefa.id}`)}>
-            <ExternalLink className="mr-2 h-4 w-4" />
-            Abrir na gestão de tarefas
-          </DropdownMenuItem>
-          {canEdit && (
-            <>
-              <DropdownMenuItem onClick={() => setEditando(true)}>
-                <Pencil className="mr-2 h-4 w-4" />
-                Renomear
-              </DropdownMenuItem>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <CloudRain className="mr-2 h-4 w-4" />
-                  Sensível ao clima
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuRadioGroup
-                    value={tarefa.sensivel_clima ?? SEM_CLIMA}
-                    onValueChange={(v) =>
-                      acoes.atualizarTarefa({ id: tarefa.id, sensivel_clima: v === SEM_CLIMA ? null : v })
-                    }
-                  >
-                    <DropdownMenuRadioItem value={SEM_CLIMA}>Não sensível</DropdownMenuRadioItem>
-                    {SENSIVEL_CLIMA_OPCOES.map((o) => (
-                      <DropdownMenuRadioItem key={o.value} value={o.value}>
-                        {o.label}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-              {servicos.length > 0 && (
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>Mover para serviço</DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
-                    {servicos.map((s) => (
-                      <DropdownMenuItem
-                        key={s.id}
-                        disabled={s.id === tarefa.obra_frente_id}
-                        onClick={() => acoes.atualizarTarefa({ id: tarefa.id, obra_frente_id: s.id })}
-                      >
-                        {caminho(s.id)}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => onExcluir({ tipo: "tarefa", tarefa })}
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Excluir tarefa
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
-// --- Peças pequenas ---------------------------------------------------------
