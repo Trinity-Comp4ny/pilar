@@ -11,7 +11,7 @@ export type TituloAberto = {
   valor: number;
   data_vencimento: string;
 };
-export type PedeAcao = { titulos: TituloAberto[]; mais: number; aConciliar: number };
+export type PedeAcao = { titulos: TituloAberto[]; mais: number; vencidos: number; aConciliar: number };
 
 const NA_TELA = 6;
 
@@ -23,7 +23,7 @@ export function usePedeAcao() {
     queryFn: async (): Promise<PedeAcao> => {
       const limite = new Date();
       limite.setDate(limite.getDate() + 7);
-      const [titulos, extrato] = await Promise.all([
+      const [titulos, vencidos, extrato] = await Promise.all([
         supabase
           .from("lancamentos")
           .select("id, tipo, descricao, contraparte_nome, projeto_nome, valor, data_vencimento", { count: "exact" })
@@ -34,14 +34,23 @@ export function usePedeAcao() {
           .lte("data_vencimento", formatDateLocal(limite))
           .order("data_vencimento", { ascending: true })
           .limit(NA_TELA),
+        supabase
+          .from("lancamentos")
+          .select("id", { count: "exact", head: true })
+          .in("tipo", ["receita", "despesa"])
+          .in("status", ["Pendente", "Atrasado"])
+          .is("fatura_id", null)
+          .lt("data_vencimento", formatDateLocal(new Date())),
         supabase.from("extrato_movimentos").select("id", { count: "exact", head: true }).eq("situacao", "aberta"),
       ]);
       if (titulos.error) throw titulos.error;
+      if (vencidos.error) throw vencidos.error;
       if (extrato.error) throw extrato.error;
       const lista = (titulos.data ?? []) as unknown as TituloAberto[];
       return {
         titulos: lista,
         mais: Math.max(0, (titulos.count ?? 0) - lista.length),
+        vencidos: vencidos.count ?? 0,
         aConciliar: extrato.count ?? 0,
       };
     },

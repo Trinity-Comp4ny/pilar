@@ -9,16 +9,21 @@ isso estava espalhado entre Agentes, Tarefas, Agenda e Obras.
 
 ## O que muda
 
-- Duas abas no endereço (`/inicio` e `/inicio?aba=empresa`).
-- **Hoje**: números do mês, Para responder (SPEC 177), Pede sua decisão, Obras em execução, Próximas
-  entregas, Agenda de hoje e Feito pela Pilar.
-- **Empresa**: o painel personalizável da SPEC 092, sem mudança de comportamento.
-- Cabeçalho (SPEC 121) e a barra "Pergunte aos agentes" continuam nas duas abas.
+- Duas visões no endereço (`/inicio` e `/inicio?aba=empresa`). No computador, com o menu aberto, elas
+  moram no menu lateral do Início (Hoje, Empresa, Minha agenda, Feito pela Pilar, fixados e abertos há
+  pouco); no celular e com o menu recolhido, ficam em abas.
+- **Hoje** é o que a pessoa precisa fazer: barra dos agentes, Para responder (SPEC 177), Para resolver,
+  Sua semana e uma linha do que a Pilar fez.
+- **Empresa** é como o escritório vai: resumo semanal (SPEC 121), números do mês e o painel
+  personalizável (SPEC 092). O layout padrão não repete a faixa do mês (saem os blocos de números) nem
+  Hoje (saem vencendo e aguardando aprovação). Layout já salvo pela pessoa não muda.
 
 ## Regras
 
-- Pede sua decisão junta aditivo preparado, ação pronta e pendência crítica ou alta. O que pode esperar
-  fica só na fila de Agentes. Erro na busca nunca aparece como fila vazia.
+- Para resolver junta aditivo preparado, ação pronta, pendência crítica ou alta e obra sem diário há
+  mais de três dias, com filtro por assunto e cinco linhas por vez. O que pode esperar fica só na fila
+  de Agentes. Erro na busca nunca aparece como fila vazia.
+- A linha inteira é o link; não há botão repetido por linha.
 - Os números vêm do `painel_gestao`, sem IA. Mês sem dado fica sem comparação. O recebido mostra o valor
   do mês passado, sem porcentagem, porque mês em curso contra mês fechado sempre parece queda.
 - Módulo sem permissão não aparece, nem o número dele. O valor respeita "ocultar valores".

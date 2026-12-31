@@ -15068,6 +15068,10 @@ export type Database = {
       }
       fechamento_previa: { Args: { p_mes: string }; Returns: Json }
       fechar_folha_agente: { Args: { p_run_id: string }; Returns: Json }
+      financeiro_visao: {
+        Args: { p_data_fim?: string; p_data_inicio?: string }
+        Returns: Json
+      }
       find_or_create_fatura: {
         Args: { p_cartao_id: string; p_data_compra: string }
         Returns: string

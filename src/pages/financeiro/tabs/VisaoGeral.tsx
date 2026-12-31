@@ -3,31 +3,27 @@ import { useSearchParams } from "react-router-dom";
 import { formatPercent } from "@/lib/format";
 import { CollapsibleKpiSection } from "@/components/CollapsibleKpiSection";
 import { KpiResumo } from "@/components/KpiResumo";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { KPICard } from "@/components/KPICard";
 import { DataFrescor } from "@/components/DataFrescor";
 import { Button } from "@/components/ui/button";
+import { Esqueleto } from "@/components/motion/Esqueleto";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowUpRight, ArrowDownRight, ArrowRight, Trophy, Receipt } from "lucide-react";
-import { EmptyState } from "@/components/EmptyState";
-import { formatDateDisplay } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
-import { ResponsiveContainer, Tooltip, PieChart, Pie, Cell, Label } from "recharts";
-import { CustomTooltip } from "../components/CustomTooltip";
-import { FinanceErrorState } from "../components/FinanceErrorState";
 import { CategoriaDetalheDialog } from "../components/CategoriaDetalheDialog";
+import { CategoriaRoscaCard } from "../components/CategoriaRoscaCard";
+import { EtapasAReceberCard } from "../components/EtapasAReceberCard";
+import { FinanceErrorState } from "../components/FinanceErrorState";
+import { FluxoFinanceiroCard, type GraficoView } from "../components/FluxoFinanceiroCard";
+import { LancamentosRecentesCard } from "../components/LancamentosRecentesCard";
+import { ParticipacaoCard, ResultadoProjetosCard, VencimentosCard } from "../components/PaineisDaVisao";
+import { PedeAcaoCard } from "../components/PedeAcaoCard";
+import { useEtapasAReceber } from "../hooks/useEtapasAReceber";
 import { useFinanceData } from "@/pages/financeiro/hooks/useFinanceData";
 import { useFinanceFilter } from "../hooks/useFinanceFilter";
-import { useLancamentosRecentes } from "../hooks/useLancamentosRecentes";
-import { FluxoFinanceiroCard, type GraficoView } from "../components/FluxoFinanceiroCard";
-import { usePendenciasMensais } from "../hooks/usePendenciasMensais";
-import { useEtapasAReceber } from "../hooks/useEtapasAReceber";
-import { EtapasAReceberCard } from "../components/EtapasAReceberCard";
-import { comPrevistas } from "../lib/etapasAReceber";
-import { useGrafico } from "@/components/motion/useGrafico";
-import { CaixaPrevistoCard } from "../components/CaixaPrevistoCard";
-import { PedeAcaoCard } from "../components/PedeAcaoCard";
+import { useFinanceiroVisao } from "../hooks/useFinanceiroVisao";
+import { juntarMenores } from "../lib/participacao";
 
 function VisaoGeralSkeleton() {
   return (
@@ -62,99 +58,11 @@ function VisaoGeralSkeleton() {
               <Skeleton className="h-3 w-32" />
             </CardHeader>
             <CardContent>
-              <Skeleton className="h-[320px] w-full" />
+              <Skeleton className="h-80 w-full" />
             </CardContent>
           </Card>
         ))}
       </div>
-    </div>
-  );
-}
-
-interface DonutProps {
-  id: string;
-  data: Array<{ name: string; value: number; color: string }>;
-  totalLabel: string;
-}
-
-function DonutChart({ id, data, totalLabel }: DonutProps) {
-  const formatCurrency = useMoneyMask();
-  const { serie, dica } = useGrafico(id, data);
-  const total = data.reduce((acc, item) => acc + item.value, 0);
-
-  // O gráfico é desenho: o Recharts marca cada fatia como imagem sem texto alternativo
-  // (Axe svg-img-alt). O desenho fica oculto para leitor de tela e o resumo em texto leva os valores.
-  const resumo = `Gráfico de rosca, total ${formatCurrency(total)}: ${data
-    .map((item) => `${item.name} ${formatCurrency(item.value)}`)
-    .join(", ")}`;
-
-  return (
-    <div className="w-full">
-      <p className="sr-only">{resumo}</p>
-      <div aria-hidden="true" className="h-[230px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart accessibilityLayer={false}>
-            <Pie
-              {...serie}
-              data={data}
-              cx="50%"
-              cy="50%"
-              innerRadius={70}
-              outerRadius={100}
-              paddingAngle={3}
-              dataKey="value"
-              stroke="none"
-              rootTabIndex={-1}
-            >
-              {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-              <Label
-                position="center"
-                content={({ viewBox }) => {
-                  const { cx, cy } = (viewBox as { cx: number; cy: number }) ?? { cx: 0, cy: 0 };
-                  return (
-                    <>
-                      <text
-                        x={cx}
-                        y={cy - 8}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        fontSize={10}
-                        fontWeight={600}
-                        fill="hsl(var(--chart-neutral))"
-                        style={{ textTransform: "uppercase", letterSpacing: "0.05em" }}
-                      >
-                        {totalLabel}
-                      </text>
-                      <text
-                        x={cx}
-                        y={cy + 10}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        fontSize={13}
-                        fontWeight={700}
-                        fill="hsl(var(--foreground))"
-                      >
-                        {formatCurrency(total)}
-                      </text>
-                    </>
-                  );
-                }}
-              />
-            </Pie>
-            <Tooltip {...dica} content={<CustomTooltip />} />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-      <ul aria-hidden="true" className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5">
-        {data.map((item) => (
-          <li key={item.name} className="flex items-center gap-1.5 text-xs text-foreground">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} />
-            {item.name}: {formatCurrency(item.value)}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
@@ -177,15 +85,13 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
     isPlaceholderData,
     refetch,
   } = useFinanceData(dateFrom, dateTo);
-  const { data: recentes = [], isLoading: recentesLoading } = useLancamentosRecentes();
-  const { data: pendenciasBase = [] } = usePendenciasMensais();
+  const visao = useFinanceiroVisao(dateFrom, dateTo);
   const { data: etapasAReceber = [] } = useEtapasAReceber();
-  const pendencias = comPrevistas(pendenciasBase, etapasAReceber);
   const formatCurrency = useMoneyMask();
   const [, setSearchParams] = useSearchParams();
 
   const [detalheCategoria, setDetalheCategoria] = useState<"receitas" | "despesas" | null>(null);
-  const [chartView, setChartView] = useState<GraficoView>("comparativo");
+  const [chartView, setChartView] = useState<GraficoView>("periodo");
 
   if (isLoading) return <VisaoGeralSkeleton />;
 
@@ -200,22 +106,23 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
     aReceber: { total: 0, count: 0 },
     aPagar: { total: 0, count: 0 },
   };
-  const topReceitas = dashboardData?.topReceitas ?? [];
-  const topDespesas = dashboardData?.topDespesas ?? [];
-
-  const chartData = visualizacao === "dia" ? dashboardData?.chartDataDiario || [] : dashboardData?.chartData || [];
-  const chartDataDiario = dashboardData?.chartDataDiario || [];
   const categoriaData = dashboardData?.categoriaData || [];
   const despesasCategoriaData = dashboardData?.despesasCategoriaData || [];
 
-  const hasReceitasData = categoriaData.length > 0;
-  const hasDespesasData = despesasCategoriaData.length > 0;
+  const mensal = (dashboardData?.chartData ?? []).map(({ mes, ...m }) => ({ rotulo: mes, ...m }));
+  // Um mês só daria uma coluna sozinha: aí o gráfico abre os dias.
+  const porDia = visualizacao === "dia" || mensal.length === 1;
+  const serie = porDia
+    ? (dashboardData?.chartDataDiario ?? []).map(({ dia, ...d }) => ({ rotulo: dia, ...d }))
+    : mensal;
 
-  // Formato brasileiro ("40,0%"); era toFixed, que saía "40.0%".
-  const margemMensal = (dashboardData?.chartData ?? []).map((d) => ({
-    mes: d.mes,
-    margem: d.receitas > 0 ? Math.round(((d.receitas - d.despesas) / d.receitas) * 1000) / 10 : 0,
-  }));
+  const vencido = visao.data?.vencido;
+  const emAberto = (count: number, atrasado = 0) =>
+    atrasado > 0
+      ? ({ subtitle: `${formatCurrency(atrasado)} vencidos`, subtitleTone: "danger" } as const)
+      : { subtitle: `${count} lançamento(s) pendente(s)` };
+  const contas = visao.data?.contas ?? [];
+  const clientes = visao.data?.clientes ?? [];
 
   const margem = stats.receitasTotal > 0 ? formatPercent((stats.saldo / stats.receitasTotal) * 100) : "0%";
 
@@ -228,21 +135,16 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
     onNavigateTab?.("lancamentos");
   };
 
-  return (
-    <div className="space-y-8 w-full max-w-none">
-      <div className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <CaixaPrevistoCard onIrParaCarteira={onNavigateTab && (() => onNavigateTab("carteira"))} />
-        <PedeAcaoCard onAbrirLancamento={abrirLancamento} onNavigateTab={onNavigateTab} />
-      </div>
+  const provisorio = cn(
+    "transition-opacity duration-200 motion-reduce:transition-none",
+    isPlaceholderData && "opacity-50 delay-100"
+  );
+  const irParaCarteira = onNavigateTab && (() => onNavigateTab("carteira"));
 
-      {/* O que depende do período. Esmaecido = ainda é o número do período anterior. */}
-      <div
-        aria-busy={isPlaceholderData}
-        className={cn(
-          "space-y-8 transition-opacity duration-200 motion-reduce:transition-none",
-          isPlaceholderData && "opacity-50 delay-100"
-        )}
-      >
+  return (
+    <div className="w-full max-w-none space-y-4">
+      {/* Esmaecido = ainda é o número do período anterior. */}
+      <div aria-busy={isPlaceholderData} className={provisorio}>
         {/* KPIs uniformes: Lucro líquido é o primeiro do grid (métrica da tagline), margem no subtítulo.
           Os 5 numa linha pela largura real (container): em 1440 px o grid de 3 colunas quebrava
           em 2 linhas (~220 px). O "Atualizado" divide a linha do gatilho, e a faixa recolhe com
@@ -270,6 +172,7 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
               <KPICard
                 density="compact"
                 emphasis="primary"
+                className="col-span-2 @3xl:col-span-1"
                 label="Lucro líquido"
                 value={stats.saldo}
                 tone={stats.saldo >= 0 ? "positive" : "danger"}
@@ -293,240 +196,113 @@ export default function VisaoGeral({ onNavigateTab, onNovoLancamento }: VisaoGer
                 label="A receber"
                 value={stats.aReceber.total}
                 tone="positive"
-                subtitle={`${stats.aReceber.count} lançamento(s) pendente(s)`}
+                {...emAberto(stats.aReceber.count, vencido?.receber)}
               />
               <KPICard
                 density="compact"
                 label="A pagar"
                 value={stats.aPagar.total}
-                subtitle={`${stats.aPagar.count} lançamento(s) pendente(s)`}
+                {...emAberto(stats.aPagar.count, vencido?.pagar)}
               />
             </div>
           </div>
         </CollapsibleKpiSection>
-
-        <FluxoFinanceiroCard
-          chartView={chartView}
-          onChartViewChange={setChartView}
-          visualizacao={visualizacao}
-          chartData={chartData}
-          chartDataDiario={chartDataDiario}
-          pendencias={pendencias}
-          margemMensal={margemMensal}
-        />
-
-        {etapasAReceber.length > 0 && <EtapasAReceberCard etapas={etapasAReceber} />}
-
-        {/* Detalhamento por categoria */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          <Card className="w-full">
-            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-              <div>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <ArrowUpRight className="h-4 w-4 text-positive-strong" />
-                  Detalhamento de Receitas
-                </CardTitle>
-                <CardDescription>Receitas por categoria</CardDescription>
-              </div>
-              {hasReceitasData && (
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  className="shrink-0 gap-1 text-muted-foreground"
-                  onClick={() => setDetalheCategoria("receitas")}
-                >
-                  Ver detalhes
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              )}
-            </CardHeader>
-            <CardContent>
-              <div className="relative min-h-[320px] w-full">
-                {!hasReceitasData ? (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <p className="text-muted-foreground text-sm">Sem registros no período</p>
-                  </div>
-                ) : (
-                  <DonutChart id="financeiro-receitas" data={categoriaData} totalLabel="Total" />
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="w-full">
-            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-              <div>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <ArrowDownRight className="h-4 w-4 text-negative-strong" />
-                  Detalhamento de Despesas
-                </CardTitle>
-                <CardDescription>Despesas por categoria</CardDescription>
-              </div>
-              {hasDespesasData && (
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  className="shrink-0 gap-1 text-muted-foreground"
-                  onClick={() => setDetalheCategoria("despesas")}
-                >
-                  Ver detalhes
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              )}
-            </CardHeader>
-            <CardContent>
-              <div className="relative min-h-[320px] w-full">
-                {!hasDespesasData ? (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <p className="text-muted-foreground text-sm">Sem registros no período</p>
-                  </div>
-                ) : (
-                  <DonutChart id="financeiro-despesas" data={despesasCategoriaData} totalLabel="Total" />
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Top 5 lançamentos do período */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          <Card className="w-full">
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Trophy className="h-4 w-4 text-positive-strong" />
-                Top 5 receitas
-              </CardTitle>
-              <CardDescription>Maiores entradas do período</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {topReceitas.length === 0 ? (
-                <div className="h-[200px] flex items-center justify-center">
-                  <p className="text-muted-foreground text-sm">Sem receitas no período</p>
-                </div>
-              ) : (
-                <ul className="divide-y divide-black/5">
-                  {topReceitas.map((r, i) => (
-                    <li key={r.id} className="flex items-center gap-3 py-2.5">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-positive/10 text-positive-strong text-xs font-bold shrink-0">
-                        {i + 1}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">{r.descricao}</p>
-                        <p className="text-xs text-muted-foreground">{formatDateDisplay(r.data)}</p>
-                      </div>
-                      <span className="text-sm font-semibold text-positive-strong tabular-nums whitespace-nowrap">
-                        {formatCurrency(r.valor)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="w-full">
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Trophy className="h-4 w-4 text-negative-strong" />
-                Top 5 despesas
-              </CardTitle>
-              <CardDescription>Maiores saídas do período</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {topDespesas.length === 0 ? (
-                <div className="h-[200px] flex items-center justify-center">
-                  <p className="text-muted-foreground text-sm">Sem despesas no período</p>
-                </div>
-              ) : (
-                <ul className="divide-y divide-black/5">
-                  {topDespesas.map((d, i) => (
-                    <li key={d.id} className="flex items-center gap-3 py-2.5">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-soft text-negative-strong text-xs font-bold shrink-0">
-                        {i + 1}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">{d.descricao}</p>
-                        <p className="text-xs text-muted-foreground">{formatDateDisplay(d.data)}</p>
-                      </div>
-                      <span className="text-sm font-semibold text-negative-strong tabular-nums whitespace-nowrap">
-                        {formatCurrency(d.valor)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        </div>
       </div>
 
-      <div className="w-full">
-        {/* Atalho para Lançamentos: ver os últimos e criar um novo sem sair da Visão Geral */}
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Receipt size={18} className="text-muted-foreground" />
-              Lançamentos recentes
-            </CardTitle>
-            <CardDescription>Últimos registros no financeiro</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {recentesLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-10 w-full" />
-                ))}
-              </div>
-            ) : recentes.length === 0 ? (
-              <EmptyState
-                icon={Receipt}
-                title="Nenhum lançamento ainda"
-                description="Registre a primeira receita ou despesa para acompanhar o financeiro."
-                action={onNovoLancamento ? { label: "Novo lançamento", onClick: onNovoLancamento } : undefined}
-                className="py-6"
-              />
-            ) : (
-              <ul className="divide-y divide-black/5">
-                {recentes.map((l) => {
-                  const isReceita = l.tipo === "receita";
-                  const isDespesa = l.tipo === "despesa";
-                  return (
-                    <li key={l.id} className="flex items-center gap-3 py-2.5">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">{l.descricao}</p>
-                        <p className="text-xs text-muted-foreground">{formatDateDisplay(l.data_vencimento)}</p>
-                      </div>
-                      <span
-                        className={cn(
-                          "text-sm font-semibold tabular-nums whitespace-nowrap",
-                          isReceita
-                            ? "text-positive-strong"
-                            : isDespesa
-                              ? "text-negative-strong"
-                              : "text-muted-foreground"
-                        )}
-                      >
-                        {isDespesa ? "- " : isReceita ? "+ " : ""}
-                        {formatCurrency(l.valor)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <div className="mt-3 pt-3 border-t border-black/5">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full justify-center gap-1 text-muted-foreground"
-                onClick={() => onNavigateTab?.("lancamentos")}
-              >
-                Ver todos
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </div>
+      <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className={provisorio}>
+          <FluxoFinanceiroCard
+            view={chartView}
+            onViewChange={setChartView}
+            serie={serie}
+            porDia={porDia}
+            mensal={mensal}
+            onIrParaCarteira={irParaCarteira}
+          />
+        </div>
+        <PedeAcaoCard onAbrirLancamento={abrirLancamento} onNavigateTab={onNavigateTab} />
+      </div>
+
+      <div className={cn("grid w-full grid-cols-1 gap-4 lg:grid-cols-2", provisorio)}>
+        <CategoriaRoscaCard
+          id="financeiro-receitas"
+          titulo="Receitas por categoria"
+          descricao="De onde vem o dinheiro"
+          data={categoriaData}
+          onVerDetalhes={() => setDetalheCategoria("receitas")}
+        />
+        <CategoriaRoscaCard
+          id="financeiro-despesas"
+          titulo="Despesas por categoria"
+          descricao="Para onde vai o dinheiro"
+          data={despesasCategoriaData}
+          onVerDetalhes={() => setDetalheCategoria("despesas")}
+        />
+      </div>
+
+      {visao.isError ? (
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 py-5 text-sm">
+            Não foi possível carregar vencimentos, projetos, contas e clientes.
+            <Button variant="outline" size="sm" onClick={() => void visao.refetch()}>
+              Tentar de novo
+            </Button>
           </CardContent>
         </Card>
+      ) : (
+        <div className={cn("grid w-full grid-cols-1 gap-4 lg:grid-cols-2", provisorio)}>
+          {visao.data ? (
+            <>
+              <VencimentosCard vencimentos={visao.data.vencimentos} />
+              <ResultadoProjetosCard projetos={visao.data.projetos} total={visao.data.projetos_total} />
+            </>
+          ) : (
+            <>
+              <Esqueleto forma="painel" />
+              <Esqueleto forma="painel" />
+            </>
+          )}
+        </div>
+      )}
+
+      {etapasAReceber.length > 0 && <EtapasAReceberCard etapas={etapasAReceber} />}
+
+      <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        {visao.data && !visao.isError && (
+          <>
+            <ParticipacaoCard
+              titulo="Saldo por conta"
+              descricao={`${formatCurrency(contas.reduce((s, c) => s + c.saldo, 0))} hoje, pelo que está lançado`}
+              partes={juntarMenores(
+                contas.map((c) => ({ name: c.nome, value: c.saldo, color: "hsl(var(--c-blue-500))" })),
+                5
+              )}
+              vazio={
+                irParaCarteira ? (
+                  <Button variant="outline" size="sm" onClick={irParaCarteira}>
+                    Cadastrar conta
+                  </Button>
+                ) : (
+                  "Nenhuma conta cadastrada."
+                )
+              }
+            />
+            <ParticipacaoCard
+              titulo="Receita por cliente"
+              descricao="Quanto cada cliente pesa na receita do período"
+              partes={juntarMenores(
+                clientes.map((c) => ({ name: c.nome, value: c.valor, color: "hsl(var(--c-green-700))" })),
+                4,
+                (n) => `Outros ${n} clientes`
+              )}
+              vazio="Sem receitas no período."
+            />
+          </>
+        )}
+        <LancamentosRecentesCard
+          onNovoLancamento={onNovoLancamento}
+          onVerTodos={() => onNavigateTab?.("lancamentos")}
+        />
       </div>
 
       <CategoriaDetalheDialog

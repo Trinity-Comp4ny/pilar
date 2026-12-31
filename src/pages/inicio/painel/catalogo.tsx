@@ -530,13 +530,9 @@ export const POR_ID = new Map(CATALOGO.map((w) => [w.id, w]));
  * por módulo, e nada de financeiro (ADR 0038). Quem quiser mais, adiciona.
  */
 export const LAYOUT_PADRAO: ItemLayout[] = [
-  // Faixa fixa: os números que o sócio cobra de cabeça, sempre visíveis.
-  { w: "projetos_numeros", s: "meia", z: "topo" },
-  { w: "gestao_propostas_numeros", s: "meia", z: "topo" },
-  // Grade: um bloco acionável por módulo, e nada de financeiro (ADR 0038).
-  { w: "projetos_prazos_15", s: "meia" },
+  // Grade sem financeiro (ADR 0038). Contagens moram na faixa do mês, acima da grade, e o que pede ação
+  // (vencendo, aguardando aprovação) mora na aba Hoje: o padrão não repete nenhum dos dois.
   { w: "projetos_pontualidade", s: "meia" },
-  { w: "gestao_aprovacoes", s: "meia" },
   { w: "gestao_motivo_perda", s: "meia" },
 ];
 

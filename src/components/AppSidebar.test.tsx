@@ -50,6 +50,7 @@ vi.mock("@/hooks/useModuleNav", () => ({ useModuleNav: () => h.nav }));
 vi.mock("@/components/ImpersonationPicker", () => ({ ImpersonationPicker: () => null }));
 vi.mock("@/components/NotificationInbox", () => ({ NotificationInbox: () => <div data-testid="sino" /> }));
 
+vi.mock("@/components/menu/PainelInicio", () => ({ PainelInicio: () => <nav aria-label="Menu do Início" /> }));
 vi.mock("@/components/menu/CartaoMenu", () => ({ CartaoMenu: () => <div data-testid="cartao" /> }));
 vi.mock("@/components/Logo", () => ({ Logo: () => <span>logo</span> }));
 
@@ -132,6 +133,13 @@ describe("AppSidebar", () => {
     h.sidebar.isMobile = true;
     const { container } = renderSidebar();
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("no Início o painel é o dele, não o do último módulo", async () => {
+    h.nav = navPadrao({ currentPath: "/inicio", routeModule: null });
+    renderSidebar("/inicio");
+    expect(await screen.findByRole("navigation", { name: "Menu do Início" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: `Menu de ${MODULES.gestao.label}` })).not.toBeInTheDocument();
   });
 
   it("mostra trilho, painel do módulo e itens desabilitados com dica", () => {

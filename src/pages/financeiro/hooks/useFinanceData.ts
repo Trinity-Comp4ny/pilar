@@ -9,6 +9,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
+import { COR_OUTRAS } from "../lib/participacao";
 
 interface FinanceStatsRpc {
   receitas_total: number;
@@ -21,33 +22,12 @@ interface FinanceStatsRpc {
   a_receber_count: number;
   a_pagar_total: number;
   a_pagar_count: number;
-  top_receitas: Array<{ id: string; descricao: string; valor: number; data: string; status: string }> | null;
-  top_despesas: Array<{ id: string; descricao: string; valor: number; data: string; status: string }> | null;
 }
 
-// Matizes distintos (não monocromáticos) pra diferenciar fatias adjacentes.
-// Receitas: paleta fria/verde; Despesas: paleta quente/vermelha. Cor é responsabilidade
-// do front — o banco só agrupa e soma.
-const RECEITAS_COLORS = [
-  "hsl(var(--c-green-600))",
-  "hsl(var(--c-emerald-500))",
-  "hsl(var(--c-cyan-500))",
-  "hsl(var(--c-lime-500))",
-  "hsl(var(--c-blue-500))",
-  "hsl(var(--c-indigo-500))",
-  "hsl(var(--c-violet-500))",
-  "hsl(var(--c-purple-500))",
-];
-const DESPESAS_COLORS = [
-  "hsl(var(--c-red-600))",
-  "hsl(var(--c-orange-500))",
-  "hsl(var(--c-amber-500))",
-  "hsl(var(--c-pink-500))",
-  "hsl(var(--c-red-400))",
-  "hsl(var(--c-orange-700))",
-  "hsl(var(--c-yellow-600))",
-  "hsl(var(--c-purple-600))",
-];
+// Da maior para a menor categoria, do tom mais escuro ao mais claro. Só as cinco primeiras têm cor
+// própria: as demais aparecem somadas em "Outras". O banco só agrupa e soma.
+const RECEITAS_COLORS = ["green-900", "green-700", "green-600", "green-400", "green-200"];
+const DESPESAS_COLORS = ["red-900", "red-700", "orange-600", "orange-500", "orange-200"];
 
 function withColors(
   rows: Array<{ categoria_nome: string; valor: number; count: number }>,
@@ -58,7 +38,7 @@ function withColors(
     name: r.categoria_nome,
     value: Number(r.valor),
     count: Number(r.count),
-    color: colors[i % colors.length],
+    color: colors[i] ? `hsl(var(--c-${colors[i]}))` : COR_OUTRAS,
   }));
 }
 
@@ -132,29 +112,12 @@ export const useFinanceData = (dateFrom?: Date, dateTo?: Date) => {
       const categoriaData = withColors(catReceitasRes.data ?? [], "receitas");
       const despesasCategoriaData = withColors(catDespesasRes.data ?? [], "despesas");
 
-      const topReceitas = (s.top_receitas ?? []).map((r) => ({
-        id: r.id,
-        descricao: r.descricao,
-        valor: Number(r.valor),
-        data: r.data,
-        status: r.status,
-      }));
-      const topDespesas = (s.top_despesas ?? []).map((d) => ({
-        id: d.id,
-        descricao: d.descricao,
-        valor: Number(d.valor),
-        data: d.data,
-        status: d.status,
-      }));
-
       return {
         stats,
         chartData,
         chartDataDiario,
         categoriaData,
         despesasCategoriaData,
-        topReceitas,
-        topDespesas,
       };
     },
   });

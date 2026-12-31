@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export interface CategoriaDetalhe {
@@ -66,7 +67,7 @@ export function CategoriaDetalheDialog({
                       {formatCurrency(c.value)}
                     </td>
                     <td className="py-2.5 text-right tabular-nums text-muted-foreground">
-                      {total > 0 ? ((c.value / total) * 100).toFixed(1) : "0.0"}%
+                      {formatPercent(total > 0 ? (c.value / total) * 100 : 0)}
                     </td>
                   </tr>
                 ))}
