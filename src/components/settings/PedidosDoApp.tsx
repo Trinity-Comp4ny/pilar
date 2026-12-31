@@ -17,7 +17,7 @@ const TIPOS: Record<string, string> = {
   mcp_lead: "Mudar lead",
   mcp_acao: "Cadastro",
   mcp_lancamento_financeiro: "Registrar lançamento",
-  mcp_operacao: "Converter ou convidar",
+  mcp_operacao: "Ação para aprovar",
 };
 const DESFAZER = {
   mcp_projeto_status: "mcp_projetos_desfazer",

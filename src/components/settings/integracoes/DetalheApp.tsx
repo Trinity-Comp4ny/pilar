@@ -117,7 +117,7 @@ export function DetalheApp({ app, outras, onMudou, onVerHistorico }: Props) {
           if (!open && !salvando) setEditar(null);
         }}
         title={`Permitir editar ${editar?.nome ?? ""}?`}
-        description="O app pede seu sim na conversa. Lançamentos você aprova na Pilar."
+        description="O app pede seu sim na conversa. O que mexe em dinheiro você aprova na Pilar."
         itemName={app.nome}
         confirmText="Autorizar"
         variant="default"

@@ -2,16 +2,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
-
-const OPERACOES = ["converter_lead", "converter_proposta", "convidar_portal"] as const;
+import { ehOperacaoMcp, type OperacaoMcp } from "@/lib/pedidosMcp";
 
 export type PedidoOperacaoMcp = {
   id: string;
-  operacao: (typeof OPERACOES)[number];
+  operacao: OperacaoMcp;
+  /** Vazio quando o pedido cria um registro. */
   registro_id: string;
   titulo: string;
   email?: string;
+  valor?: number;
+  detalhe?: string;
+  data?: string;
 };
+
+const CONVERSOES: OperacaoMcp[] = ["converter_lead", "converter_proposta", "convidar_portal"];
 
 export function useMcpOperacoesPendencias() {
   const { user, profile } = useAuth();
@@ -36,15 +41,19 @@ export function useMcpOperacoesPendencias() {
       for (const row of data ?? []) {
         const r = row.result;
         if (!r || typeof r !== "object" || Array.isArray(r)) continue;
-        const operacao = OPERACOES.find((o) => o === r.operacao);
-        if (!operacao || typeof r.registro_id !== "string") continue;
+        const operacao = r.operacao;
+        if (!ehOperacaoMcp(operacao)) continue;
+        if (CONVERSOES.includes(operacao) && typeof r.registro_id !== "string") continue;
         if (operacao === "convidar_portal" && typeof r.email !== "string") continue;
         pedidos.push({
           id: row.id,
           operacao,
-          registro_id: r.registro_id,
+          registro_id: typeof r.registro_id === "string" ? r.registro_id : "",
           titulo: typeof r.titulo === "string" ? r.titulo : "",
           ...(typeof r.email === "string" ? { email: r.email } : {}),
+          ...(typeof r.valor === "number" ? { valor: r.valor } : {}),
+          ...(typeof r.detalhe === "string" ? { detalhe: r.detalhe } : {}),
+          ...(typeof r.data === "string" ? { data: r.data } : {}),
         });
       }
       return pedidos;
