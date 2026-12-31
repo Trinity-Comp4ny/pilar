@@ -438,6 +438,15 @@ describe("ChatPage: conversa útil (SPEC 214)", () => {
     expect(h.gravarVoto).toHaveBeenCalledWith("m2", { avaliacao: null });
   });
 
+  it.each([
+    ["sim", "Resposta boa", "text-positive-strong"],
+    ["nao", "Resposta ruim", "text-negative-strong"],
+  ] as const)("voto %s marca o joinha com a cor dele", (avaliacao, nome, cor) => {
+    h.messages = resposta({ mensagemId: "m2", avaliacao });
+    montar();
+    expect(screen.getByRole("button", { name: nome }).firstElementChild).toHaveClass(cor);
+  });
+
   it("copiar fica nas duas mensagens; responder de novo, só na última resposta", async () => {
     h.messages = [...resposta(), ...resposta().map((m) => ({ ...m, id: `b${m.id}` }))];
     montar();

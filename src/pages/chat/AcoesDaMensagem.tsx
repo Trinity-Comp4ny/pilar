@@ -79,7 +79,12 @@ export function AcoesDaResposta({
 
   const joinha = (a: Voto, rotulo: string, Icone: typeof ThumbsUp): ReactNode => (
     <button type="button" aria-label={rotulo} aria-pressed={avaliacao === a} onClick={() => votar(a)} className={BOTAO}>
-      <Icone className={cn("h-4 w-4", avaliacao === a && "fill-current text-ink")} />
+      <Icone
+        className={cn(
+          "h-4 w-4",
+          avaliacao === a && ["fill-current", a === "sim" ? "text-positive-strong" : "text-negative-strong"]
+        )}
+      />
     </button>
   );
 
