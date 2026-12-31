@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { registrarFalhaDeAcao } from "@/lib/falhaDeQuery";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { ehStatusTarefa, type StatusTarefa } from "@/lib/pedidosMcp";
@@ -91,6 +92,8 @@ export function useMcpTarefasRevisar() {
       }
       return data;
     },
+    // O cartão avisa o motivo; sem onError próprio o app mostraria um segundo aviso genérico.
+    onError: registrarFalhaDeAcao,
     onSuccess: () => cache.invalidateQueries(),
   });
 }

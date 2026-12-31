@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { registrarFalhaDeAcao } from "@/lib/falhaDeQuery";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { ehOperacaoMcp, type OperacaoMcp } from "@/lib/pedidosMcp";
@@ -87,6 +88,8 @@ export function useMcpOperacoesRevisar() {
       const { error } = await supabase.rpc("mcp_operacao_revisar", { p_run_id: pedido.id, p_aprovar: aprovar });
       if (error) throw error;
     },
+    // O cartão avisa o motivo; sem onError próprio o app mostraria um segundo aviso genérico.
+    onError: registrarFalhaDeAcao,
     onSuccess: () => cache.invalidateQueries(),
   });
 }
