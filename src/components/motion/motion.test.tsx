@@ -53,11 +53,11 @@ describe("varredura (ADR 0049 e 0069)", () => {
     const PROCESSOS = new Set([
       "src/components/MfaChallenge.tsx", // confere a sessão
       "src/components/fluxo/SincronizarFluxoDialog.tsx", // compara fluxo e cronograma
+      "src/pages/MfaSetupPage.tsx", // gera o QR Code
       "src/pages/NotFound.tsx", // decide para onde redirecionar
       "src/pages/checkout/index.tsx", // tela cheia antes do pagamento
       "src/pages/cliente/ClienteConvite.tsx", // valida o convite
       "src/pages/comprar-tokens/index.tsx", // confere a sessão e o pagamento
-      "src/pages/oauth/Autorizar.tsx", // confere o pedido e volta ao app
       "src/pages/propostas/components/GerarPropostaDialog.tsx", // gera a prévia
       "src/pages/propostas/components/TemplatesManager.tsx", // monta a prévia
     ]);

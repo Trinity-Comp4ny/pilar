@@ -49,9 +49,10 @@ afterEach(() => {
 });
 
 describe("AuthCallback", () => {
-  it("mostra estado de entrada enquanto espera a sessão", () => {
+  it("enquanto espera a sessão mostra só o véu da marca, com o aviso para leitor de tela", () => {
     renderPage();
-    expect(screen.getByText("Entrando...")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveClass("entry-veil");
+    expect(screen.getByText("Entrando")).toHaveClass("sr-only");
   });
 
   it("erro do provedor na query volta ao login sem refletir o texto cru", async () => {

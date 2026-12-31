@@ -4,8 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { monitoring } from "@/lib/monitoring";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Button } from "@/components/ui/button";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { PilarPage } from "@/components/PilarPage";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { TituloAuth, VoltarAuth, botaoAuth } from "@/components/auth/campos";
+import { EntryVeil } from "@/components/motion/EntryVeil";
 
 type RecoveryState = "checking" | "missing" | "error";
 
@@ -58,28 +59,28 @@ export function AccountRecoveryScreen() {
     setAttempt((value) => value + 1);
   };
 
+  if (state === "checking") return <EntryVeil label="Verificando o acesso da sua conta" />;
+
+  const email = <span className="[overflow-wrap:anywhere] font-medium text-ink">{user?.email ?? "este e-mail"}</span>;
+
   return (
-    <SidebarProvider defaultOpen={false}>
-      <PilarPage title="Acesso ao escritório" standalone containerClassName="max-w-lg pt-12">
-        <div className="space-y-6" aria-live="polite">
-          <p className="text-ink-muted">
-            {state === "checking"
-              ? "Verificando o acesso da sua conta..."
-              : state === "missing"
-                ? "Sua conta não está ligada a nenhum escritório. Peça ao administrador um novo convite para este e-mail."
-                : "Não foi possível verificar o acesso da sua conta. Tente novamente."}
-          </p>
-          {user?.email && <p className="text-sm text-ink">{user.email}</p>}
-          <div className="flex gap-3">
-            <Button variant="brand" disabled={state === "checking"} onClick={retry}>
-              Verificar novamente
-            </Button>
-            <Button variant="ghost" onClick={() => void signOut()}>
-              Sair
-            </Button>
-          </div>
-        </div>
-      </PilarPage>
-    </SidebarProvider>
+    <AuthShell
+      titulo="O acesso vem do escritório."
+      texto="Quem administra a conta convida e define o que cada pessoa vê."
+    >
+      {state === "missing" ? (
+        <TituloAuth titulo="Sua conta está sem escritório">
+          Peça ao administrador um novo convite para {email}. Depois de aceitar, verifique de novo aqui.
+        </TituloAuth>
+      ) : (
+        <TituloAuth titulo="Não deu para verificar seu acesso">
+          A conta {email} continua a mesma. Confira a internet e tente de novo.
+        </TituloAuth>
+      )}
+      <Button variant="brand" className={botaoAuth} onClick={retry}>
+        Verificar novamente
+      </Button>
+      <VoltarAuth onClick={() => void signOut()}>Sair</VoltarAuth>
+    </AuthShell>
   );
 }

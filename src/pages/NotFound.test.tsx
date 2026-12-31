@@ -29,14 +29,18 @@ describe("NotFound", () => {
     renderPage();
     expect(await screen.findByText("Página não encontrada")).toBeInTheDocument();
     expect(screen.getByText("/rota/que/nao/existe")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Ir para o início/ })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Ir para o Início" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Ir para login" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Fale com o suporte" })).toHaveAttribute(
+      "href",
+      "mailto:suporte@pilarsoft.com.br"
+    );
   });
 
-  it("logado: botão principal leva ao dashboard e não sugere login", async () => {
+  it("logado: botão principal leva ao Início do app e não sugere login", async () => {
     getSession.mockResolvedValue({ data: { session: { user: { id: "u" } } } });
     renderPage();
-    expect(await screen.findByRole("link", { name: /Ir para o Dashboard/ })).toHaveAttribute("href", "/inicio");
+    expect(await screen.findByRole("link", { name: "Ir para o Início" })).toHaveAttribute("href", "/inicio");
     expect(screen.queryByRole("link", { name: "Ir para login" })).not.toBeInTheDocument();
   });
 

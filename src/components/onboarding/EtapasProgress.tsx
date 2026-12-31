@@ -5,6 +5,8 @@ interface EtapasProgressProps {
   etapa: number;
   /** Nome curto de cada etapa, na ordem. O total vem do tamanho da lista. */
   rotulos: string[];
+  /** Nome da barra para leitor de tela. */
+  nome?: string;
   className?: string;
 }
 
@@ -14,7 +16,7 @@ interface EtapasProgressProps {
  * três estados: feito, atual e por fazer. Uma barra só atravessa as telas, para
  * a pessoa saber quanto falta.
  */
-export function EtapasProgress({ etapa, rotulos, className }: EtapasProgressProps) {
+export function EtapasProgress({ etapa, rotulos, nome = "Etapas do cadastro", className }: EtapasProgressProps) {
   const total = rotulos.length;
   const atual = Math.min(Math.max(etapa, 1), total);
 
@@ -28,7 +30,7 @@ export function EtapasProgress({ etapa, rotulos, className }: EtapasProgressProp
       </div>
       <div
         role="progressbar"
-        aria-label="Etapas do cadastro"
+        aria-label={nome}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={atual}

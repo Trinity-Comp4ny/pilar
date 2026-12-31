@@ -7,9 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { marcarLogin } from "@/lib/ultimoLogin";
 import { translateAuthError } from "@/lib/authErrors";
-import { Logo } from "@/components/Logo";
-
-import { BusyMark } from "@/components/motion/BusyMark";
+import { EntryVeil } from "@/components/motion/EntryVeil";
 
 // Foto do Google (raw_user_meta_data.avatar_url ou .picture) já é gravada no
 // profile no signup (trigger handle_new_user). Login subsequente não passa
@@ -92,15 +90,5 @@ export default function AuthCallback() {
     };
   }, [navigate]);
 
-  return (
-    <div className="min-h-dvh w-full flex items-center justify-center bg-paper">
-      <div className="flex flex-col items-center gap-4 text-center animate-in fade-in duration-500">
-        <Logo variant="mark" size="md" />
-        <div className="flex items-center gap-2 text-ink-soft">
-          <BusyMark className="h-4 w-4" />
-          <span className="text-sm font-medium">Entrando...</span>
-        </div>
-      </div>
-    </div>
-  );
+  return <EntryVeil label="Entrando" />;
 }
