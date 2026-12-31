@@ -104,25 +104,16 @@ Auth aceitar, a mitigação é um Auth Hook ou desligar a troca de senha sem rea
 - [ ] Em staging, com token OAuth real: `POST /rest/v1/<tabela>` responde 403 e
       `PUT /auth/v1/user` com senha nova é recusado (ver risco aberto).
 
-## Domínio próprio (o usuário nunca vê "supabase")
+## Endereço próprio
 
-Sem domínio próprio, a URL do conector é `https://<ref>.supabase.co/functions/v1/mcp` e o
-endereço do Supabase aparece na descoberta do OAuth. Com o **domínio customizado do Supabase**
-(add-on pago, exige plano Pro), tudo passa para `api.pilarsoft.com.br`:
+A pessoa vê `https://mcp.pilarsoft.com.br` (staging: `https://staging.mcp.pilarsoft.com.br`), um
+repasse para a função `mcp` do mesmo ambiente. Como funciona e como ligar:
+[MCP_ENDERECO_PROPRIO.md](../operations/MCP_ENDERECO_PROPRIO.md).
 
-| O quê                   | Sem domínio                                  | Com domínio                                                                                   |
-| ----------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| URL que o usuário cola  | `https://<ref>.supabase.co/functions/v1/mcp` | `https://api.pilarsoft.com.br/functions/v1/mcp` (ou `https://mcp.pilarsoft.com.br`, opcional) |
-| Servidor de autorização | `https://<ref>.supabase.co/auth/v1`          | `https://api.pilarsoft.com.br/auth/v1`                                                        |
-| Tela que o usuário vê   | `app.pilarsoft.com.br/oauth/autorizar`       | igual                                                                                         |
-
-Mascarar só a URL do MCP (rewrite na Vercel) não basta: o OAuth exige que o emissor do token seja
-o mesmo endereço da descoberta, então o `supabase.co` continuaria aparecendo no fluxo. O domínio
-customizado resolve de uma vez, inclusive no app (hoje o DevTools do app mostra `supabase.co`).
-Esconder o provedor é marca, não proteção: quem protege o dado é a RLS e as travas acima.
-
-A função lê `MCP_PUBLIC_URL` e `MCP_AUTH_ISSUER` (secrets da função). Sem eles, usa o endereço do
-projeto; com o domínio, os dois apontam para ele.
+O emissor do OAuth continua `https://<ref>.supabase.co/auth/v1`, e o navegador passa por ele antes de
+abrir `/oauth/autorizar`. A versão anterior desta spec dizia que o domínio customizado do Supabase
+(pago) escondia também o emissor; a documentação diz que não, e anunciar outro emissor faz o cliente
+recusar a conexão. Esconder o provedor é marca, não proteção: quem protege o dado é a RLS e as travas acima.
 
 ## Runbook de ativação
 
@@ -136,10 +127,8 @@ projeto; com o domínio, os dois apontam para ele.
    Keys se o projeto já usa chave assimétrica; se não, migrar antes de abrir para cliente.
 3. **Migration e função:** entram pelo deploy normal do CI depois do merge (nunca `db push` de
    branch). A função `mcp` sobe com `verify_jwt = false` (config.toml).
-4. **Domínio (opcional para o piloto, obrigatório para cliente):** contratar o add-on Custom
-   Domain no projeto de produção, criar o CNAME `api.pilarsoft.com.br`, verificar, e então definir
-   os secrets da função: `MCP_PUBLIC_URL=https://api.pilarsoft.com.br/functions/v1/mcp` e
-   `MCP_AUTH_ISSUER=https://api.pilarsoft.com.br/auth/v1`.
+4. **Endereço próprio (opcional para o piloto, obrigatório para cliente):** seguir
+   [MCP_ENDERECO_PROPRIO.md](../operations/MCP_ENDERECO_PROPRIO.md).
 5. **Teste ponta a ponta** (critérios em aberto acima): claude.ai (Configurações > Connectors >
    adicionar connector personalizado) e ChatGPT (Connectors, modo desenvolvedor se exigido pelo
    plano), com um usuário admin e um sem acesso ao financeiro.
@@ -169,9 +158,8 @@ depois da fase 1 validada em staging.
 Já atendido pela fase 1: servidor remoto em HTTPS, OAuth 2.1 com tela de consentimento, e toda
 ferramenta com `title`, `readOnlyHint` e `destructiveHint` (o motivo de reprovação mais comum).
 
-- [ ] **Domínio próprio** `api.pilarsoft.com.br` (add-on de domínio do Supabase) e secrets
-      `MCP_PUBLIC_URL` / `MCP_AUTH_ISSUER`. Fazer ANTES de submeter: a URL fica gravada no
-      diretório e trocar depois obriga todo usuário a reconectar.
+- [ ] **Endereço próprio** `mcp.pilarsoft.com.br` no ar em produção. Fazer ANTES de submeter: a URL
+      fica gravada no diretório e trocar depois obriga todo usuário a reconectar.
 - [ ] **Produção:** release staging→main com a fase 1 e OAuth 2.1 Server ligado no painel de
       produção (mesma configuração de staging).
 - [ ] **Teste ponta a ponta** em staging e produção (critérios em aberto acima), incluindo o risco

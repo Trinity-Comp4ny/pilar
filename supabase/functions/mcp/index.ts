@@ -17,6 +17,7 @@ import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supa
 import { withSentry, setSentryUser } from "../_shared/sentry.ts";
 import { checkDbRateLimit, limitarOuResponder } from "../_shared/db-rate-limit.ts";
 import { lerCorpoMcp } from "./entrada.ts";
+import { enderecosDaChamada } from "./enderecos.ts";
 import { lerBearer, verificarUsuarioOAuth } from "./auth-bearer.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { claimsDoToken, clientIdDoAppExterno } from "../_shared/app-externo.ts";
@@ -74,7 +75,6 @@ import {
 } from "./ferramenta-operacao-financeira.ts";
 import {
   cabecalhoNaoAutorizado,
-  type EnderecosMcp,
   metadadosDoRecurso,
   processarCorpo,
   META_VERSAO,
@@ -91,18 +91,7 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "
 /** Chamadas por usuário por minuto: uma conversa faz poucas; isso só segura abuso e laço. */
 const CHAMADAS_POR_MINUTO = 120;
 
-/**
- * Endereços públicos. Com domínio próprio (api.pilarsoft.com.br), MCP_PUBLIC_URL e
- * MCP_AUTH_ISSUER apontam para ele e o usuário nunca vê o endereço do provedor. Sem eles, o
- * padrão é o endereço do projeto, que funciona igual.
- */
-function enderecos(): EnderecosMcp {
-  const base = SUPABASE_URL.replace(/\/$/, "");
-  return {
-    recurso: (Deno.env.get("MCP_PUBLIC_URL") ?? `${base}/functions/v1/mcp`).replace(/\/$/, ""),
-    servidorDeAutorizacao: (Deno.env.get("MCP_AUTH_ISSUER") ?? `${base}/auth/v1`).replace(/\/$/, ""),
-  };
-}
+const enderecos = (req: Request) => enderecosDaChamada(req.headers, SUPABASE_URL, Deno.env.get("MCP_PUBLIC_URL"));
 
 // O cliente MCP é um servidor (ChatGPT, Claude) ou um app de desktop, não uma página do app:
 // CORS aberto não expõe nada, porque toda resposta com dado exige o token no header.
@@ -127,14 +116,14 @@ function resposta(corpo: unknown, status: number, extra: Record<string, string> 
   });
 }
 
-function naoAutorizado(tokenInvalido: boolean): Response {
+function naoAutorizado(req: Request, tokenInvalido: boolean): Response {
   return resposta(
     {
       error: tokenInvalido ? "invalid_token" : "unauthorized",
       error_description: "Conecte sua conta da Pilar.",
     },
     401,
-    { "WWW-Authenticate": cabecalhoNaoAutorizado(enderecos(), tokenInvalido) }
+    { "WWW-Authenticate": cabecalhoNaoAutorizado(enderecos(req), tokenInvalido) }
   );
 }
 
@@ -203,7 +192,7 @@ serve(
     const caminho = new URL(req.url).pathname;
     if (caminho.endsWith("/.well-known/oauth-protected-resource")) {
       if (req.method !== "GET") return resposta({ error: "method_not_allowed" }, 405, { Allow: "GET" });
-      return resposta(metadadosDoRecurso(enderecos()), 200, {
+      return resposta(metadadosDoRecurso(enderecos(req)), 200, {
         "Cache-Control": "public, max-age=3600",
       });
     }
@@ -216,7 +205,7 @@ serve(
       });
 
     const jwt = lerBearer(req.headers.get("Authorization"));
-    if (!jwt) return naoAutorizado(false);
+    if (!jwt) return naoAutorizado(req, false);
     const authHeader = `Bearer ${jwt}`;
 
     const comoUsuario = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -227,7 +216,7 @@ serve(
       data: { user },
       error: erroAuth,
     } = await verificarUsuarioOAuth(comoUsuario, jwt);
-    if (erroAuth || !user) return naoAutorizado(true);
+    if (erroAuth || !user) return naoAutorizado(req, true);
 
     // Stateless Streamable HTTP: GET autenticado continua 405 (não oferece SSE).
     // HEAD é somente prova autenticada de alcance, sem consultar dados do escritório.

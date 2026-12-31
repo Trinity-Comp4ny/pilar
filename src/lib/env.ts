@@ -111,6 +111,9 @@ const schema = {
 
   /** Plataforma de marketing (produto próprio, repo post-automation; SPEC 128). Ausente = URL de produção. */
   VITE_MARKETING_APP_URL: optionalUrl,
+
+  /** Endereço próprio do conector MCP neste ambiente (SPEC 151). Ausente = endereço do projeto. */
+  VITE_MCP_URL: optionalUrl,
 };
 
 export type Env = { [K in keyof typeof schema]: (typeof schema)[K] extends Campo<infer T> ? T : never };

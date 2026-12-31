@@ -73,7 +73,8 @@ type AppConhecido = (typeof APPS_CONHECIDOS)[number];
 const logoDoApp = (nome: string) => APPS_CONHECIDOS.find((c) => c.padrao.test(nome))?.logo;
 
 /** Endereço do conector MCP, o que a pessoa cola no app de IA. */
-const enderecoDoConector = () => `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mcp`;
+const enderecoDoConector = () =>
+  import.meta.env.VITE_MCP_URL || `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mcp`;
 
 type Tela = { tipo: "lista" } | { tipo: "agenda" } | { tipo: "app" | "historico"; nome: string };
 
