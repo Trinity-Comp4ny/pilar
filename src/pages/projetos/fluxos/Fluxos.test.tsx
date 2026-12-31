@@ -368,7 +368,7 @@ describe("Fluxos", () => {
     const caixa = screen.getByRole("button", { name: /^Arquitetura/ });
     expect(caixa).toHaveTextContent("Serviço terceirizado");
     expect(caixa).toHaveTextContent("sem prazo");
-    const fundo = caixa.closest("section")!.parentElement!.parentElement!;
+    const fundo = caixa.closest<HTMLElement>(".overflow-auto")!;
     fundo.scrollBy = vi.fn();
     fireEvent.pointerMove(fundo, { pointerType: "touch", buttons: 1 });
     expect(fundo.scrollBy).not.toHaveBeenCalled();

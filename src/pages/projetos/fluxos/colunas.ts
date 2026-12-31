@@ -70,3 +70,11 @@ export function moverEtapa<T extends { ordem: number }>(disciplinas: T[], ordem:
     d.ordem === ordem ? { ...d, ordem: vizinha } : d.ordem === vizinha ? { ...d, ordem } : d
   );
 }
+
+/** Leva a etapa inteira de uma posição para outra (arraste); as do meio andam uma casa. */
+export function moverEtapaPara<T extends { ordem: number }>(disciplinas: T[], de: number, para: number): T[] {
+  const ordens = colunas(disciplinas);
+  if (de === para || ordens[de] === undefined || ordens[para] === undefined) return disciplinas;
+  ordens.splice(para, 0, ...ordens.splice(de, 1));
+  return disciplinas.map((d) => ({ ...d, ordem: ordens.indexOf(d.ordem) + 1 }));
+}

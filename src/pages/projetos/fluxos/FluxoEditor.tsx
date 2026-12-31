@@ -9,7 +9,7 @@ import type { FluxoDisciplinas, FluxoDisciplinaTemplate, FluxoInsert } from "@/t
 import { CampoCriavel } from "@/components/forms/CampoCriavel";
 import { useCadastroRapido } from "@/hooks/useCadastroRapido";
 import { normalizar } from "@/lib/ajudaBusca";
-import { colocarDepoisDe, colunas, depoisDe, moverEtapa, prazoPrevisto, renumerar } from "./colunas";
+import { colocarDepoisDe, colunas, depoisDe, moverEtapa, moverEtapaPara, prazoPrevisto, renumerar } from "./colunas";
 import { LinhaDoFluxo } from "./LinhaDoFluxo";
 
 interface FluxoEditorProps {
@@ -162,10 +162,17 @@ export function FluxoEditor({ fluxo, disciplinas, pessoas, salvando, onSalvar, o
         className="flex min-h-0 flex-1 flex-col overflow-auto bg-muted/20 p-4 md:cursor-grab md:active:cursor-grabbing"
         onPointerMove={(e) => {
           // Arrastar o fundo com o mouse move o desenho; no toque a rolagem já é do navegador.
-          if (e.pointerType === "mouse" && e.buttons === 1) e.currentTarget.scrollBy(-e.movementX, -e.movementY);
+          const naAlca = (e.target as HTMLElement).closest?.("[data-rfd-drag-handle-draggable-id]");
+          if (e.pointerType === "mouse" && e.buttons === 1 && !naAlca)
+            e.currentTarget.scrollBy(-e.movementX, -e.movementY);
         }}
       >
-        <DesenhoDoFluxo disciplinas={form.disciplinas} onAbrir={setAberta} vazio={adicionarDisciplina} />
+        <DesenhoDoFluxo
+          disciplinas={form.disciplinas}
+          onAbrir={setAberta}
+          onMoverEtapa={(de, para) => mudarDisciplinas((atuais) => moverEtapaPara(atuais, de, para))}
+          vazio={adicionarDisciplina}
+        />
       </div>
 
       <Dialog open={indiceAberto >= 0} onOpenChange={(o) => !o && setAberta(null)}>
