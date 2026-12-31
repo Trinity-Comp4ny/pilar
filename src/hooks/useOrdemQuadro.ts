@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ORDEM_DO_QUADRO, type KanbanSort, type KanbanSortAccessors } from "@/lib/kanbanSort";
 import { ordenarColunaKanban, reposicionar } from "@/lib/kanbanOrdem";
 
-export type Quadro = "tarefas" | "projetos" | "leads" | "obras";
+type Quadro = "tarefas" | "projetos" | "leads" | "obras";
 
 type Linha = { coluna: string; item_id: string; posicao: number };
 const PAGINA = 1000;
