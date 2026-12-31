@@ -27,8 +27,11 @@ type Props = {
 };
 
 /** Extrato e fatura são lidos de jeitos diferentes: o nome do arquivo costuma dizer qual é. */
-const documento = (nome: string): ImportTipoDoc =>
-  /fatura|cart[aã]o/i.test(nome) ? "fatura" : /extrato|\.(ofx|pdf)$/i.test(nome) ? "extrato" : "planilha";
+function documento(nome: string): ImportTipoDoc {
+  if (/fatura|cart[aã]o/i.test(nome)) return "fatura";
+  if (/extrato/i.test(nome) || /\.(ofx|pdf)$/i.test(nome)) return "extrato";
+  return "planilha";
+}
 
 export function ImportadorDoApp({ tipo, arquivo, onFechar, onImportado }: Props) {
   const queryClient = useQueryClient();

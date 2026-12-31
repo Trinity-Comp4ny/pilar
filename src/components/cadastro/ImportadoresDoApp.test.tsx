@@ -35,6 +35,7 @@ describe("ImportadorDoApp", () => {
     ["clientes", "a.csv", "contatos clientes a.csv"],
     ["fornecedores", "a.csv", "contatos fornecedores a.csv"],
     ["lancamentos", "dezembro.ofx", "lancamentos extrato dezembro.ofx"],
+    ["lancamentos", "extrato-dezembro.csv", "lancamentos extrato extrato-dezembro.csv"],
     ["lancamentos", "fatura.pdf", "lancamentos fatura fatura.pdf"],
     ["lancamentos", "gastos.xlsx", "lancamentos planilha gastos.xlsx"],
     ["projetos", "p.xlsx", "projetos p.xlsx Casa Lima"],
