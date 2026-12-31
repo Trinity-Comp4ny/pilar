@@ -151,6 +151,12 @@ O celular tem casca própria, não é o desktop encolhido. O desktop não muda.
 - **`TableSkeleton`** / **`ui/skeleton`**: esqueleto de tabela quando o formato da lista já é conhecido.
 - **`Spinner`** (`src/components/Spinner.tsx`): ritmo da marca com texto ao lado, para espera inline com legenda.
 
+### Envio de arquivo
+
+- **`CampoArquivo`** (`src/components/arquivo/AreaDeSoltar.tsx`): o campo de arquivo. Clique ou toque abre o seletor, arrastar faz o mesmo; prévia do escolhido com `arquivos` e `onRemover`. Não usar `<input type="file">` visível.
+- **`AreaDeSoltar`** (mesmo arquivo): envolve um bloco que já tem o próprio botão de envio e aceita o arquivo arrastado. O `accept` vale também para o que é solto; limite de tamanho continua na tela.
+- Ficam de fora: câmera e gravação do app de campo, botões só de ícone.
+
 ### Status
 
 - **`StatusBadge`** (`src/components/StatusBadge.tsx`): status de domínio em ponto colorido e texto, sem fundo. Props: `domain`, `status`, `className?`. A cor vem do registry (`TONE_PONTO`), nunca por fora. Situação que não está no registry (ex.: portal do cliente): `PontoStatus`, do mesmo arquivo.

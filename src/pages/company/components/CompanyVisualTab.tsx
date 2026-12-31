@@ -1,7 +1,7 @@
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Upload, Maximize2 } from "lucide-react";
 import type { CompanyData } from "../types";
 import { useObjectUrl } from "@/pages/company/hooks/useObjectUrl";
@@ -15,7 +15,7 @@ interface CompanyVisualTabProps {
   onEdit: () => void;
   onCancel: () => void;
   onSave: () => void;
-  onLogoFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onLogoFile: (arquivo: File) => void;
   onLogoPreview: () => void;
 }
 
@@ -28,7 +28,7 @@ export function CompanyVisualTab({
   onEdit,
   onCancel,
   onSave,
-  onLogoFileChange,
+  onLogoFile,
   onLogoPreview,
 }: CompanyVisualTabProps) {
   const previaLogo = useObjectUrl(pendingLogoFile);
@@ -65,7 +65,13 @@ export function CompanyVisualTab({
               <Upload size={14} />
               Logo da Empresa
             </Label>
-            <Input type="file" accept="image/*" onChange={onLogoFileChange} disabled={!editing} />
+            <CampoArquivo
+              accept="image/*"
+              rotulo="Escolher imagem"
+              nome="Logo da empresa"
+              disabled={!editing}
+              onArquivos={([a]) => onLogoFile(a)}
+            />
             <p className="text-xs text-muted-foreground">Recomendado: PNG/SVG com fundo transparente.</p>
           </div>
 

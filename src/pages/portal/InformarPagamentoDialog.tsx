@@ -1,9 +1,8 @@
-import { useRef, useState } from "react";
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
+import { useState } from "react";
 import { format } from "date-fns";
-import { FileText, Paperclip, X } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,7 +23,6 @@ export function InformarPagamentoDialog({ parcela, onClose }: { parcela: Parcela
   const [observacao, setObservacao] = useState("");
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [erroArquivo, setErroArquivo] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   function escolher(novo: File) {
     if (!TIPOS.includes(novo.type)) return setErroArquivo("Envie o comprovante em PDF ou imagem (JPG, PNG).");
@@ -65,43 +63,14 @@ export function InformarPagamentoDialog({ parcela, onClose }: { parcela: Parcela
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="pagamento-comprovante">Comprovante</Label>
-        {arquivo ? (
-          <div className="flex items-center gap-2 rounded-lg border p-2 pl-3 text-sm">
-            <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate">{arquivo.name}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Remover comprovante"
-              disabled={informar.isPending}
-              onClick={() => setArquivo(null)}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full border-dashed"
-            onClick={() => inputRef.current?.click()}
-          >
-            <Paperclip aria-hidden="true" />
-            Anexar comprovante
-          </Button>
-        )}
-        <input
-          ref={inputRef}
+        <CampoArquivo
           id="pagamento-comprovante"
-          type="file"
           accept={TIPOS.join(",")}
-          className="hidden"
-          onChange={(e) => {
-            const novo = e.target.files?.[0];
-            e.target.value = "";
-            if (novo) escolher(novo);
-          }}
+          rotulo={arquivo ? "Trocar comprovante" : "Anexar comprovante"}
+          arquivos={arquivo ? [arquivo] : []}
+          onRemover={() => setArquivo(null)}
+          disabled={informar.isPending}
+          onArquivos={([a]) => escolher(a)}
         />
         {erroArquivo ? (
           <p role="alert" className="text-xs text-danger-mid">

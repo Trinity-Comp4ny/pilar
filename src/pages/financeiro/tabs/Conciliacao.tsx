@@ -1,3 +1,4 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FileUp, Landmark } from "lucide-react";
@@ -216,8 +217,16 @@ export default function Conciliacao({ onIrParaCarteira }: { onIrParaCarteira: ()
     </Button>
   );
 
+  const enviarExtrato = (f: File) => importar.mutate(f, { onSuccess: () => setRecorte("preparadas") });
+
   return (
-    <div className="space-y-4">
+    <AreaDeSoltar
+      accept={ACEITA}
+      disabled={!contaId || importar.isPending}
+      aviso="Solte o extrato para importar"
+      onArquivos={([f]) => enviarExtrato(f)}
+      className="space-y-4"
+    >
       <input
         ref={arquivo}
         type="file"
@@ -227,7 +236,7 @@ export default function Conciliacao({ onIrParaCarteira }: { onIrParaCarteira: ()
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
-          if (f) importar.mutate(f, { onSuccess: () => setRecorte("preparadas") });
+          if (f) enviarExtrato(f);
         }}
       />
 
@@ -317,6 +326,6 @@ export default function Conciliacao({ onIrParaCarteira }: { onIrParaCarteira: ()
         loading={desfazer.isPending}
         onConfirm={() => aDesfazer && desfazer.mutate(aDesfazer.id, { onSuccess: () => setADesfazer(null) })}
       />
-    </div>
+    </AreaDeSoltar>
   );
 }

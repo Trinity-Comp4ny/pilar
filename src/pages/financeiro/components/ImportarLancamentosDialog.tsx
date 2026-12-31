@@ -1,5 +1,6 @@
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
 import { useMemo, useRef, useState } from "react";
-import { Sparkles, AlertTriangle, Undo2, Upload, Trash2, ArrowDownLeft, ArrowUpRight, Info } from "lucide-react";
+import { Sparkles, AlertTriangle, Undo2, Trash2, ArrowDownLeft, ArrowUpRight, Info } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -300,21 +301,18 @@ export function ImportarLancamentosDialog({
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="w-full space-y-1">
                 <label className="text-xs text-muted-foreground">Arquivo</label>
-                <div>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept={ACCEPT}
-                    className="hidden"
-                    onChange={(e) => void abrirArquivo(e.target.files?.[0])}
-                  />
-                  <Button onClick={() => fileRef.current?.click()} disabled={ocupado}>
-                    <Upload className="mr-2 h-4 w-4" />
-                    {fase === "lendo" ? "Lendo PDF..." : fase === "extraindo" ? "Processando..." : "Escolher arquivo"}
-                  </Button>
-                </div>
+                <CampoArquivo
+                  accept={ACCEPT}
+                  inputRef={fileRef}
+                  rotulo={
+                    fase === "lendo" ? "Lendo PDF..." : fase === "extraindo" ? "Processando..." : "Escolher arquivo"
+                  }
+                  nome="Arquivo"
+                  ocupado={ocupado}
+                  onArquivos={([a]) => void abrirArquivo(a)}
+                />
               </div>
             </div>
 

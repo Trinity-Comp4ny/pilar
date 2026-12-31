@@ -1,6 +1,7 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { AutodeskDisciplina } from "@/components/settings/Autodesk";
 import { RowActions } from "@/components/data/RowActions";
-import { useRef, useState, type DragEvent } from "react";
+import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ChevronRight,
@@ -188,7 +189,6 @@ function NavegadorDePastas({ raiz, pastas, canEdit }: { raiz: PastaDrive; pastas
   const [criando, setCriando] = useState(false);
   const [excluir, setExcluir] = useState<ItemDrive | null>(null);
   const [excluindo, setExcluindo] = useState(false);
-  const [arrastando, setArrastando] = useState(false);
   const { executar, pendente } = useAcaoPendente();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -197,8 +197,6 @@ function NavegadorDePastas({ raiz, pastas, canEdit }: { raiz: PastaDrive; pastas
   // Pastas fixas do projeto (disciplinas e Cliente) não vão para a lixeira.
   const pastaFixa = (id: string) => pastaDeDisciplina.has(id) || id === pastaDoCliente;
   const dentroDaPastaDoCliente = !!pastaDoCliente && caminho.some((p) => p.id === pastaDoCliente);
-  // dragenter/dragleave disparam a cada elemento filho: o contador evita o aviso piscar.
-  const profundidadeArraste = useRef(0);
   const recarregar = () => queryClient.invalidateQueries({ queryKey: ["google-drive-pasta", atual.id] });
 
   const abrir = (item: ItemDrive) => {
@@ -336,176 +334,157 @@ function NavegadorDePastas({ raiz, pastas, canEdit }: { raiz: PastaDrive; pastas
     },
   ];
 
-  const temArquivo = (e: DragEvent) => Array.from(e.dataTransfer.types).includes("Files");
-
-  const aoSoltar = (e: DragEvent) => {
-    e.preventDefault();
-    profundidadeArraste.current = 0;
-    setArrastando(false);
-    if (canEdit && e.dataTransfer.files.length) void enviar(e.dataTransfer.files);
-  };
-
   return (
-    <Card
-      onDragEnter={(e) => {
-        if (!canEdit || !temArquivo(e)) return;
-        e.preventDefault();
-        profundidadeArraste.current += 1;
-        setArrastando(true);
-      }}
-      onDragOver={(e) => {
-        if (!canEdit || !temArquivo(e)) return;
-        e.preventDefault();
-      }}
-      onDragLeave={() => {
-        profundidadeArraste.current = Math.max(0, profundidadeArraste.current - 1);
-        if (profundidadeArraste.current === 0) setArrastando(false);
-      }}
-      onDrop={aoSoltar}
-      className="relative"
-    >
-      {arrastando && (
-        <div
-          role="status"
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-[inherit] border-2 border-dashed border-brand bg-background/90"
-        >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand">
-            <Upload className="h-5 w-5 text-ink" />
+    <AreaDeSoltar
+      multiple
+      disabled={!canEdit}
+      onArquivos={(arquivos) => void enviar(arquivos)}
+      aviso={
+        <>
+          <span className="block">Solte para enviar</span>
+          <span className="block text-xs font-normal text-muted-foreground">
+            Os arquivos vão para a pasta {atual.nome}
           </span>
-          <p className="text-sm font-medium text-ink">Solte para enviar</p>
-          <p className="text-xs text-muted-foreground">Os arquivos vão para a pasta {atual.nome}</p>
-        </div>
-      )}
-      <CardContent className="space-y-4 p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Caminho da pasta" className="flex min-w-0 flex-wrap items-center gap-1 text-sm">
-            {caminho.map((p, idx) => (
-              <span key={p.id} className="flex items-center gap-1">
-                {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
-                {idx === caminho.length - 1 ? (
-                  <span className="font-medium text-ink">{p.nome}</span>
-                ) : (
-                  <button
-                    type="button"
-                    className="text-muted-foreground hover:text-ink hover:underline"
-                    onClick={() => setCaminho((c) => c.slice(0, idx + 1))}
-                  >
-                    {p.nome}
-                  </button>
-                )}
-              </span>
-            ))}
-          </nav>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <a href={linkDaPasta(atual.id)} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                Abrir no Drive
-              </a>
-            </Button>
-            {canEdit && (
-              <>
-                <Button variant="outline" size="sm" onClick={() => setNovaPastaAberta(true)}>
-                  <FolderPlus className="mr-1.5 h-3.5 w-3.5" />
-                  Nova pasta
-                </Button>
-                <Button variant="brand" size="sm" loading={envios.length > 0} onClick={() => inputRef.current?.click()}>
-                  {envios.length === 0 && <Upload className="mr-1.5 h-3.5 w-3.5" />}
-                  {envios.length > 0 ? "Enviando…" : "Enviar arquivos"}
-                </Button>
-                <input
-                  ref={inputRef}
-                  type="file"
-                  multiple
-                  hidden
-                  data-testid="arquivos-input"
-                  onChange={(e) => {
-                    if (e.target.files) void enviar(e.target.files);
-                    e.target.value = "";
-                  }}
-                />
-              </>
-            )}
-          </div>
-        </div>
-
-        {dentroDaPastaDoCliente && (
-          <p className="rounded-lg bg-brand/10 px-3 py-2 text-sm text-ink">
-            O cliente vê esta pasta no portal e pode baixar o que estiver aqui.
-          </p>
-        )}
-
-        {envios.length > 0 && (
-          <div role="status" className="space-y-3 rounded-lg border border-brand/40 bg-brand/10 p-3">
-            <p className="flex items-center gap-2 text-sm font-medium text-ink">
-              <BusyMark className="h-4 w-4" />
-              {envios.length === 1
-                ? "Enviando 1 arquivo para o Drive…"
-                : `Enviando ${envios.length} arquivos para o Drive…`}
-            </p>
-            <ul className="space-y-2" aria-label="Envios em andamento">
-              {envios.map((e) => (
-                <li key={e.id} className="space-y-1 text-sm">
-                  <div className="flex justify-between gap-2">
-                    <span className="truncate">{e.nome}</span>
-                    <span className="shrink-0 text-muted-foreground">{textoDaFase(e)}</span>
-                  </div>
-                  <Progress value={e.progresso * 100} className="h-2" indicatorClassName="bg-brand" />
-                </li>
+        </>
+      }
+    >
+      <Card>
+        <CardContent className="space-y-4 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav aria-label="Caminho da pasta" className="flex min-w-0 flex-wrap items-center gap-1 text-sm">
+              {caminho.map((p, idx) => (
+                <span key={p.id} className="flex items-center gap-1">
+                  {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
+                  {idx === caminho.length - 1 ? (
+                    <span className="font-medium text-ink">{p.nome}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="text-muted-foreground hover:text-ink hover:underline"
+                      onClick={() => setCaminho((c) => c.slice(0, idx + 1))}
+                    >
+                      {p.nome}
+                    </button>
+                  )}
+                </span>
               ))}
-            </ul>
+            </nav>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" asChild>
+                <a href={linkDaPasta(atual.id)} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                  Abrir no Drive
+                </a>
+              </Button>
+              {canEdit && (
+                <>
+                  <Button variant="outline" size="sm" onClick={() => setNovaPastaAberta(true)}>
+                    <FolderPlus className="mr-1.5 h-3.5 w-3.5" />
+                    Nova pasta
+                  </Button>
+                  <Button
+                    variant="brand"
+                    size="sm"
+                    loading={envios.length > 0}
+                    onClick={() => inputRef.current?.click()}
+                  >
+                    {envios.length === 0 && <Upload className="mr-1.5 h-3.5 w-3.5" />}
+                    {envios.length > 0 ? "Enviando…" : "Enviar arquivos"}
+                  </Button>
+                  <input
+                    ref={inputRef}
+                    type="file"
+                    multiple
+                    hidden
+                    data-testid="arquivos-input"
+                    onChange={(e) => {
+                      if (e.target.files) void enviar(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                </>
+              )}
+            </div>
           </div>
-        )}
 
-        <DataTable
-          columns={colunas}
-          data={toDataSourceResult<ItemDrive>({
-            data: conteudo.data?.itens,
-            isLoading: conteudo.isLoading,
-            error: conteudo.error,
-          })}
-          rowKey={(i) => i.id}
-          onRowClick={abrir}
-          rowLabel={(i) => (ehPasta(i) ? `Abrir a pasta ${i.name}` : i.name)}
-          defaultSortKey="nome"
-          emptyMessage={canEdit ? "Pasta vazia. Arraste arquivos para cá ou use Enviar arquivos." : "Pasta vazia."}
-          errorTitle="Não foi possível listar a pasta"
-        />
-      </CardContent>
+          {dentroDaPastaDoCliente && (
+            <p className="rounded-lg bg-brand/10 px-3 py-2 text-sm text-ink">
+              O cliente vê esta pasta no portal e pode baixar o que estiver aqui.
+            </p>
+          )}
 
-      <FormDialog
-        open={novaPastaAberta}
-        onOpenChange={setNovaPastaAberta}
-        title="Nova pasta"
-        size="sm"
-        onSubmit={criar}
-        submitLabel="Criar pasta"
-        isPending={criando}
-        submitDisabled={!nomeNovaPasta.trim()}
-      >
-        <div className="space-y-1.5">
-          <Label htmlFor="nova-pasta-nome">Nome</Label>
-          <Input
-            id="nova-pasta-nome"
-            autoFocus
-            value={nomeNovaPasta}
-            onChange={(e) => setNomeNovaPasta(e.target.value)}
-            placeholder="Ex.: Revisão 2"
+          {envios.length > 0 && (
+            <div role="status" className="space-y-3 rounded-lg border border-brand/40 bg-brand/10 p-3">
+              <p className="flex items-center gap-2 text-sm font-medium text-ink">
+                <BusyMark className="h-4 w-4" />
+                {envios.length === 1
+                  ? "Enviando 1 arquivo para o Drive…"
+                  : `Enviando ${envios.length} arquivos para o Drive…`}
+              </p>
+              <ul className="space-y-2" aria-label="Envios em andamento">
+                {envios.map((e) => (
+                  <li key={e.id} className="space-y-1 text-sm">
+                    <div className="flex justify-between gap-2">
+                      <span className="truncate">{e.nome}</span>
+                      <span className="shrink-0 text-muted-foreground">{textoDaFase(e)}</span>
+                    </div>
+                    <Progress value={e.progresso * 100} className="h-2" indicatorClassName="bg-brand" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <DataTable
+            columns={colunas}
+            data={toDataSourceResult<ItemDrive>({
+              data: conteudo.data?.itens,
+              isLoading: conteudo.isLoading,
+              error: conteudo.error,
+            })}
+            rowKey={(i) => i.id}
+            onRowClick={abrir}
+            rowLabel={(i) => (ehPasta(i) ? `Abrir a pasta ${i.name}` : i.name)}
+            defaultSortKey="nome"
+            emptyMessage={canEdit ? "Pasta vazia. Arraste arquivos para cá ou use Enviar arquivos." : "Pasta vazia."}
+            errorTitle="Não foi possível listar a pasta"
           />
-        </div>
-      </FormDialog>
+        </CardContent>
 
-      <ConfirmDialog
-        open={!!excluir}
-        onOpenChange={(o) => !o && setExcluir(null)}
-        onConfirm={confirmarExclusao}
-        loading={excluindo}
-        variant="destructive"
-        title="Mandar para a lixeira?"
-        itemName={excluir?.name}
-        description="Vai para a lixeira do Google Drive. Dá para restaurar por lá durante 30 dias."
-        confirmText="Excluir"
-      />
-    </Card>
+        <FormDialog
+          open={novaPastaAberta}
+          onOpenChange={setNovaPastaAberta}
+          title="Nova pasta"
+          size="sm"
+          onSubmit={criar}
+          submitLabel="Criar pasta"
+          isPending={criando}
+          submitDisabled={!nomeNovaPasta.trim()}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="nova-pasta-nome">Nome</Label>
+            <Input
+              id="nova-pasta-nome"
+              autoFocus
+              value={nomeNovaPasta}
+              onChange={(e) => setNomeNovaPasta(e.target.value)}
+              placeholder="Ex.: Revisão 2"
+            />
+          </div>
+        </FormDialog>
+
+        <ConfirmDialog
+          open={!!excluir}
+          onOpenChange={(o) => !o && setExcluir(null)}
+          onConfirm={confirmarExclusao}
+          loading={excluindo}
+          variant="destructive"
+          title="Mandar para a lixeira?"
+          itemName={excluir?.name}
+          description="Vai para a lixeira do Google Drive. Dá para restaurar por lá durante 30 dias."
+          confirmText="Excluir"
+        />
+      </Card>
+    </AreaDeSoltar>
   );
 }

@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,7 +45,6 @@ export function TemplatesManager() {
   const [previewTemplate, setPreviewTemplate] = useState<PropostaTemplate | null>(null);
   const [previewHtml, setPreviewHtml] = useState<string>("");
   const [previewLoading, setPreviewLoading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = () => {
     if (!nome.trim()) {
@@ -121,7 +121,6 @@ export function TemplatesManager() {
     setTipo("proposta");
     setSelectedFile(null);
     setIsUploadOpen(false);
-    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   if (isLoading) {
@@ -366,11 +365,13 @@ export function TemplatesManager() {
             </div>
             <div className="space-y-1.5">
               <Label>Arquivo DOCX *</Label>
-              <Input
-                ref={fileInputRef}
-                type="file"
+              <CampoArquivo
                 accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                rotulo="Escolher DOCX"
+                nome="Arquivo DOCX"
+                arquivos={selectedFile ? [selectedFile] : []}
+                onRemover={() => setSelectedFile(null)}
+                onArquivos={([a]) => setSelectedFile(a)}
               />
               <p className="text-xs text-muted-foreground">
                 Use {"{{VARIAVEL}}"} no documento. Variáveis reconhecidas: {Object.keys(AUTO_VARIABLES).join(", ")}

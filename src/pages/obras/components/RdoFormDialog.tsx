@@ -1,8 +1,9 @@
+import { RdoFotos } from "./RdoFotos";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { AlertTriangle, Camera, Plus, Trash2, UserCheck, Users, X } from "lucide-react";
+import { AlertTriangle, Plus, Trash2, UserCheck, Users } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -131,7 +132,6 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
   // onSubmit, junto dos outros blocos satélite — o path precisa do rdo.id real).
   const [fotosNovas, setFotosNovas] = useState<FotoLocal[]>([]);
   const rdoSalvoNestaSessao = useRef<{ id: string; data: string } | null>(null);
-  const fotoInputRef = useRef<HTMLInputElement>(null);
 
   // Clima sugerido automaticamente pela previsão do tempo (spec 080): mostra
   // uma dica sutil enquanto o valor não foi editado à mão.
@@ -256,7 +256,7 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
   const fornecedorNomePorId = useMemo(() => new Map(fornecedores.map((f) => [f.id, f.nome])), [fornecedores]);
   const fotosExistentes = editandoId ? (fotosPorRdo[editandoId] ?? []) : [];
 
-  const adicionarFotos = (files: FileList | null) => {
+  const adicionarFotos = (files: FileList | File[] | null) => {
     if (!files) return;
     const validas: FotoLocal[] = [];
     for (const file of Array.from(files)) {
@@ -849,57 +849,13 @@ export function RdoFormDialog({ open, onOpenChange, obraId, rdos, rdoInicial, ra
               </div>
             </div>
 
-            {/* Fotos — o escritório passa a poder anexar imagem, não só o campo (spec 080). */}
-            <div className="space-y-1.5 rounded-xl border border-black/5 p-3">
-              <Label>Fotos</Label>
-              <input
-                ref={fotoInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                className="hidden"
-                onChange={(e) => {
-                  adicionarFotos(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                {fotosExistentes.map((f) => (
-                  <div key={f.id} className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-                    <img src={f.url} alt="Foto da obra" className="h-full w-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => removerFotoExistente(f.id, f.path)}
-                      aria-label="Remover foto"
-                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-                {fotosNovas.map((f, i) => (
-                  <div key={f.preview} className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-                    <img src={f.preview} alt="" className="h-full w-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => removerFotoNova(i)}
-                      aria-label="Remover foto"
-                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => fotoInputRef.current?.click()}
-                  className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-black/15 bg-muted/40 text-muted-foreground"
-                >
-                  <Camera className="h-5 w-5" />
-                  <span className="text-xs">Foto</span>
-                </button>
-              </div>
-            </div>
+            <RdoFotos
+              existentes={fotosExistentes}
+              novas={fotosNovas}
+              onAdicionar={adicionarFotos}
+              onRemoverExistente={(id, path) => void removerFotoExistente(id, path)}
+              onRemoverNova={removerFotoNova}
+            />
 
             <div className="space-y-1.5">
               <Label htmlFor="atividades">Observações do dia</Label>

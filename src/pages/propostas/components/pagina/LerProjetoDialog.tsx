@@ -1,3 +1,4 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { useId, useRef, useState } from "react";
 import { FileUp, MapPin, Plus } from "lucide-react";
 import { FormDialog } from "@/components/FormDialog";
@@ -176,131 +177,140 @@ export function LerProjetoDialog({
         }}
       />
 
-      {lendo ? (
-        <div className="space-y-3">
-          <p role="status" className="text-sm">
-            Lendo a folha {lendo.folha} de {lendo.total} · {lendo.arquivo}
-          </p>
-          <Esqueleto forma="lista" linhas={5} label="Lendo o projeto" />
-        </div>
-      ) : (
-        <>
-          {avisos.map((a) => (
-            <p key={a} role="alert" className="text-sm text-danger-strong">
-              {a}
+      <AreaDeSoltar
+        accept="application/pdf"
+        multiple
+        disabled={!!lendo}
+        aviso="Solte o PDF para ler"
+        onArquivos={(arquivos) => void escolher(arquivos)}
+        className="space-y-4"
+      >
+        {lendo ? (
+          <div className="space-y-3">
+            <p role="status" className="text-sm">
+              Lendo a folha {lendo.folha} de {lendo.total} · {lendo.arquivo}
             </p>
-          ))}
-          {semTexto.length > 0 && (
-            <p role="status" className="text-sm text-muted-foreground">
-              {semTexto.length === 1
-                ? `A folha ${semTexto[0].folha} de ${semTexto[0].arquivo} não tem texto para ler.`
-                : `${semTexto.length} folhas não têm texto para ler.`}{" "}
-              Costuma ser folha escaneada. Digite os ambientes ou peça o PDF exportado do CAD.
-            </p>
-          )}
-
-          {vazio ? (
-            <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-4 text-sm">
-              <p>
-                {folhas.length > 0 && semTexto.length < folhas.length
-                  ? "Não achei ambiente com área escrita neste PDF."
-                  : "Escolha a planta de arquitetura em PDF. Você confere tudo antes de usar."}
+            <Esqueleto forma="lista" linhas={5} label="Lendo o projeto" />
+          </div>
+        ) : (
+          <>
+            {avisos.map((a) => (
+              <p key={a} role="alert" className="text-sm text-danger-strong">
+                {a}
               </p>
-              <div className="flex flex-wrap gap-2">
-                {botaoPdf}
-                {folhas.length > 0 && (
-                  <Button type="button" variant="ghost" size="sm" onClick={acrescentar}>
-                    <Plus className="h-4 w-4" aria-hidden />
-                    Digitar ambiente
-                  </Button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className={cn("grid gap-4", aberta && "md:grid-cols-2")}>
-              {aberta && (
-                <div className={cn("min-w-0", !escolhido && "max-md:hidden")}>
-                  <FolhaDoProjeto
-                    aberta={aberta}
-                    ambientes={lista}
-                    escolhido={escolhido}
-                    onEscolher={daFolha}
-                    onFechar={() => setEscolhido(null)}
-                    desenhar={desenhar}
-                  />
-                </div>
-              )}
-              <section aria-label="Ambientes" className="min-w-0 space-y-3">
-                <ul className="max-h-[42dvh] divide-y divide-border overflow-y-auto rounded-lg border border-border">
-                  {lista.map((a) => (
-                    <LinhaAmbiente
-                      key={a.id}
-                      a={a}
-                      escolhido={a.id === escolhido}
-                      onMudar={(parte) => setLista((l) => l.map((o) => (o.id === a.id ? { ...o, ...parte } : o)))}
-                      onMostrar={() => mostrar(a)}
-                    />
-                  ))}
-                </ul>
+            ))}
+            {semTexto.length > 0 && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {semTexto.length === 1
+                  ? `A folha ${semTexto[0].folha} de ${semTexto[0].arquivo} não tem texto para ler.`
+                  : `${semTexto.length} folhas não têm texto para ler.`}{" "}
+                Costuma ser folha escaneada. Digite os ambientes ou peça o PDF exportado do CAD.
+              </p>
+            )}
+
+            {vazio ? (
+              <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-4 text-sm">
+                <p>
+                  {folhas.length > 0 && semTexto.length < folhas.length
+                    ? "Não achei ambiente com área escrita neste PDF."
+                    : "Escolha ou arraste a planta de arquitetura em PDF. Você confere tudo antes de usar."}
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {botaoPdf}
-                  <Button type="button" variant="ghost" size="sm" onClick={acrescentar}>
-                    <Plus className="h-4 w-4" aria-hidden />
-                    Digitar ambiente
-                  </Button>
+                  {folhas.length > 0 && (
+                    <Button type="button" variant="ghost" size="sm" onClick={acrescentar}>
+                      <Plus className="h-4 w-4" aria-hidden />
+                      Digitar ambiente
+                    </Button>
+                  )}
                 </div>
-              </section>
-            </div>
-          )}
-
-          {!vazio && (
-            <div className="space-y-2 rounded-lg bg-muted p-3 text-sm">
-              {construida ? (
-                <fieldset className="space-y-1.5">
-                  <legend className="mb-1.5 font-medium">Qual área usar</legend>
-                  {[
-                    { v: false, t: `Soma dos ${prontos.length} ambientes`, n: soma },
-                    { v: true, t: "Área construída escrita no projeto, com paredes", n: construida },
-                  ].map((o) => (
-                    <label key={o.t} className="flex cursor-pointer items-center gap-2">
-                      <input
-                        type="radio"
-                        name={`${id}base`}
-                        className="accent-primary"
-                        checked={usarConstruida === o.v}
-                        onChange={() => setUsarConstruida(o.v)}
+              </div>
+            ) : (
+              <div className={cn("grid gap-4", aberta && "md:grid-cols-2")}>
+                {aberta && (
+                  <div className={cn("min-w-0", !escolhido && "max-md:hidden")}>
+                    <FolhaDoProjeto
+                      aberta={aberta}
+                      ambientes={lista}
+                      escolhido={escolhido}
+                      onEscolher={daFolha}
+                      onFechar={() => setEscolhido(null)}
+                      desenhar={desenhar}
+                    />
+                  </div>
+                )}
+                <section aria-label="Ambientes" className="min-w-0 space-y-3">
+                  <ul className="max-h-[42dvh] divide-y divide-border overflow-y-auto rounded-lg border border-border">
+                    {lista.map((a) => (
+                      <LinhaAmbiente
+                        key={a.id}
+                        a={a}
+                        escolhido={a.id === escolhido}
+                        onMudar={(parte) => setLista((l) => l.map((o) => (o.id === a.id ? { ...o, ...parte } : o)))}
+                        onMostrar={() => mostrar(a)}
                       />
-                      <span className="min-w-0 flex-1">{o.t}</span>
-                      <span className="tabular-nums">{m2(o.n)}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              ) : (
-                <p className="flex justify-between gap-2 font-medium">
-                  <span>
-                    {prontos.length} {prontos.length === 1 ? "ambiente" : "ambientes"}
-                  </span>
-                  <span className="tabular-nums">{m2(soma)}</span>
-                </p>
-              )}
-              {construida !== null && soma > construida * 1.03 && (
-                <p className="text-warning-strong">
-                  A soma passa da área construída escrita. Veja se algum ambiente entrou duas vezes.
-                </p>
-              )}
-              {faltam > 0 && (
-                <p className="text-warning-strong">Complete ou desmarque os ambientes sem nome ou sem área.</p>
-              )}
-              {muda && prontos.length > 0 && (
-                <label className="flex cursor-pointer items-center gap-2">
-                  <Checkbox checked={trocar} onCheckedChange={(v) => setTrocar(v === true)} />
-                  Trocar a área da proposta, de {m2(areaAtual)} para {m2(total)}
-                </label>
-              )}
-            </div>
-          )}
-        </>
-      )}
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap gap-2">
+                    {botaoPdf}
+                    <Button type="button" variant="ghost" size="sm" onClick={acrescentar}>
+                      <Plus className="h-4 w-4" aria-hidden />
+                      Digitar ambiente
+                    </Button>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {!vazio && (
+              <div className="space-y-2 rounded-lg bg-muted p-3 text-sm">
+                {construida ? (
+                  <fieldset className="space-y-1.5">
+                    <legend className="mb-1.5 font-medium">Qual área usar</legend>
+                    {[
+                      { v: false, t: `Soma dos ${prontos.length} ambientes`, n: soma },
+                      { v: true, t: "Área construída escrita no projeto, com paredes", n: construida },
+                    ].map((o) => (
+                      <label key={o.t} className="flex cursor-pointer items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`${id}base`}
+                          className="accent-primary"
+                          checked={usarConstruida === o.v}
+                          onChange={() => setUsarConstruida(o.v)}
+                        />
+                        <span className="min-w-0 flex-1">{o.t}</span>
+                        <span className="tabular-nums">{m2(o.n)}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                ) : (
+                  <p className="flex justify-between gap-2 font-medium">
+                    <span>
+                      {prontos.length} {prontos.length === 1 ? "ambiente" : "ambientes"}
+                    </span>
+                    <span className="tabular-nums">{m2(soma)}</span>
+                  </p>
+                )}
+                {construida !== null && soma > construida * 1.03 && (
+                  <p className="text-warning-strong">
+                    A soma passa da área construída escrita. Veja se algum ambiente entrou duas vezes.
+                  </p>
+                )}
+                {faltam > 0 && (
+                  <p className="text-warning-strong">Complete ou desmarque os ambientes sem nome ou sem área.</p>
+                )}
+                {muda && prontos.length > 0 && (
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <Checkbox checked={trocar} onCheckedChange={(v) => setTrocar(v === true)} />
+                    Trocar a área da proposta, de {m2(areaAtual)} para {m2(total)}
+                  </label>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </AreaDeSoltar>
     </FormDialog>
   );
 }

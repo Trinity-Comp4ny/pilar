@@ -1,8 +1,7 @@
-import { useMemo, useRef, useState } from "react";
-import { FileUp } from "lucide-react";
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { useSaveAporte, useSaveDespesa, type ObraLancamentoRow } from "@/pages/obras/hooks/useObraConta";
@@ -24,7 +23,6 @@ export function ImportarExtratoDialog({
 }) {
   const aporte = useSaveAporte(obraId);
   const despesa = useSaveDespesa(obraId);
-  const entrada = useRef<HTMLInputElement>(null);
   const [nomeArquivo, setNomeArquivo] = useState<string | null>(null);
   const [plano, setPlano] = useState<PlanoOfx | null>(null);
   const [fora, setFora] = useState<Set<string>>(new Set());
@@ -106,21 +104,13 @@ export function ImportarExtratoDialog({
       submitDisabled={!plano || !!plano.erro || marcadas.length === 0}
     >
       <div className="space-y-4">
-        <input
-          ref={entrada}
-          type="file"
+        <CampoArquivo
           accept=".ofx,.OFX"
-          className="sr-only"
-          aria-label="Extrato OFX"
-          onChange={(e) => {
-            void escolher(e.target.files?.[0]);
-            e.target.value = "";
-          }}
+          rotulo={nomeArquivo ?? "Escolher extrato"}
+          nome="Extrato OFX"
+          ajuda="Arquivo .ofx do banco"
+          onArquivos={([a]) => void escolher(a)}
         />
-        <Button type="button" variant="outline" onClick={() => entrada.current?.click()}>
-          <FileUp className="mr-1.5 h-4 w-4" aria-hidden="true" />
-          {nomeArquivo ?? "Escolher extrato"}
-        </Button>
 
         {plano?.erro && (
           <div role="alert" className="rounded-xl bg-danger-soft px-3 py-2.5 text-sm text-danger-strong">

@@ -1,3 +1,4 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -104,7 +105,7 @@ function Resposta({ chamadoId }: { chamadoId: string }) {
   // Uma chave por rascunho: o retry não duplica a mensagem.
   const clientMsgId = useRef(crypto.randomUUID());
 
-  const escolher = (lista: FileList | null) => {
+  const escolher = (lista: FileList | File[] | null) => {
     const novos = Array.from(lista ?? []);
     if (seletor.current) seletor.current.value = "";
     if (!novos.length) return;
@@ -137,7 +138,14 @@ function Resposta({ chamadoId }: { chamadoId: string }) {
   };
 
   return (
-    <div className="space-y-2">
+    <AreaDeSoltar
+      accept="image/png,image/jpeg,image/webp"
+      multiple
+      disabled={enviando}
+      aviso="Solte a imagem para anexar"
+      onArquivos={escolher}
+      className="space-y-2"
+    >
       <Textarea
         aria-label="Sua resposta"
         placeholder="Escreva sua resposta"
@@ -189,6 +197,6 @@ function Resposta({ chamadoId }: { chamadoId: string }) {
           onChange={(e) => escolher(e.target.files)}
         />
       </div>
-    </div>
+    </AreaDeSoltar>
   );
 }

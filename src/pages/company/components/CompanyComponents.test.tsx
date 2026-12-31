@@ -227,7 +227,7 @@ describe("CompanyVisualTab", () => {
     onEdit: vi.fn(),
     onCancel: vi.fn(),
     onSave: vi.fn(),
-    onLogoFileChange: vi.fn(),
+    onLogoFile: vi.fn(),
     onLogoPreview: vi.fn(),
   });
 
@@ -245,7 +245,7 @@ describe("CompanyVisualTab", () => {
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input).toBeEnabled();
     await userEvent.setup().upload(input, LOGO);
-    expect(p.onLogoFileChange).toHaveBeenCalled();
+    expect(p.onLogoFile).toHaveBeenCalled();
     expect(screen.getByAltText("Logo (prévia)")).toBeInTheDocument();
     fireEvent.keyDown(screen.getByAltText("Logo (prévia)").parentElement!, { key: "Enter" });
     expect(p.onLogoPreview).toHaveBeenCalledOnce();

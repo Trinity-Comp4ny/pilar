@@ -80,239 +80,245 @@ export function CotacaoDetalhe({ onFechar, obraId, cotacao, canEdit }: Props) {
         </Button>
       </div>
 
-      <div className="space-y-4 p-4">
-        {editavel && (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              aria-expanded={!!propostaForm}
-              onClick={() => setPropostaForm(propostaForm ? null : {})}
-            >
-              <Plus className="mr-1.5 h-4 w-4" />
-              Adicionar proposta
-            </Button>
-            <AnalisarOrcamento obraId={obraId} cotacaoId={cotacao.id} contexto={cotacao.descricao} />
-          </div>
-        )}
+      <AnalisarOrcamento obraId={obraId} cotacaoId={cotacao.id} contexto={cotacao.descricao} podeEnviar={editavel}>
+        {(botaoAnalisar) => (
+          <div className="space-y-4 p-4">
+            {editavel && (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-expanded={!!propostaForm}
+                  onClick={() => setPropostaForm(propostaForm ? null : {})}
+                >
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Adicionar proposta
+                </Button>
+                {botaoAnalisar}
+              </div>
+            )}
 
-        <Recolhivel aberto={!!propostaForm}>
-          {propostaForm && (
-            <PropostaForm
-              key={propostaForm.proposta?.id ?? "nova"}
-              onFechar={() => setPropostaForm(null)}
-              obraId={obraId}
-              cotacaoId={cotacao.id}
-              proposta={propostaForm.proposta}
-            />
-          )}
-        </Recolhivel>
+            <Recolhivel aberto={!!propostaForm}>
+              {propostaForm && (
+                <PropostaForm
+                  key={propostaForm.proposta?.id ?? "nova"}
+                  onFechar={() => setPropostaForm(null)}
+                  obraId={obraId}
+                  cotacaoId={cotacao.id}
+                  proposta={propostaForm.proposta}
+                />
+              )}
+            </Recolhivel>
 
-        {canEdit && <CotacaoConvites obraId={obraId} cotacao={cotacao} />}
+            {canEdit && <CotacaoConvites obraId={obraId} cotacao={cotacao} />}
 
-        {propostas.length === 0 ? (
-          <EmptyState
-            title="Nenhuma proposta ainda"
-            description="Adicione o preço de cada fornecedor para comparar e escolher."
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <AvisoNaoEquivalente diferencas={diferencas} editavel={editavel} />
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-black/5 text-left text-xs text-muted-foreground">
-                  <th className="pb-2 font-normal">Fornecedor</th>
-                  <th className="pb-2 text-right font-normal">Valor</th>
-                  <th className="pb-2 pl-4 text-right font-normal">Prazo</th>
-                  <th className="pb-2 pl-4 font-normal">Pagamento</th>
-                  <th className="pb-2" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-black/5">
-                {propostas.map((p) => {
-                  const valor = Number(p.valor);
-                  const isMenor = menor != null && valor === menor;
-                  const isVencedora = cotacao.proposta_vencedora_id === p.id;
-                  const temItens = p.itens.length > 0;
-                  const aberta = expandida === p.id;
-                  return (
-                    <Fragment key={p.id}>
-                      <tr className={isVencedora ? "bg-positive/5" : undefined}>
-                        <td className="py-2 pr-2">
-                          <span className="inline-flex items-center gap-1.5 text-ink">
-                            {isVencedora && <Trophy className="h-3.5 w-3.5 text-positive-strong" />}
-                            {temItens && (
-                              <button
-                                type="button"
-                                className="inline-flex text-muted-foreground hover:text-ink"
-                                aria-expanded={aberta}
-                                onClick={() => setExpandida(aberta ? null : p.id)}
-                                title={aberta ? "Ocultar itens" : `Ver ${p.itens.length} itens`}
-                              >
-                                {aberta ? (
-                                  <ChevronDown className="h-3.5 w-3.5" />
-                                ) : (
-                                  <ChevronRight className="h-3.5 w-3.5" />
+            {propostas.length === 0 ? (
+              <EmptyState
+                title="Nenhuma proposta ainda"
+                description="Adicione o preço de cada fornecedor para comparar e escolher."
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <AvisoNaoEquivalente diferencas={diferencas} editavel={editavel} />
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-black/5 text-left text-xs text-muted-foreground">
+                      <th className="pb-2 font-normal">Fornecedor</th>
+                      <th className="pb-2 text-right font-normal">Valor</th>
+                      <th className="pb-2 pl-4 text-right font-normal">Prazo</th>
+                      <th className="pb-2 pl-4 font-normal">Pagamento</th>
+                      <th className="pb-2" />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/5">
+                    {propostas.map((p) => {
+                      const valor = Number(p.valor);
+                      const isMenor = menor != null && valor === menor;
+                      const isVencedora = cotacao.proposta_vencedora_id === p.id;
+                      const temItens = p.itens.length > 0;
+                      const aberta = expandida === p.id;
+                      return (
+                        <Fragment key={p.id}>
+                          <tr className={isVencedora ? "bg-positive/5" : undefined}>
+                            <td className="py-2 pr-2">
+                              <span className="inline-flex items-center gap-1.5 text-ink">
+                                {isVencedora && <Trophy className="h-3.5 w-3.5 text-positive-strong" />}
+                                {temItens && (
+                                  <button
+                                    type="button"
+                                    className="inline-flex text-muted-foreground hover:text-ink"
+                                    aria-expanded={aberta}
+                                    onClick={() => setExpandida(aberta ? null : p.id)}
+                                    title={aberta ? "Ocultar itens" : `Ver ${p.itens.length} itens`}
+                                  >
+                                    {aberta ? (
+                                      <ChevronDown className="h-3.5 w-3.5" />
+                                    ) : (
+                                      <ChevronRight className="h-3.5 w-3.5" />
+                                    )}
+                                  </button>
                                 )}
-                              </button>
-                            )}
-                            {nomeFornecedorProposta(p)}
-                          </span>
-                          {temItens && (
-                            <span className="ml-1.5 text-xs text-muted-foreground">
-                              {p.itens.length} {p.itens.length === 1 ? "item" : "itens"}
-                            </span>
+                                {nomeFornecedorProposta(p)}
+                              </span>
+                              {temItens && (
+                                <span className="ml-1.5 text-xs text-muted-foreground">
+                                  {p.itens.length} {p.itens.length === 1 ? "item" : "itens"}
+                                </span>
+                              )}
+                              {!temItens && (p.quantidade != null || p.unidade) && (
+                                <span className="ml-1.5 text-xs text-muted-foreground">
+                                  {[p.quantidade, p.unidade].filter((x) => x != null && x !== "").join(" ")}
+                                </span>
+                              )}
+                              {p.origem === "link" && (
+                                <Badge variant="outline" className="ml-1.5 text-xs font-normal">
+                                  Preenchido pelo fornecedor
+                                </Badge>
+                              )}
+                              <LinkOrcamento href={p.link_orcamento} />
+                            </td>
+                            <td className="py-2 text-right">
+                              <span className={isMenor ? "font-semibold text-positive-strong" : "text-ink"}>
+                                {formatCurrency(valor)}
+                              </span>
+                              {isMenor && propostas.length > 1 && (
+                                <Badge
+                                  variant="outline"
+                                  className="ml-1.5 border-transparent bg-positive/10 text-positive-strong"
+                                >
+                                  menor
+                                </Badge>
+                              )}
+                              {p.quantidade != null && Number(p.quantidade) > 0 && (
+                                <div className="text-xs text-muted-foreground tabular-nums">
+                                  {formatCurrency(valor / Number(p.quantidade))}/{p.unidade || "un"}
+                                </div>
+                              )}
+                              {p.desconto_pct != null && Number(p.desconto_pct) > 0 && (
+                                <div className="text-xs text-muted-foreground">
+                                  com {Number(p.desconto_pct)}% de desconto
+                                </div>
+                              )}
+                              {p.valor_parcelado != null && Number(p.valor_parcelado) !== valor && (
+                                <div className="text-xs text-muted-foreground tabular-nums">
+                                  parc. {formatCurrency(Number(p.valor_parcelado))}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-2 text-right text-muted-foreground">
+                              {p.prazo_entrega_dias != null ? `${p.prazo_entrega_dias} d` : "—"}
+                            </td>
+                            <td className="py-2 pl-4 text-muted-foreground">{p.condicao_pagamento || "—"}</td>
+                            <td className="py-2">
+                              <div className="flex justify-end gap-0.5">
+                                {editavel && (
+                                  <Button
+                                    variant="ghost"
+                                    size="xs"
+                                    aria-expanded={decisao === p.id}
+                                    onClick={() => setDecisao(decisao === p.id ? null : p.id)}
+                                  >
+                                    Escolher
+                                  </Button>
+                                )}
+                                {canEdit && isVencedora && (
+                                  <AvaliarFornecedor
+                                    propostaId={p.id}
+                                    fornecedorId={p.fornecedor_id}
+                                    fornecedorNome={nomeFornecedorProposta(p)}
+                                  />
+                                )}
+                                {canEdit && !decidida && (
+                                  <RowActions
+                                    label={nomeFornecedorProposta(p)}
+                                    actions={[
+                                      {
+                                        label: "Editar proposta",
+                                        icon: Pencil,
+                                        onClick: () => setPropostaForm({ proposta: p }),
+                                      },
+                                      {
+                                        label: "Remover proposta",
+                                        icon: Trash2,
+                                        onClick: () => setConfirmDel(p),
+                                        destructive: true,
+                                      },
+                                    ]}
+                                  />
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                          {decisao === p.id && (
+                            <tr>
+                              <td colSpan={5} className="pb-3">
+                                <DecisaoCotacao
+                                  obraId={obraId}
+                                  cotacao={cotacao}
+                                  proposta={p}
+                                  onCancelar={() => setDecisao(null)}
+                                  onDone={() => setDecisao(null)}
+                                />
+                              </td>
+                            </tr>
                           )}
-                          {!temItens && (p.quantidade != null || p.unidade) && (
-                            <span className="ml-1.5 text-xs text-muted-foreground">
-                              {[p.quantidade, p.unidade].filter((x) => x != null && x !== "").join(" ")}
-                            </span>
+                          {aberta && (
+                            <tr>
+                              <td colSpan={5} className="pb-3">
+                                <div className="overflow-x-auto rounded-md bg-muted/40 p-2">
+                                  <table className="w-full text-xs">
+                                    <thead>
+                                      <tr className="text-left text-muted-foreground">
+                                        <th className="pb-1 font-normal">Item</th>
+                                        <th className="pb-1 text-right font-normal">Qtd</th>
+                                        <th className="pb-1 text-right font-normal">Unit.</th>
+                                        <th className="pb-1 text-right font-normal">Total</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {p.itens.map((it) => (
+                                        <tr key={it.id}>
+                                          <td className="py-0.5 pr-2 text-ink">{it.descricao}</td>
+                                          <td className="py-0.5 text-right text-muted-foreground">
+                                            {it.quantidade != null
+                                              ? `${it.quantidade}${it.unidade ? ` ${it.unidade}` : ""}`
+                                              : "—"}
+                                          </td>
+                                          <td className="py-0.5 text-right text-muted-foreground">
+                                            {it.preco_unitario != null
+                                              ? formatCurrency(Number(it.preco_unitario))
+                                              : "—"}
+                                          </td>
+                                          <td className="py-0.5 text-right text-ink">
+                                            {formatCurrency(Number(it.valor_total))}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </td>
+                            </tr>
                           )}
-                          {p.origem === "link" && (
-                            <Badge variant="outline" className="ml-1.5 text-xs font-normal">
-                              Preenchido pelo fornecedor
-                            </Badge>
-                          )}
-                          <LinkOrcamento href={p.link_orcamento} />
-                        </td>
-                        <td className="py-2 text-right">
-                          <span className={isMenor ? "font-semibold text-positive-strong" : "text-ink"}>
-                            {formatCurrency(valor)}
-                          </span>
-                          {isMenor && propostas.length > 1 && (
-                            <Badge
-                              variant="outline"
-                              className="ml-1.5 border-transparent bg-positive/10 text-positive-strong"
-                            >
-                              menor
-                            </Badge>
-                          )}
-                          {p.quantidade != null && Number(p.quantidade) > 0 && (
-                            <div className="text-xs text-muted-foreground tabular-nums">
-                              {formatCurrency(valor / Number(p.quantidade))}/{p.unidade || "un"}
-                            </div>
-                          )}
-                          {p.desconto_pct != null && Number(p.desconto_pct) > 0 && (
-                            <div className="text-xs text-muted-foreground">
-                              com {Number(p.desconto_pct)}% de desconto
-                            </div>
-                          )}
-                          {p.valor_parcelado != null && Number(p.valor_parcelado) !== valor && (
-                            <div className="text-xs text-muted-foreground tabular-nums">
-                              parc. {formatCurrency(Number(p.valor_parcelado))}
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-2 text-right text-muted-foreground">
-                          {p.prazo_entrega_dias != null ? `${p.prazo_entrega_dias} d` : "—"}
-                        </td>
-                        <td className="py-2 pl-4 text-muted-foreground">{p.condicao_pagamento || "—"}</td>
-                        <td className="py-2">
-                          <div className="flex justify-end gap-0.5">
-                            {editavel && (
-                              <Button
-                                variant="ghost"
-                                size="xs"
-                                aria-expanded={decisao === p.id}
-                                onClick={() => setDecisao(decisao === p.id ? null : p.id)}
-                              >
-                                Escolher
-                              </Button>
-                            )}
-                            {canEdit && isVencedora && (
-                              <AvaliarFornecedor
-                                propostaId={p.id}
-                                fornecedorId={p.fornecedor_id}
-                                fornecedorNome={nomeFornecedorProposta(p)}
-                              />
-                            )}
-                            {canEdit && !decidida && (
-                              <RowActions
-                                label={nomeFornecedorProposta(p)}
-                                actions={[
-                                  {
-                                    label: "Editar proposta",
-                                    icon: Pencil,
-                                    onClick: () => setPropostaForm({ proposta: p }),
-                                  },
-                                  {
-                                    label: "Remover proposta",
-                                    icon: Trash2,
-                                    onClick: () => setConfirmDel(p),
-                                    destructive: true,
-                                  },
-                                ]}
-                              />
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                      {decisao === p.id && (
-                        <tr>
-                          <td colSpan={5} className="pb-3">
-                            <DecisaoCotacao
-                              obraId={obraId}
-                              cotacao={cotacao}
-                              proposta={p}
-                              onCancelar={() => setDecisao(null)}
-                              onDone={() => setDecisao(null)}
-                            />
-                          </td>
-                        </tr>
-                      )}
-                      {aberta && (
-                        <tr>
-                          <td colSpan={5} className="pb-3">
-                            <div className="overflow-x-auto rounded-md bg-muted/40 p-2">
-                              <table className="w-full text-xs">
-                                <thead>
-                                  <tr className="text-left text-muted-foreground">
-                                    <th className="pb-1 font-normal">Item</th>
-                                    <th className="pb-1 text-right font-normal">Qtd</th>
-                                    <th className="pb-1 text-right font-normal">Unit.</th>
-                                    <th className="pb-1 text-right font-normal">Total</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {p.itens.map((it) => (
-                                    <tr key={it.id}>
-                                      <td className="py-0.5 pr-2 text-ink">{it.descricao}</td>
-                                      <td className="py-0.5 text-right text-muted-foreground">
-                                        {it.quantidade != null
-                                          ? `${it.quantidade}${it.unidade ? ` ${it.unidade}` : ""}`
-                                          : "—"}
-                                      </td>
-                                      <td className="py-0.5 text-right text-muted-foreground">
-                                        {it.preco_unitario != null ? formatCurrency(Number(it.preco_unitario)) : "—"}
-                                      </td>
-                                      <td className="py-0.5 text-right text-ink">
-                                        {formatCurrency(Number(it.valor_total))}
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {decidida && canEdit && (
+              <p className="text-xs text-muted-foreground">
+                Cotação decidida.{" "}
+                <button type="button" className="underline" onClick={() => reabrir.mutate(cotacao.id)}>
+                  Reabrir para comparar de novo
+                </button>
+              </p>
+            )}
           </div>
         )}
-
-        {decidida && canEdit && (
-          <p className="text-xs text-muted-foreground">
-            Cotação decidida.{" "}
-            <button type="button" className="underline" onClick={() => reabrir.mutate(cotacao.id)}>
-              Reabrir para comparar de novo
-            </button>
-          </p>
-        )}
-      </div>
+      </AnalisarOrcamento>
 
       <ConfirmDialog
         open={!!confirmDel}

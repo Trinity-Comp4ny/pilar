@@ -331,14 +331,10 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
     }
   };
 
-  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleLogoFile = (file: File) => {
     const problema = problemaDaImagem(file, "logo");
     if (problema) {
       toast.error(problema.titulo, { description: problema.descricao });
-      e.target.value = "";
       return;
     }
     setPendingLogoFile(file);
@@ -423,7 +419,7 @@ export function EmpresaPanel({ secao }: { secao: SecaoEmpresa }) {
           onEdit={() => setEditingVisual(true)}
           onCancel={() => setEditingVisual(false)}
           onSave={handleSaveVisual}
-          onLogoFileChange={handleLogoFileChange}
+          onLogoFile={handleLogoFile}
           onLogoPreview={() => setIsLogoPreviewOpen(true)}
         />
       )}

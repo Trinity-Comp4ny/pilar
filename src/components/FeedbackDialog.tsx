@@ -1,3 +1,4 @@
+import { AreaDeSoltar } from "@/components/arquivo/AreaDeSoltar";
 import { WHATSAPP_SUPORTE_PILAR } from "@/lib/contatosPilar";
 import { useRef, useState } from "react";
 import { Bug, CircleHelp, ImagePlus, Lightbulb, MonitorUp } from "lucide-react";
@@ -249,7 +250,12 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
           {imagem ? (
             <PrintAnnotator ref={annotatorRef} imagem={imagem} onRemover={() => setImagem(null)} />
           ) : (
-            <div className="space-y-2 rounded-lg border border-dashed border-black/15 p-3">
+            <AreaDeSoltar
+              accept="image/png,image/jpeg,image/webp"
+              aviso="Solte a imagem"
+              onArquivos={([a]) => void anexar(a)}
+              className="space-y-2 rounded-lg border border-dashed border-black/15 p-3"
+            >
               <div className="flex flex-wrap gap-2">
                 {podeCapturarTela() && (
                   <Button type="button" variant="outline" size="sm" onClick={handleCapturar}>
@@ -263,7 +269,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
                 </Button>
               </div>
               <p className="text-xs text-black/50">
-                Ou cole um print (Ctrl+V ou ⌘V). Depois dá pra marcar o ponto exato.
+                Ou arraste, ou cole um print (Ctrl+V ou ⌘V). Depois dá pra marcar o ponto exato.
               </p>
               <input
                 ref={fileInputRef}
@@ -276,7 +282,7 @@ export function FeedbackDialog({ open, onOpenChange, mensagemInicial, tipoInicia
                   if (arquivo) void anexar(arquivo);
                 }}
               />
-            </div>
+            </AreaDeSoltar>
           )}
         </div>
       </div>

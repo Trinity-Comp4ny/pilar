@@ -1,5 +1,6 @@
+import { CampoArquivo } from "@/components/arquivo/AreaDeSoltar";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
-import { ArrowLeft, Columns2, FileUp, Layers, Minus, Plus, X } from "lucide-react";
+import { ArrowLeft, Columns2, Layers, Minus, Plus, X } from "lucide-react";
 import { Esqueleto } from "@/components/motion/Esqueleto";
 import { ViewSwitcher, type ViewOption } from "@/components/ViewSwitcher";
 import { Button } from "@/components/ui/button";
@@ -88,7 +89,6 @@ function EscolherPdf({
   estado: Extract<EstadoDoPdf, { fase: "falta" }>;
   onEscolher: (f: File) => void;
 }) {
-  const campo = useRef<HTMLInputElement>(null);
   return (
     <div className="flex flex-col items-start gap-2 rounded-lg border border-dashed p-4 text-sm">
       <p className="font-medium">Escolha o PDF da {versao.revisao}</p>
@@ -96,29 +96,18 @@ function EscolherPdf({
         {estado.motivo ?? `Esta versão está em ${origem(versao.url)}. Baixe o PDF de lá e escolha aqui.`} O arquivo fica
         só neste aparelho.
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" onClick={() => campo.current?.click()}>
-          <FileUp className="h-4 w-4" aria-hidden />
-          Escolher PDF
-        </Button>
-        <Button variant="ghost" size="sm" asChild>
-          <a href={versao.url} target="_blank" rel="noopener noreferrer">
-            Abrir em {origem(versao.url)}
-          </a>
-        </Button>
-      </div>
-      <input
-        ref={campo}
-        type="file"
+      <CampoArquivo
+        className="self-stretch"
         accept="application/pdf"
-        className="hidden"
-        aria-label={`PDF da ${versao.revisao}`}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) onEscolher(f);
-          e.target.value = "";
-        }}
+        rotulo="Escolher PDF"
+        nome={`PDF da ${versao.revisao}`}
+        onArquivos={([a]) => onEscolher(a)}
       />
+      <Button variant="ghost" size="sm" asChild>
+        <a href={versao.url} target="_blank" rel="noopener noreferrer">
+          Abrir em {origem(versao.url)}
+        </a>
+      </Button>
     </div>
   );
 }
