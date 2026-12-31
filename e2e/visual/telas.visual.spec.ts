@@ -720,6 +720,8 @@ test.describe("Chuva nas obras", () => {
           })
     );
     await abrir(page, "/agentes?aba=pendencias", { esperarAvisos: true });
+    // Só a área da obra: o aditivo do seed empurra o cartão para fora da foto e mostra a hora do dia.
+    await page.getByRole("button", { name: /^Obra\s*1$/ }).click();
     await expect(page.getByText("3 de 4 previsões indicam chuva")).toBeVisible();
     await expect(page).toHaveScreenshot("agentes-pendencia-de-chuva.png", opcoes(page));
   });
