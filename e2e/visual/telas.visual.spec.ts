@@ -180,6 +180,9 @@ async function esperarCarregado(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
+/** O Início cumprimenta pela hora e mostra a semana: o relógio fixo é o momento das referências. */
+const RELOGIO_DO_INICIO = new Date("2026-12-31T11:00:00Z");
+
 async function abrir(page: Page, rota: string, { esperarAvisos = false } = {}) {
   await page.goto(rota);
   await page.waitForLoadState("networkidle");
@@ -450,6 +453,7 @@ test.describe("Telas do app (desktop 1280×720)", () => {
 
   for (const [nome, rota] of telas) {
     test(nome, async ({ page }) => {
+      if (nome === "inicio") await page.clock.setFixedTime(RELOGIO_DO_INICIO);
       if (nome.startsWith("inicio")) {
         await fixarResumoSemanal(page);
         await fixarHistoricoDosAgentes(page);
@@ -957,6 +961,7 @@ test.describe("Celular (390×844)", () => {
   test("inicio-celular", async ({ page }) => {
     await fixarResumoSemanal(page);
     await fixarHistoricoDosAgentes(page);
+    await page.clock.setFixedTime(RELOGIO_DO_INICIO);
     await abrir(page, "/inicio", { esperarAvisos: true });
     await expect(page.locator("#main-content")).toBeVisible();
     await expect(page).toHaveScreenshot("inicio-celular.png", opcoes(page));

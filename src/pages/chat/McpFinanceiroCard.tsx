@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { getSafeErrorMessage } from "@/lib/safeError";
+import { recusaMcp } from "./recusaMcp";
 import { cn } from "@/lib/utils";
 import { type PedidoMcp, useMcpFinanceiroRevisar } from "./hooks/useMcpFinanceiro";
 
@@ -22,9 +22,9 @@ export function McpFinanceiroCard({ pedido }: { pedido: PedidoMcp }) {
       toast.success(decisao === "aprovar" ? "Lançamento criado no Financeiro" : "Solicitação rejeitada");
       setDecisao(null);
     } catch (e) {
-      toast.error("Não foi possível revisar a solicitação", {
-        description: getSafeErrorMessage(e, "Confira as permissões e tente novamente."),
-      });
+      const { motivo, definitiva } = recusaMcp(e);
+      if (definitiva) setDecisao(null);
+      toast.error("Não foi possível revisar a solicitação", { description: motivo });
     }
   };
   return (

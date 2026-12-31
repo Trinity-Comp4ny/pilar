@@ -8,7 +8,7 @@ import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/format";
 import { tituloOperacao } from "@/lib/pedidosMcp";
-import { getSafeErrorMessage } from "@/lib/safeError";
+import { recusaMcp } from "./recusaMcp";
 import { type PedidoOperacaoMcp, useMcpOperacoesRevisar } from "./hooks/useMcpOperacoes";
 
 const TEXTOS = {
@@ -97,9 +97,9 @@ export function McpOperacaoCard({ pedido }: { pedido: PedidoOperacaoMcp }) {
       toast.success(decisao === "aprovar" ? texto.feito : "Solicitação rejeitada");
       setDecisao(null);
     } catch (e) {
-      toast.error("Não foi possível concluir o pedido", {
-        description: getSafeErrorMessage(e, "Confira as permissões e tente novamente."),
-      });
+      const { motivo, definitiva } = recusaMcp(e);
+      if (definitiva) setDecisao(null);
+      toast.error("Não foi possível concluir o pedido", { description: motivo });
     }
   };
 

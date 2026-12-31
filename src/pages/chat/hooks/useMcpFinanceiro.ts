@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { registrarFalhaDeAcao } from "@/lib/falhaDeQuery";
 import { useAuth } from "@/contexts/AuthContext";
 
 export type PedidoMcp = {
@@ -70,6 +71,7 @@ export function useMcpFinanceiroRevisar() {
       if (error) throw error;
       return data;
     },
+    onError: registrarFalhaDeAcao,
     onSuccess: async () => {
       await Promise.all(
         [
