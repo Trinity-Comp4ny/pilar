@@ -145,6 +145,12 @@ describe("diasComChuva", () => {
     expect(diasComChuva([dia({ code: 61, chuvaProb: 10 })])).toHaveLength(1);
   });
 
+  it("com os quatro modelos, vale o acordo e não a previsão única", () => {
+    const acordo = (modelos: number) => ({ data: "2026-08-01", modelos, total: 4, mm: 9 });
+    const dias = [dia({ chuvaProb: 95, code: 63, acordo: acordo(1) }), dia({ acordo: acordo(2) })];
+    expect(diasComChuva(dias)).toEqual([dias[1]]);
+  });
+
   it("ignora dia seco", () => {
     expect(diasComChuva([dia({ code: 1, chuvaProb: 20 })])).toHaveLength(0);
   });
@@ -214,35 +220,61 @@ describe("alertasClimaTarefas", () => {
     ...over,
   });
 
-  it("alerta concretagem quando um dia da janela tem chuva provável", () => {
-    const r = alertasClimaTarefas([tarefa({})], [dia({ data: "2026-08-02", chuvaProb: 80 })]);
-    expect(r).toHaveLength(1);
-    expect(r[0].motivo).toBe("chuva");
-    expect(r[0].data).toBe("2026-08-02");
+  const chuva = (data: string, modelos: number, mm = 18) => dia({ data, acordo: { data, modelos, total: 4, mm } });
+
+  it("três modelos: chuva provável, com o acordo e o volume no texto", () => {
+    expect(alertasClimaTarefas([tarefa({})], [chuva("2026-08-02", 3)])).toEqual([
+      {
+        tarefaId: "t1",
+        titulo: "Concretar laje",
+        tipo: "concretagem",
+        data: "2026-08-02",
+        motivo: "chuva",
+        nivel: "provavel",
+        detalhe: "3 de 4 previsões indicam chuva, cerca de 18 mm",
+      },
+    ]);
+  });
+
+  it("dois modelos pedem acompanhar; um só não avisa", () => {
+    expect(alertasClimaTarefas([tarefa({})], [chuva("2026-08-02", 2)])[0].nivel).toBe("possivel");
+    expect(alertasClimaTarefas([tarefa({})], [chuva("2026-08-02", 1)])).toEqual([]);
+  });
+
+  it("o dia provável passa na frente do possível, mesmo depois dele", () => {
+    const [a] = alertasClimaTarefas(
+      [tarefa({})],
+      [chuva("2026-08-01", 2), chuva("2026-08-02", 4), chuva("2026-08-03", 3)]
+    );
+    expect(a.data).toBe("2026-08-02");
+  });
+
+  it("olha só os próximos sete dias", () => {
+    const dias = Array.from({ length: 8 }, (_, i) => chuva(`2026-08-0${i + 1}`, i === 7 ? 4 : 0));
+    expect(alertasClimaTarefas([tarefa({ prazo: "2026-08-20" })], dias)).toEqual([]);
   });
 
   it("içamento alerta por vento forte, não por chuva", () => {
     const t = tarefa({ id: "t2", titulo: "Içar viga", sensivel_clima: "icamento" });
-    const semAlerta = alertasClimaTarefas([t], [dia({ chuvaProb: 90, ventoMax: 20 })]);
+    const semAlerta = alertasClimaTarefas([t], [{ ...chuva("2026-08-01", 4), ventoMax: 20 }]);
     expect(semAlerta).toHaveLength(0);
     const comAlerta = alertasClimaTarefas([t], [dia({ ventoMax: 55 })]);
     expect(comAlerta[0].motivo).toBe("vento");
   });
 
   it("ignora tarefa concluída, sem tipo ou sem janela", () => {
-    const dias = [dia({ chuvaProb: 90 })];
+    const dias = [chuva("2026-08-01", 4)];
     expect(alertasClimaTarefas([tarefa({ status: "concluida" })], dias)).toHaveLength(0);
     expect(alertasClimaTarefas([tarefa({ sensivel_clima: null })], dias)).toHaveLength(0);
     expect(alertasClimaTarefas([tarefa({ prazo: null })], dias)).toHaveLength(0);
   });
 
   it("não alerta quando o dia de chuva está fora da janela da tarefa", () => {
-    const r = alertasClimaTarefas([tarefa({})], [dia({ data: "2026-08-10", chuvaProb: 90 })]);
+    const r = alertasClimaTarefas([tarefa({})], [chuva("2026-08-10", 4)]);
     expect(r).toHaveLength(0);
   });
 
-  it("pega chuva por código mesmo com probabilidade baixa", () => {
-    const r = alertasClimaTarefas([tarefa({})], [dia({ data: "2026-08-02", code: 61, chuvaProb: 5 })]);
-    expect(r).toHaveLength(1);
+  it("probabilidade alta de um modelo só não avisa", () => {
+    expect(alertasClimaTarefas([tarefa({})], [dia({ data: "2026-08-02", code: 61, chuvaProb: 95 })])).toEqual([]);
   });
 });

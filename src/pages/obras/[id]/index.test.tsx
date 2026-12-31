@@ -261,7 +261,8 @@ describe("ObraDetalhePage", () => {
         titulo: "Concretar laje",
         tipo: "concretagem",
         data: "2026-11-10",
-        detalhe: "chuva (90%)",
+        detalhe: "3 de 4 previsões indicam chuva, cerca de 18 mm",
+        nivel: "provavel",
         motivo: "chuva",
       },
       {
@@ -283,7 +284,15 @@ describe("ObraDetalhePage", () => {
 
   it("um alerta só usa o singular", async () => {
     clima.alertas = [
-      { tarefaId: "t-1", titulo: "Concretar", tipo: "concretagem", data: "2026-11-10", detalhe: "chuva" },
+      {
+        tarefaId: "t-1",
+        titulo: "Concretar",
+        tipo: "concretagem",
+        data: "2026-11-10",
+        motivo: "chuva",
+        nivel: "possivel",
+        detalhe: "2 de 4 previsões indicam chuva, cerca de 6 mm",
+      },
     ];
     comObra();
     montar();

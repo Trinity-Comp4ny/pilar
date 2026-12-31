@@ -7159,6 +7159,57 @@ export type Database = {
           },
         ]
       }
+      obra_previsao_dia: {
+        Row: {
+          chuva_mm: number
+          data: string
+          empresa_id: string
+          latitude: number
+          longitude: number
+          modelos_chuva: number
+          modelos_total: number
+          obra_id: string
+          previsto_em: string
+        }
+        Insert: {
+          chuva_mm?: number
+          data: string
+          empresa_id: string
+          latitude: number
+          longitude: number
+          modelos_chuva: number
+          modelos_total: number
+          obra_id: string
+          previsto_em?: string
+        }
+        Update: {
+          chuva_mm?: number
+          data?: string
+          empresa_id?: string
+          latitude?: number
+          longitude?: number
+          modelos_chuva?: number
+          modelos_total?: number
+          obra_id?: string
+          previsto_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_previsao_dia_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_previsao_dia_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_projeto_arquivo: {
         Row: {
           caminho: string
@@ -14699,6 +14750,7 @@ export type Database = {
       }
       cleanup_pending_signups: { Args: never; Returns: number }
       cliente_avisos_disparar: { Args: { p_modo: string }; Returns: undefined }
+      clima_obras_disparar: { Args: never; Returns: undefined }
       cobranca_decidir: {
         Args: { p_id: string; p_status: string }
         Returns: undefined

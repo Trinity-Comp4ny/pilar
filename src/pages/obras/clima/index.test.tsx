@@ -190,7 +190,12 @@ describe("ObraClimaPage", () => {
     beforeEach(() => {
       api.buscarPrevisao.mockResolvedValue({
         ...previsao,
-        dias: previsao.dias.map((d, i) => ({ ...d, data: dia(i), ventoMax: i === 2 ? 60 : 20 })),
+        dias: previsao.dias.map((d, i) => ({
+          ...d,
+          data: dia(i),
+          ventoMax: i === 2 ? 60 : 20,
+          acordo: { data: dia(i), modelos: [1, 3, 2][i], total: 4, mm: [6, 18, 7][i] },
+        })),
       });
     });
 
@@ -200,7 +205,8 @@ describe("ObraClimaPage", () => {
       montar();
       const casa = await cartao("Casa");
       expect(await within(casa).findByText("Revestimento da fachada")).toBeInTheDocument();
-      expect(casa).toHaveTextContent(/chuva.*\(80%\) em/i);
+      expect(casa).toHaveTextContent(/chuva provável em .*3 de 4 previsões indicam chuva, cerca de 18 mm\./);
+      expect(within(casa).getByRole("list", { name: /Previsões que indicam chuva/ })).toHaveTextContent("3/4");
       expect(casa).not.toHaveTextContent("Mais");
       expect(screen.getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(["Casa", "Galpão"]);
       expect(await within(await cartao("Galpão")).findByText(/Nenhuma etapa sensível/)).toBeInTheDocument();
@@ -236,6 +242,26 @@ describe("ObraClimaPage", () => {
       responder([tarefa("t1", "o-1", "Pintar", "pintura_externa", 0)]);
       montar();
       expect(await screen.findByText(/não atrapalha as etapas/)).toBeInTheDocument();
+    });
+
+    it("dois modelos dizem que pode chover, sem dar como provável", async () => {
+      obrasMock.data = [obra("o-1", "Casa")];
+      responder([tarefa("t1", "o-1", "Telhado", "telhado", 2)]);
+      montar();
+      expect(await cartao("Casa")).toBeInTheDocument();
+      expect(await screen.findByText(/pode chover em .*2 de 4 previsões/)).toBeInTheDocument();
+    });
+
+    it("sem cruzar os modelos não conclui que está tudo bem", async () => {
+      obrasMock.data = [obra("o-1", "Casa")];
+      api.buscarPrevisao.mockResolvedValue({
+        ...previsao,
+        dias: previsao.dias.map((d, i) => ({ ...d, data: dia(i) })),
+      });
+      responder([tarefa("t1", "o-1", "Telhado", "telhado")]);
+      montar();
+      expect(await screen.findByText(/Não deu para comparar as previsões agora/)).toBeInTheDocument();
+      expect(screen.getByRole("list", { name: /Chance de chuva/ })).toHaveTextContent("80%");
     });
 
     it("sem conseguir ler o cronograma não diz que está tudo bem", async () => {

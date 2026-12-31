@@ -172,7 +172,7 @@ export function ObraFormDialog({ open, onOpenChange, obra, onSaved }: Props) {
       let latitude: number | null = null;
       let longitude: number | null = null;
       try {
-        const geo = await geocodarCidade(`${end.city}, ${end.state}`);
+        const geo = await geocodarCidade(end.city, end.state);
         if (geo[0]) {
           latitude = geo[0].latitude;
           longitude = geo[0].longitude;

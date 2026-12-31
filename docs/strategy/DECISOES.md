@@ -11,6 +11,18 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-31 · Chuva na obra só vira aviso quando as previsões concordam
+
+**Decisão:** o aviso de chuva compara 4 modelos de previsão. Com 2 deles a Pilar diz "pode chover, acompanhe"; com 3 ou
+4, "chuva provável, decida". A conferência roda todo dia no servidor e abre a pendência sozinha, sem ninguém entrar na
+tela de Clima.
+
+Contexto: no teste com seis meses de dados em oito capitais, o aviso de um modelo só acertava 35% das vezes; com 3
+modelos, 73%. Sugerir data nova fica para depois. A Open-Meteo exige plano pago para uso comercial: contratar antes de
+ir para produção. Supera o aviso por chance de chuva das SPECs 040 e 216 (SPEC 225).
+
+---
+
 ## 2026-12-30 · Início: Hoje é o que fazer, Empresa é como vai
 
 **Decisão:** o Início tem menu lateral próprio; Hoje mostra só o que a pessoa precisa fazer, sem botão repetido por
