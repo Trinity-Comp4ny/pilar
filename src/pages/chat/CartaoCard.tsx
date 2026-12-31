@@ -55,7 +55,10 @@ export function CartaoCard({ index, draft, onConfirmar, onCancelar, onDesfazer }
   };
 
   const desfazer = async () => {
-    if (!draft.entityId) return;
+    if (!draft.entityId) {
+      toast.error("Não foi possível desfazer", { description: "Exclua pela tela correspondente." });
+      return;
+    }
     setDesfazendo(true);
     try {
       await onDesfazer(draft.runId, "cartao", draft.entityId);
@@ -103,7 +106,7 @@ export function CartaoCard({ index, draft, onConfirmar, onCancelar, onDesfazer }
   if (draft.status === "cancelado") {
     return (
       <div className="w-full max-w-md rounded-2xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-        Rascunho descartado.
+        {draft.desfeito ? "Criação desfeita." : "Rascunho descartado."}
       </div>
     );
   }

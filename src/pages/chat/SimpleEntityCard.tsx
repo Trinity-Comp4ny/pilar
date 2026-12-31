@@ -315,7 +315,10 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
   };
 
   const desfazer = async () => {
-    if (!draft.entityId) return;
+    if (!draft.entityId) {
+      toast.error("Não foi possível desfazer", { description: "Exclua pela tela correspondente." });
+      return;
+    }
     setDesfazendo(true);
     try {
       await onDesfazer(draft.runId, entidade, draft.entityId);
@@ -362,7 +365,7 @@ export function SimpleEntityCard({ index, draft, entidade, onConfirmar, onCancel
   if (draft.status === "cancelado") {
     return (
       <div className="w-full max-w-lg rounded-2xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-        Rascunho descartado.
+        {draft.desfeito ? "Criação desfeita." : "Rascunho descartado."}
       </div>
     );
   }

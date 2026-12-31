@@ -373,6 +373,35 @@ describe("useChat: rascunhos e ações", () => {
     });
   });
 
+  it.each([
+    "cliente",
+    "fornecedor",
+    "categoria",
+    "conta",
+    "centro_custo",
+    "pessoa",
+    "proposta",
+    "marco",
+    "disciplina",
+    "aditivo",
+  ] as const)("guarda o id devolvido pela RPC de %s", async (entidade) => {
+    h.rpc.mockResolvedValue({ data: { ok: true, [`${entidade}_id`]: "novo-1" }, error: null });
+    const { result } = await comRascunho(entidade);
+    await act(async () => {
+      await result.current.confirmarDraft("r1", entidade, {});
+    });
+    expect(result.current.messages[0].draft).toMatchObject({ status: "criado", entityId: "novo-1" });
+  });
+
+  it("desfazer disciplina exclui a linha (a tabela não tem deleted_at)", async () => {
+    const { result } = await comRascunho("disciplina");
+    await act(() => result.current.desfazer("r1", "disciplina", "d1"));
+    expect(h.softDelete).not.toHaveBeenCalled();
+    expect(h.calls[0]).toMatchObject({ table: "projeto_disciplinas", op: "delete" });
+    expect(h.calls[0].filters).toContainEqual(["eq", "id", "d1"]);
+    expect(result.current.messages[0].draft).toMatchObject({ status: "cancelado", desfeito: true });
+  });
+
   it("cancelar rascunho rejeita o run", async () => {
     const { result } = await comRascunho();
     await act(() => result.current.cancelarDraft("r1"));
