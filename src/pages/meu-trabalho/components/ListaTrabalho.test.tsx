@@ -7,6 +7,12 @@ import type { ColunasLista, ColunaLista } from "../colunas";
 import type { EtapaControls } from "./QuadroTrabalho";
 import { ListaTrabalho, SeletorColunas } from "./ListaTrabalho";
 
+// A ordem gravada tem teste próprio; aqui o grupo mostra o que recebe.
+const soltar = vi.fn();
+vi.mock("@/hooks/useOrdemQuadro", () => ({
+  useOrdemQuadro: () => ({ ordenar: (_: string, itens: unknown[]) => itens, soltar }),
+}));
+
 /**
  * Lista de Tarefas: grupos recolhíveis (Concluído recolhido na obra), colunas
  * escolhidas, células só leitura para disciplina, teclado na linha e o
@@ -92,6 +98,9 @@ function renderLista(props: Partial<Parameters<typeof ListaTrabalho>[0]> = {}) {
   render(
     <ListaTrabalho
       itens={ITENS}
+      todos={ITENS}
+      sort={{ key: "manual", dir: "asc" }}
+      onSort={vi.fn()}
       etapas={ETAPAS}
       pessoas={[]}
       projetos={[]}

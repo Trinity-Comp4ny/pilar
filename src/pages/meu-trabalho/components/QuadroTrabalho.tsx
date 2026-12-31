@@ -6,10 +6,9 @@ import { KANBAN_ADD_COLUMN_CLASSES, KANBAN_BOARD_CLASS } from "@/components/kanb
 import { KanbanColumn, KanbanDraggable } from "@/components/kanban/KanbanColumn";
 import { KanbanCardToque, KanbanMobile } from "@/components/kanban/KanbanMobile";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useOrdemQuadro } from "@/hooks/useOrdemQuadro";
+import { useOrdemTarefas } from "../useOrdemTarefas";
 import type { KanbanSort } from "@/lib/kanbanSort";
-import { TAREFAS_SORT_ACESSORES, TAREFAS_SORT_DA_ORDEM } from "../ordenacao";
-import { agruparPorEtapa, colunaDaEtapa, type ItemTrabalho } from "../useItensTrabalho";
+import { agruparPorEtapa, type ItemTrabalho } from "../useItensTrabalho";
 import type { Etapa } from "@/hooks/tarefas/useEtapas";
 import { corDaEtapa, CORES_ETAPA, type Prioridade } from "@/lib/tarefas/status";
 import { CardTrabalho } from "./CardTrabalho";
@@ -39,8 +38,6 @@ type Props = {
   onCriarNoGrupo?: (etapaId: string) => void;
   etapaControls: EtapaControls;
 };
-
-const chaveDoItem = (i: ItemTrabalho) => i.key;
 
 const LS_RECOLHIDAS = "pilar.meu-trabalho.quadro-recolhidas";
 
@@ -81,27 +78,11 @@ export function QuadroTrabalho({
       return next;
     });
   }, []);
-  const { ordenar, soltar } = useOrdemQuadro<ItemTrabalho>({
-    quadro: "tarefas",
-    sort,
-    setSort: onSort,
-    padrao: TAREFAS_SORT_DA_ORDEM,
-    acessores: TAREFAS_SORT_ACESSORES,
-    idDe: chaveDoItem,
-  });
+  const { ordenar, mover } = useOrdemTarefas({ sort, onSort, itens, todos, etapas, onMover });
   const grupos = useMemo(
     () => agruparPorEtapa(itens, etapas).map((g) => ({ ...g, itens: ordenar(g.chave, g.itens) })),
     [itens, etapas, ordenar]
   );
-
-  const mover = (key: string, etapaId: string, antesDe: string | null) => {
-    const item = itens.find((i) => i.key === key);
-    if (!item) return;
-    const origem = colunaDaEtapa(item, etapas);
-    const naColuna = todos.filter((i) => colunaDaEtapa(i, etapas) === etapaId);
-    soltar(etapaId, key, antesDe, naColuna);
-    if (origem !== etapaId) onMover(item, etapaId);
-  };
 
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId } = result;

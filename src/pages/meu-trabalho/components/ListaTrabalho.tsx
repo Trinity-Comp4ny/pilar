@@ -42,9 +42,15 @@ import { COLUNAS_ORDEM, COLUNA_LABEL, COLUNA_LARGURA, type ColunaLista, type Col
 import { EtiquetasCell, HorasCell, PrazoCell, PrioridadeCell, ProjetoCell, ResponsavelCell } from "./CelulasLista";
 import { ListaViva } from "@/components/motion/ListaViva";
 import { Recolhivel } from "@/components/motion/Recolhivel";
+import type { KanbanSort } from "@/lib/kanbanSort";
+import { useOrdemTarefas } from "../useOrdemTarefas";
 
 type Props = {
   itens: ItemTrabalho[];
+  /** Todos os itens, sem filtro (a ordem é guardada sobre o grupo inteiro). */
+  todos: ItemTrabalho[];
+  sort: KanbanSort;
+  onSort: (sort: KanbanSort) => void;
   etapas: Etapa[];
   pessoas: PessoaOpcao[];
   projetos: PessoaOpcao[];
@@ -408,6 +414,9 @@ function Linha({
 
 export function ListaTrabalho({
   itens,
+  todos,
+  sort,
+  onSort,
   etapas,
   pessoas,
   projetos,
@@ -429,7 +438,10 @@ export function ListaTrabalho({
   agrupar = "etapa",
 }: Props) {
   const porPrazo = agrupar === "prazo";
-  const grupos = porPrazo ? agruparPorPrazo(itens) : agruparPorEtapa(itens, etapas);
+  const { ordenar, mover } = useOrdemTarefas({ sort, onSort, itens, todos, etapas, onMover });
+  const grupos = porPrazo
+    ? agruparPorPrazo(itens)
+    : agruparPorEtapa(itens, etapas).map((g) => ({ ...g, itens: ordenar(g.chave, g.itens) }));
   // Grupos que o usuário inverteu em relação ao padrão (aberto, ou recolhido no grupo Concluído
   // quando `recolherConcluidas`). Guardar a inversão, e não o estado, evita esperar as etapas carregarem.
   const [invertidos, setInvertidos] = useState<Set<string>>(new Set());
@@ -456,10 +468,10 @@ export function ListaTrabalho({
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId } = result;
     if (!destination) return;
-    if (source.droppableId === destination.droppableId) return;
-    const item = itens.find((i) => i.key === draggableId);
-    if (!item) return;
-    onMover(item, destination.droppableId);
+    if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+    const grupo = grupos.find((g) => g.chave === destination.droppableId);
+    const outros = (grupo?.itens ?? []).map((i) => i.key).filter((k) => k !== draggableId);
+    mover(draggableId, destination.droppableId, outros[destination.index] ?? null);
   };
 
   return (
