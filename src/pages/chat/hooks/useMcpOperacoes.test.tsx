@@ -42,6 +42,7 @@ describe("MCP operation review", () => {
           id: "r6",
           result: { operacao: "criar_conta", titulo: "Inter", valor: 10, detalhe: "Inter", data: "2026-12-30" },
         },
+        { id: "r7", result: { operacao: "fechar_folha", titulo: "12/2026", dados: { mes: 12, ano: 2026 } } },
       ],
     });
     const { result } = renderHook(() => useMcpOperacoesPendencias(), { wrapper });
@@ -58,6 +59,7 @@ describe("MCP operation review", () => {
           detalhe: "Inter",
           data: "2026-12-30",
         },
+        { id: "r7", operacao: "fechar_folha", registro_id: "", titulo: "12/2026", mes: 12, ano: 2026 },
       ])
     );
   });

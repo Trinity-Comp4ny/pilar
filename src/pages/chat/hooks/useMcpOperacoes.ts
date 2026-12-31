@@ -14,7 +14,16 @@ export type PedidoOperacaoMcp = {
   valor?: number;
   detalhe?: string;
   data?: string;
+  /** Competência da folha. */
+  mes?: number;
+  ano?: number;
 };
+
+/** Mês e ano guardados no pedido de folha. */
+function competencia(dados: unknown) {
+  const d = (dados ?? {}) as Record<string, unknown>;
+  return { mes: Number(d.mes), ano: Number(d.ano) };
+}
 
 const CONVERSOES: OperacaoMcp[] = ["converter_lead", "converter_proposta", "convidar_portal"];
 
@@ -54,6 +63,7 @@ export function useMcpOperacoesPendencias() {
           ...(typeof r.valor === "number" ? { valor: r.valor } : {}),
           ...(typeof r.detalhe === "string" ? { detalhe: r.detalhe } : {}),
           ...(typeof r.data === "string" ? { data: r.data } : {}),
+          ...(operacao === "fechar_folha" ? competencia(r.dados) : {}),
         });
       }
       return pedidos;

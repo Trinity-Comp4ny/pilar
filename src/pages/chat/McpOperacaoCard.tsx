@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
+import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/format";
 import { tituloOperacao } from "@/lib/pedidosMcp";
 import { getSafeErrorMessage } from "@/lib/safeError";
@@ -37,7 +39,39 @@ const TEXTOS = {
     acao: "Criar aditivo",
     feito: "Aditivo criado",
   },
+  criar_pessoa: {
+    efeito: "A pessoa entra em Pessoas. CPF e PIS você completa lá.",
+    acao: "Cadastrar",
+    feito: "Pessoa cadastrada",
+  },
+  fechar_folha: {
+    efeito: "A folha do mês é fechada com estes valores. Para ajustar alguém, feche pela tela da Folha.",
+    acao: "Fechar folha",
+    feito: "Folha fechada",
+  },
 } as const;
+
+/** Folha: quantas pessoas e quanto, calculado aqui com a permissão de quem está na tela. */
+function useResumoFolha(pedido: PedidoOperacaoMcp) {
+  const money = useMoneyMask();
+  const ehFolha = pedido.operacao === "fechar_folha";
+  const previa = useQuery({
+    queryKey: ["folha-preview-pedido", pedido.mes, pedido.ano],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_folha_preview", { p_mes: pedido.mes!, p_ano: pedido.ano! });
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: ehFolha,
+  });
+  if (!ehFolha) return { texto: null, impede: false };
+  if (previa.isError) return { texto: "Não foi possível calcular a folha", impede: true };
+  if (!previa.data) return { texto: "Calculando a folha…", impede: true };
+  const n = previa.data.length;
+  if (n === 0) return { texto: "Nenhuma pessoa ativa para a folha", impede: true };
+  const total = previa.data.reduce((soma, l) => soma + Number(l.total_receber), 0);
+  return { texto: `${n} ${n === 1 ? "pessoa" : "pessoas"} · total ${money(total)}`, impede: false };
+}
 
 export function McpOperacaoCard({ pedido }: { pedido: PedidoOperacaoMcp }) {
   const [decisao, setDecisao] = useState<"aprovar" | "rejeitar" | null>(null);
@@ -45,8 +79,11 @@ export function McpOperacaoCard({ pedido }: { pedido: PedidoOperacaoMcp }) {
   const texto = TEXTOS[pedido.operacao];
   const titulo = tituloOperacao(pedido.operacao, pedido.titulo);
   const money = useMoneyMask();
+  const folha = useResumoFolha(pedido);
+  const valor = pedido.valor != null ? money(pedido.valor) : null;
   const resumo = [
-    pedido.valor != null ? money(pedido.valor) : null,
+    valor && pedido.operacao === "criar_pessoa" ? `Salário ${valor}` : valor,
+    folha.texto,
     pedido.detalhe,
     pedido.data ? `em ${formatDate(pedido.data)}` : null,
   ]
@@ -80,7 +117,7 @@ export function McpOperacaoCard({ pedido }: { pedido: PedidoOperacaoMcp }) {
           <Button variant="outline" size="sm" onClick={() => setDecisao("rejeitar")}>
             Rejeitar
           </Button>
-          <Button variant="brand" size="sm" onClick={() => setDecisao("aprovar")}>
+          <Button variant="brand" size="sm" disabled={folha.impede} onClick={() => setDecisao("aprovar")}>
             {texto.acao}
           </Button>
         </div>

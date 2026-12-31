@@ -3,7 +3,6 @@
 // Lado vazio é diferença conhecida e exige `falta`. O teste src/lib/catalogoAcoes.test.ts confere.
 export type AcaoDaPilar = { rotulo: string; chat: string[]; conector: string[]; falta?: string };
 
-const DADOS_PESSOAIS = "dado pessoal ou de folha: no conector depende de decisão do dono";
 
 export const CATALOGO: AcaoDaPilar[] = [
   { rotulo: "Lead", chat: ["lead"], conector: ["preparar_novo_lead", "preparar_etapa_lead"] },
@@ -55,8 +54,9 @@ export const CATALOGO: AcaoDaPilar[] = [
     conector: ["documento_criar", "documento_editar"],
   },
 
-  { rotulo: "Cadastrar pessoa", chat: ["pessoa"], conector: [], falta: DADOS_PESSOAIS },
-  { rotulo: "Folha", chat: ["folha"], conector: [], falta: DADOS_PESSOAIS },
+  // CPF e PIS não passam por app de IA: no conector, preenchem-se na tela.
+  { rotulo: "Cadastrar pessoa", chat: ["pessoa"], conector: ["preparar_pessoa"] },
+  { rotulo: "Folha", chat: ["folha"], conector: ["preparar_folha"] },
   { rotulo: "Conta e cartão", chat: ["conta", "cartao"], conector: ["preparar_cadastro_financeiro"] },
   { rotulo: "Marco e aditivo", chat: ["marco", "aditivo"], conector: ["preparar_cadastro_financeiro"] },
   {

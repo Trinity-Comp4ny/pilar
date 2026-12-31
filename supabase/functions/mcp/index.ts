@@ -70,6 +70,7 @@ import {
   executarOperacaoFinanceira,
   FERRAMENTA_BAIXA,
   FERRAMENTA_CADASTRO_FINANCEIRO,
+  FERRAMENTA_FOLHA,
 } from "./ferramenta-operacao-financeira.ts";
 import {
   cabecalhoNaoAutorizado,
@@ -301,7 +302,7 @@ serve(
     const cadastros = ferramentasCadastro(DOMINIOS.filter((d) => anunciaFerramenta(capacidades[d])));
     const operacoes = ferramentasOperacao(DOMINIOS.filter((d) => anunciaFerramenta(capacidades[d])));
     const nomesDeOperacao = operacoes.map((f) => f.name);
-    const deDinheiro = [FERRAMENTA_BAIXA, FERRAMENTA_CADASTRO_FINANCEIRO];
+    const deDinheiro = [FERRAMENTA_BAIXA, FERRAMENTA_CADASTRO_FINANCEIRO, FERRAMENTA_FOLHA];
     const nomesDeDinheiro = deDinheiro.map((f) => f.name);
     const ferramentas = [
       ...DESCRICOES,
