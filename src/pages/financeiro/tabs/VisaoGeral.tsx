@@ -58,7 +58,7 @@ function VisaoGeralSkeleton() {
               <Skeleton className="h-3 w-32" />
             </CardHeader>
             <CardContent>
-              <Skeleton className="h-[320px] w-full" />
+              <Skeleton className="h-80 w-full" />
             </CardContent>
           </Card>
         ))}

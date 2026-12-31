@@ -41,9 +41,9 @@ export function VencimentosCard({ vencimentos }: { vencimentos: FinanceiroVisao[
       {valor > 0 && (
         <span
           aria-hidden="true"
-          className="h-3 min-w-[3px] shrink-0 rounded-r"
+          className="h-3 shrink-0 rounded-r"
           // Guarda o lugar do valor ao lado: sem isso ele espreme só a barra maior e a proporção se perde.
-          style={{ width: `calc((100% - 104px) * ${valor / maior})`, background: cor }}
+          style={{ minWidth: 3, width: `calc((100% - 104px) * ${valor / maior})`, background: cor }}
         />
       )}
       <span className={cn("whitespace-nowrap text-xs tabular-nums", valor === 0 && "text-muted-foreground")}>
@@ -60,7 +60,11 @@ export function VencimentosCard({ vencimentos }: { vencimentos: FinanceiroVisao[
         <>
           <ul className="space-y-3">
             {vencimentos.map((v) => (
-              <li key={v.faixa} className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-3">
+              <li
+                key={v.faixa}
+                className="grid items-center gap-3"
+                style={{ gridTemplateColumns: "88px minmax(0, 1fr)" }}
+              >
                 <span
                   className={cn(
                     "text-[13px]",
@@ -133,7 +137,10 @@ export function ResultadoProjetosCard({ projetos, total }: { projetos: Financeir
                       background: `hsl(var(--chart-${negativo ? "danger" : "success"}))`,
                     }}
                   />
-                  <span className="absolute -inset-y-0.5 border-l border-ink-disabled" style={{ left: `${zero}%` }} />
+                  <span
+                    className="absolute border-l border-ink-disabled"
+                    style={{ top: -2, bottom: -2, left: `${zero}%` }}
+                  />
                 </div>
               </li>
             );
