@@ -49,7 +49,7 @@ RESET ROLE;
 
 SET LOCAL ROLE service_role;
 SELECT throws_ok($$SELECT pg_temp.preparar('marcar_recebido','{"id":"5c200000-0000-4000-8000-000000000052"}',2)$$,'22023',NULL,'não baixa o que já foi recebido');
-SELECT is(pg_temp.preparar('marcar_recebido','{"id":"5c200000-0000-4000-8000-000000000051","data":"2026-12-21"}',3)#>>'{mudanca,valor}','1500','o valor vem do banco');
+SELECT is(pg_temp.preparar('marcar_recebido','{"id":"5c200000-0000-4000-8000-000000000051","data":"2026-12-21"}',3)#>>'{mudanca,valor}','1500.00','o valor vem do banco');
 SELECT pg_temp.preparar('marcar_recebido','{"id":"5c200000-0000-4000-8000-000000000053"}',4);
 SELECT is(pg_temp.preparar('criar_conta','{"nome":"Conta MCP","banco":"Inter","saldo_inicial":10}',5)->>'status','pending_review','prepara a conta');
 RESET ROLE;
