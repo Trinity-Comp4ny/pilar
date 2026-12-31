@@ -138,9 +138,9 @@ const BUDGETS = {
   // 2026-12-30: 297,4 kB (era 297,1). Menu próprio do Início na lateral: o painel é lazy, mas a
   // chamada, a lista de preload dele e o aviso de favoritos somam ~0,2 kB ao chunk de entrada, e
   // staging já estava em 297,1 de 297,1.
-  // 2026-12-31: 297,6 kB (era 297,4). Histórico do chat no menu lateral (SPEC 225): a lista é lazy,
-  // mas abrir e fechar o painel dela fica na lateral, que vai no boot. Staging já estava no teto.
-  initialLoad: 297 * 1024 + 640,
+  // 2026-12-31: 298 kB (era 297,4). Histórico do chat no menu lateral (SPEC 225): a lista é lazy,
+  // mas abrir e fechar o painel dela fica na lateral, que vai no boot. 297,9 kB medidos no CI.
+  initialLoad: 298 * 1024,
   // Qualquer chunk individual (vendor-*, página lazy)
   perChunk: 600 * 1024,
   // Soma de todos JS gzipped — proxy pra peso total app

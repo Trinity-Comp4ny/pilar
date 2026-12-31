@@ -22,9 +22,9 @@ export function InicioDaConversa({ agente, onAgente, onPerguntar }: Props) {
 
   return (
     <div className="w-full">
-      <h1 className="text-center text-[26px] font-medium leading-tight tracking-tight text-ink md:text-3xl">
+      <h2 className="text-center text-[26px] font-medium leading-tight tracking-tight text-ink md:text-3xl">
         O que você precisa hoje?
-      </h1>
+      </h2>
       <p className="mt-2 text-center text-[15px] text-muted-foreground">
         Pergunte direto ou escolha quem do time ajuda.
       </p>
