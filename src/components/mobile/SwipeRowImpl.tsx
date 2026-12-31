@@ -1,16 +1,27 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Archive, CheckCheck } from "lucide-react";
+import { Archive, Check, CheckCheck, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { decidirDeslize, ehHorizontal, limitarDeslize } from "@/lib/gestos";
 import { haptico } from "@/lib/haptico";
 
+// `rotulo` é o que a ação é; `solte` completa "Solte para ..." quando soltar já executa.
 const TIPOS = {
-  lida: { rotulo: "Lida", icone: <CheckCheck className="h-4 w-4" />, className: "bg-chart-success" },
-  arquivar: { rotulo: "Arquivar", icone: <Archive className="h-4 w-4" />, className: "bg-primary" },
+  lida: { rotulo: "Lida", solte: "marcar", Icone: CheckCheck, className: "bg-chart-success text-white" },
+  arquivar: { rotulo: "Arquivar", solte: "arquivar", Icone: Archive, className: "bg-primary text-white" },
+  baixa: { rotulo: "Dar baixa", solte: "dar baixa", Icone: Check, className: "bg-brand text-ink" },
+  excluir: {
+    rotulo: "Excluir",
+    solte: "excluir",
+    Icone: Trash2,
+    className: "bg-destructive text-destructive-foreground",
+  },
 } as const;
 
-interface AcaoDeslize {
+export interface AcaoDeslize {
   tipo: keyof typeof TIPOS;
+  /** Troca o nome e o verbo do tipo (ex.: baixa vira "Receber"/"receber"). */
+  rotulo?: string;
+  solte?: string;
   onAcionar: () => void;
 }
 
@@ -36,6 +47,7 @@ export function SwipeRowImpl({ children, acaoEsquerda, acaoDireita, className }:
   const inicio = useRef<{ x: number; y: number } | null>(null);
   const travado = useRef(false);
   const passouLimiar = useRef(false);
+  const arrastou = useRef(false);
   const larguraEsq = acaoEsquerda ? LARGURA_ACAO : 0;
   const larguraDir = acaoDireita ? LARGURA_ACAO : 0;
 
@@ -46,6 +58,7 @@ export function SwipeRowImpl({ children, acaoEsquerda, acaoDireita, className }:
     inicio.current = { x: e.clientX, y: e.clientY };
     travado.current = false;
     passouLimiar.current = false;
+    arrastou.current = false;
   };
 
   const aoMover = (e: React.PointerEvent) => {
@@ -59,6 +72,7 @@ export function SwipeRowImpl({ children, acaoEsquerda, acaoDireita, className }:
       }
       if (!ehHorizontal(ddx, ddy)) return;
       travado.current = true;
+      arrastou.current = true;
       setSolto(false);
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     }
@@ -81,37 +95,55 @@ export function SwipeRowImpl({ children, acaoEsquerda, acaoDireita, className }:
 
   // Toque que virou arrasto não deve disparar o clique da linha ao soltar.
   const aoClicarCaptura = (e: React.MouseEvent) => {
-    if (travado.current) {
+    if (arrastou.current) {
+      arrastou.current = false;
       e.preventDefault();
       e.stopPropagation();
     }
   };
 
   const escolhida = dx > 0 ? acaoEsquerda : dx < 0 ? acaoDireita : undefined;
-  const mostrando = escolhida && TIPOS[escolhida.tipo];
+  const tipo = escolhida && TIPOS[escolhida.tipo];
+  // Armada: soltar agora executa. O texto muda junto com a vibração.
+  const armada = decidirDeslize(dx, larguraEsq, larguraDir) !== "volta";
 
   return (
     <div className={cn("relative overflow-hidden", className)}>
-      {mostrando && (
+      {escolhida && tipo && (
         <div
           aria-hidden
           className={cn(
-            "absolute inset-y-0 flex items-center gap-1.5 px-5 text-sm font-medium text-white",
-            dx > 0 ? "left-0 justify-start" : "right-0 justify-end",
-            mostrando.className
+            "absolute inset-y-0 flex overflow-hidden",
+            dx > 0 ? "left-0" : "right-0 justify-end",
+            tipo.className
           )}
           style={{ width: Math.abs(dx) + 1 }}
         >
-          {mostrando.icone}
-          <span className="whitespace-nowrap">{mostrando.rotulo}</span>
+          {/* Largura fixa presa à borda: o texto vai sendo descoberto, sem reflow. */}
+          <div className="flex w-20 shrink-0 flex-col items-center justify-center gap-0.5 text-center text-xs font-semibold leading-tight">
+            <tipo.Icone
+              className={cn(
+                "h-4 w-4 transition-[scale,opacity] duration-150 motion-reduce:transition-none",
+                armada ? "scale-125" : "opacity-70"
+              )}
+            />
+            {armada ? (
+              <>
+                <span>Solte para</span>
+                <span>{escolhida.solte ?? tipo.solte}</span>
+              </>
+            ) : (
+              <span>{escolhida.rotulo ?? tipo.rotulo}</span>
+            )}
+          </div>
         </div>
       )}
       <div
-        className="relative touch-pan-y bg-background"
-        style={{
-          transform: `translate3d(${dx}px,0,0)`,
-          transition: solto ? "transform 0.2s ease-out" : "none",
-        }}
+        className={cn(
+          "relative touch-pan-y bg-background",
+          solto && "transition-transform duration-200 ease-out motion-reduce:transition-none"
+        )}
+        style={{ transform: `translate3d(${dx}px,0,0)` }}
         onPointerDown={aoTocar}
         onPointerMove={aoMover}
         onPointerUp={aoSoltar}

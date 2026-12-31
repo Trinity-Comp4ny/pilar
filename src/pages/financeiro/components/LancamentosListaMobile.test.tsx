@@ -9,6 +9,11 @@ import { LancamentosListaMobile } from "./LancamentosListaMobile";
 // texto de apoio, deslizar para revelar "Marcar pago", toque/teclado abrem o
 // detalhe, estados de carregando/vazio e "Carregar mais".
 
+// O gesto real, sem o carregamento sob demanda (que só existe em tela de toque).
+vi.mock("@/components/mobile/SwipeRow", async () => ({
+  SwipeRow: (await import("@/components/mobile/SwipeRowImpl")).SwipeRowImpl,
+}));
+
 function lanc(p: Partial<Lancamento>): Lancamento {
   return {
     id: "d-1",
@@ -56,6 +61,7 @@ function setup(p: Partial<Props> = {}) {
     isOverdue,
     onOpen: vi.fn(),
     onMarkPaid: vi.fn(),
+    onDelete: vi.fn(),
     hasNextPage: false,
     isFetchingNextPage: false,
     onLoadMore: vi.fn(),
@@ -67,6 +73,15 @@ function setup(p: Partial<Props> = {}) {
 
 const nb = (s: string | null | undefined) => (s ?? "").replace(/\u00a0/g, " ");
 const linha = (descricao: string) => screen.getByRole("button", { name: new RegExp(`^${descricao},`) });
+
+/** Arrasta a linha com o dedo e solta: direita dá baixa, esquerda exclui. */
+function deslizar(linha: HTMLElement, lado: "direita" | "esquerda", distancia = 100) {
+  const el = linha.parentElement as HTMLElement;
+  const toque = { pointerType: "touch", pointerId: 1, clientY: 10 };
+  fireEvent.pointerDown(el, { ...toque, clientX: 200 });
+  fireEvent.pointerMove(el, { ...toque, clientX: lado === "direita" ? 200 + distancia : 200 - distancia });
+  fireEvent.pointerUp(el, toque);
+}
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -161,14 +176,16 @@ describe("LancamentosListaMobile: agrupamento e conteúdo", () => {
     expect(nb(reserva.textContent)).toContain("⇄R$ 700,00");
   });
 
-  it("transferência, já paga ou sem permissão: sem ação de marcar", () => {
-    setup({
+  it("transferência ou já paga: deslizar para a direita não dá baixa", () => {
+    const p = setup({
       items: [
         lanc({ id: "a", tipo: "transferencia", descricao: "Reserva" }),
         lanc({ id: "b", status: "Pago", descricao: "Paga" }),
       ],
     });
-    expect(screen.queryByText("Marcar pago")).not.toBeInTheDocument();
+    deslizar(linha("Reserva"), "direita");
+    deslizar(linha("Paga"), "direita");
+    expect(p.onMarkPaid).not.toHaveBeenCalled();
   });
 });
 
@@ -184,59 +201,40 @@ describe("LancamentosListaMobile: toque, teclado e deslizar", () => {
     expect(p.onOpen).toHaveBeenCalledWith(l);
   });
 
-  it("deslizar para a esquerda revela a ação; tocar nela marca e fecha", () => {
+  it("direita dá baixa e esquerda pede exclusão, sem abrir o detalhe", () => {
     const l = lanc({});
     const p = setup({ items: [l] });
-    const row = linha("Aluguel");
-    const acao = screen.getByText("Marcar pago").closest("button") as HTMLButtonElement;
-    expect(acao).toHaveAttribute("aria-hidden", "true");
-
-    fireEvent.pointerDown(row, { clientX: 200, clientY: 10, pointerId: 1 });
-    fireEvent.pointerMove(row, { clientX: 100, clientY: 12, pointerId: 1 });
-    expect(row.style.transform).toBe("translateX(-100px)");
-    fireEvent.pointerUp(row, { clientX: 100, clientY: 12, pointerId: 1 });
-    expect(row.style.transform).toBe("translateX(-112px)");
-    expect(acao).toHaveAttribute("aria-hidden", "false");
-    // O clique que segue o arraste não abre o detalhe.
-    fireEvent.click(row);
-    expect(p.onOpen).not.toHaveBeenCalled();
-
-    fireEvent.click(acao);
+    deslizar(linha("Aluguel"), "direita");
     expect(p.onMarkPaid).toHaveBeenCalledWith(l);
-    expect(row.style.transform).toBe("translateX(0px)");
-  });
-
-  it("deslize curto volta ao lugar; toque com a linha aberta só fecha", () => {
-    const p = setup({ items: [lanc({})] });
-    const row = linha("Aluguel");
-    fireEvent.pointerDown(row, { clientX: 200, clientY: 10 });
-    fireEvent.pointerMove(row, { clientX: 170, clientY: 10 });
-    fireEvent.pointerUp(row);
-    expect(row.style.transform).toBe("translateX(0px)");
-    fireEvent.click(row); // consome o "moveu"
-
-    // Abre de novo e depois toca: fecha sem abrir o detalhe.
-    fireEvent.pointerDown(row, { clientX: 200, clientY: 10 });
-    fireEvent.pointerMove(row, { clientX: 50, clientY: 10 });
-    fireEvent.pointerCancel(row);
-    expect(row.style.transform).toBe("translateX(-112px)");
-    fireEvent.click(row); // consome o "moveu" do arraste
-    fireEvent.click(row);
-    expect(row.style.transform).toBe("translateX(0px)");
+    fireEvent.click(linha("Aluguel")); // clique que sobra do arraste
+    deslizar(linha("Aluguel"), "esquerda");
+    expect(p.onDelete).toHaveBeenCalledWith(l);
+    fireEvent.click(linha("Aluguel"));
     expect(p.onOpen).not.toHaveBeenCalled();
+    fireEvent.click(linha("Aluguel"));
+    expect(p.onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it("movimento vertical ou pequeno é rolagem/toque, não arraste", () => {
-    const p = setup({ items: [lanc({})] });
-    const row = linha("Aluguel");
-    fireEvent.pointerMove(row, { clientX: 0, clientY: 0 }); // sem pointerdown: ignora
-    fireEvent.pointerUp(row); // sem pointerdown: ignora
-    fireEvent.pointerDown(row, { clientX: 200, clientY: 10 });
-    fireEvent.pointerMove(row, { clientX: 197, clientY: 10 });
-    fireEvent.pointerMove(row, { clientX: 180, clientY: 80 });
-    fireEvent.pointerUp(row);
-    expect(row.style.transform).toBe("translateX(0px)");
-    fireEvent.click(row);
-    expect(p.onOpen).toHaveBeenCalledTimes(1);
+  it("durante o gesto diz o que acontece ao soltar", () => {
+    setup({ items: [lanc({ tipo: "receita", descricao: "Honorários" })] });
+    const el = linha("Honorários").parentElement as HTMLElement;
+    const toque = { pointerType: "touch", pointerId: 1, clientY: 10 };
+    fireEvent.pointerDown(el, { ...toque, clientX: 200 });
+    fireEvent.pointerMove(el, { ...toque, clientX: 240 });
+    expect(screen.getByText("Receber")).toBeInTheDocument();
+    fireEvent.pointerMove(el, { ...toque, clientX: 300 });
+    expect(screen.getByText("Solte para")).toBeInTheDocument();
+    expect(screen.getByText("receber")).toBeInTheDocument();
+  });
+
+  it("sem permissão de edição, ou taxa do cartão, não há gesto", () => {
+    const p = setup({ items: [lanc({})], canEdit: false });
+    deslizar(linha("Aluguel"), "direita");
+    deslizar(linha("Aluguel"), "esquerda");
+    expect(p.onMarkPaid).not.toHaveBeenCalled();
+    expect(p.onDelete).not.toHaveBeenCalled();
+    const q = setup({ items: [lanc({ descricao: "Taxa", taxa_de_receita_id: "r-1" })] });
+    deslizar(linha("Taxa"), "esquerda");
+    expect(q.onDelete).not.toHaveBeenCalled();
   });
 });

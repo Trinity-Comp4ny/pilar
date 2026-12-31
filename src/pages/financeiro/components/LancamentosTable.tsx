@@ -375,6 +375,7 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
           isOverdue={isOverdue}
           onOpen={setDetailTarget}
           onMarkPaid={(l) => void setStatus(l, l.tipo === "receita" ? "Recebido" : "Pago")}
+          onDelete={setDeleteTarget}
           hasNextPage={!!paginated.hasNextPage}
           isFetchingNextPage={paginated.isFetchingNextPage}
           onLoadMore={() => void paginated.fetchNextPage()}
@@ -639,9 +640,11 @@ export function LancamentosTable({ resumo, filters, onFiltersChange, onMutated, 
         title={`Excluir ${deleteTarget?.tipo === "receita" ? "receita" : deleteTarget?.tipo === "transferencia" ? "transferência" : "despesa"}`}
         itemName={deleteTarget?.descricao || undefined}
         description={
-          deleteTarget?.grupo_parcela
-            ? "Esta é uma parcela de um grupo. Apenas esta parcela será excluída. Dá para desfazer logo em seguida."
-            : "Dá para desfazer logo em seguida, pelo aviso que aparece."
+          deleteTarget?.tipo === "transferencia"
+            ? "A transferência sai das duas contas. Esta exclusão não tem desfazer."
+            : deleteTarget?.grupo_parcela
+              ? "Esta é uma parcela de um grupo. Apenas esta parcela será excluída. Dá para desfazer logo em seguida."
+              : "Dá para desfazer logo em seguida, pelo aviso que aparece."
         }
         confirmText="Excluir"
         variant="destructive"
