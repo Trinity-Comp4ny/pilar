@@ -7,10 +7,12 @@ import { MemoryRouter } from "react-router-dom";
 
 const h = vi.hoisted(() => ({
   admin: true,
+  semAcesso: [] as unknown[],
   definir: vi.fn(async (_: unknown) => {}),
   historico: vi.fn((_: unknown) => {}),
 }));
 vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: h.admin, isImpersonating: false }) }));
+vi.mock("@/hooks/useConfirmacoesSemAcesso", () => ({ useConfirmacoesSemAcesso: () => ({ data: h.semAcesso }) }));
 vi.mock("@/hooks/useAgentesServicos", () => ({
   useAgentesServicos: () => ({
     data: [
@@ -37,6 +39,7 @@ const montar = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>
 describe("ServicosTab", () => {
   beforeEach(() => {
     h.admin = true;
+    h.semAcesso = [];
     h.definir.mockClear();
   });
 
@@ -57,6 +60,12 @@ describe("ServicosTab", () => {
     expect(SERVICOS.cobranca.autonomia).toBe("Com aprovação");
     montar(<ServicosTab />);
     expect(screen.getByText("Não cobra atraso nem escreve a fornecedor sem aprovação.")).toBeInTheDocument();
+  });
+
+  it("avisa quando há disciplina sem responsável com acesso", () => {
+    h.semAcesso = [{ id: "1" }, { id: "2" }];
+    montar(<ServicosTab />);
+    expect(screen.getByRole("link", { name: "2 sem responsável com acesso" })).toBeInTheDocument();
   });
 
   it("quem não é administrador vê, mas não muda", () => {

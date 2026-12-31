@@ -5,7 +5,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
-SELECT plan(28);
+SELECT plan(34);
 
 CREATE FUNCTION pg_temp.como(p_id text) RETURNS void LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims', json_build_object('sub', p_id, 'role', 'authenticated')::text, true);
@@ -107,6 +107,20 @@ SELECT is((SELECT status FROM public.agente_pendencias WHERE referencia_id = 'a1
 SELECT public.agente_servico_definir('acompanhamento', true);
 SELECT public.agente_pendencias_varrer('a1770000-0000-0000-0000-0000000000a1');
 SELECT is((SELECT status FROM public.agente_pendencias WHERE referencia_id = 'a1770000-0000-0000-0000-00000000c001'), 'resolvida', 'retomado: volta a acompanhar');
+
+-- Responsável sem acesso: a pergunta vai para os administradores, e a previsão pode ser recusada.
+INSERT INTO public.projeto_disciplinas (id, projeto_id, nome, status, data_fim, updated_at) VALUES
+  ('a1770000-0000-0000-0000-00000000d004', 'a1770000-0000-0000-0000-00000000f001', 'Incêndio', 'Em Andamento', current_date + 2, now() - interval '20 days');
+SELECT is(public.confirmacao_tecnica_gerar('a1770000-0000-0000-0000-0000000000a1'), 1, 'sem responsável com acesso também é perguntada');
+SELECT is((SELECT pedido_a FROM public.disciplina_confirmacoes WHERE disciplina_id = 'a1770000-0000-0000-0000-00000000d004'), NULL::uuid, 'o pedido fica com os administradores');
+SELECT is((SELECT count(*)::int FROM public.notificacoes WHERE referencia_tipo = 'confirmacao_sem_acesso' AND destinatario_id = 'a1770000-0000-0000-0000-000000000001'), 1, 'o administrador recebe um resumo');
+SELECT set_config('role', 'authenticated', true);
+SELECT public.disciplina_confirmar('a1770000-0000-0000-0000-00000000d004', 'em_andamento', current_date + 20);
+SELECT lives_ok($$SELECT public.disciplina_previsao_recusar((SELECT id FROM public.disciplina_confirmacoes WHERE disciplina_id = 'a1770000-0000-0000-0000-00000000d004'))$$, 'manter o prazo');
+SELECT results_eq($$SELECT previsao, resposta FROM public.disciplinas_evidencias() WHERE disciplina_id = 'a1770000-0000-0000-0000-00000000d004'$$,
+  $$VALUES (NULL::date, 'em_andamento')$$, 'a previsão recusada some, a resposta fica');
+SELECT pg_temp.como('a1770000-0000-0000-0000-000000000003');
+SELECT throws_ok($$SELECT public.disciplina_previsao_recusar(gen_random_uuid())$$, '42501', NULL, 'previsão alheia não é recusada');
 
 SELECT * FROM finish();
 ROLLBACK;
