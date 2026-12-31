@@ -605,6 +605,9 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
       ) : visao === "lista" ? (
         <ListaTrabalho
           itens={itensOrdenados}
+          todos={itens}
+          sort={ordem}
+          onSort={setOrdem}
           etapas={etapas ?? []}
           pessoas={pessoas ?? []}
           projetos={projetos ?? []}
