@@ -676,7 +676,8 @@ test.describe("agentes", () => {
 
   test("agentes-inicio", async ({ page }) => {
     await abrir(page, "/agentes");
-    await expect(page.getByRole("heading", { name: "O que você precisa hoje?" })).toBeVisible();
+    // O título não serve de espera: a máscara de datas troca o "hoje" dele.
+    await expect(page.getByRole("group", { name: "Time de agentes" })).toBeVisible();
     await expect(page).toHaveScreenshot("agentes-inicio.png", opcoes(page));
   });
 
