@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { Settings } from "lucide-react";
@@ -189,6 +189,29 @@ describe("AppSidebar", () => {
     await user.click(screen.getByRole("button", { name: "Projetos" }));
     await user.click(screen.getByRole("button", { name: "Fixar menu aberto" }));
     expect(h.sidebar.setOpen).toHaveBeenCalledWith(true);
+  });
+
+  it("tela estreita: Agentes abre o painel das conversas, que fecha quando a página escolhe", async () => {
+    h.sidebar.state = "collapsed";
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1320);
+    h.nav = navPadrao({ currentPath: "/agentes", routeModule: null });
+    renderSidebar("/agentes");
+    const user = userEvent.setup();
+    const fixar = () => screen.queryByRole("button", { name: "Fixar menu aberto" });
+    await user.click(screen.getByRole("link", { name: /^Agentes/ }));
+    expect(fixar()).toBeInTheDocument();
+
+    // Menu aberto a partir do painel (portal no body) não conta como clique fora.
+    const menu = document.body.appendChild(document.createElement("div"));
+    menu.setAttribute("role", "menu");
+    await user.click(menu);
+    expect(fixar()).toBeInTheDocument();
+
+    menu.setAttribute("role", "presentation");
+    menu.setAttribute("data-fecha-painel", "");
+    menu.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await waitFor(() => expect(fixar()).not.toBeInTheDocument());
+    menu.remove();
   });
 
   it("selecionar módulo com painel aberto não mexe no painel", async () => {

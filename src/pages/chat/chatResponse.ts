@@ -6,6 +6,7 @@ export type ChatResponse =
       sessionId: string;
       tipo: "resposta";
       resposta: string;
+      mensagemId?: string;
       sugerir?: string;
       completar?: Completar[];
       agentes: AgenteMeta[];
@@ -42,6 +43,7 @@ export type ChatResponse =
 /** O que acompanha o texto de uma resposta de consulta. */
 export const extras = (r: Extract<ChatResponse, { tipo: "resposta" }>) => ({
   agentes: r.agentes,
+  mensagemId: r.mensagemId,
   sugerir: r.sugerir,
   completar: r.completar,
 });

@@ -11,6 +11,14 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-31 · O chat dos agentes no padrão dos bons apps de conversa
+
+**Decisão:** o chat tem histórico com título no menu lateral, caixa que acompanha o teclado, ações discretas embaixo da
+mensagem e o time de agentes à vista; formulário do chat e do app saem da mesma fonte, nunca de duas listas de campos.
+
+Contexto: protótipo aprovado pelo dono. Primeira entrega: visual, teclado, histórico e ações (SPEC 225). Segunda:
+arquivos no chat e formulários compartilhados.
+
 ## 2026-12-30 · Início: Hoje é o que fazer, Empresa é como vai
 
 **Decisão:** o Início tem menu lateral próprio; Hoje mostra só o que a pessoa precisa fazer, sem botão repetido por

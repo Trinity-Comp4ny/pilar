@@ -123,6 +123,8 @@ export async function investigar(o: {
   /** Consultas de uma investigação anterior do mesmo turno (não se repetem). */
   jaFeitas?: Observacao[];
   aoObservar?: (obs: Observacao) => void;
+  /** Antes de cada rodada, com o que vai ser consultado. */
+  aoConsultar?: (chamadas: { ferramenta: string; args: Record<string, unknown> }[]) => void;
 }): Promise<ResultadoInvestigacao> {
   const maxPassos = o.maxPassos ?? MAX_PASSOS;
   const observacoes: Observacao[] = [];
@@ -145,6 +147,7 @@ export async function investigar(o: {
     const novas = pedidas.filter((c) => !feitas.has(chaveDaChamada(c.ferramenta, c.args)));
     if (novas.length === 0) break;
     for (const c of novas) feitas.add(chaveDaChamada(c.ferramenta, c.args));
+    o.aoConsultar?.(novas);
 
     const rodada = await Promise.all(
       novas.map(async (c): Promise<Observacao> => {

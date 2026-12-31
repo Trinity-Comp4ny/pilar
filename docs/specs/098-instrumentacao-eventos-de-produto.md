@@ -114,7 +114,7 @@ dia a dia, sem o qual o funil de ativação para no projeto e a adoção por mó
 | `ia_acao_confirmada`     | ação proposta pela IA executada             | `operacao`                   |
 | `ia_acao_cancelada`      | ação proposta pela IA cancelada             | `operacao`                   |
 | `ia_sugestao_usada`      | clicou numa pergunta sugerida no chat vazio | `do_escritorio`              |
-| `ia_resposta_avaliada`   | disse se a resposta ajudou                  | `util`                       |
+| `ia_resposta_avaliada`   | disse se a resposta ajudou                  | `util`, `motivo`             |
 | `ia_cadastro_completado` | preencheu dado que faltava pela conversa    | `campo`, `quantidade`        |
 | `relatorio_exportado`    | exportação em Relatórios                    | `formato`, `tipo`            |
 

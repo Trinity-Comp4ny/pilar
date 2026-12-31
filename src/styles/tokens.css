@@ -47,6 +47,11 @@
   --c-modulo-projetos-strong: 212 53% 34%;
   --c-modulo-obra-fill: 32 78% 86%;
   --c-modulo-obra-strong: 28 66% 32%;
+  /* Comercial e Equipe completam o time de agentes do chat. */
+  --c-modulo-comercial-fill: 49 81% 84%;
+  --c-modulo-comercial-strong: 44 72% 26%;
+  --c-modulo-equipe-fill: 263 57% 91%;
+  --c-modulo-equipe-strong: 262 35% 40%;
 
   /* Greens */
   --c-green-50: 138 76% 97%;
@@ -185,6 +190,10 @@
   --modulo-projetos-strong: var(--c-modulo-projetos-strong);
   --modulo-obra: var(--c-modulo-obra-fill);
   --modulo-obra-strong: var(--c-modulo-obra-strong);
+  --modulo-comercial: var(--c-modulo-comercial-fill);
+  --modulo-comercial-strong: var(--c-modulo-comercial-strong);
+  --modulo-equipe: var(--c-modulo-equipe-fill);
+  --modulo-equipe-strong: var(--c-modulo-equipe-strong);
 
   /* ── Gradientes ───────────────────────────────────────────── */
   --gradient-primary: linear-gradient(135deg, hsl(var(--c-ink-900)), hsl(var(--c-ink-800)));

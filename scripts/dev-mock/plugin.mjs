@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { atenderChat } from "./chat.mjs";
 import {
   agentesRpcs,
   metasRpcs,
@@ -74,6 +75,7 @@ export function supabaseMock() {
         const send = (status, body, extra = {}) =>
           res.writeHead(status, { ...cors, ...extra }).end(JSON.stringify(body));
 
+        if (atenderChat(req, res, url, cors)) return;
         if (url.pathname.startsWith("/auth/v1/user")) return send(200, session.user);
         if (url.pathname.startsWith("/auth/v1/")) return send(200, session);
         if (url.pathname.endsWith("/rpc/get_google_agenda_status"))
