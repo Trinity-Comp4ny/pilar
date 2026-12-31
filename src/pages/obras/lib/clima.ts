@@ -13,6 +13,18 @@
 
 import { z } from "zod";
 import { monitoring } from "@/lib/monitoring";
+import { UF_NOME } from "@/pages/obras/estimativa/lib";
+// A mesma conta da rotina diária (clima-obras-cron): tela e fila de pendências não divergem na regra.
+import {
+  acordoPorDia,
+  DIAS_DE_AVISO,
+  nivelDeChuva,
+  parametrosDeChuva,
+  type AcordoChuva,
+  type NivelChuva,
+} from "../../../../supabase/functions/_shared/chuva";
+
+export { DIAS_DE_AVISO };
 
 const GEO_BASE = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_BASE = "https://api.open-meteo.com/v1/forecast";
@@ -176,15 +188,27 @@ function montarRotulo(nome: string, admin1?: string | null, pais?: string | null
   return [nome, admin1, pais].filter(Boolean).join(", ");
 }
 
+const semAcento = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+
 /**
- * Busca locais por "cidade" ou "cidade, estado". Retorna vários resultados para
- * o usuário desambiguar. Se um estado é informado, os que casam vêm primeiro.
+ * Busca locais por "cidade" ou "cidade, estado" (nome ou sigla). Retorna vários resultados
+ * para o usuário desambiguar. Se um estado é informado, os que casam vêm primeiro; se é um
+ * estado brasileiro, a busca fica no Brasil.
  */
 export async function buscarLocais(consulta: string): Promise<LocalGeo[]> {
   const [nomeRaw, ufRaw] = consulta.split(",").map((s) => s.trim());
   const nome = nomeRaw ?? "";
   if (nome.length < 2) return [];
-  const url = `${GEO_BASE}?name=${encodeURIComponent(nome)}&count=10&language=pt&format=json`;
+  const estado = nomeDoEstado(ufRaw);
+  // Nome repetido no país ("Bom Jesus" existe em mais de dez estados): sem ampliar a lista,
+  // a cidade do estado pedido pode nem vir.
+  const alcance = estado ? "&count=100&countryCode=BR" : "&count=10";
+  const url = `${GEO_BASE}?name=${encodeURIComponent(nome)}${alcance}&language=pt&format=json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error("Falha ao buscar a cidade");
   const raw = await res.json();
@@ -202,20 +226,36 @@ export async function buscarLocais(consulta: string): Promise<LocalGeo[]> {
     pais: r.country ?? null,
     rotulo: montarRotulo(r.name, r.admin1, r.country),
   }));
-  if (ufRaw) {
-    const uf = ufRaw.toLowerCase();
-    locais.sort((a, b) => {
-      const am = (a.admin1 ?? "").toLowerCase().includes(uf) ? 0 : 1;
-      const bm = (b.admin1 ?? "").toLowerCase().includes(uf) ? 0 : 1;
-      return am - bm;
-    });
-  }
-  return locais;
+  if (!ufRaw) return locais;
+  // Igualdade para estado conhecido: "Mato Grosso" não pode casar com "Mato Grosso do Sul".
+  const casa = (l: LocalGeo) => (estado ? noEstado(l, estado) : semAcento(l.admin1 ?? "").includes(semAcento(ufRaw)));
+  return [...locais.filter(casa), ...locais.filter((l) => !casa(l))].slice(0, 10);
 }
 
-/** Compat: primeira coordenada de uma cidade (usado no geocode do CEP da obra). */
-export async function geocodarCidade(nome: string): Promise<LocalGeo[]> {
-  return buscarLocais(nome);
+/** "RS" ou "rio grande do sul" → "Rio Grande do Sul"; o que não é estado brasileiro → null. */
+function nomeDoEstado(uf: string | undefined): string | null {
+  if (!uf) return null;
+  const alvo = semAcento(uf);
+  const achado = Object.entries(UF_NOME).find(
+    ([sigla, nome]) => sigla.toLowerCase() === alvo || semAcento(nome) === alvo
+  );
+  return achado?.[1] ?? null;
+}
+
+const noEstado = (l: LocalGeo, estado: string) => semAcento(l.admin1 ?? "") === semAcento(estado);
+
+/**
+ * Coordenada da cidade da obra, a partir do CEP. Com estado, só devolve cidade daquele
+ * estado: sem coordenada a obra fica sem previsão, com a errada ela recebe a chuva de outro lugar.
+ */
+export async function geocodarCidade(cidade: string, uf?: string | null): Promise<LocalGeo[]> {
+  const locais = await buscarLocais(uf ? `${cidade}, ${uf}` : cidade);
+  const estado = nomeDoEstado(uf ?? undefined);
+  if (!estado) return locais;
+  const doEstado = locais.filter((l) => noEstado(l, estado));
+  // A busca é aproximada ("Santa Luzia" traz "Luziânia"): o nome exato vem primeiro.
+  const exato = (l: LocalGeo) => semAcento(l.nome) === semAcento(cidade);
+  return [...doEstado.filter(exato), ...doEstado.filter((l) => !exato(l))];
 }
 
 export interface CondicaoAtual {
@@ -241,6 +281,8 @@ export interface DiaPrevisao {
   uvMax: number;
   nascer: string | null;
   ocaso: string | null;
+  /** O que os quatro modelos dizem do dia. Ausente fora do alcance deles ou se a consulta falhou. */
+  acordo?: AcordoChuva;
 }
 
 export interface HoraPrevisao {
@@ -291,7 +333,26 @@ export interface Previsao {
   horas: HoraPrevisao[];
 }
 
-/** Clima atual + previsão horária (hoje) + diária (14 dias) para uma coordenada. */
+/**
+ * Acordo dos quatro modelos por dia. Falha não derruba a previsão: devolve vazio e a tela diz
+ * que não conseguiu cruzar, em vez de concluir "sem chuva".
+ */
+async function buscarAcordo(latitude: number, longitude: number): Promise<Map<string, AcordoChuva>> {
+  try {
+    const res = await fetch(`${FORECAST_BASE}?${parametrosDeChuva([{ latitude, longitude }])}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const raw = (await res.json()) as { daily?: Record<string, unknown> } | null;
+    const acordo = acordoPorDia(raw?.daily);
+    if (acordo.length === 0)
+      reportShapeMismatch("buscarAcordo", "open-meteo-modelos", "sem os campos dos modelos", raw);
+    return new Map(acordo.map((a) => [a.data, a]));
+  } catch (err) {
+    monitoring.addBreadcrumb("clima_modelos_falhou", { motivo: err instanceof Error ? err.message : "erro" });
+    return new Map();
+  }
+}
+
+/** Clima atual + previsão horária (hoje) + diária (16 dias) para uma coordenada. */
 export async function buscarPrevisao(latitude: number, longitude: number): Promise<Previsao> {
   const params = new URLSearchParams({
     latitude: String(latitude),
@@ -304,7 +365,10 @@ export async function buscarPrevisao(latitude: number, longitude: number): Promi
     timezone: "auto",
     forecast_days: "16",
   });
-  const res = await fetch(`${FORECAST_BASE}?${params.toString()}`);
+  const [res, acordos] = await Promise.all([
+    fetch(`${FORECAST_BASE}?${params.toString()}`),
+    buscarAcordo(latitude, longitude),
+  ]);
   if (!res.ok) throw new Error("Falha ao buscar a previsão");
   const raw = await res.json();
   const parsed = forecastResponseSchema.safeParse(raw);
@@ -335,6 +399,7 @@ export async function buscarPrevisao(latitude: number, longitude: number): Promi
       uvMax: Math.round(d.uv_index_max[i] ?? 0),
       nascer: d.sunrise[i] ?? null,
       ocaso: d.sunset[i] ?? null,
+      acordo: acordos.get(data),
     });
   });
 
@@ -394,13 +459,20 @@ export function horaDaChuva(horas: ReadonlyArray<HoraPrevisao>, hoje: string): s
   return h ? `${Number(h.hora.slice(11, 13))}h` : null;
 }
 
-/** Dias com chuva relevante (prob >= 60% ou código de chuva/tempestade). */
+/** Os quatro modelos foram cruzados para esta previsão? */
+export const cruzouModelos = (dias: ReadonlyArray<DiaPrevisao>) => dias.some((d) => d.acordo);
+
+/**
+ * Dias com chuva relevante: ao menos dois modelos concordam. Só quando não deu para cruzar
+ * vale a previsão única (prob >= 60% ou código de chuva/tempestade).
+ */
 export function diasComChuva(dias: DiaPrevisao[]): DiaPrevisao[] {
+  if (cruzouModelos(dias)) return dias.filter((d) => d.acordo && nivelDeChuva(d.acordo.modelos));
   return dias.filter((d) => d.chuvaProb >= 60 || climaPorCodigo(d.code).chuva);
 }
 
 /** Vento forte para obra (içamento/andaime/grua): rajada/vento máx >= 50 km/h. */
-export const VENTO_FORTE_KMH = 50;
+const VENTO_FORTE_KMH = 50;
 
 export interface Historico {
   totalDias: number;
@@ -497,55 +569,62 @@ export interface AlertaClima {
   titulo: string;
   /** Tipo de sensibilidade da tarefa. */
   tipo: string;
-  /** Primeiro dia de risco dentro da janela da tarefa ("YYYY-MM-DD"). */
+  /** Dia de maior risco dentro da janela da tarefa, o primeiro em caso de empate ("YYYY-MM-DD"). */
   data: string;
   motivo: "chuva" | "vento";
-  /** Texto pronto: "chuva forte (85%)" ou "vento 55 km/h". */
+  /** Chuva: "possivel" pede acompanhar, "provavel" pede decidir. Vento: null. */
+  nivel: NivelChuva | null;
+  /** Texto pronto: "3 de 4 previsões indicam chuva, cerca de 18 mm" ou "vento 55 km/h". */
   detalhe: string;
 }
 
 /** Tipos cuja restrição é vento (içamento/grua); o resto é sensível a chuva. */
 const TIPOS_SENSIVEIS_VENTO = new Set(["icamento"]);
 
+const detalheDaChuva = (a: AcordoChuva) => `${a.modelos} de ${a.total} previsões indicam chuva, cerca de ${a.mm} mm`;
+
 /**
- * Cruza tarefas sensíveis a clima com a previsão diária e devolve, por tarefa,
- * o PRIMEIRO dia dentro da janela (data_inicio→prazo) que viola a condição:
- * - chuva: probabilidade ≥ `chuvaProbMin` (padrão 60%) OU código de chuva/tempestade;
- * - vento (içamento): vento máx ≥ `ventoMaxKmh` (padrão VENTO_FORTE_KMH).
+ * Cruza tarefas sensíveis a clima com os próximos dias (DIAS_DE_AVISO) e devolve, por tarefa,
+ * o dia que mais ameaça a janela (data_inicio→prazo):
+ * - chuva: acordo entre os quatro modelos (SPEC 226), chuva provável na frente da possível;
+ * - vento (içamento): primeiro dia com vento máx ≥ VENTO_FORTE_KMH.
  * Puro e sem rede. Tarefa concluída, sem tipo ou sem janela não gera alerta.
  * Datas em "YYYY-MM-DD" comparam corretamente como string.
  */
 export function alertasClimaTarefas(
   tarefas: ReadonlyArray<TarefaSensivel>,
-  dias: ReadonlyArray<DiaPrevisao>,
-  opts?: { chuvaProbMin?: number; ventoMaxKmh?: number }
+  dias: ReadonlyArray<DiaPrevisao>
 ): AlertaClima[] {
-  const chuvaProbMin = opts?.chuvaProbMin ?? 60;
-  const ventoMaxKmh = opts?.ventoMaxKmh ?? VENTO_FORTE_KMH;
   const alertas: AlertaClima[] = [];
+  const proximos = dias.slice(0, DIAS_DE_AVISO);
 
   for (const t of tarefas) {
     if (!t.sensivel_clima || t.status === "concluida") continue;
-    if (!t.data_inicio || !t.prazo) continue;
+    const { data_inicio: de, prazo: ate } = t;
+    if (!de || !ate) continue;
 
-    const porVento = TIPOS_SENSIVEIS_VENTO.has(t.sensivel_clima);
-    const dia = dias.find((d) => {
-      if (d.data < t.data_inicio! || d.data > t.prazo!) return false;
-      if (porVento) return d.ventoMax >= ventoMaxKmh;
-      return d.chuvaProb >= chuvaProbMin || climaPorCodigo(d.code).chuva;
-    });
-    if (!dia) continue;
+    const janela = proximos.filter((d) => d.data >= de && d.data <= ate);
+    const base = { tarefaId: t.id, titulo: t.titulo, tipo: t.sensivel_clima };
 
-    alertas.push({
-      tarefaId: t.id,
-      titulo: t.titulo,
-      tipo: t.sensivel_clima,
-      data: dia.data,
-      motivo: porVento ? "vento" : "chuva",
-      detalhe: porVento
-        ? `vento ${dia.ventoMax} km/h`
-        : `${climaPorCodigo(dia.code).label.toLowerCase()} (${dia.chuvaProb}%)`,
-    });
+    if (TIPOS_SENSIVEIS_VENTO.has(t.sensivel_clima)) {
+      const dia = janela.find((d) => d.ventoMax >= VENTO_FORTE_KMH);
+      if (dia)
+        alertas.push({ ...base, data: dia.data, motivo: "vento", nivel: null, detalhe: `vento ${dia.ventoMax} km/h` });
+      continue;
+    }
+
+    const acordos = janela.flatMap((d) => (d.acordo ? [d.acordo] : []));
+    const pior =
+      acordos.find((a) => nivelDeChuva(a.modelos) === "provavel") ??
+      acordos.find((a) => nivelDeChuva(a.modelos) === "possivel");
+    if (pior)
+      alertas.push({
+        ...base,
+        data: pior.data,
+        motivo: "chuva",
+        nivel: nivelDeChuva(pior.modelos),
+        detalhe: detalheDaChuva(pior),
+      });
   }
   return alertas;
 }
@@ -581,3 +660,9 @@ export async function nomeDaCoordenada(latitude: number, longitude: number): Pro
     return "Minha localização";
   }
 }
+
+/** Começo da frase do aviso; a tela completa com a data. */
+export const resumoDoAlerta = (a: AlertaClima) => {
+  if (a.motivo === "vento") return `${a.detalhe} em`;
+  return a.nivel === "provavel" ? "chuva provável em" : "pode chover em";
+};

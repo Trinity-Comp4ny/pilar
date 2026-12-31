@@ -61,6 +61,13 @@ function fatosDe(p: Pendencia): Fato[] {
   if (atraso > 0) fatos.push({ texto: `${plural(atraso, "dia", "dias")} de atraso`, tom: "perigo" });
   else if (paraVencer !== null) fatos.push({ texto: `Vence em ${plural(paraVencer, "dia", "dias")}`, tom: "aviso" });
 
+  const modelos = num(d.modelos_chuva);
+  const modelosTotal = num(d.modelos_total);
+  const chuva = num(d.chuva_mm);
+  if (modelos !== null && modelosTotal !== null)
+    fatos.push({ texto: `${modelos} de ${modelosTotal} previsões indicam chuva`, tom: "aviso" });
+  if (chuva !== null) fatos.push({ texto: `Cerca de ${chuva} mm` });
+
   const etapa = num(d.etapa);
   const total = num(d.etapa_total);
   if (etapa !== null && total !== null) fatos.push({ texto: `Etapa ${etapa} de ${total}` });

@@ -104,6 +104,97 @@ describe("buscarLocais", () => {
   });
 });
 
+describe("cidade no estado certo", () => {
+  const cidade = (name: string, admin1: string, latitude: number) => ({
+    name,
+    admin1,
+    latitude,
+    longitude: -50,
+    country: "Brasil",
+  });
+
+  it("sigla do CEP acha a cidade do estado, não a primeira homônima", async () => {
+    const f = respondeCom({
+      results: [cidade("Bom Jesus", "Piauí", -9.07), cidade("Bom Jesus", "Rio Grande do Sul", -28.67)],
+    });
+    const r = await geocodarCidade("Bom Jesus", "RS");
+    expect(r.map((l) => l.latitude)).toEqual([-28.67]);
+    expect(f.mock.calls[0][0]).toContain("countryCode=BR");
+  });
+
+  it("sem a cidade no estado, fica sem coordenada em vez de usar a de outro", async () => {
+    respondeCom({ results: [cidade("Bom Jesus", "Piauí", -9.07)] });
+    expect(await geocodarCidade("Bom Jesus", "SP")).toEqual([]);
+  });
+
+  it("Mato Grosso não casa com Mato Grosso do Sul e o nome exato vem primeiro", async () => {
+    respondeCom({
+      results: [
+        cidade("Santa Luzia", "Mato Grosso do Sul", 1),
+        cidade("Luziânia", "Mato Grosso", 2),
+        cidade("Santa Luzia", "Mato Grosso", 3),
+      ],
+    });
+    expect((await geocodarCidade("santa luzia", "MT")).map((l) => l.latitude)).toEqual([3, 2]);
+  });
+
+  it("na busca à mão o estado só ordena", async () => {
+    respondeCom({ results: [cidade("Palmas", "Tocantins", 1), cidade("Palmas", "Paraná", 2)] });
+    expect((await buscarLocais("Palmas, PR")).map((l) => l.latitude)).toEqual([2, 1]);
+  });
+});
+
+describe("buscarPrevisao: acordo dos modelos", () => {
+  const principal = {
+    daily: {
+      time: ["2026-01-01"],
+      weather_code: [1],
+      temperature_2m_max: [30],
+      temperature_2m_min: [20],
+      precipitation_probability_max: [90],
+      precipitation_sum: [1],
+      wind_speed_10m_max: [10],
+      uv_index_max: [5],
+      sunrise: [],
+      sunset: [],
+    },
+  };
+  const modelos = {
+    daily: {
+      time: ["2026-01-01"],
+      precipitation_sum_ecmwf_ifs025: [10],
+      precipitation_sum_gfs_seamless: [20],
+      precipitation_sum_icon_seamless: [0],
+      precipitation_sum_gem_seamless: [null],
+    },
+  };
+  const responder = (doModelos: () => Promise<unknown>) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        url.includes("models=") ? doModelos() : Promise.resolve({ ok: true, json: async () => principal })
+      )
+    );
+
+  it("junta o acordo ao dia", async () => {
+    responder(async () => ({ ok: true, json: async () => modelos }));
+    expect((await buscarPrevisao(1, 2)).dias[0].acordo).toEqual({ data: "2026-01-01", modelos: 2, total: 3, mm: 15 });
+  });
+
+  it("falha nos modelos não derruba a previsão nem vira 'sem chuva'", async () => {
+    responder(async () => ({ ok: false, status: 429 }));
+    const p = await buscarPrevisao(1, 2);
+    expect(p.dias).toHaveLength(1);
+    expect(p.dias[0].acordo).toBeUndefined();
+  });
+
+  it("campo dos modelos que mudou de nome é reportado", async () => {
+    responder(async () => ({ ok: true, json: async () => ({ daily: { time: ["2026-01-01"] } }) }));
+    await buscarPrevisao(1, 2);
+    expect(monitoring.captureException).toHaveBeenCalled();
+  });
+});
+
 describe("buscarPrevisao: falhas e defaults", () => {
   it("HTTP com erro lança", async () => {
     respondeCom({}, false);

@@ -907,7 +907,18 @@ export function tabelas(nLeads) {
         null,
         56000,
       ],
-    ].map(([id, area, severidade, titulo, detalhe, tipo, acao_sugerida, valor]) => ({
+      [
+        "ap4",
+        "obra",
+        "high",
+        "Chuva provável: Revestimento da fachada",
+        "Domingo, 03/01 · Obra Edifício Horizonte. Decida se mantém a etapa ou muda a data.",
+        "clima_chuva_provavel",
+        null,
+        null,
+        { modelos_chuva: 3, modelos_total: 4, chuva_mm: 18 },
+      ],
+    ].map(([id, area, severidade, titulo, detalhe, tipo, acao_sugerida, valor, dados]) => ({
       id,
       empresa_id: EMPRESA,
       area,
@@ -916,7 +927,7 @@ export function tabelas(nLeads) {
       detalhe,
       tipo,
       acao_sugerida,
-      dados: valor ? { valor } : {},
+      dados: dados ?? (valor ? { valor } : {}),
       link: area === "obra" ? "/obras" : "/propostas",
       status: "aberta",
       primeira_deteccao: "2026-12-18T09:00:00Z",

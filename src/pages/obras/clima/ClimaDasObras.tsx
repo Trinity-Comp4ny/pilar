@@ -8,29 +8,52 @@ import { dataLocalIso } from "@/lib/registrosObra";
 import { cn } from "@/lib/utils";
 import { usePrevisao, useTarefasSensiveis, type TarefaSensivelDaObra } from "@/pages/obras/hooks/useAlertasClima";
 import type { ObraResumo } from "@/pages/obras/hooks/useObras";
-import { alertasClimaTarefas, climaPorCodigo, type AlertaClima, type DiaPrevisao } from "@/pages/obras/lib/clima";
+import {
+  alertasClimaTarefas,
+  climaPorCodigo,
+  cruzouModelos,
+  DIAS_DE_AVISO,
+  resumoDoAlerta,
+  type AlertaClima,
+  type DiaPrevisao,
+} from "@/pages/obras/lib/clima";
 import { corClima, diaMes, diaSemana, iconeClima } from "./visual";
 
-/** Alcance da previsão: o mesmo dos 16 dias do detalhe. */
-const DIAS_PREVISTOS = 16;
 /** Cada cartão busca uma previsão; o resto entra quando a pessoa pede. */
 const POR_VEZ = 12;
 
+/** A barra mostra a mesma conta do aviso; sem os quatro modelos, sobra a chance de chuva de um só. */
+function medida(d: DiaPrevisao, cruzou: boolean) {
+  if (!cruzou) return { altura: d.chuvaProb, texto: `${d.chuvaProb}%`, leitura: `${d.chuvaProb}% de chance` };
+  if (!d.acordo) return { altura: 0, texto: "-", leitura: "sem dado" };
+  const { modelos, total } = d.acordo;
+  return { altura: (modelos / total) * 100, texto: `${modelos}/${total}`, leitura: `${modelos} de ${total} previsões` };
+}
+
 function BarrasDeChuva({ dias, emRisco }: { dias: DiaPrevisao[]; emRisco: ReadonlySet<string> }) {
+  const cruzou = cruzouModelos(dias);
   return (
-    <ol className="grid grid-cols-7 gap-1.5" aria-label="Chance de chuva nos próximos 7 dias">
-      {dias.map((d) => (
-        <li key={d.data} className="flex flex-col items-center gap-1 text-xs tabular-nums text-muted-foreground">
-          <span>{diaSemana(d.data)}</span>
-          <span aria-hidden className="flex h-10 w-full items-end overflow-hidden rounded-control bg-muted">
-            <span
-              className={cn("w-full", emRisco.has(d.data) ? "bg-attention" : "bg-info/60")}
-              style={{ height: `${d.chuvaProb}%` }}
-            />
-          </span>
-          <span className={cn(emRisco.has(d.data) && "font-medium text-attention-strong")}>{d.chuvaProb}%</span>
-        </li>
-      ))}
+    <ol
+      className="grid grid-cols-7 gap-1.5"
+      aria-label={cruzou ? "Previsões que indicam chuva nos próximos 7 dias" : "Chance de chuva nos próximos 7 dias"}
+    >
+      {dias
+        .map((d) => ({ ...d, ...medida(d, cruzou) }))
+        .map((d) => (
+          <li key={d.data} className="flex flex-col items-center gap-1 text-xs tabular-nums text-muted-foreground">
+            <span>{diaSemana(d.data)}</span>
+            <span aria-hidden className="flex h-10 w-full items-end overflow-hidden rounded-control bg-muted">
+              <span
+                className={cn("w-full", emRisco.has(d.data) ? "bg-attention" : "bg-info/60")}
+                style={{ height: `${d.altura}%` }}
+              />
+            </span>
+            <span aria-hidden className={cn(emRisco.has(d.data) && "font-medium text-attention-strong")}>
+              {d.texto}
+            </span>
+            <span className="sr-only">{d.leitura}</span>
+          </li>
+        ))}
     </ol>
   );
 }
@@ -43,8 +66,8 @@ function AvisoDaObra({ alertas, onVer }: { alertas: AlertaClima[]; onVer: () => 
       <p className="flex gap-2 text-ink">
         <Icone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-attention-strong" />
         <span>
-          <span className="font-medium">{primeiro.titulo}</span>: {primeiro.detalhe} em {diaSemana(primeiro.data)}{" "}
-          {diaMes(primeiro.data)}.
+          <span className="font-medium">{primeiro.titulo}</span>: {resumoDoAlerta(primeiro)} {diaSemana(primeiro.data)}{" "}
+          {diaMes(primeiro.data)}.{primeiro.motivo === "chuva" && ` ${primeiro.detalhe}.`}
           {outros.length > 0 &&
             ` Mais ${outros.length} ${outros.length === 1 ? "etapa" : "etapas"} em risco nos próximos dias.`}
         </span>
@@ -116,9 +139,11 @@ function CartaoDaObra({
             <p className="text-xs text-muted-foreground">
               {semTarefas
                 ? "Não deu para conferir as etapas do cronograma."
-                : tarefas.length > 0
-                  ? "O tempo não atrapalha as etapas sensíveis dos próximos dias."
-                  : "Nenhuma etapa sensível ao clima marcada para os próximos dias."}
+                : tarefas.length > 0 && !cruzouModelos(data.dias)
+                  ? "Não deu para comparar as previsões agora. Volte daqui a pouco."
+                  : tarefas.length > 0
+                    ? "O tempo não atrapalha as etapas sensíveis dos próximos 7 dias."
+                    : "Nenhuma etapa sensível ao clima marcada para os próximos 7 dias."}
             </p>
           )}
         </>
@@ -133,7 +158,7 @@ export function ClimaDasObras({ obras, onAbrir }: { obras: ObraResumo[]; onAbrir
   const agora = new Date();
   const { data, isLoading, isError } = useTarefasSensiveis(
     dataLocalIso(agora),
-    dataLocalIso(addDays(agora, DIAS_PREVISTOS - 1))
+    dataLocalIso(addDays(agora, DIAS_DE_AVISO - 1))
   );
 
   const porObra = useMemo(() => {
@@ -168,8 +193,9 @@ export function ClimaDasObras({ obras, onAbrir }: { obras: ObraResumo[]; onAbrir
         </Button>
       )}
       <p className="text-xs text-muted-foreground">
-        As barras mostram a chance de chuva. O aviso cruza a previsão com as etapas marcadas como sensíveis ao clima no
-        cronograma da obra.
+        As barras mostram quantas das 4 previsões consultadas indicam chuva de 5 mm ou mais no dia. Com 2 delas, pode
+        chover; com 3 ou 4, a chuva é provável. O aviso vale para as etapas marcadas como sensíveis ao clima no
+        cronograma e também aparece em Pendências.
       </p>
     </div>
   );
