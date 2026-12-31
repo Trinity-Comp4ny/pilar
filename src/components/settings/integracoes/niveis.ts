@@ -44,7 +44,10 @@ export const GRUPOS: { nome: string; linhas: Linha[] }[] = [
   },
   {
     nome: "Obras e equipe",
-    linhas: [linha("obras", "Obras e compras", "obras"), linha("pessoas", "Pessoas", "pessoas", { nota: "Cadastro novo você aprova na Pilar" })],
+    linhas: [
+      linha("obras", "Obras e compras", "obras"),
+      linha("pessoas", "Pessoas", "pessoas", { nota: "Cadastro novo você aprova na Pilar" }),
+    ],
   },
   {
     nome: "Financeiro",
