@@ -83,4 +83,16 @@ describe("McpOperacaoCard", () => {
     expect(await screen.findByText("Não foi possível calcular a folha")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Fechar folha" })).toBeDisabled();
   });
+
+  it("closes the dialog and says why when the server refuses", async () => {
+    revisar.mockRejectedValue({ message: "O registro mudou depois do pedido" });
+    render(<McpOperacaoCard pedido={pedido} />);
+    await userEvent.click(screen.getByRole("button", { name: "Enviar convite" }));
+    const [, confirmar] = screen.getAllByRole("button", { name: "Enviar convite", hidden: true });
+    await userEvent.click(confirmar);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(toastMock.error).toHaveBeenCalledWith("Não foi possível concluir o pedido", {
+      description: expect.stringMatching(/pode já ter sido baixado/),
+    });
+  });
 });
