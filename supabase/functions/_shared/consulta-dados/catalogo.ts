@@ -215,6 +215,37 @@ export const FONTES: Record<string, Fonte> = {
       custo_hora: reais(undefined, { zeroEhFalta: true }),
     },
   },
+  confirmacoes_de_disciplina: {
+    titulo: "confirmações de disciplina",
+    singular: "confirmação de disciplina",
+    area: "projetos",
+    descricao:
+      "Pedidos de confirmação da situação das disciplinas e as respostas: quem está sem responder, o que foi respondido e a previsão informada.",
+    tabela: "disciplina_confirmacoes",
+    modulo: "projetos",
+    rotulo: "disciplina",
+    link: doProjeto,
+    colunasDoLink: ["origem", "pedido_a", "encerrado_em"],
+    pais: [{ coluna: "projeto_id", relacao: "projetos" }],
+    orientacao:
+      "Só consulta: responder é feito na Pilar (Pendências para o administrador, Tarefas para o responsável). Situação aguardando = pedido feito e ainda sem resposta.",
+    campos: {
+      disciplina: nome("disciplinas", "disciplina_id"),
+      projeto: nome("projetos", "projeto_id"),
+      situacao: opcao(["aguardando", "respondida", "encerrada"], "id", {
+        calcular: (_, __, cru) => (cru.respondido_em ? "respondida" : cru.encerrado_em ? "encerrada" : "aguardando"),
+      }),
+      com_quem: opcao(["administrador", "responsavel"], "id", {
+        descricao: "administrador = o responsável não tem acesso à Pilar",
+        calcular: (_, __, cru) =>
+          cru.origem !== "pilar" ? "responsavel" : cru.pedido_a ? "responsavel" : "administrador",
+      }),
+      pedido_em: data(),
+      respondido_em: data(),
+      resposta: opcao(["a_fazer", "em_andamento", "em_revisao", "concluida", "bloqueada", "nao_sei"]),
+      previsao_informada: data("previsao"),
+    },
+  },
   tarefas: {
     titulo: "tarefas",
     singular: "tarefa",
