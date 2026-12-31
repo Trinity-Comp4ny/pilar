@@ -74,6 +74,23 @@ export const FERRAMENTA_CADASTRO_FINANCEIRO: DescricaoFerramenta = {
   annotations: ANOTACOES,
 };
 
+export const FERRAMENTA_FOLHA: DescricaoFerramenta = {
+  name: "preparar_folha",
+  title: "Preparar fechamento da folha",
+  description: `Prepara fechar a folha de um mês. Nenhum salário é enviado ao app: os valores são calculados e aparecem só na Pilar, na aprovação. ${NADA_MUDOU}`,
+  inputSchema: {
+    type: "object",
+    properties: {
+      mes: { type: "integer", minimum: 1, maximum: 12 },
+      ano: { type: "integer", minimum: 2000, maximum: 2100 },
+      chave_requisicao: uuid,
+    },
+    required: ["mes", "ano", "chave_requisicao"],
+    additionalProperties: false,
+  },
+  annotations: ANOTACOES,
+};
+
 const t = z.string().trim().min(1).max(300);
 const n = z.number().nonnegative().max(1_000_000_000);
 const d = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -142,6 +159,10 @@ const cadastro = z.discriminatedUnion("tipo", [
     })
     .strict(),
 ]);
+
+const folha = z
+  .object({ mes: z.number().int().min(1).max(12), ano: z.number().int().min(2000).max(2100), chave_requisicao: id })
+  .strict();
 
 type Identidade = { empresaId: string; usuarioId: string; clientId: string | null; sessionId: string | null };
 type Opcao = { id: string; nome: string; valor?: number; vencimento?: string };
@@ -249,6 +270,12 @@ export async function executarOperacaoFinanceira(
         ...(e.data.quantidade && operacao === "quitar_parcela" ? { quantidade: e.data.quantidade } : {}),
         ...(contaId ? { conta_id: contaId } : {}),
       };
+    } else if (nome === FERRAMENTA_FOLHA.name) {
+      const e = folha.safeParse(argumentos);
+      if (!e.success) return resultadoErro("Informe mes, ano e chave_requisicao, sem campos extras.");
+      operacao = "fechar_folha";
+      chave = e.data.chave_requisicao;
+      dados = { mes: e.data.mes, ano: e.data.ano };
     } else {
       const e = cadastro.safeParse(argumentos);
       if (!e.success) return resultadoErro("Dados inválidos. Confira os campos obrigatórios do tipo, sem extras.");

@@ -23,6 +23,8 @@ const OPERACOES_MCP = {
   criar_cartao: "Criar cartão",
   criar_marco: "Criar marco",
   criar_aditivo: "Criar aditivo",
+  criar_pessoa: "Cadastrar pessoa",
+  fechar_folha: "Fechar folha",
 } as const;
 export type OperacaoMcp = keyof typeof OPERACOES_MCP;
 

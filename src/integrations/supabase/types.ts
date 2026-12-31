@@ -15652,6 +15652,10 @@ export type Database = {
         }
         Returns: Json
       }
+      mcp_operacao_preparar_pessoa: {
+        Args: { p_dados: Json; p_quem: Json; p_session_id: string }
+        Returns: Json
+      }
       mcp_operacao_registrar: {
         Args: {
           p_chave: string
