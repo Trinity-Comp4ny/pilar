@@ -2,6 +2,7 @@
 // Espelha useEtapas.ts (tarefa), com uma diferença: o `bucket` é obrigatório e
 // vale um dos 6 status canônicos (ProjectStatus). O projetos.status deriva do
 // bucket via trigger no banco, então as regras de negócio seguem intactas.
+import { ordemOtimista } from "@/lib/ordemOtimista";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -100,7 +101,7 @@ export function useProjetoEtapaMutations() {
         if (error) throw error;
       }
     },
-    onSuccess: invalidate,
+    ...ordemOtimista(qc, KEY),
   });
 
   // ON DELETE RESTRICT: o banco recusa apagar coluna com projeto dentro; o front

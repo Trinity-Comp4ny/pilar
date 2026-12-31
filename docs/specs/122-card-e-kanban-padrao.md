@@ -53,6 +53,10 @@ os espaços; raio, padding, posição das peças e rótulos vêm do componente.
    padrão da tela. Soltar com outra ordenação ligada volta o quadro para a ordem manual e avisa.
    No celular, os cards abrem uma vaga enquanto o dedo arrasta. O quadro de Projetos no celular
    usa as mesmas colunas (etapas) do computador.
+7. **Atalhos do quadro** (31/12): o menu da coluna existe também no celular; toda coluna aberta tem
+   "Adicionar" no pé (Ganho, Perdido e Concluída ficam sem); o menu do card manda para o topo ou o
+   fim; no celular a coluna recolhe; no computador a coluna se arrasta pelo cabeçalho. A Lista de
+   Tarefas usa a mesma ordem do quadro. Limite de cards por coluna ficou de fora (decisão do dono).
 
 ## Critérios de aceite
 
