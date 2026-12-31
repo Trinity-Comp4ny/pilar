@@ -18,7 +18,13 @@ const TELAS_DE_ENTRADA = [
   "src/pages/cliente/ClienteConvite.tsx",
   "src/pages/campo/CampoConvite.tsx",
   "src/pages/convidado/EsqueciSenhaConvidado.tsx",
+  "src/pages/oauth/Autorizar.tsx",
+  "src/components/AccountRecoveryScreen.tsx",
+  "src/pages/NotFound.tsx",
 ];
+
+/** Só espera: a tela inteira é o véu da marca, sem casco nem legenda visível. */
+const TELAS_SO_DE_ESPERA = ["src/pages/AuthCallback.tsx"];
 
 const raiz = process.cwd();
 
@@ -31,10 +37,17 @@ function fontes(dir: string): string[] {
 }
 
 describe("telas de entrada", () => {
-  it.each(TELAS_DE_ENTRADA)("%s usa o pilar, sem vídeo", (rel) => {
+  it.each(TELAS_DE_ENTRADA)("%s usa o casco único, sem vídeo nem casco à mão", (rel) => {
     const fonte = readFileSync(join(raiz, rel), "utf8");
-    expect(fonte).toMatch(/<(AuthShell|PainelPilar)\b/);
+    expect(fonte).toMatch(/<AuthShell\b/);
+    expect(fonte).not.toMatch(/landing-grain|<PainelPilar\b|<Logo\b/);
     expect(fonte).not.toContain("<video");
+  });
+
+  it.each(TELAS_SO_DE_ESPERA)("%s mostra só o véu", (rel) => {
+    const fonte = readFileSync(join(raiz, rel), "utf8");
+    expect(fonte).toMatch(/<EntryVeil\b/);
+    expect(fonte).not.toMatch(/<(Logo|BusyMark|PageLoader)\b/);
   });
 
   it("o login diz a frase da marca", () => {

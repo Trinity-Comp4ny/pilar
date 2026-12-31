@@ -120,6 +120,18 @@ describe("tela de autorização do conector (SPEC 151)", () => {
     expect(screen.queryByRole("button", { name: "Permitir acesso" })).not.toBeInTheDocument();
   });
 
+  it("as esperas (carregando o pedido e voltando ao app) são só o véu", async () => {
+    oauth.approveAuthorization.mockResolvedValue({
+      data: { redirect_url: "https://chatgpt.com/cb?code=1" },
+      error: null,
+    });
+    renderPage();
+    expect(screen.getByTestId("veu")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Permitir acesso" }));
+    expect(await screen.findByTestId("veu")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("pedido expirado ou inválido mostra o erro", async () => {
     oauth.getAuthorizationDetails.mockResolvedValue({ data: null, error: { message: "not found" } });
     renderPage();

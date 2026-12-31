@@ -46,7 +46,7 @@ async function irAoPasso(n: 3 | 4) {
   await user.click(screen.getByRole("button", { name: /Já tenho o app instalado/ }));
   await user.click(screen.getByRole("button", { name: /Estou com o app pronto/ }));
   if (n === 4) {
-    await user.click(await screen.findByRole("button", { name: /Escanei o QR Code/ }));
+    await user.click(await screen.findByRole("button", { name: "Escaneei o QR Code" }));
   }
   return user;
 }
@@ -68,6 +68,23 @@ beforeEach(() => {
 });
 
 describe("MfaSetupPage", () => {
+  it("a barra de passos e o pilar acompanham o avanço", async () => {
+    const { container } = renderPage();
+    const montadas = () => container.querySelectorAll('[data-montada="true"]').length;
+    expect(screen.getByRole("progressbar", { name: "Passos da verificação em duas etapas" })).toHaveAttribute(
+      "aria-valuetext",
+      "Etapa 1 de 5: Instalar o app"
+    );
+    expect(montadas()).toBe(1);
+    await irAoPasso(4);
+    expect(screen.getByText("Etapa 4 de 5")).toBeInTheDocument();
+    expect(montadas()).toBe(3);
+    digitar("123456");
+    await screen.findByTestId("backup-codes");
+    // Completo: três caneluras, ábaco e capitel.
+    expect(montadas()).toBe(5);
+  });
+
   it("quem já tem 2FA verificado é mandado ao início sem recriar fator", async () => {
     h.listFactors.mockResolvedValue({ data: { totp: [{ id: "x", status: "verified" }] } });
     renderPage();
@@ -207,9 +224,9 @@ describe("MfaSetupPage", () => {
     renderPage();
     const user = await irAoPasso(4);
     await user.click(screen.getByRole("button", { name: /Voltar para o QR Code/ }));
-    await user.click(await screen.findByRole("button", { name: "← Voltar" }));
+    await user.click(await screen.findByRole("button", { name: "Voltar" }));
     expect(screen.getByRole("button", { name: /Estou com o app pronto/ })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "← Voltar" }));
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
     expect(screen.getByRole("button", { name: /Já tenho o app instalado/ })).toBeInTheDocument();
   });
 });

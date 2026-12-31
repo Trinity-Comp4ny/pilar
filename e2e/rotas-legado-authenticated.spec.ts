@@ -55,6 +55,6 @@ test.describe("Links antigos (React Router 7)", () => {
   test("rota inexistente com sessão mostra a 404", async ({ page }) => {
     await page.goto("/gestao/nao-existe");
     await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Ir para o Dashboard" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ir para o Início" })).toBeVisible();
   });
 });

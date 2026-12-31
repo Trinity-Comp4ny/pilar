@@ -10,8 +10,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { toast } from "sonner";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { analytics } from "@/lib/analytics";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Building2, Globe, Hash, Mail } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Building2 } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -20,7 +20,6 @@ import {
   type CompanySetupFormData,
   type CompanySetupFormInput,
 } from "@/schemas";
-import { Logo } from "@/components/Logo";
 import { BusyMark } from "@/components/motion/BusyMark";
 import { EtapasProgress } from "@/components/onboarding/EtapasProgress";
 import { cn } from "@/lib/utils";
@@ -34,7 +33,8 @@ import { dorPrincipalDe, type RespostasOnboarding } from "@/lib/onboarding/dores
 import type { PlanoOnboarding } from "@/lib/onboarding/plano";
 import { ROTA_TRAZER, primeiroPasso } from "@/lib/onboarding/personalizacao";
 import { aplicarPersonalizacao } from "@/lib/onboarding/aplicar";
-import { PainelPilar } from "@/components/auth/PainelPilar";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { TituloAuth, VoltarAuth, botaoAuth, campoAuth } from "@/components/auth/campos";
 
 type Etapa = "escritorio" | "wizard";
 
@@ -253,172 +253,107 @@ export default function CompanySetup() {
   }
 
   return (
-    <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
-      <div className="w-full lg:w-1/2 flex items-start lg:items-center justify-center p-8 lg:p-16 bg-paper relative overflow-y-auto">
-        <Link
-          to="/profile-setup"
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
-        >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Voltar
-        </Link>
+    <AuthShell
+      titulo="Agora, o escritório."
+      texto="Gestão, projetos e obras no mesmo lugar. Comece por onde dói mais."
+      passo={3}
+    >
+      <EtapasProgress etapa={3} rotulos={ROTULOS_CADASTRO_DONO} className="mb-8" />
+      <TituloAuth titulo="Confirme seu escritório">
+        Já deixamos o que sabemos preenchido. Só o nome é obrigatório.
+      </TituloAuth>
 
-        <div className="w-full max-w-[480px] space-y-8 pt-10 lg:pt-0 animate-in fade-in slide-in-from-left-8 duration-700">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <Logo variant="mark" size="md" />
-              <div className="text-sm font-semibold text-ink">Pilar</div>
-            </div>
-            <EtapasProgress etapa={3} rotulos={ROTULOS_CADASTRO_DONO} />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(salvarEscritorio)} className="space-y-5">
+          {empresaId && (
+            <CampoImagem
+              alvo="logo"
+              url={logoUrl}
+              reserva={<Building2 aria-hidden="true" className="h-5 w-5" />}
+              rotulo="Enviar logo"
+              ajuda="Sai no topo das suas propostas em PDF. PNG, JPG ou SVG."
+              enviar={(arquivo) => enviarLogo(empresaId, arquivo)}
+              onEnviada={setLogoUrl}
+            />
+          )}
+
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className="text-ink-soft font-medium">
+                  Nome do escritório <span className="text-danger-mid">*</span>
+                </FormLabel>
+                <FormControl>
+                  <Input {...field} className={campoAuth} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+            <FormField
+              control={form.control}
+              name="cnpj"
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-ink-soft font-medium">CNPJ</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder="00.000.000/0000-00"
+                      inputMode="numeric"
+                      maxLength={18}
+                      onChange={(e) => field.onChange(formatarCnpj(e.target.value))}
+                      className={campoAuth}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="site"
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-ink-soft font-medium">Site</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="meusite.com.br" className={campoAuth} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
 
-          <>
-            <div className="space-y-2">
-              <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-ink">Confirme seu escritório</h1>
-              <p className="text-sm text-ink-soft">
-                Já deixamos o que sabemos preenchido. Confira, ajuste o que precisar e siga. Só o nome é obrigatório.
-              </p>
-            </div>
+          <ResultadoReceita consulta={receita} />
 
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(salvarEscritorio)} className="space-y-5">
-                {empresaId && (
-                  <CampoImagem
-                    alvo="logo"
-                    url={logoUrl}
-                    reserva={<Building2 aria-hidden="true" className="h-5 w-5" />}
-                    rotulo="Enviar logo"
-                    ajuda="Sai no topo das suas propostas em PDF. PNG, JPG ou SVG."
-                    enviar={(arquivo) => enviarLogo(empresaId, arquivo)}
-                    onEnviada={setLogoUrl}
-                  />
-                )}
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className="text-ink-soft font-medium">E-mail do escritório</FormLabel>
+                <FormControl>
+                  <Input {...field} type="email" placeholder="contato@meusite.com.br" className={campoAuth} />
+                </FormControl>
+                <p className="text-xs text-ink-soft">É para cá que o cliente responde quando recebe uma proposta.</p>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-ink-soft font-medium">
-                        Nome do escritório <span className="text-danger-mid">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative group">
-                          <Building2 className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                          <Input
-                            {...field}
-                            className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                          />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="cnpj"
-                    render={({ field }) => (
-                      <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">CNPJ</FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <Hash className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              placeholder="00.000.000/0000-00"
-                              inputMode="numeric"
-                              className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                              maxLength={18}
-                              onChange={(e) => field.onChange(formatarCnpj(e.target.value))}
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="site"
-                    render={({ field }) => (
-                      <FormItem className="space-y-2">
-                        <FormLabel className="text-ink-soft font-medium">Site</FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <Globe className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                            <Input
-                              {...field}
-                              placeholder="meusite.com.br"
-                              className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <ResultadoReceita consulta={receita} />
-
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-ink-soft font-medium">E-mail do escritório</FormLabel>
-                      <div className="relative group">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-ink/40 group-focus-within:text-ink transition-colors" />
-                        <FormControl>
-                          <Input
-                            {...field}
-                            type="email"
-                            placeholder="contato@meusite.com.br"
-                            className="pl-10 h-11 bg-paper-alt border-paper-border focus:border-brand focus:ring-brand/20 transition-all"
-                          />
-                        </FormControl>
-                      </div>
-                      <p className="text-xs text-ink-soft">
-                        É para cá que o cliente responde quando recebe uma proposta.
-                      </p>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button
-                  variant="brand"
-                  className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98] text-sm"
-                  type="submit"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <>
-                      <BusyMark className="mr-2 h-4 w-4" /> Salvando...
-                    </>
-                  ) : (
-                    <>
-                      Continuar
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </>
-                  )}
-                </Button>
-              </form>
-            </Form>
-          </>
-        </div>
-      </div>
-
-      <PainelPilar
-        className="w-1/2 shrink-0"
-        titulo="Agora, o escritório."
-        texto="Gestão, projetos e obras no mesmo lugar. Comece por onde dói mais."
-      />
-    </div>
+          <Button variant="brand" className={botaoAuth} type="submit" loading={isLoading}>
+            Continuar
+          </Button>
+        </form>
+      </Form>
+      <VoltarAuth to="/profile-setup">Voltar</VoltarAuth>
+    </AuthShell>
   );
 }
 

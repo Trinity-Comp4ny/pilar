@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,9 +15,9 @@ import {
   redirecionamentoSeguro,
 } from "@/lib/oauthPendente";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/Logo";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { TituloAuth, botaoAuth, linkAuth } from "@/components/auth/campos";
 import { EntryVeil } from "@/components/motion/EntryVeil";
-import { PageLoader } from "@/components/motion/PageLoader";
 
 /**
  * Tela de autorização do conector (SPEC 151). O ChatGPT, o Claude ou outro cliente MCP manda o
@@ -111,7 +111,7 @@ export default function Autorizar() {
     };
   }, [podeCarregar, authorizationId]);
 
-  if (!idValido) return <Moldura conteudo={<Erro mensagem={LINK_INVALIDO} onVoltar={() => navigate("/inicio")} />} />;
+  if (!idValido) return <Erro mensagem={LINK_INVALIDO} onVoltar={() => navigate("/inicio")} />;
   if (loading) return <EntryVeil />;
   if (!isAuthenticated) {
     guardarAutorizacaoPendente(authorizationId);
@@ -147,108 +147,86 @@ export default function Autorizar() {
   };
 
   if (estado.tipo === "carregando" || estado.tipo === "redirecionando") {
-    return (
-      <Moldura
-        conteudo={<PageLoader label={estado.tipo === "redirecionando" ? "Voltando ao app" : "Carregando o pedido"} />}
-      />
-    );
+    return <EntryVeil label={estado.tipo === "redirecionando" ? "Voltando ao app" : "Carregando o pedido"} />;
   }
   if (estado.tipo === "erro") {
-    return <Moldura conteudo={<Erro mensagem={estado.mensagem} onVoltar={() => navigate("/inicio")} />} />;
+    return <Erro mensagem={estado.mensagem} onVoltar={() => navigate("/inicio")} />;
   }
 
   const { cliente, retorno } = estado.detalhes;
   const empresa = profile?.empresas?.nome ?? "seu escritório";
 
   return (
-    <Moldura
-      conteudo={
-        <div className="space-y-6">
-          <div className="space-y-2 text-center">
-            <h1 className="text-2xl font-semibold tracking-tight text-ink text-balance">Conectar {cliente} à Pilar</h1>
-            <p className="text-sm text-ink-soft">
-              {cliente} vai consultar os dados de <span className="font-medium text-ink">{empresa}</span> com o seu
-              acesso.
-            </p>
-          </div>
+    <Moldura>
+      <TituloAuth titulo={`Conectar ${cliente} à Pilar`}>
+        {cliente} vai consultar os dados de <span className="font-medium text-ink">{empresa}</span> com o seu acesso.
+      </TituloAuth>
 
-          <div className="rounded-lg border border-paper-border bg-paper-alt p-4 space-y-4 text-sm">
-            <Lista
-              titulo="Vai poder"
-              icone="sim"
-              itens={[
-                "Consultar projetos, aditivos, propostas, leads e clientes",
-                "Ver o resumo financeiro, se o seu perfil vê o financeiro",
-              ]}
-            />
-            <Lista
-              titulo="Não vai poder"
-              icone="nao"
-              itens={[
-                "Mudar nada antes de você ligar em Configurações, Integrações",
-                "Apagar nada na Pilar",
-                "Ver o que o seu perfil não vê no app",
-              ]}
-            />
-          </div>
+      <div className="space-y-4 rounded-lg border border-border bg-paper p-4 text-sm">
+        <Lista
+          titulo="Vai poder"
+          icone="sim"
+          itens={[
+            "Consultar projetos, aditivos, propostas, leads e clientes",
+            "Ver o resumo financeiro, se o seu perfil vê o financeiro",
+          ]}
+        />
+        <Lista
+          titulo="Não vai poder"
+          icone="nao"
+          itens={[
+            "Mudar nada antes de você ligar em Configurações, Integrações",
+            "Apagar nada na Pilar",
+            "Ver o que o seu perfil não vê no app",
+          ]}
+        />
+      </div>
 
-          <p className="text-xs text-ink-muted text-center text-balance">
-            {retorno ? (
-              <>
-                Depois da decisão você volta para <span className="font-medium text-ink-soft">{retorno}</span>.{" "}
-              </>
-            ) : null}
-            Só permita se foi você quem pediu esta conexão.
-          </p>
+      <p className="mb-5 mt-4 text-[13px] leading-normal text-muted-foreground">
+        {retorno ? (
+          <>
+            Depois da decisão você volta para <span className="font-medium text-ink-soft">{retorno}</span>.{" "}
+          </>
+        ) : null}
+        Só permita se foi você quem pediu esta conexão.
+      </p>
 
-          <div className="flex flex-col gap-3">
-            <Button
-              variant="brand"
-              size="lg"
-              loading={decidindo === "permitir"}
-              disabled={decidindo !== null}
-              onClick={() => void decidir("permitir")}
-            >
-              Permitir acesso
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              loading={decidindo === "recusar"}
-              disabled={decidindo !== null}
-              onClick={() => void decidir("recusar")}
-            >
-              Recusar
-            </Button>
-          </div>
+      <div className="flex flex-col gap-3">
+        <Button
+          variant="brand"
+          className={botaoAuth}
+          loading={decidindo === "permitir"}
+          disabled={decidindo !== null}
+          onClick={() => void decidir("permitir")}
+        >
+          Permitir acesso
+        </Button>
+        <Button
+          variant="outline"
+          className={botaoAuth}
+          loading={decidindo === "recusar"}
+          disabled={decidindo !== null}
+          onClick={() => void decidir("recusar")}
+        >
+          Recusar
+        </Button>
+      </div>
 
-          <p className="text-xs text-ink-muted text-center">
-            Entrou como <span className="text-ink-soft">{user?.email}</span>.{" "}
-            <button
-              type="button"
-              onClick={() => void trocarDeConta()}
-              disabled={decidindo !== null}
-              className="font-medium text-ink underline-offset-2 hover:underline decoration-brand"
-            >
-              Trocar de conta
-            </button>
-          </p>
-        </div>
-      }
-    />
+      <p className="mt-5 text-[13px] text-muted-foreground">
+        Entrou como <span className="text-ink-soft">{user?.email}</span>.{" "}
+        <button type="button" onClick={() => void trocarDeConta()} disabled={decidindo !== null} className={linkAuth}>
+          Trocar de conta
+        </button>
+      </p>
+    </Moldura>
   );
 }
 
-function Moldura({ conteudo }: { conteudo: React.ReactNode }) {
+function Moldura({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh w-full flex items-center justify-center bg-paper px-4 py-10">
-      <div className="w-full max-w-[440px] space-y-8 animate-in fade-in duration-500">
-        <div className="flex justify-center">
-          <Logo size="lg" />
-        </div>
-        {conteudo}
-      </div>
-    </div>
+    <AuthShell titulo="Seus dados no assistente que você já usa." texto="O app só vê o que o seu perfil vê na Pilar.">
+      {children}
+    </AuthShell>
   );
 }
 
@@ -274,14 +252,11 @@ function Lista({ titulo, icone, itens }: { titulo: string; icone: "sim" | "nao";
 
 function Erro({ mensagem, onVoltar }: { mensagem: string; onVoltar: () => void }) {
   return (
-    <div className="space-y-6 text-center">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Não deu para conectar</h1>
-        <p className="text-sm text-ink-soft text-balance">{mensagem}</p>
-      </div>
-      <Button variant="outline" onClick={onVoltar}>
+    <Moldura>
+      <TituloAuth titulo="Não deu para conectar">{mensagem}</TituloAuth>
+      <Button variant="brand" className={botaoAuth} onClick={onVoltar}>
         Ir para a Pilar
       </Button>
-    </div>
+    </Moldura>
   );
 }

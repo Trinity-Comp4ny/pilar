@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { ShieldCheck, LogOut, HelpCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { HelpCircle, AlertCircle, RefreshCw } from "lucide-react";
 import { IconeCopiar } from "@/components/motion/IconeCopiar";
 import { useMfa, type MfaEnrollResult } from "@/hooks/useMfa";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,10 +11,22 @@ import { MfaHelpModal } from "@/components/MfaHelpModal";
 import { MfaBackupCodes } from "@/components/MfaBackupCodes";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { supabase } from "@/integrations/supabase/client";
-import { Logo } from "@/components/Logo";
+import { PageLoader } from "@/components/motion/PageLoader";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { TituloAuth, VoltarAuth, botaoAuth, linkDiscreto } from "@/components/auth/campos";
+import { EtapasProgress } from "@/components/onboarding/EtapasProgress";
+import { cn } from "@/lib/utils";
 
-import { BusyMark } from "@/components/motion/BusyMark";
-import { PainelPilar } from "@/components/auth/PainelPilar";
+const ETAPAS = ["Instalar o app", "Abrir o app", "Escanear", "Confirmar", "Guardar os códigos"];
+
+/** O pilar vai se montando com os passos e fica completo quando as duas etapas estão ligadas. */
+const PILAR_NO_PASSO = { 1: 1, 2: 1, 3: 2, 4: 3, 5: undefined } as const;
+
+const APPS = [
+  { name: "Google Authenticator", hint: "Android e iOS" },
+  { name: "Authy", hint: "Android, iOS e computador" },
+  { name: "1Password", hint: "Se você já usa" },
+];
 
 // ─── OTP Input ────────────────────────────────────────────────────────────────
 
@@ -57,7 +69,7 @@ function OtpInput({ value, onChange, disabled }: { value: string; onChange: (v: 
   };
 
   return (
-    <div className="flex gap-2 justify-center">
+    <div className="flex gap-2">
       {Array.from({ length: 6 }).map((_, i) => (
         <input
           key={i}
@@ -74,7 +86,7 @@ function OtpInput({ value, onChange, disabled }: { value: string; onChange: (v: 
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={handlePaste}
           onFocus={(e) => e.target.select()}
-          className="w-11 h-14 text-center text-xl font-semibold border border-paper-border rounded-lg bg-paper-alt focus:outline-hidden focus:ring-2 focus:ring-brand/40 focus:border-brand disabled:opacity-50 transition-colors text-ink"
+          className="h-14 w-full min-w-0 max-w-14 text-center text-xl font-semibold border border-border rounded-md bg-surface-card focus:outline-hidden focus:ring-2 focus:ring-brand/40 focus:border-brand disabled:opacity-50 transition-colors text-ink"
         />
       ))}
     </div>
@@ -193,285 +205,162 @@ export default function MfaSetupPage() {
   };
 
   return (
-    <div className="landing-grain min-h-dvh w-full flex overflow-hidden bg-paper">
-      {/* Lado Esquerdo - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-paper relative overflow-hidden">
-        <button
-          onClick={handleLogout}
-          className="absolute top-8 left-8 lg:left-12 flex items-center gap-2 text-ink-soft hover:text-ink transition-colors font-medium text-sm group"
-        >
-          <LogOut className="w-4 h-4" />
-          Sair
-        </button>
+    <AuthShell
+      titulo="Mais uma camada de segurança."
+      texto="Com duas etapas, a senha sozinha não abre a sua conta."
+      passo={PILAR_NO_PASSO[step]}
+    >
+      <EtapasProgress etapa={step} rotulos={ETAPAS} nome="Passos da verificação em duas etapas" className="mb-8" />
 
-        <div className="w-full max-w-[400px] animate-in fade-in slide-in-from-left-8 duration-700">
-          {/* Header fixo */}
-          <div className="space-y-4 mb-8">
-            <div className="flex justify-center">
-              <Logo size="lg" className="text-ink" />
-            </div>
+      {step === 1 && (
+        <>
+          <TituloAuth titulo="Instale o app autenticador">
+            Escolha qualquer um dos apps abaixo e instale no seu celular. Todos funcionam da mesma forma.
+          </TituloAuth>
+          <ul className="mb-6 space-y-3">
+            {APPS.map((app) => (
+              <li key={app.name} className="rounded-lg border border-border px-4 py-3">
+                <p className="text-[15px] font-medium text-ink">{app.name}</p>
+                <p className="text-[13px] text-muted-foreground">{app.hint}</p>
+              </li>
+            ))}
+          </ul>
+          <Button variant="brand" className={botaoAuth} onClick={() => setStep(2)}>
+            Já tenho o app instalado
+          </Button>
+          <VoltarAuth onClick={() => void handleLogout()}>Sair</VoltarAuth>
+        </>
+      )}
 
-            {/* Progress dots */}
-            <div className="flex items-center justify-center gap-2">
-              {([1, 2, 3, 4, 5] as const).map((s) => (
-                <div
-                  key={s}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    s === step ? "w-6 bg-brand" : s < step ? "w-4 bg-brand/40" : "w-4 bg-paper-border"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* ── Etapa 1: Instalar app ────────────────────────────── */}
-          {step === 1 && (
-            <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="text-center space-y-2">
-                <div className="flex justify-center mb-3">
-                  <div className="p-3 rounded-full bg-brand/10">
-                    <ShieldCheck className="h-7 w-7 text-ink" />
-                  </div>
-                </div>
-                <h1 className="text-xl font-semibold text-ink">Passo 1 de 5 — Instalar o app</h1>
-                <p className="text-sm text-ink-soft">
-                  Escolha <strong className="text-ink">qualquer um</strong> dos apps abaixo e instale no seu celular.
-                  Todos funcionam da mesma forma.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                {[
-                  { name: "Google Authenticator", hint: "Android e iOS" },
-                  { name: "Authy", hint: "Android, iOS e Desktop" },
-                  { name: "1Password", hint: "Se já usa 1Password" },
-                ].map((app) => (
-                  <div
-                    key={app.name}
-                    className="flex items-center rounded-xl border border-paper-border bg-paper-alt px-4 py-3"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-ink">{app.name}</p>
-                      <p className="text-xs text-ink-soft">{app.hint}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <Button variant="brand" className="w-full h-11 font-medium" onClick={() => setStep(2)}>
-                Já tenho o app instalado →
-              </Button>
-            </div>
-          )}
-
-          {/* ── Etapa 2: Abrir modo de scan ──────────────────────── */}
-          {step === 2 && (
-            <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="text-center space-y-2">
-                <div className="flex justify-center mb-3">
-                  <div className="p-3 rounded-full bg-brand/10">
-                    <ShieldCheck className="h-7 w-7 text-ink" />
-                  </div>
-                </div>
-                <h1 className="text-xl font-semibold text-ink">Passo 2 de 5 — Abrir o app</h1>
-                <p className="text-sm text-ink-soft">Prepare o app para escanear o QR Code.</p>
-              </div>
-
-              <div className="space-y-3">
-                <div className="rounded-xl border border-paper-border bg-paper-alt p-4 space-y-3">
-                  <p className="text-sm font-semibold text-ink">No app autenticador:</p>
-                  <ol className="space-y-2 text-sm text-ink-soft">
-                    <li className="flex items-start gap-2">
-                      <span className="shrink-0 w-5 h-5 rounded-full bg-brand text-ink text-xs font-bold flex items-center justify-center mt-0.5">
-                        1
-                      </span>
-                      Abra o app no celular
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="shrink-0 w-5 h-5 rounded-full bg-brand text-ink text-xs font-bold flex items-center justify-center mt-0.5">
-                        2
-                      </span>
-                      Toque no botão <strong className="text-ink">+</strong> ou "Adicionar conta"
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="shrink-0 w-5 h-5 rounded-full bg-brand text-ink text-xs font-bold flex items-center justify-center mt-0.5">
-                        3
-                      </span>
-                      Selecione <strong className="text-ink">"Escanear QR Code"</strong>
-                    </li>
-                  </ol>
-                </div>
-
-                <div className="rounded-xl border border-danger-mid-border bg-danger-soft px-4 py-3 flex items-start gap-3">
-                  <AlertCircle className="h-4 w-4 text-danger-mid shrink-0 mt-0.5" />
-                  <p className="text-xs text-danger-strong">
-                    <strong>Não abra a câmera padrão do celular.</strong> O QR Code só funciona dentro do app
-                    autenticador.
-                  </p>
-                </div>
-              </div>
-
-              <Button variant="brand" className="w-full h-11 font-medium" onClick={() => setStep(3)}>
-                Estou com o app pronto para escanear →
-              </Button>
-
-              <button
-                onClick={() => setStep(1)}
-                className="w-full text-xs text-ink-soft hover:text-ink transition-colors text-center"
-              >
-                ← Voltar
-              </button>
-            </div>
-          )}
-
-          {/* ── Etapa 3: Escanear QR Code ────────────────────────── */}
-          {step === 3 && (
-            <div className="space-y-5 animate-in fade-in duration-300">
-              <div className="text-center space-y-2">
-                <h1 className="text-xl font-semibold text-ink">Passo 3 de 5 — Escanear</h1>
-                <p className="text-sm text-ink-soft">Aponte o app para o QR Code abaixo.</p>
-              </div>
-
-              {starting && (
-                <div className="flex flex-col items-center gap-3 py-8">
-                  <BusyMark className="h-6 w-6 text-ink-soft" />
-                  <p className="text-sm text-ink-soft">Gerando QR Code...</p>
-                </div>
-              )}
-
-              {!starting && startError && (
-                <div className="flex flex-col items-center gap-3 py-4 text-center">
-                  <AlertCircle className="h-8 w-8 text-destructive" />
-                  <p className="text-sm text-destructive">{startError}</p>
-                  <Button variant="outline" size="sm" onClick={() => startEnrollment(true)}>
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                    Tentar novamente
-                  </Button>
-                </div>
-              )}
-
-              {!starting && enrollment && (
-                <>
-                  <div className="flex flex-col items-center">
-                    <div className="p-4 bg-white rounded-2xl border border-paper-border shadow-md">
-                      <img src={enrollment.qrCode} alt="QR Code MFA" className="w-48 h-48" />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <p className="text-xs text-ink-soft text-center">
-                      Prefere adicionar manualmente? Cole esta chave no app:
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <code className="flex-1 px-2 py-1.5 bg-paper-alt border border-paper-border rounded text-xs break-all select-all font-mono text-ink">
-                        {enrollment.secret}
-                      </code>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        className="shrink-0"
-                        onClick={handleCopy}
-                        aria-label={copied ? "Copiado" : "Copiar chave"}
-                      >
-                        <IconeCopiar copiado={copied} className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <Button variant="brand" className="w-full h-11 font-medium" onClick={() => setStep(4)}>
-                    Escanei o QR Code →
-                  </Button>
-                </>
-              )}
-
-              <button
-                onClick={() => setStep(2)}
-                className="w-full text-xs text-ink-soft hover:text-ink transition-colors text-center"
-              >
-                ← Voltar
-              </button>
-            </div>
-          )}
-
-          {/* ── Etapa 4: Digitar código ──────────────────────────── */}
-          {step === 4 && enrollment && (
-            <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="text-center space-y-2">
-                <h1 className="text-xl font-semibold text-ink">Passo 4 de 5 — Confirmar</h1>
-                <p className="text-sm text-ink-soft">Digite o código de 6 dígitos que aparece no app agora.</p>
-              </div>
-
-              <div className="space-y-4">
-                <OtpInput value={code} onChange={handleCodeChange} disabled={submitting} />
-                {submitting && (
-                  <div className="flex justify-center">
-                    <BusyMark className="h-4 w-4 text-ink-soft" />
-                  </div>
-                )}
-              </div>
-
-              <Button
-                variant="brand"
-                className="w-full h-11 font-medium shadow-elegant hover:shadow-popover transition-all active:scale-[0.98]"
-                onClick={() => handleVerify(code)}
-                disabled={code.length < 6 || submitting}
-              >
-                {submitting ? <BusyMark className="h-4 w-4 mr-2" /> : null}
-                Confirmar e acessar
-              </Button>
-
-              <div className="flex flex-col items-center gap-2">
-                <button onClick={() => setStep(3)} className="text-xs text-ink-soft hover:text-ink transition-colors">
-                  ← Voltar para o QR Code
-                </button>
-                <button
-                  onClick={() => setHelpOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink transition-colors"
+      {step === 2 && (
+        <>
+          <TituloAuth titulo="Abra o app no celular">Deixe pronto para escanear o QR Code.</TituloAuth>
+          <ol className="mb-4 space-y-3 rounded-lg border border-border p-4 text-[15px] text-ink-soft">
+            {[
+              <>Abra o app autenticador</>,
+              <>
+                Toque no botão <strong className="font-medium text-ink">+</strong> ou "Adicionar conta"
+              </>,
+              <>
+                Selecione <strong className="font-medium text-ink">"Escanear QR Code"</strong>
+              </>,
+            ].map((instrucao, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-ink"
                 >
-                  <HelpCircle className="h-3.5 w-3.5" />
-                  Precisa de ajuda?
-                </button>
-              </div>
-            </div>
-          )}
+                  {i + 1}
+                </span>
+                <span>{instrucao}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="mb-6 flex items-start gap-3 rounded-lg border border-danger-mid-border bg-danger-soft px-4 py-3">
+            <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-danger-mid" />
+            <p className="text-[13px] text-danger-strong">
+              <strong>Não abra a câmera padrão do celular.</strong> O QR Code só funciona dentro do app autenticador.
+            </p>
+          </div>
+          <Button variant="brand" className={botaoAuth} onClick={() => setStep(3)}>
+            Estou com o app pronto para escanear
+          </Button>
+          <VoltarAuth onClick={() => setStep(1)}>Voltar</VoltarAuth>
+        </>
+      )}
 
-          {/* ── Etapa 5: Códigos de recuperação (obrigatório) ────── */}
-          {step === 5 && (
-            <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="text-center space-y-2">
-                <div className="flex justify-center mb-3">
-                  <div className="p-3 rounded-full bg-brand/10">
-                    <ShieldCheck className="h-7 w-7 text-ink" />
-                  </div>
-                </div>
-                <h1 className="text-xl font-semibold text-ink">Passo 5 de 5 — Salve seus códigos</h1>
-                <p className="text-sm text-ink-soft">
-                  Se você perder o acesso ao autenticador, estes códigos são a{" "}
-                  <strong className="text-ink">única forma</strong> de entrar. Gere agora e guarde num lugar seguro.
-                </p>
-              </div>
+      {step === 3 && (
+        <>
+          <TituloAuth titulo="Escaneie o QR Code">Aponte o app autenticador para o código abaixo.</TituloAuth>
 
-              <MfaBackupCodes />
+          {starting && <PageLoader label="Gerando o QR Code" />}
 
-              <Button
-                variant="brand"
-                className="w-full h-11 font-medium"
-                onClick={() => navigate("/inicio", { replace: true })}
-              >
-                Já salvei — acessar a Pilar
+          {!starting && startError && (
+            <div role="alert" className="space-y-4 rounded-lg border border-danger-mid-border bg-danger-soft p-4">
+              <p className="text-sm text-danger-strong">{startError}</p>
+              <Button variant="outline" size="sm" onClick={() => startEnrollment(true)}>
+                <RefreshCw className="mr-2 h-4 w-4" />
+                Tentar novamente
               </Button>
             </div>
           )}
-        </div>
-      </div>
-      <PainelPilar
-        className="w-1/2 shrink-0"
-        titulo="Mais uma camada de segurança."
-        texto="Com duas etapas, a senha sozinha não abre a sua conta."
-      />
+
+          {!starting && enrollment && (
+            <>
+              {/* Fundo branco fixo: o leitor do app precisa do contraste. */}
+              <div className="mb-4 flex justify-center rounded-lg border border-border bg-white p-6">
+                <img src={enrollment.qrCode} alt="QR Code MFA" className="h-44 w-44" />
+              </div>
+              <p className="mb-2 text-[13px] text-muted-foreground">Prefere digitar? Cole esta chave no app:</p>
+              <div className="mb-6 flex items-center gap-2">
+                <code className="flex min-h-11 flex-1 select-all items-center break-all rounded-md border border-border bg-paper px-3 py-1.5 font-mono text-[13px] text-ink">
+                  {enrollment.secret}
+                </code>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-11 w-11 shrink-0"
+                  onClick={handleCopy}
+                  aria-label={copied ? "Copiado" : "Copiar chave"}
+                >
+                  <IconeCopiar copiado={copied} className="h-4 w-4" />
+                </Button>
+              </div>
+              <Button variant="brand" className={botaoAuth} onClick={() => setStep(4)}>
+                Escaneei o QR Code
+              </Button>
+            </>
+          )}
+          <VoltarAuth onClick={() => setStep(2)}>Voltar</VoltarAuth>
+        </>
+      )}
+
+      {step === 4 && enrollment && (
+        <>
+          <TituloAuth titulo="Confirme o código">Digite os 6 números que aparecem no app agora.</TituloAuth>
+          <OtpInput value={code} onChange={handleCodeChange} disabled={submitting} />
+          <Button
+            variant="brand"
+            className={cn(botaoAuth, "mt-6")}
+            onClick={() => handleVerify(code)}
+            disabled={code.length < 6 || submitting}
+            loading={submitting}
+          >
+            Confirmar e acessar
+          </Button>
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            className={cn(linkDiscreto, "mt-5 inline-flex items-center gap-1.5 self-center text-sm")}
+          >
+            <HelpCircle aria-hidden="true" className="h-4 w-4" />
+            Precisa de ajuda?
+          </button>
+          <VoltarAuth onClick={() => setStep(3)}>Voltar para o QR Code</VoltarAuth>
+        </>
+      )}
+
+      {step === 5 && (
+        <>
+          <TituloAuth titulo="Salve seus códigos">
+            Se você perder o acesso ao autenticador, estes códigos são a{" "}
+            <strong className="font-medium text-ink">única forma</strong> de entrar. Gere agora e guarde num lugar
+            seguro.
+          </TituloAuth>
+          <MfaBackupCodes />
+          <Button
+            variant="brand"
+            className={cn(botaoAuth, "mt-6")}
+            onClick={() => navigate("/inicio", { replace: true })}
+          >
+            Já salvei, acessar a Pilar
+          </Button>
+          <VoltarAuth onClick={() => void handleLogout()}>Sair</VoltarAuth>
+        </>
+      )}
 
       <MfaHelpModal open={helpOpen} onOpenChange={setHelpOpen} />
-    </div>
+    </AuthShell>
   );
 }

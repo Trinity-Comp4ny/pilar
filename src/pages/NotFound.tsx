@@ -1,22 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { usePageTitle } from "@/hooks/usePageTitle";
-import { Logo } from "@/components/Logo";
-
+import { AuthShell } from "@/components/auth/AuthShell";
+import { TituloAuth, botaoAuth, linkAuth } from "@/components/auth/campos";
 import { PageLoader } from "@/components/motion/PageLoader";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { CONTATOS_PILAR } from "@/lib/contatosPilar";
+
 const NotFound = () => {
   usePageTitle("Página não encontrada");
   const location = useLocation();
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    // 404: non-existent route accessed
-  }, [location.pathname]);
 
   useEffect(() => {
     let mounted = true;
@@ -32,68 +28,44 @@ const NotFound = () => {
     };
   }, []);
 
-  const primaryHref = useMemo(() => {
-    if (isAuthenticated === true) return "/inicio";
-    return "/";
-  }, [isAuthenticated]);
-
   if (isAuthenticated === null) {
     return <PageLoader size="page" className="min-h-dvh" />;
   }
 
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-linear-to-b from-white to-slate-50 px-6 py-12">
-      <div className="w-full max-w-2xl">
-        <div className="mb-6 flex justify-center">
-          <Logo size="sm" className="text-ink" />
-        </div>
+    <AuthShell titulo="Faltou uma peça aqui." texto="O resto da Pilar continua no lugar." passo={2}>
+      <p className="mb-3 text-sm font-medium text-muted-foreground">Erro 404</p>
+      <TituloAuth titulo="Página não encontrada">
+        O endereço <span className="[overflow-wrap:anywhere] font-medium text-ink">{location.pathname}</span> não existe
+        ou mudou de lugar.
+      </TituloAuth>
 
-        <Card className="border-border/70 shadow-sm">
-          <CardContent className="p-8 md:p-10">
-            <div className="flex flex-col items-center text-center gap-4">
-              <div className="text-6xl md:text-7xl font-semibold tracking-tight text-ink">404</div>
-              <div className="space-y-2">
-                <h1 className="text-xl md:text-2xl font-semibold text-ink">Página não encontrada</h1>
-                <p className="text-sm md:text-base text-ink-muted">
-                  Não encontramos o endereço que você tentou acessar.
-                </p>
-              </div>
-
-              <div className="w-full rounded-lg border border-border bg-white px-4 py-3 text-left">
-                <div className="text-xs font-medium text-ink-muted">Caminho</div>
-                <div className="mt-1 font-mono text-sm text-ink break-all">{location.pathname}</div>
-              </div>
-
-              <div className="mt-2 flex flex-col sm:flex-row gap-3 w-full">
-                <Button className="w-full" variant="brand" asChild>
-                  <Link to={primaryHref}>
-                    {isAuthenticated ? "Ir para o Dashboard" : "Ir para o início"}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button type="button" variant="outline" className="w-full" onClick={() => navigate(-1)}>
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Página anterior
-                </Button>
-              </div>
-
-              {isAuthenticated === false && (
-                <div className="text-sm text-ink-muted">
-                  Quer acessar sua conta?{" "}
-                  <Link to="/login" className="font-medium text-ink hover:underline">
-                    Ir para login
-                  </Link>
-                </div>
-              )}
-
-              <div className="pt-4 text-xs text-ink-disabled">
-                Se você acredita que isso é um erro, fale com o suporte.
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="flex flex-col gap-3">
+        <Button variant="brand" className={botaoAuth} asChild>
+          <Link to={isAuthenticated ? "/inicio" : "/"}>Ir para o Início</Link>
+        </Button>
+        <Button type="button" variant="outline" className={botaoAuth} onClick={() => navigate(-1)}>
+          Página anterior
+        </Button>
       </div>
-    </div>
+
+      <div className="mt-6 space-y-2 text-sm text-ink-soft">
+        {!isAuthenticated && (
+          <p>
+            Quer acessar sua conta?{" "}
+            <Link to="/login" className={linkAuth}>
+              Ir para login
+            </Link>
+          </p>
+        )}
+        <p>
+          Acha que é um erro?{" "}
+          <a href={`mailto:${CONTATOS_PILAR.suporte}`} className={linkAuth}>
+            Fale com o suporte
+          </a>
+        </p>
+      </div>
+    </AuthShell>
   );
 };
 

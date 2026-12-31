@@ -118,6 +118,7 @@ describe("CompanySetup · Confirme seu escritório (etapa 3)", () => {
     expect(screen.queryByRole("radio", { name: /6 a 15/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Disciplinas do escritório")).not.toBeInTheDocument();
     expect(screen.getByText("Etapa 3 de 4")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/profile-setup");
   });
 
   it("aplica máscara de CNPJ enquanto digita", async () => {

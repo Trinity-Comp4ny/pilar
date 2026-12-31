@@ -958,3 +958,86 @@ test.describe("Editor de fluxo", () => {
     await expect(page).toHaveScreenshot("fluxo-editor.png", opcoes(page));
   });
 });
+
+// Telas de entrada de quem já tem sessão: casco único (AuthShell). Tudo que viria do banco é fixado aqui.
+const semBanco = {
+  "conectar-app": async (page: Page) => {
+    await page.route("**/auth/v1/oauth/authorizations/*", (rota) =>
+      rota.fulfill({
+        json: {
+          authorization_id: "auth_1234abcd",
+          redirect_uri: "https://claude.ai/api/mcp/auth_callback",
+          client: { id: "c1", name: "Claude", uri: "", logo_uri: "" },
+          user: { id: "u1", email: "dev@local.test" },
+          scope: "openid",
+        },
+      })
+    );
+    await abrir(page, "/oauth/autorizar?authorization_id=auth_1234abcd");
+    await expect(page.getByRole("heading", { name: "Conectar Claude à Pilar" })).toBeVisible();
+  },
+  "verificacao-instalar": async (page: Page) => {
+    // O cadastro do fator é simulado: a conta do CI não pode ganhar um fator de verdade.
+    await page.route("**/auth/v1/factors*", (rota) =>
+      rota.fulfill({
+        json: { id: "f1", type: "totp", totp: { qr_code: "<svg/>", secret: "CHAVEDEEXEMPLO", uri: "otpauth://x" } },
+      })
+    );
+    await abrir(page, "/mfa/setup");
+    await expect(page.getByRole("heading", { name: "Instale o app autenticador" })).toBeVisible();
+  },
+  "confirme-escritorio": async (page: Page) => {
+    await page.route("**/rest/v1/profiles?select=*%2Cempresas*", async (rota) => {
+      const resposta = await rota.fetch();
+      const perfil = await resposta.json();
+      await rota.fulfill({
+        response: resposta,
+        json: {
+          ...perfil,
+          role: "admin",
+          onboarding_completed: true,
+          empresas: {
+            ...perfil.empresas,
+            nome: "Escritório Exemplo",
+            cnpj: null,
+            site: null,
+            email: null,
+            logo_url: null,
+            status: "active",
+            onboarding_completed: false,
+          },
+        },
+      });
+    });
+    await page.route("**/rest/v1/onboarding_respostas*", (rota) => rota.fulfill({ json: [] }));
+    await abrir(page, "/company-setup");
+    await expect(page.getByRole("heading", { name: "Confirme seu escritório" })).toBeVisible();
+  },
+  "sem-escritorio": async (page: Page) => {
+    await page.route("**/rest/v1/profiles?select=*%2Cempresas*", (rota) =>
+      rota.fulfill({ status: 406, json: { code: "PGRST116", message: "no rows", details: null, hint: null } })
+    );
+    await page.route("**/rest/v1/rpc/aceitar_convite_pendente", (rota) => rota.fulfill({ json: null }));
+    await abrir(page, "/inicio");
+    await expect(page.getByRole("heading", { name: "Sua conta está sem escritório" })).toBeVisible();
+  },
+  "nao-encontrada": async (page: Page) => {
+    await abrir(page, "/projetos-antigos/exemplo");
+    await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+  },
+} satisfies Record<string, (page: Page) => Promise<void>>;
+
+for (const [sufixo, uso] of [
+  ["", {}],
+  ["-celular", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }],
+] as const) {
+  test.describe(`Telas de entrada com sessão${sufixo}`, () => {
+    test.use(uso);
+    for (const [nome, preparar] of Object.entries(semBanco)) {
+      test(`${nome}${sufixo}`, async ({ page }) => {
+        await preparar(page);
+        await expect(page).toHaveScreenshot(`${nome}${sufixo}.png`, { ...opcoes(page), fullPage: true });
+      });
+    }
+  });
+}
