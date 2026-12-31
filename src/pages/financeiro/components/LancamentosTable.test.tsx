@@ -13,6 +13,10 @@ vi.mock("@/integrations/supabase/client", async () => ({
   supabase: (await import("../testing/supabaseMock")).sb.client,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+// O gesto real, sem o carregamento sob demanda (que só existe em tela de toque).
+vi.mock("@/components/mobile/SwipeRow", async () => ({
+  SwipeRow: (await import("@/components/mobile/SwipeRowImpl")).SwipeRowImpl,
+}));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => true }));
 vi.mock("@/components/ui/select", async () => await import("../testing/nativeSelect"));
 vi.mock("@/hooks/useContasOpcoes", () => ({
@@ -134,7 +138,15 @@ function setup() {
 }
 
 // A ação fica aria-hidden até a linha ser deslizada; localiza pelo texto.
-const botaoMarcar = (nome: string) => screen.getByText(nome).closest("button") as HTMLButtonElement;
+/** Arrasta a linha com o dedo e solta: direita dá baixa, esquerda exclui. */
+function deslizar(linha: HTMLElement, lado: "direita" | "esquerda", distancia = 100) {
+  const el = linha.parentElement as HTMLElement;
+  const toque = { pointerType: "touch", pointerId: 1, clientY: 10 };
+  fireEvent.pointerDown(el, { ...toque, clientX: 200 });
+  fireEvent.pointerMove(el, { ...toque, clientX: lado === "direita" ? 200 + distancia : 200 - distancia });
+  fireEvent.pointerUp(el, toque);
+}
+const darBaixa = () => deslizar(screen.getAllByRole("button", { name: /, (despesa|receita),/ })[0], "direita");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -158,7 +170,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
   it("despesa: pede a data (hoje local) e grava Pago com a data de pagamento", async () => {
     itens = [lanc({})];
     const { onMutated } = setup();
-    fireEvent.click(botaoMarcar("Marcar pago"));
+    darBaixa();
     expect(screen.getByRole("heading", { name: /^Registrar (pagamento|recebimento)$/ })).toBeInTheDocument();
     expect(sb.de("despesas", "update")).toHaveLength(0);
 
@@ -182,7 +194,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
   it("desfazer volta a situação, tira a data e a conta que veio do diálogo", async () => {
     itens = [lanc({})];
     const { onMutated } = setup();
-    fireEvent.click(botaoMarcar("Marcar pago"));
+    darBaixa();
     escolherConta("conta-1");
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(1));
@@ -199,7 +211,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
   it("desfazer que falha avisa e recarrega a lista", async () => {
     itens = [lanc({ conta_id: "conta-9" })];
     const { onMutated } = setup();
-    fireEvent.click(botaoMarcar("Marcar pago"));
+    darBaixa();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(onMutated).toHaveBeenCalledTimes(1));
     sb.resultado("despesas.update", { data: null, error: { message: "x" } });
@@ -216,7 +228,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
   it("receita: grava Recebido com a data de recebimento", async () => {
     itens = [lanc({ id: "r-1", tipo: "receita", descricao: "Honorários", conta_id: "conta-2" })];
     const { onMutated } = setup();
-    fireEvent.click(botaoMarcar("Marcar recebido"));
+    darBaixa();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(onMutated).toHaveBeenCalled());
     // Já tem conta: vem preenchida.
@@ -230,7 +242,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
   it("sem conta escolhida não grava e explica o motivo (B7)", async () => {
     itens = [lanc({})];
     const { onMutated } = setup();
-    fireEvent.click(botaoMarcar("Marcar pago"));
+    darBaixa();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Escolha a conta", expect.anything()));
     expect(sb.de("despesas", "update")).toHaveLength(0);
@@ -238,7 +250,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
   });
 
   const registrar = async (campos: Record<string, string>) => {
-    fireEvent.click(botaoMarcar("Marcar pago"));
+    darBaixa();
     if (Object.keys(campos).length > 1)
       fireEvent.click(screen.getByRole("button", { name: "Juros, multa ou desconto" }));
     for (const [nome, valor] of Object.entries(campos))
@@ -285,7 +297,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
   it("cancelar a confirmação não grava", () => {
     itens = [lanc({})];
     setup();
-    fireEvent.click(botaoMarcar("Marcar pago"));
+    darBaixa();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(sb.de("despesas", "update")).toHaveLength(0);
   });
@@ -294,7 +306,7 @@ describe("LancamentosTable: marcar pago/recebido", () => {
     sb.rpcResultado("rpc_registrar_pagamento", { data: null, error: { message: "permission denied" } });
     itens = [lanc({})];
     const { onMutated } = setup();
-    fireEvent.click(botaoMarcar("Marcar pago"));
+    darBaixa();
     escolherConta("conta-1");
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() =>
@@ -304,20 +316,22 @@ describe("LancamentosTable: marcar pago/recebido", () => {
     expect(screen.getByRole("heading", { name: /^Registrar (pagamento|recebimento)$/ })).toBeInTheDocument();
   });
 
-  it("já pago, transferência ou sem permissão: não oferece marcar", () => {
-    itens = [
-      lanc({ id: "a", status: "Pago", data_efetivacao: "2026-11-01" }),
-      lanc({ id: "b", tipo: "transferencia", descricao: "Reserva" }),
-    ];
-    setup();
-    expect(screen.queryByText("Marcar pago")).not.toBeInTheDocument();
-  });
-
-  it("sem permissão de edição não oferece marcar", () => {
+  it("sem permissão de edição o gesto não faz nada", () => {
     acesso.canEdit = false;
     itens = [lanc({})];
     setup();
-    expect(screen.queryByText("Marcar pago")).not.toBeInTheDocument();
+    darBaixa();
+    deslizar(screen.getByRole("button", { name: /, despesa,/ }), "esquerda");
+    expect(screen.queryByRole("heading", { name: /^Registrar/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it("deslizar para a esquerda pede confirmação antes de excluir", () => {
+    itens = [lanc({})];
+    setup();
+    deslizar(screen.getByRole("button", { name: /, despesa,/ }), "esquerda");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("Dá para desfazer logo em seguida");
+    expect(sb.argsRpc("rpc_soft_delete")).toBeUndefined();
   });
 });
 

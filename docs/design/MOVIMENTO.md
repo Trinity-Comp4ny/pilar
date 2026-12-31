@@ -12,15 +12,16 @@ e não foi feita.
 
 ## 1. Toque
 
-| #   | Regra                                                                      | Como                                           | Situação |
-| --- | -------------------------------------------------------------------------- | ---------------------------------------------- | -------- |
-| 1   | Todo toque responde em menos de 100 ms, antes de qualquer resposta da rede | `:active` no primitivo                         | Pronta   |
-| 2   | Botão afunda rápido (75 ms) e volta com mola curta (300 ms)                | `Button`, `--ease-toque`                       | Pronta   |
-| 3   | Chave estica na direção do movimento enquanto está pressionada             | `Switch`                                       | Pronta   |
-| 4   | Caixa cede ao toque e o check se desenha                                   | `Checkbox`                                     | Pronta   |
-| 5   | Card e linha que abrem algo afundam de leve; card parado não se mexe       | `KanbanCard`, `KPICard`, `DataTable`, `.toque` | Parcial  |
-| 6   | Copiar confirma no próprio botão, sem aviso no canto                       | `CopiarButton`, `IconeCopiar`                  | Pronta   |
-| 7   | Alvo de toque de pelo menos 44 px no celular                               | [ACESSIBILIDADE.md](./ACESSIBILIDADE.md)       | Parcial  |
+| #   | Regra                                                                                                | Como                                           | Situação |
+| --- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- | -------- |
+| 1   | Todo toque responde em menos de 100 ms, antes de qualquer resposta da rede                           | `:active` no primitivo                         | Pronta   |
+| 2   | Botão afunda rápido (75 ms) e volta com mola curta (300 ms)                                          | `Button`, `--ease-toque`                       | Pronta   |
+| 3   | Chave estica na direção do movimento enquanto está pressionada                                       | `Switch`                                       | Pronta   |
+| 4   | Caixa cede ao toque e o check se desenha                                                             | `Checkbox`                                     | Pronta   |
+| 5   | Card e linha que abrem algo afundam de leve; card parado não se mexe                                 | `KanbanCard`, `KPICard`, `DataTable`, `.toque` | Parcial  |
+| 6   | Copiar confirma no próprio botão, sem aviso no canto                                                 | `CopiarButton`, `IconeCopiar`                  | Pronta   |
+| 7   | Alvo de toque de pelo menos 44 px no celular                                                         | [ACESSIBILIDADE.md](./ACESSIBILIDADE.md)       | Parcial  |
+| 44  | Linha deslizada no celular diz o que acontece ao soltar; apagar e mexer com dinheiro ainda confirmam | `SwipeRow`                                     | Parcial  |
 
 ## 2. Troca de estado
 
