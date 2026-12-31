@@ -19,6 +19,10 @@
     "dominio": "ia",
     "descricao": "Extrai lançamentos do texto de um extrato ou fatura (spec 017)."
   },
+  "arquivo-ler": {
+    "dominio": "ia",
+    "descricao": "Transcreve a foto ou o PDF sem texto que a pessoa mandou no chat dos agentes, para ele responder sobre o conteúdo; não guarda o arquivo nem o texto (Gemini, SPEC 225)."
+  },
   "ata-analisar": {
     "dominio": "ia",
     "descricao": "Lê a ata de uma reunião de projeto e guarda pendências, decisões e perguntas com o trecho que as sustenta; não cria apontamento (Gemini, SPEC 187)."

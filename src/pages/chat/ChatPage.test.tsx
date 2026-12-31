@@ -99,7 +99,13 @@ vi.mock("@/components/PageHeader", () => ({
   ),
 }));
 vi.mock("./PendenciasTab", () => ({ PendenciasTab: () => <p>Fila de pendências</p> }));
-const arq = vi.hoisted(() => ({ anexo: null as unknown, anexar: vi.fn(), tirar: vi.fn(), enviar: vi.fn() }));
+const arq = vi.hoisted(() => ({
+  anexo: null as unknown,
+  anexar: vi.fn(),
+  tirar: vi.fn(),
+  enviar: vi.fn(),
+  reusar: vi.fn(() => false),
+}));
 vi.mock("./useArquivos", () => ({ useArquivos: () => arq }));
 // Cada card vira um marcador "card:entidade" para conferir o roteamento.
 const card = vi.hoisted(
@@ -486,7 +492,7 @@ describe("arquivos", () => {
     montarPagina();
     expect(screen.getByText("pix.pdf")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
-    expect(arq.enviar).toHaveBeenCalledWith("");
+    expect(arq.enviar).toHaveBeenCalledWith("", {});
     fireEvent.click(screen.getByRole("button", { name: "Tirar arquivo" }));
     expect(arq.tirar).toHaveBeenCalled();
   });

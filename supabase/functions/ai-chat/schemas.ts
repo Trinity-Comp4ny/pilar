@@ -1,4 +1,5 @@
 import { z } from "../_shared/schemas.ts";
+import { AnexoSchema, ArquivoSchema, MAX_ARQUIVOS } from "./arquivo.ts";
 
 export const FEATURE_KEY = "ai_chat";
 
@@ -15,6 +16,10 @@ export const RequestSchema = z.object({
   projetoId: z.string().uuid().optional(),
   // Quem a pessoa escolheu no time, na tela vazia: vale para a consulta (a ação segue o pedido).
   agente: z.enum(AGENTES).optional(),
+  /** Conteúdo dos arquivos da conversa, lido no navegador. Vale para este turno e não é gravado. */
+  arquivos: z.array(ArquivoSchema).max(MAX_ARQUIVOS).optional(),
+  /** Arquivo mandado junto desta mensagem: só nome e tipo, para o histórico. */
+  anexo: AnexoSchema.optional(),
 });
 
 export const ENTIDADES_CRIAVEIS = [

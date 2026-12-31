@@ -24,8 +24,8 @@ const toast = vi.hoisted(() => ({ error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
 import { NaoEComprovante } from "@/components/cadastro/LeitoresDoApp";
-import { arquivoDo } from "./arquivos";
-import type { Etapa, PedidoLocal, RespostaLocal } from "./useChat";
+import { arquivoDo, lembrarArquivo } from "./arquivos";
+import type { ChatMessage, Etapa, PedidoLocal, RespostaLocal } from "./useChat";
 import { useArquivos } from "./useArquivos";
 
 const LIDO = {
@@ -51,7 +51,7 @@ async function mandar(f: File, texto = "") {
     pedido = p;
     resposta = await resolver((e) => etapas.push(e));
   });
-  const { result } = renderHook(() => useArquivos({ turnoLocal }));
+  const { result } = renderHook(() => useArquivos({ turnoLocal, send: vi.fn(), messages: [] }));
   await act(async () => result.current.anexar(f));
   act(() => result.current.enviar(texto));
   await waitFor(() => expect(resposta).toBeDefined());
@@ -72,18 +72,55 @@ describe("anexar", () => {
     ["nota.docx", "x", "Mande uma planilha, um PDF ou uma imagem."],
     ["vazia.csv", "", "O arquivo está vazio."],
   ])("recusa %s com o motivo", (nome, texto, motivo) => {
-    const { result } = renderHook(() => useArquivos({ turnoLocal: vi.fn() }));
+    const { result } = renderHook(() => useArquivos({ turnoLocal: vi.fn(), send: vi.fn(), messages: [] }));
     act(() => result.current.anexar(arquivo(nome, texto)));
     expect(result.current.anexo).toBeNull();
     expect(toast.error).toHaveBeenCalledWith(expect.any(String), { description: motivo });
   });
 
   it("recusa PDF acima do que a leitura aceita", () => {
-    const { result } = renderHook(() => useArquivos({ turnoLocal: vi.fn() }));
+    const { result } = renderHook(() => useArquivos({ turnoLocal: vi.fn(), send: vi.fn(), messages: [] }));
     const f = arquivo("grande.pdf");
     Object.defineProperty(f, "size", { value: 7 * 1024 * 1024 });
     act(() => result.current.anexar(f));
     expect(toast.error).toHaveBeenCalledWith(expect.any(String), { description: "O limite para PDF é 6 MB." });
+  });
+});
+
+describe("pergunta com o arquivo", () => {
+  const preparar = (messages: ChatMessage[] = []) => {
+    const chat = { turnoLocal: vi.fn(), send: vi.fn(), messages };
+    return { chat, hook: renderHook(() => useArquivos(chat)).result };
+  };
+
+  it("vai para o agente com o arquivo, sem passar pelas opções da tela", () => {
+    const { chat, hook } = preparar();
+    act(() => hook.current.anexar(arquivo("contrato.pdf")));
+    act(() => hook.current.enviar("Qual é a multa por atraso?", { projetoId: "p1" }));
+    expect(chat.turnoLocal).not.toHaveBeenCalled();
+    expect(chat.send).toHaveBeenCalledWith(
+      "Qual é a multa por atraso?",
+      { projetoId: "p1" },
+      expect.objectContaining({ nome: "contrato.pdf", tipo: "pdf", chave: expect.any(String) })
+    );
+    expect(arquivoDo(chat.send.mock.calls[0][2].chave)?.name).toBe("contrato.pdf");
+    expect(hook.current.anexo).toBeNull();
+  });
+
+  it("depois, 'importa' usa o arquivo que já está na conversa", () => {
+    lembrarArquivo("k-reuso", arquivo("clientes.csv", "Nome\nAna"));
+    const doArquivo = { nome: "clientes.csv", tipo: "planilha" as const, detalhe: "Planilha", chave: "k-reuso" };
+    const { chat, hook } = preparar([{ id: "1", role: "user", content: "x", arquivo: doArquivo }]);
+    expect(hook.current.reusar("Quantos são?")).toBe(false);
+    expect(hook.current.reusar("agora importa essa planilha")).toBe(true);
+    expect(chat.turnoLocal).toHaveBeenCalledOnce();
+  });
+
+  it("sem o arquivo na memória, 'importa' segue para o agente", () => {
+    const { hook } = preparar([
+      { id: "1", role: "user", content: "x", arquivo: { nome: "a.csv", tipo: "planilha", detalhe: "Planilha" } },
+    ]);
+    expect(hook.current.reusar("importa essa planilha")).toBe(false);
   });
 });
 

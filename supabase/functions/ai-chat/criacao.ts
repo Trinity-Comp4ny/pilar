@@ -21,6 +21,8 @@ export async function processarCriacao(o: {
   historico: string;
   message: string;
   motivo: string;
+  /** Arquivo de onde vieram os dados: o mesmo pedido com outro arquivo é outro rascunho. */
+  arquivo?: string;
   rotaTok: { in: number; out: number; calls: number };
   agente: string;
   label: string;
@@ -83,7 +85,7 @@ export async function processarCriacao(o: {
   const campos = Object.fromEntries(
     Object.entries(entidadeObj).filter(([, v]) => v !== null && v !== undefined && v !== "")
   );
-  const idempotencyKey = `${o.entidade}:${o.sessionId}:${await sha256Hex(o.message)}`;
+  const idempotencyKey = `${o.entidade}:${o.sessionId}:${await sha256Hex(o.message + (o.arquivo ?? ""))}`;
 
   // Dedupe: o mesmo pedido reenviado devolve o rascunho existente, não cria outro.
   const { data: existente } = await o.db

@@ -10,7 +10,8 @@ import { softDelete, softDeleteGrupo } from "@/lib/softDelete";
 import { getSafeErrorMessage } from "@/lib/safeError";
 import { STORAGE_KEYS } from "@/constants";
 import { apagarUltimoTurno, carregarConversa, gravarTurno } from "./conversas";
-import { enviarStream, novoId, type SetMessages, StreamIndisponivel } from "./stream";
+import { ArquivoIlegivel, conteudosDaConversa } from "./conteudo";
+import { type ArquivosDoEnvio, enviarStream, novoId, type SetMessages, StreamIndisponivel } from "./stream";
 import { CONVERSAS_KEY } from "./useConversas";
 import { analytics } from "@/lib/analytics";
 import {
@@ -23,6 +24,7 @@ import {
   type DraftCampos,
   type Draft,
   type ChatMessage,
+  type ArquivoDaMensagem,
   type PedidoLocal,
   type RespostaLocal,
   type Saldo,
@@ -93,7 +95,7 @@ export function useChat() {
   }, []);
 
   const enviar = useCallback(
-    async (raw: string, opcoes: OpcoesDeEnvio, repetindo: boolean) => {
+    async (raw: string, opcoes: OpcoesDeEnvio, repetindo: boolean, anexo?: ArquivoDaMensagem) => {
       const message = raw.trim();
       if (!message || loading) return;
 
@@ -103,7 +105,11 @@ export function useChat() {
       const mudar: SetMessages = (f) => vivo() && setMessages(f);
       const vincular = (id: string) => vivo() && setSessionId(id);
 
-      if (!repetindo) setMessages((prev) => [...prev, { id: novoId(), role: "user", content: message }]);
+      if (!repetindo)
+        setMessages((prev) => [
+          ...prev,
+          { id: novoId(), role: "user", content: message, ...(anexo && { arquivo: anexo }) },
+        ]);
       // Sem o texto: só o fato e o contexto (o conteúdo pode ter dado de cliente).
       analytics.track("ia_mensagem_enviada", { com_projeto: Boolean(opcoes.projetoId) });
       setLoading(true);
@@ -113,10 +119,7 @@ export function useChat() {
       abortRef.current = controller;
       canceladoRef.current = false;
       let porTimeout = false;
-      const timeoutId = window.setTimeout(() => {
-        porTimeout = true;
-        controller.abort();
-      }, SEND_TIMEOUT_MS);
+      let timeoutId: number | undefined;
 
       // Cria a mensagem-resposta a partir de um payload final (draft/ação/consulta buffered).
       const aplicarResposta = (res: ChatResponse) => {
@@ -181,7 +184,21 @@ export function useChat() {
         ]);
       };
 
+      let envio: OpcoesDeEnvio & ArquivosDoEnvio = opcoes;
       try {
+        const daConversa = messages.flatMap((m) => m.arquivo ?? []);
+        if (anexo && !repetindo) daConversa.push(anexo);
+        if (daConversa.length > 0) {
+          const arquivos = await conteudosDaConversa(daConversa, anexo, controller.signal, (texto) => {
+            if (vivo()) setEtapa({ texto });
+          });
+          envio = { ...opcoes, arquivos, ...(anexo && { anexo }) };
+        }
+        // O relógio é da resposta: a leitura do arquivo tem o tempo dela.
+        timeoutId = window.setTimeout(() => {
+          porTimeout = true;
+          controller.abort();
+        }, SEND_TIMEOUT_MS);
         await enviarStream(
           message,
           sessionId,
@@ -193,14 +210,18 @@ export function useChat() {
             setEtapa: (e) => vivo() && setEtapa(e),
             aplicarResposta,
           },
-          opcoes
+          envio
         );
       } catch (e) {
+        if (e instanceof ArquivoIlegivel) {
+          mudar((prev) => [...prev, { id: novoId(), role: "assistant", content: e.message, erro: true }]);
+          return;
+        }
         // SSE indisponível → cai no fluxo buffered atual (functions.invoke, sem streaming).
         if (e instanceof StreamIndisponivel && !canceladoRef.current) {
           try {
             const { data, error } = await supabase.functions.invoke("ai-chat", {
-              body: { message, sessionId, ...opcoes },
+              body: { message, sessionId, ...envio },
               signal: controller.signal,
             });
             if (error) throw error;
@@ -222,7 +243,7 @@ export function useChat() {
         void queryClient.invalidateQueries({ queryKey: CONVERSAS_KEY });
       }
     },
-    [loading, sessionId, queryClient]
+    [loading, messages, sessionId, queryClient]
   );
 
   /**
@@ -273,7 +294,11 @@ export function useChat() {
     setMessages((prev) => [...prev, { ...resposta, id: novoId(), role: "assistant" }]);
   }, []);
 
-  const send = useCallback((raw: string, opcoes: OpcoesDeEnvio = {}) => enviar(raw, opcoes, false), [enviar]);
+  /** `anexo` é o arquivo mandado junto: o agente recebe o conteúdo dele com a pergunta. */
+  const send = useCallback(
+    (raw: string, opcoes: OpcoesDeEnvio = {}, anexo?: ArquivoDaMensagem) => enviar(raw, opcoes, false, anexo),
+    [enviar]
+  );
 
   /** Troca a última resposta por outra, sem repetir a pergunta na conversa. */
   const responderDeNovo = useCallback(
@@ -285,7 +310,7 @@ export function useChat() {
         // Falhou: a conversa só fica com a resposta antiga a mais no histórico.
         await apagarUltimoTurno(sessionId).catch((e) => reportInvokeError(e, "chat-responder-de-novo"));
       }
-      await enviar(messages[ultima].content, opcoes, true);
+      await enviar(messages[ultima].content, opcoes, true, messages[ultima].arquivo);
     },
     [enviar, loading, messages, sessionId]
   );

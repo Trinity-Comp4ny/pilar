@@ -15,10 +15,19 @@ import { analytics } from "@/lib/analytics";
 import { formatBytes, formatCurrency, formatDate } from "@/lib/format";
 import { planejarContatos } from "@/lib/importarContatos";
 import { lerPlanilha } from "@/lib/planilha";
-import { erroDoAnexo, lembrarArquivo, tipoDoArquivo, VISUAL_DO_ARQUIVO } from "./arquivos";
+import { arquivoDo, erroDoAnexo, lembrarArquivo, tipoDoArquivo, VISUAL_DO_ARQUIVO } from "./arquivos";
 import { contarLinhas, entenderPlanilha } from "./entenderPlanilha";
+import { ehPergunta, pedeParaUsarOArquivo } from "./pedidoDoArquivo";
 import { agenteDe } from "./time";
-import type { Etapa, OpcaoDeArquivo, RespostaLocal, TipoDeArquivo, useChat } from "./useChat";
+import type {
+  ArquivoDaMensagem,
+  Etapa,
+  OpcaoDeArquivo,
+  OpcoesDeEnvio,
+  RespostaLocal,
+  TipoDeArquivo,
+  useChat,
+} from "./useChat";
 
 export type Anexo = { arquivo: File; tipo: TipoDeArquivo; detalhe: string };
 
@@ -72,14 +81,15 @@ async function despesaDoMesmoValor(valor: number | null) {
   return data?.[0] ?? null;
 }
 
+type Conversa = Pick<ReturnType<typeof useChat>, "turnoLocal" | "send" | "messages">;
 type Contar = (e: Etapa) => void;
 
 /** Arquivo na conversa: anexar, ler com os leitores do app e oferecer o que dá para fazer. */
-export function useArquivos(chat: Pick<ReturnType<typeof useChat>, "turnoLocal">) {
+export function useArquivos(chat: Conversa) {
   const [anexo, setAnexo] = useState<Anexo | null>(null);
   const { can } = usePermissions();
   const { mutateAsync: lerComprovante } = useLerComprovante();
-  const { turnoLocal } = chat;
+  const { turnoLocal, send, messages } = chat;
 
   const pode = useCallback(
     (tipo: TipoDeImportacao) =>
@@ -233,28 +243,42 @@ export function useArquivos(chat: Pick<ReturnType<typeof useChat>, "turnoLocal">
     };
   };
 
-  const enviar = (texto: string) => {
+  /** Lê com os leitores do app e mostra o que dá para fazer. */
+  const oferecer = (alvo: Anexo, chave: string, texto: string, naMensagem?: ArquivoDaMensagem) =>
+    void turnoLocal({ content: texto.trim() || PERGUNTA, arquivo: naMensagem }, async (contar) => {
+      try {
+        return alvo.tipo === "planilha"
+          ? await lerAPlanilha(alvo.arquivo, chave, texto, contar)
+          : await lerDocumento(alvo, chave, texto, contar);
+      } catch (e) {
+        return { content: motivo(e), erro: true };
+      }
+    });
+
+  const enviar = (texto: string, opcoes?: OpcoesDeEnvio) => {
     if (!anexo) return;
     const { arquivo, tipo, detalhe } = anexo;
     const chave = crypto.randomUUID();
+    const naMensagem: ArquivoDaMensagem = { nome: arquivo.name, tipo, detalhe, chave };
     lembrarArquivo(chave, arquivo);
     setAnexo(null);
-    analytics.track("ia_arquivo_enviado", { tipo });
-    void turnoLocal(
-      { content: texto.trim() || PERGUNTA, arquivo: { nome: arquivo.name, tipo, detalhe } },
-      async (contar) => {
-        try {
-          return tipo === "planilha"
-            ? await lerAPlanilha(arquivo, chave, texto, contar)
-            : await lerDocumento(anexo, chave, texto, contar);
-        } catch (e) {
-          return { content: motivo(e), erro: true };
-        }
-      }
-    );
+    const pergunta = ehPergunta(texto);
+    analytics.track("ia_arquivo_enviado", { tipo, pergunta });
+    if (pergunta) void send(texto, opcoes, naMensagem);
+    else oferecer(anexo, chave, texto, naMensagem);
   };
 
-  return { anexo, anexar, tirar: () => setAnexo(null), enviar };
+  /** "Agora importa": usa o último arquivo da conversa, se ele ainda estiver aberto. Diz se assumiu o pedido. */
+  const reusar = (texto: string): boolean => {
+    if (!pedeParaUsarOArquivo(texto)) return false;
+    const ultimo = messages.flatMap((m) => m.arquivo ?? []).at(-1);
+    const arquivo = ultimo?.chave ? arquivoDo(ultimo.chave) : undefined;
+    if (!ultimo?.chave || !arquivo) return false;
+    oferecer({ arquivo, tipo: ultimo.tipo, detalhe: ultimo.detalhe }, ultimo.chave, texto);
+    return true;
+  };
+
+  return { anexo, anexar, tirar: () => setAnexo(null), enviar, reusar };
 }
 
 /** Texto e opções de uma planilha de cadastros: o que entra e o que já existe. */

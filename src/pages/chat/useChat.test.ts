@@ -43,6 +43,10 @@ vi.mock("@/lib/analytics", () => ({ analytics: { track: h.track } }));
 
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 
+const conteudos = vi.hoisted(() => vi.fn());
+vi.mock("./conteudo", async (original) => ({ ...(await original<object>()), conteudosDaConversa: conteudos }));
+
+import { ArquivoIlegivel } from "./conteudo";
 import { useChat } from "./useChat";
 
 const STORAGE_KEY = "pilar.chat.v1";
@@ -592,6 +596,63 @@ describe("useChat: histórico e etapas", () => {
     await act(() => result.current.responderDeNovo());
     expect(result.current.messages.map((m) => m.content)).toEqual(["quantos projetos?", "segunda"]);
     expect(JSON.parse(h.fetch.mock.calls[1][1].body).message).toBe("quantos projetos?");
+  });
+});
+
+describe("pergunta sobre o arquivo", () => {
+  const anexo = { nome: "a.pdf", tipo: "pdf" as const, detalhe: "PDF, 1 KB", chave: "k1" };
+  const lido = [{ formato: "texto", nome: "a.pdf", texto: "Multa de 2%" }];
+  const corpo = (i: number) => JSON.parse(h.fetch.mock.calls[i][1].body);
+  const responde = () =>
+    h.fetch.mockImplementation(async () =>
+      sse([ev("final", { sessionId: "s1", tipo: "resposta", resposta: "2%", agentes: [] })])
+    );
+
+  it("leva o conteúdo na pergunta, na seguinte e ao responder de novo", async () => {
+    responde();
+    conteudos.mockResolvedValue(lido);
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.send("Qual a multa?", {}, anexo));
+    expect(result.current.messages[0]).toMatchObject({ content: "Qual a multa?", arquivo: anexo });
+    expect(corpo(0)).toMatchObject({ message: "Qual a multa?", arquivos: lido, anexo });
+    // O conteúdo não vai para o armazenamento do navegador, só o nome.
+    expect(localStorage.getItem(STORAGE_KEY)).not.toContain("Multa de 2%");
+
+    await act(() => result.current.send("E o prazo?"));
+    expect(corpo(1).arquivos).toEqual(lido);
+    expect(corpo(1).anexo).toBeUndefined();
+    expect(conteudos.mock.calls[1][0]).toEqual([anexo]);
+
+    const { result: outra } = renderHook(() => useChat());
+    await act(() => outra.current.send("Qual a multa?", {}, anexo));
+    await act(() => outra.current.responderDeNovo());
+    expect(corpo(h.fetch.mock.calls.length - 1)).toMatchObject({ arquivos: lido, anexo });
+    // Repetir não duplica o arquivo.
+    expect(conteudos.mock.calls.at(-1)![0].filter((a: { chave?: string }) => a.chave === "k1")).toHaveLength(
+      outra.current.messages.filter((m) => m.arquivo).length
+    );
+  });
+
+  it("arquivo que não abre: diz o motivo e não chama o agente", async () => {
+    conteudos.mockRejectedValue(new ArquivoIlegivel("Não deu para abrir essa planilha."));
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.send("Quanto deu?", {}, anexo));
+    expect(result.current.messages.at(-1)).toMatchObject({ content: "Não deu para abrir essa planilha.", erro: true });
+    expect(result.current.loading).toBe(false);
+    expect(h.fetch).not.toHaveBeenCalled();
+    expect(h.invoke).not.toHaveBeenCalled();
+  });
+
+  it("sem streaming, o conteúdo vai pelo caminho reserva", async () => {
+    h.fetch.mockRejectedValue(new TypeError("rede"));
+    h.invoke.mockResolvedValue({
+      data: { sessionId: "s1", tipo: "resposta", resposta: "2%", agentes: [] },
+      error: null,
+    });
+    conteudos.mockResolvedValue(lido);
+    const { result } = renderHook(() => useChat());
+    await act(() => result.current.send("Qual a multa?", {}, anexo));
+    expect(h.invoke.mock.calls[0][1].body).toMatchObject({ arquivos: lido, anexo });
   });
 });
 

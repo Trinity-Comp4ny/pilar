@@ -11,6 +11,14 @@ Regras de manutenção:
 
 ---
 
+## 2026-12-31 · O agente responde sobre o arquivo mandado no chat
+
+**Decisão:** o conteúdo do arquivo vai para o agente junto de cada pergunta da conversa, sem ficar guardado: nem o
+arquivo, nem o texto dele. Conta sobre planilha é feita por código, nunca pelo modelo.
+
+Contexto: na segunda entrega do chat o arquivo só abria as telas de importar e lançar; perguntar "qual é a multa desse
+contrato?" não funcionava. Recarregou a página, a pessoa manda o arquivo de novo (SPEC 225).
+
 ## 2026-12-31 · O MCP atende em mcp.pilarsoft.com.br, um endereço por ambiente
 
 **Decisão:** o conector usa `mcp.pilarsoft.com.br` em produção e `staging.mcp.pilarsoft.com.br` em staging, por um

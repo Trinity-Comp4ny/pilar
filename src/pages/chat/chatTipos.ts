@@ -207,8 +207,24 @@ export type Draft = {
 
 export type TipoDeArquivo = "planilha" | "pdf" | "imagem";
 
-/** Arquivo mandado na conversa. O conteúdo fica só na memória da aba (ver arquivos.ts). */
-export type ArquivoDaMensagem = { nome: string; tipo: TipoDeArquivo; detalhe: string };
+/** Arquivo mandado na conversa. O conteúdo fica só na memória da aba, nesta `chave` (ver arquivos.ts). */
+export type ArquivoDaMensagem = { nome: string; tipo: TipoDeArquivo; detalhe: string; chave?: string };
+
+/** O que vai para o agente junto da pergunta. Lido no navegador, vale para o turno e não é gravado. */
+export type ConteudoDoArquivo =
+  | {
+      formato: "tabela";
+      nome: string;
+      /** Só quando a planilha tem mais de uma aba com dados. */
+      aba?: string;
+      colunas: string[];
+      linhas: (string | number | null)[][];
+      /** Do arquivo todo: maior que `linhas` quando ele passa do limite. */
+      total_linhas: number;
+    }
+  | { formato: "texto"; nome: string; texto: string; cortado?: boolean }
+  /** Mandado antes, mas a página foi recarregada: só o nome sobrou. */
+  | { formato: "ausente"; nome: string; motivo?: string };
 
 /** O que dá para fazer com o arquivo lido. */
 export type OpcaoDeArquivo =
