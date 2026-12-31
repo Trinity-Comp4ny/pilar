@@ -3,6 +3,7 @@
 // células editáveis inline (responsável, prazo, prioridade) e clique na linha
 // para abrir. As colunas exibidas são personalizáveis (spec 014 / colunas.ts).
 import { useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
 import {
   ChevronDown,
@@ -44,6 +45,7 @@ import { ListaViva } from "@/components/motion/ListaViva";
 import { Recolhivel } from "@/components/motion/Recolhivel";
 import type { KanbanSort } from "@/lib/kanbanSort";
 import { useOrdemTarefas } from "../useOrdemTarefas";
+import { LinhaTarefaCelular } from "./LinhaTarefaCelular";
 
 type Props = {
   itens: ItemTrabalho[];
@@ -66,6 +68,10 @@ type Props = {
   onHoras: (item: ItemTrabalho, dec: number | null) => void;
   onHorasReais: (item: ItemTrabalho, dec: number | null) => void;
   onExcluir: (item: ItemTrabalho) => void;
+  /** Celular: conclui pelo gesto ou pelo menu da linha. */
+  onConcluir: (item: ItemTrabalho) => void;
+  /** Quem não pode mexer na tarefa não ganha gesto nem ação no celular. */
+  podeAlterar: (item: ItemTrabalho) => boolean;
   /** Arrastou a linha para outra coluna: destino = id da etapa alvo. */
   onMover: (item: ItemTrabalho, destinoEtapaId: string) => void;
   /** Clicou no "+" do grupo: cria uma tarefa já naquela coluna (etapa). */
@@ -431,6 +437,8 @@ export function ListaTrabalho({
   onHoras,
   onHorasReais,
   onExcluir,
+  onConcluir,
+  podeAlterar,
   onMover,
   onCriarNoGrupo,
   etapaControls,
@@ -438,6 +446,7 @@ export function ListaTrabalho({
   agrupar = "etapa",
 }: Props) {
   const porPrazo = agrupar === "prazo";
+  const isMobile = useIsMobile();
   const { ordenar, mover } = useOrdemTarefas({ sort, onSort, itens, todos, etapas, onMover });
   const grupos = porPrazo
     ? agruparPorPrazo(itens)
@@ -476,7 +485,7 @@ export function ListaTrabalho({
 
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[760px] space-y-4">
+      <div className={cn("space-y-4", !isMobile && "min-w-[760px]")}>
         <DragDropContext onDragEnd={onDragEnd}>
           {grupos.map((grupo, idx) => {
             const etapa = etapas.find((e) => e.id === grupo.chave);
@@ -567,7 +576,7 @@ export function ListaTrabalho({
 
                 <Recolhivel aberto={aberto}>
                   {/* Cabeçalho das colunas desta tabela */}
-                  {grupo.itens.length > 0 && (
+                  {grupo.itens.length > 0 && !isMobile && (
                     <div
                       style={{ gridTemplateColumns: template }}
                       className="grid items-center gap-4 border-b bg-muted/10 px-4 py-2 text-xs font-semibold text-muted-foreground"
@@ -619,20 +628,34 @@ export function ListaTrabalho({
                                   }}
                                   className={cn(dragSnapshot.isDragging && "rounded-md bg-card opacity-90 shadow-md")}
                                 >
-                                  <Linha
-                                    item={item}
-                                    etapa={
-                                      porPrazo ? etapas.find((e) => e.id === colunaDaEtapa(item, etapas)) : undefined
-                                    }
-                                    ativas={ativas}
-                                    template={template}
-                                    pessoas={pessoas}
-                                    projetos={projetos}
-                                    podeEditarResponsavel={podeEditarResponsavel}
-                                    handlers={handlers}
-                                    onAbrir={onAbrir}
-                                    onExcluir={onExcluir}
-                                  />
+                                  {isMobile ? (
+                                    <LinhaTarefaCelular
+                                      item={item}
+                                      etapa={
+                                        porPrazo ? etapas.find((e) => e.id === colunaDaEtapa(item, etapas)) : undefined
+                                      }
+                                      podeAlterar={podeAlterar(item)}
+                                      arrastavel={!porPrazo}
+                                      onAbrir={onAbrir}
+                                      onConcluir={onConcluir}
+                                      onExcluir={onExcluir}
+                                    />
+                                  ) : (
+                                    <Linha
+                                      item={item}
+                                      etapa={
+                                        porPrazo ? etapas.find((e) => e.id === colunaDaEtapa(item, etapas)) : undefined
+                                      }
+                                      ativas={ativas}
+                                      template={template}
+                                      pessoas={pessoas}
+                                      projetos={projetos}
+                                      podeEditarResponsavel={podeEditarResponsavel}
+                                      handlers={handlers}
+                                      onAbrir={onAbrir}
+                                      onExcluir={onExcluir}
+                                    />
+                                  )}
                                 </div>
                               )}
                             </Draggable>

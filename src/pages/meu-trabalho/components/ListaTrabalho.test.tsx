@@ -84,6 +84,8 @@ function renderLista(props: Partial<Parameters<typeof ListaTrabalho>[0]> = {}) {
     onHoras: vi.fn(),
     onHorasReais: vi.fn(),
     onExcluir: vi.fn(),
+    onConcluir: vi.fn(),
+    podeAlterar: vi.fn(() => true),
     onMover: vi.fn(),
     onCriarNoGrupo: vi.fn(),
   };
