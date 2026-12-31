@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { motivoRecusaMcp } from "@/lib/recusaMcp";
+import { recusaMcp } from "./recusaMcp";
 import { type PedidoProjetoMcp, useMcpProjetosRevisar } from "./hooks/useMcpProjetos";
 
 export function McpProjetoCard({ pedido }: { pedido: PedidoProjetoMcp }) {
@@ -13,7 +13,7 @@ export function McpProjetoCard({ pedido }: { pedido: PedidoProjetoMcp }) {
       toast.success(aprovar ? "Feito" : "Pedido rejeitado");
     } catch (e) {
       toast.error("Não foi possível responder", {
-        description: motivoRecusaMcp(e),
+        description: recusaMcp(e).motivo,
       });
     }
   };
