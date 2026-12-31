@@ -82,6 +82,8 @@ export function KanbanColumn({
       <section className={cn("flex min-h-0 shrink-0 flex-col", KANBAN_COLUMN_WIDTH, posicao != null && "flex-1")}>
         <header
           {...alca}
+          // A alça vem como role="button", e o cabeçalho tem botões dentro: seria aninhar controles.
+          {...(alca && { role: "group", "aria-roledescription": "coluna arrastável" })}
           className={cn("flex h-10 items-center gap-2 px-1", alca && "cursor-grab active:cursor-grabbing")}
         >
           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
