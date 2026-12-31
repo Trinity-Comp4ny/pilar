@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -319,8 +320,8 @@ export function useContasCartoesMutations() {
 
   const deleteConta = useMutation({
     mutationFn: deleteContaImpl,
-    onSuccess: () => {
-      toast.success("Conta desativada");
+    onSuccess: (_data, id) => {
+      avisarExclusao("Conta desativada", "contas", id, invalidateContas);
       invalidateContas();
     },
     onError: showError,
@@ -328,8 +329,8 @@ export function useContasCartoesMutations() {
 
   const deleteCartao = useMutation({
     mutationFn: deleteCartaoImpl,
-    onSuccess: () => {
-      toast.success("Cartão desativado");
+    onSuccess: (_data, id) => {
+      avisarExclusao("Cartão desativado", "cartoes", id, invalidateCartoes);
       invalidateCartoes();
     },
     onError: showError,

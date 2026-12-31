@@ -202,7 +202,6 @@ describe("TemplatesManager: exclusão", () => {
     expect(screen.getByText("Tem certeza que deseja excluir este template?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     expect(deleteMutate).toHaveBeenCalledWith("t1", expect.any(Object));
-    expect(toast.success).toHaveBeenCalledWith("Template removido");
   });
 
   it("erro ao remover avisa", () => {

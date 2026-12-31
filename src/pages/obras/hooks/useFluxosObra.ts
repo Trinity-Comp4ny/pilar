@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
@@ -73,6 +74,10 @@ export function useExcluirFluxoObra() {
         .eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+    onSuccess: (_data, id) => {
+      const reler = () => qc.invalidateQueries({ queryKey: KEY });
+      avisarExclusao("Fluxo excluído", "fluxos_obra", id, reler);
+      return reler();
+    },
   });
 }

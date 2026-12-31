@@ -1,3 +1,4 @@
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
@@ -119,6 +120,10 @@ export function useDeleteObra() {
       const error = await softDelete("obras", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: OBRAS_KEY }),
+    onSuccess: (_data, id) => {
+      const reler = () => qc.invalidateQueries({ queryKey: OBRAS_KEY });
+      avisarExclusao("Obra excluída", "obras", id, reler);
+      return reler();
+    },
   });
 }

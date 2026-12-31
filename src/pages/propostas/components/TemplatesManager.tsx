@@ -76,7 +76,6 @@ export function TemplatesManager() {
     if (!deleteId) return;
     deleteTemplate.mutate(deleteId, {
       onSuccess: () => {
-        toast.success("Template removido");
         setDeleteId(null);
       },
       onError: (err: Error) =>

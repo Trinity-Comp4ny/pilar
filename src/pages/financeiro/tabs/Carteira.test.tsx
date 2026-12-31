@@ -358,7 +358,7 @@ describe("Carteira: maquininhas", () => {
     expect(screen.getByText(/a 1ª parcela cai em 30 dias e as outras a cada 30 dias/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
     fireEvent.click(screen.getByRole("button", { name: "Excluir maquininha" }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Maquininha excluída"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Maquininha excluída", expect.anything()));
     expect(sb.chamadas.some((c) => c.tabela === "maquininhas" && c.metodo === "update")).toBe(true);
   });
 });

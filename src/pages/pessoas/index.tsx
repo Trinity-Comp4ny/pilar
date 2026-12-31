@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { avisarExclusao } from "@/lib/avisarExclusao";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useCargaDaEquipe } from "./hooks/useCargaDaEquipe";
@@ -106,10 +107,13 @@ export default function Pessoas() {
       .update({ deleted_at: new Date().toISOString() })
       .eq("id", pessoaToDelete.id);
     if (!error) {
-      toast.success("Pessoa excluída");
+      const reler = () => {
+        queryClient.invalidateQueries({ queryKey: ["pessoas"] });
+        queryClient.invalidateQueries({ queryKey: PESSOAS_EMPRESA_QUERY_KEY });
+      };
+      avisarExclusao("Pessoa excluída", "pessoas", pessoaToDelete.id, reler);
       setIsDetailOpen(false);
-      queryClient.invalidateQueries({ queryKey: ["pessoas"] });
-      queryClient.invalidateQueries({ queryKey: PESSOAS_EMPRESA_QUERY_KEY });
+      reler();
     } else {
       toast.error("Não foi possível excluir a pessoa. Tente novamente.");
     }
