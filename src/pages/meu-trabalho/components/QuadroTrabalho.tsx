@@ -4,7 +4,7 @@ import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { AddColumnInline } from "@/components/kanban/AddColumnInline";
 import { KANBAN_ADD_COLUMN_CLASSES, KANBAN_BOARD_CLASS } from "@/components/kanban/kanbanLayout";
 import { KanbanColumn, KanbanDraggable } from "@/components/kanban/KanbanColumn";
-import { KanbanMobile } from "@/components/kanban/KanbanMobile";
+import { KanbanCardToque, KanbanMobile } from "@/components/kanban/KanbanMobile";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ordenarKanban, type KanbanSort } from "@/lib/kanbanSort";
 import { TAREFAS_SORT_ACESSORES } from "../ordenacao";
@@ -87,11 +87,15 @@ export function QuadroTrabalho({
     onMover(item, destination.droppableId);
   };
 
-  // Celular: colunas que passam com o dedo, sem arraste; mover é pelo menu do card.
+  // Celular: colunas que passam com o dedo; mover é arrastando ou pelo menu do card.
   if (isMobile) {
     return (
       <KanbanMobile
         ariaLabel="Quadro de tarefas"
+        onMover={(key, etapaId) => {
+          const item = itens.find((i) => i.key === key);
+          if (item) onMover(item, etapaId);
+        }}
         colunas={grupos.map((grupo) => {
           const etapa = etapas.find((e) => e.id === grupo.chave);
           return {
@@ -100,16 +104,17 @@ export function QuadroTrabalho({
             cor: corDaEtapa(etapa?.cor ?? null, etapa?.bucket ?? null),
             quantidade: grupo.itens.length,
             children: grupo.itens.map((item) => (
-              <CardTrabalho
-                key={item.key}
-                item={item}
-                onAbrir={onAbrir}
-                onPrioridade={onPrioridade}
-                onExcluir={onExcluir}
-                etapas={etapas}
-                etapaAtualId={grupo.chave}
-                onMover={onMover}
-              />
+              <KanbanCardToque key={item.key} id={item.key}>
+                <CardTrabalho
+                  item={item}
+                  onAbrir={onAbrir}
+                  onPrioridade={onPrioridade}
+                  onExcluir={onExcluir}
+                  etapas={etapas}
+                  etapaAtualId={grupo.chave}
+                  onMover={onMover}
+                />
+              </KanbanCardToque>
             )),
           };
         })}

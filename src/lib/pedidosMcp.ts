@@ -11,9 +11,26 @@ export function tituloTarefas(quantidade: number, destino: StatusTarefa): string
   return destino === "concluida" ? `Concluir ${tarefas}` : `Mover ${tarefas} para ${STATUS_TAREFA[destino]}`;
 }
 
-/** Título do pedido de converter ou convidar, igual em Pendências e em Integrações. */
+const OPERACOES_MCP = {
+  converter_lead: "Virar cliente",
+  converter_proposta: "Virar projeto",
+  convidar_portal: "Convidar para o portal",
+  marcar_recebido: "Marcar como recebida",
+  marcar_pago: "Marcar como paga",
+  quitar_parcela: "Quitar parcelas",
+  pagar_fatura: "Pagar",
+  criar_conta: "Criar conta",
+  criar_cartao: "Criar cartão",
+  criar_marco: "Criar marco",
+  criar_aditivo: "Criar aditivo",
+} as const;
+export type OperacaoMcp = keyof typeof OPERACOES_MCP;
+
+export function ehOperacaoMcp(valor: unknown): valor is OperacaoMcp {
+  return typeof valor === "string" && Object.prototype.hasOwnProperty.call(OPERACOES_MCP, valor);
+}
+
+/** Título do pedido, igual em Pendências e em Integrações. */
 export function tituloOperacao(operacao: string, nome: string): string {
-  if (operacao === "converter_lead") return `Virar cliente: ${nome}`;
-  if (operacao === "converter_proposta") return `Virar projeto: ${nome}`;
-  return `Convidar para o portal: ${nome}`;
+  return `${ehOperacaoMcp(operacao) ? OPERACOES_MCP[operacao] : "Pedido"}: ${nome}`;
 }

@@ -4,7 +4,6 @@
 export type AcaoDaPilar = { rotulo: string; chat: string[]; conector: string[]; falta?: string };
 
 const DADOS_PESSOAIS = "dado pessoal ou de folha: no conector depende de decisão do dono";
-const DINHEIRO = "mexe em dinheiro: no conector precisa de aprovação na Pilar, ainda não construída para este caso";
 
 export const CATALOGO: AcaoDaPilar[] = [
   { rotulo: "Lead", chat: ["lead"], conector: ["preparar_novo_lead", "preparar_etapa_lead"] },
@@ -58,13 +57,12 @@ export const CATALOGO: AcaoDaPilar[] = [
 
   { rotulo: "Cadastrar pessoa", chat: ["pessoa"], conector: [], falta: DADOS_PESSOAIS },
   { rotulo: "Folha", chat: ["folha"], conector: [], falta: DADOS_PESSOAIS },
-  { rotulo: "Conta e cartão", chat: ["conta", "cartao"], conector: [], falta: DINHEIRO },
-  { rotulo: "Marco e aditivo", chat: ["marco", "aditivo"], conector: [], falta: DINHEIRO },
+  { rotulo: "Conta e cartão", chat: ["conta", "cartao"], conector: ["preparar_cadastro_financeiro"] },
+  { rotulo: "Marco e aditivo", chat: ["marco", "aditivo"], conector: ["preparar_cadastro_financeiro"] },
   {
     rotulo: "Baixa e pagamento",
     chat: ["marcar_recebido", "marcar_pago", "quitar_parcela", "pagar_fatura"],
-    conector: [],
-    falta: DINHEIRO,
+    conector: ["preparar_baixa"],
   },
   {
     rotulo: "Converter lead ou proposta",

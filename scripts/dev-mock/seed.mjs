@@ -1286,10 +1286,10 @@ export function tabelas(nLeads) {
       ["cc3", "Filial antiga", null, false],
     ].map(([id, nome, codigo, ativo]) => ({ id, nome, codigo, ativo, deleted_at: null })),
     fornecedores: [
-      ["f1", "Ferro e Cia Materiais", "Material básico", "Rui Prado", "11222333000181"],
+      ["f1", "Ferro e Cia Materiais", "Material básico|Aço|Ferragens", "Rui Prado", "11222333000181"],
       ["f2", "Concreteira Alfa", "Concreto usinado", "Vendas", "11444777000161"],
       ["f3", "Elétrica Norte", "Mão de obra elétrica", "Sérgio Lima", null],
-      ["f4", "Topografia Precisa", "Serviço técnico", null, null],
+      ["f4", "Topografia Precisa", "", null, null],
       ["f5", "Empreiteira Silva", "Mão de obra civil", "João Silva", null],
     ].map(([id, nome, categoria, contato, cnpj], i) => ({
       id,
@@ -1298,7 +1298,7 @@ export function tabelas(nLeads) {
       contato,
       telefone: `1499800200${i}`,
       email: null,
-      categorias: [categoria],
+      categorias: categoria.split("|").filter(Boolean),
       deleted_at: null,
     })),
     fornecedor_avaliacao: [
@@ -1448,6 +1448,31 @@ export function tabelas(nLeads) {
       { id: "dp1", projeto_id: PROJ, empresa_id: EMPRESA, nome: "Horizonte · Projetos" },
       { id: "dp2", projeto_id: PROJ, empresa_id: EMPRESA, nome: "Horizonte · Recebidos" },
     ],
+    // Propostas por fornecedor (painel do fornecedor) e duas com o nome solto (fila de reconciliação).
+    obra_cotacao_proposta: [
+      ["f1", null, "Cimento CP-II 50 kg", 1680, "aberta"],
+      ["f1", null, "Vergalhão CA-50 10 mm", 6290, "ganhou"],
+      ["f2", null, "Concreto fck 30, laje do 3º", 18400, "ganhou"],
+      ["f3", null, "Material elétrico", 1180, "aberta"],
+      [null, "Casa do Eletricista", "Material elétrico", 1240, "aberta"],
+      [null, "Depósito Central", "Cimento CP-II 50 kg", 1740, "aberta"],
+    ].map(([fornecedor_id, fornecedor_nome, descricao, valor, situacao], i) => ({
+      id: `prop${i}`,
+      fornecedor_id,
+      fornecedor_nome,
+      valor,
+      deleted_at: null,
+      itens: [],
+      cotacao: {
+        id: `pcot${i}`,
+        descricao,
+        status: situacao === "aberta" ? "aberta" : "fechada",
+        proposta_vencedora_id: situacao === "ganhou" ? `prop${i}` : null,
+        obra_id: "ob1",
+        deleted_at: null,
+        obra: { nome: "Reforma Parque das Águas" },
+      },
+    })),
     obra_conta_lancamento: [
       ["ob1", 39200, "despesa", "fr-fundacao", "Concreto e armação da fundação"],
       ["ob2", 252000, "despesa"],
@@ -1459,6 +1484,9 @@ export function tabelas(nLeads) {
     ].map(([obra_id, valor, tipo, frente, descricao], i) => ({
       id: `ocl${i}`,
       obra_id,
+      obra: {
+        nome: { ob1: "Reforma Parque das Águas", ob2: "Obra Edifício Horizonte", ob4: "Clínica Bem Estar" }[obra_id],
+      },
       tipo,
       valor,
       obra_frente_id: tipo === "despesa" ? (frente ?? `fr-${obra_id}`) : null,

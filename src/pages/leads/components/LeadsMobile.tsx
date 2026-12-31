@@ -5,7 +5,7 @@ import type { LeadEtapa } from "@/pages/leads/hooks/useLeadEtapas";
 import { valorNoFunil } from "@/pages/leads/lib/comercial";
 import { corDaEtapaLead } from "@/pages/leads/lib/etapas";
 import type { Situacao } from "@/pages/leads/lib/proximoPasso";
-import { KanbanMobile } from "@/components/kanban/KanbanMobile";
+import { KanbanCardToque, KanbanMobile } from "@/components/kanban/KanbanMobile";
 import { LeadKanbanCard } from "./LeadKanbanCard";
 
 type Props = {
@@ -48,23 +48,37 @@ export function LeadsMobile({
       quantidade: items.length,
       resumo: podeVerValor ? formatarValor(items.reduce((t, l) => t + valorNoFunil(l, proposta(l.id)), 0)) : undefined,
       children: items.map((lead) => (
-        <LeadKanbanCard
-          key={lead.id}
-          lead={lead}
-          leadNome={leadNome}
-          onClick={() => onAbrir(lead)}
-          canEdit={canEdit}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          etapas={etapas}
-          onMoveEtapa={onMover}
-          proposta={proposta(lead.id)}
-          responsavelNome={responsavelNome(lead.responsavel_id)}
-          situacao={situacao(lead)}
-        />
+        <KanbanCardToque key={lead.id} id={lead.id}>
+          <LeadKanbanCard
+            lead={lead}
+            leadNome={leadNome}
+            onClick={() => onAbrir(lead)}
+            canEdit={canEdit}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            etapas={etapas}
+            onMoveEtapa={onMover}
+            proposta={proposta(lead.id)}
+            responsavelNome={responsavelNome(lead.responsavel_id)}
+            situacao={situacao(lead)}
+          />
+        </KanbanCardToque>
       )),
     };
   });
 
-  return <KanbanMobile colunas={colunas} ariaLabel="Funil de leads" />;
+  return (
+    <KanbanMobile
+      colunas={colunas}
+      ariaLabel="Funil de leads"
+      onMover={
+        canEdit
+          ? (leadId, etapaId) => {
+              const etapa = etapas.find((e) => e.id === etapaId);
+              if (etapa) onMover(leadId, etapa);
+            }
+          : undefined
+      }
+    />
+  );
 }

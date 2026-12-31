@@ -19,6 +19,15 @@ linha, e Empresa mostra como o escritório vai, sem repetir informação entre o
 Contexto: a fila de decisões chegava a 56 linhas com o mesmo botão em cada uma e o menu mantinha o último módulo
 aberto. O resumo semanal de IA passa a morar em Empresa (SPEC 179).
 
+## 2026-12-30 · No celular, o card do Kanban também se arrasta
+
+**Decisão:** nos quadros do celular, segurar o card levanta, a lateral da tela passa de coluna e soltar move, como no
+Trello e no ClickUp; o menu "Mover para" continua.
+
+Contexto: o dono não conseguia mover card entre colunas pelo celular. Supera o quadro do celular "sem arrastar".
+
+---
+
 ## 2026-12-30 · A Pilar inteira pelo chat e pelos apps de IA
 
 **Decisão:** tudo o que se faz na Pilar deve poder ser feito pelo chat e pelo conector MCP, com os mesmos campos e regras.

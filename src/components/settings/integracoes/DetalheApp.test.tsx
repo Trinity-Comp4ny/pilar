@@ -56,7 +56,7 @@ const cadastros = new Set<string>();
 const bloqueios = new Set<string>();
 const nivel = async (nome: string, rotulo: string) =>
   within(await screen.findByRole("radiogroup", { name: `Acesso: ${nome}` })).getByRole("radio", { name: rotulo });
-async function autorizar(user: ReturnType<typeof userEvent.setup>, nome = "Lançamentos") {
+async function autorizar(user: ReturnType<typeof userEvent.setup>, nome = "Lançamentos e baixas") {
   await user.click(await nivel(nome, "Editar"));
   const dialog = await screen.findByRole("alertdialog");
   await user.click(within(dialog).getByRole("button", { name: "Autorizar" }));
@@ -126,14 +126,14 @@ describe("DetalheApp", () => {
 
   it("editar exige confirmação; baixar vale na hora", async () => {
     const user = abrir();
-    await user.click(await nivel("Lançamentos", "Editar"));
+    await user.click(await nivel("Lançamentos e baixas", "Editar"));
     const dialog = await screen.findByRole("alertdialog");
     expect(h.rpc).not.toHaveBeenCalledWith("mcp_financeiro_definir_permissao", expect.anything());
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     await autorizar(user);
-    await waitFor(async () => expect(await nivel("Lançamentos", "Editar")).toBeChecked());
-    await user.click(await nivel("Lançamentos", "Consultar"));
-    await waitFor(async () => expect(await nivel("Lançamentos", "Consultar")).toBeChecked());
+    await waitFor(async () => expect(await nivel("Lançamentos e baixas", "Editar")).toBeChecked());
+    await user.click(await nivel("Lançamentos e baixas", "Consultar"));
+    await waitFor(async () => expect(await nivel("Lançamentos e baixas", "Consultar")).toBeChecked());
     expect(autorizado).toBe(false);
   });
 
@@ -205,14 +205,14 @@ describe("DetalheApp", () => {
     abrir();
     expect((await screen.findAllByText("Indisponível"))[0]).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Aplicativo externo" })).toBeInTheDocument();
-    expect(await nivel("Lançamentos", "Editar")).toBeDisabled();
+    expect(await nivel("Lançamentos e baixas", "Editar")).toBeDisabled();
   });
 
   it.each(["sem edição", "impersonação"])("desabilita editar em %s", async (modo) => {
     h.can.mockReturnValue(modo !== "sem edição");
     h.isImpersonating = modo === "impersonação";
     abrir();
-    expect(await nivel("Lançamentos", "Editar")).toBeDisabled();
+    expect(await nivel("Lançamentos e baixas", "Editar")).toBeDisabled();
   });
 
   it("abre o histórico", async () => {

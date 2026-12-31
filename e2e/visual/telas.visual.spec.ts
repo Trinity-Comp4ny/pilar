@@ -277,6 +277,7 @@ test.describe("Telas do app (desktop 1280×720)", () => {
     ["leads", "/gestao/leads"],
     ["lead-detalhe", "/gestao/leads/00000000-0000-0000-0000-000000000201"],
     ["clientes-lista", "/gestao/clientes"],
+    ["fornecedores", "/gestao/fornecedores"],
     ["cliente-detalhe", "/gestao/clientes/00000000-0000-0000-0000-000000000101"],
     ["propostas", "/gestao/propostas"],
     ["proposta-nova", "/gestao/propostas/nova"],
@@ -717,6 +718,12 @@ test.describe("Celular (390×844)", () => {
     await abrir(page, "/meus-chamados", { esperarAvisos: true });
     await expect(page.getByText("Relatório sem a coluna de saldo")).toBeVisible();
     await expect(page).toHaveScreenshot("meus-chamados-celular.png", { ...opcoes(page), mask: [] });
+  });
+
+  test("obras-celular", async ({ page }) => {
+    await abrir(page, "/obras", { esperarAvisos: true });
+    await expect(page.getByRole("region", { name: "Quadro de obras" })).toBeVisible();
+    await expect(page).toHaveScreenshot("obras-celular.png", opcoes(page));
   });
 });
 

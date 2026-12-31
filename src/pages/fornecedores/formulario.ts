@@ -12,3 +12,10 @@ export type FormState = {
 };
 
 export const EMPTY_FORM: FormState = { nome: "", cnpj: "", contato: "", email: "", telefone: "", categorias: [] };
+
+/** Uma opção por categoria, sem repetir por diferença de acento ou caixa, em ordem alfabética. */
+export function juntarCategorias(nomes: string[]): string[] {
+  return [...new Map(nomes.map((nome) => [chaveCategoria(nome), nome])).values()].sort((a, b) =>
+    a.localeCompare(b, "pt-BR")
+  );
+}

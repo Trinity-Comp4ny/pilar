@@ -39,7 +39,7 @@ export function FilterBar({ children, end, className }: FilterBarProps) {
       role="toolbar"
       aria-label="Filtros"
       className={cn(
-        "flex items-center gap-2 overflow-x-auto px-4 py-2 md:px-6 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+        "flex items-center gap-2 overflow-x-auto px-4 py-2 md:px-6 scrollbar-none [&::-webkit-scrollbar]:hidden",
         className
       )}
     >

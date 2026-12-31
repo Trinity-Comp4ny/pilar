@@ -15,7 +15,7 @@ type LayoutProps = React.ComponentProps<typeof PageLayout>;
 
 interface PilarPageProps
   extends
-    Pick<HeaderProps, "title" | "breadcrumbs" | "search" | "primaryAction" | "acoes">,
+    Pick<HeaderProps, "title" | "breadcrumbs" | "search" | "primaryAction" | "acoes" | "situacao">,
     Pick<LayoutProps, "sidebar" | "tabs" | "toolbar" | "className" | "containerClassName" | "standalone" | "density"> {
   /** Ações secundárias no header, alinhadas antes da ação primária. */
   actions?: React.ReactNode;
@@ -29,6 +29,7 @@ export function PilarPage({
   primaryAction,
   actions,
   acoes,
+  situacao,
   sidebar,
   tabs,
   toolbar,
@@ -48,7 +49,14 @@ export function PilarPage({
       containerClassName={containerClassName}
       density={density}
       header={
-        <PageHeader title={title} breadcrumbs={breadcrumbs} search={search} acoes={acoes} primaryAction={primaryAction}>
+        <PageHeader
+          title={title}
+          breadcrumbs={breadcrumbs}
+          search={search}
+          acoes={acoes}
+          situacao={situacao}
+          primaryAction={primaryAction}
+        >
           {actions}
         </PageHeader>
       }

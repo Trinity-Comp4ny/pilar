@@ -23,7 +23,7 @@ export default function UltraShell() {
     <>
       <nav
         aria-label="Seções do portal ultra admin"
-        className="flex gap-1.5 overflow-x-auto px-4 pb-2 pt-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:hidden"
+        className="flex gap-1.5 overflow-x-auto px-4 pb-2 pt-3 scrollbar-none [&::-webkit-scrollbar]:hidden md:hidden"
       >
         {ULTRA_SECOES.map((s) => (
           <NavLink
