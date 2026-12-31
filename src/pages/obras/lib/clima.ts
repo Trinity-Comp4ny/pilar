@@ -24,7 +24,7 @@ import {
   type NivelChuva,
 } from "../../../../supabase/functions/_shared/chuva";
 
-export { DIAS_DE_AVISO, nivelDeChuva, type AcordoChuva, type NivelChuva };
+export { DIAS_DE_AVISO };
 
 const GEO_BASE = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_BASE = "https://api.open-meteo.com/v1/forecast";
@@ -472,7 +472,7 @@ export function diasComChuva(dias: DiaPrevisao[]): DiaPrevisao[] {
 }
 
 /** Vento forte para obra (içamento/andaime/grua): rajada/vento máx >= 50 km/h. */
-export const VENTO_FORTE_KMH = 50;
+const VENTO_FORTE_KMH = 50;
 
 export interface Historico {
   totalDias: number;
@@ -581,8 +581,7 @@ export interface AlertaClima {
 /** Tipos cuja restrição é vento (içamento/grua); o resto é sensível a chuva. */
 const TIPOS_SENSIVEIS_VENTO = new Set(["icamento"]);
 
-export const detalheDaChuva = (a: AcordoChuva) =>
-  `${a.modelos} de ${a.total} previsões indicam chuva, cerca de ${a.mm} mm`;
+const detalheDaChuva = (a: AcordoChuva) => `${a.modelos} de ${a.total} previsões indicam chuva, cerca de ${a.mm} mm`;
 
 /**
  * Cruza tarefas sensíveis a clima com os próximos dias (DIAS_DE_AVISO) e devolve, por tarefa,

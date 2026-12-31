@@ -26,6 +26,9 @@ COMMENT ON COLUMN public.obra_previsao_dia.modelos_chuva IS 'Quantos modelos ind
 
 CREATE INDEX idx_obra_previsao_dia_empresa ON public.obra_previsao_dia (empresa_id);
 
+CREATE TRIGGER zz_mesma_empresa_obra_id BEFORE INSERT OR UPDATE ON public.obra_previsao_dia
+  FOR EACH ROW EXECUTE FUNCTION public.tg_exigir_mesma_empresa('obra_id', 'obras', 'id');
+
 ALTER TABLE public.obra_previsao_dia ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.obra_previsao_dia FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.obra_previsao_dia TO service_role;
