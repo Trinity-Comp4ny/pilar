@@ -1,6 +1,11 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { ListChecks, User, Users } from "lucide-react";
+import { AlcaArraste } from "@/components/data/AlcaArraste";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { duracaoEfetiva, responsaveisEfetivos } from "@/lib/fluxoCascata";
+import { haptico } from "@/lib/haptico";
+import { cn } from "@/lib/utils";
 import { colunas } from "./colunas";
 import type { FluxoDisciplinaForm } from "./FluxoEditor";
 
@@ -28,6 +33,8 @@ function quemFaz(d: FluxoDisciplinaForm) {
 interface Props {
   disciplinas: FluxoDisciplinaForm[];
   onAbrir: (key: string) => void;
+  /** Arrastar a etapa pelo título; índices a partir de 0. */
+  onMoverEtapa: (de: number, para: number) => void;
   /** Conteúdo do desenho sem nenhuma disciplina (o controle de adicionar). */
   vazio: ReactNode;
 }
@@ -37,7 +44,8 @@ interface Props {
  * As margens automáticas das pontas centralizam o desenho só quando ele cabe: `justify-center`
  * num desenho mais largo que a área corta a primeira etapa, sem rolagem que chegue nela.
  */
-export function DesenhoDoFluxo({ disciplinas, onAbrir, vazio }: Props) {
+export function DesenhoDoFluxo({ disciplinas, onAbrir, onMoverEtapa, vazio }: Props) {
+  const isMobile = useIsMobile();
   if (disciplinas.length === 0) {
     return (
       <div className="m-auto flex w-full max-w-64 flex-col gap-3 text-center">
@@ -46,53 +54,96 @@ export function DesenhoDoFluxo({ disciplinas, onAbrir, vazio }: Props) {
       </div>
     );
   }
+  const etapas = colunas(disciplinas);
   return (
     <div className="flex flex-col items-stretch md:min-h-full md:min-w-full md:flex-row md:items-center">
       <div aria-hidden className="mx-auto" />
-      {colunas(disciplinas).map((ordem, i) => (
-        <Fragment key={ordem}>
-          {i > 0 && <Ligacao />}
-          <section
-            aria-label={`Etapa ${i + 1}`}
-            className="animate-fade-up space-y-2 min-w-36 md:max-w-64 md:flex-1"
-            style={{ animationDelay: `${i * 90}ms` }}
-          >
-            <p className="text-center text-xs font-semibold text-muted-foreground">Etapa {i + 1}</p>
-            {disciplinas
-              .filter((d) => d.ordem === ordem)
-              .map((d) => {
-                const dias = duracaoEfetiva(d);
-                const nomes = quemFaz(d);
-                const tarefas = d.checklist_padrao?.length ?? 0;
+      <DragDropContext
+        onDragEnd={({ source, destination }) => {
+          if (!destination || destination.index === source.index) return;
+          haptico("sucesso");
+          onMoverEtapa(source.index, destination.index);
+        }}
+      >
+        <Droppable droppableId="etapas" direction={isMobile ? "vertical" : "horizontal"}>
+          {(drop) => (
+            <div ref={drop.innerRef} {...drop.droppableProps} className="flex flex-col md:flex-row md:items-center">
+              {etapas.map((ordem, i) => {
+                const daEtapa = disciplinas.filter((d) => d.ordem === ordem);
+                // Chave pela primeira disciplina: a posição muda ao soltar, a etapa não.
+                const chave = daEtapa[0]._key;
                 return (
-                  <button
-                    key={d._key}
-                    type="button"
-                    onClick={() => onAbrir(d._key)}
-                    className="flex w-full flex-col gap-2 rounded-xl border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
-                  >
-                    <span className="break-words text-sm font-semibold text-foreground">{d.nome}</span>
-                    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                      {nomes ? <Users className="h-3.5 w-3.5 shrink-0" /> : <User className="h-3.5 w-3.5 shrink-0" />}
-                      <span className="truncate">{nomes || "Sem responsável"}</span>
-                    </span>
-                    <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                      <span className="rounded-tag bg-muted px-2 py-0.5 font-medium tabular-nums text-foreground">
-                        {dias ? `${dias} dias` : "sem prazo"}
-                      </span>
-                      {tarefas > 0 && (
-                        <span className="flex items-center gap-1">
-                          <ListChecks className="h-3.5 w-3.5" />
-                          {tarefas}
-                        </span>
-                      )}
-                    </span>
-                  </button>
+                  <Draggable key={chave} draggableId={chave} index={i} isDragDisabled={etapas.length < 2}>
+                    {(drag, snap) => (
+                      <div ref={drag.innerRef} {...drag.draggableProps} className="flex flex-col md:flex-row">
+                        {i > 0 && (
+                          <div className={cn("flex justify-center", snap.isDragging && "invisible")}>
+                            <Ligacao />
+                          </div>
+                        )}
+                        <div className="min-w-36 space-y-2 md:w-52">
+                          {etapas.length < 2 ? (
+                            <p className="text-center text-xs font-semibold text-muted-foreground">Etapa {i + 1}</p>
+                          ) : (
+                            <AlcaArraste
+                              alca={drag.dragHandleProps}
+                              rotulo={`Arrastar a etapa ${i + 1}`}
+                              className="mx-auto w-fit gap-1 px-2 py-1 text-xs font-semibold"
+                            >
+                              Etapa {i + 1}
+                            </AlcaArraste>
+                          )}
+                          <section
+                            aria-label={`Etapa ${i + 1}`}
+                            className="animate-fade-up space-y-2"
+                            style={{ animationDelay: `${i * 90}ms` }}
+                          >
+                            {daEtapa.map((d) => {
+                              const dias = duracaoEfetiva(d);
+                              const nomes = quemFaz(d);
+                              const tarefas = d.checklist_padrao?.length ?? 0;
+                              return (
+                                <button
+                                  key={d._key}
+                                  type="button"
+                                  onClick={() => onAbrir(d._key)}
+                                  className="flex w-full flex-col gap-2 rounded-xl border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
+                                >
+                                  <span className="break-words text-sm font-semibold text-foreground">{d.nome}</span>
+                                  <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                                    {nomes ? (
+                                      <Users className="h-3.5 w-3.5 shrink-0" />
+                                    ) : (
+                                      <User className="h-3.5 w-3.5 shrink-0" />
+                                    )}
+                                    <span className="truncate">{nomes || "Sem responsável"}</span>
+                                  </span>
+                                  <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                                    <span className="rounded-tag bg-muted px-2 py-0.5 font-medium tabular-nums text-foreground">
+                                      {dias ? `${dias} dias` : "sem prazo"}
+                                    </span>
+                                    {tarefas > 0 && (
+                                      <span className="flex items-center gap-1">
+                                        <ListChecks className="h-3.5 w-3.5" />
+                                        {tarefas}
+                                      </span>
+                                    )}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </section>
+                        </div>
+                      </div>
+                    )}
+                  </Draggable>
                 );
               })}
-          </section>
-        </Fragment>
-      ))}
+              {drop.placeholder}
+            </div>
+          )}
+        </Droppable>
+      </DragDropContext>
       <div aria-hidden className="mx-auto" />
     </div>
   );

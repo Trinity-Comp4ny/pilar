@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colocarDepoisDe, depoisDe, moverEtapa, renumerar } from "./colunas";
+import { colocarDepoisDe, depoisDe, moverEtapa, renumerar, moverEtapaPara } from "./colunas";
 
 const fluxo = () => [
   { nome: "Arq", ordem: 1 },
@@ -42,5 +42,17 @@ describe("etapas do fluxo", () => {
 
   it("renumera depois de tirar", () => {
     expect(ver(renumerar(fluxo().filter((d) => d.ordem !== 2)))).toBe("Arq1 Comp2");
+  });
+});
+
+describe("moverEtapaPara", () => {
+  const fluxo = [{ ordem: 1 }, { ordem: 2 }, { ordem: 2 }, { ordem: 3 }];
+  it("leva a etapa inteira e as do meio andam uma casa", () => {
+    expect(moverEtapaPara(fluxo, 2, 0).map((d) => d.ordem)).toEqual([2, 3, 3, 1]);
+    expect(moverEtapaPara(fluxo, 0, 2).map((d) => d.ordem)).toEqual([3, 1, 1, 2]);
+  });
+  it("posição igual ou fora da lista não muda nada", () => {
+    expect(moverEtapaPara(fluxo, 1, 1)).toBe(fluxo);
+    expect(moverEtapaPara(fluxo, 0, 5)).toBe(fluxo);
   });
 });
