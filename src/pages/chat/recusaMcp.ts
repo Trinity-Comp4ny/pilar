@@ -1,4 +1,4 @@
-import { getRawErrorMessage, getSafeErrorMessage } from "./safeError";
+import { getRawErrorMessage, getSafeErrorMessage } from "@/lib/safeError";
 
 /** Motivos que o banco devolve ao revisar um pedido de app de IA, em texto para quem aprova. */
 const MOTIVOS: [RegExp, string][] = [
@@ -19,8 +19,11 @@ const MOTIVOS: [RegExp, string][] = [
   ],
 ];
 
-export function motivoRecusaMcp(erro: unknown): string {
+/** `definitiva`: repetir o mesmo clique não muda o resultado, então a janela pode fechar. */
+export function recusaMcp(erro: unknown): { motivo: string; definitiva: boolean } {
   const bruto = getRawErrorMessage(erro);
-  const motivo = MOTIVOS.find(([padrao]) => padrao.test(bruto));
-  return motivo ? motivo[1] : getSafeErrorMessage(erro, "Nada foi alterado. Tente de novo ou rejeite o pedido.");
+  const conhecido = MOTIVOS.find(([padrao]) => padrao.test(bruto));
+  if (conhecido) return { motivo: conhecido[1], definitiva: true };
+  const motivo = getSafeErrorMessage(erro, "Nada foi alterado. Tente de novo ou rejeite o pedido.");
+  return { motivo, definitiva: false };
 }

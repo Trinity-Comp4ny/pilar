@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { motivoRecusaMcp } from "@/lib/recusaMcp";
+import { recusaMcp } from "./recusaMcp";
 import { STATUS_TAREFA, tituloTarefas } from "@/lib/pedidosMcp";
 import { cn } from "@/lib/utils";
 import { type PedidoTarefaMcp, useMcpTarefasRevisar } from "./hooks/useMcpTarefas";
@@ -24,7 +24,7 @@ export function McpTarefaCard({ pedido }: { pedido: PedidoTarefaMcp }) {
       toast.success(aprovar ? "Feito" : "Pedido rejeitado");
     } catch (erro) {
       toast.error("Não foi possível responder", {
-        description: motivoRecusaMcp(erro),
+        description: recusaMcp(erro).motivo,
       });
     }
   };
