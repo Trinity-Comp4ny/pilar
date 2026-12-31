@@ -40,7 +40,7 @@ const EXCECOES: Record<string, string> = {
   "src/pages/projetos/hooks/useProjetoDetail.ts": "catálogo escopado pela RLS (SPEC cross-empresa)",
   "src/pages/projetos/components/ManageDisciplinasDialog.tsx": "insert: empresa_id vem do default do banco",
   "src/pages/projetos/lib/disciplinaEmLote.ts": "update/delete por id da linha do catálogo, já escopado pela RLS",
-  "src/pages/chat/ProjetoConfirmationCard.tsx": "catálogo escopado pela RLS",
+  "src/components/cadastro/FormularioProjeto.tsx": "catálogo escopado pela RLS",
 };
 
 const ROOT = join(__dirname, "..", "..");

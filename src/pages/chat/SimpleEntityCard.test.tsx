@@ -4,9 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ChainQuery, ChainResult } from "@/test/supabaseChain";
-import type { Draft, DraftCampos, Entidade } from "./useChat";
+import type { Draft, DraftCampos } from "./useChat";
 
-// Card genérico de cadastro pelo agente (cliente, fornecedor, pessoa, proposta, marco...):
+// Card genérico de cadastro pelo agente sem formulário próprio no app (categoria, proposta, marco...):
 // campos obrigatórios barram antes do crédito, máscaras de documento/telefone/moeda, dicas
 // *_nome viram o id da lista certa, e os estados criado/cancelado.
 
@@ -27,13 +27,13 @@ Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.scrollIntoView ??= () => {};
 
-import { SimpleEntityCard } from "./SimpleEntityCard";
+import { SimpleEntityCard, type EntidadeSimples } from "./SimpleEntityCard";
 
 const onConfirmar = vi.fn();
 const onCancelar = vi.fn();
 const onDesfazer = vi.fn();
 
-function montar(entidade: Entidade, campos: DraftCampos | Record<string, unknown>, over: Partial<Draft> = {}) {
+function montar(entidade: EntidadeSimples, campos: DraftCampos | Record<string, unknown>, over: Partial<Draft> = {}) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const draft: Draft = {
     runId: "r1",
@@ -74,53 +74,30 @@ beforeEach(() => {
 });
 
 describe("SimpleEntityCard", () => {
-  it("entidade sem configuração não renderiza nada", () => {
-    const { container } = montar("lead", {});
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("cliente: obrigatório barra; máscaras de documento e telefone; cria", async () => {
+  it("centro de custo: obrigatório barra; cria; falha mostra o motivo", async () => {
     const user = userEvent.setup();
-    montar("cliente", {});
-    expect(screen.getByText("Novo cliente")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Criar cliente/ }));
+    montar("centro_custo", {});
+    await user.click(screen.getByRole("button", { name: /Criar centro de custo/ }));
     expect(toast.error).toHaveBeenCalledWith("Preencha: Nome");
-    expect(onConfirmar).not.toHaveBeenCalled();
-
-    await user.type(screen.getByLabelText(/^Nome/), "Lima");
-    await user.type(screen.getByLabelText("CPF/CNPJ"), "12345678000190");
-    await user.type(screen.getByLabelText("Contato"), "11987654321");
-    expect(screen.getByLabelText("CPF/CNPJ")).toHaveValue("12.345.678/0001-90");
-    expect(screen.getByLabelText("Contato")).toHaveValue("(11) 98765-4321");
-    await user.type(screen.getByLabelText("Endereço"), "Rua A, 10");
-    await user.click(screen.getByRole("button", { name: /Criar cliente/ }));
-    await waitFor(() => expect(onConfirmar).toHaveBeenCalled());
-    expect(onConfirmar.mock.calls[0][1]).toBe("cliente");
-    expect(onConfirmar.mock.calls[0][2]).toMatchObject({
-      nome: "Lima",
-      cpf_cnpj: "12.345.678/0001-90",
-      endereco: "Rua A, 10",
-    });
-    expect(toast.success).toHaveBeenCalledWith("Novo cliente criado");
-    // Cliente não tem lista de origem: não consulta o banco.
+    await user.type(screen.getByLabelText(/^Nome/), "Obra");
+    onConfirmar.mockRejectedValueOnce(new Error("Código já usado"));
+    await user.click(screen.getByRole("button", { name: /Criar centro de custo/ }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Não foi possível criar", { description: "Código já usado" })
+    );
+    // Sem lista de origem: não consulta o banco.
     expect(h.calls).toHaveLength(0);
   });
 
-  it("pessoa: CPF mascarado, moeda pré-formatada e número", async () => {
+  it("marco: valor em reais com máscara", async () => {
     const user = userEvent.setup();
-    montar("pessoa", { primeiro_nome: "Rita", sobrenome: "Alves", email: "rita@seed.test", salario_fixo: 5000 });
-    expect((screen.getByLabelText("Salário fixo") as HTMLInputElement).value).toMatch(/^R\$\s5\.000,00$/);
-    await user.type(screen.getByLabelText("CPF"), "12345678901");
-    expect(screen.getByLabelText("CPF")).toHaveValue("123.456.789-01");
-    await user.type(screen.getByLabelText("Valor por m²"), "1550");
-    await user.clear(screen.getByLabelText("Salário fixo"));
-    await user.click(screen.getByRole("button", { name: /Cadastrar pessoa/ }));
-    await waitFor(() => expect(onConfirmar).toHaveBeenCalled());
-    expect(onConfirmar.mock.calls[0][2]).toMatchObject({
-      valor_m2: 15.5,
-      salario_fixo: undefined,
-      cpf: "123.456.789-01",
-    });
+    montar("marco", { nome: "Entrega", projeto_nome: "Lima", valor: 5000 });
+    const valor = screen.getByLabelText(/^Valor/) as HTMLInputElement;
+    expect(valor.value).toMatch(/^R\$\s5\.000,00$/);
+    await user.type(valor, "0");
+    await screen.findByText("Residência Lima");
+    await user.click(screen.getByRole("button", { name: /Criar marco/ }));
+    await waitFor(() => expect(onConfirmar.mock.calls[0][2]).toMatchObject({ valor: 50000, projeto_id: "proj-1" }));
   });
 
   it("proposta: resolve cliente e lead pelas dicas e lê só os não excluídos", async () => {
@@ -165,18 +142,6 @@ describe("SimpleEntityCard", () => {
     expect(onConfirmar.mock.calls[0][2]).toMatchObject({ projeto_id: "proj-1", prioridade: "Alta", nome: "Elétrica" });
   });
 
-  it("fornecedor com CNPJ mascarado; falha ao criar mostra o motivo", async () => {
-    onConfirmar.mockRejectedValue(new Error("CNPJ já cadastrado"));
-    const user = userEvent.setup();
-    montar("fornecedor", { nome: "Papelaria" });
-    await user.type(screen.getByLabelText("CNPJ"), "11222333000181");
-    expect(screen.getByLabelText("CNPJ")).toHaveValue("11.222.333/0001-81");
-    await user.click(screen.getByRole("button", { name: /Criar fornecedor/ }));
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Não foi possível criar", { description: "CNPJ já cadastrado" })
-    );
-  });
-
   it("cancelar chama o descarte", async () => {
     const user = userEvent.setup();
     montar("centro_custo", { nome: "Obra" });
@@ -191,12 +156,12 @@ describe("SimpleEntityCard", () => {
 
   it("criado: link para a área e desfazer; falha ao desfazer avisa", async () => {
     const user = userEvent.setup();
-    montar("cliente", { nome: "Lima" }, { status: "criado", entityId: "cli-9" });
-    expect(screen.getByText("Novo cliente criado")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Ver/ })).toHaveAttribute("href", "/clientes");
+    montar("proposta", { titulo: "Casa" }, { status: "criado", entityId: "cli-9" });
+    expect(screen.getByText("Nova proposta criada")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Ver/ })).toHaveAttribute("href", "/documentos");
     await user.click(screen.getByRole("button", { name: /Desfazer/ }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Desfeito"));
-    expect(onDesfazer).toHaveBeenCalledWith("r1", "cliente", "cli-9");
+    expect(onDesfazer).toHaveBeenCalledWith("r1", "proposta", "cli-9");
     onDesfazer.mockRejectedValueOnce(new Error("x"));
     await user.click(screen.getByRole("button", { name: /Desfazer/ }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível desfazer"));
@@ -204,7 +169,7 @@ describe("SimpleEntityCard", () => {
 
   it("criado sem id avisa em vez de ficar mudo", async () => {
     const user = userEvent.setup();
-    montar("cliente", {}, { status: "criado" });
+    montar("proposta", {}, { status: "criado" });
     await user.click(screen.getByRole("button", { name: /Desfazer/ }));
     expect(onDesfazer).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith("Não foi possível desfazer", {

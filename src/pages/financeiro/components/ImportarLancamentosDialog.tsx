@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EscolhaChips } from "@/components/forms/EscolhaChips";
 import { toast } from "sonner";
 import { reportInvokeError } from "@/lib/monitoring";
+import { useArquivoInicial } from "@/hooks/useArquivoInicial";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import { formatCurrencyInput, formatValorToInput, parseCurrencyString } from "@/lib/currencyUtils";
 import { lineHash, type ImportTipoDoc } from "@/pages/financeiro/lib/importFinanceiro";
@@ -53,14 +54,23 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onImported?: () => void;
+  /** Arquivo já escolhido em outra tela: abre lido. */
+  arquivoInicial?: File;
+  tipoInicial?: ImportTipoDoc;
 }
 
-export function ImportarLancamentosDialog({ open, onOpenChange, onImported }: Props) {
+export function ImportarLancamentosDialog({
+  open,
+  onOpenChange,
+  onImported,
+  arquivoInicial,
+  tipoInicial = "extrato",
+}: Props) {
   const formatCurrency = useMoneyMask();
   const { auxQuery, listarAbas, extrairArquivo, extrairTextoIA, gravarLote, desfazer, gravando, temDesfazer } =
     useImportFinanceiro();
 
-  const [tipoDoc, setTipoDoc] = useState<ImportTipoDoc>("extrato");
+  const [tipoDoc, setTipoDoc] = useState<ImportTipoDoc>(tipoInicial);
   const [itens, setItens] = useState<ItemImport[]>([]);
   const [avisos, setAvisos] = useState<string[]>([]);
   const [textoColado, setTextoColado] = useState("");
@@ -145,8 +155,7 @@ export function ImportarLancamentosDialog({ open, onOpenChange, onImported }: Pr
   }
 
   /** Um único seletor de arquivo: roteia por extensão. PDF → texto local + IA; CSV/Excel → parsing determinístico. */
-  async function onArquivo(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+  async function abrirArquivo(file: File | undefined) {
     if (!file || !aux) return;
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     try {
@@ -183,6 +192,8 @@ export function ImportarLancamentosDialog({ open, onOpenChange, onImported }: Pr
       if (fileRef.current) fileRef.current.value = "";
     }
   }
+
+  useArquivoInicial(arquivoInicial, !!aux, abrirArquivo);
 
   async function onConfirmarAba() {
     if (!arquivoPendente || !abaEscolhida) return;
@@ -292,7 +303,13 @@ export function ImportarLancamentosDialog({ open, onOpenChange, onImported }: Pr
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Arquivo</label>
                 <div>
-                  <input ref={fileRef} type="file" accept={ACCEPT} className="hidden" onChange={onArquivo} />
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept={ACCEPT}
+                    className="hidden"
+                    onChange={(e) => void abrirArquivo(e.target.files?.[0])}
+                  />
                   <Button onClick={() => fileRef.current?.click()} disabled={ocupado}>
                     <Upload className="mr-2 h-4 w-4" />
                     {fase === "lendo" ? "Lendo PDF..." : fase === "extraindo" ? "Processando..." : "Escolher arquivo"}

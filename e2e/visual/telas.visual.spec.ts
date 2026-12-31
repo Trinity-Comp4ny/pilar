@@ -628,6 +628,109 @@ test.describe("Configurações (desktop 1280×720)", () => {
   });
 });
 
+// A previsão vem de fora e muda a cada hora: a foto usa quatro modelos fixos. Vale para o cartão
+// de Clima, que cruza com a etapa, e para a pendência que a rotina do servidor abre.
+test.describe("Chuva nas obras", () => {
+  const dia = (n: number) => new Date(Date.UTC(2026, 0, 6 + n)).toISOString().slice(0, 10);
+  const dias = Array.from({ length: 7 }, (_, n) => dia(n));
+  const obra = "00000000-0000-0000-0000-000000000a01";
+
+  async function fixarPrevisao(page: Page) {
+    await page.clock.setFixedTime(new Date("2026-01-06T12:00:00Z"));
+    await page.route("https://api.open-meteo.com/**", (route) => {
+      const deModelos = route.request().url().includes("models=");
+      const iguais = (valor: number) => dias.map(() => valor);
+      return route.fulfill({
+        json: deModelos
+          ? {
+              daily: {
+                time: dias,
+                precipitation_sum_ecmwf_ifs025: [0, 6, 20, 12, 0, 0, 0],
+                precipitation_sum_gfs_seamless: [0, 0, 18, 9, 0, 0, 0],
+                precipitation_sum_icon_seamless: [0, 0, 16, 0, 0, 0, 0],
+                precipitation_sum_gem_seamless: [0, 0, 1, 0, 0, 0, 0],
+              },
+            }
+          : {
+              current: { temperature_2m: 27, weather_code: 2, wind_speed_10m: 12, relative_humidity_2m: 60, is_day: 1 },
+              daily: {
+                time: dias,
+                weather_code: iguais(2),
+                temperature_2m_max: iguais(30),
+                temperature_2m_min: iguais(19),
+                precipitation_probability_max: iguais(40),
+                precipitation_sum: iguais(0),
+                wind_speed_10m_max: iguais(15),
+                uv_index_max: iguais(8),
+                sunrise: dias.map((d) => `${d}T05:40`),
+                sunset: dias.map((d) => `${d}T18:50`),
+              },
+            },
+      });
+    });
+  }
+
+  test("obras-clima-chuva", async ({ page }) => {
+    await fixarPrevisao(page);
+    await page.route(/\/rest\/v1\/obras\?/, async (route) => {
+      const resposta = await route.fetch();
+      const corpo = await resposta.json();
+      if (!Array.isArray(corpo)) return route.fulfill({ response: resposta });
+      const json = corpo
+        .filter((o: { id: string }) => o.id === obra)
+        .map((o: object) => ({ ...o, latitude: -22.2, longitude: -49.9 }));
+      return route.fulfill({ response: resposta, json });
+    });
+    await page.route(/\/rest\/v1\/tarefas\?.*sensivel_clima=not\.is\.null/, (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: "00000000-0000-0000-0000-0000000000f1",
+            titulo: "Concretar laje do 2º pavimento",
+            sensivel_clima: "concretagem",
+            data_inicio: dia(1),
+            prazo: dia(4),
+            status: "pendente",
+            obra_id: obra,
+          },
+        ],
+      })
+    );
+    await abrir(page, "/obras/clima", { esperarAvisos: true });
+    await expect(page.getByText(/3 de 4 previsões indicam chuva/)).toBeVisible();
+    await expect(page).toHaveScreenshot("obras-clima-chuva.png", opcoes(page));
+  });
+
+  test("agentes-pendencia-de-chuva", async ({ page }) => {
+    await page.route(/\/rest\/v1\/agente_pendencias\?/, (route) =>
+      route.request().method() !== "GET"
+        ? route.fallback()
+        : route.fulfill({
+            json: [
+              {
+                id: "00000000-0000-0000-0000-0000000000f2",
+                tipo: "clima_chuva_provavel",
+                area: "obra",
+                severidade: "high",
+                titulo: "Chuva provável: Concretar laje do 2º pavimento",
+                detalhe: "Quinta, 08/01 · Casa Exemplo. Decida se mantém a etapa ou muda a data.",
+                dados: { modelos_chuva: 3, modelos_total: 4, chuva_mm: 18 },
+                link: `/obras/${obra}?tab=cronograma`,
+                acao_sugerida: null,
+                status: "aberta",
+                primeira_deteccao: new Date().toISOString(),
+              },
+            ],
+          })
+    );
+    await abrir(page, "/agentes?aba=pendencias", { esperarAvisos: true });
+    // Só a área da obra: o aditivo do seed empurra o cartão para fora da foto e mostra a hora do dia.
+    await page.getByRole("button", { name: /^Obra\s*1$/ }).click();
+    await expect(page.getByText("3 de 4 previsões indicam chuva")).toBeVisible();
+    await expect(page).toHaveScreenshot("agentes-pendencia-de-chuva.png", opcoes(page));
+  });
+});
+
 // Conversas com os agentes: o seed não tem, e a resposta de verdade é texto de IA, que muda a cada vez.
 test.describe("agentes", () => {
   const DIA = 86_400_000;
@@ -691,6 +794,25 @@ test.describe("agentes", () => {
     await page.getByRole("button", { name: "Recebimentos atrasados e de quem", exact: true }).click();
     await expect(page.getByText("Clínica Vida")).toBeVisible();
     await expect(page).toHaveScreenshot("agentes-conversa.png", opcoes(page));
+  });
+
+  // Planilha lida no navegador: sem IA, então o texto é sempre o mesmo.
+  test("agentes-arquivo", async ({ page }) => {
+    await page.route(/\/rest\/v1\/fornecedores\?/, (route) => route.fulfill({ json: [] }));
+    await page.route(/\/rest\/v1\/(chat_sessions|chat_messages)(\?|$)/, (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 201, json: { id: "00000000-0000-0000-0000-0000000000f1" } })
+        : route.fallback()
+    );
+    await abrir(page, "/agentes");
+    await page.getByLabel("Arquivo para os agentes").setInputFiles({
+      name: "fornecedores.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("Nome;Telefone\nPapelaria Central;1\nGráfica Modelo;2\nPapelaria Central;1"),
+    });
+    await page.getByRole("button", { name: "Enviar" }).click();
+    await expect(page.getByRole("button", { name: "Conferir e importar 2" })).toBeVisible();
+    await expect(page).toHaveScreenshot("agentes-arquivo.png", opcoes(page));
   });
 });
 

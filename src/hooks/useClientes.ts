@@ -255,16 +255,18 @@ export const useClientes = (options: UseClientesOptions = {}) => {
       if (id) {
         const { error } = await clientesTable.update(payload).eq("id", id);
         if (error) throw error;
+        return id;
       } else {
         const { data: empresaId, error: empresaError } = await supabase.rpc("get_user_empresa_id");
         if (empresaError) throw empresaError;
         // Texto casa com KNOWN_USER_ERRORS (safeError), então o toast mostra a causa.
         if (!empresaId) throw new Error("Usuário não associado a uma empresa");
-        const { error } = await clientesTable.insert({
-          ...payload,
-          empresa_id: empresaId,
-        });
+        const { data: criado, error } = await clientesTable
+          .insert({ ...payload, empresa_id: empresaId })
+          .select("id")
+          .single();
         if (error) throw error;
+        return criado?.id as string | undefined;
       }
     },
     onSuccess: (_data, variables) => {

@@ -60,7 +60,7 @@ export function CriarObraDialog({
       let longitude: number | null = null;
       if (ficha.cidade) {
         try {
-          const geo = await geocodarCidade(`${ficha.cidade}, ${ficha.uf}`);
+          const geo = await geocodarCidade(ficha.cidade, ficha.uf);
           latitude = geo[0]?.latitude ?? null;
           longitude = geo[0]?.longitude ?? null;
         } catch {

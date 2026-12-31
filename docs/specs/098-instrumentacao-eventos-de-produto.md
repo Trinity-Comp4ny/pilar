@@ -111,6 +111,7 @@ dia a dia, sem o qual o funil de ativação para no projeto e a adoção por mó
 | `rdo_registrado`         | diário da obra (registro novo)              | `fotos`                      |
 | `convite_enviado`        | Administração e Configurações               | `papel`, `origem`            |
 | `ia_mensagem_enviada`    | mensagem no chat dos agentes                | `com_projeto`                |
+| `ia_arquivo_enviado`     | arquivo mandado no chat dos agentes         | `tipo`                       |
 | `ia_acao_confirmada`     | ação proposta pela IA executada             | `operacao`                   |
 | `ia_acao_cancelada`      | ação proposta pela IA cancelada             | `operacao`                   |
 | `ia_sugestao_usada`      | clicou numa pergunta sugerida no chat vazio | `do_escritorio`              |

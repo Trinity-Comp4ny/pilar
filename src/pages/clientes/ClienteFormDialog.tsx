@@ -24,7 +24,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { OrigemField } from "@/components/forms/OrigemField";
 import { useMedirFormulario } from "@/hooks/useMedirFormulario";
-import { useClientes, type Cliente, type ContaBancaria, type ChavePix } from "@/hooks/useClientes";
+import {
+  useClientes,
+  type Cliente,
+  type ClienteFormData,
+  type ContaBancaria,
+  type ChavePix,
+} from "@/hooks/useClientes";
 import { detectTipoChavePix, normalizarChavePix, TIPO_CHAVE_PIX_LABEL } from "@/lib/pixUtils";
 import { lookupCEP } from "@/lib/brasilApi";
 
@@ -57,10 +63,16 @@ interface ClienteFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   cliente?: Cliente | null;
-  onSaved?: () => void;
+  /** Cadastro novo que já nasce preenchido (vem do chat dos agentes). */
+  inicial?: ClienteInicial;
+  onSaved?: (id?: string) => void;
 }
 
-export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: ClienteFormDialogProps) {
+export type ClienteInicial = Partial<
+  Pick<ClienteFormData, "nome" | "sobrenome" | "cpf_cnpj" | "endereco" | "contato" | "email" | "origem">
+>;
+
+export function ClienteFormDialog({ open, onOpenChange, cliente, inicial, onSaved }: ClienteFormDialogProps) {
   const { upsertCliente, isSaving } = useClientes();
   const isEditMode = !!cliente;
   const medir = useMedirFormulario(open, isEditMode ? "Editar cliente" : "Novo cliente");
@@ -119,21 +131,22 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
       setChavesPix(pix);
       setBankOpen(contas.length > 0 || pix.length > 0);
     } else {
-      setTipoPessoa("PF");
-      setNome("");
-      setSobrenome("");
-      setCpfCnpj("");
-      setEndereco("");
-      setContato("");
-      setEmail("");
-      setOrigem("");
+      const ehPJ = onlyDigits(inicial?.cpf_cnpj ?? "").length === 14;
+      setTipoPessoa(ehPJ ? "PJ" : "PF");
+      setNome(inicial?.nome ?? "");
+      setSobrenome(ehPJ ? "" : (inicial?.sobrenome ?? ""));
+      setCpfCnpj(inicial?.cpf_cnpj ? formatDocument(inicial.cpf_cnpj) : "");
+      setEndereco(inicial?.endereco ?? "");
+      setContato(inicial?.contato ?? "");
+      setEmail(inicial?.email ?? "");
+      setOrigem(inicial?.origem ?? "");
       setContasBancarias([]);
       setChavesPix([]);
       setBankOpen(false);
     }
     setNewConta({ banco: "", agencia: "", conta: "", tipo: "corrente" });
     setNewChavePix("");
-  }, [open, cliente]);
+  }, [open, cliente, inicial]);
 
   const handleTipoPessoa = (tipo: TipoPessoa) => {
     setTipoPessoa(tipo);
@@ -237,7 +250,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
     medir.aoEnviar();
     if (!validateFields()) return;
     try {
-      await upsertCliente({
+      const id = await upsertCliente({
         id: isEditMode && cliente ? cliente.id : undefined,
         data: {
           tipo_pessoa: tipoPessoa,
@@ -253,7 +266,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onSaved }: Clie
         },
       });
       onOpenChange(false);
-      onSaved?.();
+      onSaved?.(id);
     } catch (err) {
       monitoring.captureException(err, { context: "handleSaveCliente" });
     }

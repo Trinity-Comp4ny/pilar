@@ -37,6 +37,7 @@ import { useClienteDaObra } from "@/pages/obras/hooks/useClienteDaObra";
 import { useObraTarefas } from "@/pages/obras/hooks/useObraTarefas";
 import { useAlertasClimaCronograma } from "@/pages/obras/hooks/useAlertasClima";
 import { formatDate } from "@/lib/format";
+import { resumoDoAlerta } from "@/pages/obras/lib/clima";
 import { sensivelClimaLabel } from "@/lib/obras";
 import { ObraFormDialog } from "../components/ObraFormDialog";
 import { RegistrarDia } from "../components/RegistrarDia";
@@ -267,8 +268,9 @@ export default function ObraDetalhePage() {
           <ul className="space-y-0.5 text-sm text-ink/90">
             {alertasClima.slice(0, 4).map((a) => (
               <li key={a.tarefaId}>
-                <span className="font-medium">{a.titulo}</span> ({sensivelClimaLabel(a.tipo)}): {a.detalhe} em{" "}
-                {formatDate(a.data)}. Reprograme.
+                <span className="font-medium">{a.titulo}</span> ({sensivelClimaLabel(a.tipo)}): {resumoDoAlerta(a)}{" "}
+                {formatDate(a.data)}.{a.motivo === "chuva" && ` ${a.detalhe}.`}{" "}
+                {a.nivel === "possivel" ? "Acompanhe." : "Decida se mantém a etapa ou muda a data."}
               </li>
             ))}
           </ul>

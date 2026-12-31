@@ -293,6 +293,27 @@ describe("PendenciasTab", () => {
     });
   });
 
+  it("pendência de chuva mostra quantas previsões concordam e o volume", () => {
+    usePendencias.mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: [
+        p({
+          id: "ch1",
+          area: "obra",
+          severidade: "high",
+          tipo: "clima_chuva_provavel",
+          titulo: "Chuva provável: Concretar laje",
+          dados: { modelos_chuva: 3, modelos_total: 4, chuva_mm: 18 },
+        }),
+      ],
+    });
+    montar();
+    expect(screen.getByText("Chuva provável: Concretar laje")).toBeInTheDocument();
+    expect(screen.getByText("3 de 4 previsões indicam chuva")).toBeInTheDocument();
+    expect(screen.getByText("Cerca de 18 mm")).toBeInTheDocument();
+  });
+
   it("agrupa em prontas para aprovar, urgentes, da semana e para planejar", () => {
     montar();
     expect(screen.getByRole("heading", { name: /Prontos para você aprovar/ })).toBeInTheDocument();

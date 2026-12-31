@@ -61,7 +61,7 @@ import {
   useSaveCotacao,
 } from "./useObraCotacoes";
 import { useCidadesSalvas } from "./useCidadesSalvas";
-import { useAlertasClimaCronograma, useAlertasClimaObras } from "./useAlertasClima";
+import { useAlertasClimaCronograma } from "./useAlertasClima";
 
 function montar() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -1191,49 +1191,6 @@ describe("useCidadesSalvas", () => {
 });
 
 describe("alertas de clima", () => {
-  const dia = (o: Partial<{ chuvaProb: number; code: number; ventoMax: number; data: string }>) => ({
-    data: "2026-11-07",
-    chuvaProb: 0,
-    code: 0,
-    ventoMax: 5,
-    ...o,
-  });
-
-  it("Radar: chuva amanhã e vento hoje viram alertas por obra", async () => {
-    fake.responder(() => ({
-      data: [
-        { id: "o-1", nome: "Casa", cidade: "Campinas", latitude: 1, longitude: 2 },
-        { id: "o-2", nome: "Galpão", cidade: null, latitude: 3, longitude: 4 },
-      ],
-      error: null,
-    }));
-    clima.buscarPrevisao.mockImplementation(async (lat: number) =>
-      lat === 1
-        ? { dias: [dia({ ventoMax: 80 }), dia({ chuvaProb: 70 }), dia({ chuvaProb: 100 })] }
-        : { dias: [dia({}), dia({})] }
-    );
-    const { result } = hook(() => useAlertasClimaObras(true));
-    await waitFor(() => expect(result.current.alertas).toHaveLength(2));
-    expect(result.current.alertas).toEqual([
-      expect.objectContaining({ obraId: "o-1", tipo: "chuva", quando: "amanhã", label: "chuva amanhã (70%)" }),
-      expect.objectContaining({ obraId: "o-1", tipo: "vento", quando: "hoje", label: "vento 80 km/h hoje" }),
-    ]);
-    expect(result.current.isLoading).toBe(false);
-  });
-
-  it("desligado não busca nada", () => {
-    const { result } = hook(() => useAlertasClimaObras(false));
-    expect(result.current).toEqual({ alertas: [], isLoading: false });
-    expect(fake.chamadas).toHaveLength(0);
-  });
-
-  it("erro ao listar obras deixa o Radar vazio", async () => {
-    fake.responder(() => ({ data: null, error: erro("x") }));
-    const { result } = hook(() => useAlertasClimaObras(true));
-    await waitFor(() => expect(fake.chamadas.length).toBeGreaterThan(0));
-    expect(result.current.alertas).toEqual([]);
-  });
-
   it("cronograma: sem coordenada não busca previsão", () => {
     const { result } = hook(() => useAlertasClimaCronograma(null, null, []));
     expect(result.current).toEqual([]);
@@ -1241,7 +1198,9 @@ describe("alertas de clima", () => {
   });
 
   it("cronograma: com coordenada cruza as tarefas sensíveis com a previsão", async () => {
-    clima.buscarPrevisao.mockResolvedValue({ dias: [dia({ chuvaProb: 90 })] });
+    clima.buscarPrevisao.mockResolvedValue({
+      dias: [{ data: "2026-11-07", ventoMax: 5, acordo: { data: "2026-11-07", modelos: 3, total: 4, mm: 12 } }],
+    });
     const tarefas = [
       {
         id: "t-1",

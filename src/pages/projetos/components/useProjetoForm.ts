@@ -60,6 +60,8 @@ const EMPTY_FORM = {
   placa_status: "sem_placa" as PlacaStatus,
 };
 
+export type ProjetoInicial = Partial<typeof EMPTY_FORM>;
+
 function composeLocalizacao(form: typeof EMPTY_FORM): string {
   const parts = [form.loc_logradouro, form.loc_numero, form.loc_bairro, form.loc_cidade, form.loc_estado].filter(
     Boolean
@@ -124,7 +126,8 @@ interface UseProjetoFormProps {
   templatesData: TemplateProjeto[];
   fluxosData?: FluxoDisciplinas[];
   currentUser: { name: string; email: string } | null;
-  onSaved: () => void;
+  inicial?: ProjetoInicial;
+  onSaved: (id?: string) => void;
 }
 
 export function useProjetoForm({
@@ -136,6 +139,7 @@ export function useProjetoForm({
   templatesData,
   fluxosData = [],
   currentUser,
+  inicial,
   onSaved,
 }: UseProjetoFormProps) {
   const queryClient = useQueryClient();
@@ -227,11 +231,12 @@ export function useProjetoForm({
       setProjetosDisciplinas(hydrated);
       initialSnapshotRef.current = JSON.stringify({ form: nextForm, disc: hydrated });
     } else {
-      setFormData(EMPTY_FORM);
+      const novo = { ...EMPTY_FORM, ...inicial, ...(inicial?.localizacao && parseLocalizacao(inicial.localizacao)) };
+      setFormData(novo);
       setTipoCobranca("parcelas");
       setMarcos([novoMarco("", "100")]);
       setProjetosDisciplinas([]);
-      initialSnapshotRef.current = JSON.stringify({ form: EMPTY_FORM, disc: [] });
+      initialSnapshotRef.current = JSON.stringify({ form: novo, disc: [] });
     }
 
     setTempDisciplina(EMPTY_TEMP_DISCIPLINA);
@@ -239,14 +244,14 @@ export function useProjetoForm({
     setIsDisciplinaDetailOpen(false);
     setNewObservation("");
     setIsSaving(false);
-  }, [open, editProjeto, existingDisciplinas]);
+  }, [open, editProjeto, existingDisciplinas, inicial]);
 
   // Rascunho de novo projeto: restaura ao abrir (create) e salva a cada mudança.
   // Só ativo no modo criação; edição nunca persiste. TTL de 24h no hook.
   useFormPersist({
     storageKey: PROJETO_DRAFT_KEY,
     values: formData,
-    enabled: open && !isEditMode,
+    enabled: open && !isEditMode && !inicial,
     onRestore: ({ values }) => setFormData({ ...EMPTY_FORM, ...values }),
   });
 
@@ -761,7 +766,7 @@ export function useProjetoForm({
         }
 
         toast.success("Projeto cadastrado", { description: "Novo projeto foi adicionado com sucesso" });
-        clearFormPersist(PROJETO_DRAFT_KEY);
+        if (!inicial) clearFormPersist(PROJETO_DRAFT_KEY);
       }
 
       // Os RPCs de criar/atualizar não recebem a placa: grava a situação à parte.
@@ -778,7 +783,7 @@ export function useProjetoForm({
       }
 
       onOpenChange(false);
-      onSaved();
+      onSaved(projetoSalvoId ?? undefined);
 
       if (localizacaoComposta.trim()) {
         geocodificarProjeto({

@@ -1,4 +1,6 @@
 // Formatos da conversa com os agentes: mensagem, rascunho, ação e campos de cada entidade.
+import type { ComprovanteLido } from "@/components/cadastro/LeitoresDoApp";
+import type { TipoDeImportacao } from "@/components/cadastro/ImportadoresDoApp";
 import type { Completar } from "./completar";
 
 export type AgenteMeta = {
@@ -16,7 +18,7 @@ export type Etapa = { texto: string; agente?: string };
 export type OpcoesDeEnvio = { projetoId?: string; agente?: string };
 
 /** Campos editáveis de um rascunho de lead extraído pelo Agente Comercial. */
-export type LeadCampos = {
+type LeadCampos = {
   nome?: string;
   sobrenome?: string;
   email?: string;
@@ -31,7 +33,7 @@ export type LeadCampos = {
 };
 
 /** Campos editáveis de um rascunho de projeto extraído pelo Agente de Projetos. */
-export type ProjetoCampos = {
+type ProjetoCampos = {
   nome?: string;
   codigo_projeto?: string;
   cliente_nome?: string;
@@ -48,7 +50,7 @@ export type ProjetoCampos = {
 };
 
 /** Campos de lançamento financeiro (receita/despesa). *_nome são dicas; o card resolve para *_id. */
-export type ReceitaCampos = {
+type ReceitaCampos = {
   descricao?: string;
   valor?: number;
   status?: string;
@@ -66,7 +68,7 @@ export type ReceitaCampos = {
   parcelas?: number;
 };
 
-export type DespesaCampos = {
+type DespesaCampos = {
   descricao?: string;
   valor?: number;
   status?: string;
@@ -85,9 +87,10 @@ export type DespesaCampos = {
   cartao_id?: string;
   data_competencia?: string;
   parcelas?: number;
+  nota_fiscal?: string;
 };
 
-export type CartaoCampos = {
+type CartaoCampos = {
   nome?: string;
   limite?: number;
   dia_fechamento?: number;
@@ -106,7 +109,7 @@ export type FolhaLinhaPayload = {
   total_receber: number;
 };
 
-export type AditivoItem = { descricao?: string; disciplina?: string; horas?: number; custo?: number };
+type AditivoItem = { descricao?: string; disciplina?: string; horas?: number; custo?: number };
 
 export type Entidade =
   | "lead"
@@ -144,6 +147,10 @@ export type DraftCampos = Omit<
   linhas?: FolhaLinhaPayload[];
   justificativa?: string;
   itens?: AditivoItem[];
+  /** Salvo pelo formulário do app: o que o agente preencheu pode ter mudado, então não é mais mostrado. */
+  pelo_formulario?: boolean;
+  /** Lançamento em parcelas: Desfazer apaga o grupo todo. */
+  em_grupo?: boolean;
 };
 
 export const RPC_BY_ENTIDADE: Record<Entidade, string> = {
@@ -184,6 +191,9 @@ export const TABELA_BY_ENTIDADE: Record<Entidade, string> = {
   aditivo: "escopos",
 };
 
+/** Rascunho que nasceu na tela (arquivo lido), sem pedido do agente no banco. */
+export const ehLocal = (runId: string) => runId.startsWith("local:");
+
 export type Draft = {
   runId: string;
   entidade: Entidade;
@@ -194,6 +204,31 @@ export type Draft = {
   /** Cancelado depois de criado (Desfazer), e não descartado ainda como rascunho. */
   desfeito?: boolean;
 };
+
+export type TipoDeArquivo = "planilha" | "pdf" | "imagem";
+
+/** Arquivo mandado na conversa. O conteúdo fica só na memória da aba (ver arquivos.ts). */
+export type ArquivoDaMensagem = { nome: string; tipo: TipoDeArquivo; detalhe: string };
+
+/** O que dá para fazer com o arquivo lido. */
+export type OpcaoDeArquivo =
+  | { acao: "lancar"; rotulo: string }
+  | { acao: "anexar"; rotulo: string }
+  | { acao: "importar"; rotulo: string; tipo: TipoDeImportacao };
+
+export type Leitura = {
+  /** Chave do arquivo na memória da aba. Recarregou a página: as opções somem. */
+  chave: string;
+  opcoes: OpcaoDeArquivo[];
+  comprovante?: ComprovanteLido;
+  /** Já cadastrados, que não entram na importação. */
+  repetidos?: string[];
+  /** Já resolvido: o que foi feito e onde ver. */
+  feito?: { texto: string; rota: string; onde: string };
+};
+
+export type PedidoLocal = Pick<ChatMessage, "content" | "arquivo">;
+export type RespostaLocal = Pick<ChatMessage, "content" | "agentes" | "leitura" | "lidoDe" | "draft" | "erro">;
 
 export type ChatMessage = {
   /** Chave estável (React keys + reidratação); não muda com a posição na lista. */
@@ -215,6 +250,10 @@ export type ChatMessage = {
   avaliacao?: "sim" | "nao";
   /** Id da linha gravada: o voto fica guardado nela. */
   mensagemId?: string;
+  arquivo?: ArquivoDaMensagem;
+  leitura?: Leitura;
+  /** "do PDF", "da planilha": de onde saiu a resposta. */
+  lidoDe?: string;
 };
 
 /** Saldo de tokens de IA da empresa (dois baldes, spec 075). Vem no payload da edge. */

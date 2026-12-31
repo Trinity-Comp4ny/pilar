@@ -1,7 +1,15 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import type { AgenteMeta, ChatMessage, DraftCampos, Entidade } from "./useChat";
+import type {
+  AgenteMeta,
+  ArquivoDaMensagem,
+  ChatMessage,
+  DraftCampos,
+  Entidade,
+  PedidoLocal,
+  RespostaLocal,
+} from "./chatTipos";
 
 export type Conversa = { id: string; titulo: string | null; fixada_em: string | null; ultima_mensagem_em: string };
 export type GrupoDeConversas = { rotulo: string; conversas: Conversa[] };
@@ -40,6 +48,8 @@ type Meta = Partial<AgenteMeta> & {
   operacao?: string;
   entity_type?: Entidade;
   avaliacao?: "sim" | "nao";
+  arquivo?: ArquivoDaMensagem;
+  lido_de?: string;
 };
 type Linha = { id: string; role: string; content: string; meta: Json | null };
 type Run = { id: string; status: string; result: Json | null; entity_id: string | null };
@@ -57,6 +67,8 @@ export function paraMensagem(linha: Linha, runs: Map<string, Run>): ChatMessage 
         agentes: [{ agente: meta.agente, agente_label: meta.agente_label, motivo: meta.motivo, fontes: meta.fontes }],
       }),
     ...(meta.avaliacao && { avaliacao: meta.avaliacao }),
+    ...(meta.arquivo && { arquivo: meta.arquivo }),
+    ...(meta.lido_de && { lidoDe: meta.lido_de }),
   };
   if (meta.cadastro_run_id) return { ...base, content: "", cadastroRunId: meta.cadastro_run_id };
 
@@ -148,4 +160,48 @@ export async function apagarUltimoTurno(sessionId: string) {
     .eq("session_id", sessionId)
     .gte("created_at", data.created_at);
   if (erroApagar) throw erroApagar;
+}
+
+/** Guarda uma troca resolvida na tela. Só o texto e o nome do arquivo: o conteúdo não é guardado. */
+export async function gravarTurno(
+  sessionId: string | undefined,
+  pedido: PedidoLocal,
+  resposta: RespostaLocal
+): Promise<{ sessionId: string; mensagemId: string }> {
+  let sessao = sessionId;
+  if (!sessao) {
+    const [{ data: auth }, { data: empresa }] = await Promise.all([
+      supabase.auth.getUser(),
+      supabase.rpc("get_user_empresa_id"),
+    ]);
+    if (!auth.user || !empresa) throw new Error("Sessão expirada. Entre de novo.");
+    const { data, error } = await supabase
+      .from("chat_sessions")
+      .insert({
+        empresa_id: empresa,
+        user_id: auth.user.id,
+        titulo: (pedido.arquivo?.nome ?? pedido.content).slice(0, 60),
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    sessao = data.id;
+  }
+  // Uma de cada vez: a ordem da conversa é a hora em que o banco gravou.
+  const gravar = async (role: "user" | "assistant", content: string, meta: Json) => {
+    const { data, error } = await supabase
+      .from("chat_messages")
+      .insert({ session_id: sessao, role, content, meta })
+      .select("id")
+      .single();
+    if (error) throw error;
+    return data.id;
+  };
+  await gravar("user", pedido.content, pedido.arquivo ? { arquivo: pedido.arquivo } : {});
+  const agente = resposta.agentes?.[0];
+  const mensagemId = await gravar("assistant", resposta.content, {
+    ...(agente && { agente: agente.agente, agente_label: agente.agente_label }),
+    ...(resposta.lidoDe && { lido_de: resposta.lidoDe }),
+  });
+  return { sessionId: sessao, mensagemId };
 }

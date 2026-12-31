@@ -8,7 +8,7 @@ import type { Draft, DraftCampos } from "./useChat";
 
 // Folha pelo agente: preview da mesma RPC da plataforma, mês já fechado bloqueia, valores
 // editáveis recalculam o total, e o resumo de "fechada" sobrevive a reabrir o chat (as linhas
-// vêm do rascunho salvo). Cartão: nome obrigatório, limite com máscara e desfazer.
+// vêm do rascunho salvo).
 
 const h = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -27,7 +27,6 @@ Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.scrollIntoView ??= () => {};
 
 import { FolhaCard } from "./FolhaCard";
-import { CartaoCard } from "./CartaoCard";
 
 const onConfirmar = vi.fn();
 const onCancelar = vi.fn();
@@ -207,83 +206,5 @@ describe("FolhaCard", () => {
   it("descartada mostra o estado final", () => {
     montarFolha(draft({ mes: 7, ano: 2026 }, { status: "cancelado" }));
     expect(screen.getByText("Fechamento de folha descartado.")).toBeInTheDocument();
-  });
-});
-
-describe("CartaoCard", () => {
-  const montarCartao = (d: Draft) =>
-    wrap(<CartaoCard index={0} draft={d} onConfirmar={onConfirmar} onCancelar={onCancelar} onDesfazer={onDesfazer} />);
-
-  it("nome é obrigatório; cadastra com limite mascarado, tipo e dias", async () => {
-    const user = userEvent.setup();
-    montarCartao(draft({ limite: 5000 }, { entidade: "cartao" }));
-    expect((screen.getByLabelText("Limite") as HTMLInputElement).value).toMatch(/^R\$\s5\.000,00$/);
-    await user.click(screen.getByRole("button", { name: /Cadastrar/ }));
-    expect(toast.error).toHaveBeenCalledWith("Informe o nome do cartão");
-    await user.type(screen.getByLabelText(/Nome/), "Nubank PJ");
-    await user.clear(screen.getByLabelText("Limite"));
-    await user.type(screen.getByLabelText("Limite"), "800000");
-    await user.type(screen.getByLabelText("Dia de fechamento"), "3");
-    await user.type(screen.getByLabelText("Dia de vencimento"), "10");
-    await user.click(screen.getByLabelText("Tipo"));
-    await user.click(await screen.findByRole("option", { name: "Débito" }));
-    await user.click(screen.getByRole("button", { name: /Cadastrar/ }));
-    await waitFor(() =>
-      expect(onConfirmar).toHaveBeenCalledWith("r1", "cartao", {
-        nome: "Nubank PJ",
-        limite: 8000,
-        tipo: "debito",
-        dia_fechamento: 3,
-        dia_vencimento: 10,
-      })
-    );
-    expect(toast.success).toHaveBeenCalledWith("Cartão cadastrado");
-  });
-
-  it("limite apagado vira indefinido; dias apagados também", async () => {
-    const user = userEvent.setup();
-    montarCartao(draft({ nome: "Visa", dia_fechamento: 5 }, { entidade: "cartao" }));
-    await user.clear(screen.getByLabelText("Dia de fechamento"));
-    await user.click(screen.getByRole("button", { name: /Cadastrar/ }));
-    await waitFor(() => expect(onConfirmar).toHaveBeenCalled());
-    expect(onConfirmar.mock.calls[0][2]).toMatchObject({ nome: "Visa", tipo: "credito", dia_fechamento: undefined });
-  });
-
-  it("falha ao cadastrar orienta a conferir permissão", async () => {
-    onConfirmar.mockRejectedValue(new Error("rls"));
-    montarCartao(draft({ nome: "Visa" }, { entidade: "cartao" }));
-    await userEvent.click(screen.getByRole("button", { name: /Cadastrar/ }));
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("Não foi possível cadastrar o cartão", {
-        description: "Verifique suas permissões e tente de novo.",
-      })
-    );
-  });
-
-  it("cancelar, criado com desfazer e descartado", async () => {
-    const { unmount } = montarCartao(draft({ nome: "Visa" }, { entidade: "cartao" }));
-    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    expect(onCancelar).toHaveBeenCalledWith("r1");
-    unmount();
-
-    const criado = montarCartao(draft({ nome: "Visa" }, { entidade: "cartao", status: "criado", entityId: "car-1" }));
-    expect(screen.getByText("Cartão cadastrado")).toBeInTheDocument();
-    expect(screen.getByText("Visa")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /Desfazer/ }));
-    await waitFor(() => expect(onDesfazer).toHaveBeenCalledWith("r1", "cartao", "car-1"));
-    expect(toast.success).toHaveBeenCalledWith("Cartão removido");
-    onDesfazer.mockRejectedValueOnce(new Error("x"));
-    await userEvent.click(screen.getByRole("button", { name: /Desfazer/ }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Não foi possível desfazer"));
-    criado.unmount();
-
-    const semId = montarCartao(draft({ nome: "Visa" }, { entidade: "cartao", status: "criado" }));
-    onDesfazer.mockClear();
-    await userEvent.click(screen.getByRole("button", { name: /Desfazer/ }));
-    expect(onDesfazer).not.toHaveBeenCalled();
-    semId.unmount();
-
-    montarCartao(draft({}, { entidade: "cartao", status: "cancelado" }));
-    expect(screen.getByText("Rascunho descartado.")).toBeInTheDocument();
   });
 });
