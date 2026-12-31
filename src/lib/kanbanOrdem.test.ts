@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ordenarColunaKanban, reposicionar } from "./kanbanOrdem";
+import { ordenarColunaKanban, reordenarColunas, reposicionar } from "./kanbanOrdem";
 import type { KanbanSort } from "./kanbanSort";
 
 const manual: KanbanSort = { key: "manual", dir: "asc" };
@@ -60,5 +60,25 @@ describe("reposicionar", () => {
       ["b", 1],
     ]);
     expect(aplicar(["a", "b"], "x", "b", posicoes).ordem).toEqual(["a", "x", "b"]);
+  });
+});
+
+describe("reordenarColunas", () => {
+  const colunas = [
+    { id: "a", ordem: 1 },
+    { id: "b", ordem: 5 },
+    { id: "c", ordem: 9 },
+  ];
+
+  it("reaproveita as ordens existentes e devolve só o que mudou", () => {
+    expect(reordenarColunas(colunas, 1, 2)).toEqual([
+      { id: "c", ordem: 5 },
+      { id: "b", ordem: 9 },
+    ]);
+  });
+
+  it("posição igual ou fora do quadro não muda nada", () => {
+    expect(reordenarColunas(colunas, 1, 1)).toEqual([]);
+    expect(reordenarColunas(colunas, 0, 3)).toEqual([]);
   });
 });

@@ -14,10 +14,12 @@ type Props = {
   /** Lead que já nasce preenchido (vem do chat dos agentes). */
   inicial?: Partial<LeadFormData>;
   onCriado?: (id: string) => void;
+  /** Coluna do funil em que o lead nasce (botão no pé da coluna). */
+  etapaId?: string;
 };
 
 /** Cadastro de lead: o mesmo na tela de Leads e no chat. */
-export function NovoLeadDialog({ open, onOpenChange, inicial, onCriado }: Props) {
+export function NovoLeadDialog({ open, onOpenChange, inicial, onCriado, etapaId }: Props) {
   const [formData, setFormData] = useState<LeadFormData>({ ...EMPTY_LEAD_FORM, ...inicial });
   const [capacidade, setCapacidade] = useState<CapacidadeErro | null>(null);
   const { data: leads = [] } = useLeads();
@@ -36,6 +38,7 @@ export function NovoLeadDialog({ open, onOpenChange, inicial, onCriado }: Props)
     createLead.mutate(
       {
         nome: formData.nome,
+        etapa_id: etapaId,
         sobrenome: formData.sobrenome || undefined,
         email: formData.email,
         contato: formData.contato,

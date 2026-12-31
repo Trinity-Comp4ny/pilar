@@ -1,3 +1,4 @@
+import { AdicionarNaColuna } from "@/components/kanban/AdicionarNaColuna";
 import { useState } from "react";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { KANBAN_BOARD_CLASS } from "@/components/kanban/kanbanLayout";
@@ -26,6 +27,7 @@ const SEM_ACESSORES = {};
 export function ObrasQuadro({
   obras,
   podeEditar,
+  onNova,
   onMudarStatus,
   todas = obras,
   custos,
@@ -35,6 +37,8 @@ export function ObrasQuadro({
   /** Sem filtro: a ordem dos cards é guardada sobre a coluna inteira. */
   todas?: ObraResumo[];
   podeEditar: boolean;
+  /** Abre a obra nova já no status da coluna. */
+  onNova?: (status: string) => void;
   onMudarStatus: (obra: ObraResumo, status: string) => void;
   custos?: ReadonlyMap<string, ResumoCusto>;
   pendencias?: ReadonlyMap<string, number>;
@@ -65,6 +69,17 @@ export function ObrasQuadro({
     );
     if (obra.status !== status) onMudarStatus(obra, status);
   };
+  const irPara = (id: string, status: string) =>
+    podeEditar && colunaDe(status).length > 1
+      ? (onde: "topo" | "fim") => {
+          const primeira = colunaDe(status).find((o) => o.id !== id);
+          mudar(id, status, onde === "topo" ? (primeira?.id ?? null) : null);
+        }
+      : undefined;
+  const adicionar = (status: string, titulo: string) =>
+    podeEditar && onNova && status !== "concluida" ? (
+      <AdicionarNaColuna rotulo="Adicionar obra" coluna={titulo} onClick={() => onNova(status)} />
+    ) : undefined;
   const onDragEnd = (r: DropResult) => {
     const { source, destination, draggableId } = r;
     if (!destination) return;
@@ -87,8 +102,9 @@ export function ObrasQuadro({
             titulo: col.titulo,
             cor: COR_COLUNA[col.status],
             quantidade: doStatus.length,
+            rodape: adicionar(col.status, col.titulo),
             children: doStatus.map((obra) => (
-              <KanbanCardToque key={obra.id} id={obra.id}>
+              <KanbanCardToque key={obra.id} id={obra.id} onExtremo={irPara(obra.id, col.status)}>
                 <ObraCard
                   obra={obra}
                   canEdit={podeEditar}
@@ -117,9 +133,10 @@ export function ObrasQuadro({
               color={COR_COLUNA[col.status]}
               count={doStatus.length}
               dropDisabled={!podeEditar}
+              footer={adicionar(col.status, col.titulo)}
             >
               {doStatus.map((obra, index) => (
-                <KanbanDraggable key={obra.id} id={obra.id} index={index}>
+                <KanbanDraggable key={obra.id} id={obra.id} index={index} onExtremo={irPara(obra.id, col.status)}>
                   {(isDragging) => (
                     <ObraCard
                       obra={obra}

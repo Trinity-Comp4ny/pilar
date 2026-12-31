@@ -1,3 +1,6 @@
+import { AdicionarNaColuna } from "@/components/kanban/AdicionarNaColuna";
+import { aceitaLeadNovo, acoesDaEtapa } from "@/pages/leads/lib/acoesDaEtapa";
+import type { useEtapasDoFunil } from "@/pages/leads/hooks/useEtapasDoFunil";
 import { useMoneyMask } from "@/hooks/useMoneyMask";
 import type { Lead } from "@/hooks/useLeads";
 import type { Proposta } from "@/hooks/usePropostas";
@@ -13,6 +16,8 @@ type Props = {
   leadsDaEtapa: (etapaId: string) => Lead[];
   leadNome: (lead: Lead) => string;
   canEdit: boolean;
+  gestao: ReturnType<typeof useEtapasDoFunil>;
+  onNovo: (etapaId: string) => void;
   podeVerValor: boolean;
   proposta: (leadId: string) => Proposta | null;
   responsavelNome: (id?: string | null) => string | null;
@@ -30,6 +35,8 @@ export function LeadsMobile({
   leadsDaEtapa,
   leadNome,
   canEdit,
+  gestao,
+  onNovo,
   podeVerValor,
   proposta,
   responsavelNome,
@@ -41,7 +48,7 @@ export function LeadsMobile({
   onSoltar,
 }: Props) {
   const formatarValor = useMoneyMask();
-  const colunas = etapas.map((etapa) => {
+  const colunas = etapas.map((etapa, idx) => {
     const items = leadsDaEtapa(etapa.id);
     return {
       id: etapa.id,
@@ -49,8 +56,26 @@ export function LeadsMobile({
       cor: corDaEtapaLead(etapa.cor, etapa.bucket),
       quantidade: items.length,
       resumo: podeVerValor ? formatarValor(items.reduce((t, l) => t + valorNoFunil(l, proposta(l.id)), 0)) : undefined,
+      acoes: canEdit ? acoesDaEtapa(etapa, idx, etapas.length, gestao) : undefined,
+      rodape:
+        canEdit && aceitaLeadNovo(etapa) ? (
+          <AdicionarNaColuna rotulo="Adicionar lead" coluna={etapa.nome} onClick={() => onNovo(etapa.id)} />
+        ) : undefined,
       children: items.map((lead) => (
-        <KanbanCardToque key={lead.id} id={lead.id}>
+        <KanbanCardToque
+          key={lead.id}
+          id={lead.id}
+          onExtremo={
+            canEdit && items.length > 1
+              ? (onde) =>
+                  onSoltar(
+                    lead.id,
+                    etapa.id,
+                    onde === "topo" ? (items.find((l) => l.id !== lead.id)?.id ?? null) : null
+                  )
+              : undefined
+          }
+        >
           <LeadKanbanCard
             lead={lead}
             leadNome={leadNome}

@@ -4,7 +4,7 @@ import { type Projeto } from "@/types/projetos";
 import { CORES_ETAPA_PROJETO, type ProjetoEtapa } from "@/pages/projetos/hooks/useProjetoEtapas";
 import { AddColumnInline } from "@/components/kanban/AddColumnInline";
 import { KANBAN_ADD_COLUMN_CLASSES, KANBAN_BOARD_CLASS } from "@/components/kanban/kanbanLayout";
-import { KanbanColumn as ColunaPadrao } from "@/components/kanban/KanbanColumn";
+import { KanbanColunas, KanbanColumn as ColunaPadrao } from "@/components/kanban/KanbanColumn";
 import { KanbanColumn } from "@/pages/projetos/components/KanbanColumn";
 import { ProjetoColumnSkeleton } from "@/pages/projetos/components/ProjetoCardSkeleton";
 import { ProjectCard } from "@/pages/projetos/components/ProjectCard";
@@ -34,6 +34,7 @@ interface KanbanBoardProps {
   criandoEtapa: boolean;
   onEditarEtapa: (etapa: ProjetoEtapa) => void;
   onReordenarEtapa: (etapaId: string, dir: -1 | 1) => void;
+  onIrPara: (projetoId: string, etapaId: string, onde: "topo" | "fim") => void;
   onExcluirEtapa: (etapa: ProjetoEtapa) => void;
   onCardClick: (projeto: Projeto) => void;
   onEditClick: (projeto: Projeto) => void;
@@ -59,6 +60,7 @@ export function KanbanBoard({
   criandoEtapa,
   onEditarEtapa,
   onReordenarEtapa,
+  onIrPara,
   onExcluirEtapa,
   onCardClick,
   onEditClick,
@@ -85,28 +87,31 @@ export function KanbanBoard({
 
   return (
     <div className={`hidden md:flex ${KANBAN_BOARD_CLASS}`}>
-      {etapas.map((etapa, index) => (
-        <KanbanColumn
-          key={etapa.id}
-          etapa={etapa}
-          index={index}
-          total={etapas.length}
-          items={getProjetosByEtapa(etapa.id)}
-          isCollapsed={collapsedColumns.has(etapa.id)}
-          loadingProjetos={loadingProjetos}
-          canEdit={canEdit}
-          clientes={clientes}
-          rentabilidadeMap={rentabilidadeMap}
-          onToggleColumn={onToggleColumn}
-          onEditar={onEditarEtapa}
-          onReordenar={onReordenarEtapa}
-          onExcluir={onExcluirEtapa}
-          onCardClick={onCardClick}
-          onEditClick={onEditClick}
-          onDelete={onDelete}
-          onQuickAddCreated={onQuickAddCreated}
-        />
-      ))}
+      <KanbanColunas>
+        {etapas.map((etapa, index) => (
+          <KanbanColumn
+            key={etapa.id}
+            etapa={etapa}
+            index={index}
+            total={etapas.length}
+            items={getProjetosByEtapa(etapa.id)}
+            isCollapsed={collapsedColumns.has(etapa.id)}
+            loadingProjetos={loadingProjetos}
+            canEdit={canEdit}
+            clientes={clientes}
+            rentabilidadeMap={rentabilidadeMap}
+            onToggleColumn={onToggleColumn}
+            onEditar={onEditarEtapa}
+            onReordenar={onReordenarEtapa}
+            onIrPara={onIrPara}
+            onExcluir={onExcluirEtapa}
+            onCardClick={onCardClick}
+            onEditClick={onEditClick}
+            onDelete={onDelete}
+            onQuickAddCreated={onQuickAddCreated}
+          />
+        ))}
+      </KanbanColunas>
 
       {/* Rede de segurança: projetos com status sem coluna equivalente (valor
           legado). Sem drop/ações — só para não sumirem da vista. */}

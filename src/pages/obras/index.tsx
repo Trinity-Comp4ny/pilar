@@ -54,7 +54,12 @@ export default function ObrasPage() {
   const [filtros, mudarFiltros] = useFiltrosNaUrl({ q: "", resp: "todos" });
   const { q: search, resp: responsavel } = filtros;
   const [dialogOpen, setDialogOpen] = useState(false);
-  const emBranco = () => setDialogOpen(true);
+  // Coluna em que a obra nova nasce, quando vem do "Adicionar obra" do quadro.
+  const [statusInicial, setStatusInicial] = useState<string>();
+  const emBranco = () => {
+    setStatusInicial(undefined);
+    setDialogOpen(true);
+  };
   const comEstimativa = () => navigate("/obras/estimativas/nova");
   const { data: obras = [], isLoading, isError } = useObras();
   const { data: custos } = useResumoCustoObras();
@@ -213,6 +218,10 @@ export default function ObrasPage() {
           <ObrasQuadro
             obras={filtradas}
             todas={obras}
+            onNova={(status) => {
+              setStatusInicial(status);
+              setDialogOpen(true);
+            }}
             podeEditar={can("obras", "edit")}
             onMudarStatus={mudarStatus}
             custos={custos}
@@ -221,7 +230,7 @@ export default function ObrasPage() {
         </div>
       )}
 
-      <ObraFormDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <ObraFormDialog open={dialogOpen} onOpenChange={setDialogOpen} statusInicial={statusInicial} />
     </PilarPage>
   );
 }

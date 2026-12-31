@@ -124,6 +124,7 @@ function montarQuadro(over: Partial<Parameters<typeof KanbanBoard>[0]> = {}) {
     onEditarEtapa: vi.fn(),
     onReordenarEtapa: vi.fn(),
     onExcluirEtapa: vi.fn(),
+    onIrPara: vi.fn(),
     onCardClick: vi.fn(),
     onEditClick: vi.fn(),
     onDelete: vi.fn(),
@@ -429,6 +430,12 @@ describe("ProjetosMobileList", () => {
         getProjetosByEtapa={(e) => projetos.filter((p) => p.etapa_id === e)}
         orfaos={[]}
         onSoltar={vi.fn()}
+        onIrPara={vi.fn()}
+        clientes={[]}
+        onQuickAddCreated={vi.fn()}
+        onEditarEtapa={vi.fn()}
+        onReordenarEtapa={vi.fn()}
+        onExcluirEtapa={vi.fn()}
         onCardClick={vi.fn()}
         onEditClick={vi.fn()}
         onDelete={vi.fn()}

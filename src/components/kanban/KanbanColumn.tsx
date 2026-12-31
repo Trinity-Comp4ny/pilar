@@ -1,26 +1,12 @@
 import type { ReactNode } from "react";
-import { Draggable, Droppable } from "@hello-pangea/dnd";
-import { ChevronLeft, ChevronRight, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Draggable, Droppable, type DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { KANBAN_COLUMN_WIDTH } from "./kanbanLayout";
 import { ListaViva } from "@/components/motion/ListaViva";
-
-type KanbanColumnActions = {
-  primeira: boolean;
-  ultima: boolean;
-  onEditar: () => void;
-  onMover: (dir: -1 | 1) => void;
-  /** Ausente quando a coluna não pode sair (ex.: âncora de status). */
-  onExcluir?: () => void;
-};
+import { KanbanColumnMenu, type KanbanColumnActions } from "./KanbanColumnMenu";
+import { ExtremosDoCard, type IrPara } from "./extremos";
 
 type Props = {
   /** `droppableId`: id da coluna (etapa). */
@@ -36,6 +22,8 @@ type Props = {
   /** Quando existe, mostra o botão de minimizar; a tela guarda o estado. */
   onCollapse?: () => void;
   collapsed?: boolean;
+  /** Posição no quadro: com ela, arrastar o cabeçalho reordena a coluna (dentro de `KanbanColunas`). */
+  posicao?: number;
   /** Coluna só de leitura: não aceita soltar cards (ex.: "Sem coluna"). */
   dropDisabled?: boolean;
   /** Esqueleto mostrado no lugar dos cards enquanto carrega. */
@@ -62,11 +50,13 @@ export function KanbanColumn({
   dropDisabled,
   loading,
   footer,
+  posicao,
   children,
 }: Props) {
-  if (collapsed) {
-    return (
+  const coluna = (alca?: DraggableProvidedDragHandleProps | null) =>
+    collapsed ? (
       <button
+        {...alca}
         type="button"
         onClick={onCollapse}
         aria-label={`Expandir coluna ${title} · ${count}`}
@@ -85,87 +75,84 @@ export function KanbanColumn({
           </span>
         </span>
       </button>
-    );
-  }
-
-  return (
-    <section className={cn("flex min-h-0 shrink-0 flex-col", KANBAN_COLUMN_WIDTH)}>
-      <header className="flex h-10 items-center gap-2 px-1">
-        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-        <h3 className="truncate text-sm font-medium text-foreground">{title}</h3>
-        <span className="rounded-tag bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{count}</span>
-        <div className="ml-auto flex items-center">
-          {actions && <KanbanColumnMenu {...actions} />}
-          {onCollapse && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-muted-foreground"
-              onClick={onCollapse}
-              title="Minimizar coluna"
-              aria-label="Minimizar coluna"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-      </header>
-      {resumo && <p className="-mt-2 px-1 pb-1.5 pl-5 text-xs tabular-nums text-muted-foreground">{resumo}</p>}
-
-      <Droppable droppableId={id} isDropDisabled={dropDisabled}>
-        {(provided, snapshot) => (
-          <ListaViva
-            refExterno={provided.innerRef}
-            arrastando={snapshot.isDraggingOver || !!snapshot.draggingFromThisWith}
-            {...provided.droppableProps}
-            className={cn(
-              "flex min-h-12 flex-1 flex-col gap-2 overflow-y-auto rounded-xl bg-muted/40 p-2 transition-colors",
-              snapshot.isDraggingOver && "bg-brand/5 ring-2 ring-brand/40"
+    ) : (
+      <section className={cn("flex min-h-0 shrink-0 flex-col", KANBAN_COLUMN_WIDTH)}>
+        <header
+          {...alca}
+          className={cn("flex h-10 items-center gap-2 px-1", alca && "cursor-grab active:cursor-grabbing")}
+        >
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+          <h3 className="truncate text-sm font-medium text-foreground">{title}</h3>
+          <span className="rounded-tag bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{count}</span>
+          <div className="ml-auto flex items-center">
+            {actions && <KanbanColumnMenu {...actions} />}
+            {onCollapse && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-muted-foreground"
+                onClick={onCollapse}
+                title="Minimizar coluna"
+                aria-label="Minimizar coluna"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
             )}
-          >
-            {loading ??
-              (count === 0 && !snapshot.isDraggingOver ? (
-                <p className="px-1 py-6 text-center text-xs text-muted-foreground">Nada aqui</p>
-              ) : (
-                children
-              ))}
-            {provided.placeholder}
-            {footer}
-          </ListaViva>
-        )}
-      </Droppable>
-    </section>
+          </div>
+        </header>
+        {resumo && <p className="-mt-2 px-1 pb-1.5 pl-5 text-xs tabular-nums text-muted-foreground">{resumo}</p>}
+
+        <Droppable droppableId={id} isDropDisabled={dropDisabled}>
+          {(provided, snapshot) => (
+            <ListaViva
+              refExterno={provided.innerRef}
+              arrastando={snapshot.isDraggingOver || !!snapshot.draggingFromThisWith}
+              {...provided.droppableProps}
+              className={cn(
+                "flex min-h-12 flex-1 flex-col gap-2 overflow-y-auto rounded-xl bg-muted/40 p-2 transition-colors",
+                snapshot.isDraggingOver && "bg-brand/5 ring-2 ring-brand/40"
+              )}
+            >
+              {loading ??
+                (count === 0 && !snapshot.isDraggingOver ? (
+                  <p className="px-1 py-6 text-center text-xs text-muted-foreground">Nada aqui</p>
+                ) : (
+                  children
+                ))}
+              {provided.placeholder}
+              {footer}
+            </ListaViva>
+          )}
+        </Droppable>
+      </section>
+    );
+
+  if (posicao == null) return coluna();
+  return (
+    <Draggable draggableId={`coluna:${id}`} index={posicao}>
+      {(provided) => (
+        <div ref={provided.innerRef} {...provided.draggableProps} className="flex min-h-0 shrink-0 flex-col">
+          {coluna(provided.dragHandleProps)}
+        </div>
+      )}
+    </Draggable>
   );
 }
 
-function KanbanColumnMenu({ primeira, ultima, onEditar, onMover, onExcluir }: KanbanColumnActions) {
+/**
+ * Área das colunas que se arrastam. Vai dentro do `DragDropContext` do quadro; o `onDragEnd`
+ * trata `result.type === "coluna"`.
+ */
+export function KanbanColunas({ children }: { children: ReactNode }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" aria-label="Ações da coluna">
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={onEditar}>
-          <Pencil className="mr-2 h-4 w-4" /> Editar
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled={primeira} onClick={() => onMover(-1)}>
-          <ChevronLeft className="mr-2 h-4 w-4" /> Mover para esquerda
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled={ultima} onClick={() => onMover(1)}>
-          <ChevronRight className="mr-2 h-4 w-4" /> Mover para direita
-        </DropdownMenuItem>
-        {onExcluir && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onExcluir}>
-              <Trash2 className="mr-2 h-4 w-4" /> Excluir coluna
-            </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Droppable droppableId="colunas" type="coluna" direction="horizontal">
+      {(provided) => (
+        <div ref={provided.innerRef} {...provided.droppableProps} className="flex min-h-0 gap-3">
+          {children}
+          {provided.placeholder}
+        </div>
+      )}
+    </Droppable>
   );
 }
 
@@ -178,10 +165,13 @@ function KanbanColumnMenu({ primeira, ultima, onEditar, onMover, onExcluir }: Ka
 export function KanbanDraggable({
   id,
   index,
+  onExtremo,
   children,
 }: {
   id: string;
   index: number;
+  /** Itens "Mover para o topo/fim" no menu do card. Omitir quando a pessoa não edita. */
+  onExtremo?: IrPara;
   children: (isDragging: boolean) => ReactNode;
 }) {
   return (
@@ -195,7 +185,7 @@ export function KanbanDraggable({
           role="group"
           aria-roledescription="cartão arrastável"
         >
-          {children(snapshot.isDragging)}
+          <ExtremosDoCard.Provider value={onExtremo ?? null}>{children(snapshot.isDragging)}</ExtremosDoCard.Provider>
         </div>
       )}
     </Draggable>

@@ -406,10 +406,10 @@ describe("Leads: mover no funil e converter", () => {
   const moverPeloMenu = async (user: ReturnType<typeof userEvent.setup>, destino: string) => {
     // Só o card mobile tem "Mover para" (o quadro desktop move arrastando); ele é
     // renderizado depois do quadro, então é o último menu da página.
-    const menus = screen.getAllByRole("button", { name: /Ações|Mais opções|Abrir menu/i });
+    const menus = screen.getAllByRole("button", { name: "Mais opções" });
     await user.click(menus[menus.length - 1]);
     // Submenu do Radix: abre pelo teclado (o hover não existe no jsdom).
-    screen.getByRole("menuitem", { name: /Mover para/ }).focus();
+    screen.getByRole("menuitem", { name: /^Mover para$/ }).focus();
     await user.keyboard("{ArrowRight}");
     const item = await screen.findByRole("menuitem", { name: destino });
     item.focus();

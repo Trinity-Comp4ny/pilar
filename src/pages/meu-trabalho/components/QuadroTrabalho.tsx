@@ -1,5 +1,6 @@
+import { KanbanColunas } from "@/components/kanban/KanbanColumn";
+import { AdicionarNaColuna } from "@/components/kanban/AdicionarNaColuna";
 import { useCallback, useMemo, useState } from "react";
-import { Plus } from "lucide-react";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { AddColumnInline } from "@/components/kanban/AddColumnInline";
 import { KANBAN_ADD_COLUMN_CLASSES, KANBAN_BOARD_CLASS } from "@/components/kanban/kanbanLayout";
@@ -21,6 +22,8 @@ export type EtapaControls = {
   onEditar: (etapa: Etapa) => void;
   onExcluir: (etapa: Etapa) => void;
   onReordenar: (id: string, dir: -1 | 1) => void;
+  /** Coluna do quadro arrastada de uma posição para outra. */
+  onArrastar?: (de: number, para: number) => void;
 };
 
 type Props = {
@@ -84,9 +87,29 @@ export function QuadroTrabalho({
     [itens, etapas, ordenar]
   );
 
+  const acoesDaColuna = (etapa: Etapa | undefined, idx: number) =>
+    etapa
+      ? {
+          primeira: idx === 0,
+          ultima: idx >= etapas.length - 1,
+          onEditar: () => etapaControls.onEditar(etapa),
+          onMover: (dir: -1 | 1) => etapaControls.onReordenar(etapa.id, dir),
+          // âncora de status não sai
+          onExcluir: etapa.bucket == null ? () => etapaControls.onExcluir(etapa) : undefined,
+        }
+      : undefined;
+
+  // Sozinho na coluna, o card não tem para onde ir.
+  const irPara = (grupo: (typeof grupos)[number], key: string) =>
+    grupo.itens.length > 1
+      ? (onde: "topo" | "fim") =>
+          mover(key, grupo.chave, onde === "topo" ? (grupo.itens.find((i) => i.key !== key)?.key ?? null) : null)
+      : undefined;
+
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId } = result;
     if (!destination) return;
+    if (result.type === "coluna") return etapaControls.onArrastar?.(source.index, destination.index);
     if (source.droppableId === destination.droppableId && source.index === destination.index) return;
     const coluna = grupos.find((g) => g.chave === destination.droppableId);
     const outros = (coluna?.itens ?? []).map((i) => i.key).filter((k) => k !== draggableId);
@@ -106,8 +129,19 @@ export function QuadroTrabalho({
             titulo: grupo.titulo,
             cor: corDaEtapa(etapa?.cor ?? null, etapa?.bucket ?? null),
             quantidade: grupo.itens.length,
+            acoes: acoesDaColuna(
+              etapa,
+              etapas.findIndex((e) => e.id === grupo.chave)
+            ),
+            rodape: onCriarNoGrupo && (
+              <AdicionarNaColuna
+                rotulo="Adicionar tarefa"
+                coluna={grupo.titulo}
+                onClick={() => onCriarNoGrupo(grupo.chave)}
+              />
+            ),
             children: grupo.itens.map((item) => (
-              <KanbanCardToque key={item.key} id={item.key}>
+              <KanbanCardToque key={item.key} id={item.key} onExtremo={irPara(grupo, item.key)}>
                 <CardTrabalho
                   item={item}
                   onAbrir={onAbrir}
@@ -128,58 +162,47 @@ export function QuadroTrabalho({
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className={KANBAN_BOARD_CLASS}>
-        {grupos.map((grupo, idx) => {
-          const etapa = etapas.find((e) => e.id === grupo.chave);
-          const podeExcluir = etapa != null && etapa.bucket == null; // âncora de status não sai
-          return (
-            <KanbanColumn
-              key={grupo.chave}
-              id={grupo.chave}
-              title={grupo.titulo}
-              color={corDaEtapa(etapa?.cor ?? null, etapa?.bucket ?? null)}
-              count={grupo.itens.length}
-              collapsed={recolhidas.has(grupo.chave)}
-              onCollapse={() => alternarRecolhida(grupo.chave)}
-              footer={
-                onCriarNoGrupo && (
-                  <button
-                    type="button"
-                    onClick={() => onCriarNoGrupo(grupo.chave)}
-                    className="flex h-8 w-full items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
-                    aria-label={`Adicionar tarefa em ${grupo.titulo}`}
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Adicionar tarefa
-                  </button>
-                )
-              }
-              actions={
-                etapa
-                  ? {
-                      primeira: idx === 0,
-                      ultima: idx >= etapas.length - 1,
-                      onEditar: () => etapaControls.onEditar(etapa),
-                      onMover: (dir) => etapaControls.onReordenar(etapa.id, dir),
-                      onExcluir: podeExcluir ? () => etapaControls.onExcluir(etapa) : undefined,
-                    }
-                  : undefined
-              }
-            >
-              {grupo.itens.map((item, index) => (
-                <KanbanDraggable key={item.key} id={item.key} index={index}>
-                  {(isDragging) => (
-                    <CardTrabalho
-                      item={item}
-                      isDragging={isDragging}
-                      onAbrir={onAbrir}
-                      onPrioridade={onPrioridade}
-                      onExcluir={onExcluir}
+        <KanbanColunas>
+          {grupos.map((grupo, idx) => {
+            const etapa = etapas.find((e) => e.id === grupo.chave);
+            return (
+              <KanbanColumn
+                key={grupo.chave}
+                id={grupo.chave}
+                title={grupo.titulo}
+                color={corDaEtapa(etapa?.cor ?? null, etapa?.bucket ?? null)}
+                count={grupo.itens.length}
+                collapsed={recolhidas.has(grupo.chave)}
+                onCollapse={() => alternarRecolhida(grupo.chave)}
+                posicao={etapaControls.onArrastar ? idx : undefined}
+                footer={
+                  onCriarNoGrupo && (
+                    <AdicionarNaColuna
+                      rotulo="Adicionar tarefa"
+                      coluna={grupo.titulo}
+                      onClick={() => onCriarNoGrupo(grupo.chave)}
                     />
-                  )}
-                </KanbanDraggable>
-              ))}
-            </KanbanColumn>
-          );
-        })}
+                  )
+                }
+                actions={acoesDaColuna(etapa, idx)}
+              >
+                {grupo.itens.map((item, index) => (
+                  <KanbanDraggable key={item.key} id={item.key} index={index} onExtremo={irPara(grupo, item.key)}>
+                    {(isDragging) => (
+                      <CardTrabalho
+                        item={item}
+                        isDragging={isDragging}
+                        onAbrir={onAbrir}
+                        onPrioridade={onPrioridade}
+                        onExcluir={onExcluir}
+                      />
+                    )}
+                  </KanbanDraggable>
+                ))}
+              </KanbanColumn>
+            );
+          })}
+        </KanbanColunas>
 
         <AddColumnInline
           colors={CORES_ETAPA}

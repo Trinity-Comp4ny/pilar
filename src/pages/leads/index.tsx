@@ -128,6 +128,12 @@ export default function Leads() {
   const primariaDoLead = (leadId: string) => propostaPrimaria(propostasByLead.get(leadId) ?? []);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // Coluna em que o lead novo nasce, quando vem do "Adicionar lead" do quadro.
+  const [etapaDoNovo, setEtapaDoNovo] = useState<string>();
+  const novoNaColuna = (etapaId: string) => {
+    setEtapaDoNovo(etapaId);
+    setIsDialogOpen(true);
+  };
   // "Novo lead" da busca rápida (⌘K) chega com ?new=1. Mesmo gate do botão.
   useAbrirCriacaoPelaUrl(can("leads", "edit"), () => setIsDialogOpen(true));
   // Faixa de leads ativos do plano (DECISOES.md 2026-11-06): o trigger recusa o
@@ -348,6 +354,7 @@ export default function Leads() {
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId } = result;
     if (!destination) return;
+    if (result.type === "coluna") return void gestao.arrastarEtapa(source.index, destination.index);
     if (source.droppableId === destination.droppableId && source.index === destination.index) return;
     const outros = getLeadsByEtapa(destination.droppableId)
       .map(idDoLead)
@@ -557,7 +564,14 @@ export default function Leads() {
 
   const dialogos = (
     <>
-      <NovoLeadDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+      <NovoLeadDialog
+        open={isDialogOpen}
+        onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) setEtapaDoNovo(undefined);
+        }}
+        etapaId={etapaDoNovo}
+      />
 
       <LeadFormDialog
         open={isEditOpen}
@@ -765,12 +779,15 @@ export default function Leads() {
                 onAbrir={handleCardClick}
                 onEdit={handleOpenEdit}
                 onDelete={handleDelete}
-                onNovo={() => setIsDialogOpen(true)}
+                onNovo={novoNaColuna}
+                onSoltar={soltarLead}
               />
             )}
 
             {/* Quadro do celular (colunas lado a lado, independe do toggle Quadro/Lista) */}
             <LeadsMobile
+              gestao={gestao}
+              onNovo={novoNaColuna}
               etapas={etapas}
               leadsDaEtapa={getLeadsByEtapa}
               leadNome={leadNome}

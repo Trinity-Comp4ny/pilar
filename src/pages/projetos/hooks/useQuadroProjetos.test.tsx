@@ -113,4 +113,13 @@ describe("useQuadroProjetos", () => {
     await act(async () => quadro.current.soltarNoCelular("a", "sem-coluna", null));
     expect(banco.upsert).not.toHaveBeenCalled();
   });
+
+  it("mover para o topo ou o fim grava a posição dentro da coluna", async () => {
+    const { quadro, moverParaEtapa } = montar();
+    await act(async () => quadro.current.irPara("b", "e-1", "topo"));
+    await waitFor(() => expect(ids(quadro.current.getProjetosByEtapa("e-1"))).toEqual(["b", "a"]));
+    await act(async () => quadro.current.irPara("b", "e-1", "fim"));
+    await waitFor(() => expect(ids(quadro.current.getProjetosByEtapa("e-1"))).toEqual(["a", "b"]));
+    expect(moverParaEtapa).not.toHaveBeenCalled();
+  });
 });

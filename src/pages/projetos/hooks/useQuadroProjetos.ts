@@ -81,5 +81,11 @@ export function useQuadroProjetos(opcoes: Opcoes) {
     void onDragEnd(result);
   };
 
-  return { getProjetosByEtapa, orfaos, aoSoltarNoQuadro, soltarNoCelular };
+  /** "Mover para o topo/fim" do menu do card: mesma gravação do arraste. */
+  const irPara = (projetoId: string, etapaId: string, onde: "topo" | "fim") => {
+    const primeiro = getProjetosByEtapa(etapaId).find((p) => idDoProjeto(p) !== projetoId);
+    guardarLugar(projetoId, etapaId, onde === "topo" && primeiro ? idDoProjeto(primeiro) : null);
+  };
+
+  return { getProjetosByEtapa, orfaos, aoSoltarNoQuadro, soltarNoCelular, irPara };
 }

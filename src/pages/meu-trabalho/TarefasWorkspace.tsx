@@ -1,3 +1,4 @@
+import { useOrdemDasColunas } from "./useOrdemDasColunas";
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -97,6 +98,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
   const { data: projetos } = useProjetosLite();
   const { data: etapas } = useEtapas();
   const etapaMut = useEtapaMutations();
+  const { reordenarEtapa, arrastarEtapa } = useOrdemDasColunas(etapas ?? [], etapaMut.reordenar);
   const colunas = useColunasLista();
   const [agrupar, setAgrupar] = useAgrupamento(!!obra);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -432,21 +434,6 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
     }
   };
 
-  const reordenarEtapa = async (id: string, dir: -1 | 1) => {
-    const lista = [...(etapas ?? [])].sort((a, b) => a.ordem - b.ordem);
-    const i = lista.findIndex((e) => e.id === id);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= lista.length) return;
-    try {
-      await etapaMut.reordenar.mutateAsync([
-        { id: lista[i].id, ordem: lista[j].ordem },
-        { id: lista[j].id, ordem: lista[i].ordem },
-      ]);
-    } catch {
-      toast.error("Não deu para reordenar as colunas.");
-    }
-  };
-
   const confirmarExcluirEtapa = async () => {
     if (!aEtapaExcluir) return;
     try {
@@ -469,6 +456,7 @@ export function TarefasWorkspace({ moldura: Moldura, obra }: Props) {
     onEditar: (e: Etapa) => setEditandoEtapa({ id: e.id, nome: e.nome, cor: corDaEtapa(e.cor, e.bucket) }),
     onExcluir: (e: Etapa) => setAEtapaExcluir(e),
     onReordenar: reordenarEtapa,
+    onArrastar: arrastarEtapa,
   };
 
   const filtraTipo = temProjetos && !obra;
