@@ -38,6 +38,10 @@ describe("MCP operation review", () => {
         { id: "r3", result: { operacao: "convidar_portal", registro_id: "c2" } },
         { id: "r4", result: { operacao: "apagar", registro_id: "x" } },
         { id: "r5", result: null },
+        {
+          id: "r6",
+          result: { operacao: "criar_conta", titulo: "Inter", valor: 10, detalhe: "Inter", data: "2026-12-30" },
+        },
       ],
     });
     const { result } = renderHook(() => useMcpOperacoesPendencias(), { wrapper });
@@ -45,6 +49,15 @@ describe("MCP operation review", () => {
       expect(result.current.data).toEqual([
         convite,
         { id: "r2", operacao: "converter_lead", registro_id: "l1", titulo: "" },
+        {
+          id: "r6",
+          operacao: "criar_conta",
+          registro_id: "",
+          titulo: "Inter",
+          valor: 10,
+          detalhe: "Inter",
+          data: "2026-12-30",
+        },
       ])
     );
   });

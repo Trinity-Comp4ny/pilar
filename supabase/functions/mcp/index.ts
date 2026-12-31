@@ -67,6 +67,11 @@ import {
 import { executarConfirmacao, FERRAMENTA_CONFIRMAR } from "./ferramenta-confirmar.ts";
 import { executarOperacao, ferramentasOperacao } from "./ferramenta-operacao.ts";
 import {
+  executarOperacaoFinanceira,
+  FERRAMENTA_BAIXA,
+  FERRAMENTA_CADASTRO_FINANCEIRO,
+} from "./ferramenta-operacao-financeira.ts";
+import {
   cabecalhoNaoAutorizado,
   type EnderecosMcp,
   metadadosDoRecurso,
@@ -296,10 +301,12 @@ serve(
     const cadastros = ferramentasCadastro(DOMINIOS.filter((d) => anunciaFerramenta(capacidades[d])));
     const operacoes = ferramentasOperacao(DOMINIOS.filter((d) => anunciaFerramenta(capacidades[d])));
     const nomesDeOperacao = operacoes.map((f) => f.name);
+    const deDinheiro = [FERRAMENTA_BAIXA, FERRAMENTA_CADASTRO_FINANCEIRO];
+    const nomesDeDinheiro = deDinheiro.map((f) => f.name);
     const ferramentas = [
       ...DESCRICOES,
       FERRAMENTA_CAPACIDADES,
-      ...(anunciaFerramenta(capacidades.financeiro) ? [FERRAMENTA_FINANCEIRA] : []),
+      ...(anunciaFerramenta(capacidades.financeiro) ? [FERRAMENTA_FINANCEIRA, ...deDinheiro] : []),
       ...(anunciaFerramenta(capacidades.projetos) ? [FERRAMENTA_PROJETO_STATUS] : []),
       ...(anunciaFerramenta(capacidades.tarefas)
         ? [FERRAMENTA_TAREFA_STATUS, FERRAMENTA_NOVA_TAREFA, FERRAMENTA_EDITAR_TAREFA]
@@ -313,7 +320,7 @@ serve(
     ];
 
     const semAutorizacao = [
-      ...(capacidades.financeiro === "disponivel" ? [] : [FERRAMENTA_FINANCEIRA.name]),
+      ...(capacidades.financeiro === "disponivel" ? [] : [FERRAMENTA_FINANCEIRA.name, ...nomesDeDinheiro]),
       ...(capacidades.projetos === "disponivel" ? [] : [FERRAMENTA_PROJETO_STATUS.name]),
       ...(cadastrosAutorizados.length > 0 ? [] : [NOME_PREPARAR, NOME_BUSCAR]),
       ...ferramentasOperacao(cadastrosAutorizados).length ? [] : nomesDeOperacao,
@@ -355,7 +362,16 @@ serve(
           return resultadoErro("Limite de consultas atingido ou serviço indisponível. Tente novamente em instantes.");
         const inicio = Date.now();
         const resultado =
-          nomesDeOperacao.includes(nome)
+          nomesDeDinheiro.includes(nome)
+            ? capacidades.financeiro === "disponivel"
+              ? await executarOperacaoFinanceira(
+                  admin,
+                  { empresaId, usuarioId: user.id, clientId, sessionId },
+                  nome,
+                  argumentos
+                )
+              : resultadoErro(recusa(capacidades.financeiro, "Financeiro"))
+            : nomesDeOperacao.includes(nome)
             ? await executarOperacao(
                 admin,
                 { empresaId, usuarioId: user.id, clientId, sessionId },

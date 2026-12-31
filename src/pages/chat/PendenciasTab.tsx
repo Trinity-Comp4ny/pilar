@@ -49,6 +49,8 @@ const POR_GRUPO = 6;
  * aberto, com a ação já preparada quando existe (cobrança por e-mail, aditivo), mais o que só pede
  * atenção. Cada item mostra idade, fatos da regra e a saída (revisar, abrir, adiar, dispensar).
  */
+const OPERACOES_COMERCIAIS = ["converter_lead", "converter_proposta", "convidar_portal"];
+
 export function PendenciasTab() {
   const pendencias = useAgentePendencias();
   const aditivos = usePendenciasAgentes();
@@ -66,6 +68,9 @@ export function PendenciasTab() {
   const mcpTarefas = useMcpTarefasPendencias(podeEditarProjetos);
   const mcpOperacoes = useMcpOperacoesPendencias();
   const pedidosOperacoes = mcpOperacoes.data ?? [];
+  // Baixas e cadastros com dinheiro ficam em Financeiro; converter e convidar, em Comercial.
+  const operacoesDeDinheiro = pedidosOperacoes.filter((p) => !OPERACOES_COMERCIAIS.includes(p.operacao));
+  const operacoesComerciais = pedidosOperacoes.filter((p) => OPERACOES_COMERCIAIS.includes(p.operacao));
   const pedidosProjetos = podeEditarProjetos ? (mcpProjetos.data ?? []) : [];
   const pedidosTarefas = podeEditarProjetos ? (mcpTarefas.data ?? []) : [];
   const pedidosMcp = podeEditarFinanceiro ? (mcp.data ?? []) : [];
@@ -83,7 +88,8 @@ export function PendenciasTab() {
     const contagem = contarPorArea(lista);
     contagem.financeiro += pedidosMcp.length;
     contagem.orcamento += itensAditivo.length;
-    contagem.comercial += pedidosOperacoes.length;
+    contagem.comercial += operacoesComerciais.length;
+    contagem.financeiro += operacoesDeDinheiro.length;
     return { ...contagem, projetos: pedidosProjetos.length + pedidosTarefas.length };
   }, [
     lista,
@@ -113,7 +119,8 @@ export function PendenciasTab() {
     (mostrarAditivos ? itensAditivo.length : 0) +
     (mostrarMcp ? pedidosMcp.length : 0) +
     (mostrarProjetos ? doApp : 0) +
-    (mostrarOperacoes ? pedidosOperacoes.length : 0);
+    (mostrarOperacoes ? operacoesComerciais.length : 0) +
+    (mostrarMcp ? operacoesDeDinheiro.length : 0);
 
   const handleAdiar = async (p: Pendencia, dias: number) => {
     try {
@@ -330,7 +337,8 @@ export function PendenciasTab() {
             (mostrarAditivos && itensAditivo.length > 0) ||
             (mostrarMcp && pedidosMcp.length > 0) ||
             (mostrarProjetos && doApp > 0) ||
-            (mostrarOperacoes && pedidosOperacoes.length > 0)) && (
+            (mostrarOperacoes && operacoesComerciais.length > 0) ||
+            (mostrarMcp && operacoesDeDinheiro.length > 0)) && (
             <ListaViva as="section" aria-labelledby="grupo-prontas" className="space-y-2">
               <h2 id="grupo-prontas" className="flex items-baseline gap-2 text-xs font-semibold text-muted-foreground">
                 Prontos para você aprovar
@@ -338,7 +346,8 @@ export function PendenciasTab() {
               {mostrarProjetos && pedidosProjetos.map((pedido) => <McpProjetoCard key={pedido.id} pedido={pedido} />)}
               {mostrarProjetos && pedidosTarefas.map((pedido) => <McpTarefaCard key={pedido.id} pedido={pedido} />)}
               {mostrarOperacoes &&
-                pedidosOperacoes.map((pedido) => <McpOperacaoCard key={pedido.id} pedido={pedido} />)}
+                operacoesComerciais.map((pedido) => <McpOperacaoCard key={pedido.id} pedido={pedido} />)}
+              {mostrarMcp && operacoesDeDinheiro.map((pedido) => <McpOperacaoCard key={pedido.id} pedido={pedido} />)}
               {mostrarMcp && pedidosMcp.map((pedido) => <McpFinanceiroCard key={pedido.id} pedido={pedido} />)}
               {mostrarAditivos &&
                 itensAditivo.map((escopo) => (
@@ -420,7 +429,8 @@ export function PendenciasTab() {
             (!mostrarAditivos || itensAditivo.length === 0) &&
             (!mostrarMcp || pedidosMcp.length === 0) &&
             (!mostrarProjetos || doApp === 0) &&
-            (!mostrarOperacoes || pedidosOperacoes.length === 0) && (
+            (!mostrarOperacoes || operacoesComerciais.length === 0) &&
+            (!mostrarMcp || operacoesDeDinheiro.length === 0) && (
               <p className={cn("rounded-xl border bg-surface-card p-4 text-center text-sm text-muted-foreground")}>
                 Nada em aberto nessa área.
               </p>

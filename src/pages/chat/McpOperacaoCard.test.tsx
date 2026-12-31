@@ -32,4 +32,21 @@ describe("McpOperacaoCard", () => {
     expect(revisar).toHaveBeenCalledWith({ pedido, aprovar: true });
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith("Convite enviado"));
   });
+
+  it("shows the amount and the date on a payment request", () => {
+    render(
+      <McpOperacaoCard
+        pedido={{
+          id: "r2",
+          operacao: "marcar_recebido",
+          registro_id: "rec1",
+          titulo: "Parcela Lima",
+          valor: 1500,
+          data: "2026-12-21",
+        }}
+      />
+    );
+    expect(screen.getByText("Marcar como recebida: Parcela Lima")).toBeInTheDocument();
+    expect(screen.getByText(/1\.500,00.*em 21\/12\/2026/)).toBeInTheDocument();
+  });
 });
