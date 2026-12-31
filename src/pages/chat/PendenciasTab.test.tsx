@@ -70,6 +70,21 @@ vi.mock("./hooks/useMcpOperacoes", () => ({
   useMcpOperacoesPendencias: () => ({ data: [], isLoading: false }),
 }));
 vi.mock("sonner", () => ({ toast: toastMock }));
+const confirmacoes = vi.hoisted(() => ({
+  semAcesso: [] as unknown[],
+  previsoes: [] as unknown[],
+  confirmar: vi.fn(async (_: unknown) => {}),
+  recusar: vi.fn(async (_: unknown) => {}),
+}));
+vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isAdmin: true, isImpersonating: false }) }));
+vi.mock("@/hooks/useConfirmacoesSemAcesso", () => ({
+  useConfirmacoesSemAcesso: () => ({ data: confirmacoes.semAcesso }),
+  usePrevisoesAlemDoPrazo: () => ({ data: confirmacoes.previsoes }),
+  useRecusarPrevisao: () => ({ mutateAsync: confirmacoes.recusar, isPending: false }),
+}));
+vi.mock("@/hooks/useConfirmacoes", () => ({
+  useConfirmarDisciplina: () => ({ mutateAsync: confirmacoes.confirmar, isPending: false }),
+}));
 const usePendencias = vi.fn();
 const useAditivos = vi.fn();
 const useHeartbeat = vi.fn();
@@ -703,5 +718,62 @@ describe("PendenciasTab", () => {
       await user.click(await screen.findByRole("menuitem", { name: "Dispensar" }));
       expect(toastMock.error).toHaveBeenCalledWith("Não foi possível dispensar", expect.anything());
     });
+  });
+});
+
+describe("PendenciasTab: confirmação técnica", () => {
+  beforeEach(() => {
+    confirmacoes.semAcesso = [];
+    confirmacoes.previsoes = [];
+    confirmacoes.confirmar.mockClear();
+    confirmacoes.recusar.mockClear();
+    usePendencias.mockReturnValue({ data: [], isLoading: false, isError: false, refetch: vi.fn() });
+    useAditivos.mockReturnValue({ data: [], isLoading: false });
+    useHeartbeat.mockReturnValue({ data: { last_run_at: new Date().toISOString() }, isLoading: false });
+  });
+  const montarTela = () =>
+    render(
+      <MemoryRouter>
+        <PendenciasTab />
+      </MemoryRouter>
+    );
+
+  it("o administrador responde por quem não tem acesso", async () => {
+    confirmacoes.semAcesso = [
+      {
+        id: "c1",
+        disciplina_id: "d1",
+        projeto_id: "p1",
+        disciplina: "Estrutural",
+        projeto: "Horizonte",
+        prazo: null,
+        responsaveis: "Carla Menezes",
+      },
+    ];
+    montarTela();
+    expect(screen.getByText("Carla Menezes · sem acesso à Pilar")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Em revisão" }));
+    expect(confirmacoes.confirmar).toHaveBeenCalledWith({ disciplinaId: "d1", resposta: "em_revisao" });
+  });
+
+  it("manter o prazo recusa a previsão", async () => {
+    confirmacoes.previsoes = [
+      {
+        confirmacao_id: "c2",
+        projeto_id: "p1",
+        disciplina: "Elétrica",
+        projeto: "Horizonte",
+        prazo: "2027-01-08",
+        previsao: "2027-01-22",
+        informadaPor: "Dev",
+      },
+    ];
+    montarTela();
+    await userEvent.click(screen.getByRole("button", { name: "Manter prazo" }));
+    expect(confirmacoes.recusar).toHaveBeenCalledWith("c2");
+    expect(screen.getByRole("link", { name: "Ver impacto e mudar" })).toHaveAttribute(
+      "href",
+      "/projetos/p1#disciplinas"
+    );
   });
 });

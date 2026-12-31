@@ -40,7 +40,7 @@ export const SERVICOS: Record<ServicoId, ServicoInfo> = {
     frequencia: "Dias úteis, 08h",
     entrega: (n) => conta(n, "pedido esperando resposta", "pedidos esperando resposta", "Nenhum pedido aberto"),
     autonomia: "Automático",
-    limite: "No máximo um pedido por pessoa por dia. Só a resposta muda a disciplina.",
+    limite: "Um pedido por pessoa por dia. Sem acesso à Pilar, a pergunta vai para o administrador.",
     destino: { rotulo: "Ver disciplinas", para: "/projetos/disciplinas" },
   },
   monitorar_arquivos: {

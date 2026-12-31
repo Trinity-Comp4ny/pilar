@@ -15003,6 +15003,10 @@ export type Database = {
         Args: { p_confirmacao: string; p_sucessoras?: Json }
         Returns: undefined
       }
+      disciplina_previsao_recusar: {
+        Args: { p_confirmacao: string }
+        Returns: undefined
+      }
       disciplinas_evidencias: {
         Args: { p_projeto?: string }
         Returns: {

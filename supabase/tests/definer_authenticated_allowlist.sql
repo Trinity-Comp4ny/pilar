@@ -46,7 +46,7 @@ SELECT unnest(ARRAY[
   'criar_fornecedor_agente', 'criar_lead_agente', 'criar_marco_agente', 'criar_pessoa_agente',
   'criar_projeto_agente', 'criar_proposta_agente', 'criar_receita_agente', 'current_effective_role',
   'current_impersonation', 'current_pessoa_id', 'disciplina_confirmacao_pedir',
-  'disciplina_confirmar', 'disciplina_previsao_aplicar', 'disciplinas_evidencias',
+  'disciplina_confirmar', 'disciplina_previsao_aplicar', 'disciplina_previsao_recusar', 'disciplinas_evidencias',
   'dispensar_comunicado', 'documento_excluir', 'documento_mostrar_cliente', 'documento_salvar',
   'documento_versao_adicionar', 'documento_versao_mover', 'eventos_agenda_colegas',
   'excluir_empresa_retencao', 'executar_acao_agente', 'extrato_buscar_lancamentos', 'extrato_conciliar',

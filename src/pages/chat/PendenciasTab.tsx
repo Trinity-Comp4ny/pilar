@@ -16,6 +16,9 @@ import { aceiteDoPortal, AprovarAditivoProjeto } from "@/components/AditivoProje
 import { AditivoReviewCard } from "@/components/AditivoReviewCard";
 import { usePendenciasAgentes, useRejeitarEscopo, useAdiarEscopo, type PendenciaAditivo } from "@/hooks/useEscopos";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
+import { usePermissions } from "@/hooks/usePermissions";
+import { useConfirmacoesSemAcesso, usePrevisoesAlemDoPrazo } from "@/hooks/useConfirmacoesSemAcesso";
+import { ConfirmarSemAcesso, PrevisoesAlemDoPrazo } from "./ConfirmacoesPendentes";
 import { useAgentHeartbeat } from "@/pages/chat/hooks/useAgentHeartbeat";
 import {
   type Pendencia,
@@ -63,6 +66,12 @@ export function PendenciasTab() {
   const { canEdit: podeEditarProjetos } = useFeatureAccess("projetos");
   const { canEdit: podeEditarFinanceiro } = useFeatureAccess("financeiro");
 
+  const { isAdmin, isImpersonating } = usePermissions();
+  const semAcesso = useConfirmacoesSemAcesso(isAdmin && !isImpersonating);
+  const previsoes = usePrevisoesAlemDoPrazo(podeEditarProjetos);
+  const paraConfirmar = semAcesso.data ?? [];
+  const novasDatas = previsoes.data ?? [];
+
   const mcp = useMcpFinanceiroPendencias(podeEditarFinanceiro);
   const mcpProjetos = useMcpProjetosPendencias(podeEditarProjetos);
   const mcpTarefas = useMcpTarefasPendencias(podeEditarProjetos);
@@ -90,7 +99,10 @@ export function PendenciasTab() {
     contagem.orcamento += itensAditivo.length;
     contagem.comercial += operacoesComerciais.length;
     contagem.financeiro += operacoesDeDinheiro.length;
-    return { ...contagem, projetos: pedidosProjetos.length + pedidosTarefas.length };
+    return {
+      ...contagem,
+      projetos: pedidosProjetos.length + pedidosTarefas.length + paraConfirmar.length + novasDatas.length,
+    };
   }, [
     lista,
     pedidosMcp.length,
@@ -98,6 +110,8 @@ export function PendenciasTab() {
     pedidosProjetos.length,
     pedidosTarefas.length,
     pedidosOperacoes.length,
+    paraConfirmar.length,
+    novasDatas.length,
   ]);
   const mostrarProjetos = !area || area === "projetos";
   const mostrarMcp = !area || area === "financeiro";
@@ -113,12 +127,19 @@ export function PendenciasTab() {
     (!guardiaoDados || Date.now() - new Date(guardiaoDados.last_run_at).getTime() > HEARTBEAT_STALE_HORAS * 3_600_000);
 
   const doApp = pedidosProjetos.length + pedidosTarefas.length;
-  const total = lista.length + itensAditivo.length + pedidosMcp.length + pedidosOperacoes.length + doApp;
+  const total =
+    lista.length +
+    itensAditivo.length +
+    pedidosMcp.length +
+    pedidosOperacoes.length +
+    doApp +
+    paraConfirmar.length +
+    novasDatas.length;
   const prontos =
     grupos.prontas.length +
     (mostrarAditivos ? itensAditivo.length : 0) +
     (mostrarMcp ? pedidosMcp.length : 0) +
-    (mostrarProjetos ? doApp : 0) +
+    (mostrarProjetos ? doApp + novasDatas.length : 0) +
     (mostrarOperacoes ? operacoesComerciais.length : 0) +
     (mostrarMcp ? operacoesDeDinheiro.length : 0);
 
@@ -336,13 +357,14 @@ export function PendenciasTab() {
           {(grupos.prontas.length > 0 ||
             (mostrarAditivos && itensAditivo.length > 0) ||
             (mostrarMcp && pedidosMcp.length > 0) ||
-            (mostrarProjetos && doApp > 0) ||
+            (mostrarProjetos && doApp + novasDatas.length > 0) ||
             (mostrarOperacoes && operacoesComerciais.length > 0) ||
             (mostrarMcp && operacoesDeDinheiro.length > 0)) && (
             <ListaViva as="section" aria-labelledby="grupo-prontas" className="space-y-2">
               <h2 id="grupo-prontas" className="flex items-baseline gap-2 text-xs font-semibold text-muted-foreground">
                 Prontos para você aprovar
               </h2>
+              {mostrarProjetos && <PrevisoesAlemDoPrazo itens={novasDatas} />}
               {mostrarProjetos && pedidosProjetos.map((pedido) => <McpProjetoCard key={pedido.id} pedido={pedido} />)}
               {mostrarProjetos && pedidosTarefas.map((pedido) => <McpTarefaCard key={pedido.id} pedido={pedido} />)}
               {mostrarOperacoes &&
@@ -398,6 +420,8 @@ export function PendenciasTab() {
             </ListaViva>
           )}
 
+          {mostrarProjetos && <ConfirmarSemAcesso pedidos={paraConfirmar} />}
+
           {renderGrupo("urgentes", "Urgente", "sem ação preparada", grupos.urgentes)}
           {renderGrupo("semana", "Esta semana", plural(grupos.semana.length, "item", "itens"), grupos.semana)}
 
@@ -428,7 +452,7 @@ export function PendenciasTab() {
           {visiveis.length === 0 &&
             (!mostrarAditivos || itensAditivo.length === 0) &&
             (!mostrarMcp || pedidosMcp.length === 0) &&
-            (!mostrarProjetos || doApp === 0) &&
+            (!mostrarProjetos || doApp + novasDatas.length + paraConfirmar.length === 0) &&
             (!mostrarOperacoes || operacoesComerciais.length === 0) &&
             (!mostrarMcp || operacoesDeDinheiro.length === 0) && (
               <p className={cn("rounded-xl border bg-surface-card p-4 text-center text-sm text-muted-foreground")}>

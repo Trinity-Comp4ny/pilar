@@ -8,10 +8,13 @@ import { PontoStatus } from "@/components/StatusBadge";
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatDateTimeCurto } from "@/lib/format";
 import { getSafeErrorMessage } from "@/lib/safeError";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useConfirmacoesSemAcesso } from "@/hooks/useConfirmacoesSemAcesso";
 import { useAgentesServicos, useDefinirServico, type ServicoEstado } from "@/hooks/useAgentesServicos";
 import { LIMITES, ORDEM_SERVICOS, SERVICOS } from "@/lib/servicosAgentes";
 
-function Situacao({ s }: { s: ServicoEstado }) {
+function Situacao({ s, semAcesso }: { s: ServicoEstado; semAcesso: number }) {
+  const celular = useIsMobile();
   if (!s.ativo) {
     return (
       <PontoStatus tom="neutral">
@@ -20,6 +23,13 @@ function Situacao({ s }: { s: ServicoEstado }) {
     );
   }
   if (s.com_falha) return <PontoStatus tom="danger">Falhou na última vez</PontoStatus>;
+  if (s.servico === "confirmacao_tecnica" && semAcesso > 0)
+    return (
+      // No celular o cartão não tem a coluna "O que há agora": a contagem e o caminho ficam aqui.
+      <Link to="/agentes?aba=pendencias">
+        <PontoStatus tom="warning">{celular ? `Falta acesso em ${semAcesso}` : "Falta acesso"}</PontoStatus>
+      </Link>
+    );
   if (s.servico === "monitorar_arquivos" && !s.fontes) return <PontoStatus tom="neutral">Sem pasta ligada</PontoStatus>;
   if (!s.ultima_execucao) return <PontoStatus tom="info">Ainda não rodou</PontoStatus>;
   return <PontoStatus tom="done">Em dia</PontoStatus>;
@@ -35,6 +45,7 @@ export function ServicosTab() {
   const definir = useDefinirServico();
   const { isAdmin, isImpersonating } = usePermissions();
   const podeMudar = isAdmin && !isImpersonating;
+  const semAcesso = useConfirmacoesSemAcesso().data?.length ?? 0;
 
   const linhas = [...(data ?? [])].sort(
     (a, b) => ORDEM_SERVICOS.indexOf(a.servico) - ORDEM_SERVICOS.indexOf(b.servico)
@@ -81,13 +92,20 @@ export function ServicosTab() {
       key: "entrega",
       header: "O que há agora",
       cell: (s) => (
-        <Link
-          to={SERVICOS[s.servico].destino.para}
-          className="text-sm text-foreground underline-offset-4 hover:underline"
-          title={SERVICOS[s.servico].destino.rotulo}
-        >
-          {SERVICOS[s.servico].entrega(s.preparados)}
-        </Link>
+        <div>
+          <Link
+            to={SERVICOS[s.servico].destino.para}
+            className="text-sm text-foreground underline-offset-4 hover:underline"
+            title={SERVICOS[s.servico].destino.rotulo}
+          >
+            {SERVICOS[s.servico].entrega(s.preparados)}
+          </Link>
+          {s.servico === "confirmacao_tecnica" && semAcesso > 0 && (
+            <Link to="/agentes?aba=pendencias" className="block text-xs text-muted-foreground underline">
+              {semAcesso} sem responsável com acesso
+            </Link>
+          )}
+        </div>
       ),
     },
     {
@@ -105,7 +123,7 @@ export function ServicosTab() {
         </div>
       ),
     },
-    { key: "situacao", header: "Situação", mobile: "badge", cell: (s) => <Situacao s={s} /> },
+    { key: "situacao", header: "Situação", mobile: "badge", cell: (s) => <Situacao s={s} semAcesso={semAcesso} /> },
     {
       key: "ligado",
       header: "Ligado",
