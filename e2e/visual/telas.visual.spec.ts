@@ -840,7 +840,8 @@ test.describe("agentes", () => {
     });
     await page.getByLabel("Mensagem para os agentes").fill("Quanto dá a soma?");
     await page.getByRole("button", { name: "Enviar" }).click();
-    await expect(page.getByText("R$ 609,00")).toBeVisible();
+    // O valor não serve de espera: a máscara troca dinheiro por zeros.
+    await expect(page.getByText("As duas despesas da planilha somam")).toBeVisible();
     await expect(page).toHaveScreenshot("agentes-pergunta-do-arquivo.png", opcoes(page));
   });
 });
